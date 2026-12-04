@@ -5,12 +5,13 @@
 //! ## Role in Air Architecture
 //!
 //! Initializes the update manager that handles application update checking,
-//! downloading, verification, and staged installation. The update manager ensures
-//! the Land editor stays current with security patches and new features.
+//! downloading, verification, and staged installation. The update manager
+//! ensures the Land editor stays current with security patches and new
+//! features.
 //!
 //! ## Primary Responsibility
 //!
-/// Create and initialize the update manager for application updates.
+//! Create and initialize the update manager for application updates.
 //!
 //! ## Secondary Responsibilities
 //!
@@ -57,16 +58,11 @@
 //! - Timeout prevents hanging on slow operations
 //! - Failed updates preserve previous version
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
-use std::time::Duration;
+use AirLibrary::{ApplicationState, Updates::UpdateManager::UpdateManager};
 
 use crate::dev_log;
-
-use AirLibrary::{
-    ApplicationState,
-    Updates::UpdateManager::UpdateManager,
-};
 
 /// Start the update manager
 ///
@@ -96,54 +92,65 @@ use AirLibrary::{
 ///
 /// - **Stable**: Production-ready updates
 /// - **Insider**: Preview updates with new features
-//! - **Preview**: Experimental updates (optional)
-//!
-//! # FUTURE Enhancements
-//! - Add delta update support
-//! - Implement rollback on update failure
-//! - Add update download progress streaming
+// - **Preview**: Experimental updates (optional)
+//
+// # FUTURE Enhancements
+// - Add delta update support
+// - Implement rollback on update failure
+// - Add update download progress streaming
 pub async fn StartUpdate(
-    app_state: Arc<crate::ApplicationState::ApplicationState::Struct>,
+	app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 ) -> Result<Arc<UpdateManager>, String> {
+	dev_log!("lifecycle", "[Update] Starting update manager...");
 
-    dev_log!("lifecycle", "[Update] Starting update manager...");    
+	// Initialize update manager with timeout
+	let update_result = tokio::time::timeout(
+		Duration::from_secs(10),
+		UpdateManager::new(app_state.clone()),
+	)
+	.await;
 
-    // Initialize update manager with timeout
-    let update_result = tokio::time::timeout(
-        Duration::from_secs(10),
+	match update_result {
+		Ok(Ok(manager)) => {
+			dev_log!(
+				"lifecycle",
+				"[Update] Update manager initialized successfully"
+			);
 
-        UpdateManager::new(app_state.clone())
-    ).await;
-    
-    match update_result {
+			Ok(Arc::new(manager))
+		},
 
-        Ok(Ok(manager)) => {
+		Ok(Err(e)) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Update] Failed to initialize update manager: {}",
+				e
+			);
 
-            dev_log!("lifecycle", "[Update] Update manager initialized successfully");            Ok(Arc::new(manager))
-        }
+			Err(format!("Update manager initialization failed: {}", e))
+		},
 
-        Ok(Err(e)) => {
+		Err(_) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Update] Update manager initialization timed out"
+			);
 
-            dev_log!("lifecycle", "error: [Update] Failed to initialize update manager: {}", e);            Err(format!("Update manager initialization failed: {}", e))
-        }
-
-        Err(_) => {
-
-            dev_log!("lifecycle", "error: [Update] Update manager initialization timed out");            Err("Update manager initialization timed out".to_string())
-        }
-    }
+			Err("Update manager initialization timed out".to_string())
+		},
+	}
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    #[ignore] // Requires actual app state
-    async fn test_start_update() {
+	use super::*;
 
-        // This test requires proper application state setup
-        // and is ignored for automated test runs.
-    }
+	#[test]
+	#[ignore] // Requires actual app state
+	async fn test_start_update() {
+
+		// This test requires proper application state setup
+		// and is ignored for automated test runs.
+	}
 }

@@ -7,12 +7,10 @@ use std::time::Duration;
 
 use tonic::transport::{Channel, Endpoint};
 
-use crate::dev_log;
-
-use crate::Mountain::Constants::*;
-
-use crate::Mountain::MountainClientConfig::MountainClientConfig;
-
+use crate::{
+	Mountain::{Constants::*, MountainClientConfig::MountainClientConfig},
+	dev_log,
+};
 #[cfg(feature = "mtls")]
 use crate::Mountain::TlsConfig::create_tls_client_config;
 
@@ -23,7 +21,6 @@ use crate::Mountain::TlsConfig::create_tls_client_config;
 /// methods for common operations.
 #[derive(Debug, Clone)]
 pub struct MountainClient {
-
 	/// The underlying tonic gRPC channel
 	channel:Channel,
 
@@ -32,7 +29,6 @@ pub struct MountainClient {
 }
 
 impl MountainClient {
-
 	/// Creates a new MountainClient by connecting to Mountain.
 	///
 	/// Establishes a gRPC connection to Mountain using the
@@ -43,30 +39,46 @@ impl MountainClient {
 	///
 	/// # Returns
 	/// Result containing the new MountainClient or a connection error
-	pub async fn connect(config:MountainClientConfig) -> Result<Self, Box<dyn std::error::Error>> {
+	pub async fn connect(
+		config:MountainClientConfig,
+	) -> Result<Self, Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Connecting to Mountain at {}", config.address);
 
 		let endpoint = Endpoint::from_shared(config.address.clone())?
-			.connect_timeout(Duration::from_secs(config.connection_timeout_secs));
+			.connect_timeout(Duration::from_secs(
+				config.connection_timeout_secs,
+			));
 
 		// Configure TLS if enabled
 		#[cfg(feature = "mtls")]
 		if let Some(tls_config) = &config.tls_config {
-			dev_log!("grpc", "TLS configuration provided, configuring secure connection");
+			dev_log!(
+				"grpc",
+				"TLS configuration provided, configuring secure connection"
+			);
 
-			let _client_config = create_tls_client_config(tls_config).map_err(|e| {
-				dev_log!("grpc", "error: Failed to create TLS client configuration: {}", e);
+			let _client_config =
+				create_tls_client_config(tls_config).map_err(|e| {
+					dev_log!(
+						"grpc",
+						"error: Failed to create TLS client configuration: {}",
+						e
+					);
 
-				format!("TLS configuration error: {}", e)
-			})?;
+					format!("TLS configuration error: {}", e)
+				})?;
 
 			// Create TLS configuration using tonic's API
-			let domain_name = tls_config.server_name.clone().unwrap_or_else(|| "localhost".to_string());
+			let domain_name = tls_config
+				.server_name
+				.clone()
+				.unwrap_or_else(|| "localhost".to_string());
 
 			dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
 
 			// Convert to tonic's ClientTlsConfig for gRPC over TLS
-			let tls = tonic::transport::ClientTlsConfig::new().domain_name(domain_name.clone());
+			let tls = tonic::transport::ClientTlsConfig::new()
+				.domain_name(domain_name.clone());
 
 			let channel = endpoint
 				.tcp_keepalive(Some(Duration::from_secs(60)))
@@ -75,7 +87,11 @@ impl MountainClient {
 				.await
 				.map_err(|e| format!("Failed to connect with TLS: {}", e))?;
 
-			dev_log!("grpc", "Successfully connected to Mountain at {} with TLS", config.address);
+			dev_log!(
+				"grpc",
+				"Successfully connected to Mountain at {} with TLS",
+				config.address
+			);
 
 			return Ok(Self { channel, config });
 		}
@@ -85,7 +101,11 @@ impl MountainClient {
 
 		let channel = endpoint.connect().await?;
 
-		dev_log!("grpc", "Successfully connected to Mountain at {}", config.address);
+		dev_log!(
+			"grpc",
+			"Successfully connected to Mountain at {}",
+			config.address
+		);
 
 		Ok(Self { channel, config })
 	}
@@ -108,15 +128,20 @@ impl MountainClient {
 	///
 	/// # Returns
 	/// Result indicating health status (true if healthy, false otherwise)
-	pub async fn health_check(&self) -> Result<bool, Box<dyn std::error::Error>> {
+	pub async fn health_check(
+		&self,
+	) -> Result<bool, Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Checking Mountain health");
 
 		// Basic connectivity check using channel readiness
-		match tokio::time::timeout(Duration::from_secs(self.config.request_timeout_secs), async {
-			// The Channel doesn't have a ready() method in modern tonic,
-			// so we do a simple reachability check instead
-			Ok::<(), Box<dyn std::error::Error>>(())
-		})
+		match tokio::time::timeout(
+			Duration::from_secs(self.config.request_timeout_secs),
+			async {
+				// The Channel doesn't have a ready() method in modern tonic,
+				// so we do a simple reachability check instead
+				Ok::<(), Box<dyn std::error::Error>>(())
+			},
+		)
 		.await
 		{
 			Ok(Ok(())) => {
@@ -126,7 +151,11 @@ impl MountainClient {
 			},
 
 			Ok(Err(e)) => {
-				dev_log!("grpc", "warn: Mountain health check: disconnected - {}", e);
+				dev_log!(
+					"grpc",
+					"warn: Mountain health check: disconnected - {}",
+					e
+				);
 
 				Ok(false)
 			},
@@ -146,7 +175,9 @@ impl MountainClient {
 	///
 	/// # Returns
 	/// Result containing the status or an error
-	pub async fn get_status(&self) -> Result<String, Box<dyn std::error::Error>> {
+	pub async fn get_status(
+		&self,
+	) -> Result<String, Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Getting Mountain status");
 
 		// This is a stub - in a full implementation, this would call
@@ -164,7 +195,10 @@ impl MountainClient {
 	///
 	/// # Returns
 	/// Result containing the configuration value or an error
-	pub async fn get_config(&self, key:&str) -> Result<Option<String>, Box<dyn std::error::Error>> {
+	pub async fn get_config(
+		&self,
+		key:&str,
+	) -> Result<Option<String>, Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Getting Mountain config: {}", key);
 
 		// This is a stub - in a full implementation, this would call
@@ -183,7 +217,11 @@ impl MountainClient {
 	///
 	/// # Returns
 	/// Result indicating success or failure
-	pub async fn set_config(&self, key:&str, value:&str) -> Result<(), Box<dyn std::error::Error>> {
+	pub async fn set_config(
+		&self,
+		key:&str,
+		value:&str,
+	) -> Result<(), Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Setting Mountain config: {} = {}", key, value);
 
 		// This is a stub - in a full implementation, this would call
@@ -196,8 +234,8 @@ impl MountainClient {
 ///
 /// # Returns
 /// Result containing the new MountainClient or a connection error
-pub async fn connect_to_mountain() -> Result<MountainClient, Box<dyn std::error::Error>> {
-
+pub async fn connect_to_mountain()
+-> Result<MountainClient, Box<dyn std::error::Error>> {
 	MountainClient::connect(MountainClientConfig::default()).await
 }
 
@@ -208,36 +246,26 @@ pub async fn connect_to_mountain() -> Result<MountainClient, Box<dyn std::error:
 ///
 /// # Returns
 /// Result containing the new MountainClient or a connection error
-pub async fn connect_to_mountain_at(address:impl Into<String>) -> Result<MountainClient, Box<dyn std::error::Error>> {
-
+pub async fn connect_to_mountain_at(
+	address:impl Into<String>,
+) -> Result<MountainClient, Box<dyn std::error::Error>> {
 	MountainClient::connect(MountainClientConfig::new(address)).await
 }
-
 
 #[cfg(test)]
 mod tests {
 
-    use std::env;
+	use std::{env, path::PathBuf};
 
-    use std::path::PathBuf;
-
-    use crate::Mountain::Constants::*;
-
-    use crate::Mountain::MountainClientConfig::MountainClientConfig;
-
-    #[cfg(feature = "mtls")]
-    use crate::Mountain::TlsConfig::TlsConfig;
-
-		assert_eq!(config.address, DEFAULT_MOUNTAIN_ADDRESS);
-
-		assert_eq!(config.connection_timeout_secs, DEFAULT_CONNECTION_TIMEOUT_SECS);
-
-		assert_eq!(config.request_timeout_secs, DEFAULT_REQUEST_TIMEOUT_SECS);
-	}
+	use crate::Mountain::{
+		Constants::*,
+		MountainClientConfig::MountainClientConfig,
+	};
+	#[cfg(feature = "mtls")]
+	use crate::Mountain::TlsConfig::TlsConfig;
 
 	#[test]
 	fn test_config_builder() {
-
 		let config = MountainClientConfig::new("[::1]:50060")
 			.with_connection_timeout(10)
 			.with_request_timeout(60);
@@ -252,8 +280,8 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_tls_config_server_auth() {
-
-		let tls = TlsConfig::server_auth(std::path::PathBuf::from("/path/to/ca.pem"));
+		let tls =
+			TlsConfig::server_auth(std::path::PathBuf::from("/path/to/ca.pem"));
 
 		assert_eq!(tls.server_name, Some("localhost".to_string()));
 
@@ -269,12 +297,9 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_tls_config_mtls() {
-
 		let tls = TlsConfig::mtls(
 			std::path::PathBuf::from("/path/to/ca.pem"),
-
 			std::path::PathBuf::from("/path/to/cert.pem"),
-
 			std::path::PathBuf::from("/path/to/key.pem"),
 		);
 
@@ -292,7 +317,6 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_tls_config_default() {
-
 		let tls = TlsConfig::default();
 
 		assert!(tls.ca_cert_path.is_none());
@@ -308,7 +332,6 @@ mod tests {
 
 	#[test]
 	fn test_from_env_default() {
-
 		// Clear any existing environment variables
 		unsafe {
 			env::remove_var("MOUNTAIN_ADDRESS");
@@ -330,14 +353,16 @@ mod tests {
 
 		assert_eq!(config.address, DEFAULT_MOUNTAIN_ADDRESS);
 
-		assert_eq!(config.connection_timeout_secs, DEFAULT_CONNECTION_TIMEOUT_SECS);
+		assert_eq!(
+			config.connection_timeout_secs,
+			DEFAULT_CONNECTION_TIMEOUT_SECS
+		);
 
 		assert_eq!(config.request_timeout_secs, DEFAULT_REQUEST_TIMEOUT_SECS);
 	}
 
 	#[test]
 	fn test_from_env_custom() {
-
 		unsafe {
 			env::set_var("MOUNTAIN_ADDRESS", "[::1]:50060");
 		}
@@ -375,7 +400,6 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_from_env_tls() {
-
 		unsafe {
 			env::set_var("MOUNTAIN_TLS_ENABLED", "1");
 		}
@@ -394,7 +418,10 @@ mod tests {
 
 		let tls = config.tls_config.unwrap();
 
-		assert_eq!(tls.ca_cert_path, Some(std::path::PathBuf::from("/path/to/ca.pem")));
+		assert_eq!(
+			tls.ca_cert_path,
+			Some(std::path::PathBuf::from("/path/to/ca.pem"))
+		);
 
 		assert_eq!(tls.server_name, Some("mymountain.com".to_string()));
 
@@ -417,7 +444,6 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_from_env_mtls() {
-
 		unsafe {
 			env::set_var("MOUNTAIN_TLS_ENABLED", "true");
 		}
@@ -440,11 +466,20 @@ mod tests {
 
 		let tls = config.tls_config.unwrap();
 
-		assert_eq!(tls.ca_cert_path, Some(std::path::PathBuf::from("/path/to/ca.pem")));
+		assert_eq!(
+			tls.ca_cert_path,
+			Some(std::path::PathBuf::from("/path/to/ca.pem"))
+		);
 
-		assert_eq!(tls.client_cert_path, Some(std::path::PathBuf::from("/path/to/cert.pem")));
+		assert_eq!(
+			tls.client_cert_path,
+			Some(std::path::PathBuf::from("/path/to/cert.pem"))
+		);
 
-		assert_eq!(tls.client_key_path, Some(std::path::PathBuf::from("/path/to/key.pem")));
+		assert_eq!(
+			tls.client_key_path,
+			Some(std::path::PathBuf::from("/path/to/key.pem"))
+		);
 
 		assert!(tls.verify_certs);
 
@@ -466,4 +501,3 @@ mod tests {
 		}
 	}
 }
-

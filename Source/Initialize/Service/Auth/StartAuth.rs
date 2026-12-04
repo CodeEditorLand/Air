@@ -4,9 +4,9 @@
 //!
 //! ## Role in Air Architecture
 //!
-//! Initializes the authentication service that handles user authentication tokens,
-//! cryptographic operations, and secure credential management. The auth service
-//! provides the security foundation for all authenticated operations.
+//! Initializes the authentication service that handles user authentication
+//! tokens, cryptographic operations, and secure credential management. The auth
+//! service provides the security foundation for all authenticated operations.
 //!
 //! ## Primary Responsibility
 //!
@@ -14,9 +14,9 @@
 //!
 //! ## Secondary Responsibilities
 //!
-/// - Initialize cryptographic keys and keyrings
-/// - Configure authentication providers
-/// - Set up secure credential storage
+//! - Initialize cryptographic keys and keyrings
+//! - Configure authentication providers
+//! - Set up secure credential storage
 //!
 //! ## Dependencies
 //!
@@ -25,7 +25,8 @@
 //! - `tokio::time` - Timeout handling
 //!
 //! **Internal Modules:**
-//! - `AirLibrary::Authentication::AuthenticationService` - Auth service implementation
+//! - `AirLibrary::Authentication::AuthenticationService` - Auth service
+//!   implementation
 //! - `AirLibrary::ApplicationState` - Shared application state
 //!
 //! ## Dependents
@@ -35,38 +36,35 @@
 //!
 //! ## VSCode Pattern Reference
 //!
-/// Inspired by VSCode's authentication service in
-/// `src/vs/workbench/services/authentication/common/authenticationService.ts`
-///
+//! Inspired by VSCode's authentication service in
+//! `src/vs/workbench/services/authentication/common/authenticationService.ts`
+//!
 //! ## Security Considerations
 //!
-/// - Authentication service handles sensitive credentials
-/// - Keys are stored securely in keyring
-/// - Timeout prevents resource exhaustion
+//! - Authentication service handles sensitive credentials
+//! - Keys are stored securely in keyring
+//! - Timeout prevents resource exhaustion
 //! - All operations are defensive and validate inputs
 //!
 //! ## Performance Considerations
 //!
-/// - Initialization is done once at startup
-/// - Cached token validation for performance
-/// - Async operations don't block daemon startup
+//! - Initialization is done once at startup
+//! - Cached token validation for performance
+//! - Async operations don't block daemon startup
 //!
 //! ## Error Handling Strategy
-///
 /// - Returns descriptive errors for initialization failures
 /// - Timeout prevents hanging on slow operations
 /// - Errors are fatal to boot as auth is critical
-
 use std::sync::Arc;
-
 use std::time::Duration;
 
-use crate::dev_log;
-
 use AirLibrary::{
-    ApplicationState,
-    Authentication::AuthenticationService::AuthenticationService,
+	ApplicationState,
+	Authentication::AuthenticationService::AuthenticationService,
 };
+
+use crate::dev_log;
 
 /// Start the authentication service
 ///
@@ -103,47 +101,58 @@ use AirLibrary::{
 /// - Implement token revocation
 /// - Add biometric authentication support
 pub async fn StartAuth(
-    app_state: Arc<crate::ApplicationState::ApplicationState::Struct>,
+	app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 ) -> Result<Arc<AuthenticationService>, String> {
+	dev_log!("lifecycle", "[Auth] Starting authentication service...");
 
-    dev_log!("lifecycle", "[Auth] Starting authentication service...");    
+	// Initialize auth service with timeout
+	let auth_result = tokio::time::timeout(
+		Duration::from_secs(10),
+		AuthenticationService::new(app_state.clone()),
+	)
+	.await;
 
-    // Initialize auth service with timeout
-    let auth_result = tokio::time::timeout(
-        Duration::from_secs(10),
+	match auth_result {
+		Ok(Ok(service)) => {
+			dev_log!(
+				"lifecycle",
+				"[Auth] Authentication service initialized successfully"
+			);
 
-        AuthenticationService::new(app_state.clone())
-    ).await;
-    
-    match auth_result {
+			Ok(Arc::new(service))
+		},
 
-        Ok(Ok(service)) => {
+		Ok(Err(e)) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Auth] Failed to initialize authentication service: {}",
+				e
+			);
 
-            dev_log!("lifecycle", "[Auth] Authentication service initialized successfully");            Ok(Arc::new(service))
-        }
+			Err(format!("Authentication service initialization failed: {}", e))
+		},
 
-        Ok(Err(e)) => {
+		Err(_) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Auth] Authentication service initialization timed out"
+			);
 
-            dev_log!("lifecycle", "error: [Auth] Failed to initialize authentication service: {}", e);            Err(format!("Authentication service initialization failed: {}", e))
-        }
-
-        Err(_) => {
-
-            dev_log!("lifecycle", "error: [Auth] Authentication service initialization timed out");            Err("Authentication service initialization timed out".to_string())
-        }
-    }
+			Err("Authentication service initialization timed out".to_string())
+		},
+	}
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    #[ignore] // Requires actual app state
-    async fn test_start_auth() {
+	use super::*;
 
-        // This test requires proper application state setup
-        // and is ignored for automated test runs.
-    }
+	#[test]
+	#[ignore] // Requires actual app state
+	async fn test_start_auth() {
+
+		// This test requires proper application state setup
+		// and is ignored for automated test runs.
+	}
 }

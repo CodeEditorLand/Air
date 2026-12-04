@@ -4,13 +4,13 @@
 //!
 //! ## Role in Air Architecture
 //!
-//! Initializes the file indexer that maintains a searchable index of project files
-//! for code navigation features like "Go to Definition" and "Find All References."
-//! The indexer enables fast file searching and symbol extraction.
+//! Initializes the file indexer that maintains a searchable index of project
+//! files for code navigation features like "Go to Definition" and "Find All
+//! References." The indexer enables fast file searching and symbol extraction.
 //!
 //! ## Primary Responsibility
 //!
-/// Create and initialize the file indexer for code navigation and search.
+//! Create and initialize the file indexer for code navigation and search.
 //!
 //! ## Secondary Responsibilities
 //!
@@ -56,22 +56,16 @@
 //! - Corrupted indexes are automatically rebuilt
 //! - Temporary errors are retried automatically
 
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
-use std::time::Duration;
+use AirLibrary::{ApplicationState, Indexing::FileIndexer::FileIndexer};
 
 use crate::dev_log;
-
-use AirLibrary::{
-    ApplicationState,
-    Indexing::FileIndexer::FileIndexer,
-};
 
 /// Start the file indexer
 ///
 /// Initializes the file indexer with support for background file scanning,
-//! incremental updates, and fast search operations for code navigation.
-///
+// incremental updates, and fast search operations for code navigation.
 /// # Arguments
 ///
 /// * `app_state` - Shared application state for cross-service coordination
@@ -83,69 +77,78 @@ use AirLibrary::{
 /// # Errors
 ///
 /// Returns an error if:
-//! - Service initialization fails
-//! - Symbol parser setup fails
-//! - Initialization timeout occurs
-//!
-//! # Timeout
-//!
+// - Service initialization fails
+// - Symbol parser setup fails
+// - Initialization timeout occurs
+//
+// # Timeout
 /// A 10-second timeout is applied to prevent hanging on slow operations.
-///
-//! # Indexing Features
-//!
-//! - **Incremental**: File watching for real-time updates
-//! - **Parallel**: Multi-threaded directory scanning
-//! - **Symbol Extraction**: Classes, functions, and methods
-//! - **Fast Search**: Inverted index for quick lookups
-//! - **Exclusion Patterns**: Respects .gitignore and custom excludes
-//!
-//! # FUTURE Enhancements
-//! - Add language-specific parsing optimizations
-//! - Implement fuzzy search capability
-//! - Add symbol relationship tracking
+// # Indexing Features
+//
+// - **Incremental**: File watching for real-time updates
+// - **Parallel**: Multi-threaded directory scanning
+// - **Symbol Extraction**: Classes, functions, and methods
+// - **Fast Search**: Inverted index for quick lookups
+// - **Exclusion Patterns**: Respects .gitignore and custom excludes
+//
+// # FUTURE Enhancements
+// - Add language-specific parsing optimizations
+// - Implement fuzzy search capability
+// - Add symbol relationship tracking
 
 pub async fn StartIndex(
-    app_state: Arc<crate::ApplicationState::ApplicationState::Struct>,
+	app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 ) -> Result<Arc<FileIndexer>, String> {
+	dev_log!("lifecycle", "[Index] Starting file indexer...");
 
-    dev_log!("lifecycle", "[Index] Starting file indexer...");    
+	// Initialize file indexer with timeout
+	let indexer_result = tokio::time::timeout(
+		Duration::from_secs(10),
+		FileIndexer::new(app_state.clone()),
+	)
+	.await;
 
-    // Initialize file indexer with timeout
-    let indexer_result = tokio::time::timeout(
-        Duration::from_secs(10),
+	match indexer_result {
+		Ok(Ok(indexer)) => {
+			dev_log!(
+				"lifecycle",
+				"[Index] File indexer initialized successfully"
+			);
 
-        FileIndexer::new(app_state.clone())
-    ).await;
-    
-    match indexer_result {
+			Ok(Arc::new(indexer))
+		},
 
-        Ok(Ok(indexer)) => {
+		Ok(Err(e)) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Index] Failed to initialize file indexer: {}",
+				e
+			);
 
-            dev_log!("lifecycle", "[Index] File indexer initialized successfully");            Ok(Arc::new(indexer))
-        }
+			Err(format!("File indexer initialization failed: {}", e))
+		},
 
-        Ok(Err(e)) => {
+		Err(_) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Index] File indexer initialization timed out"
+			);
 
-            dev_log!("lifecycle", "error: [Index] Failed to initialize file indexer: {}", e);            Err(format!("File indexer initialization failed: {}", e))
-        }
-
-        Err(_) => {
-
-            dev_log!("lifecycle", "error: [Index] File indexer initialization timed out");            Err("File indexer initialization timed out".to_string())
-        }
-    }
+			Err("File indexer initialization timed out".to_string())
+		},
+	}
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    #[ignore] // Requires actual app state
-    async fn test_start_index() {
+	use super::*;
 
-        // This test requires proper application state setup
-        // and is ignored for automated test runs.
-    }
+	#[test]
+	#[ignore] // Requires actual app state
+	async fn test_start_index() {
+
+		// This test requires proper application state setup
+		// and is ignored for automated test runs.
+	}
 }

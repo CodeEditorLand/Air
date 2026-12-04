@@ -4,9 +4,10 @@
 //!
 //! ## Role in Air Architecture
 //!
-//! Parses command-line arguments into daemon configuration or CLI commands. The parser
-//! handles two modes: (1) CLI mode for commands like status/restart, and (2) daemon
-//! mode for starting the background service with optional config/bind arguments.
+//! Parses command-line arguments into daemon configuration or CLI commands. The
+//! parser handles two modes: (1) CLI mode for commands like status/restart, and
+//! (2) daemon mode for starting the background service with optional
+//! config/bind arguments.
 //!
 //! ## Primary Responsibility
 //!
@@ -53,9 +54,7 @@
 //! - Unknown flags are logged but ignored
 //! - Partial inputs are rejected completely
 
-use AirLibrary::CLI::CliParser::CliParser;
-
-use AirLibrary::CLI::CommandTypes::Command;
+use AirLibrary::CLI::{CliParser::CliParser, CommandTypes::Command};
 
 use crate::dev_log;
 
@@ -63,15 +62,14 @@ use crate::dev_log;
 ///
 /// Contains the results of parsing command-line arguments.
 pub struct ParsedArguments {
+	/// Optional path to configuration file
+	pub config_path:Option<String>,
 
-    /// Optional path to configuration file
-    pub config_path: Option<String>,
+	/// Optional bind address for gRPC server
+	pub bind_address:Option<String>,
 
-    /// Optional bind address for gRPC server
-    pub bind_address: Option<String>,
-
-    /// Optional CLI command to execute (skips daemon mode)
-    pub command: Option<Command>,
+	/// Optional CLI command to execute (skips daemon mode)
+	pub command:Option<Command>,
 }
 
 /// Parse command-line arguments into daemon config or CLI command
@@ -89,211 +87,208 @@ pub struct ParsedArguments {
 ///
 /// Recognized commands:
 /// - `status` - Show daemon status
-//! - `restart` - Restart daemon or service
-//! - `config` - Configuration management
-//! - `metrics` - Show performance metrics
-//! - `logs` - View log files
-//! - `debug` - Debug utilities
-//! - `help` - Show help information
-//! - `version` - Show version info
-//!
-//! # Daemon Arguments
-//!
-//! - `--config` / `-c` - Path to configuration file
-//! - `--bind` / `-b` - Bind address for gRPC server
-//!
-//! # Examples
-//!
-//! ```bash
-//! # CLI mode
-//! Air status              # Show daemon status
-//! Air version             # Show version
-//! Air config get log.level # Get config value
-//!
-//! # Daemon mode
-//! Air --daemon            # Start with defaults
-//! Air --config /path/to/Air.toml
-//! Air --bind 0.0.0.0:50053
-//! ```
-//!
-//! # FUTURE Enhancements
-//! - Add `--validate-config` flag
-//! - Add `--daemon` flag for explicit daemon mode
-//! - Make flags case-insensitive
+// - `restart` - Restart daemon or service
+// - `config` - Configuration management
+// - `metrics` - Show performance metrics
+// - `logs` - View log files
+// - `debug` - Debug utilities
+// - `help` - Show help information
+// - `version` - Show version info
+//
+// # Daemon Arguments
+//
+// - `--config` / `-c` - Path to configuration file
+// - `--bind` / `-b` - Bind address for gRPC server
+//
+// # Examples
+//
+// ```bash
+// # CLI mode
+// Air status              # Show daemon status
+// Air version             # Show version
+// Air config get log.level # Get config value
+//
+// # Daemon mode
+// Air --daemon            # Start with defaults
+// Air --config /path/to/Air.toml
+// Air --bind 0.0.0.0:50053
+// ```
+//
+// # FUTURE Enhancements
+// - Add `--validate-config` flag
+// - Add `--daemon` flag for explicit daemon mode
+// - Make flags case-insensitive
 
 pub fn ParseArguments() -> ParsedArguments {
+	// Defensive: Ensure args collection is not extremely large
+	let args:Vec<String> = std::env::args().collect();
 
-    // Defensive: Ensure args collection is not extremely large
-    let args: Vec<String> = std::env::args().collect();
-    
-    // Safety: Limit argument length to prevent potential DoS
-    if args.len() > 1024 {
+	// Safety: Limit argument length to prevent potential DoS
+	if args.len() > 1024 {
+		eprintln!("[ERROR] Too many command line arguments (max: 1024)");
 
-        eprintln!("[ERROR] Too many command line arguments (max: 1024)");
+		std::process::exit(1);
+	}
 
-        std::process::exit(1);
-    }
-    
-    // Safety: Validate each argument length
-    for (i, arg) in args.iter().enumerate() {
+	// Safety: Validate each argument length
+	for (i, arg) in args.iter().enumerate() {
+		if arg.len() > 4096 {
+			eprintln!(
+				"[ERROR] Argument at position {} is too long (max: 4096 \
+				 characters)",
+				i
+			);
 
-        if arg.len() > 4096 {
+			std::process::exit(1);
+		}
+	}
 
-            eprintln!("[ERROR] Argument at position {} is too long (max: 4096 characters)", i);
+	dev_log!(
+		"lifecycle",
+		"parsing command-line arguments ({} args)",
+		args.len()
+	);
 
-            std::process::exit(1);
-        }
-    }
-    
-    dev_log!("lifecycle", "parsing command-line arguments ({} args)", args.len());
-    
-    // Check if we're running with CLI command (first arg is a known command)
-    if args.len() > 1 {
+	// Check if we're running with CLI command (first arg is a known command)
+	if args.len() > 1 {
+		match args[1].as_str() {
+			"status" | "restart" | "config" | "metrics" | "logs" | "debug"
+			| "help" | "version" | "-h" | "--help" | "-v" | "--version" => {
+				// Parse CLI command with error handling
+				match CliParser::parse(args.clone()) {
+					Ok(cmd) => {
+						dev_log!("lifecycle", "CLI command parsed: {:?}", cmd);
 
-        match args[1].as_str() {
+						return ParsedArguments {
+							config_path:None,
 
-            "status" | "restart" | "config" | "metrics" | "logs" | "debug" |
-            "help" | "version" | "-h" | "--help" | "-v" | "--version" => {
+							bind_address:None,
 
-                // Parse CLI command with error handling
-                match CliParser::parse(args.clone()) {
+							command:Some(cmd),
+						};
+					},
 
-                    Ok(cmd) => {
+					Err(e) => {
+						eprintln!("[ERROR] Error parsing CLI command: {}", e);
 
-                        dev_log!("lifecycle", "CLI command parsed: {:?}", cmd);
+						eprintln!(
+							"[ERROR] Run 'Air help' for usage information"
+						);
 
-                        return ParsedArguments {
+						std::process::exit(1);
+					},
+				}
+			},
 
-                            config_path: None,
+			_ => {},
+		}
+	}
 
-                            bind_address: None,
+	// Parse as daemon arguments with validation
+	let mut config_path:Option<String> = None;
 
-                            command: Some(cmd),
-                        };
-                    }
+	let mut bind_address:Option<String> = None;
 
-                    Err(e) => {
+	let mut i = 0;
 
-                        eprintln!("[ERROR] Error parsing CLI command: {}", e);
+	while i < args.len() {
+		match args[i].as_str() {
+			"--config" | "-c" => {
+				if i + 1 < args.len() {
+					let path = &args[i + 1];
 
-                        eprintln!("[ERROR] Run 'Air help' for usage information");
+					// Validate path doesn't contain suspicious characters
+					if path.contains("..") || path.contains('\0') {
+						eprintln!(
+							"[ERROR] Invalid config path: contains '..' or \
+							 null character"
+						);
 
-                        std::process::exit(1);
-                    }
-                }
-            }
+						std::process::exit(1);
+					}
 
-            _ => {}
-        }
-    }
-    
-    // Parse as daemon arguments with validation
-    let mut config_path: Option<String> = None;
+					config_path = Some(path.clone());
 
-    let mut bind_address: Option<String> = None;
-    
-    let mut i = 0;
+					dev_log!("lifecycle", "config path: {}", path);
 
-    while i < args.len() {
+					i += 1;
+				} else {
+					eprintln!("[ERROR] --config flag requires a path argument");
 
-        match args[i].as_str() {
+					std::process::exit(1);
+				}
+			},
 
-            "--config" | "-c" => {
+			"--bind" | "-b" => {
+				if i + 1 < args.len() {
+					let addr = &args[i + 1];
 
-                if i + 1 < args.len() {
+					// Basic validation of address format
+					if addr.is_empty() || addr.len() > 256 {
+						eprintln!(
+							"[ERROR] Invalid bind address: must be 1-256 \
+							 characters"
+						);
 
-                    let path = &args[i + 1];
+						std::process::exit(1);
+					}
 
-                    // Validate path doesn't contain suspicious characters
-                    if path.contains("..") || path.contains('\0') {
+					// Full validation happens during bind, but check for null
+					// characters
+					if addr.contains('\0') {
+						eprintln!(
+							"[ERROR] Invalid bind address: contains null \
+							 character"
+						);
 
-                        eprintln!("[ERROR] Invalid config path: contains '..' or null character");
+						std::process::exit(1);
+					}
 
-                        std::process::exit(1);
-                    }
+					bind_address = Some(addr.clone());
 
-                    config_path = Some(path.clone());
+					dev_log!("lifecycle", "bind address: {}", addr);
 
-                    dev_log!("lifecycle", "config path: {}", path);
+					i += 1;
+				} else {
+					eprintln!(
+						"[ERROR] --bind flag requires an address argument"
+					);
 
-                    i += 1;
-                } else {
+					std::process::exit(1);
+				}
+			},
 
-                    eprintln!("[ERROR] --config flag requires a path argument");
+			_ => {
 
-                    std::process::exit(1);
-                }
-            },
+				// Ignore unknown flags or positional arguments
+				// Could add warning for unknown flags if desired
+			},
+		}
 
-            "--bind" | "-b" => {
+		i += 1;
+	}
 
-                if i + 1 < args.len() {
+	dev_log!(
+		"lifecycle",
+		"daemon mode - config: {:?}, bind: {:?}",
+		config_path,
+		bind_address
+	);
 
-                    let addr = &args[i + 1];
-
-                    // Basic validation of address format
-                    if addr.is_empty() || addr.len() > 256 {
-
-                        eprintln!("[ERROR] Invalid bind address: must be 1-256 characters");
-
-                        std::process::exit(1);
-                    }
-
-                    // Full validation happens during bind, but check for null characters
-                    if addr.contains('\0') {
-
-                        eprintln!("[ERROR] Invalid bind address: contains null character");
-
-                        std::process::exit(1);
-                    }
-
-                    bind_address = Some(addr.clone());
-
-                    dev_log!("lifecycle", "bind address: {}", addr);
-
-                    i += 1;
-                } else {
-
-                    eprintln!("[ERROR] --bind flag requires an address argument");
-
-                    std::process::exit(1);
-                }
-            },
-
-            _ => {
-
-                // Ignore unknown flags or positional arguments
-                // Could add warning for unknown flags if desired
-            }
-        }
-
-        i += 1;
-    }
-    
-    dev_log!("lifecycle", "daemon mode - config: {:?}, bind: {:?}", config_path, bind_address);
-    
-    ParsedArguments {
-
-        config_path,
-
-        bind_address,
-
-        command: None,
-    }
+	ParsedArguments { config_path, bind_address, command:None }
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    fn test_parse_arguments_default() {
+	use super::*;
 
-        let args = vec!["Air".to_string()];
+	#[test]
+	fn test_parse_arguments_default() {
+		let args = vec!["Air".to_string()];
 
-        let parsed = ParsedArguments();
+		let parsed = ParsedArguments();
 
-        assert!(parsed.command.is_none());
-    }
+		assert!(parsed.command.is_none());
+	}
 }

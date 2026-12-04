@@ -65,7 +65,7 @@ use AirLibrary::CLI::CommandTypes::Command;
 /// potentially malicious input patterns before execution.
 ///
 /// # Arguments
-//!
+//
 /// * `cmd` - Reference to the Command to validate
 ///
 /// # Returns
@@ -73,153 +73,131 @@ use AirLibrary::CLI::CommandTypes::Command;
 /// Returns `Ok(())` if valid, error with description otherwise.
 ///
 /// # Validation Rules
-//!
-//! - Help command name: max 128 characters
-//! - Service names: 1-64 characters
-//! - Configuration keys: 1-256 characters, no null or newline
-//! - Configuration values: max 8192 characters
-//! - Config paths: 1-512 characters, no path traversal
-//! - Log filter strings: 1-512 characters
-//! - Log tail count: 1-10000 lines
-//!
-//! # FUTURE Enhancements
-//! - Add timeout parameter validation
-//! - Add rate limit checks for commands
-//! - Implement command permission checks
-//!
-pub fn ValidateCommand(cmd: &Command) -> Result<(), String> {
+// - Help command name: max 128 characters
+// - Service names: 1-64 characters
+// - Configuration keys: 1-256 characters, no null or newline
+// - Configuration values: max 8192 characters
+// - Config paths: 1-512 characters, no path traversal
+// - Log filter strings: 1-512 characters
+// - Log tail count: 1-10000 lines
+//
+// # FUTURE Enhancements
+// - Add timeout parameter validation
+// - Add rate limit checks for commands
+// - Implement command permission checks
+//
+pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
+	match cmd {
+		Command::Help { command } => {
+			if let Some(ref cmd) = command {
+				if cmd.len() > 128 {
+					return Err("Command name too long (max: 128)".to_string());
+				}
+			}
+		},
 
-    match cmd {
+		Command::Status { service, .. } => {
+			if let Some(ref svc) = service {
+				if svc.is_empty() || svc.len() > 64 {
+					return Err(
+						"Service name must be 1-64 characters".to_string()
+					);
+				}
+			}
+		},
 
-        Command::Help { command } => {
+		Command::Restart { service, .. } => {
+			if let Some(ref svc) = service {
+				if svc.is_empty() || svc.len() > 64 {
+					return Err(
+						"Service name must be 1-64 characters".to_string()
+					);
+				}
+			}
+		},
 
-            if let Some(ref cmd) = command {
+		Command::Config(_) => {
 
-                if cmd.len() > 128 {
+			// Config sub-commands have their own validation
+		},
 
-                    return Err("Command name too long (max: 128)".to_string());
-                }
-            }
-        }
+		Command::Metrics { service, .. } => {
+			if let Some(ref svc) = service {
+				if svc.is_empty() || svc.len() > 64 {
+					return Err(
+						"Service name must be 1-64 characters".to_string()
+					);
+				}
+			}
+		},
 
-        Command::Status { service, .. } => {
+		Command::Logs { service, tail, filter, .. } => {
+			if let Some(ref svc) = service {
+				if svc.is_empty() || svc.len() > 64 {
+					return Err(
+						"Service name must be 1-64 characters".to_string()
+					);
+				}
+			}
 
-            if let Some(ref svc) = service {
+			if let Some(n) = tail {
+				if n < 1 || n > 10000 {
+					return Err("Tail count must be 1-10000 lines".to_string());
+				}
+			}
 
-                if svc.is_empty() || svc.len() > 64 {
+			if let Some(ref f) = filter {
+				if f.is_empty() || f.len() > 512 {
+					return Err(
+						"Filter string must be 1-512 characters".to_string()
+					);
+				}
+			}
+		},
 
-                    return Err("Service name must be 1-64 characters".to_string());
-                }
-            }
-        }
+		Command::Debug(_) => {
 
-        Command::Restart { service, .. } => {
+			// Debug sub-commands have their own validation
+		},
 
-            if let Some(ref svc) = service {
+		Command::Version => {
 
-                if svc.is_empty() || svc.len() > 64 {
+			// No parameters to validate
+		},
+	}
 
-                    return Err("Service name must be 1-64 characters".to_string());
-                }
-            }
-        }
-
-        Command::Config(_) => {
-
-            // Config sub-commands have their own validation
-        }
-
-        Command::Metrics { service, .. } => {
-
-            if let Some(ref svc) = service {
-
-                if svc.is_empty() || svc.len() > 64 {
-
-                    return Err("Service name must be 1-64 characters".to_string());
-                }
-            }
-        }
-
-        Command::Logs { service, tail, filter, .. } => {
-
-            if let Some(ref svc) = service {
-
-                if svc.is_empty() || svc.len() > 64 {
-
-                    return Err("Service name must be 1-64 characters".to_string());
-                }
-            }
-
-            if let Some(n) = tail {
-
-                if n < 1 || n > 10000 {
-
-                    return Err("Tail count must be 1-10000 lines".to_string());
-                }
-            }
-
-            if let Some(ref f) = filter {
-
-                if f.is_empty() || f.len() > 512 {
-
-                    return Err("Filter string must be 1-512 characters".to_string());
-                }
-            }
-        }
-
-        Command::Debug(_) => {
-
-            // Debug sub-commands have their own validation
-        }
-
-        Command::Version => {
-
-            // No parameters to validate
-        }
-    }
-
-    Ok(())
+	Ok(())
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    fn test_validate_help_command() {
+	use super::*;
 
-        let cmd = Command::Help {
+	#[test]
+	fn test_validate_help_command() {
+		let cmd = Command::Help { command:Some("version".to_string()) };
 
-            command: Some("version".to_string()),
-        };
+		assert!(ValidateCommand(&cmd).is_ok());
+	}
 
-        assert!(ValidateCommand(&cmd).is_ok());
-    }
-    
-    #[test]
-    fn test_validate_help_command_too_long() {
+	#[test]
+	fn test_validate_help_command_too_long() {
+		let cmd = Command::Help { command:Some("a".repeat(200)) };
 
-        let cmd = Command::Help {
+		assert!(ValidateCommand(&cmd).is_err());
+	}
 
-            command: Some("a".repeat(200)),
-        };
+	#[test]
+	fn test_validate_status_command_long_service() {
+		let cmd = Command::Status {
+			service:Some("a".repeat(100)),
 
-        assert!(ValidateCommand(&cmd).is_err());
-    }
-    
-    #[test]
-    fn test_validate_status_command_long_service() {
+			verbose:false,
 
-        let cmd = Command::Status {
+			json:false,
+		};
 
-            service: Some("a".repeat(100)),
-
-            verbose: false,
-
-            json: false,
-        };
-
-        assert!(ValidateCommand(&cmd).is_err());
-    }
+		assert!(ValidateCommand(&cmd).is_err());
+	}
 }

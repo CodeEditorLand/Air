@@ -10,21 +10,21 @@
 //!
 //! ## Primary Responsibility
 //!
-/// Attempt a TCP connection to verify the Air daemon is running.
+//! Attempt a TCP connection to verify the Air daemon is running.
 //!
 //! ## Secondary Responsibilities
-///
-/// - Validate daemon responds on expected port (50053)
-/// - Handle connection timeouts gracefully
+//!
+//! - Validate daemon responds on expected port (50053)
+//! - Handle connection timeouts gracefully
 //! - Provide clear error messages for connection failures
 //!
 //! ## Dependencies
-///
-/// **External Crates:**
+//!
+//! **External Crates:**
 //! - `tokio::net` - TCP connection
 //! - `tokio::time` - Timeout handling
 //!
-/// **Internal Modules:**
+//! **Internal Modules:**
 //! - `AirLibrary::DefaultBindAddress` - Default daemon address
 //!
 //! ## Dependents
@@ -32,24 +32,24 @@
 //! - `Initialize::Command::HandleCommand` - Connects for daemon commands
 //!
 //! ## VSCode Pattern Reference
-///
-/// Inspired by VSCode's server connection in
-/// `src/vs/base/node/portScanner.ts`
-///
-/// ## Security Considerations
-///
-/// - No sensitive data transmitted in connection check
-/// - Timeout prevents connection hanging attacks
 //!
-/// ## Performance Considerations
-///
-/// - Fast connection check (5 second timeout)
+//! Inspired by VSCode's server connection in
+//! `src/vs/base/node/portScanner.ts`
+//!
+//! ## Security Considerations
+//!
+//! - No sensitive data transmitted in connection check
+//! - Timeout prevents connection hanging attacks
+//!
+//! ## Performance Considerations
+//!
+//! - Fast connection check (5 second timeout)
 //! - No data transfer overhead
-///
+//!
 //! ## Error Handling Strategy
-///
-/// - Connection failures are descriptive
-/// - Timeout errors clearly identified
+//!
+//! - Connection failures are descriptive
+//! - Timeout errors clearly identified
 //! - Guidance provided for starting daemon
 
 use AirLibrary::DefaultBindAddress;
@@ -74,49 +74,48 @@ use AirLibrary::DefaultBindAddress;
 ///
 /// # FUTURE Enhancements
 /// - Implement proper gRPC client connection
-//! - Add connection timeout configuration
-//! - Implement connection pooling
-//! - Add authentication
-///
+// - Add connection timeout configuration
+// - Implement connection pooling
+// - Add authentication
 /// # Error Messages
-//!
+//
 /// - "Connection failed: {error}" - TCP connection error
-//! - "Connection timeout (5s)" - Connection did not complete in time
+// - "Connection timeout (5s)" - Connection did not complete in time
 
 pub async fn Connect() -> Result<(), String> {
+	use tokio::{
+		net::TcpStream,
+		time::{Duration, timeout},
+	};
 
-    use tokio::net::TcpStream;
+	let addr = DefaultBindAddress;
 
-    use tokio::time::{timeout, Duration};
-    
-    let addr = DefaultBindAddress;
-    
-    // Timeout: 5 seconds
-    let connection_result = timeout(Duration::from_secs(5), async {
-        TcpStream::connect(addr).await
-    }).await;
-    
-    match connection_result {
+	// Timeout: 5 seconds
+	let connection_result = timeout(Duration::from_secs(5), async {
+		TcpStream::connect(addr).await
+	})
+	.await;
 
-        Ok(Ok(_)) => Ok(()),
+	match connection_result {
+		Ok(Ok(_)) => Ok(()),
 
-        Ok(Err(e)) => Err(format!("Connection failed: {}", e)),
+		Ok(Err(e)) => Err(format!("Connection failed: {}", e)),
 
-        Err(_) => Err("Connection timeout (5s)".to_string()),
-    }
+		Err(_) => Err("Connection timeout (5s)".to_string()),
+	}
 }
 
 #[cfg(test)]
 mod tests {
 
-    use super::*;
-    
-    #[test]
-    #[ignore] // Requires running daemon
-    #[tokio::test]
-    async fn test_connect_to_daemon() {
+	use super::*;
 
-        // This test requires a running daemon
-        // and is ignored for automated test runs.
-    }
+	#[test]
+	#[ignore] // Requires running daemon
+	#[tokio::test]
+	async fn test_connect_to_daemon() {
+
+		// This test requires a running daemon
+		// and is ignored for automated test runs.
+	}
 }
