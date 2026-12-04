@@ -3,7 +3,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::{PluginMetadata::PluginMetadata, PluginSandboxConfig::PluginSandboxConfig};
+use crate::Plugins::{
+	PluginMetadata::PluginMetadata,
+	PluginSandboxConfig::PluginSandboxConfig,
+};
 
 /// Plugin manifest
 #[derive(Debug, Clone, Serialize, Deserialize)]

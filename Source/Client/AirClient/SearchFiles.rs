@@ -36,13 +36,19 @@ impl AirClient {
 
 		max_results:u32,
 	) -> Result<Vec<FileResult::Struct>, AirError> {
-		dev_log!("grpc", "[AirClient] Searching for files with query: '{}' in: {}", query, path);
+		dev_log!(
+			"grpc",
+			"[AirClient] Searching for files with query: '{}' in: {}",
+			query,
+			path
+		);
 
-		let RequestPayload = SearchRequest { request_id, query, path, max_results };
+		let RequestPayload =
+			SearchRequest { request_id, query, path, max_results };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -55,9 +61,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Search files RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Search files RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Search files RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Search files RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

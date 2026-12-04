@@ -19,5 +19,7 @@ pub struct CircuitBreakerConfig {
 }
 
 impl Default for CircuitBreakerConfig {
-	fn default() -> Self { Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 } }
+	fn default() -> Self {
+		Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 }
+	}
 }

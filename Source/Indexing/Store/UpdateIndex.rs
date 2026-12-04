@@ -95,22 +95,30 @@ pub async fn UpdateSingleFile(
 	// Check if file still exists
 	if !file_path.exists() {
 		// File was deleted, remove from index
-		crate::Indexing::State::UpdateState::RemoveFileFromIndex(index, file_path)?;
+		crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+			index, file_path,
+		)?;
 
-		dev_log!("indexing", "[UpdateIndex] Removed deleted file: {}", file_path.display());
+		dev_log!(
+			"indexing",
+			"[UpdateIndex] Removed deleted file: {}",
+			file_path.display()
+		);
 
 		return Ok(None);
 	}
 
 	// Get current file metadata
-	let current_metadata = std::fs::metadata(file_path)
-		.map_err(|e| AirError::FileSystem(format!("Failed to get file metadata: {}", e)))?;
+	let current_metadata = std::fs::metadata(file_path).map_err(|e| {
+		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
+	})?;
 
-	let current_modified = current_metadata
-		.modified()
-		.map_err(|e| AirError::FileSystem(format!("Failed to get modification time: {}", e)))?;
+	let current_modified = current_metadata.modified().map_err(|e| {
+		AirError::FileSystem(format!("Failed to get modification time: {}", e))
+	})?;
 
-	let _current_modified_time = chrono::DateTime::<chrono::Utc>::from(current_modified);
+	let _current_modified_time =
+		chrono::DateTime::<chrono::Utc>::from(current_modified);
 
 	// Check if we need to update this file
 	let needs_update = match index.files.get(file_path) {
@@ -136,14 +144,22 @@ pub async fn UpdateSingleFile(
 	}
 
 	// Scan the file
-	use crate::Indexing::{Scan::ScanFile::IndexFileInternal, State::UpdateState::UpdateIndexMetadata};
+	use crate::Indexing::{
+		Scan::ScanFile::IndexFileInternal,
+		State::UpdateState::UpdateIndexMetadata,
+	};
 
 	let (metadata, symbols) = IndexFileInternal(file_path, config, &[]).await?;
 
 	// Update the index
 	crate::Indexing::State::UpdateState::RemoveFileFromIndex(index, file_path)?;
 
-	crate::Indexing::State::UpdateState::AddFileToIndex(index, file_path.clone(), metadata.clone(), symbols)?;
+	crate::Indexing::State::UpdateState::AddFileToIndex(
+		index,
+		file_path.clone(),
+		metadata.clone(),
+		symbols,
+	)?;
 
 	// Update index metadata
 	UpdateIndexMetadata(index)?;
@@ -162,15 +178,23 @@ pub async fn UpdateSingleFile(
 }
 
 /// Update index content for a file
-pub async fn UpdateFileContent(index:&mut FileIndex, file_path:&PathBuf, metadata:&FileMetadata) -> Result<()> {
+pub async fn UpdateFileContent(
+	index:&mut FileIndex,
+
+	file_path:&PathBuf,
+
+	metadata:&FileMetadata,
+) -> Result<()> {
 	// Only index text files
-	if !metadata.mime_type.starts_with("text/") && !metadata.mime_type.contains("json") {
+	if !metadata.mime_type.starts_with("text/")
+		&& !metadata.mime_type.contains("json")
+	{
 		return Ok(());
 	}
 
-	let content = tokio::fs::read_to_string(file_path)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read file content: {}", e)))?;
+	let content = tokio::fs::read_to_string(file_path).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to read file content: {}", e))
+	})?;
 
 	// Remove file from existing content index entries
 	for (_, files) in index.content_index.iter_mut() {
@@ -178,7 +202,8 @@ pub async fn UpdateFileContent(index:&mut FileIndex, file_path:&PathBuf, metadat
 	}
 
 	// Token-based indexing
-	let tokens = crate::Indexing::Process::ProcessContent::TokenizeContent(&content);
+	let tokens =
+		crate::Indexing::Process::ProcessContent::TokenizeContent(&content);
 
 	for token in tokens {
 		if token.len() > 2 {
@@ -281,7 +306,15 @@ pub struct DebouncedUpdate {
 unsafe impl Send for DebouncedUpdate {}
 
 impl DebouncedUpdate {
-	pub fn new(file_path:PathBuf, index:&RwLock<FileIndex>, config:&IndexingConfig, duration:Duration) -> Self {
+	pub fn new(
+		file_path:PathBuf,
+
+		index:&RwLock<FileIndex>,
+
+		config:&IndexingConfig,
+
+		duration:Duration,
+	) -> Self {
 		Self {
 			file_path,
 
@@ -316,7 +349,9 @@ impl DebouncedUpdate {
 
 			let mut index = index_ref.write().await;
 
-			match UpdateSingleFile(&mut index, &self.file_path, &self.config).await {
+			match UpdateSingleFile(&mut index, &self.file_path, &self.config)
+				.await
+			{
 				Ok(_) => {
 					dev_log!(
 						"indexing",
@@ -328,7 +363,11 @@ impl DebouncedUpdate {
 				},
 
 				Err(e) => {
-					dev_log!("indexing", "warn: [UpdateIndex] Debounced update failed: {}", e);
+					dev_log!(
+						"indexing",
+						"warn: [UpdateIndex] Debounced update failed: {}",
+						e
+					);
 
 					return Err(e);
 				},
@@ -356,7 +395,11 @@ pub async fn ProcessWatcherEvent(
 	for file_path in event.paths {
 		match event.kind {
 			notify::EventKind::Create(notify::event::CreateKind::File) => {
-				dev_log!("indexing", "[UpdateIndex] File created: {}", file_path.display());
+				dev_log!(
+					"indexing",
+					"[UpdateIndex] File created: {}",
+					file_path.display()
+				);
 
 				if UpdateSingleFile(index, &file_path, config).await.is_ok() {
 					updated += 1;
@@ -364,8 +407,14 @@ pub async fn ProcessWatcherEvent(
 			},
 
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-			| notify::EventKind::Modify(notify::event::ModifyKind::Name(notify::event::RenameMode::Both)) => {
-				dev_log!("indexing", "[UpdateIndex] File modified: {}", file_path.display());
+			| notify::EventKind::Modify(notify::event::ModifyKind::Name(
+				notify::event::RenameMode::Both,
+			)) => {
+				dev_log!(
+					"indexing",
+					"[UpdateIndex] File modified: {}",
+					file_path.display()
+				);
 
 				if UpdateSingleFile(index, &file_path, config).await.is_ok() {
 					updated += 1;
@@ -373,9 +422,17 @@ pub async fn ProcessWatcherEvent(
 			},
 
 			notify::EventKind::Remove(notify::event::RemoveKind::File) => {
-				dev_log!("indexing", "[UpdateIndex] File removed: {}", file_path.display());
+				dev_log!(
+					"indexing",
+					"[UpdateIndex] File removed: {}",
+					file_path.display()
+				);
 
-				if super::super::State::UpdateState::RemoveFileFromIndex(index, &file_path).is_ok() {
+				if super::super::State::UpdateState::RemoveFileFromIndex(
+					index, &file_path,
+				)
+				.is_ok()
+				{
 					removed += 1;
 				}
 			},
@@ -417,7 +474,11 @@ pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
 	// Update index metadata
 	super::super::State::UpdateState::UpdateIndexMetadata(index)?;
 
-	dev_log!("indexing", "[UpdateIndex] Cleaned up {} removed files", paths_to_remove.len());
+	dev_log!(
+		"indexing",
+		"[UpdateIndex] Cleaned up {} removed files",
+		paths_to_remove.len()
+	);
 
 	Ok(paths_to_remove.len() as u32)
 }
@@ -445,10 +506,17 @@ pub async fn RebuildIndex(
 
 	// Scan directories
 	let (files_to_index, scan_result) =
-		crate::Indexing::Scan::ScanDirectory::ScanDirectoriesParallel(directories, patterns, config, 10).await?;
+		crate::Indexing::Scan::ScanDirectory::ScanDirectoriesParallel(
+			directories,
+			patterns,
+			config,
+			10,
+		)
+		.await?;
 
 	// Index all files
-	let semaphore = Arc::new(Semaphore::new(config.MaxParallelIndexing as usize));
+	let semaphore =
+		Arc::new(Semaphore::new(config.MaxParallelIndexing as usize));
 
 	let index_arc = Arc::new(RwLock::new(index.clone()));
 
@@ -465,7 +533,12 @@ pub async fn RebuildIndex(
 		let task = tokio::spawn(async move {
 			let _permit = permit;
 
-			crate::Indexing::Scan::ScanFile::IndexFileInternal(&file_path, &config_clone, &[]).await
+			crate::Indexing::Scan::ScanFile::IndexFileInternal(
+				&file_path,
+				&config_clone,
+				&[],
+			)
+			.await
 		});
 
 		tasks.push(task);
@@ -480,7 +553,12 @@ pub async fn RebuildIndex(
 			Ok(Ok((metadata, symbols))) => {
 				let file_size = metadata.size;
 
-				super::super::State::UpdateState::AddFileToIndex(index, metadata.path.clone(), metadata, symbols)?;
+				super::super::State::UpdateState::AddFileToIndex(
+					index,
+					metadata.path.clone(),
+					metadata,
+					symbols,
+				)?;
 
 				updated_count += 1;
 
@@ -488,11 +566,19 @@ pub async fn RebuildIndex(
 			},
 
 			Ok(Err(e)) => {
-				dev_log!("indexing", "warn: [UpdateIndex] Rebuild task failed: {}", e);
+				dev_log!(
+					"indexing",
+					"warn: [UpdateIndex] Rebuild task failed: {}",
+					e
+				);
 			},
 
 			Err(e) => {
-				dev_log!("indexing", "warn: [UpdateIndex] Rebuild task join failed: {}", e);
+				dev_log!(
+					"indexing",
+					"warn: [UpdateIndex] Rebuild task join failed: {}",
+					e
+				);
 			},
 		}
 	}
@@ -510,7 +596,9 @@ pub async fn RebuildIndex(
 }
 
 /// Validate index consistency and repair if needed
-pub async fn ValidateAndRepairIndex(index:&mut FileIndex) -> Result<RepairResult> {
+pub async fn ValidateAndRepairIndex(
+	index:&mut FileIndex,
+) -> Result<RepairResult> {
 	let start_time = Instant::now();
 
 	let mut repaired_files = 0u32;
@@ -522,14 +610,19 @@ pub async fn ValidateAndRepairIndex(index:&mut FileIndex) -> Result<RepairResult
 		Ok(()) => {},
 
 		Err(e) => {
-			dev_log!("indexing", "warn: [UpdateIndex] Index validation failed: {}", e);
+			dev_log!(
+				"indexing",
+				"warn: [UpdateIndex] Index validation failed: {}",
+				e
+			);
 
 			repaired_files += 1;
 		},
 	}
 
 	// Clean up orphaned entries
-	removed_orphans = super::super::State::UpdateState::CleanupOrphanedEntries(index)?;
+	removed_orphans =
+		super::super::State::UpdateState::CleanupOrphanedEntries(index)?;
 
 	// Update index metadata
 	super::super::State::UpdateState::UpdateIndexMetadata(index)?;

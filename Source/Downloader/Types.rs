@@ -31,7 +31,9 @@ pub enum DownloadState {
 }
 
 /// Scheduling priority for the download queue.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(
+	Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord,
+)]
 pub enum DownloadPriority {
 	High = 3,
 

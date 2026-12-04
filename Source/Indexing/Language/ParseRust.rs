@@ -79,24 +79,41 @@ pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 		let line_num = line_idx as u32 + 1;
 
 		// Check for comments and skip them
-		if line_content.starts_with("//") || line_content.starts_with("/*") || line_content.starts_with("*") {
+		if line_content.starts_with("//")
+			|| line_content.starts_with("/*")
+			|| line_content.starts_with("*")
+		{
 			continue;
 		}
 
 		// Extract symbols from this line
-		symbols.extend(ExtractRustSymbolsFromLine(line_content, line_num, line, file_path));
+		symbols.extend(ExtractRustSymbolsFromLine(
+			line_content,
+			line_num,
+			line,
+			file_path,
+		));
 	}
 
 	symbols
 }
 
 /// Extract symbols from a single line of Rust code
-fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
+fn ExtractRustSymbolsFromLine(
+	line_content:&str,
+
+	line_num:u32,
+
+	line:&str,
+
+	file_path:&PathBuf,
+) -> Vec<SymbolInfo> {
 	let mut symbols = Vec::new();
 
 	// Struct
 	if let Some(rest) = line_content.strip_prefix("struct ") {
-		let name = rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		let name =
+			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("struct") {
@@ -113,7 +130,8 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// impl
 	if let Some(rest) = line_content.strip_prefix("impl ") {
-		let name = rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		let name =
+			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("impl") {
@@ -130,7 +148,11 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// Function
 	if let Some(rest) = line_content.strip_prefix("fn ") {
-		let name = rest.split(|c| c == '(' || c == '<' || c == ':').next().unwrap_or("").trim();
+		let name = rest
+			.split(|c| c == '(' || c == '<' || c == ':')
+			.next()
+			.unwrap_or("")
+			.trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("fn") {
@@ -147,7 +169,8 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// Module
 	if let Some(rest) = line_content.strip_prefix("mod ") {
-		let name = rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		let name =
+			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("mod") {
@@ -164,7 +187,8 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// Enum
 	if let Some(rest) = line_content.strip_prefix("enum ") {
-		let name = rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		let name =
+			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("enum") {
@@ -181,7 +205,8 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// Trait
 	if let Some(rest) = line_content.strip_prefix("trait ") {
-		let name = rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		let name =
+			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("trait") {
@@ -198,7 +223,8 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 
 	// Type alias
 	if let Some(rest) = line_content.strip_prefix("type ") {
-		let name = rest.split('=').next().unwrap_or("").trim().trim_end_matches(';');
+		let name =
+			rest.split('=').next().unwrap_or("").trim().trim_end_matches(';');
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("type") {
@@ -216,7 +242,11 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 	// Const
 	if line_content.starts_with("const ") && !line_content.contains('=') {
 		if let Some(rest) = line_content.strip_prefix("const ") {
-			let name = rest.split(|c| c == ':' || c == '=').next().unwrap_or("").trim();
+			let name = rest
+				.split(|c| c == ':' || c == '=')
+				.next()
+				.unwrap_or("")
+				.trim();
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("const") {
@@ -235,7 +265,11 @@ fn ExtractRustSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_p
 	// Static
 	if line_content.starts_with("static ") {
 		if let Some(rest) = line_content.strip_prefix("static ") {
-			let name = rest.split(|c| c == ':' || c == '=').next().unwrap_or("").trim();
+			let name = rest
+				.split(|c| c == ':' || c == '=')
+				.next()
+				.unwrap_or("")
+				.trim();
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("static") {

@@ -25,10 +25,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!(
 		"cargo:rustc-env=CARGO_PKG_VERSION={}",
-		toml::from_str::<Toml>(&std::fs::read_to_string("Cargo.toml").expect("Cannot Cargo.toml."))
-			.expect("Cannot toml.")
-			.package
-			.version
+		toml::from_str::<Toml>(
+			&std::fs::read_to_string("Cargo.toml").expect("Cannot Cargo.toml.")
+		)
+		.expect("Cannot toml.")
+		.package
+		.version
 	);
 
 	println!("cargo:rerun-if-changed=Proto/Air.proto");

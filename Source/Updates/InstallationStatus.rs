@@ -58,7 +58,9 @@ impl InstallationStatus {
 	}
 
 	/// Check if the current status represents an error
-	pub fn is_error(&self) -> bool { matches!(self, InstallationStatus::Failed(_)) }
+	pub fn is_error(&self) -> bool {
+		matches!(self, InstallationStatus::Failed(_))
+	}
 
 	/// Check if the current status represents progress
 	pub fn is_in_progress(&self) -> bool {

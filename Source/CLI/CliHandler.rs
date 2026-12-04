@@ -29,10 +29,14 @@ impl CliHandler {
 	}
 
 	/// Create a new CLI handler with custom client
-	pub fn with_client(client:DaemonClient) -> Self { Self { client, output_format:OutputFormat::Plain } }
+	pub fn with_client(client:DaemonClient) -> Self {
+		Self { client, output_format:OutputFormat::Plain }
+	}
 
 	/// Set output format
-	pub fn set_output_format(&mut self, format:OutputFormat) { self.output_format = format; }
+	pub fn set_output_format(&mut self, format:OutputFormat) {
+		self.output_format = format;
+	}
 
 	/// Check and enforce permission requirements
 	fn check_permission(&self, command:&Command) -> Result<(), String> {
@@ -41,7 +45,10 @@ impl CliHandler {
 		if required == PermissionLevel::Admin {
 			// In production, check for elevated privileges
 			// For now, we'll just log a warning
-			dev_log!("lifecycle", "warn: Admin privileges required for command");
+			dev_log!(
+				"lifecycle",
+				"warn: Admin privileges required for command"
+			);
 		}
 
 		Ok(())
@@ -50,9 +57,13 @@ impl CliHandler {
 	/// Get permission level required for a command
 	fn get_permission_level(command:&Command) -> PermissionLevel {
 		match command {
-			Command::Config(ConfigCommand::Set { .. }) => PermissionLevel::Admin,
+			Command::Config(ConfigCommand::Set { .. }) => {
+				PermissionLevel::Admin
+			},
 
-			Command::Config(ConfigCommand::Reload { .. }) => PermissionLevel::Admin,
+			Command::Config(ConfigCommand::Reload { .. }) => {
+				PermissionLevel::Admin
+			},
 
 			Command::Restart { force, .. } if *force => PermissionLevel::Admin,
 
@@ -68,7 +79,9 @@ impl CliHandler {
 		self.check_permission(&command)?;
 
 		match command {
-			Command::Status { service, verbose, json } => self.Status(service, verbose, json),
+			Command::Status { service, verbose, json } => {
+				self.Status(service, verbose, json)
+			},
 
 			Command::Restart { service, force } => self.Restart(service, force),
 
@@ -76,25 +89,43 @@ impl CliHandler {
 
 			Command::Metrics { json, service } => self.Metrics(json, service),
 
-			Command::Logs { service, tail, filter, follow } => self.Logs(service, tail, filter, follow),
+			Command::Logs { service, tail, filter, follow } => {
+				self.Logs(service, tail, filter, follow)
+			},
 
 			Command::Debug(debug_cmd) => self.Debug(debug_cmd),
 
-			Command::Help { command } => Ok(OutputFormatter::format_help(command.as_deref(), "0.1.0")),
+			Command::Help { command } => {
+				Ok(OutputFormatter::format_help(command.as_deref(), "0.1.0"))
+			},
 
 			Command::Version => Ok("Air 🪁 v0.1.0".to_string()),
 		}
 	}
 
 	/// Handle status command
-	fn Status(&self, service:Option<String>, verbose:bool, json:bool) -> Result<String, String> {
+	fn Status(
+		&self,
+
+		service:Option<String>,
+
+		verbose:bool,
+
+		json:bool,
+	) -> Result<String, String> {
 		let response = self.client.execute_status(service)?;
 
 		Ok(OutputFormatter::format_status(&response, verbose, json))
 	}
 
 	/// Handle restart command
-	fn Restart(&self, service:Option<String>, force:bool) -> Result<String, String> {
+	fn Restart(
+		&self,
+
+		service:Option<String>,
+
+		force:bool,
+	) -> Result<String, String> {
 		let result = self.client.execute_restart(service, force)?;
 
 		Ok(result)
@@ -106,7 +137,11 @@ impl CliHandler {
 			ConfigCommand::Get { key } => {
 				let response = self.client.execute_config_get(&key)?;
 
-				Ok(format!("{} = {}", response.key.unwrap_or_default(), response.value))
+				Ok(format!(
+					"{} = {}",
+					response.key.unwrap_or_default(),
+					response.value
+				))
 			},
 
 			ConfigCommand::Set { key, value } => {
@@ -125,9 +160,11 @@ impl CliHandler {
 				let config = self.client.execute_config_show()?;
 
 				if json {
-					Ok(serde_json::to_string_pretty(&config).unwrap_or_else(|_| "{}".to_string()))
+					Ok(serde_json::to_string_pretty(&config)
+						.unwrap_or_else(|_| "{}".to_string()))
 				} else {
-					Ok(serde_json::to_string_pretty(&config).unwrap_or_else(|_| "{}".to_string()))
+					Ok(serde_json::to_string_pretty(&config)
+						.unwrap_or_else(|_| "{}".to_string()))
 				}
 			},
 
@@ -144,7 +181,13 @@ impl CliHandler {
 	}
 
 	/// Handle metrics command
-	fn Metrics(&self, json:bool, service:Option<String>) -> Result<String, String> {
+	fn Metrics(
+		&self,
+
+		json:bool,
+
+		service:Option<String>,
+	) -> Result<String, String> {
 		let response = self.client.execute_metrics(service)?;
 
 		Ok(OutputFormatter::format_metrics(&response, json))
@@ -189,7 +232,8 @@ impl CliHandler {
 				let state = self.client.execute_debug_dump_state(service)?;
 
 				if json {
-					Ok(serde_json::to_string_pretty(&state).unwrap_or_else(|_| "{}".to_string()))
+					Ok(serde_json::to_string_pretty(&state)
+						.unwrap_or_else(|_| "{}".to_string()))
 				} else {
 					Ok(format!(
 						"Daemon State Dump\nVersion: {}\nUptime: {}s\n",
@@ -199,7 +243,8 @@ impl CliHandler {
 			},
 
 			DebugCommand::DumpConnections { format: _ } => {
-				let connections = self.client.execute_debug_dump_connections()?;
+				let connections =
+					self.client.execute_debug_dump_connections()?;
 
 				Ok(format!("Active connections: {}", connections.len()))
 			},
@@ -209,15 +254,21 @@ impl CliHandler {
 
 				Ok(format!(
 					"Overall Health: {} ({}%)\n",
-					if health.overall_healthy { "Healthy" } else { "Unhealthy" },
+					if health.overall_healthy {
+						"Healthy"
+					} else {
+						"Unhealthy"
+					},
 					health.overall_health_percentage
 				))
 			},
 
 			DebugCommand::Diagnostics { level } => {
-				let diagnostics = self.client.execute_debug_diagnostics(level)?;
+				let diagnostics =
+					self.client.execute_debug_diagnostics(level)?;
 
-				Ok(serde_json::to_string_pretty(&diagnostics).unwrap_or_else(|_| "{}".to_string()))
+				Ok(serde_json::to_string_pretty(&diagnostics)
+					.unwrap_or_else(|_| "{}".to_string()))
 			},
 		}
 	}

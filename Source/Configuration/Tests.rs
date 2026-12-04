@@ -63,7 +63,9 @@ mod tests {
 	fn test_url_validation() {
 		assert!(ConfigurationManager::IsValidUrl("https://example.com"));
 
-		assert!(ConfigurationManager::IsValidUrl("https://updates.editor.land"));
+		assert!(ConfigurationManager::IsValidUrl(
+			"https://updates.editor.land"
+		));
 
 		assert!(!ConfigurationManager::IsValidUrl("not-a-url"));
 

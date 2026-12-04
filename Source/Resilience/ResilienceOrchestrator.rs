@@ -43,31 +43,49 @@ impl ResilienceOrchestrator {
 	}
 
 	/// Get or create circuit breaker with configuration validation
-	pub async fn GetCircuitBreaker(&self, service:&str, config:CircuitBreakerConfig) -> Arc<CircuitBreaker> {
+	pub async fn GetCircuitBreaker(
+		&self,
+
+		service:&str,
+
+		config:CircuitBreakerConfig,
+	) -> Arc<CircuitBreaker> {
 		let mut breakers = self.circuit_breakers.write().await;
 
 		Arc::new(
 			breakers
 				.entry(service.to_string())
-				.or_insert_with(|| CircuitBreaker::new(service.to_string(), config))
+				.or_insert_with(|| {
+					CircuitBreaker::new(service.to_string(), config)
+				})
 				.clone(),
 		)
 	}
 
 	/// Get or create bulkhead with configuration validation
-	pub async fn GetBulkhead(&self, service:&str, config:BulkheadConfig) -> Arc<BulkheadExecutor> {
+	pub async fn GetBulkhead(
+		&self,
+
+		service:&str,
+
+		config:BulkheadConfig,
+	) -> Arc<BulkheadExecutor> {
 		let mut bulkheads = self.bulkheads.write().await;
 
 		Arc::new(
 			bulkheads
 				.entry(service.to_string())
-				.or_insert_with(|| BulkheadExecutor::new(service.to_string(), config))
+				.or_insert_with(|| {
+					BulkheadExecutor::new(service.to_string(), config)
+				})
 				.clone(),
 		)
 	}
 
 	/// Get all circuit breaker statistics
-	pub async fn GetAllCircuitBreakerStatistics(&self) -> Vec<CircuitStatistics> {
+	pub async fn GetAllCircuitBreakerStatistics(
+		&self,
+	) -> Vec<CircuitStatistics> {
 		let breakers = self.circuit_breakers.read().await;
 
 		let mut stats = Vec::new();
@@ -107,7 +125,9 @@ impl ResilienceOrchestrator {
 		f:F,
 	) -> Result<R, String>
 	where
-		F: Fn() -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<R, String>> + Send>>, {
+		F: Fn() -> std::pin::Pin<
+			Box<dyn std::future::Future<Output = Result<R, String>> + Send>,
+		>, {
 		// Validate configurations
 		if let Err(e) = CircuitBreaker::ValidateConfig(&circuit_config) {
 			return Err(format!("Invalid circuit breaker config: {}", e));
@@ -166,7 +186,9 @@ impl ResilienceOrchestrator {
 					breaker.RecordFailure().await;
 
 					// Publish retry failure event
-					let Delay = self.retry_manager.CalculateAdaptiveRetryDelay(&E, Attempt);
+					let Delay = self
+						.retry_manager
+						.CalculateAdaptiveRetryDelay(&E, Attempt);
 
 					let Event = RetryEvent {
 						Service:service.to_string(),
@@ -188,11 +210,14 @@ impl ResilienceOrchestrator {
 						&& ErrorClass != ErrorClass::NonRetryable
 						&& self.retry_manager.CanRetry(service).await
 					{
-						let Delay = self.retry_manager.CalculateAdaptiveRetryDelay(&E, Attempt);
+						let Delay = self
+							.retry_manager
+							.CalculateAdaptiveRetryDelay(&E, Attempt);
 
 						dev_log!(
 							"resilience",
-							"[ResilienceOrchestrator] Retrying {} (attempt {}/{}) after {:?}, error: {}",
+							"[ResilienceOrchestrator] Retrying {} (attempt \
+							 {}/{}) after {:?}, error: {}",
 							service,
 							Attempt + 1,
 							retry_policy.MaxRetries,
@@ -255,7 +280,9 @@ impl ResilienceOrchestrator {
 
 		BulkheadExecutor::ValidateConfig(BulkheadConfig)?;
 
-		TimeoutManager::ValidateTimeout(Duration::from_secs(BulkheadConfig.timeout_secs))?;
+		TimeoutManager::ValidateTimeout(Duration::from_secs(
+			BulkheadConfig.timeout_secs,
+		))?;
 
 		Ok(())
 	}

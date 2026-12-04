@@ -24,7 +24,11 @@ impl AggregationValidator {
 		let now = Instant::now();
 
 		if now.duration_since(self.last_timestamp) > self.validation_window {
-			dev_log!("metrics", "warn: [Metrics] Aggregation outside validation window, resetting");
+			dev_log!(
+				"metrics",
+				"warn: [Metrics] Aggregation outside validation window, \
+				 resetting"
+			);
 
 			self.last_timestamp = now;
 

@@ -111,28 +111,64 @@ pub async fn wait() -> Result<(), String> {
 
 	let CtrlC = async {
 		match tokio::signal::ctrl_c().await {
-			Ok(()) => dev_log!("lifecycle", "[Shutdown] Received Ctrl+C signal"),
+			Ok(()) => {
+				dev_log!("lifecycle", "[Shutdown] Received Ctrl+C signal")
+			},
 
-			Err(Error) => dev_log!("lifecycle", "warning: [Shutdown] Failed to install Ctrl+C handler; ending the wait and initiating graceful shutdown: {}", Error),
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warning: [Shutdown] Failed to install Ctrl+C handler; \
+					 ending the wait and initiating graceful shutdown: {}",
+					Error
+				)
+			},
 		}
 	};
 
 	#[cfg(unix)]
 	let Terminate = async {
-		match tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
-			Ok(mut Signal) => match Signal.recv().await {
-				Some(()) => dev_log!("lifecycle", "[Shutdown] Received SIGTERM signal"),
+		match tokio::signal::unix::signal(
+			tokio::signal::unix::SignalKind::terminate(),
+		) {
+			Ok(mut Signal) => {
+				match Signal.recv().await {
+					Some(()) => {
+						dev_log!(
+							"lifecycle",
+							"[Shutdown] Received SIGTERM signal"
+						)
+					},
 
-				None => dev_log!("lifecycle", "warning: [Shutdown] SIGTERM channel closed before a signal arrived; returning gracefully"),
+					None => {
+						dev_log!(
+							"lifecycle",
+							"warning: [Shutdown] SIGTERM channel closed \
+							 before a signal arrived; returning gracefully"
+						)
+					},
+				}
 			},
 
-			Err(Error) => dev_log!("lifecycle", "warning: [Shutdown] Failed to install SIGTERM handler; ending the wait and initiating graceful shutdown: {}", Error),
+			Err(Error) => {
+				dev_log!(
+					"lifecycle",
+					"warning: [Shutdown] Failed to install SIGTERM handler; \
+					 ending the wait and initiating graceful shutdown: {}",
+					Error
+				)
+			},
 		}
 	};
 
 	#[cfg(not(unix))]
 	let Terminate = async {
-		dev_log!("lifecycle", "warning: [Shutdown] SIGTERM unavailable on this platform; waiting for Ctrl+C only");
+		dev_log!(
+			"lifecycle",
+			"warning: [Shutdown] SIGTERM unavailable on this platform; \
+			 waiting for Ctrl+C only"
+		);
+
 		std::future::pending::<()>().await;
 	};
 
@@ -143,7 +179,11 @@ pub async fn wait() -> Result<(), String> {
 		_ = Terminate => {},
 	}
 
-	dev_log!("lifecycle", "[Shutdown] Signal received or channel closed, initiating graceful shutdown");
+	dev_log!(
+		"lifecycle",
+		"[Shutdown] Signal received or channel closed, initiating graceful \
+		 shutdown"
+	);
 
 	Ok(())
 }
@@ -154,7 +194,11 @@ pub async fn wait() -> Result<(), String> {
 /// [`wait`]; an error would be logged rather than panicking the daemon.
 pub async fn WaitForShutdownSignal() {
 	if let Err(Error) = wait().await {
-		dev_log!("lifecycle", "warning: [Shutdown] wait() reported an error: {}", Error);
+		dev_log!(
+			"lifecycle",
+			"warning: [Shutdown] wait() reported an error: {}",
+			Error
+		);
 	}
 }
 

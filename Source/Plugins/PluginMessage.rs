@@ -24,30 +24,60 @@ pub struct PluginMessage {
 
 impl PluginMessage {
 	/// Create a new plugin message
-	pub fn new(from:String, to:String, action:String, data:serde_json::Value) -> Self {
-		Self { id:Uuid::new_v4().to_string(), from, to, action, data, timestamp:Utc::now() }
+	pub fn new(
+		from:String,
+
+		to:String,
+
+		action:String,
+
+		data:serde_json::Value,
+	) -> Self {
+		Self {
+			id:Uuid::new_v4().to_string(),
+
+			from,
+
+			to,
+
+			action,
+
+			data,
+
+			timestamp:Utc::now(),
+		}
 	}
 
 	/// Validate message format and content
 	pub fn validate(&self) -> Result<()> {
 		if self.id.is_empty() {
-			return Err(crate::AirError::Plugin("Message ID cannot be empty".to_string()));
+			return Err(crate::AirError::Plugin(
+				"Message ID cannot be empty".to_string(),
+			));
 		}
 
 		if self.from.is_empty() {
-			return Err(crate::AirError::Plugin("Message sender cannot be empty".to_string()));
+			return Err(crate::AirError::Plugin(
+				"Message sender cannot be empty".to_string(),
+			));
 		}
 
 		if self.to.is_empty() {
-			return Err(crate::AirError::Plugin("Message recipient cannot be empty".to_string()));
+			return Err(crate::AirError::Plugin(
+				"Message recipient cannot be empty".to_string(),
+			));
 		}
 
 		if self.action.is_empty() {
-			return Err(crate::AirError::Plugin("Message action cannot be empty".to_string()));
+			return Err(crate::AirError::Plugin(
+				"Message action cannot be empty".to_string(),
+			));
 		}
 
 		if self.action.len() > 100 {
-			return Err(crate::AirError::Plugin("Message action too long".to_string()));
+			return Err(crate::AirError::Plugin(
+				"Message action too long".to_string(),
+			));
 		}
 
 		Ok(())

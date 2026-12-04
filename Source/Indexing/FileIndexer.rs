@@ -13,12 +13,27 @@ use crate::{
 			ScanFile::IndexFileInternal,
 		},
 		State::{
-			CreateState::{CreateNewIndex, FileIndex, FileMetadata, SymbolInfo, SymbolLocation},
+			CreateState::{
+				CreateNewIndex,
+				FileIndex,
+				FileMetadata,
+				SymbolInfo,
+				SymbolLocation,
+			},
 			UpdateState::{UpdateIndexMetadata, ValidateIndexConsistency},
 		},
 		Store::{
-			QueryIndex::{PaginatedSearchResults, QueryIndexSearch, SearchQuery},
-			StoreEntry::{BackupCorruptedIndex, EnsureIndexDirectory, LoadOrCreateIndex, SaveIndex},
+			QueryIndex::{
+				PaginatedSearchResults,
+				QueryIndexSearch,
+				SearchQuery,
+			},
+			StoreEntry::{
+				BackupCorruptedIndex,
+				EnsureIndexDirectory,
+				LoadOrCreateIndex,
+				SaveIndex,
+			},
 			UpdateIndex::UpdateFileContent,
 		},
 	},
@@ -66,11 +81,14 @@ impl FileIndexer {
 	/// - Existing index loading or fresh creation
 	/// - Index corruption detection
 	/// - Service status initialization
-	pub async fn new(AppState:Arc<crate::ApplicationState::ApplicationState::Struct>) -> Result<Self> {
+	pub async fn new(
+		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+	) -> Result<Self> {
 		let config = &AppState.Configuration.Indexing;
 
 		// Expand index directory path with validation
-		let index_directory = Self::ValidateAndExpandPath(&config.IndexDirectory)?;
+		let index_directory =
+			Self::ValidateAndExpandPath(&config.IndexDirectory)?;
 
 		// Create index directory if it doesn't exist with error handling
 		EnsureIndexDirectory(&index_directory).await?;
@@ -87,7 +105,9 @@ impl FileIndexer {
 
 			file_watcher:Arc::new(Mutex::new(None)),
 
-			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(MAX_PARALLEL_INDEXING)),
+			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(
+				MAX_PARALLEL_INDEXING,
+			)),
 
 			corruption_detected:Arc::new(Mutex::new(false)),
 		};
@@ -98,7 +118,10 @@ impl FileIndexer {
 		// Initialize service status
 		indexer
 			.AppState
-			.UpdateServiceStatus("indexing", crate::ApplicationState::ServiceStatus::ServiceStatus::Running)
+			.UpdateServiceStatus(
+				"indexing",
+				crate::ApplicationState::ServiceStatus::ServiceStatus::Running,
+			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
 
@@ -119,7 +142,9 @@ impl FileIndexer {
 		let path_str = expanded.to_string_lossy();
 
 		if path_str.contains("..") {
-			return Err(AirError::FileSystem("Path contains invalid traversal sequence".to_string()));
+			return Err(AirError::FileSystem(
+				"Path contains invalid traversal sequence".to_string(),
+			));
 		}
 
 		Ok(expanded)
@@ -142,25 +167,47 @@ impl FileIndexer {
 		}
 
 		if missing_files > 0 {
-			dev_log!("indexing", "warn: [FileIndexer] Found {} missing files in index", missing_files);
+			dev_log!(
+				"indexing",
+				"warn: [FileIndexer] Found {} missing files in index",
+				missing_files
+			);
 		}
 
-		dev_log!("indexing", "[FileIndexer] Index integrity verified successfully");
+		dev_log!(
+			"indexing",
+			"[FileIndexer] Index integrity verified successfully"
+		);
 
 		Ok(())
 	}
 
 	/// Index a directory with comprehensive validation and parallel processing
-	pub async fn IndexDirectory(&self, path:String, patterns:Vec<String>) -> Result<IndexResult> {
+	pub async fn IndexDirectory(
+		&self,
+
+		path:String,
+
+		patterns:Vec<String>,
+	) -> Result<IndexResult> {
 		let start_time = std::time::Instant::now();
 
-		dev_log!("indexing", "[FileIndexer] Starting directory index: {}", path);
+		dev_log!(
+			"indexing",
+			"[FileIndexer] Starting directory index: {}",
+			path
+		);
 
 		let config = &self.AppState.Configuration.Indexing;
 
 		// Scan directory
-		let (files_to_index, _scan_result) =
-			ScanDirectoriesParallel(vec![path.clone()], patterns.clone(), config, MAX_PARALLEL_INDEXING).await?;
+		let (files_to_index, _scan_result) = ScanDirectoriesParallel(
+			vec![path.clone()],
+			patterns.clone(),
+			config,
+			MAX_PARALLEL_INDEXING,
+		)
+		.await?;
 
 		// Index files in parallel
 		// Variables cloned for use in async task
@@ -209,17 +256,23 @@ impl FileIndexer {
 					indexed_paths.insert(file_path.clone());
 
 					// Index content for search
-					if let Err(e) = UpdateFileContent(&mut index, &file_path, &metadata).await {
+					if let Err(e) =
+						UpdateFileContent(&mut index, &file_path, &metadata)
+							.await
+					{
 						dev_log!(
 							"indexing",
-							"warn: [FileIndexer] Failed to index content for {}: {}",
+							"warn: [FileIndexer] Failed to index content for \
+							 {}: {}",
 							file_path.display(),
 							e
 						);
 					}
 
 					// Index symbols
-					index.file_symbols.insert(file_path.clone(), symbols.clone());
+					index
+						.file_symbols
+						.insert(file_path.clone(), symbols.clone());
 
 					symbols_extracted += symbols.len() as u32;
 
@@ -229,7 +282,11 @@ impl FileIndexer {
 							.symbol_index
 							.entry(symbol.name.clone())
 							.or_insert_with(Vec::new)
-							.push(SymbolLocation { file_path:file_path.clone(), line:symbol.line, symbol });
+							.push(SymbolLocation {
+								file_path:file_path.clone(),
+								line:symbol.line,
+								symbol,
+							});
 					}
 
 					files_indexed += 1;
@@ -242,7 +299,11 @@ impl FileIndexer {
 				},
 
 				Err(e) => {
-					dev_log!("indexing", "error: [FileIndexer] Indexing task failed: {}", e);
+					dev_log!(
+						"indexing",
+						"error: [FileIndexer] Indexing task failed: {}",
+						e
+					);
 
 					files_with_errors += 1;
 				},
@@ -250,7 +311,8 @@ impl FileIndexer {
 		}
 
 		// Remove files that were indexed before but no longer exist
-		ScanAndRemoveDeleted(&mut index, &Self::ValidateAndExpandPath(&path)?).await?;
+		ScanAndRemoveDeleted(&mut index, &Self::ValidateAndExpandPath(&path)?)
+			.await?;
 
 		// Update index metadata
 		UpdateIndexMetadata(&mut index)?;
@@ -262,7 +324,8 @@ impl FileIndexer {
 
 		dev_log!(
 			"indexing",
-			"[FileIndexer] Indexing completed: {} files, {} bytes, {} symbols, {} errors in {:.2}s",
+			"[FileIndexer] Indexing completed: {} files, {} bytes, {} \
+			 symbols, {} errors in {:.2}s",
 			files_indexed,
 			total_size,
 			symbols_extracted,
@@ -295,7 +358,13 @@ impl FileIndexer {
 	}
 
 	/// Search symbols across all files (for VSCode Go to Symbol)
-	pub async fn SearchSymbols(&self, query:&str, max_results:u32) -> Result<Vec<SymbolInfo>> {
+	pub async fn SearchSymbols(
+		&self,
+
+		query:&str,
+
+		max_results:u32,
+	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
 		let query_lower = query.to_lowercase();
@@ -318,14 +387,22 @@ impl FileIndexer {
 	}
 
 	/// Get symbols for a specific file (for VSCode Outline View)
-	pub async fn GetFileSymbols(&self, file_path:&PathBuf) -> Result<Vec<SymbolInfo>> {
+	pub async fn GetFileSymbols(
+		&self,
+
+		file_path:&PathBuf,
+	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
 		Ok(index.file_symbols.get(file_path).cloned().unwrap_or_default())
 	}
 
 	/// Get file information
-	pub async fn GetFileInfo(&self, path:String) -> Result<Option<FileMetadata>> {
+	pub async fn GetFileInfo(
+		&self,
+
+		path:String,
+	) -> Result<Option<FileMetadata>> {
 		let file_path = Self::ValidateAndExpandPath(&path)?;
 
 		let index = self.file_index.read().await;
@@ -361,7 +438,10 @@ impl FileIndexer {
 
 	/// Recover corrupted index
 	pub async fn recover_from_corruption(&self) -> Result<()> {
-		dev_log!("indexing", "[FileIndexer] Recovering from corrupted index...");
+		dev_log!(
+			"indexing",
+			"[FileIndexer] Recovering from corrupted index..."
+		);
 
 		// Backup corrupted index
 		BackupCorruptedIndex(&self.index_directory).await?;

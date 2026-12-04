@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use super::{RecoveryActionType::RecoveryActionType, RecoveryTrigger::RecoveryTrigger};
+use super::{
+	RecoveryActionType::RecoveryActionType,
+	RecoveryTrigger::RecoveryTrigger,
+};
 
 /// Recovery action configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]

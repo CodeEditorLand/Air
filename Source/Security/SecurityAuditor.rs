@@ -20,7 +20,9 @@ pub struct Struct {
 
 impl Struct {
 	/// Create a new security auditor
-	pub fn new(retention:usize) -> Self { Self { events:Arc::new(RwLock::new(Vec::new())), retention } }
+	pub fn new(retention:usize) -> Self {
+		Self { events:Arc::new(RwLock::new(Vec::new())), retention }
+	}
 
 	/// Log a security event
 	pub async fn LogEvent(&self, event:SecurityEvent) {
@@ -46,10 +48,17 @@ impl Struct {
 	}
 
 	/// Get event history
-	pub async fn GetEvents(&self, event_type:Option<SecurityEventType>, limit:Option<usize>) -> Vec<SecurityEvent> {
+	pub async fn GetEvents(
+		&self,
+
+		event_type:Option<SecurityEventType>,
+
+		limit:Option<usize>,
+	) -> Vec<SecurityEvent> {
 		let events = self.events.read().await;
 
-		let mut filtered:Vec<SecurityEvent> = if let Some(evt_type) = event_type {
+		let mut filtered:Vec<SecurityEvent> = if let Some(evt_type) = event_type
+		{
 			events.iter().filter(|e| e.EventType == evt_type).cloned().collect()
 		} else {
 			events.clone()
@@ -77,5 +86,7 @@ impl Struct {
 }
 
 impl Clone for Struct {
-	fn clone(&self) -> Self { Self { events:self.events.clone(), retention:self.retention } }
+	fn clone(&self) -> Self {
+		Self { events:self.events.clone(), retention:self.retention }
+	}
 }

@@ -28,13 +28,21 @@ impl AirClient {
 
 		metric_type:Option<String>,
 	) -> Result<AirMetrics::Struct, AirError> {
-		dev_log!("grpc", "[AirClient] Getting metrics (type: {:?})", metric_type.as_deref());
+		dev_log!(
+			"grpc",
+			"[AirClient] Getting metrics (type: {:?})",
+			metric_type.as_deref()
+		);
 
-		let RequestPayload = MetricsRequest { request_id, metric_type:metric_type.unwrap_or_default() };
+		let RequestPayload = MetricsRequest {
+			request_id,
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+			metric_type:metric_type.unwrap_or_default(),
+		};
+
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -80,9 +88,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Get metrics RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Get metrics RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Get metrics RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Get metrics RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

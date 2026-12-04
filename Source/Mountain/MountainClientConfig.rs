@@ -53,7 +53,9 @@ impl MountainClientConfig {
 	///
 	/// # Returns
 	/// New MountainClientConfig instance
-	pub fn new(address:impl Into<String>) -> Self { Self { address:address.into(), ..Default::default() } }
+	pub fn new(address:impl Into<String>) -> Self {
+		Self { address:address.into(), ..Default::default() }
+	}
 
 	/// Creates a MountainClientConfig from environment variables.
 	///
@@ -75,12 +77,14 @@ impl MountainClientConfig {
 	/// # Returns
 	/// New MountainClientConfig instance loaded from environment
 	pub fn from_env() -> Self {
-		let address = env::var("MOUNTAIN_ADDRESS").unwrap_or_else(|_| DEFAULT_MOUNTAIN_ADDRESS.to_string());
+		let address = env::var("MOUNTAIN_ADDRESS")
+			.unwrap_or_else(|_| DEFAULT_MOUNTAIN_ADDRESS.to_string());
 
-		let connection_timeout_secs = env::var("MOUNTAIN_CONNECTION_TIMEOUT_SECS")
-			.ok()
-			.and_then(|s| s.parse().ok())
-			.unwrap_or(DEFAULT_CONNECTION_TIMEOUT_SECS);
+		let connection_timeout_secs =
+			env::var("MOUNTAIN_CONNECTION_TIMEOUT_SECS")
+				.ok()
+				.and_then(|s| s.parse().ok())
+				.unwrap_or(DEFAULT_CONNECTION_TIMEOUT_SECS);
 
 		let request_timeout_secs = env::var("MOUNTAIN_REQUEST_TIMEOUT_SECS")
 			.ok()
@@ -93,9 +97,15 @@ impl MountainClientConfig {
 			.unwrap_or(false)
 		{
 			Some(TlsConfig {
-				ca_cert_path:env::var("MOUNTAIN_CA_CERT").ok().map(PathBuf::from),
-				client_cert_path:env::var("MOUNTAIN_CLIENT_CERT").ok().map(PathBuf::from),
-				client_key_path:env::var("MOUNTAIN_CLIENT_KEY").ok().map(PathBuf::from),
+				ca_cert_path:env::var("MOUNTAIN_CA_CERT")
+					.ok()
+					.map(PathBuf::from),
+				client_cert_path:env::var("MOUNTAIN_CLIENT_CERT")
+					.ok()
+					.map(PathBuf::from),
+				client_key_path:env::var("MOUNTAIN_CLIENT_KEY")
+					.ok()
+					.map(PathBuf::from),
 				server_name:env::var("MOUNTAIN_SERVER_NAME").ok(),
 				verify_certs:env::var("MOUNTAIN_VERIFY_CERTS")
 					.map(|v| v != "0" && !v.eq_ignore_ascii_case("false"))

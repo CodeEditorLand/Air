@@ -101,7 +101,11 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 use tonic::transport::Channel;
 
-use crate::{AirError, Vine::Generated::air::air_service_client::AirServiceClient, dev_log};
+use crate::{
+	AirError,
+	Vine::Generated::air::air_service_client::AirServiceClient,
+	dev_log,
+};
 
 /// Default gRPC server address for the Air daemon.
 ///
@@ -142,21 +146,42 @@ impl AirClient {
 	///   the underlying connection attempt fails.
 	/// - [`AirError::Validation`] if the address string is malformed.
 	pub async fn new(address:&str) -> Result<Self, AirError> {
-		dev_log!("grpc", "[AirClient] Connecting to Air daemon at: {}", address);
+		dev_log!(
+			"grpc",
+			"[AirClient] Connecting to Air daemon at: {}",
+			address
+		);
 
-		let Endpoint = address.parse::<tonic::transport::Endpoint>().map_err(|E| {
-			dev_log!("grpc", "error: [AirClient] Failed to parse address '{}': {}", address, E);
+		let Endpoint =
+			address.parse::<tonic::transport::Endpoint>().map_err(|E| {
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Failed to parse address '{}': {}",
+					address,
+					E
+				);
 
-			AirError::Validation(format!("Invalid address '{}': {}", address, E))
-		})?;
+				AirError::Validation(format!(
+					"Invalid address '{}': {}",
+					address, E
+				))
+			})?;
 
 		let Channel = Endpoint.connect().await.map_err(|E| {
-			dev_log!("grpc", "error: [AirClient] Failed to connect to Air daemon: {}", E);
+			dev_log!(
+				"grpc",
+				"error: [AirClient] Failed to connect to Air daemon: {}",
+				E
+			);
 
 			AirError::Network(format!("Connection failed: {}", E))
 		})?;
 
-		dev_log!("grpc", "[AirClient] Successfully connected to Air daemon at: {}", address);
+		dev_log!(
+			"grpc",
+			"[AirClient] Successfully connected to Air daemon at: {}",
+			address
+		);
 
 		let Client = Arc::new(Mutex::new(AirServiceClient::new(Channel)));
 
@@ -173,11 +198,17 @@ impl AirClient {
 	/// `None` when the client is disconnected. Per-domain method impls
 	/// call this and then `.lock().await` to obtain the mutex guard
 	/// before issuing the RPC.
-	pub(crate) fn Client(&self) -> Option<&Arc<Mutex<AirServiceClient<Channel>>>> { self.client.as_ref() }
+	pub(crate) fn Client(
+		&self,
+	) -> Option<&Arc<Mutex<AirServiceClient<Channel>>>> {
+		self.client.as_ref()
+	}
 }
 
 impl std::fmt::Debug for AirClient {
-	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "AirClient({})", self.address) }
+	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "AirClient({})", self.address)
+	}
 }
 
 // ============================================================================

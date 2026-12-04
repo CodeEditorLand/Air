@@ -37,11 +37,19 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 		impl<'de> Visitor<'de> for CircuitStatisticsVisitor {
 			type Value = CircuitStatistics;
 
-			fn expecting(&self, formatter:&mut std::fmt::Formatter) -> std::fmt::Result {
+			fn expecting(
+				&self,
+
+				formatter:&mut std::fmt::Formatter,
+			) -> std::fmt::Result {
 				formatter.write_str("struct CircuitStatistics")
 			}
 
-			fn visit_map<A>(self, mut map:A) -> std::result::Result<CircuitStatistics, A::Error>
+			fn visit_map<A>(
+				self,
+
+				mut map:A,
+			) -> std::result::Result<CircuitStatistics, A::Error>
 			where
 				A: de::MapAccess<'de>, {
 				let mut Name = None;
@@ -64,7 +72,9 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 
 						"successes" => Successes = Some(map.next_value()?),
 
-						"state_transitions" => StateTransitions = Some(map.next_value()?),
+						"state_transitions" => {
+							StateTransitions = Some(map.next_value()?)
+						},
 
 						_ => {
 							map.next_value::<de::IgnoredAny>()?;
@@ -73,23 +83,34 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 				}
 
 				Ok(CircuitStatistics {
-					Name:Name.ok_or_else(|| de::Error::missing_field("name"))?,
+					Name:Name
+						.ok_or_else(|| de::Error::missing_field("name"))?,
 
-					State:State.ok_or_else(|| de::Error::missing_field("state"))?,
+					State:State
+						.ok_or_else(|| de::Error::missing_field("state"))?,
 
-					Failures:Failures.ok_or_else(|| de::Error::missing_field("failures"))?,
+					Failures:Failures
+						.ok_or_else(|| de::Error::missing_field("failures"))?,
 
-					Successes:Successes.ok_or_else(|| de::Error::missing_field("successes"))?,
+					Successes:Successes
+						.ok_or_else(|| de::Error::missing_field("successes"))?,
 
-					StateTransitions:StateTransitions.ok_or_else(|| de::Error::missing_field("state_transitions"))?,
+					StateTransitions:StateTransitions.ok_or_else(|| {
+						de::Error::missing_field("state_transitions")
+					})?,
 
 					LastFailureTime:None,
 				})
 			}
 		}
 
-		const FIELDS:&[&str] = &["name", "state", "failures", "successes", "state_transitions"];
+		const FIELDS:&[&str] =
+			&["name", "state", "failures", "successes", "state_transitions"];
 
-		Deserializer.deserialize_struct("CircuitStatistics", FIELDS, CircuitStatisticsVisitor)
+		Deserializer.deserialize_struct(
+			"CircuitStatistics",
+			FIELDS,
+			CircuitStatisticsVisitor,
+		)
 	}
 }

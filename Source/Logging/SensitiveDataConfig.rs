@@ -16,5 +16,13 @@ pub struct SensitiveDataConfig {
 }
 
 impl Default for SensitiveDataConfig {
-	fn default() -> Self { Self { Enabled:true, CustomPatterns:Vec::new(), IncludeStandardPatterns:true } }
+	fn default() -> Self {
+		Self {
+			Enabled:true,
+
+			CustomPatterns:Vec::new(),
+
+			IncludeStandardPatterns:true,
+		}
+	}
 }

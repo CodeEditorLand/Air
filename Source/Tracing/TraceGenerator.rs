@@ -39,9 +39,9 @@ impl TraceGenerator {
 
 	/// Create a new trace generator with custom sampling
 	pub fn with_sampling(sampling_config:SamplingConfig) -> Result<Self> {
-		sampling_config
-			.validate()
-			.map_err(|e| AirError::Internal(format!("Invalid sampling config: {}", e)))?;
+		sampling_config.validate().map_err(|e| {
+			AirError::Internal(format!("Invalid sampling config: {}", e))
+		})?;
 
 		Ok(Self {
 			trace_spans:Arc::new(RwLock::new(HashMap::new())),
@@ -51,27 +51,43 @@ impl TraceGenerator {
 
 	/// Generate a new trace ID with panic recovery
 	pub fn generate_trace_id() -> String {
-		std::panic::catch_unwind(|| uuid::Uuid::new_v4().to_string()).unwrap_or_else(|e| {
-			dev_log!("air", "error: [Tracing] Panic in generate_trace_id, using fallback: {:?}", e);
+		std::panic::catch_unwind(|| uuid::Uuid::new_v4().to_string())
+			.unwrap_or_else(|e| {
+				dev_log!(
+					"air",
+					"error: [Tracing] Panic in generate_trace_id, using \
+					 fallback: {:?}",
+					e
+				);
 
-			format!("{:x}", rand::random::<u64>())
-		})
+				format!("{:x}", rand::random::<u64>())
+			})
 	}
 
 	/// Generate a new span ID
 	pub fn generate_span_id() -> String {
-		std::panic::catch_unwind(|| uuid::Uuid::new_v4().to_string()).unwrap_or_else(|e| {
-			dev_log!("air", "error: [Tracing] Panic in generate_span_id, using fallback: {:?}", e);
+		std::panic::catch_unwind(|| uuid::Uuid::new_v4().to_string())
+			.unwrap_or_else(|e| {
+				dev_log!(
+					"air",
+					"error: [Tracing] Panic in generate_span_id, using \
+					 fallback: {:?}",
+					e
+				);
 
-			format!("{:x}", rand::random::<u64>())
-		})
+				format!("{:x}", rand::random::<u64>())
+			})
 	}
 
 	/// Determine if a trace should be sampled based on configuration
 	pub async fn should_sample(&self, is_critical:bool) -> bool {
 		let config = self.sampling_config.read().await;
 
-		let rate = if is_critical { config.critical_sample_rate } else { config.sample_rate };
+		let rate = if is_critical {
+			config.critical_sample_rate
+		} else {
+			config.sample_rate
+		};
 
 		rand::random::<f64>() < rate
 	}
@@ -93,7 +109,8 @@ impl TraceGenerator {
 
 			match kv[0].trim() {
 				"traceparent" => {
-					let trace_parent:Vec<&str> = kv[1].trim().split('-').collect();
+					let trace_parent:Vec<&str> =
+						kv[1].trim().split('-').collect();
 
 					if trace_parent.len() >= 2 {
 						trace_id = trace_parent[1].to_string();
@@ -109,7 +126,9 @@ impl TraceGenerator {
 		}
 
 		if trace_id.is_empty() {
-			return Err(AirError::Internal("Invalid trace context header".to_string()));
+			return Err(AirError::Internal(
+				"Invalid trace context header".to_string(),
+			));
 		}
 
 		Ok(PropagationContext {
@@ -163,20 +182,24 @@ impl TraceGenerator {
 		let mut spans = self.trace_spans.write().await;
 
 		// Check trace span limit
-		let trace_span_count = spans.values().filter(|s| s.trace_id == trace_id).count();
+		let trace_span_count =
+			spans.values().filter(|s| s.trace_id == trace_id).count();
 
 		let config = self.sampling_config.read().await;
 
 		if trace_span_count >= config.max_spans_per_trace {
 			dev_log!(
 				"air",
-				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping span {}",
+				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping \
+				 span {}",
 				trace_id,
 				config.max_spans_per_trace,
 				span_id
 			);
 
-			return Err(AirError::Internal("Max spans per trace exceeded".to_string()));
+			return Err(AirError::Internal(
+				"Max spans per trace exceeded".to_string(),
+			));
 		}
 
 		spans.insert(span_id.clone(), span.clone());
@@ -227,7 +250,13 @@ impl TraceGenerator {
 	}
 
 	/// Complete a span with optional error
-	pub async fn complete_span(&self, span_id:&str, error:Option<String>) -> Result<u64> {
+	pub async fn complete_span(
+		&self,
+
+		span_id:&str,
+
+		error:Option<String>,
+	) -> Result<u64> {
 		let Now = crate::Utility::CurrentTimestamp();
 
 		let mut spans = self.trace_spans.write().await;
@@ -237,7 +266,11 @@ impl TraceGenerator {
 
 			span.duration_ms = Some(Now.saturating_sub(span.start_time));
 
-			span.status = if error.is_some() { SpanStatus::Failed } else { SpanStatus::Completed };
+			span.status = if error.is_some() {
+				SpanStatus::Failed
+			} else {
+				SpanStatus::Completed
+			};
 
 			span.error = error.map(|e| self.sanitize_error_message(&e));
 
@@ -248,12 +281,26 @@ impl TraceGenerator {
 	}
 
 	/// Add attribute to a span
-	pub async fn add_span_attribute(&self, span_id:&str, key:String, value:String) -> Result<()> {
+	pub async fn add_span_attribute(
+		&self,
+
+		span_id:&str,
+
+		key:String,
+
+		value:String,
+	) -> Result<()> {
 		self.add_span_attributes(span_id, HashMap::from([(key, value)])).await
 	}
 
 	/// Add multiple attributes to a span
-	pub async fn add_span_attributes(&self, span_id:&str, attributes:HashMap<String, String>) -> Result<()> {
+	pub async fn add_span_attributes(
+		&self,
+
+		span_id:&str,
+
+		attributes:HashMap<String, String>,
+	) -> Result<()> {
 		let sanitized = self.sanitize_attributes(attributes);
 
 		let mut spans = self.trace_spans.write().await;
@@ -273,44 +320,62 @@ impl TraceGenerator {
 	pub async fn get_span(&self, span_id:&str) -> Result<TraceSpan> {
 		let spans = self.trace_spans.read().await;
 
-		spans
-			.get(span_id)
-			.cloned()
-			.ok_or_else(|| AirError::Internal(format!("Span not found: {}", span_id)))
+		spans.get(span_id).cloned().ok_or_else(|| {
+			AirError::Internal(format!("Span not found: {}", span_id))
+		})
 	}
 
 	/// Get all spans for a trace
-	pub async fn get_trace_spans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
+	pub async fn get_trace_spans(
+		&self,
+
+		trace_id:&str,
+	) -> Result<Vec<TraceSpan>> {
 		let spans = self.trace_spans.read().await;
 
-		Ok(spans.values().filter(|span| span.trace_id == trace_id).cloned().collect())
+		Ok(spans
+			.values()
+			.filter(|span| span.trace_id == trace_id)
+			.cloned()
+			.collect())
 	}
 
 	/// Get trace metadata
-	pub async fn get_trace_metadata(&self, trace_id:&str) -> Result<TraceMetadata> {
+	pub async fn get_trace_metadata(
+		&self,
+
+		trace_id:&str,
+	) -> Result<TraceMetadata> {
 		let trace_spans = self.get_trace_spans(trace_id).await?;
 
 		if trace_spans.is_empty() {
-			return Err(AirError::Internal(format!("Trace not found: {}", trace_id)));
+			return Err(AirError::Internal(format!(
+				"Trace not found: {}",
+				trace_id
+			)));
 		}
 
 		let root_span = trace_spans
 			.iter()
 			.find(|s| s.parent_span_id.is_none())
-			.ok_or_else(|| AirError::Internal("No root span found".to_string()))?;
+			.ok_or_else(|| {
+				AirError::Internal("No root span found".to_string())
+			})?;
 
-		let total_duration_ms = trace_spans.iter().filter_map(|s| s.duration_ms).max();
+		let total_duration_ms =
+			trace_spans.iter().filter_map(|s| s.duration_ms).max();
 
-		let status = if trace_spans.iter().any(|s| s.status == SpanStatus::Failed) {
-			TraceStatus::Failed
-		} else if trace_spans
-			.iter()
-			.all(|s| s.status == SpanStatus::Completed || s.status == SpanStatus::Failed)
-		{
-			TraceStatus::Completed
-		} else {
-			TraceStatus::InProgress
-		};
+		let status =
+			if trace_spans.iter().any(|s| s.status == SpanStatus::Failed) {
+				TraceStatus::Failed
+			} else if trace_spans.iter().all(|s| {
+				s.status == SpanStatus::Completed
+					|| s.status == SpanStatus::Failed
+			}) {
+				TraceStatus::Completed
+			} else {
+				TraceStatus::InProgress
+			};
 
 		let end_time = trace_spans.iter().filter_map(|s| s.end_time).max();
 
@@ -337,17 +402,24 @@ impl TraceGenerator {
 			"spans": spans,
 		});
 
-		serde_json::to_string_pretty(&export)
-			.map_err(|e| AirError::Serialization(format!("Failed to export trace: {}", e)))
+		serde_json::to_string_pretty(&export).map_err(|e| {
+			AirError::Serialization(format!("Failed to export trace: {}", e))
+		})
 	}
 
 	/// Clean up old spans (older than specified milliseconds)
-	pub async fn cleanup_old_spans(&self, older_than_ms:Option<u64>) -> Result<usize> {
+	pub async fn cleanup_old_spans(
+		&self,
+
+		older_than_ms:Option<u64>,
+	) -> Result<usize> {
 		let Now = crate::Utility::CurrentTimestamp();
 
 		let ttl = older_than_ms.unwrap_or_else(|| {
 			tokio::task::block_in_place(|| {
-				tokio::runtime::Handle::current().block_on(async { self.sampling_config.read().await.trace_ttl_ms })
+				tokio::runtime::Handle::current().block_on(async {
+					self.sampling_config.read().await.trace_ttl_ms
+				})
 			})
 		});
 
@@ -355,7 +427,9 @@ impl TraceGenerator {
 
 		let original_len = spans.len();
 
-		spans.retain(|_, span| span.end_time.map_or(true, |end| Now.saturating_sub(end) < ttl));
+		spans.retain(|_, span| {
+			span.end_time.map_or(true, |end| Now.saturating_sub(end) < ttl)
+		});
 
 		Ok(original_len.saturating_sub(spans.len()))
 	}
@@ -370,13 +444,20 @@ impl TraceGenerator {
 			.collect::<std::collections::HashSet<_>>()
 			.len();
 
-		let completed_spans = spans.values().filter(|s| s.status == SpanStatus::Completed).count();
+		let completed_spans = spans
+			.values()
+			.filter(|s| s.status == SpanStatus::Completed)
+			.count();
 
-		let failed_spans = spans.values().filter(|s| s.status == SpanStatus::Failed).count();
+		let failed_spans =
+			spans.values().filter(|s| s.status == SpanStatus::Failed).count();
 
 		let in_progress_spans = spans
 			.values()
-			.filter(|s| s.status == SpanStatus::Started || s.status == SpanStatus::Active)
+			.filter(|s| {
+				s.status == SpanStatus::Started
+					|| s.status == SpanStatus::Active
+			})
 			.count();
 
 		TraceStatistics {
@@ -393,7 +474,11 @@ impl TraceGenerator {
 	}
 
 	/// Sanitize attributes to remove sensitive data
-	fn sanitize_attributes(&self, mut attributes:HashMap<String, String>) -> HashMap<String, String> {
+	fn sanitize_attributes(
+		&self,
+
+		mut attributes:HashMap<String, String>,
+	) -> HashMap<String, String> {
 		let sensitive_keys = vec![
 			"password",
 			"token",
@@ -414,7 +499,8 @@ impl TraceGenerator {
 
 			for attr_key in &attr_keys {
 				if attr_key.to_lowercase().contains(&key_lower) {
-					attributes.insert(attr_key.clone(), "[REDACTED]".to_string());
+					attributes
+						.insert(attr_key.clone(), "[REDACTED]".to_string());
 				}
 			}
 		}
@@ -452,13 +538,18 @@ impl Default for TraceGenerator {
 }
 
 /// Global trace generator instance
-static TRACE_GENERATOR:std::sync::OnceLock<TraceGenerator> = std::sync::OnceLock::new();
+static TRACE_GENERATOR:std::sync::OnceLock<TraceGenerator> =
+	std::sync::OnceLock::new();
 
 /// Get or initialize the global trace generator
-pub fn get_trace_generator() -> &'static TraceGenerator { TRACE_GENERATOR.get_or_init(TraceGenerator::new) }
+pub fn get_trace_generator() -> &'static TraceGenerator {
+	TRACE_GENERATOR.get_or_init(TraceGenerator::new)
+}
 
 /// Initialize the global trace generator with custom sampling
-pub fn initialize_tracing(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
+pub fn initialize_tracing(
+	sampling_config:Option<SamplingConfig>,
+) -> crate::Result<()> {
 	let generator = if let Some(config) = sampling_config {
 		TraceGenerator::with_sampling(config)?
 	} else {
@@ -467,7 +558,10 @@ pub fn initialize_tracing(sampling_config:Option<SamplingConfig>) -> crate::Resu
 
 	let _old = TRACE_GENERATOR.set(generator);
 
-	crate::dev_log!("air", "[Tracing] Trace generator initialized with tracing");
+	crate::dev_log!(
+		"air",
+		"[Tracing] Trace generator initialized with tracing"
+	);
 
 	Ok(())
 }

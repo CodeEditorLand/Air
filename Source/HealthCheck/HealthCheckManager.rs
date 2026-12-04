@@ -44,7 +44,13 @@ impl HealthCheckManager {
 	}
 
 	/// Register a service for health monitoring
-	pub async fn RegisterService(&self, ServiceName:String, CheckLevel:HealthCheckLevel) -> Result<()> {
+	pub async fn RegisterService(
+		&self,
+
+		ServiceName:String,
+
+		CheckLevel:HealthCheckLevel,
+	) -> Result<()> {
 		let mut HealthMap = self.ServiceHealth.write().await;
 
 		HealthMap.insert(
@@ -78,40 +84,65 @@ impl HealthCheckManager {
 		// Perform service-specific health check with timeout
 		let CheckTimeout = tokio::time::Duration::from_secs(10);
 
-		let (status, ErrorMessage) = tokio::time::timeout(CheckTimeout, async {
-			match ServiceName {
-				"authentication" => self.CheckAuthenticationService().await,
-				"updates" => self.CheckUpdatesService().await,
-				"downloader" => self.CheckDownloaderService().await,
-				"indexing" => self.CheckIndexingService().await,
-				"grpc" => self.CheckgRPCService().await,
-				"connections" => self.CheckConnectionsService().await,
-				_ => {
-					dev_log!("lifecycle", "warn: [HealthCheck] Unknown service: {}", ServiceName);
+		let (status, ErrorMessage) =
+			tokio::time::timeout(CheckTimeout, async {
+				match ServiceName {
+					"authentication" => self.CheckAuthenticationService().await,
+					"updates" => self.CheckUpdatesService().await,
+					"downloader" => self.CheckDownloaderService().await,
+					"indexing" => self.CheckIndexingService().await,
+					"grpc" => self.CheckgRPCService().await,
+					"connections" => self.CheckConnectionsService().await,
+					_ => {
+						dev_log!(
+							"lifecycle",
+							"warn: [HealthCheck] Unknown service: {}",
+							ServiceName
+						);
 
-					return (HealthStatus::Unhealthy, Some(format!("Unknown service: {}", ServiceName)));
-				},
-			}
-		})
-		.await
-		.map_err(|_| {
-			dev_log!("lifecycle", "warn: [HealthCheck] Timeout checking service: {}", ServiceName);
+						return (
+							HealthStatus::Unhealthy,
+							Some(format!("Unknown service: {}", ServiceName)),
+						);
+					},
+				}
+			})
+			.await
+			.map_err(|_| {
+				dev_log!(
+					"lifecycle",
+					"warn: [HealthCheck] Timeout checking service: {}",
+					ServiceName
+				);
 
-			(
-				HealthStatus::Unhealthy,
-				Some(format!("Health check timeout for service: {}", ServiceName)),
-			)
-		})?;
+				(
+					HealthStatus::Unhealthy,
+					Some(format!(
+						"Health check timeout for service: {}",
+						ServiceName
+					)),
+				)
+			})?;
 
 		let ResponseTime = Utility::CurrentTimestamp() - StartTime;
 
 		// Update service health
-		self.UpdateServiceHealth(ServiceName, status.clone(), &ErrorMessage, ResponseTime)
-			.await?;
+		self.UpdateServiceHealth(
+			ServiceName,
+			status.clone(),
+			&ErrorMessage,
+			ResponseTime,
+		)
+		.await?;
 
 		// Record health check
-		self.RecordHealthCheck(ServiceName, status.clone(), ResponseTime, &ErrorMessage)
-			.await;
+		self.RecordHealthCheck(
+			ServiceName,
+			status.clone(),
+			ResponseTime,
+			&ErrorMessage,
+		)
+		.await;
 
 		// Trigger recovery if needed
 		if self.config.EnableAutoRecovery {
@@ -125,8 +156,13 @@ impl HealthCheckManager {
 	}
 
 	/// Check authentication service health
-	async fn CheckAuthenticationService(&self) -> (HealthStatus, Option<String>) {
-		dev_log!("lifecycle", "[HealthCheck] Checking authentication service health");
+	async fn CheckAuthenticationService(
+		&self,
+	) -> (HealthStatus, Option<String>) {
+		dev_log!(
+			"lifecycle",
+			"[HealthCheck] Checking authentication service health"
+		);
 
 		// Check if authentication service process is running
 		// This would typically check for a process or socket
@@ -186,7 +222,10 @@ impl HealthCheckManager {
 		if elapsed.as_millis() > 500 {
 			return (
 				HealthStatus::Degraded,
-				Some(format!("Updates service response time too slow: {}ms", elapsed.as_millis())),
+				Some(format!(
+					"Updates service response time too slow: {}ms",
+					elapsed.as_millis()
+				)),
 			);
 		}
 
@@ -197,7 +236,10 @@ impl HealthCheckManager {
 
 	/// Check downloader service health
 	async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
-		dev_log!("lifecycle", "[HealthCheck] Checking downloader service health");
+		dev_log!(
+			"lifecycle",
+			"[HealthCheck] Checking downloader service health"
+		);
 
 		let start = std::time::Instant::now();
 
@@ -219,7 +261,10 @@ impl HealthCheckManager {
 		if elapsed.as_millis() > 1000 {
 			return (
 				HealthStatus::Degraded,
-				Some(format!("Downloader service response time too slow: {}ms", elapsed.as_millis())),
+				Some(format!(
+					"Downloader service response time too slow: {}ms",
+					elapsed.as_millis()
+				)),
 			);
 		}
 
@@ -252,7 +297,10 @@ impl HealthCheckManager {
 		if elapsed.as_millis() > 500 {
 			return (
 				HealthStatus::Degraded,
-				Some(format!("Indexing service response time too slow: {}ms", elapsed.as_millis())),
+				Some(format!(
+					"Indexing service response time too slow: {}ms",
+					elapsed.as_millis()
+				)),
 			);
 		}
 
@@ -285,7 +333,10 @@ impl HealthCheckManager {
 		if elapsed.as_millis() > 200 {
 			return (
 				HealthStatus::Degraded,
-				Some(format!("gRPC service response time too slow: {}ms", elapsed.as_millis())),
+				Some(format!(
+					"gRPC service response time too slow: {}ms",
+					elapsed.as_millis()
+				)),
 			);
 		}
 
@@ -296,7 +347,10 @@ impl HealthCheckManager {
 
 	/// Check connections service health
 	async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
-		dev_log!("lifecycle", "[HealthCheck] Checking connections service health");
+		dev_log!(
+			"lifecycle",
+			"[HealthCheck] Checking connections service health"
+		);
 
 		let start = std::time::Instant::now();
 
@@ -318,7 +372,10 @@ impl HealthCheckManager {
 		if elapsed.as_millis() > 300 {
 			return (
 				HealthStatus::Degraded,
-				Some(format!("Connections service response time too slow: {}ms", elapsed.as_millis())),
+				Some(format!(
+					"Connections service response time too slow: {}ms",
+					elapsed.as_millis()
+				)),
 			);
 		}
 
@@ -350,7 +407,8 @@ impl HealthCheckManager {
 
 			match status {
 				HealthStatus::Healthy => {
-					ServiceHealth.LastSuccess = Some(Utility::CurrentTimestamp());
+					ServiceHealth.LastSuccess =
+						Some(Utility::CurrentTimestamp());
 
 					ServiceHealth.FailureCount = 0;
 
@@ -369,7 +427,10 @@ impl HealthCheckManager {
 				},
 			}
 		} else {
-			return Err(AirError::Internal(format!("Service not registered: {}", ServiceName)));
+			return Err(AirError::Internal(format!(
+				"Service not registered: {}",
+				ServiceName
+			)));
 		}
 
 		dev_log!(
@@ -423,10 +484,13 @@ impl HealthCheckManager {
 
 		if let Some(ServiceHealth) = HealthMap.get(ServiceName) {
 			// Check if recovery is needed based on failure count
-			if ServiceHealth.FailureCount >= self.config.ConsecutiveFailuresThreshold {
+			if ServiceHealth.FailureCount
+				>= self.config.ConsecutiveFailuresThreshold
+			{
 				dev_log!(
 					"lifecycle",
-					"warn: [HealthCheck] Service {} has {} consecutive failures, triggering recovery",
+					"warn: [HealthCheck] Service {} has {} consecutive \
+					 failures, triggering recovery",
 					ServiceName,
 					ServiceHealth.FailureCount
 				);
@@ -439,20 +503,28 @@ impl HealthCheckManager {
 				if ResponseTime > self.config.ResponseTimeThresholdMs {
 					dev_log!(
 						"lifecycle",
-						"warn: [HealthCheck] Service {} response time {}ms exceeds threshold {}ms",
+						"warn: [HealthCheck] Service {} response time {}ms \
+						 exceeds threshold {}ms",
 						ServiceName,
 						ResponseTime,
 						self.config.ResponseTimeThresholdMs
 					);
 
-					self.HandleResponseTimeRecovery(ServiceName, ResponseTime).await;
+					self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
+						.await;
 				}
 			}
 		}
 	}
 
 	/// Handle response time-based recovery
-	async fn HandleResponseTimeRecovery(&self, ServiceName:&str, ResponseTime:u64) {
+	async fn HandleResponseTimeRecovery(
+		&self,
+
+		ServiceName:&str,
+
+		ResponseTime:u64,
+	) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Handling response time recovery for {}: {}ms",
@@ -464,7 +536,8 @@ impl HealthCheckManager {
 			"grpc" => {
 				dev_log!(
 					"lifecycle",
-					"warn: [HealthCheck] Response time recovery: Optimizing gRPC server for {}",
+					"warn: [HealthCheck] Response time recovery: Optimizing \
+					 gRPC server for {}",
 					ServiceName
 				);
 
@@ -477,7 +550,8 @@ impl HealthCheckManager {
 			"connections" => {
 				dev_log!(
 					"lifecycle",
-					"warn: [HealthCheck] Response time recovery: Optimizing connections for {}",
+					"warn: [HealthCheck] Response time recovery: Optimizing \
+					 connections for {}",
 					ServiceName
 				);
 
@@ -490,7 +564,8 @@ impl HealthCheckManager {
 			_ => {
 				dev_log!(
 					"lifecycle",
-					"warn: [HealthCheck] Response time recovery: Generic optimization for {}",
+					"warn: [HealthCheck] Response time recovery: Generic \
+					 optimization for {}",
 					ServiceName
 				);
 			},
@@ -498,11 +573,18 @@ impl HealthCheckManager {
 	}
 
 	/// Handle critical health alerts
-	async fn HandleCriticalAlerts(&self, ServiceName:&str, status:&HealthStatus) {
+	async fn HandleCriticalAlerts(
+		&self,
+
+		ServiceName:&str,
+
+		status:&HealthStatus,
+	) {
 		if *status == HealthStatus::Unhealthy {
 			dev_log!(
 				"lifecycle",
-				"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - immediate attention required",
+				"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
+				 immediate attention required",
 				ServiceName
 			);
 
@@ -516,9 +598,14 @@ impl HealthCheckManager {
 
 	/// Perform recovery action for a service
 	async fn PerformRecoveryAction(&self, ServiceName:&str) {
-		dev_log!("lifecycle", "[HealthCheck] Performing recovery action for {}", ServiceName);
+		dev_log!(
+			"lifecycle",
+			"[HealthCheck] Performing recovery action for {}",
+			ServiceName
+		);
 
-		let RecoveryTimeout = tokio::time::Duration::from_secs(self.config.RecoveryTimeoutSec);
+		let RecoveryTimeout =
+			tokio::time::Duration::from_secs(self.config.RecoveryTimeoutSec);
 
 		let result = tokio::time::timeout(RecoveryTimeout, async {
 			match ServiceName {
@@ -531,7 +618,8 @@ impl HealthCheckManager {
 				_ => {
 					dev_log!(
 						"lifecycle",
-						"warn: [HealthCheck] No specific recovery action for {}",
+						"warn: [HealthCheck] No specific recovery action for \
+						 {}",
 						ServiceName
 					);
 
@@ -545,7 +633,8 @@ impl HealthCheckManager {
 			Ok(Ok(())) => {
 				dev_log!(
 					"lifecycle",
-					"[HealthCheck] Recovery action completed successfully for {}",
+					"[HealthCheck] Recovery action completed successfully for \
+					 {}",
 					ServiceName
 				);
 			},
@@ -560,49 +649,71 @@ impl HealthCheckManager {
 			},
 
 			Err(_) => {
-				dev_log!("lifecycle", "warn: [HealthCheck] Recovery action timed out for {}", ServiceName);
+				dev_log!(
+					"lifecycle",
+					"warn: [HealthCheck] Recovery action timed out for {}",
+					ServiceName
+				);
 			},
 		}
 	}
 
 	/// Restart authentication service
 	async fn RestartAuthenticationService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Restarting authentication service"); // In production, this would signal the authentication service to restart
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Restarting authentication service"
+		); // In production, this would signal the authentication service to restart
 
 		Ok(())
 	}
 
 	/// Restart updates service
 	async fn RestartUpdatesService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Restarting updates service"); // In production, this would signal the updates service to restart
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Restarting updates service"
+		); // In production, this would signal the updates service to restart
 
 		Ok(())
 	}
 
 	/// Restart downloader service
 	async fn RestartDownloaderService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Restarting downloader service"); // In production, this would signal the downloader service to restart
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Restarting downloader service"
+		); // In production, this would signal the downloader service to restart
 
 		Ok(())
 	}
 
 	/// Restart indexing service
 	async fn RestartIndexingService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Restarting indexing service"); // In production, this would signal the indexing service to restart
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Restarting indexing service"
+		); // In production, this would signal the indexing service to restart
 
 		Ok(())
 	}
 
 	/// Restart gRPC service
 	async fn RestartgRPCService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Restarting gRPC server"); // In production, this would gracefully restart the gRPC server
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Restarting gRPC server"
+		); // In production, this would gracefully restart the gRPC server
 
 		Ok(())
 	}
 
 	/// Reset connections service
 	async fn ResetConnectionsService(&self) -> Result<()> {
-		dev_log!("lifecycle", "warn: [HealthCheck] Recovery: Resetting connections service"); // In production, this would reset connection pools and re-establish connections
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Resetting connections service"
+		); // In production, this would reset connection pools and re-establish connections
 
 		Ok(())
 	}
@@ -641,21 +752,36 @@ impl HealthCheckManager {
 	}
 
 	/// Get service health status
-	pub async fn GetServiceHealth(&self, service_name:&str) -> Option<ServiceHealth> {
+	pub async fn GetServiceHealth(
+		&self,
+
+		service_name:&str,
+	) -> Option<ServiceHealth> {
 		let HealthMap = self.ServiceHealth.read().await;
 
 		HealthMap.get(service_name).cloned()
 	}
 
 	/// Get health check history
-	pub async fn GetHealthHistory(&self, service_name:Option<&str>, limit:Option<usize>) -> Vec<HealthCheckRecord> {
+	pub async fn GetHealthHistory(
+		&self,
+
+		service_name:Option<&str>,
+
+		limit:Option<usize>,
+	) -> Vec<HealthCheckRecord> {
 		let History = self.HealthHistory.read().await;
 
-		let mut FilteredHistory:Vec<HealthCheckRecord> = if let Some(service) = service_name {
-			History.iter().filter(|Record| Record.ServiceName == service).cloned().collect()
-		} else {
-			History.clone()
-		};
+		let mut FilteredHistory:Vec<HealthCheckRecord> =
+			if let Some(service) = service_name {
+				History
+					.iter()
+					.filter(|Record| Record.ServiceName == service)
+					.cloned()
+					.collect()
+			} else {
+				History.clone()
+			};
 
 		// Reverse to get most recent first
 		FilteredHistory.reverse();
@@ -669,7 +795,11 @@ impl HealthCheckManager {
 	}
 
 	/// Register a recovery action
-	pub async fn RegisterRecoveryAction(&self, action:RecoveryAction) -> Result<()> {
+	pub async fn RegisterRecoveryAction(
+		&self,
+
+		action:RecoveryAction,
+	) -> Result<()> {
 		let mut actions = self.RecoveryActions.write().await;
 
 		actions.insert(action.Name.clone(), action);
@@ -735,9 +865,11 @@ impl HealthCheckManager {
 				}
 			}
 
-			Statistics.AverageResponseTimeMs = TotalResponseTime as f64 / history.len() as f64;
+			Statistics.AverageResponseTimeMs =
+				TotalResponseTime as f64 / history.len() as f64;
 
-			Statistics.SuccessRate = SuccessfulChecks as f64 / history.len() as f64 * 100.0;
+			Statistics.SuccessRate =
+				SuccessfulChecks as f64 / history.len() as f64 * 100.0;
 		}
 
 		Statistics

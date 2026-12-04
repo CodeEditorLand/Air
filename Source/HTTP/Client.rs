@@ -37,7 +37,9 @@ pub use Mist::Resolver::{LandResolver, TokioResolver};
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
 /// 	let dns_port = mist::dns_port();
-/// 	let client = secured_client_builder(dns_port)?.timeout(Duration::from_secs(30)).build()?;
+/// 	let client = secured_client_builder(dns_port)?
+/// 		.timeout(Duration::from_secs(30))
+/// 		.build()?;
 ///
 /// 	// All HTTP requests will use the local DNS server
 /// 	Ok(())
@@ -121,13 +123,18 @@ pub fn secured_client(dns_port:u16) -> Result<reqwest::Client> {
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
 /// 	let dns_port = mist::dns_port();
-/// 	let client = secured_client_with_timeout(dns_port, Duration::from_secs(30))?;
+/// 	let client =
+/// 		secured_client_with_timeout(dns_port, Duration::from_secs(30))?;
 ///
 /// 	// All HTTP requests will use the local DNS server with 30s timeout
 /// 	Ok(())
 /// }
 /// ```
-pub fn secured_client_with_timeout(dns_port:u16, timeout:Duration) -> Result<reqwest::Client> {
+pub fn secured_client_with_timeout(
+	dns_port:u16,
+
+	timeout:Duration,
+) -> Result<reqwest::Client> {
 	secured_client_builder(dns_port)?
 		.timeout(timeout)
 		.build()

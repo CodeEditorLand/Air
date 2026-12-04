@@ -1,4 +1,5 @@
-/// Tool to rewrite rustdoc comments in the Air crate to meet quality standards.
+/// Tool to rewrite rustdoc comments in the Air crate to meet quality
+/// standards.
 ///
 /// Auto-fixes:
 /// 1. "/// This <noun> ..." meta-text → direct verb/noun form
@@ -10,7 +11,8 @@ use std::fs;
 use std::path::PathBuf;
 
 fn main() {
-	let source_dir = std::env::current_dir().unwrap().parent().unwrap().join("Source");
+	let source_dir =
+		std::env::current_dir().unwrap().parent().unwrap().join("Source");
 
 	if !source_dir.exists() {
 		eprintln!("Source directory not found at {:?}", source_dir);
@@ -60,7 +62,8 @@ fn run(source_dir:&std::path::Path) {
 
 		let is_mod_rs = file_path.file_name().map_or(false, |n| n == "mod.rs");
 
-		let is_library_rs = file_path.file_name().map_or(false, |n| n == "Library.rs");
+		let is_library_rs =
+			file_path.file_name().map_or(false, |n| n == "Library.rs");
 
 		// Fix 1: Replace "This function/struct/enum/trait/module/type/method"
 		// meta-text
@@ -68,7 +71,11 @@ fn run(source_dir:&std::path::Path) {
 
 		// Fix 2: Add module-level //! docs if missing (mod.rs files only)
 		let after_module = if is_mod_rs && !is_library_rs {
-			add_module_docs_if_missing(&after_meta, file_path, &mut module_docs_added)
+			add_module_docs_if_missing(
+				&after_meta,
+				file_path,
+				&mut module_docs_added,
+			)
 		} else {
 			after_meta
 		};
@@ -151,36 +158,47 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 	let replacements = vec![
 		// Functions
 		(
-			"/// This function waits for either Ctrl+C (SIGINT) or SIGTERM signals",
-			"/// Waits for either Ctrl+C (SIGINT) or SIGTERM signals to initiate graceful shutdown.",
+			"/// This function waits for either Ctrl+C (SIGINT) or SIGTERM \
+			 signals",
+			"/// Waits for either Ctrl+C (SIGINT) or SIGTERM signals to \
+			 initiate graceful shutdown.",
 		),
 		(
-			"/// This function establishes a gRPC connection to Mountain using the",
+			"/// This function establishes a gRPC connection to Mountain \
+			 using the",
 			"/// Establishes a gRPC connection to Mountain using the",
 		),
 		(
-			"/// This function processes file system events and updates the index",
-			"/// Processes file system events and updates the index accordingly.",
+			"/// This function processes file system events and updates the \
+			 index",
+			"/// Processes file system events and updates the index \
+			 accordingly.",
 		),
 		(
-			"/// This function is called by parallel tasks during directory scanning",
+			"/// This function is called by parallel tasks during directory \
+			 scanning",
 			"/// Called by parallel tasks during directory scanning",
 		),
 		(
-			"/// This function loads certificates and keys from the file system and",
+			"/// This function loads certificates and keys from the file \
+			 system and",
 			"/// Loads certificates and keys from the file system and",
 		),
 		(
-			"/// This function waits for either Ctrl+C (SIGINT) or SIGTERM signals",
-			"/// Waits for either Ctrl+C (SIGINT) or SIGTERM signals to initiate graceful shutdown.",
+			"/// This function waits for either Ctrl+C (SIGINT) or SIGTERM \
+			 signals",
+			"/// Waits for either Ctrl+C (SIGINT) or SIGTERM signals to \
+			 initiate graceful shutdown.",
 		),
 		// Structs
 		(
-			"/// This struct provides a high-level interface for Air to communicate with",
+			"/// This struct provides a high-level interface for Air to \
+			 communicate with",
 			"/// High-level gRPC client for Air to communicate with",
 		),
 		(
-			"/// This struct holds the paths to certificates and keys required for",
+			"/// This struct holds the paths to certificates and keys \
+			 required for",
 			"/// Paths to certificates and keys required for",
 		),
 		// "This method:" patterns
@@ -191,44 +209,53 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 			"\t/// Performs defensive coding operations with:\r",
 		),
 		(
-			"\t/// This method generates a configuration file compatible with winsvc.\r",
+			"\t/// This method generates a configuration file compatible with \
+			 winsvc.\r",
 			"\t/// Generates a configuration file compatible with winsvc.\r",
 		),
 		// "This helper method"
 		(
-			"/// This helper method copies all files and subdirectories from source to",
+			"/// This helper method copies all files and subdirectories from \
+			 source to",
 			"/// Copies all files and subdirectories from source to",
 		),
 		// "This is a" pattern
 		// MountainClient - health check stub
 		(
-			"/// This is a stub for future implementation. When the Mountain service",
+			"/// This is a stub for future implementation. When the Mountain \
+			 service",
 			"/// Stub for future implementation. When the Mountain service",
 		),
 		// Binary.rs
 		(
 			"\t/// This is a simplified check for pre-implementation status.\r",
-			"\t/// Performs a simplified status check for pre-implementation readiness.\r",
+			"\t/// Performs a simplified status check for pre-implementation \
+			 readiness.\r",
 		),
 		(
 			"\t/// This is a simplified check for pre-implementation status.",
-			"\t/// Performs a simplified status check for pre-implementation readiness.",
+			"\t/// Performs a simplified status check for pre-implementation \
+			 readiness.",
 		),
 		(
 			"/// This is a simplified check for pre-implementation status.",
-			"/// Performs a simplified status check for pre-implementation readiness.",
+			"/// Performs a simplified status check for pre-implementation \
+			 readiness.",
 		),
 		// Binary.rs - entry points
 		(
-			"\t/// This is the main entry point that uses default retry settings.\r",
+			"\t/// This is the main entry point that uses default retry \
+			 settings.\r",
 			"\t/// Main entry point that uses default retry settings.\r",
 		),
 		(
-			"\t/// This is the primary entry point for the Air background service. It\r",
+			"\t/// This is the primary entry point for the Air background \
+			 service. It\r",
 			"\t/// Primary entry point for the Air background service.\r",
 		),
 		(
-			"\t/// This is the primary constructor for the daemon coordinator. It validates\r",
+			"\t/// This is the primary constructor for the daemon \
+			 coordinator. It validates\r",
 			"\t/// Primary constructor for the daemon coordinator.\r",
 		),
 		(
@@ -249,12 +276,14 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 			"Automatically populated from Cargo.toml at build time.",
 		),
 		(
-			"/// This version is sent in all gRPC messages and checked by clients",
+			"/// This version is sent in all gRPC messages and checked by \
+			 clients",
 			"Sent in all gRPC messages and checked by clients",
 		),
 		// Utility functions
 		(
-			"\t/// This is a security measure to prevent directory traversal attacks.",
+			"\t/// This is a security measure to prevent directory traversal \
+			 attacks.",
 			"\tSecurity measure to prevent directory traversal attacks.",
 		),
 		// Macro doc
@@ -264,120 +293,155 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 		),
 		// "This method:" blocks in UpdateManager
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Checks for updates from the configured update server.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Checks for updates from \
+			 the configured update server.",
 			"\t/// Checks for updates from the configured update server.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Downloads an update package from the remote server.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Downloads an update \
+			 package from the remote server.",
 			"\t/// Downloads an update package from the remote server.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Verifies the integrity of a downloaded update package.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Verifies the integrity of \
+			 a downloaded update package.",
 			"\t/// Verifies the integrity of a downloaded update package.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Installs the downloaded update package.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Installs the downloaded \
+			 update package.",
 			"\t/// Installs the downloaded update package.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Rolls back the most recent update if available.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Rolls back the most recent \
+			 update if available.",
 			"\t/// Rolls back the most recent update if available.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Registers a callback for update state changes.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Registers a callback for \
+			 update state changes.",
 			"\t/// Registers a callback for update state changes.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Returns the current update status.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Returns the current update \
+			 status.",
 			"\t/// Returns the current update status.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Returns the current download progress.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Returns the current \
+			 download progress.",
 			"\t/// Returns the current download progress.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Checks if an update is currently in progress.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Checks if an update is \
+			 currently in progress.",
 			"\t/// Checks if an update is currently in progress.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Cancels an ongoing update operation.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Cancels an ongoing update \
+			 operation.",
 			"\t/// Cancels an ongoing update operation.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Validates an update package before installation.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Validates an update \
+			 package before installation.",
 			"\t/// Validates an update package before installation.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Downloads the update metadata from the remote source.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Downloads the update \
+			 metadata from the remote source.",
 			"\t/// Downloads the update metadata from the remote source.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Verifies checksums and signatures for update packages.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Verifies checksums and \
+			 signatures for update packages.",
 			"\t/// Verifies checksums and signatures for update packages.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Handles errors during the update process.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Handles errors during the \
+			 update process.",
 			"\t/// Handles errors during the update process.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Measures update download speeds.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Measures update download \
+			 speeds.",
 			"\t/// Measures update download speeds.\r",
 		),
 		(
-			"\t/// This method:\r\n\t/// \r\n\t/// Cleans up temporary update files.",
+			"\t/// This method:\r\n\t/// \r\n\t/// Cleans up temporary update \
+			 files.",
 			"\t/// Cleans up temporary update files.\r",
 		),
 		// UpdateManager - "This method:" → direct verb blocks
 		(
-			"\t/// This task:\r\n\t/// \r\n\t/// Downloads the latest version of the update package.",
+			"\t/// This task:\r\n\t/// \r\n\t/// Downloads the latest version \
+			 of the update package.",
 			"\t/// Downloads the latest version of the update package.\r",
 		),
 		// "This indexer provides" in FileIndexer
 		(
-			"/// This indexer provides:\n/// - Incremental file watching with real-time updates\n/// - Multi-mode \
-			 search (literal, regex, fuzzy)\n/// - Symbol extraction for VSCode Outline View\n/// - Language \
-			 detection for syntax highlighting\n/// - Index corruption detection and recovery\n/// - Parallel \
-			 indexing with resource limits",
-			"/// Provides:\n/// - Incremental file watching with real-time updates\n/// - Multi-mode search (literal, \
-			 regex, fuzzy)\n/// - Symbol extraction for VSCode Outline View\n/// - Language detection for syntax \
-			 highlighting\n/// - Index corruption detection and recovery\n/// - Parallel indexing with resource limits",
+			"/// This indexer provides:\n/// - Incremental file watching with \
+			 real-time updates\n/// - Multi-mode search (literal, regex, \
+			 fuzzy)\n/// - Symbol extraction for VSCode Outline View\n/// - \
+			 Language detection for syntax highlighting\n/// - Index \
+			 corruption detection and recovery\n/// - Parallel indexing with \
+			 resource limits",
+			"/// Provides:\n/// - Incremental file watching with real-time \
+			 updates\n/// - Multi-mode search (literal, regex, fuzzy)\n/// - \
+			 Symbol extraction for VSCode Outline View\n/// - Language \
+			 detection for syntax highlighting\n/// - Index corruption \
+			 detection and recovery\n/// - Parallel indexing with resource \
+			 limits",
 		),
 		// "This enables:" in StartWatcher
 		(
-			"/// This enables:\n/// - Real-time file change detection via `notify` crate\n/// - Debounced event \
-			 processing to batch rapid changes\n/// - Support for file creation, modification, and deletion \
-			 detection\n/// - Recursive directory watching\n/// - Cross-platform support (macOS, Linux, Windows)",
-			"/// Enables:\n/// - Real-time file change detection via `notify` crate\n/// - Debounced event processing \
-			 to batch rapid changes\n/// - Support for file creation, modification, and deletion detection\n/// - \
-			 Recursive directory watching\n/// - Cross-platform support (macOS, Linux, Windows)",
+			"/// This enables:\n/// - Real-time file change detection via \
+			 `notify` crate\n/// - Debounced event processing to batch rapid \
+			 changes\n/// - Support for file creation, modification, and \
+			 deletion detection\n/// - Recursive directory watching\n/// - \
+			 Cross-platform support (macOS, Linux, Windows)",
+			"/// Enables:\n/// - Real-time file change detection via `notify` \
+			 crate\n/// - Debounced event processing to batch rapid \
+			 changes\n/// - Support for file creation, modification, and \
+			 deletion detection\n/// - Recursive directory watching\n/// - \
+			 Cross-platform support (macOS, Linux, Windows)",
 		),
 		// "This requires the server to support it" in generated air.rs
 		(
-			"        /// This requires the server to support it otherwise it might respond with an",
-			"        /// Requires the server to support it; otherwise it might respond with an",
+			"        /// This requires the server to support it otherwise it \
+			 might respond with an",
+			"        /// Requires the server to support it; otherwise it \
+			 might respond with an",
 		),
 		// HTTP Client
 		(
-			"/// This returns a `ClientBuilder` with the DNS resolver already set, allowing",
-			"/// Returns a `ClientBuilder` with the DNS resolver already set, allowing",
+			"/// This returns a `ClientBuilder` with the DNS resolver already \
+			 set, allowing",
+			"/// Returns a `ClientBuilder` with the DNS resolver already set, \
+			 allowing",
 		),
 		(
-			"/// This client uses the local DNS server (running on the specified port)",
+			"/// This client uses the local DNS server (running on the \
+			 specified port)",
 			"/// Uses the local DNS server (running on the specified port)",
 		),
 		(
-			"/// This client uses the local DNS server for all DNS resolution and",
+			"/// This client uses the local DNS server for all DNS resolution \
+			 and",
 			"/// Uses the local DNS server for all DNS resolution and",
 		),
 		// HotReload
 		(
-			"\t/// This can be used to subscribe to configuration change notifications\r",
+			"\t/// This can be used to subscribe to configuration change \
+			 notifications\r",
 			"\t/// Subscribes to configuration change notifications\r",
 		),
 		// MountainClient "This performs"
 		(
-			"\t/// This performs a basic connectivity check on the underlying gRPC channel.\r",
-			"\t/// Performs a basic connectivity check on the underlying gRPC channel.\r",
+			"\t/// This performs a basic connectivity check on the underlying \
+			 gRPC channel.\r",
+			"\t/// Performs a basic connectivity check on the underlying gRPC \
+			 channel.\r",
 		),
 		// "This is a stub"
 		(
@@ -386,7 +450,8 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 		),
 		// Binary.rs "This is the main entry point"
 		(
-			"\t/// This is the main entry point for the daemon with retry configuration.\r",
+			"\t/// This is the main entry point for the daemon with retry \
+			 configuration.\r",
 			"\t/// Main entry point for the daemon with retry configuration.\r",
 		),
 		// DaemonManager - "This method provides"
@@ -395,22 +460,26 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 			"\t/// Comprehensive defensive coding with:\r",
 		),
 		(
-			"\t/// This method generates a configuration file compatible with winsvc.\r",
+			"\t/// This method generates a configuration file compatible with \
+			 winsvc.\r",
 			"\t/// Generates a configuration file compatible with winsvc.\r",
 		),
 		// UpdateManager - "This helper method copies all files"
 		(
-			"\t/// This helper method copies all files and subdirectories from source to\r",
+			"\t/// This helper method copies all files and subdirectories \
+			 from source to\r",
 			"\t/// Copies all files and subdirectories from source to\r",
 		),
 		// Library.rs Utility path validation
 		(
-			"\t/// This is a security measure to prevent directory traversal attacks.",
+			"\t/// This is a security measure to prevent directory traversal \
+			 attacks.",
 			"\t/// Security measure to prevent directory traversal attacks.",
 		),
 		// MountainClientConfig - "This method reads configuration"
 		(
-			"\t/// This method reads configuration from the following environment\r",
+			"\t/// This method reads configuration from the following \
+			 environment\r",
 			"\t/// Reads configuration from the following environment\r",
 		),
 	];
@@ -427,9 +496,16 @@ fn fix_meta_text(content:&str, fix_count:&mut u64) -> String {
 }
 
 /// Add module-level //! docs to mod.rs files that lack them
-fn add_module_docs_if_missing(content:&str, path:&std::path::Path, added:&mut u64) -> String {
+fn add_module_docs_if_missing(
+	content:&str,
+
+	path:&std::path::Path,
+
+	added:&mut u64,
+) -> String {
 	// Check if any line starts with //!
-	let has_module_doc = content.lines().any(|l| l.trim_start().starts_with("//!"));
+	let has_module_doc =
+		content.lines().any(|l| l.trim_start().starts_with("//!"));
 
 	if has_module_doc {
 		return content.to_string();
@@ -490,7 +566,10 @@ fn generate_module_docs(name:&str) -> Vec<String> {
 	vec![
 		format!("//! # {} Module", readable),
 		String::new(),
-		format!("//! Types and functionality for the {} daemon subsystem.", readable),
+		format!(
+			"//! Types and functionality for the {} daemon subsystem.",
+			readable
+		),
 		String::new(),
 	]
 }
@@ -504,7 +583,8 @@ mod tests {
 	fn test_fix_function_meta() {
 		let mut count = 0;
 
-		let input = "/// This function waits for either Ctrl+C (SIGINT) or SIGTERM signals";
+		let input = "/// This function waits for either Ctrl+C (SIGINT) or \
+		             SIGTERM signals";
 
 		let result = fix_meta_text(input, &mut count);
 
@@ -519,7 +599,8 @@ mod tests {
 	fn test_fix_struct_meta() {
 		let mut count = 0;
 
-		let input = "/// This struct provides a high-level interface for Air to communicate with";
+		let input = "/// This struct provides a high-level interface for Air \
+		             to communicate with";
 
 		let result = fix_meta_text(input, &mut count);
 

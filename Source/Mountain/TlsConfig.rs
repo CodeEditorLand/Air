@@ -85,7 +85,13 @@ impl TlsConfig {
 	///
 	/// # Returns
 	/// New TlsConfig instance with mTLS enabled
-	pub fn mtls(ca_cert_path:PathBuf, client_cert_path:PathBuf, client_key_path:PathBuf) -> Self {
+	pub fn mtls(
+		ca_cert_path:PathBuf,
+
+		client_cert_path:PathBuf,
+
+		client_key_path:PathBuf,
+	) -> Self {
 		Self {
 			ca_cert_path:Some(ca_cert_path),
 
@@ -111,7 +117,9 @@ impl TlsConfig {
 /// # Returns
 /// Result containing the ClientConfig or an error if certificate loading fails
 #[cfg(feature = "mtls")]
-pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, Box<dyn std::error::Error>> {
+pub fn create_tls_client_config(
+	tls_config:&TlsConfig,
+) -> Result<ClientConfig, Box<dyn std::error::Error>> {
 	dev_log!("grpc", "Creating TLS client configuration");
 
 	// Build the root certificate store
@@ -121,22 +129,26 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 		// Load CA certificate from file
 		dev_log!("grpc", "Loading CA certificate from {:?}", ca_path);
 
-		let ca_file = File::open(ca_path).map_err(|e| format!("Failed to open CA certificate file: {}", e))?;
+		let ca_file = File::open(ca_path).map_err(|e| {
+			format!("Failed to open CA certificate file: {}", e)
+		})?;
 
 		let mut reader = BufReader::new(ca_file);
 
-		let certs:Result<Vec<_>, _> = rustls_pemfile::certs(&mut reader).collect();
+		let certs:Result<Vec<_>, _> =
+			rustls_pemfile::certs(&mut reader).collect();
 
-		let certs = certs.map_err(|e| format!("Failed to parse CA certificate: {}", e))?;
+		let certs = certs
+			.map_err(|e| format!("Failed to parse CA certificate: {}", e))?;
 
 		if certs.is_empty() {
 			return Err("No CA certificates found in file".into());
 		}
 
 		for cert in certs {
-			root_store
-				.add(cert)
-				.map_err(|e| format!("Failed to add CA certificate to root store: {}", e))?;
+			root_store.add(cert).map_err(|e| {
+				format!("Failed to add CA certificate to root store: {}", e)
+			})?;
 		}
 
 		dev_log!("grpc", "Loaded CA certificate from {:?}", ca_path);
@@ -162,29 +174,40 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 		}
 
 		for cert in native_certs {
-			root_store
-				.add(cert)
-				.map_err(|e| format!("Failed to add system certificate to root store: {}", e))?;
+			root_store.add(cert).map_err(|e| {
+				format!("Failed to add system certificate to root store: {}", e)
+			})?;
 		}
 
-		dev_log!("grpc", "Loaded {} system root certificates", root_store.len());
+		dev_log!(
+			"grpc",
+			"Loaded {} system root certificates",
+			root_store.len()
+		);
 	}
 
 	// Load client certificate and key for mTLS (if provided)
-	let client_certs = if tls_config.client_cert_path.is_some() && tls_config.client_key_path.is_some() {
+	let client_certs = if tls_config.client_cert_path.is_some()
+		&& tls_config.client_key_path.is_some()
+	{
 		let cert_path = tls_config.client_cert_path.as_ref().unwrap();
 
 		let key_path = tls_config.client_key_path.as_ref().unwrap();
 
 		dev_log!("grpc", "Loading client certificate from {:?}", cert_path);
 
-		let cert_file = File::open(cert_path).map_err(|e| format!("Failed to open client certificate file: {}", e))?;
+		let cert_file = File::open(cert_path).map_err(|e| {
+			format!("Failed to open client certificate file: {}", e)
+		})?;
 
 		let mut cert_reader = BufReader::new(cert_file);
 
-		let certs:Result<Vec<_>, _> = rustls_pemfile::certs(&mut cert_reader).collect();
+		let certs:Result<Vec<_>, _> =
+			rustls_pemfile::certs(&mut cert_reader).collect();
 
-		let certs = certs.map_err(|e| format!("Failed to parse client certificate: {}", e))?;
+		let certs = certs.map_err(|e| {
+			format!("Failed to parse client certificate: {}", e)
+		})?;
 
 		if certs.is_empty() {
 			return Err("No client certificates found in file".into());
@@ -192,7 +215,8 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 
 		dev_log!("grpc", "Loading client private key from {:?}", key_path);
 
-		let key_file = File::open(key_path).map_err(|e| format!("Failed to open private key file: {}", e))?;
+		let key_file = File::open(key_path)
+			.map_err(|e| format!("Failed to open private key file: {}", e))?;
 
 		let mut key_reader = BufReader::new(key_file);
 
@@ -212,7 +236,9 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 			let client_config = ClientConfig::builder()
 				.with_root_certificates(root_store)
 				.with_client_auth_cert(certs, key)
-				.map_err(|e| format!("Failed to configure client authentication: {}", e))?;
+				.map_err(|e| {
+					format!("Failed to configure client authentication: {}", e)
+				})?;
 
 			dev_log!("grpc", "Configured mTLS with client certificate");
 
@@ -223,7 +249,9 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 			// TLS configuration with server authentication only
 			// rustls 0.23: The builder will auto-complete when no client auth
 			// needed
-			let client_config = ClientConfig::builder().with_root_certificates(root_store).with_no_client_auth();
+			let client_config = ClientConfig::builder()
+				.with_root_certificates(root_store)
+				.with_no_client_auth();
 
 			dev_log!("grpc", "Configured TLS with server authentication only");
 
@@ -241,7 +269,8 @@ pub fn create_tls_client_config(tls_config:&TlsConfig) -> Result<ClientConfig, B
 	if !tls_config.verify_certs {
 		dev_log!(
 			"grpc",
-			"warn: Certificate verification disabled - this is NOT secure for production!"
+			"warn: Certificate verification disabled - this is NOT secure for \
+			 production!"
 		); // For development/testing, consider using a custom verifier
 
 		// For now, this is a placeholder - verification is always enabled

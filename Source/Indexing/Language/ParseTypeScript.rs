@@ -68,7 +68,11 @@ use std::path::PathBuf;
 use crate::Indexing::State::CreateState::{SymbolInfo, SymbolKind};
 
 /// Extract TypeScript/JavaScript symbols (class, interface, function, etc.)
-pub fn ExtractTypeScriptSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
+pub fn ExtractTypeScriptSymbols(
+	content:&str,
+
+	file_path:&PathBuf,
+) -> Vec<SymbolInfo> {
 	let mut symbols = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -79,24 +83,44 @@ pub fn ExtractTypeScriptSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolI
 		let line_num = line_idx as u32 + 1;
 
 		// Skip comments
-		if line_content.starts_with("//") || line_content.starts_with("/*") || line_content.starts_with("*") {
+		if line_content.starts_with("//")
+			|| line_content.starts_with("/*")
+			|| line_content.starts_with("*")
+		{
 			continue;
 		}
 
 		// Extract symbols from this line
-		symbols.extend(ExtractTypeScriptSymbolsFromLine(line_content, line_num, line, file_path));
+		symbols.extend(ExtractTypeScriptSymbolsFromLine(
+			line_content,
+			line_num,
+			line,
+			file_path,
+		));
 	}
 
 	symbols
 }
 
 /// Extract symbols from a single line of TypeScript/JavaScript code
-fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
+fn ExtractTypeScriptSymbolsFromLine(
+	line_content:&str,
+
+	line_num:u32,
+
+	line:&str,
+
+	file_path:&PathBuf,
+) -> Vec<SymbolInfo> {
 	let mut symbols = Vec::new();
 
 	// Class
 	if let Some(rest) = line_content.strip_prefix("class ") {
-		let name = rest.split(|c| c == '{' || c == '<' || c == ' ').next().unwrap_or("").trim();
+		let name = rest
+			.split(|c| c == '{' || c == '<' || c == ' ')
+			.next()
+			.unwrap_or("")
+			.trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("class") {
@@ -113,7 +137,11 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 
 	// Interface
 	if let Some(rest) = line_content.strip_prefix("interface ") {
-		let name = rest.split(|c| c == '{' || c == '<' || c == ' ').next().unwrap_or("").trim();
+		let name = rest
+			.split(|c| c == '{' || c == '<' || c == ' ')
+			.next()
+			.unwrap_or("")
+			.trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("interface") {
@@ -131,7 +159,11 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 	// Type
 	if let Some(rest) = line_content.strip_prefix("type ") {
 		// Handle type aliases which may end with = or {
-		let name = rest.split(|c| c == '=' || c == '{' || c == ';').next().unwrap_or("").trim();
+		let name = rest
+			.split(|c| c == '=' || c == '{' || c == ';')
+			.next()
+			.unwrap_or("")
+			.trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("type") {
@@ -148,7 +180,8 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 
 	// Enum
 	if let Some(rest) = line_content.strip_prefix("enum ") {
-		let name = rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+		let name =
+			rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("enum") {
@@ -191,18 +224,24 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 			// Try to extract function name
 			let name_part = before_arrow.split('=').next().unwrap_or("").trim();
 
-			let func_name = if name_part.contains("(") || name_part.contains("<") {
-				let mut parts = name_part.split(|c| c == '(' || c == '<' || c == ':');
+			let func_name =
+				if name_part.contains("(") || name_part.contains("<") {
+					let mut parts =
+						name_part.split(|c| c == '(' || c == '<' || c == ':');
 
-				let name = parts.next().unwrap_or("").trim();
+					let name = parts.next().unwrap_or("").trim();
 
-				name
-			} else {
-				name_part
-			};
+					name
+				} else {
+					name_part
+				};
 
 			// Filter out keywords and non-names
-			if !func_name.is_empty() && func_name != "const" && func_name != "let" && func_name != "var" {
+			if !func_name.is_empty()
+				&& func_name != "const"
+				&& func_name != "let"
+				&& func_name != "var"
+			{
 				symbols.push(SymbolInfo {
 					name:func_name.to_string(),
 					kind:SymbolKind::Function,
@@ -217,12 +256,17 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 	// Const/let/var declarations
 	for kw in &["const ", "let ", "var "] {
 		if let Some(rest) = line_content.strip_prefix(kw) {
-			let name = rest.split(|c| c == '=' || c == ':' || c == ';').next().unwrap_or("").trim();
+			let name = rest
+				.split(|c| c == '=' || c == ':' || c == ';')
+				.next()
+				.unwrap_or("")
+				.trim();
 
 			// Check if it's a function assignment: const myFunc = () => {}
 			let _is_function_assignment = !line_content.contains("=>")
 				&& !line_content.contains("function")
-				&& (line_content.contains("=>") || rest.to_lowercase().contains("function"));
+				&& (line_content.contains("=>")
+					|| rest.to_lowercase().contains("function"));
 
 			if !name.is_empty() {
 				// Determine if it's a constant or variable
@@ -247,7 +291,8 @@ fn ExtractTypeScriptSymbolsFromLine(line_content:&str, line_num:u32, line:&str, 
 
 	// Namespace
 	if let Some(rest) = line_content.strip_prefix("namespace ") {
-		let name = rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+		let name =
+			rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
 
 		if !name.is_empty() {
 			if let Some(col) = line.find("namespace") {
@@ -275,7 +320,8 @@ pub fn IsTypeScriptClass(line:&str) -> bool {
 		.or_else(|| trimmed.strip_prefix("declare "))
 		.unwrap_or(trimmed);
 
-	after_keywords.starts_with("class ") && !after_keywords.contains(" extends ")
+	after_keywords.starts_with("class ")
+		&& !after_keywords.contains(" extends ")
 }
 
 /// Check if a line contains a TypeScript/JavaScript interface definition

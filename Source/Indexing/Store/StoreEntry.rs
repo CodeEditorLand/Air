@@ -64,7 +64,12 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::{AirError, Indexing::State::CreateState::FileIndex, Result, dev_log};
+use crate::{
+	AirError,
+	Indexing::State::CreateState::FileIndex,
+	Result,
+	dev_log,
+};
 
 /// Save index to disk with atomic write
 pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
@@ -72,18 +77,19 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 
 	let temp_file = index_directory.join("file_index.json.tmp");
 
-	let content = serde_json::to_string_pretty(index)
-		.map_err(|e| AirError::Serialization(format!("Failed to serialize index: {}", e)))?;
+	let content = serde_json::to_string_pretty(index).map_err(|e| {
+		AirError::Serialization(format!("Failed to serialize index: {}", e))
+	})?;
 
 	// Write to temp file first
-	tokio::fs::write(&temp_file, content)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to write temp index file: {}", e)))?;
+	tokio::fs::write(&temp_file, content).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to write temp index file: {}", e))
+	})?;
 
 	// Atomic rename
-	tokio::fs::rename(&temp_file, &index_file)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to rename index file: {}", e)))?;
+	tokio::fs::rename(&temp_file, &index_file).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to rename index file: {}", e))
+	})?;
 
 	dev_log!(
 		"indexing",
@@ -107,16 +113,20 @@ pub async fn LoadIndex(index_directory:&Path) -> Result<FileIndex> {
 		)));
 	}
 
-	let content = tokio::fs::read_to_string(&index_file)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read index file: {}", e)))?;
+	let content =
+		tokio::fs::read_to_string(&index_file).await.map_err(|e| {
+			AirError::FileSystem(format!("Failed to read index file: {}", e))
+		})?;
 
-	let index:FileIndex = serde_json::from_str(&content)
-		.map_err(|e| AirError::Serialization(format!("Failed to parse index file: {}", e)))?;
+	let index:FileIndex = serde_json::from_str(&content).map_err(|e| {
+		AirError::Serialization(format!("Failed to parse index file: {}", e))
+	})?;
 
 	// Verify index structure
 	if index.index_version.is_empty() || index.index_checksum.is_empty() {
-		return Err(AirError::Serialization("Index missing version or checksum".to_string()));
+		return Err(AirError::Serialization(
+			"Index missing version or checksum".to_string(),
+		));
 	}
 
 	// Verify index checksum
@@ -142,7 +152,11 @@ pub async fn LoadOrCreateIndex(index_directory:&Path) -> Result<FileIndex> {
 		// Try to load existing index
 		match LoadIndex(index_directory).await {
 			Ok(index) => {
-				dev_log!("indexing", "[StoreEntry] Loaded index with {} files", index.files.len());
+				dev_log!(
+					"indexing",
+					"[StoreEntry] Loaded index with {} files",
+					index.files.len()
+				);
 
 				Ok(index)
 			},
@@ -150,7 +164,8 @@ pub async fn LoadOrCreateIndex(index_directory:&Path) -> Result<FileIndex> {
 			Err(e) => {
 				dev_log!(
 					"indexing",
-					"warn: [StoreEntry] Failed to load index (may be corrupted): {}. Creating new index.",
+					"warn: [StoreEntry] Failed to load index (may be \
+					 corrupted): {}. Creating new index.",
 					e
 				);
 
@@ -176,7 +191,11 @@ fn CreateNewIndex() -> FileIndex {
 /// Ensure index directory exists with proper error handling
 pub async fn EnsureIndexDirectory(index_directory:&Path) -> Result<()> {
 	tokio::fs::create_dir_all(index_directory).await.map_err(|e| {
-		AirError::Configuration(format!("Failed to create index directory {}: {}", index_directory.display(), e))
+		AirError::Configuration(format!(
+			"Failed to create index directory {}: {}",
+			index_directory.display(),
+			e
+		))
 	})?;
 
 	Ok(())
@@ -186,16 +205,19 @@ pub async fn EnsureIndexDirectory(index_directory:&Path) -> Result<()> {
 pub async fn BackupCorruptedIndex(index_directory:&Path) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
-	let backup_file = index_directory.join(format!("file_index.corrupted.{}.json", chrono::Utc::now().timestamp()));
+	let backup_file = index_directory.join(format!(
+		"file_index.corrupted.{}.json",
+		chrono::Utc::now().timestamp()
+	));
 
 	if !index_file.exists() {
 		return Ok(());
 	}
 
 	// Rename corrupted file to backup
-	tokio::fs::rename(&index_file, &backup_file)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to backup corrupted index: {}", e)))?;
+	tokio::fs::rename(&index_file, &backup_file).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to backup corrupted index: {}", e))
+	})?;
 
 	dev_log!(
 		"indexing",
@@ -207,7 +229,11 @@ pub async fn BackupCorruptedIndex(index_directory:&Path) -> Result<()> {
 }
 
 /// Load index with automatic recovery on corruption
-pub async fn LoadIndexWithRecovery(index_directory:&Path, max_retries:usize) -> Result<FileIndex> {
+pub async fn LoadIndexWithRecovery(
+	index_directory:&Path,
+
+	max_retries:usize,
+) -> Result<FileIndex> {
 	let mut last_error = None;
 
 	for attempt in 0..max_retries {
@@ -216,7 +242,8 @@ pub async fn LoadIndexWithRecovery(index_directory:&Path, max_retries:usize) -> 
 				if attempt > 0 {
 					dev_log!(
 						"indexing",
-						"[StoreEntry] Successfully loaded index after {} attempts",
+						"[StoreEntry] Successfully loaded index after {} \
+						 attempts",
 						attempt + 1
 					);
 				}
@@ -227,21 +254,32 @@ pub async fn LoadIndexWithRecovery(index_directory:&Path, max_retries:usize) -> 
 			Err(e) => {
 				last_error = Some(e);
 
-				dev_log!("indexing", "warn: [StoreEntry] Load attempt {} failed", attempt + 1);
+				dev_log!(
+					"indexing",
+					"warn: [StoreEntry] Load attempt {} failed",
+					attempt + 1
+				);
 
 				// Wait before retry
 				if attempt < max_retries - 1 {
-					tokio::time::sleep(tokio::time::Duration::from_millis(100 * (attempt + 1) as u64)).await;
+					tokio::time::sleep(tokio::time::Duration::from_millis(
+						100 * (attempt + 1) as u64,
+					))
+					.await;
 				}
 			},
 		}
 	}
 
-	Err(last_error.unwrap_or_else(|| AirError::Internal("Failed to load index after retries".to_string())))
+	Err(last_error.unwrap_or_else(|| {
+		AirError::Internal("Failed to load index after retries".to_string())
+	}))
 }
 
 /// Get index file path
-pub fn GetIndexFilePath(index_directory:&Path) -> PathBuf { index_directory.join("file_index.json") }
+pub fn GetIndexFilePath(index_directory:&Path) -> PathBuf {
+	index_directory.join("file_index.json")
+}
 
 /// Check if index file exists and is readable
 pub async fn IndexFileExists(index_directory:&Path) -> Result<bool> {
@@ -263,29 +301,40 @@ pub async fn IndexFileExists(index_directory:&Path) -> Result<bool> {
 pub async fn GetIndexFileSize(index_directory:&Path) -> Result<u64> {
 	let index_file = index_directory.join("file_index.json");
 
-	let metadata = tokio::fs::metadata(&index_file)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to get index file metadata: {}", e)))?;
+	let metadata = tokio::fs::metadata(&index_file).await.map_err(|e| {
+		AirError::FileSystem(format!(
+			"Failed to get index file metadata: {}",
+			e
+		))
+	})?;
 
 	Ok(metadata.len())
 }
 
 /// Clean up old backup files
-pub async fn CleanupOldBackups(index_directory:&Path, keep_count:usize) -> Result<usize> {
-	let mut entries = tokio::fs::read_dir(index_directory)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read index directory: {}", e)))?;
+pub async fn CleanupOldBackups(
+	index_directory:&Path,
+
+	keep_count:usize,
+) -> Result<usize> {
+	let mut entries =
+		tokio::fs::read_dir(index_directory).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read index directory: {}",
+				e
+			))
+		})?;
 
 	let mut backups = Vec::new();
 
-	while let Some(entry) = entries
-		.next_entry()
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read directory entry: {}", e)))?
-	{
+	while let Some(entry) = entries.next_entry().await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to read directory entry: {}", e))
+	})? {
 		let file_name = entry.file_name().to_string_lossy().to_string();
 
-		if file_name.starts_with("file_index.corrupted.") && file_name.ends_with(".json") {
+		if file_name.starts_with("file_index.corrupted.")
+			&& file_name.ends_with(".json")
+		{
 			if let Ok(metadata) = entry.metadata().await {
 				if let Ok(modified) = metadata.modified() {
 					backups.push((entry.path(), modified));
@@ -300,10 +349,16 @@ pub async fn CleanupOldBackups(index_directory:&Path, keep_count:usize) -> Resul
 	let mut removed_count = 0;
 
 	// Remove old backups beyond keep_count
-	for (path, _) in backups.iter().take(backups.len().saturating_sub(keep_count)) {
+	for (path, _) in
+		backups.iter().take(backups.len().saturating_sub(keep_count))
+	{
 		match tokio::fs::remove_file(path).await {
 			Ok(_) => {
-				dev_log!("indexing", "[StoreEntry] Removed old backup: {}", path.display());
+				dev_log!(
+					"indexing",
+					"[StoreEntry] Removed old backup: {}",
+					path.display()
+				);
 
 				removed_count += 1;
 			},
@@ -326,13 +381,15 @@ pub async fn CleanupOldBackups(index_directory:&Path, keep_count:usize) -> Resul
 pub async fn ValidateIndexFormat(index_directory:&Path) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
-	let content = tokio::fs::read_to_string(&index_file)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read index file: {}", e)))?;
+	let content =
+		tokio::fs::read_to_string(&index_file).await.map_err(|e| {
+			AirError::FileSystem(format!("Failed to read index file: {}", e))
+		})?;
 
 	// Try to parse as JSON
-	let _:serde_json::Value = serde_json::from_str(&content)
-		.map_err(|e| AirError::Serialization(format!("Index file is not valid JSON: {}", e)))?;
+	let _:serde_json::Value = serde_json::from_str(&content).map_err(|e| {
+		AirError::Serialization(format!("Index file is not valid JSON: {}", e))
+	})?;
 
 	Ok(())
 }

@@ -17,7 +17,10 @@ impl MetricGuard {
 
 			true
 		} else {
-			dev_log!("metrics", "warn: [Metrics] Metric overflow detected, wrapping around");
+			dev_log!(
+				"metrics",
+				"warn: [Metrics] Metric overflow detected, wrapping around"
+			);
 
 			self.current = 0;
 

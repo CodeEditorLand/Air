@@ -16,7 +16,12 @@
 
 use tonic::Request;
 
-use crate::{AirError, Client::AirClient::AirClient, Vine::Generated::air::AuthenticationRequest, dev_log};
+use crate::{
+	AirError,
+	Client::AirClient::AirClient,
+	Vine::Generated::air::AuthenticationRequest,
+	dev_log,
+};
 
 impl AirClient {
 	/// Authenticates a user with the Air daemon.
@@ -51,11 +56,12 @@ impl AirClient {
 
 		let UsernameDisplay = username.clone();
 
-		let RequestPayload = AuthenticationRequest { request_id, username, password, provider };
+		let RequestPayload =
+			AuthenticationRequest { request_id, username, password, provider };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -64,13 +70,18 @@ impl AirClient {
 				let Response = Response.into_inner();
 
 				if Response.success {
-					dev_log!("grpc", "[AirClient] Authentication successful for user '{}'", UsernameDisplay);
+					dev_log!(
+						"grpc",
+						"[AirClient] Authentication successful for user '{}'",
+						UsernameDisplay
+					);
 
 					Ok(Response.token)
 				} else {
 					dev_log!(
 						"grpc",
-						"error: [AirClient] Authentication failed for user '{}': {}",
+						"error: [AirClient] Authentication failed for user \
+						 '{}': {}",
 						UsernameDisplay,
 						Response.error
 					);
@@ -80,9 +91,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Authentication RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Authentication RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Authentication RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Authentication RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

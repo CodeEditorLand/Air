@@ -25,9 +25,16 @@ impl AirServiceProvider {
 	) -> Result<Option<UpdateInfo::Struct>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
-		dev_log!("grpc", "[AirServiceProvider] CheckForUpdates (request_id: {})", RequestID);
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] CheckForUpdates (request_id: {})",
+			RequestID
+		);
 
-		let Info = self.client.CheckForUpdates(RequestID, current_version, channel).await?;
+		let Info = self
+			.client
+			.CheckForUpdates(RequestID, current_version, channel)
+			.await?;
 
 		if Info.update_available { Ok(Some(Info)) } else { Ok(None) }
 	}

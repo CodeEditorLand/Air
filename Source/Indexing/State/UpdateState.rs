@@ -68,7 +68,12 @@ use std::path::PathBuf;
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::{FileIndex, FileMetadata, SymbolInfo, SymbolLocation},
+	Indexing::State::CreateState::{
+		FileIndex,
+		FileMetadata,
+		SymbolInfo,
+		SymbolLocation,
+	},
 	Result,
 };
 
@@ -103,14 +108,22 @@ pub fn AddFileToIndex(
 			.symbol_index
 			.entry(symbol.name.clone())
 			.or_insert_with(Vec::new)
-			.push(SymbolLocation { file_path:file_path.clone(), line:symbol.line, symbol });
+			.push(SymbolLocation {
+				file_path:file_path.clone(),
+				line:symbol.line,
+				symbol,
+			});
 	}
 
 	Ok(())
 }
 
 /// Remove a file from all indexes (content, symbols, files)
-pub fn RemoveFileFromIndex(index:&mut FileIndex, file_path:&PathBuf) -> Result<()> {
+pub fn RemoveFileFromIndex(
+	index:&mut FileIndex,
+
+	file_path:&PathBuf,
+) -> Result<()> {
 	// Remove from files index
 	index.files.remove(file_path);
 
@@ -131,7 +144,11 @@ pub fn RemoveFileFromIndex(index:&mut FileIndex, file_path:&PathBuf) -> Result<(
 }
 
 /// Remove multiple files from the index in a batch operation
-pub fn RemoveFilesFromIndex(index:&mut FileIndex, file_paths:&[PathBuf]) -> Result<()> {
+pub fn RemoveFilesFromIndex(
+	index:&mut FileIndex,
+
+	file_paths:&[PathBuf],
+) -> Result<()> {
 	for file_path in file_paths {
 		RemoveFileFromIndex(index, file_path)?;
 	}
@@ -141,7 +158,10 @@ pub fn RemoveFilesFromIndex(index:&mut FileIndex, file_paths:&[PathBuf]) -> Resu
 
 /// Update index metadata (version, timestamp, checksum)
 pub fn UpdateIndexMetadata(index:&mut FileIndex) -> Result<()> {
-	use crate::Indexing::State::CreateState::{CalculateIndexChecksum, GenerateIndexVersion};
+	use crate::Indexing::State::CreateState::{
+		CalculateIndexChecksum,
+		GenerateIndexVersion,
+	};
 
 	index.last_updated = chrono::Utc::now();
 
@@ -153,7 +173,13 @@ pub fn UpdateIndexMetadata(index:&mut FileIndex) -> Result<()> {
 }
 
 /// Update file metadata for an existing file
-pub fn UpdateFileMetadata(index:&mut FileIndex, file_path:&PathBuf, metadata:FileMetadata) -> Result<()> {
+pub fn UpdateFileMetadata(
+	index:&mut FileIndex,
+
+	file_path:&PathBuf,
+
+	metadata:FileMetadata,
+) -> Result<()> {
 	if !index.files.contains_key(file_path) {
 		return Err(AirError::Internal(format!(
 			"Cannot update metadata for file not in index: {}",
@@ -167,7 +193,13 @@ pub fn UpdateFileMetadata(index:&mut FileIndex, file_path:&PathBuf, metadata:Fil
 }
 
 /// Update symbols for a file
-pub fn UpdateFileSymbols(index:&mut FileIndex, file_path:&PathBuf, symbols:Vec<SymbolInfo>) -> Result<()> {
+pub fn UpdateFileSymbols(
+	index:&mut FileIndex,
+
+	file_path:&PathBuf,
+
+	symbols:Vec<SymbolInfo>,
+) -> Result<()> {
 	if !index.files.contains_key(file_path) {
 		return Err(AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
@@ -178,7 +210,9 @@ pub fn UpdateFileSymbols(index:&mut FileIndex, file_path:&PathBuf, symbols:Vec<S
 	// Remove old symbols from symbol index
 	if let Some(old_symbols) = index.file_symbols.get(file_path) {
 		for old_symbol in old_symbols {
-			if let Some(locations) = index.symbol_index.get_mut(&old_symbol.name) {
+			if let Some(locations) =
+				index.symbol_index.get_mut(&old_symbol.name)
+			{
 				locations.retain(|loc| loc.file_path != *file_path);
 			}
 		}
@@ -192,14 +226,24 @@ pub fn UpdateFileSymbols(index:&mut FileIndex, file_path:&PathBuf, symbols:Vec<S
 			.symbol_index
 			.entry(symbol.name.clone())
 			.or_insert_with(Vec::new)
-			.push(SymbolLocation { file_path:file_path.clone(), line:symbol.line, symbol });
+			.push(SymbolLocation {
+				file_path:file_path.clone(),
+				line:symbol.line,
+				symbol,
+			});
 	}
 
 	Ok(())
 }
 
 /// Update content index for a file
-pub fn UpdateContentIndex(index:&mut FileIndex, file_path:&PathBuf, tokens:Vec<String>) -> Result<()> {
+pub fn UpdateContentIndex(
+	index:&mut FileIndex,
+
+	file_path:&PathBuf,
+
+	tokens:Vec<String>,
+) -> Result<()> {
 	// Remove file from existing content index entries
 	for (_, files) in index.content_index.iter_mut() {
 		files.retain(|p| p != file_path);
@@ -270,7 +314,11 @@ pub fn MergeIndexes(target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 
 	// Merge content index
 	for (token, mut files) in source.content_index {
-		target.content_index.entry(token).or_insert_with(Vec::new).append(&mut files);
+		target
+			.content_index
+			.entry(token)
+			.or_insert_with(Vec::new)
+			.append(&mut files);
 	}
 
 	// Merge symbol index
@@ -371,7 +419,8 @@ pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
 
 /// Check if periodic update is needed based on age
 pub fn NeedsUpdate(index:&FileIndex, max_age_minutes:u64) -> bool {
-	let age_minutes = (chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64;
+	let age_minutes =
+		(chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64;
 
 	age_minutes >= max_age_minutes
 }

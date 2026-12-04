@@ -39,7 +39,8 @@ mod tests {
 		let manager = RetryManager::new(policy);
 
 		// Rate limited errors should have longer delays
-		let rate_limit_delay = manager.CalculateAdaptiveRetryDelay("rate_limit_exceeded", 1);
+		let rate_limit_delay =
+			manager.CalculateAdaptiveRetryDelay("rate_limit_exceeded", 1);
 
 		let transient_delay = manager.CalculateAdaptiveRetryDelay("timeout", 1);
 
@@ -52,13 +53,25 @@ mod tests {
 
 		let manager = RetryManager::new(policy);
 
-		assert_eq!(manager.ClassifyError("connection timeout"), ErrorClass::Transient);
+		assert_eq!(
+			manager.ClassifyError("connection timeout"),
+			ErrorClass::Transient
+		);
 
-		assert_eq!(manager.ClassifyError("rate limit exceeded"), ErrorClass::RateLimited);
+		assert_eq!(
+			manager.ClassifyError("rate limit exceeded"),
+			ErrorClass::RateLimited
+		);
 
-		assert_eq!(manager.ClassifyError("unauthorized"), ErrorClass::NonRetryable);
+		assert_eq!(
+			manager.ClassifyError("unauthorized"),
+			ErrorClass::NonRetryable
+		);
 
-		assert_eq!(manager.ClassifyError("server error"), ErrorClass::ServerError);
+		assert_eq!(
+			manager.ClassifyError("server error"),
+			ErrorClass::ServerError
+		);
 	}
 
 	#[test]
@@ -78,7 +91,13 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_circuit_breaker_state_transitions() {
-		let config = CircuitBreakerConfig { FailureThreshold:2, SuccessThreshold:1, TimeoutSecs:1 };
+		let config = CircuitBreakerConfig {
+			FailureThreshold:2,
+
+			SuccessThreshold:1,
+
+			TimeoutSecs:1,
+		};
 
 		let breaker = CircuitBreaker::new("test".to_string(), config);
 
@@ -103,7 +122,13 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_circuit_breaker_validation() {
-		let config = CircuitBreakerConfig { FailureThreshold:2, SuccessThreshold:1, TimeoutSecs:1 };
+		let config = CircuitBreakerConfig {
+			FailureThreshold:2,
+
+			SuccessThreshold:1,
+
+			TimeoutSecs:1,
+		};
 
 		let breaker = CircuitBreaker::new("test".to_string(), config);
 
@@ -127,14 +152,16 @@ mod tests {
 
 		assert!(CircuitBreaker::ValidateConfig(&valid_config).is_ok());
 
-		let invalid_config = CircuitBreakerConfig { FailureThreshold:0, ..Default::default() };
+		let invalid_config =
+			CircuitBreakerConfig { FailureThreshold:0, ..Default::default() };
 
 		assert!(CircuitBreaker::ValidateConfig(&invalid_config).is_err());
 	}
 
 	#[tokio::test]
 	async fn test_bulkhead_resource_isolation() {
-		let config = BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 };
+		let config =
+			BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 };
 
 		let bulkhead = BulkheadExecutor::new("test".to_string(), config);
 
@@ -157,7 +184,13 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_bulkhead_utilization() {
-		let config = BulkheadConfig { max_concurrent:10, max_queue:100, timeout_secs:30 };
+		let config = BulkheadConfig {
+			max_concurrent:10,
+
+			max_queue:100,
+
+			timeout_secs:30,
+		};
 
 		let bulkhead = BulkheadExecutor::new("test".to_string(), config);
 
@@ -172,7 +205,8 @@ mod tests {
 
 		assert!(BulkheadExecutor::ValidateConfig(&valid_config).is_ok());
 
-		let invalid_config = BulkheadConfig { max_concurrent:0, ..Default::default() };
+		let invalid_config =
+			BulkheadConfig { max_concurrent:0, ..Default::default() };
 
 		assert!(BulkheadExecutor::ValidateConfig(&invalid_config).is_err());
 	}
@@ -185,16 +219,21 @@ mod tests {
 
 		assert_eq!(manager.EffectiveTimeout(), Duration::from_secs(30));
 
-		assert!(TimeoutManager::ValidateTimeout(Duration::from_secs(30)).is_ok());
+		assert!(
+			TimeoutManager::ValidateTimeout(Duration::from_secs(30)).is_ok()
+		);
 
-		assert!(TimeoutManager::ValidateTimeout(Duration::from_secs(0)).is_err());
+		assert!(
+			TimeoutManager::ValidateTimeout(Duration::from_secs(0)).is_err()
+		);
 	}
 
 	#[test]
 	fn test_timeout_manager_with_deadline() {
 		let deadline = Instant::now() + Duration::from_secs(60);
 
-		let manager = TimeoutManager::with_deadline(deadline, Duration::from_secs(30));
+		let manager =
+			TimeoutManager::with_deadline(deadline, Duration::from_secs(30));
 
 		let remaining = manager.Remaining();
 

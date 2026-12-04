@@ -3,14 +3,21 @@
 
 use crate::{
 	AirError,
-	Client::{AirClient::ExtendedFileInfo, AirServiceProvider::AirServiceProvider},
+	Client::{
+		AirClient::ExtendedFileInfo,
+		AirServiceProvider::AirServiceProvider,
+	},
 	dev_log,
 };
 
 impl AirServiceProvider {
 	/// Returns metadata for the file at `path` (size, mime type,
 	/// checksum, modified time).
-	pub async fn GetFileInfo(&self, path:String) -> Result<ExtendedFileInfo::Struct, AirError> {
+	pub async fn GetFileInfo(
+		&self,
+
+		path:String,
+	) -> Result<ExtendedFileInfo::Struct, AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
 		dev_log!(

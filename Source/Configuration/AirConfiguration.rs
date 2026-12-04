@@ -99,7 +99,9 @@ pub struct AuthConfig {
 
 fn default_auth_enabled() -> bool { true }
 
-fn default_auth_credentials_path() -> String { "~/.Air/credentials".to_string() }
+fn default_auth_credentials_path() -> String {
+	"~/.Air/credentials".to_string()
+}
 
 fn default_auth_token_expiration() -> u32 { 24 }
 
@@ -145,7 +147,9 @@ fn default_update_enabled() -> bool { true }
 
 fn default_update_check_interval() -> u32 { 6 }
 
-fn default_update_server_url() -> String { "https://update.editor.land".to_string() }
+fn default_update_server_url() -> String {
+	"https://update.editor.land".to_string()
+}
 
 fn default_update_auto_download() -> bool { true }
 
@@ -289,7 +293,9 @@ pub struct LoggingConfig {
 
 fn default_logging_level() -> String { "info".to_string() }
 
-fn default_logging_file_path() -> Option<String> { Some("~/.Air/logs/Air.log".to_string()) }
+fn default_logging_file_path() -> Option<String> {
+	Some("~/.Air/logs/Air.log".to_string())
+}
 
 fn default_logging_console_enabled() -> bool { true }
 

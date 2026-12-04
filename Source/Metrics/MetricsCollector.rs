@@ -5,7 +5,10 @@ use std::sync::{
 
 use crate::{
 	AirError,
-	Metrics::{AggregationValidator::AggregationValidator, MinMaxUpdate::MinMaxUpdate},
+	Metrics::{
+		AggregationValidator::AggregationValidator,
+		MinMaxUpdate::MinMaxUpdate,
+	},
 	Result,
 	dev_log,
 };
@@ -32,7 +35,8 @@ pub struct MetricsCollector {
 	// Error metrics
 	pub(crate) errors_total:Arc<AtomicU64>,
 
-	pub(crate) errors_by_type:Arc<std::sync::Mutex<std::collections::HashMap<String, u64>>>,
+	pub(crate) errors_by_type:
+		Arc<std::sync::Mutex<std::collections::HashMap<String, u64>>>,
 
 	// Resource metrics
 	pub(crate) memory_usage_bytes:Arc<AtomicI64>,
@@ -71,7 +75,10 @@ pub struct MetricsCollector {
 impl MetricsCollector {
 	/// Create a new MetricsCollector with thread-safe initialization
 	pub fn new() -> Result<Self> {
-		dev_log!("metrics", "[Metrics] MetricsCollector initialized successfully");
+		dev_log!(
+			"metrics",
+			"[Metrics] MetricsCollector initialized successfully"
+		);
 
 		Ok(Self {
 			requests_total:Arc::new(AtomicU64::new(0)),
@@ -82,7 +89,9 @@ impl MetricsCollector {
 			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
 			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
 			errors_total:Arc::new(AtomicU64::new(0)),
-			errors_by_type:Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
+			errors_by_type:Arc::new(std::sync::Mutex::new(
+				std::collections::HashMap::new(),
+			)),
 			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
 			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
 			active_connections:Arc::new(AtomicU64::new(0)),
@@ -97,17 +106,25 @@ impl MetricsCollector {
 			indexing_entries:Arc::new(AtomicI64::new(0)),
 			updates_checked:Arc::new(AtomicU64::new(0)),
 			updates_applied:Arc::new(AtomicU64::new(0)),
-			aggregator:Arc::new(std::sync::Mutex::new(AggregationValidator::new(3600))),
+			aggregator:Arc::new(std::sync::Mutex::new(
+				AggregationValidator::new(3600),
+			)),
 		})
 	}
 
 	/// Validate aggregation window before metric updates
 	pub fn ValidateAggregation(&self) -> Result<()> {
 		match self.aggregator.lock() {
-			Ok(mut validator) => validator.validate().map_err(|e| AirError::Internal(e)),
+			Ok(mut validator) => {
+				validator.validate().map_err(|e| AirError::Internal(e))
+			},
 
 			Err(_) => {
-				dev_log!("metrics", "warn: [Metrics] Failed to acquire aggregation validator lock");
+				dev_log!(
+					"metrics",
+					"warn: [Metrics] Failed to acquire aggregation validator \
+					 lock"
+				);
 
 				Ok(())
 			},
@@ -126,12 +143,17 @@ impl MetricsCollector {
 		let _ = self.requests_successful.fetch_add(1, Ordering::Relaxed);
 
 		// Update latency metrics
-		let _ = self.request_latency_sum_ms.fetch_add(LatencyMs, Ordering::Relaxed);
+		let _ =
+			self.request_latency_sum_ms.fetch_add(LatencyMs, Ordering::Relaxed);
 
 		let _ = self.request_latency_count.fetch_add(1, Ordering::Relaxed);
 
 		// Update min/max latency
-		MinMaxUpdate(&self.request_latency_min_ms, &self.request_latency_max_ms, LatencyMs);
+		MinMaxUpdate(
+			&self.request_latency_min_ms,
+			&self.request_latency_max_ms,
+			LatencyMs,
+		);
 
 		dev_log!(
 			"metrics",
@@ -154,12 +176,17 @@ impl MetricsCollector {
 		let _ = self.errors_total.fetch_add(1, Ordering::Relaxed);
 
 		// Update latency metrics
-		let _ = self.request_latency_sum_ms.fetch_add(LatencyMs, Ordering::Relaxed);
+		let _ =
+			self.request_latency_sum_ms.fetch_add(LatencyMs, Ordering::Relaxed);
 
 		let _ = self.request_latency_count.fetch_add(1, Ordering::Relaxed);
 
 		// Update min/max latency
-		MinMaxUpdate(&self.request_latency_min_ms, &self.request_latency_max_ms, LatencyMs);
+		MinMaxUpdate(
+			&self.request_latency_min_ms,
+			&self.request_latency_max_ms,
+			LatencyMs,
+		);
 
 		// Track error by type with redaction
 		let RedactedError = self.RedactErrorType(ErrorType);
@@ -179,10 +206,21 @@ impl MetricsCollector {
 	}
 
 	/// Update resource usage metrics with thread-safe atomic updates
-	pub fn UpdateResourceMetrics(&self, MemoryBytes:u64, CPUPercent:f64, ActiveConns:u64, ActiveThreads:u64) {
+	pub fn UpdateResourceMetrics(
+		&self,
+
+		MemoryBytes:u64,
+
+		CPUPercent:f64,
+
+		ActiveConns:u64,
+
+		ActiveThreads:u64,
+	) {
 		self.memory_usage_bytes.store(MemoryBytes as i64, Ordering::Relaxed);
 
-		self.cpu_usage_percent.store((CPUPercent * 100.0) as u64, Ordering::Relaxed);
+		self.cpu_usage_percent
+			.store((CPUPercent * 100.0) as u64, Ordering::Relaxed);
 
 		self.active_connections.store(ActiveConns, Ordering::Relaxed);
 
@@ -190,7 +228,8 @@ impl MetricsCollector {
 
 		dev_log!(
 			"metrics",
-			"[Metrics] Updated resource metrics - Memory: {}B, CPU: {:.1}%, Connections: {}, Threads: {}",
+			"[Metrics] Updated resource metrics - Memory: {}B, CPU: {:.1}%, \
+			 Connections: {}, Threads: {}",
 			MemoryBytes,
 			CPUPercent,
 			ActiveConns,
@@ -203,7 +242,8 @@ impl MetricsCollector {
 		let _ = self.authentication_operations.fetch_add(1, Ordering::Relaxed);
 
 		if !Success {
-			let _ = self.authentication_failures.fetch_add(1, Ordering::Relaxed);
+			let _ =
+				self.authentication_failures.fetch_add(1, Ordering::Relaxed);
 		}
 	}
 
@@ -241,7 +281,10 @@ impl MetricsCollector {
 		let Redacted = ErrorType.to_lowercase();
 
 		// Redact common patterns
-		if Redacted.contains("password") || Redacted.contains("token") || Redacted.contains("secret") {
+		if Redacted.contains("password")
+			|| Redacted.contains("token")
+			|| Redacted.contains("secret")
+		{
 			return "sensitive_error".to_string();
 		}
 
@@ -254,55 +297,98 @@ impl MetricsCollector {
 
 		let mut output = String::new();
 
-		output.push_str("# HELP air_requests_total Total number of requests processed by Air daemon\n");
+		output.push_str(
+			"# HELP air_requests_total Total number of requests processed by \
+			 Air daemon\n",
+		);
 
 		output.push_str("# TYPE air_requests_total counter\n");
 
-		output.push_str(&format!("air_requests_total {}\n", metrics_data.requests_total));
+		output.push_str(&format!(
+			"air_requests_total {}\n",
+			metrics_data.requests_total
+		));
 
-		output.push_str("# HELP air_requests_successful Total number of successful requests\n");
+		output.push_str(
+			"# HELP air_requests_successful Total number of successful \
+			 requests\n",
+		);
 
 		output.push_str("# TYPE air_requests_successful counter\n");
 
-		output.push_str(&format!("air_requests_successful {}\n", metrics_data.requests_successful));
+		output.push_str(&format!(
+			"air_requests_successful {}\n",
+			metrics_data.requests_successful
+		));
 
-		output.push_str("# HELP air_requests_failed Total number of failed requests\n");
+		output.push_str(
+			"# HELP air_requests_failed Total number of failed requests\n",
+		);
 
 		output.push_str("# TYPE air_requests_failed counter\n");
 
-		output.push_str(&format!("air_requests_failed {}\n", metrics_data.requests_failed));
+		output.push_str(&format!(
+			"air_requests_failed {}\n",
+			metrics_data.requests_failed
+		));
 
-		output.push_str("# HELP air_errors_total Total number of errors encountered\n");
+		output.push_str(
+			"# HELP air_errors_total Total number of errors encountered\n",
+		);
 
 		output.push_str("# TYPE air_errors_total counter\n");
 
-		output.push_str(&format!("air_errors_total {}\n", metrics_data.errors_total));
+		output.push_str(&format!(
+			"air_errors_total {}\n",
+			metrics_data.errors_total
+		));
 
-		output.push_str("# HELP air_memory_usage_bytes Memory usage in bytes\n");
+		output
+			.push_str("# HELP air_memory_usage_bytes Memory usage in bytes\n");
 
 		output.push_str("# TYPE air_memory_usage_bytes gauge\n");
 
-		output.push_str(&format!("air_memory_usage_bytes {}\n", metrics_data.memory_bytes));
+		output.push_str(&format!(
+			"air_memory_usage_bytes {}\n",
+			metrics_data.memory_bytes
+		));
 
-		output.push_str("# HELP air_cpu_usage_percent CPU usage in hundredths of a percent\n");
+		output.push_str(
+			"# HELP air_cpu_usage_percent CPU usage in hundredths of a \
+			 percent\n",
+		);
 
 		output.push_str("# TYPE air_cpu_usage_percent gauge\n");
 
-		output.push_str(&format!("air_cpu_usage_percent {}\n", metrics_data.cpu_percent));
+		output.push_str(&format!(
+			"air_cpu_usage_percent {}\n",
+			metrics_data.cpu_percent
+		));
 
-		output.push_str("# HELP air_active_connections Number of active connections\n");
+		output.push_str(
+			"# HELP air_active_connections Number of active connections\n",
+		);
 
 		output.push_str("# TYPE air_active_connections gauge\n");
 
-		output.push_str(&format!("air_active_connections {}\n", metrics_data.active_connections));
+		output.push_str(&format!(
+			"air_active_connections {}\n",
+			metrics_data.active_connections
+		));
 
 		output.push_str("# HELP air_threads_active Number of active threads\n");
 
 		output.push_str("# TYPE air_threads_active gauge\n");
 
-		output.push_str(&format!("air_threads_active {}\n", metrics_data.active_threads));
+		output.push_str(&format!(
+			"air_threads_active {}\n",
+			metrics_data.active_threads
+		));
 
-		output.push_str("# HELP air_authentication_operations_total Total authentication operations\n");
+		output.push_str(
+			"# HELP air_authentication_operations_total Total authentication \
+			 operations\n",
+		);
 
 		output.push_str("# TYPE air_authentication_operations_total counter\n");
 
@@ -311,7 +397,10 @@ impl MetricsCollector {
 			metrics_data.authentication_operations
 		));
 
-		output.push_str("# HELP air_authentication_failures_total Total authentication failures\n");
+		output.push_str(
+			"# HELP air_authentication_failures_total Total authentication \
+			 failures\n",
+		);
 
 		output.push_str("# TYPE air_authentication_failures_total counter\n");
 
@@ -320,100 +409,156 @@ impl MetricsCollector {
 			metrics_data.authentication_failures
 		));
 
-		output.push_str("# HELP air_downloads_total Total downloads initiated\n");
+		output
+			.push_str("# HELP air_downloads_total Total downloads initiated\n");
 
 		output.push_str("# TYPE air_downloads_total counter\n");
 
-		output.push_str(&format!("air_downloads_total {}\n", metrics_data.downloads_total));
+		output.push_str(&format!(
+			"air_downloads_total {}\n",
+			metrics_data.downloads_total
+		));
 
-		output.push_str("# HELP air_downloads_completed_total Total downloads completed successfully\n");
+		output.push_str(
+			"# HELP air_downloads_completed_total Total downloads completed \
+			 successfully\n",
+		);
 
 		output.push_str("# TYPE air_downloads_completed_total counter\n");
 
-		output.push_str(&format!("air_downloads_completed_total {}\n", metrics_data.downloads_completed));
+		output.push_str(&format!(
+			"air_downloads_completed_total {}\n",
+			metrics_data.downloads_completed
+		));
 
-		output.push_str("# HELP air_downloads_failed_total Total downloads failed\n");
+		output.push_str(
+			"# HELP air_downloads_failed_total Total downloads failed\n",
+		);
 
 		output.push_str("# TYPE air_downloads_failed_total counter\n");
 
-		output.push_str(&format!("air_downloads_failed_total {}\n", metrics_data.downloads_failed));
+		output.push_str(&format!(
+			"air_downloads_failed_total {}\n",
+			metrics_data.downloads_failed
+		));
 
-		output.push_str("# HELP air_downloads_bytes_total Total bytes downloaded\n");
+		output.push_str(
+			"# HELP air_downloads_bytes_total Total bytes downloaded\n",
+		);
 
 		output.push_str("# TYPE air_downloads_bytes_total counter\n");
 
-		output.push_str(&format!("air_downloads_bytes_total {}\n", metrics_data.downloads_bytes));
+		output.push_str(&format!(
+			"air_downloads_bytes_total {}\n",
+			metrics_data.downloads_bytes
+		));
 
-		output.push_str("# HELP air_indexing_operations_total Total indexing operations\n");
+		output.push_str(
+			"# HELP air_indexing_operations_total Total indexing operations\n",
+		);
 
 		output.push_str("# TYPE air_indexing_operations_total counter\n");
 
-		output.push_str(&format!("air_indexing_operations_total {}\n", metrics_data.indexing_operations));
+		output.push_str(&format!(
+			"air_indexing_operations_total {}\n",
+			metrics_data.indexing_operations
+		));
 
-		output.push_str("# HELP air_indexing_entries Number of indexed entries\n");
+		output.push_str(
+			"# HELP air_indexing_entries Number of indexed entries\n",
+		);
 
 		output.push_str("# TYPE air_indexing_entries gauge\n");
 
-		output.push_str(&format!("air_indexing_entries {}\n", metrics_data.indexing_entries));
+		output.push_str(&format!(
+			"air_indexing_entries {}\n",
+			metrics_data.indexing_entries
+		));
 
-		output.push_str("# HELP air_updates_checked_total Total update checks performed\n");
+		output.push_str(
+			"# HELP air_updates_checked_total Total update checks performed\n",
+		);
 
 		output.push_str("# TYPE air_updates_checked_total counter\n");
 
-		output.push_str(&format!("air_updates_checked_total {}\n", metrics_data.updates_checked));
+		output.push_str(&format!(
+			"air_updates_checked_total {}\n",
+			metrics_data.updates_checked
+		));
 
-		output.push_str("# HELP air_updates_applied_total Total updates applied\n");
+		output.push_str(
+			"# HELP air_updates_applied_total Total updates applied\n",
+		);
 
 		output.push_str("# TYPE air_updates_applied_total counter\n");
 
-		output.push_str(&format!("air_updates_applied_total {}\n", metrics_data.updates_applied));
+		output.push_str(&format!(
+			"air_updates_applied_total {}\n",
+			metrics_data.updates_applied
+		));
 
 		Ok(output)
 	}
 
 	/// Get metrics as structured data
 	pub fn GetMetricsData(&self) -> crate::Metrics::MetricsData::MetricsData {
-		let latency_avg = if self.request_latency_count.load(Ordering::Relaxed) > 0 {
-			self.request_latency_sum_ms.load(Ordering::Relaxed) as f64
-				/ self.request_latency_count.load(Ordering::Relaxed) as f64
-		} else {
-			0.0
-		};
+		let latency_avg =
+			if self.request_latency_count.load(Ordering::Relaxed) > 0 {
+				self.request_latency_sum_ms.load(Ordering::Relaxed) as f64
+					/ self.request_latency_count.load(Ordering::Relaxed) as f64
+			} else {
+				0.0
+			};
 
 		crate::Metrics::MetricsData::MetricsData {
 			timestamp:crate::Utility::CurrentTimestamp(),
 
 			requests_total:self.requests_total.load(Ordering::Relaxed),
 
-			requests_successful:self.requests_successful.load(Ordering::Relaxed),
+			requests_successful:self
+				.requests_successful
+				.load(Ordering::Relaxed),
 
 			requests_failed:self.requests_failed.load(Ordering::Relaxed),
 
 			errors_total:self.errors_total.load(Ordering::Relaxed),
 
-			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0) as u64,
+			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0)
+				as u64,
 
-			cpu_percent:self.cpu_usage_percent.load(Ordering::Relaxed) as f64 / 100.0,
+			cpu_percent:self.cpu_usage_percent.load(Ordering::Relaxed) as f64
+				/ 100.0,
 
 			active_connections:self.active_connections.load(Ordering::Relaxed),
 
 			active_threads:self.threads_active.load(Ordering::Relaxed),
 
-			authentication_operations:self.authentication_operations.load(Ordering::Relaxed),
+			authentication_operations:self
+				.authentication_operations
+				.load(Ordering::Relaxed),
 
-			authentication_failures:self.authentication_failures.load(Ordering::Relaxed),
+			authentication_failures:self
+				.authentication_failures
+				.load(Ordering::Relaxed),
 
 			downloads_total:self.downloads_total.load(Ordering::Relaxed),
 
-			downloads_completed:self.downloads_completed.load(Ordering::Relaxed),
+			downloads_completed:self
+				.downloads_completed
+				.load(Ordering::Relaxed),
 
 			downloads_failed:self.downloads_failed.load(Ordering::Relaxed),
 
 			downloads_bytes:self.downloads_bytes_total.load(Ordering::Relaxed),
 
-			indexing_operations:self.indexing_operations.load(Ordering::Relaxed),
+			indexing_operations:self
+				.indexing_operations
+				.load(Ordering::Relaxed),
 
-			indexing_entries:self.indexing_entries.load(Ordering::Relaxed).max(0) as u64,
+			indexing_entries:self
+				.indexing_entries
+				.load(Ordering::Relaxed)
+				.max(0) as u64,
 
 			updates_checked:self.updates_checked.load(Ordering::Relaxed),
 
@@ -477,5 +622,7 @@ impl MetricsCollector {
 }
 
 impl Default for MetricsCollector {
-	fn default() -> Self { Self::new().expect("Failed to create MetricsCollector") }
+	fn default() -> Self {
+		Self::new().expect("Failed to create MetricsCollector")
+	}
 }

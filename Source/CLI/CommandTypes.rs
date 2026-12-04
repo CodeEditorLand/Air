@@ -8,19 +8,43 @@
 /// Top-level CLI command.
 #[derive(Debug, Clone)]
 pub enum Command {
-	Status { service:Option<String>, verbose:bool, json:bool },
+	Status {
+		service:Option<String>,
 
-	Restart { service:Option<String>, force:bool },
+		verbose:bool,
+
+		json:bool,
+	},
+
+	Restart {
+		service:Option<String>,
+
+		force:bool,
+	},
 
 	Config(ConfigCommand),
 
-	Metrics { json:bool, service:Option<String> },
+	Metrics {
+		json:bool,
 
-	Logs { service:Option<String>, tail:Option<usize>, filter:Option<String>, follow:bool },
+		service:Option<String>,
+	},
+
+	Logs {
+		service:Option<String>,
+
+		tail:Option<usize>,
+
+		filter:Option<String>,
+
+		follow:bool,
+	},
 
 	Debug(DebugCommand),
 
-	Help { command:Option<String> },
+	Help {
+		command:Option<String>,
+	},
 
 	Version,
 }

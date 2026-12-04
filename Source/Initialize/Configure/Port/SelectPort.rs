@@ -114,22 +114,34 @@ pub fn SelectPort(bind_address:Option<String>) -> Result<SocketAddr, String> {
 	match bind_address {
 		Some(addr) => {
 			// Custom address from command-line
-			let parsed = addr
-				.parse::<SocketAddr>()
-				.map_err(|e| format!("Invalid bind address '{}': {}", addr, e))?;
+			let parsed = addr.parse::<SocketAddr>().map_err(|e| {
+				format!("Invalid bind address '{}': {}", addr, e)
+			})?;
 
-			dev_log!("lifecycle", "[Boot] [Port] Using custom bind address: {}", parsed);
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Port] Using custom bind address: {}",
+				parsed
+			);
 
 			Ok(parsed)
 		},
 
 		None => {
 			// Use default address
-			let parsed = DefaultBindAddress
-				.parse::<SocketAddr>()
-				.map_err(|e| format!("Invalid default bind address '{}': {}", DefaultBindAddress, e))?;
+			let parsed =
+				DefaultBindAddress.parse::<SocketAddr>().map_err(|e| {
+					format!(
+						"Invalid default bind address '{}': {}",
+						DefaultBindAddress, e
+					)
+				})?;
 
-			dev_log!("lifecycle", "[Boot] [Port] Using default bind address: {}", parsed);
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Port] Using default bind address: {}",
+				parsed
+			);
 
 			Ok(parsed)
 		},
@@ -156,7 +168,9 @@ pub fn ValidatePort(port:u16) -> Result<(), String> {
 	}
 
 	if port == 50052 {
-		return Err("Port 50052 is reserved for Cocoon (NodeJS host)".to_string());
+		return Err(
+			"Port 50052 is reserved for Cocoon (NodeJS host)".to_string()
+		);
 	}
 
 	Ok(())

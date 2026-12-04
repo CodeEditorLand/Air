@@ -97,7 +97,9 @@ impl InstallationStatus {
 		)
 	}
 
-	pub fn is_error(&self) -> bool { matches!(self, InstallationStatus::Failed(_)) }
+	pub fn is_error(&self) -> bool {
+		matches!(self, InstallationStatus::Failed(_))
+	}
 
 	pub fn is_in_progress(&self) -> bool {
 		matches!(

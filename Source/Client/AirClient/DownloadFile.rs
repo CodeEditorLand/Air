@@ -42,11 +42,21 @@ impl AirClient {
 	) -> Result<FileInfo::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading file from: {}", url);
 
-		let RequestPayload = DownloadRequest { request_id, url, destination_path, checksum, headers };
+		let RequestPayload = DownloadRequest {
+			request_id,
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+			url,
+
+			destination_path,
+
+			checksum,
+
+			headers,
+		};
+
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -55,7 +65,11 @@ impl AirClient {
 				let Response = Response.into_inner();
 
 				if Response.success {
-					dev_log!("grpc", "[AirClient] File downloaded successfully to: {}", Response.file_path);
+					dev_log!(
+						"grpc",
+						"[AirClient] File downloaded successfully to: {}",
+						Response.file_path
+					);
 
 					Ok(FileInfo::Struct {
 						file_path:Response.file_path,
@@ -63,16 +77,27 @@ impl AirClient {
 						checksum:Response.checksum,
 					})
 				} else {
-					dev_log!("grpc", "error: [AirClient] File download failed: {}", Response.error);
+					dev_log!(
+						"grpc",
+						"error: [AirClient] File download failed: {}",
+						Response.error
+					);
 
 					Err(AirError::Network(Response.error))
 				}
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Download file RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Download file RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Download file RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Download file RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

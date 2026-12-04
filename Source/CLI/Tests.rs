@@ -8,7 +8,11 @@ mod tests {
 
 	#[test]
 	fn test_parse_status_command() {
-		let args = vec!["Air".to_string(), "status".to_string(), "--verbose".to_string()];
+		let args = vec![
+			"Air".to_string(),
+			"status".to_string(),
+			"--verbose".to_string(),
+		];
 
 		let cmd = CliParser::parse(args).unwrap();
 

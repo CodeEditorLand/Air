@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use super::{ResourceWarningType::ResourceWarningType, WarningSeverity::WarningSeverity};
+use super::{
+	ResourceWarningType::ResourceWarningType,
+	WarningSeverity::WarningSeverity,
+};
 
 /// Resource warning types
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -49,12 +49,14 @@ _"The next version is already downloaded and verified before you decide to
 update. The main window never blocks waiting for a download."_
 
 [![License: CC0-1.0](https://img.shields.io/static/v1?label=License&message=CC0%201.0&color=lightgrey)](https://github.com/CodeEditorLand/Air/tree/Current/LICENSE)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Crates.io](https://img.shields.io/crates/v/Air.svg)](https://crates.io/crates/Air)
-[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/) [![Rust Version](https://img.shields.io/static/v1?label=Rust&message=1.95.0%2B&color=orange)](https://www.rust-lang.org/)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Crates.io](https://img.shields.io/crates/v/Air.svg)](https://crates.io/crates/Air)
+[<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/static/v1?label=Rust&message=1.95.0%2B&color=orange)](https://www.rust-lang.org/)
 
 Both badges moved off the `/badge/` path, whose single-string slugs
-(`License-CC0_1.0-lightgrey.svg` and `Rust-1.95.0+-orange.svg`) break as soon
-as a label or message contains a slash. The superseded markup is kept here for
+(`License-CC0_1.0-lightgrey.svg` and `Rust-1.95.0+-orange.svg`) break as soon as
+a label or message contains a slash. The superseded markup is kept here for
 provenance:
 
 **`README.md` (superseded badge markup)**
@@ -66,8 +68,8 @@ provenance:
 
 > [!NOTE]
 >
-> Same two badges, same meaning - only the endpoint changed, with `+` encoded
-> as `%2F`-style percent escaping (`%2B`) so the message survives the URL.
+> Same two badges, same meaning - only the endpoint changed, with `+` encoded as
+> `%2F`-style percent escaping (`%2B`) so the message survives the URL.
 
 **[Rust API Documentation](https://rust.documentation.air.editor.land/)** 📖
 
@@ -76,12 +78,12 @@ provenance:
 ## Overview 📋
 
 **Air** is the lightweight, persistent daemon that powers the background
-capabilities of the **Land** Code Editor. While
-**Mountain** ⛰️ handles the core application logic and UI, **Air**
-operates as a specialized sidecar process dedicated to heavy lifting, network
-operations, and system maintenance. It ensures that the main editor remains
-responsive by offloading resource-intensive tasks such as updates, large
-downloads, cryptographic signing, and file indexing.
+capabilities of the **Land** Code Editor. While **Mountain** ⛰️ handles the core
+application logic and UI, **Air** operates as a specialized sidecar process
+dedicated to heavy lifting, network operations, and system maintenance. It
+ensures that the main editor remains responsive by offloading resource-intensive
+tasks such as updates, large downloads, cryptographic signing, and file
+indexing.
 
 `VS Code` cold-starts slowly because everything initializes fresh each launch,
 and updates require a full restart. **Air** solves this by running as a
@@ -111,10 +113,9 @@ moment you launch it.
 ## Key Features 🪁
 
 **`gRPC` Native Communication** - All inter-process communication with
-**Mountain** ⛰️ travels over a
-**Vine** 🌿 (`tonic`-based `gRPC`) channel on `[::1]:50053`,
-providing strongly-typed `protobuf` contracts, bi-directional streaming for
-progress events, and a well-defined API surface produced from
+**Mountain** ⛰️ travels over a **Vine** 🌿 (`tonic`-based `gRPC`) channel on
+`[::1]:50053`, providing strongly-typed `protobuf` contracts, bi-directional
+streaming for progress events, and a well-defined API surface produced from
 [`Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto).
 
 **Self-Contained Daemon Lifecycle** - Runs as an independent process with
@@ -157,13 +158,13 @@ isolation in `Resilience/BulkheadExecutor.rs`, and configurable timeouts via
 
 ## Core Architecture Principles 🏗️
 
-| Principle                      | Description                                                                                                                                               | Key Components                                            |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.                            | `Daemon/`, `Binary/`, PID locking                         |
-| **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Vine/`, `Proto/Air.proto`, `prost` bindings emitted by `build.rs`     |
-| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.                              | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/` |
-| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.                        | `Resilience/`, `HealthCheck/`                             |
-| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.                                    | `Security/`, `Authentication/`, `zeroize`                 |
+| Principle                      | Description                                                                                                                          | Key Components                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.       | `Daemon/`, `Binary/`, PID locking                                  |
+| **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Vine/`, `Proto/Air.proto`, `prost` bindings emitted by `build.rs` |
+| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.         | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/`          |
+| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.   | `Resilience/`, `HealthCheck/`                                      |
+| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.               | `Security/`, `Authentication/`, `zeroize`                          |
 
 ---
 
@@ -220,53 +221,53 @@ graph LR
 
 **Connection paths:**
 
-| Path                                                                  | Protocol                                           | Use Case                                    |
-| --------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| **Mountain** ⛰️ → **Air** 🪁 via `gRPC`                 | `protobuf` over `gRPC` on port 50053               | Delegate updates, downloads, indexing, auth |
-| **Air** 🪁 → **Mountain** ⛰️ via `gRPC` callback         | `protobuf` over `gRPC`                             | Progress events, health status, metrics     |
-| **Air** 🪁 → External via `HTTP`                               | `HTTPS` with `Mist` 🌫️ DNS isolation         | Update servers, extension registries        |
+| Path                                             | Protocol                             | Use Case                                    |
+| ------------------------------------------------ | ------------------------------------ | ------------------------------------------- |
+| **Mountain** ⛰️ → **Air** 🪁 via `gRPC`          | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
+| **Air** 🪁 → **Mountain** ⛰️ via `gRPC` callback | `protobuf` over `gRPC`               | Progress events, health status, metrics     |
+| **Air** 🪁 → External via `HTTP`                 | `HTTPS` with `Mist` 🌫️ DNS isolation | Update servers, extension registries        |
 
 ---
 
 ## Key Components 🧩
 
-| Component          | Path                       | Description                                                                                                                 |
-| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Binary Entry Point | `Source/Binary.rs`         | Binary entry point for the Air daemon                                                                                       |
-| Library Root       | `Source/Library.rs`        | Module declarations and crate-level exports                                                                                 |
-| Daemon Lifecycle   | `Source/Binary/`           | Daemon process lifecycle (startup, shutdown, monitoring)                                                                    |
-| Singleton Enforcer | `Source/Daemon/`           | Singleton enforcement, PID locking, platform-native integration                                                             |
-| Initialization     | `Source/Initialize/`       | Configuration, port binding, `gRPC` server construction, per-service startup                                                |
-| CLI Interface      | `Source/CLI/`              | Command-line interface for daemon interaction and diagnostics                                                               |
-| `gRPC` Client      | `Source/Client/`           | Typed `gRPC` client (`AirClient`) and service provider (`AirServiceProvider`) for **Mountain** ⛰️ interaction        |
-| `gRPC` Protocol    | `Source/Vine/`             | `gRPC` protocol implementation (`prost` bindings emitted by `build.rs`, server, errors)                                                 |
-| Application State  | `Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                                    |
-| Configuration      | `Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                                     |
-| Updates            | `Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                          |
-| Downloader         | `Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                                       |
-| Authentication     | `Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                                         |
-| Indexing Engine    | `Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                                       |
-| Health Check       | `Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                                            |
-| Logging            | `Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                                     |
-| Metrics            | `Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                                     |
-| Resilience         | `Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                               |
-| Security           | `Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                           |
-| Tracing            | `Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                         |
-| HTTP Client        | `Source/HTTP/`             | Secure HTTP client with custom DNS via `Mist` 🌫️, `TLS`, timeout management                                          |
-| Mountain Bridge    | `Source/Mountain/`         | Client for **Mountain** ⛰️ callbacks with `TLS` configuration                                                        |
-| Plugin System      | `Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                                 |
+| Component          | Path                       | Description                                                                                                   |
+| ------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Binary Entry Point | `Source/Binary.rs`         | Binary entry point for the Air daemon                                                                         |
+| Library Root       | `Source/Library.rs`        | Module declarations and crate-level exports                                                                   |
+| Daemon Lifecycle   | `Source/Binary/`           | Daemon process lifecycle (startup, shutdown, monitoring)                                                      |
+| Singleton Enforcer | `Source/Daemon/`           | Singleton enforcement, PID locking, platform-native integration                                               |
+| Initialization     | `Source/Initialize/`       | Configuration, port binding, `gRPC` server construction, per-service startup                                  |
+| CLI Interface      | `Source/CLI/`              | Command-line interface for daemon interaction and diagnostics                                                 |
+| `gRPC` Client      | `Source/Client/`           | Typed `gRPC` client (`AirClient`) and service provider (`AirServiceProvider`) for **Mountain** ⛰️ interaction |
+| `gRPC` Protocol    | `Source/Vine/`             | `gRPC` protocol implementation (`prost` bindings emitted by `build.rs`, server, errors)                       |
+| Application State  | `Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                      |
+| Configuration      | `Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                       |
+| Updates            | `Source/Updates/`          | Version checking, download, verification, staged install, rollback                                            |
+| Downloader         | `Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                         |
+| Authentication     | `Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                           |
+| Indexing Engine    | `Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                         |
+| Health Check       | `Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                              |
+| Logging            | `Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                       |
+| Metrics            | `Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                       |
+| Resilience         | `Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                 |
+| Security           | `Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                             |
+| Tracing            | `Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                           |
+| HTTP Client        | `Source/HTTP/`             | Secure HTTP client with custom DNS via `Mist` 🌫️, `TLS`, timeout management                                   |
+| Mountain Bridge    | `Source/Mountain/`         | Client for **Mountain** ⛰️ callbacks with `TLS` configuration                                                 |
+| Plugin System      | `Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                   |
 
 ### Startup Configuration ⚙️
 
 [`Source/Initialize/Configure/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Initialize/Configure)
 is the pre-service step: it prepares the two things every later subsystem
-assumes are already settled - where logs go, and which address the `gRPC`
-server binds. It holds exactly two submodules, `Log/` and `Port/`.
+assumes are already settled - where logs go, and which address the `gRPC` server
+binds. It holds exactly two submodules, `Log/` and `Port/`.
 
-| Unit                                   | Entry point                              | Responsibility                                                              |
-| -------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------- |
-| `Initialize/Configure/Log/`            | `ConfigureLog()`                         | Installs the `tracing` subscriber before any service emits a span           |
-| `Initialize/Configure/Port/`           | `SelectPort()`, `ValidatePort()`         | Parses and validates the bind address, rejecting the port **Cocoon** owns   |
+| Unit                         | Entry point                      | Responsibility                                                            |
+| ---------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
+| `Initialize/Configure/Log/`  | `ConfigureLog()`                 | Installs the `tracing` subscriber before any service emits a span         |
+| `Initialize/Configure/Port/` | `SelectPort()`, `ValidatePort()` | Parses and validates the bind address, rejecting the port **Cocoon** owns |
 
 **`Source/Initialize/Configure/Port/SelectPort.rs`**
 
@@ -283,12 +284,12 @@ pub fn ValidatePort(port:u16) -> Result<(), String> {
 ### Development Logging 🔍
 
 [`Source/DevLog.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/DevLog.rs)
-is a tag-filtered development logger driven by the `Trace` environment
-variable. It is silent by default - an unset `Trace` produces no output at all,
-which is what keeps a background daemon quiet. The same tag vocabulary works
-across **Mountain** ⛰️, **Air** 🪁, and the
-`TypeScript` side, and `Trace=short` additionally aliases long app-data paths
-to `$APP` and collapses consecutive duplicates with an `(x14)` suffix.
+is a tag-filtered development logger driven by the `Trace` environment variable.
+It is silent by default - an unset `Trace` produces no output at all, which is
+what keeps a background daemon quiet. The same tag vocabulary works across
+**Mountain** ⛰️, **Air** 🪁, and the `TypeScript` side, and `Trace=short`
+additionally aliases long app-data paths to `$APP` and collapses consecutive
+duplicates with an `(x14)` suffix.
 
 Representative tags include `lifecycle`, `grpc`, `indexing`, `http`, `daemon`,
 `security`, `metrics`, `resilience`, `update`, `vfs`, `ipc`, `config`,
@@ -309,11 +310,10 @@ Trace=short ./Air              # everything, compressed + deduped
 ### Protocol Bindings 🧬
 
 [`Source/Vine/Generated/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Vine/Generated)
-is not hand-written. `build.rs` runs `tonic-prost-build` over
-`Proto/Air.proto` and emits `air.rs` into this directory, producing both the
-client and server halves of `AirService` - the 16 RPCs covering
-authentication, updates, downloads, indexing, status, resources, and
-configuration.
+is not hand-written. `build.rs` runs `tonic-prost-build` over `Proto/Air.proto`
+and emits `air.rs` into this directory, producing both the client and server
+halves of `AirService` - the 16 RPCs covering authentication, updates,
+downloads, indexing, status, resources, and configuration.
 
 **`build.rs`**
 
@@ -655,15 +655,14 @@ Element/Air/
 
 ## In the Land Project 🔌
 
-**Air** 🪁 is the persistent background daemon for the Land
-ecosystem. It communicates with **Mountain** ⛰️ via
-**Vine** 🌿 (`gRPC`) on port `[::1]:50053` and uses
-**Mist** 🌫️ for DNS isolation on its HTTP client.
+**Air** 🪁 is the persistent background daemon for the Land ecosystem. It
+communicates with **Mountain** ⛰️ via **Vine** 🌿 (`gRPC`) on port `[::1]:50053`
+and uses **Mist** 🌫️ for DNS isolation on its HTTP client.
 
 | Role                | Details                                                                                        |
 | ------------------- | ---------------------------------------------------------------------------------------------- |
 | **Daemon Process**  | Persistent executable that runs independently of the main window, even after the window closes |
-| **Server Host**     | Hosts a local `gRPC` server on `[::1]:50053` to accept commands from **Mountain** ⛰️    |
+| **Server Host**     | Hosts a local `gRPC` server on `[::1]:50053` to accept commands from **Mountain** ⛰️           |
 | **Update Delegate** | Sole authority for modifying installation files of the parent application                      |
 | **Signer**          | Handles cryptographic signing of artifacts and secure token storage for user login             |
 | **Traffic Manager** | Proxy/downloader that keeps large network operations off the main renderer process             |
@@ -672,10 +671,10 @@ ecosystem. It communicates with **Mountain** ⛰️ via
 
 ### Port Allocation 🌐
 
-| Process              | Port    | Protocol                                         | Purpose                                        |
-| -------------------- | ------- | ------------------------------------------------ | ---------------------------------------------- |
-| **Air** 🪁    | `50053` | **Vine** 🌿 / `Proto/Air.proto` (`gRPC`)   | Daemon services - updates, downloads, indexing |
-| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)                      | VS Code extension hosting                      |
+| Process       | Port    | Protocol                                 | Purpose                                        |
+| ------------- | ------- | ---------------------------------------- | ---------------------------------------------- |
+| **Air** 🪁    | `50053` | **Vine** 🌿 / `Proto/Air.proto` (`gRPC`) | Daemon services - updates, downloads, indexing |
+| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)              | VS Code extension hosting                      |
 
 `Proto/Air.proto` is this repository's own contract and generates the daemon's
 service surface. `Proto/Vine.proto` is **not** a file in this repository - it
@@ -683,9 +682,8 @@ lives in the
 [**Vine** 🌿 repository](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto)
 and is named here only to identify what occupies the neighbouring port.
 
-`Air` is part of the networking/IPC connectivity stack alongside
-**Mist** 🌫️ (DNS isolation) and **Vine** 🌿 (`gRPC`
-protocol layer).
+`Air` is part of the networking/IPC connectivity stack alongside **Mist** 🌫️
+(DNS isolation) and **Vine** 🌿 (`gRPC` protocol layer).
 
 ### Elements `Air` Does Not Talk To 🚫
 
@@ -693,15 +691,15 @@ The remaining Elements sit outside the daemon's runtime path. **Air** neither
 imports them nor opens a socket to them, and they are listed here so the
 boundary is explicit rather than merely unmentioned:
 
-| Element                | Responsibility                                                | Relationship to **Air** 🪁                          |
-| ---------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| **Cache** 📦    | Process-wide caching primitives                               | Runs inside **Mountain** ⛰️, not the daemon         |
-| **Maintain** 💪🏻 | Build system, dead-code eliminator and development runner     | Build-time only - never linked into the daemon binary      |
-| **Output** ⚫   | Build output and artifact management                          | Produces the artifacts **Air** later downloads and verifies |
-| **Rest** ⛱️     | `JS` bundler configuration                                    | Build-time only - no runtime surface                       |
-| **Sky** 🌌      | `Astro`-based UI component layer                              | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
-| **Wind** 🍃     | `TypeScript`/`Effect-TS` service layer                        | Peer service layer on the `TypeScript` side                |
-| **Worker** 🍩   | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon     |
+| Element         | Responsibility                                                 | Relationship to **Air** 🪁                                      |
+| --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Cache** 📦    | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
+| **Maintain** 💪🏻 | Build system, dead-code eliminator and development runner      | Build-time only - never linked into the daemon binary           |
+| **Output** ⚫   | Build output and artifact management                           | Produces the artifacts **Air** later downloads and verifies     |
+| **Rest** ⛱️     | `JS` bundler configuration                                     | Build-time only - no runtime surface                            |
+| **Sky** 🌌      | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
+| **Wind** 🍃     | `TypeScript`/`Effect-TS` service layer                         | Peer service layer on the `TypeScript` side                     |
+| **Worker** 🍩   | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
 
 > [!NOTE]
 >
@@ -710,16 +708,15 @@ boundary is explicit rather than merely unmentioned:
 
 Typical usage flow:
 
-1. **Spawn:** **Mountain** ⛰️ detects if **Air** 🪁 is
-   running. If not, it spawns the binary.
-2. **Connect:** **Mountain** ⛰️ establishes a
-   **Vine** 🌿 (`gRPC`) connection to **Air** 🪁's local
-   port `[::1]:50053`.
+1. **Spawn:** **Mountain** ⛰️ detects if **Air** 🪁 is running. If not, it
+   spawns the binary.
+2. **Connect:** **Mountain** ⛰️ establishes a **Vine** 🌿 (`gRPC`) connection to
+   **Air** 🪁's local port `[::1]:50053`.
 3. **Delegate:** When a user requests an update or large download,
-   **Mountain** ⛰️ sends a command to **Air** 🪁 and
-   immediately returns control to the user.
-4. **Monitor:** **Air** 🪁 emits progress events back to
-   **Mountain** ⛰️ to update the UI status bars.
+   **Mountain** ⛰️ sends a command to **Air** 🪁 and immediately returns control
+   to the user.
+4. **Monitor:** **Air** 🪁 emits progress events back to **Mountain** ⛰️ to
+   update the UI status bars.
 
 ---
 
@@ -777,20 +774,20 @@ cargo build --release --all-features
 
 ### Key Dependencies 🧩
 
-| Crate / Package          | Purpose                                                        |
-| ------------------------ | -------------------------------------------------------------- |
-| `tonic` / `prost`        | `gRPC` server and Protocol Buffer code generation              |
-| **Vine** 🌿       | Local path dependency - `Proto/Air.proto` `gRPC` contracts emitted by `build.rs` |
-| **Common** 🧑🏻‍🏭     | Local path dependency - shared types and abstractions          |
-| **Mist** 🌫️       | Local path dependency - DNS isolation for HTTP client          |
-| `reqwest` / `rustls`     | `HTTPS` downloads with `TLS` certificate verification          |
-| `tokio`                  | Async runtime for concurrent I/O and task scheduling           |
-| `notify` / `ignore`      | File system event watching for real-time index updates         |
-| `ring` / `zeroize`       | Cryptographic signing and secure credential storage            |
-| `tracing`                | Structured `JSON` logging with span propagation                |
-| `config` / `toml`        | Configuration file loading with hot-reload support             |
-| `sysinfo` / `systemstat` | System resource monitoring and health checks                   |
-| `walkdir` / `ignore`     | Recursive directory traversal for file indexing                |
+| Crate / Package          | Purpose                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| `tonic` / `prost`        | `gRPC` server and Protocol Buffer code generation                                |
+| **Vine** 🌿              | Local path dependency - `Proto/Air.proto` `gRPC` contracts emitted by `build.rs` |
+| **Common** 🧑🏻‍🏭            | Local path dependency - shared types and abstractions                            |
+| **Mist** 🌫️              | Local path dependency - DNS isolation for HTTP client                            |
+| `reqwest` / `rustls`     | `HTTPS` downloads with `TLS` certificate verification                            |
+| `tokio`                  | Async runtime for concurrent I/O and task scheduling                             |
+| `notify` / `ignore`      | File system event watching for real-time index updates                           |
+| `ring` / `zeroize`       | Cryptographic signing and secure credential storage                              |
+| `tracing`                | Structured `JSON` logging with span propagation                                  |
+| `config` / `toml`        | Configuration file loading with hot-reload support                               |
+| `sysinfo` / `systemstat` | System resource monitoring and health checks                                     |
+| `walkdir` / `ignore`     | Recursive directory traversal for file indexing                                  |
 
 ---
 
@@ -799,15 +796,15 @@ cargo build --release --all-features
 **Air** enforces security at multiple layers, isolating sensitive operations
 from the main application process:
 
-| Layer                     | Mechanism                                                                              |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer      |
-| **Network**               | `mTLS` for `gRPC` connections, `Mist` 🌫️ DNS isolation for outbound HTTP        |
-| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                   |
-| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                      |
-| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` before installation            |
-| **Audit Logging**         | Security audit subsystem with severity-classified events                               |
-| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                        |
+| Layer                     | Mechanism                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer |
+| **Network**               | `mTLS` for `gRPC` connections, `Mist` 🌫️ DNS isolation for outbound HTTP          |
+| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation              |
+| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                 |
+| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` before installation       |
+| **Audit Logging**         | Security audit subsystem with severity-classified events                          |
+| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                   |
 
 ---
 
@@ -815,8 +812,8 @@ from the main application process:
 
 **Air** is designed to be compatible with:
 
-| Target                 | Integration                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------ |
+| Target          | Integration                                                                          |
+| --------------- | ------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth |
 | **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
 | **Mist** 🌫️     | Uses DNS isolation for all outbound HTTP requests                                    |
@@ -839,8 +836,8 @@ from the main application process:
     - Internal module structure
 - [Deep Dive](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/DeepDive.md)
     - In-depth technical details
-- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) - Complete
-  documentation index
+- [Land Documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/README.md) -
+  Complete documentation index
 - **Mountain** ⛰️ - Main application process -
   [GitHub](https://github.com/CodeEditorLand/Mountain)
 - **Mist** 🌫️ - DNS isolation for the private network -
@@ -878,9 +875,9 @@ for a history of changes.
 
 ## Funding & Acknowledgements 🙏🏻
 
-**Land** 🏞️ is proud to be an open-source endeavor. Our journey is
-significantly supported by the organizations and projects that believe in the
-future of open-source software.
+**Land** 🏞️ is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
 This project is funded through
 [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by

@@ -16,18 +16,23 @@ use crate::{
 
 impl AirClient {
 	/// Gets daemon resource-usage stats.
-	pub async fn GetResourceUsage(&self, request_id:String) -> Result<ResourceUsage::Struct, AirError> {
+	pub async fn GetResourceUsage(
+		&self,
+
+		request_id:String,
+	) -> Result<ResourceUsage::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Getting resource usage");
 
 		let RequestPayload = ResourceUsageRequest { request_id };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.get_resource_usage(Request::new(RequestPayload)).await {
+		match ClientGuard.get_resource_usage(Request::new(RequestPayload)).await
+		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
 
@@ -44,9 +49,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Get resource usage RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Get resource usage RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Get resource usage RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Get resource usage RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

@@ -14,9 +14,9 @@ impl Struct {
 
 	/// Calculate SHA-256 checksum of a file
 	pub async fn CalculateSha256(&self, file_path:&Path) -> Result<String> {
-		let content = tokio::fs::read(file_path)
-			.await
-			.map_err(|e| AirError::FileSystem(format!("Failed to read file: {}", e)))?;
+		let content = tokio::fs::read(file_path).await.map_err(|e| {
+			AirError::FileSystem(format!("Failed to read file: {}", e))
+		})?;
 
 		let mut hasher = Sha256::new();
 
@@ -30,7 +30,13 @@ impl Struct {
 	}
 
 	/// Verify file checksum with constant-time comparison
-	pub async fn VerifySha256(&self, file_path:&Path, expected_checksum:&str) -> Result<bool> {
+	pub async fn VerifySha256(
+		&self,
+
+		file_path:&Path,
+
+		expected_checksum:&str,
+	) -> Result<bool> {
 		let actual = self.CalculateSha256(file_path).await?;
 
 		// Use constant-time comparison
@@ -54,9 +60,9 @@ impl Struct {
 
 	/// Calculate MD5 checksum (legacy support)
 	pub async fn CalculateMd5(&self, file_path:&Path) -> Result<String> {
-		let content = tokio::fs::read(file_path)
-			.await
-			.map_err(|e| AirError::FileSystem(format!("Failed to read file: {}", e)))?;
+		let content = tokio::fs::read(file_path).await.map_err(|e| {
+			AirError::FileSystem(format!("Failed to read file: {}", e))
+		})?;
 
 		let digest = md5::compute(&content);
 

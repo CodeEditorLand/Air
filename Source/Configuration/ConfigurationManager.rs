@@ -55,7 +55,12 @@ impl Struct {
 			.and_then(|p| p.parent())
 			.map(|parent| parent.join(".ConfigBackups"));
 
-		Ok(Self { ConfigPath:path, BackupDir, EnableBackup:true, EnvPrefix:"AIR_".to_string() })
+		Ok(Self {
+			ConfigPath:path,
+			BackupDir,
+			EnableBackup:true,
+			EnvPrefix:"AIR_".to_string(),
+		})
 	}
 
 	/// Create a new configuration manager with custom settings
@@ -65,7 +70,13 @@ impl Struct {
 	/// * `ConfigPath` - Optional path to configuration file
 	/// * `EnableBackup` - Whether to enable automatic backups
 	/// * `EnvPrefix` - Prefix for environment variable overrides
-	pub fn NewWithSettings(ConfigPath:Option<String>, EnableBackup:bool, EnvPrefix:String) -> Result<Self> {
+	pub fn NewWithSettings(
+		ConfigPath:Option<String>,
+
+		EnableBackup:bool,
+
+		EnvPrefix:String,
+	) -> Result<Self> {
 		let path = ConfigPath.map(PathBuf::from);
 
 		let BackupDir = if EnableBackup {
@@ -97,7 +108,11 @@ impl Struct {
 		let ConfigPath = self.GetConfigPath()?;
 
 		if ConfigPath.exists() {
-			dev_log!("config", "Loading configuration from: {}", ConfigPath.display());
+			dev_log!(
+				"config",
+				"Loading configuration from: {}",
+				ConfigPath.display()
+			);
 
 			config = self.LoadFromFile(&ConfigPath).await?;
 		} else {
@@ -113,7 +128,11 @@ impl Struct {
 		// Validate all configuration values
 		self.ValidateConfiguration(&config)?;
 
-		dev_log!("config", "Configuration loaded successfully (profile: {})", config.Profile);
+		dev_log!(
+			"config",
+			"Configuration loaded successfully (profile: {})",
+			config.Profile
+		);
 
 		Ok(config)
 	}
@@ -128,12 +147,20 @@ impl Struct {
 	///
 	/// Parsed and validated configuration
 	async fn LoadFromFile(&self, path:&Path) -> Result<AirConfig> {
-		let content = tokio::fs::read_to_string(path)
-			.await
-			.map_err(|e| AirError::Configuration(format!("Failed to read config file '{}': {}", path.display(), e)))?;
+		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to read config file '{}': {}",
+				path.display(),
+				e
+			))
+		})?;
 
 		let config:AirConfig = toml::from_str(&content).map_err(|e| {
-			AirError::Configuration(format!("Failed to parse TOML config file '{}': {}", path.display(), e))
+			AirError::Configuration(format!(
+				"Failed to parse TOML config file '{}': {}",
+				path.display(),
+				e
+			))
 		})?;
 
 		// Type validation is done by serde automatically
@@ -168,23 +195,39 @@ impl Struct {
 		// Create parent directory if it doesn't exist
 		if let Some(parent) = ConfigPath.parent() {
 			tokio::fs::create_dir_all(parent).await.map_err(|e| {
-				AirError::Configuration(format!("Failed to create config directory '{}': {}", parent.display(), e))
+				AirError::Configuration(format!(
+					"Failed to create config directory '{}': {}",
+					parent.display(),
+					e
+				))
 			})?;
 		}
 
 		// Atomic write: write to temp file, then rename
 		let TempPath = ConfigPath.with_extension("tmp");
 
-		let content = toml::to_string_pretty(config)
-			.map_err(|e| AirError::Configuration(format!("Failed to serialize config: {}", e)))?;
+		let content = toml::to_string_pretty(config).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to serialize config: {}",
+				e
+			))
+		})?;
 
 		tokio::fs::write(&TempPath, content).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to write temp config file '{}': {}", TempPath.display(), e))
+			AirError::Configuration(format!(
+				"Failed to write temp config file '{}': {}",
+				TempPath.display(),
+				e
+			))
 		})?;
 
 		// Atomic rename
 		tokio::fs::rename(&TempPath, &ConfigPath).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to rename temp config to '{}': {}", ConfigPath.display(), e))
+			AirError::Configuration(format!(
+				"Failed to rename temp config to '{}': {}",
+				ConfigPath.display(),
+				e
+			))
 		})?;
 
 		dev_log!("config", "Configuration saved to: {}", ConfigPath.display());
@@ -283,13 +326,16 @@ impl Struct {
 	fn ValidategRPCConfig(&self, grpc:&gRPCConfig) -> Result<()> {
 		// Validate bind address
 		if grpc.BindAddress.is_empty() {
-			return Err(AirError::Configuration("gRPC bind address cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"gRPC bind address cannot be empty".to_string(),
+			));
 		}
 
 		// Validate address format
 		if !Self::IsValidAddress(&grpc.BindAddress) {
 			return Err(AirError::Configuration(format!(
-				"Invalid gRPC bind address '{}': must be in format host:port or [IPv6]:port",
+				"Invalid gRPC bind address '{}': must be in format host:port \
+				 or [IPv6]:port",
 				grpc.BindAddress
 			)));
 		}
@@ -319,7 +365,8 @@ impl Struct {
 
 		if grpc.RequestTimeoutSecs > 3600 {
 			return Err(AirError::Configuration(format!(
-				"gRPC RequestTimeoutSecs {} exceeds maximum (3600 seconds = 1 hour)",
+				"gRPC RequestTimeoutSecs {} exceeds maximum (3600 seconds = 1 \
+				 hour)",
 				grpc.RequestTimeoutSecs
 			)));
 		}
@@ -333,7 +380,9 @@ impl Struct {
 		if auth.Enabled {
 			if auth.CredentialsPath.is_empty() {
 				return Err(AirError::Configuration(
-					"Authentication credentials path cannot be empty when authentication is enabled".to_string(),
+					"Authentication credentials path cannot be empty when \
+					 authentication is enabled"
+						.to_string(),
 				));
 			}
 
@@ -351,7 +400,8 @@ impl Struct {
 
 		if auth.TokenExpirationHours > 8760 {
 			return Err(AirError::Configuration(format!(
-				"Token expiration hours {} exceeds maximum (8760 hours = 1 year)",
+				"Token expiration hours {} exceeds maximum (8760 hours = 1 \
+				 year)",
 				auth.TokenExpirationHours
 			)));
 		}
@@ -380,7 +430,9 @@ impl Struct {
 			// Validate update server URL
 			if updates.UpdateServerUrl.is_empty() {
 				return Err(AirError::Configuration(
-					"Update server URL cannot be empty when updates are enabled".to_string(),
+					"Update server URL cannot be empty when updates are \
+					 enabled"
+						.to_string(),
 				));
 			}
 
@@ -411,7 +463,8 @@ impl Struct {
 
 		if updates.CheckIntervalHours > 168 {
 			return Err(AirError::Configuration(format!(
-				"Update check interval {} hours exceeds maximum (168 hours = 1 week)",
+				"Update check interval {} hours exceeds maximum (168 hours = \
+				 1 week)",
 				updates.CheckIntervalHours
 			)));
 		}
@@ -424,7 +477,9 @@ impl Struct {
 		if downloader.Enabled {
 			if downloader.CacheDirectory.is_empty() {
 				return Err(AirError::Configuration(
-					"Download cache directory cannot be empty when downloader is enabled".to_string(),
+					"Download cache directory cannot be empty when downloader \
+					 is enabled"
+						.to_string(),
 				));
 			}
 
@@ -457,7 +512,8 @@ impl Struct {
 
 		if downloader.DownloadTimeoutSecs > 3600 {
 			return Err(AirError::Configuration(format!(
-				"Download timeout {} seconds exceeds maximum (3600 seconds = 1 hour)",
+				"Download timeout {} seconds exceeds maximum (3600 seconds = \
+				 1 hour)",
 				downloader.DownloadTimeoutSecs
 			)));
 		}
@@ -478,7 +534,8 @@ impl Struct {
 		if indexing.Enabled {
 			if indexing.IndexDirectory.is_empty() {
 				return Err(AirError::Configuration(
-					"Index directory cannot be empty when indexing is enabled".to_string(),
+					"Index directory cannot be empty when indexing is enabled"
+						.to_string(),
 				));
 			}
 
@@ -488,20 +545,25 @@ impl Struct {
 			// Validate FileTypes is not empty
 			if indexing.FileTypes.is_empty() {
 				return Err(AirError::Configuration(
-					"File types to index cannot be empty when indexing is enabled".to_string(),
+					"File types to index cannot be empty when indexing is \
+					 enabled"
+						.to_string(),
 				));
 			}
 
 			// Validate each file type pattern
 			for FileType in &indexing.FileTypes {
 				if FileType.is_empty() {
-					return Err(AirError::Configuration("File type pattern cannot be empty".to_string()));
+					return Err(AirError::Configuration(
+						"File type pattern cannot be empty".to_string(),
+					));
 				}
 
 				if !FileType.contains('*') {
 					dev_log!(
 						"config",
-						"warn: File type pattern '{}' does not contain wildcards, may not match as expected",
+						"warn: File type pattern '{}' does not contain \
+						 wildcards, may not match as expected",
 						FileType
 					);
 				}
@@ -533,7 +595,8 @@ impl Struct {
 
 		if indexing.UpdateIntervalMinutes > 1440 {
 			return Err(AirError::Configuration(format!(
-				"Index update interval {} minutes exceeds maximum (1440 minutes = 1 day)",
+				"Index update interval {} minutes exceeds maximum (1440 \
+				 minutes = 1 day)",
 				indexing.UpdateIntervalMinutes
 			)));
 		}
@@ -595,7 +658,11 @@ impl Struct {
 	}
 
 	/// Validate performance configuration
-	fn ValidatePerformanceConfig(&self, performance:&PerformanceConfig) -> Result<()> {
+	fn ValidatePerformanceConfig(
+		&self,
+
+		performance:&PerformanceConfig,
+	) -> Result<()> {
 		// Validate MemoryLimitMb range [64, 16384]
 		if performance.MemoryLimitMb < 64 {
 			return Err(AirError::Configuration(format!(
@@ -644,14 +711,16 @@ impl Struct {
 		// Validate BackgroundTaskIntervalSecs range [1, 3600]
 		if performance.BackgroundTaskIntervalSecs < 1 {
 			return Err(AirError::Configuration(format!(
-				"Background task interval {} seconds is below minimum (1 second)",
+				"Background task interval {} seconds is below minimum (1 \
+				 second)",
 				performance.BackgroundTaskIntervalSecs
 			)));
 		}
 
 		if performance.BackgroundTaskIntervalSecs > 3600 {
 			return Err(AirError::Configuration(format!(
-				"Background task interval {} seconds exceeds maximum (3600 seconds = 1 hour)",
+				"Background task interval {} seconds exceeds maximum (3600 \
+				 seconds = 1 hour)",
 				performance.BackgroundTaskIntervalSecs
 			)));
 		}
@@ -662,13 +731,16 @@ impl Struct {
 	/// Validate path for security (prevent directory traversal)
 	fn ValidatePath(&self, path:&str) -> Result<()> {
 		if path.is_empty() {
-			return Err(AirError::Configuration("Path cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Path cannot be empty".to_string(),
+			));
 		}
 
 		// Check for path traversal attempts
 		if path.contains("..") {
 			return Err(AirError::Configuration(format!(
-				"Path '{}' contains '..' which is not allowed for security reasons",
+				"Path '{}' contains '..' which is not allowed for security \
+				 reasons",
 				path
 			)));
 		}
@@ -676,7 +748,8 @@ impl Struct {
 		// Check for absolute path patterns that might be problematic
 		if path.starts_with("\\\\") || path.starts_with("//") {
 			return Err(AirError::Configuration(format!(
-				"Path '{}' uses UNC/network path format which may not be supported",
+				"Path '{}' uses UNC/network path format which may not be \
+				 supported",
 				path
 			)));
 		}
@@ -725,13 +798,19 @@ impl Struct {
 		let _schema = generate_schema();
 
 		// Convert config to JSON for validation
-		let ConfigJson = serde_json::to_value(config)
-			.map_err(|e| AirError::Configuration(format!("Failed to serialize config for schema validation: {}", e)))?;
+		let ConfigJson = serde_json::to_value(config).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to serialize config for schema validation: {}",
+				e
+			))
+		})?;
 
 		// Basic schema validation (would use jsonschema crate in production)
 		// For now, we do manual validation
 		if !ConfigJson.is_object() {
-			return Err(AirError::Configuration("Configuration must be an object".to_string()));
+			return Err(AirError::Configuration(
+				"Configuration must be an object".to_string(),
+			));
 		}
 
 		dev_log!("config", "Schema validation passed");
@@ -751,48 +830,69 @@ impl Struct {
 		let mut override_count = 0;
 
 		// gRPC overrides
-		if let Ok(val) = env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvPrefix)) {
+		if let Ok(val) =
+			env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvPrefix))
+		{
 			config.gRPC.BindAddress = val;
 
 			override_count += 1;
 		}
 
-		if let Ok(val) = env::var(&format!("{}GRPC_MAX_CONNECTIONS", self.EnvPrefix)) {
-			config.gRPC.MaxConnections = val
-				.parse()
-				.map_err(|e| AirError::Configuration(format!("Invalid GRPC_MAX_CONNECTIONS value: {}", e)))?;
+		if let Ok(val) =
+			env::var(&format!("{}GRPC_MAX_CONNECTIONS", self.EnvPrefix))
+		{
+			config.gRPC.MaxConnections = val.parse().map_err(|e| {
+				AirError::Configuration(format!(
+					"Invalid GRPC_MAX_CONNECTIONS value: {}",
+					e
+				))
+			})?;
 
 			override_count += 1;
 		}
 
 		// Authentication overrides
 		if let Ok(val) = env::var(&format!("{}AUTH_ENABLED", self.EnvPrefix)) {
-			config.Authentication.Enabled = val
-				.parse()
-				.map_err(|e| AirError::Configuration(format!("Invalid AUTH_ENABLED value: {}", e)))?;
+			config.Authentication.Enabled = val.parse().map_err(|e| {
+				AirError::Configuration(format!(
+					"Invalid AUTH_ENABLED value: {}",
+					e
+				))
+			})?;
 
 			override_count += 1;
 		}
 
-		if let Ok(val) = env::var(&format!("{}AUTH_CREDENTIALS_PATH", self.EnvPrefix)) {
+		if let Ok(val) =
+			env::var(&format!("{}AUTH_CREDENTIALS_PATH", self.EnvPrefix))
+		{
 			config.Authentication.CredentialsPath = val;
 
 			override_count += 1;
 		}
 
 		// Update overrides
-		if let Ok(val) = env::var(&format!("{}UPDATE_ENABLED", self.EnvPrefix)) {
-			config.Updates.Enabled = val
-				.parse()
-				.map_err(|e| AirError::Configuration(format!("Invalid UPDATE_ENABLED value: {}", e)))?;
+		if let Ok(val) = env::var(&format!("{}UPDATE_ENABLED", self.EnvPrefix))
+		{
+			config.Updates.Enabled = val.parse().map_err(|e| {
+				AirError::Configuration(format!(
+					"Invalid UPDATE_ENABLED value: {}",
+					e
+				))
+			})?;
 
 			override_count += 1;
 		}
 
-		if let Ok(val) = env::var(&format!("{}UPDATE_AUTO_DOWNLOAD", self.EnvPrefix)) {
-			config.Updates.AutoDownload = val
-				.parse()
-				.map_err(|e| AirError::Configuration(format!("Invalid UPDATE_AUTO_DOWNLOAD value: {}", e)))?;
+		if let Ok(val) =
+			env::var(&format!("{}UPDATE_AUTO_DOWNLOAD", self.EnvPrefix))
+		{
+			config.Updates.AutoDownload = val.parse().map_err(|e| {
+				AirError::Configuration(format!(
+					"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
+					e
+				))
+			})?;
 
 			override_count += 1;
 		}
@@ -805,7 +905,11 @@ impl Struct {
 		}
 
 		if override_count > 0 {
-			dev_log!("config", "Applied {} environment variable override(s)", override_count);
+			dev_log!(
+				"config",
+				"Applied {} environment variable override(s)",
+				override_count
+			);
 		}
 
 		Ok(())
@@ -816,14 +920,19 @@ impl Struct {
 	/// Creates a timestamped backup of the current configuration file
 	/// in the configured backup directory.
 	async fn BackupConfiguration(&self, config_path:&Path) -> Result<()> {
-		let backup_dir = self
-			.BackupDir
-			.as_ref()
-			.ok_or_else(|| AirError::Configuration("Backup directory not configured".to_string()))?;
+		let backup_dir = self.BackupDir.as_ref().ok_or_else(|| {
+			AirError::Configuration(
+				"Backup directory not configured".to_string(),
+			)
+		})?;
 
 		// Create backup directory if it doesn't exist
 		tokio::fs::create_dir_all(backup_dir).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to create backup directory '{}': {}", backup_dir.display(), e))
+			AirError::Configuration(format!(
+				"Failed to create backup directory '{}': {}",
+				backup_dir.display(),
+				e
+			))
 		})?;
 
 		// Generate backup filename with timestamp
@@ -831,7 +940,10 @@ impl Struct {
 
 		let backup_filename = format!(
 			"{}_config_{}.toml.bak",
-			config_path.file_stem().and_then(|s| s.to_str()).unwrap_or("config"),
+			config_path
+				.file_stem()
+				.and_then(|s| s.to_str())
+				.unwrap_or("config"),
 			timestamp
 		);
 
@@ -839,10 +951,18 @@ impl Struct {
 
 		// Copy current config to backup
 		tokio::fs::copy(config_path, &backup_path).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to create backup '{}': {}", backup_path.display(), e))
+			AirError::Configuration(format!(
+				"Failed to create backup '{}': {}",
+				backup_path.display(),
+				e
+			))
 		})?;
 
-		dev_log!("config", "Configuration backed up to: {}", backup_path.display());
+		dev_log!(
+			"config",
+			"Configuration backed up to: {}",
+			backup_path.display()
+		);
 
 		Ok(())
 	}
@@ -855,46 +975,69 @@ impl Struct {
 	pub async fn RollbackConfiguration(&self) -> Result<PathBuf> {
 		let config_path = self.GetConfigPath()?;
 
-		let backup_dir = self
-			.BackupDir
-			.as_ref()
-			.ok_or_else(|| AirError::Configuration("Backup directory not configured".to_string()))?;
-
-		// Find the most recent backup
-		let mut backups = tokio::fs::read_dir(backup_dir).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to read backup directory '{}': {}", backup_dir.display(), e))
+		let backup_dir = self.BackupDir.as_ref().ok_or_else(|| {
+			AirError::Configuration(
+				"Backup directory not configured".to_string(),
+			)
 		})?;
 
-		let mut most_recent:Option<(tokio::fs::DirEntry, std::time::SystemTime)> = None;
+		// Find the most recent backup
+		let mut backups =
+			tokio::fs::read_dir(backup_dir).await.map_err(|e| {
+				AirError::Configuration(format!(
+					"Failed to read backup directory '{}': {}",
+					backup_dir.display(),
+					e
+				))
+			})?;
 
-		while let Some(entry) = backups
-			.next_entry()
-			.await
-			.map_err(|e| AirError::Configuration(format!("Failed to read backup entry: {}", e)))?
-		{
-			let metadata = entry
-				.metadata()
-				.await
-				.map_err(|e| AirError::Configuration(format!("Failed to get metadata: {}", e)))?;
+		let mut most_recent:Option<(
+			tokio::fs::DirEntry,
+			std::time::SystemTime,
+		)> = None;
+
+		while let Some(entry) = backups.next_entry().await.map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to read backup entry: {}",
+				e
+			))
+		})? {
+			let metadata = entry.metadata().await.map_err(|e| {
+				AirError::Configuration(format!(
+					"Failed to get metadata: {}",
+					e
+				))
+			})?;
 
 			if let Ok(modified) = metadata.modified() {
-				if most_recent.is_none() || modified > most_recent.as_ref().unwrap().1 {
+				if most_recent.is_none()
+					|| modified > most_recent.as_ref().unwrap().1
+				{
 					most_recent = Some((entry, modified));
 				}
 			}
 		}
 
-		let (backup_entry, _) =
-			most_recent.ok_or_else(|| AirError::Configuration("No backup files found".to_string()))?;
+		let (backup_entry, _) = most_recent.ok_or_else(|| {
+			AirError::Configuration("No backup files found".to_string())
+		})?;
 
 		let backup_path = backup_entry.path();
 
 		// Restore from backup
 		tokio::fs::copy(&backup_path, &config_path).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to restore from backup '{}': {}", backup_path.display(), e))
+			AirError::Configuration(format!(
+				"Failed to restore from backup '{}': {}",
+				backup_path.display(),
+				e
+			))
 		})?;
 
-		dev_log!("config", "Configuration rolled back from: {}", backup_path.display());
+		dev_log!(
+			"config",
+			"Configuration rolled back from: {}",
+			backup_path.display()
+		);
 
 		Ok(backup_path)
 	}
@@ -915,8 +1058,11 @@ impl Struct {
 	/// Returns the default configuration file path in the user's config
 	/// directory
 	fn GetDefaultConfigPath() -> Result<PathBuf> {
-		let config_dir = dirs::config_dir()
-			.ok_or_else(|| AirError::Configuration("Cannot determine config directory".to_string()))?;
+		let config_dir = dirs::config_dir().ok_or_else(|| {
+			AirError::Configuration(
+				"Cannot determine config directory".to_string(),
+			)
+		})?;
 
 		Ok(config_dir.join("Air").join(DefaultConfigFile))
 	}
@@ -980,12 +1126,17 @@ impl Struct {
 	/// Expanded PathBuf
 	pub fn ExpandPath(path:&str) -> Result<PathBuf> {
 		if path.is_empty() {
-			return Err(AirError::Configuration("Cannot expand empty path".to_string()));
+			return Err(AirError::Configuration(
+				"Cannot expand empty path".to_string(),
+			));
 		}
 
 		if path.starts_with('~') {
-			let home = dirs::home_dir()
-				.ok_or_else(|| AirError::Configuration("Cannot determine home directory".to_string()))?;
+			let home = dirs::home_dir().ok_or_else(|| {
+				AirError::Configuration(
+					"Cannot determine home directory".to_string(),
+				)
+			})?;
 
 			let rest = &path[1..]; // Remove ~
 
@@ -1009,8 +1160,12 @@ impl Struct {
 	///
 	/// SHA256 hash of the configuration
 	pub fn ComputeHash(config:&AirConfig) -> Result<String> {
-		let config_str = toml::to_string_pretty(config)
-			.map_err(|e| AirError::Configuration(format!("Failed to serialize config: {}", e)))?;
+		let config_str = toml::to_string_pretty(config).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to serialize config: {}",
+				e
+			))
+		})?;
 
 		let mut hasher = sha2::Sha256::new();
 
@@ -1031,8 +1186,9 @@ impl Struct {
 	///
 	/// JSON string representation of configuration
 	pub fn ExportToJson(config:&AirConfig) -> Result<String> {
-		serde_json::to_string_pretty(config)
-			.map_err(|e| AirError::Configuration(format!("Failed to export to JSON: {}", e)))
+		serde_json::to_string_pretty(config).map_err(|e| {
+			AirError::Configuration(format!("Failed to export to JSON: {}", e))
+		})
 	}
 
 	/// Import configuration from JSON (for VSCode compatibility)
@@ -1045,8 +1201,12 @@ impl Struct {
 	///
 	/// Parsed and validated configuration
 	pub fn ImportFromJson(json_str:&str) -> Result<AirConfig> {
-		let config:AirConfig = serde_json::from_str(json_str)
-			.map_err(|e| AirError::Configuration(format!("Failed to import from JSON: {}", e)))?;
+		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to import from JSON: {}",
+				e
+			))
+		})?;
 
 		Ok(config)
 	}
@@ -1059,16 +1219,25 @@ impl Struct {
 
 		let mut mappings = HashMap::new();
 
-		mappings.insert("grpc.bind_address".to_string(), format!("{}GRPC_BIND_ADDRESS", prefix));
+		mappings.insert(
+			"grpc.bind_address".to_string(),
+			format!("{}GRPC_BIND_ADDRESS", prefix),
+		);
 
-		mappings.insert("grpc.max_connections".to_string(), format!("{}GRPC_MAX_CONNECTIONS", prefix));
+		mappings.insert(
+			"grpc.max_connections".to_string(),
+			format!("{}GRPC_MAX_CONNECTIONS", prefix),
+		);
 
 		mappings.insert(
 			"grpc.request_timeout_secs".to_string(),
 			format!("{}GRPC_REQUEST_TIMEOUT_SECS", prefix),
 		);
 
-		mappings.insert("authentication.enabled".to_string(), format!("{}AUTH_ENABLED", prefix));
+		mappings.insert(
+			"authentication.enabled".to_string(),
+			format!("{}AUTH_ENABLED", prefix),
+		);
 
 		mappings.insert(
 			"authentication.credentials_path".to_string(),
@@ -1080,13 +1249,25 @@ impl Struct {
 			format!("{}AUTH_TOKEN_EXPIRATION_HOURS", prefix),
 		);
 
-		mappings.insert("updates.enabled".to_string(), format!("{}UPDATE_ENABLED", prefix));
+		mappings.insert(
+			"updates.enabled".to_string(),
+			format!("{}UPDATE_ENABLED", prefix),
+		);
 
-		mappings.insert("updates.auto_download".to_string(), format!("{}UPDATE_AUTO_DOWNLOAD", prefix));
+		mappings.insert(
+			"updates.auto_download".to_string(),
+			format!("{}UPDATE_AUTO_DOWNLOAD", prefix),
+		);
 
-		mappings.insert("updates.auto_install".to_string(), format!("{}UPDATE_AUTO_INSTALL", prefix));
+		mappings.insert(
+			"updates.auto_install".to_string(),
+			format!("{}UPDATE_AUTO_INSTALL", prefix),
+		);
 
-		mappings.insert("logging.level".to_string(), format!("{}LOGGING_LEVEL", prefix));
+		mappings.insert(
+			"logging.level".to_string(),
+			format!("{}LOGGING_LEVEL", prefix),
+		);
 
 		mappings.insert(
 			"logging.console_enabled".to_string(),
@@ -1105,7 +1286,9 @@ impl Struct {
 pub fn ExpandPath(path:&str) -> Result<PathBuf> { Struct::ExpandPath(path) }
 
 /// Compute SHA-256 hash of configuration for change detection
-pub fn ComputeHash(config:&AirConfig) -> Result<String> { Struct::ComputeHash(config) }
+pub fn ComputeHash(config:&AirConfig) -> Result<String> {
+	Struct::ComputeHash(config)
+}
 
 /// Validate an address string (IP:port or hostname:port format)
 pub fn IsValidAddress(addr:&str) -> bool { Struct::IsValidAddress(addr) }
@@ -1114,16 +1297,24 @@ pub fn IsValidAddress(addr:&str) -> bool { Struct::IsValidAddress(addr) }
 pub fn IsValidUrl(url:&str) -> bool { Struct::IsValidUrl(url) }
 
 /// Get profile-specific default configuration
-pub fn GetProfileDefaults(profile:&str) -> AirConfig { Struct::GetProfileDefaults(profile) }
+pub fn GetProfileDefaults(profile:&str) -> AirConfig {
+	Struct::GetProfileDefaults(profile)
+}
 
 /// Create a new configuration manager
-pub fn New(ConfigPath:Option<String>) -> Result<Struct> { Struct::New(ConfigPath) }
+pub fn New(ConfigPath:Option<String>) -> Result<Struct> {
+	Struct::New(ConfigPath)
+}
 
 /// Export configuration to JSON string
-pub fn ExportToJson(config:&AirConfig) -> Result<String> { Struct::ExportToJson(config) }
+pub fn ExportToJson(config:&AirConfig) -> Result<String> {
+	Struct::ExportToJson(config)
+}
 
 /// Import configuration from JSON string
-pub fn ImportFromJson(json_str:&str) -> Result<AirConfig> { Struct::ImportFromJson(json_str) }
+pub fn ImportFromJson(json_str:&str) -> Result<AirConfig> {
+	Struct::ImportFromJson(json_str)
+}
 
 /// Load configuration from a specific file path
 pub fn load(config_path:&std::path::Path) -> Result<AirConfig> {
@@ -1132,8 +1323,12 @@ pub fn load(config_path:&std::path::Path) -> Result<AirConfig> {
 
 	let manager = Struct::New(path_str)?;
 
-	let rt = tokio::runtime::Runtime::new()
-		.map_err(|e| AirError::Configuration(format!("Failed to create tokio runtime: {}", e)))?;
+	let rt = tokio::runtime::Runtime::new().map_err(|e| {
+		AirError::Configuration(format!(
+			"Failed to create tokio runtime: {}",
+			e
+		))
+	})?;
 
 	rt.block_on(manager.LoadConfiguration())
 }

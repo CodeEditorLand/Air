@@ -106,7 +106,8 @@ mod tests {
 
 		auditor.LogEvent(event).await;
 
-		let events = auditor.GetEvents(Some(SecurityEventType::AuthSuccess), None).await;
+		let events =
+			auditor.GetEvents(Some(SecurityEventType::AuthSuccess), None).await;
 
 		assert_eq!(events.len(), 1);
 
@@ -133,7 +134,8 @@ mod tests {
 		let limiter = RateLimiter::New(config);
 
 		// Check combined rate limit
-		let allowed = limiter.CheckRateLimit("127.0.0.1", "client_1").await.unwrap();
+		let allowed =
+			limiter.CheckRateLimit("127.0.0.1", "client_1").await.unwrap();
 
 		assert!(allowed);
 

@@ -52,14 +52,22 @@ impl HealthCheckResponse {
 	}
 
 	/// Create with performance indicators
-	pub fn with_performance_indicators(mut self, indicators:PerformanceIndicators) -> Self {
+	pub fn with_performance_indicators(
+		mut self,
+
+		indicators:PerformanceIndicators,
+	) -> Self {
 		self.PerformanceIndicators = indicators;
 
 		self
 	}
 
 	/// Create with resource warnings
-	pub fn with_resource_warnings(mut self, warnings:Vec<ResourceWarning>) -> Self {
+	pub fn with_resource_warnings(
+		mut self,
+
+		warnings:Vec<ResourceWarning>,
+	) -> Self {
 		self.ResourceWarnings = warnings;
 
 		self

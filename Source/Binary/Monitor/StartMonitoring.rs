@@ -140,7 +140,8 @@ pub async fn StartMonitoring(
 				if let Err(Error) = AppState.UpdateResourceUsage().await {
 					dev_log!(
 						"lifecycle",
-						"warn: [ConnectionMonitor] Failed to update resource usage: {}",
+						"warn: [ConnectionMonitor] Failed to update resource \
+						 usage: {}",
 						Error
 					);
 				}
@@ -151,25 +152,35 @@ pub async fn StartMonitoring(
 				// Calculate active thread count approximation
 				// This estimates concurrent operations by querying internal
 				// task count
-				let ActiveThreads = AppState.GetActiveTaskCount().await.unwrap_or(0);
+				let ActiveThreads =
+					AppState.GetActiveTaskCount().await.unwrap_or(0);
 
 				// Record metrics
 				let MetricsCollector = Metrics::GetMetrics::GetMetrics();
 
 				MetricsCollector.UpdateResourceMetrics(
-					Resources.MemoryUsageMb.saturating_mul(1024).saturating_mul(1024), // Convert MB to bytes
+					Resources
+						.MemoryUsageMb
+						.saturating_mul(1024)
+						.saturating_mul(1024), // Convert MB to bytes
 					Resources.CPUUsagePercent,
 					AppState.GetActiveConnectionCount().await as u64,
 					ActiveThreads,
 				);
 
-				dev_log!("lifecycle", "[ConnectionMonitor] Active threads (tasks): {}", ActiveThreads);
+				dev_log!(
+					"lifecycle",
+					"[ConnectionMonitor] Active threads (tasks): {}",
+					ActiveThreads
+				);
 
 				// Clean up stale connections (5 minute timeout)
-				if let Err(Error) = AppState.CleanupStaleConnections(300).await {
+				if let Err(Error) = AppState.CleanupStaleConnections(300).await
+				{
 					dev_log!(
 						"lifecycle",
-						"warn: [ConnectionMonitor] Failed to cleanup stale connections: {}",
+						"warn: [ConnectionMonitor] Failed to cleanup stale \
+						 connections: {}",
 						Error
 					);
 				}
@@ -178,12 +189,18 @@ pub async fn StartMonitoring(
 				match HealthManager.CheckService("connections").await {
 					Ok(_) => {},
 					Err(Error) => {
-						dev_log!("lifecycle", "warn: [ConnectionMonitor] Health check failed: {}", Error);
+						dev_log!(
+							"lifecycle",
+							"warn: [ConnectionMonitor] Health check failed: {}",
+							Error
+						);
 
 						// Record metrics for failed health check
-						let MetricsCollector = Metrics::GetMetrics::GetMetrics();
+						let MetricsCollector =
+							Metrics::GetMetrics::GetMetrics();
 
-						MetricsCollector.RecordRequestFailure("health_check_failed", 0.0);
+						MetricsCollector
+							.RecordRequestFailure("health_check_failed", 0.0);
 					},
 				}
 
@@ -197,8 +214,14 @@ pub async fn StartMonitoring(
 	});
 
 	// Register background task with error handling
-	if let Err(Error) = AppState.RegisterBackgroundTask(ConnectionMonitorHandle.clone()).await {
-		dev_log!("lifecycle", "warn: [Monitor] Failed to register connection monitor: {}", Error); // Non-fatal: continue without task tracking
+	if let Err(Error) =
+		AppState.RegisterBackgroundTask(ConnectionMonitorHandle.clone()).await
+	{
+		dev_log!(
+			"lifecycle",
+			"warn: [Monitor] Failed to register connection monitor: {}",
+			Error
+		); // Non-fatal: continue without task tracking
 	}
 
 	// Start health monitoring background task
@@ -210,13 +233,22 @@ pub async fn StartMonitoring(
 				Tick.tick().await;
 
 				// Perform comprehensive health checks
-				let Services = ["authentication", "updates", "downloader", "indexing", "grpc"];
+				let Services = [
+					"authentication",
+					"updates",
+					"downloader",
+					"indexing",
+					"grpc",
+				];
 
 				for Service in Services.iter() {
-					if let Err(Error) = HealthManager.CheckService(Service).await {
+					if let Err(Error) =
+						HealthManager.CheckService(Service).await
+					{
 						dev_log!(
 							"lifecycle",
-							"warn: [HealthMonitor] Health check failed for {}: {}",
+							"warn: [HealthMonitor] Health check failed for \
+							 {}: {}",
 							Service,
 							Error
 						);
@@ -226,19 +258,33 @@ pub async fn StartMonitoring(
 				// Log overall health status
 				let OverallHealth = HealthManager.GetOverallHealth().await;
 
-				dev_log!("lifecycle", "[HealthMonitor] Overall health: {:?}", OverallHealth);
+				dev_log!(
+					"lifecycle",
+					"[HealthMonitor] Overall health: {:?}",
+					OverallHealth
+				);
 			}
 		}
 	});
 
 	// Register health monitoring task with error handling
-	if let Err(Error) = AppState.RegisterBackgroundTask(HealthMonitorHandle.clone()).await {
-		dev_log!("lifecycle", "warn: [Monitor] Failed to register health monitor: {}", Error); // Non-fatal: continue monitoring may not be tracked
+	if let Err(Error) =
+		AppState.RegisterBackgroundTask(HealthMonitorHandle.clone()).await
+	{
+		dev_log!(
+			"lifecycle",
+			"warn: [Monitor] Failed to register health monitor: {}",
+			Error
+		); // Non-fatal: continue monitoring may not be tracked
 	}
 
 	dev_log!("lifecycle", "[Monitor] Background monitoring tasks started");
 
-	MonitoringHandles { ConnectionMonitor:ConnectionMonitorHandle, HealthMonitor:HealthMonitorHandle }
+	MonitoringHandles {
+		ConnectionMonitor:ConnectionMonitorHandle,
+
+		HealthMonitor:HealthMonitorHandle,
+	}
 }
 
 #[cfg(test)]

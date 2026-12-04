@@ -167,9 +167,16 @@ pub struct OutputFormatter;
 
 impl OutputFormatter {
 	/// Format status output
-	pub fn format_status(response:&StatusResponse, verbose:bool, json:bool) -> String {
+	pub fn format_status(
+		response:&StatusResponse,
+
+		verbose:bool,
+
+		json:bool,
+	) -> String {
 		if json {
-			serde_json::to_string_pretty(response).unwrap_or_else(|_| "{}".to_string())
+			serde_json::to_string_pretty(response)
+				.unwrap_or_else(|_| "{}".to_string())
 		} else if verbose {
 			Self::format_status_verbose(response)
 		} else {
@@ -178,7 +185,11 @@ impl OutputFormatter {
 	}
 
 	fn format_status_compact(response:&StatusResponse) -> String {
-		let daemon_status = if response.daemon_running { "🟢 Running" } else { "🔴 Stopped" };
+		let daemon_status = if response.daemon_running {
+			"🟢 Running"
+		} else {
+			"🔴 Stopped"
+		};
 
 		let mut output = format!(
 			"Air Daemon {}\nVersion: {}\nUptime: {}s\n\nServices:\n",
@@ -211,8 +222,9 @@ impl OutputFormatter {
 	fn format_status_verbose(response:&StatusResponse) -> String {
 		let mut output = format!(
 			"╔════════════════════════════════════════╗\n║ Air Daemon \
-			 Status\n╠════════════════════════════════════════╣\n║ Status:   {}\n║ Version:  {}\n║ Uptime:   {} \
-			 seconds\n║ Time:     {}\n╠════════════════════════════════════════╣\n",
+			 Status\n╠════════════════════════════════════════╣\n║ Status:   \
+			 {}\n║ Version:  {}\n║ Uptime:   {} seconds\n║ Time:     \
+			 {}\n╠════════════════════════════════════════╣\n",
 			if response.daemon_running { "Running" } else { "Stopped" },
 			response.version,
 			response.uptime_secs,
@@ -233,7 +245,8 @@ impl OutputFormatter {
 			};
 
 			output.push_str(&format!(
-				"║   • {} ({})\n║     Status: {}\n║     Health: {}\n║     Uptime: {} seconds\n",
+				"║   • {} ({})\n║     Status: {}\n║     Health: {}\n║     \
+				 Uptime: {} seconds\n",
 				name,
 				if status.running { "running" } else { "stopped" },
 				if status.running { "Active" } else { "Inactive" },
@@ -254,7 +267,8 @@ impl OutputFormatter {
 	/// Format metrics output
 	pub fn format_metrics(response:&MetricsResponse, json:bool) -> String {
 		if json {
-			serde_json::to_string_pretty(response).unwrap_or_else(|_| "{}".to_string())
+			serde_json::to_string_pretty(response)
+				.unwrap_or_else(|_| "{}".to_string())
 		} else {
 			Self::format_metrics_human(response)
 		}
@@ -263,8 +277,9 @@ impl OutputFormatter {
 	fn format_metrics_human(response:&MetricsResponse) -> String {
 		format!(
 			"╔════════════════════════════════════════╗\n║ Air Daemon \
-			 Metrics\n╠════════════════════════════════════════╣\n║ Memory:     {:.1}MB / {:.1}MB\n║ CPU:        \
-			 {:.1}%\n║ Disk:       {}MB / {}MB\n║ Connections: {}\n║ Requests:   {} success, {} \
+			 Metrics\n╠════════════════════════════════════════╣\n║ Memory:     \
+			 {:.1}MB / {:.1}MB\n║ CPU:        {:.1}%\n║ Disk:       {}MB / \
+			 {}MB\n║ Connections: {}\n║ Requests:   {} success, {} \
 			 failed\n╚════════════════════════════════════════╝\n",
 			response.memory_used_mb,
 			response.memory_available_mb,
@@ -296,7 +311,8 @@ impl OutputFormatter {
 
 			_ => {
 				format!(
-					"Unknown help topic: {}\n\nUse 'Air help' for general help.",
+					"Unknown help topic: {}\n\nUse 'Air help' for general \
+					 help.",
 					topic.unwrap_or("unknown")
 				)
 			},

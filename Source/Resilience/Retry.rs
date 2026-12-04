@@ -62,27 +62,42 @@ impl Default for RetryPolicy {
 	fn default() -> Self {
 		let mut ErrorClassification = HashMap::new();
 
-		ErrorClassification.insert("timeout".to_string(), ErrorClass::Transient);
+		ErrorClassification
+			.insert("timeout".to_string(), ErrorClass::Transient);
 
-		ErrorClassification.insert("connection_refused".to_string(), ErrorClass::Transient);
+		ErrorClassification
+			.insert("connection_refused".to_string(), ErrorClass::Transient);
 
-		ErrorClassification.insert("connection_reset".to_string(), ErrorClass::Transient);
+		ErrorClassification
+			.insert("connection_reset".to_string(), ErrorClass::Transient);
 
-		ErrorClassification.insert("rate_limit_exceeded".to_string(), ErrorClass::RateLimited);
+		ErrorClassification
+			.insert("rate_limit_exceeded".to_string(), ErrorClass::RateLimited);
 
-		ErrorClassification.insert("authentication_failed".to_string(), ErrorClass::NonRetryable);
+		ErrorClassification.insert(
+			"authentication_failed".to_string(),
+			ErrorClass::NonRetryable,
+		);
 
-		ErrorClassification.insert("unauthorized".to_string(), ErrorClass::NonRetryable);
+		ErrorClassification
+			.insert("unauthorized".to_string(), ErrorClass::NonRetryable);
 
-		ErrorClassification.insert("not_found".to_string(), ErrorClass::NonRetryable);
+		ErrorClassification
+			.insert("not_found".to_string(), ErrorClass::NonRetryable);
 
-		ErrorClassification.insert("server_error".to_string(), ErrorClass::ServerError);
+		ErrorClassification
+			.insert("server_error".to_string(), ErrorClass::ServerError);
 
-		ErrorClassification.insert("internal_server_error".to_string(), ErrorClass::ServerError);
+		ErrorClassification.insert(
+			"internal_server_error".to_string(),
+			ErrorClass::ServerError,
+		);
 
-		ErrorClassification.insert("service_unavailable".to_string(), ErrorClass::ServerError);
+		ErrorClassification
+			.insert("service_unavailable".to_string(), ErrorClass::ServerError);
 
-		ErrorClassification.insert("gateway_timeout".to_string(), ErrorClass::Transient);
+		ErrorClassification
+			.insert("gateway_timeout".to_string(), ErrorClass::Transient);
 
 		Self {
 			MaxRetries:3,
@@ -112,7 +127,9 @@ struct RetryBudget {
 }
 
 impl RetryBudget {
-	fn new(MaxPerMinute:u32) -> Self { Self { Attempts:Vec::new(), MaxPerMinute } }
+	fn new(MaxPerMinute:u32) -> Self {
+		Self { Attempts:Vec::new(), MaxPerMinute }
+	}
 
 	fn can_retry(&mut self) -> bool {
 		let Now = Instant::now();
@@ -171,7 +188,9 @@ impl RetryManager {
 		}
 	}
 
-	pub fn GetEventTransmitter(&self) -> broadcast::Sender<RetryEvent> { (*self.EventTx).clone() }
+	pub fn GetEventTransmitter(&self) -> broadcast::Sender<RetryEvent> {
+		(*self.EventTx).clone()
+	}
 
 	/// Exponential backoff with jitter: `base * multiplier^(attempt-1) +
 	/// jitter`.
@@ -180,8 +199,9 @@ impl RetryManager {
 			return Duration::from_millis(0);
 		}
 
-		let BaseDelay = (self.Policy.InitialIntervalMs as f64 * self.Policy.BackoffMultiplier.powi(Attempt as i32 - 1))
-			.min(self.Policy.MaxIntervalMs as f64) as u64;
+		let BaseDelay = (self.Policy.InitialIntervalMs as f64
+			* self.Policy.BackoffMultiplier.powi(Attempt as i32 - 1))
+		.min(self.Policy.MaxIntervalMs as f64) as u64;
 
 		let Jitter = (BaseDelay as f64 * self.Policy.JitterFactor) as u64;
 
@@ -191,7 +211,13 @@ impl RetryManager {
 	}
 
 	/// Choose delay strategy based on classified error type.
-	pub fn CalculateAdaptiveRetryDelay(&self, ErrorType:&str, attempt:u32) -> Duration {
+	pub fn CalculateAdaptiveRetryDelay(
+		&self,
+
+		ErrorType:&str,
+
+		attempt:u32,
+	) -> Duration {
 		let Class = self
 			.Policy
 			.ErrorClassification
@@ -200,17 +226,22 @@ impl RetryManager {
 			.unwrap_or(ErrorClass::Unknown);
 
 		match Class {
-			ErrorClass::RateLimited => Duration::from_millis(((attempt + 1) * 5000) as u64),
+			ErrorClass::RateLimited => {
+				Duration::from_millis(((attempt + 1) * 5000) as u64)
+			},
 
 			ErrorClass::ServerError => {
-				let BaseDelay = self.Policy.InitialIntervalMs * 2_u64.pow(attempt);
+				let BaseDelay =
+					self.Policy.InitialIntervalMs * 2_u64.pow(attempt);
 
 				Duration::from_millis(BaseDelay.min(self.Policy.MaxIntervalMs))
 			},
 
 			ErrorClass::Transient => self.CalculateRetryDelay(attempt),
 
-			ErrorClass::NonRetryable | ErrorClass::Unknown => Duration::from_millis(100),
+			ErrorClass::NonRetryable | ErrorClass::Unknown => {
+				Duration::from_millis(100)
+			},
 		}
 	}
 
@@ -236,7 +267,9 @@ impl RetryManager {
 		budget.can_retry()
 	}
 
-	pub fn PublishRetryEvent(&self, event:RetryEvent) { let _ = self.EventTx.send(event); }
+	pub fn PublishRetryEvent(&self, event:RetryEvent) {
+		let _ = self.EventTx.send(event);
+	}
 
 	pub fn ValidatePolicy(&self) -> Result<(), String> {
 		if self.Policy.MaxRetries == 0 {
@@ -248,11 +281,15 @@ impl RetryManager {
 		}
 
 		if self.Policy.InitialIntervalMs > self.Policy.MaxIntervalMs {
-			return Err("InitialIntervalMs cannot be greater than MaxIntervalMs".to_string());
+			return Err("InitialIntervalMs cannot be greater than \
+			            MaxIntervalMs"
+				.to_string());
 		}
 
 		if self.Policy.BackoffMultiplier <= 1.0 {
-			return Err("BackoffMultiplier must be greater than 1.0".to_string());
+			return Err(
+				"BackoffMultiplier must be greater than 1.0".to_string()
+			);
 		}
 
 		if self.Policy.JitterFactor < 0.0 || self.Policy.JitterFactor > 1.0 {

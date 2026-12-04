@@ -104,7 +104,11 @@ thread_local! {
 
 pub fn SetLogContext(Context:LogContext) {
 	if let Err(e) = Context.Validate() {
-		dev_log!("air", "error: [Logging] Invalid log context provided: {:?}", e);
+		dev_log!(
+			"air",
+			"error: [Logging] Invalid log context provided: {:?}",
+			e
+		);
 
 		return;
 	}
@@ -115,7 +119,9 @@ pub fn SetLogContext(Context:LogContext) {
 }
 
 /// Get the current log context
-pub fn GetLogContext() -> Option<LogContext> { LOG_CONTEXT.with(|Context| Context.borrow().clone()) }
+pub fn GetLogContext() -> Option<LogContext> {
+	LOG_CONTEXT.with(|Context| Context.borrow().clone())
+}
 
 /// Clear the log context for the current thread
 pub fn ClearLogContext() {

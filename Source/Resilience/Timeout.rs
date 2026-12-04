@@ -22,10 +22,16 @@ pub struct TimeoutManager {
 
 impl TimeoutManager {
 	/// Create with an operation-scoped timeout and no global deadline.
-	pub fn new(operation_timeout:Duration) -> Self { Self { global_deadline:None, operation_timeout } }
+	pub fn new(operation_timeout:Duration) -> Self {
+		Self { global_deadline:None, operation_timeout }
+	}
 
 	/// Create with both a global deadline and an operation timeout.
-	pub fn with_deadline(global_deadline:Instant, operation_timeout:Duration) -> Self {
+	pub fn with_deadline(
+		global_deadline:Instant,
+
+		operation_timeout:Duration,
+	) -> Self {
 		Self { global_deadline:Some(global_deadline), operation_timeout }
 	}
 
@@ -67,7 +73,11 @@ impl TimeoutManager {
 	/// Panic-safe `remaining()`. Returns `None` on panic (fail-open).
 	pub fn Remaining(&self) -> Option<Duration> {
 		std::panic::catch_unwind(|| self.remaining()).unwrap_or_else(|e| {
-			dev_log!("resilience", "error: [TimeoutManager] Panic in Remaining: {:?}", e);
+			dev_log!(
+				"resilience",
+				"error: [TimeoutManager] Panic in Remaining: {:?}",
+				e
+			);
 
 			None
 		})
@@ -93,19 +103,30 @@ impl TimeoutManager {
 			}
 		})
 		.unwrap_or_else(|e| {
-			dev_log!("resilience", "error: [TimeoutManager] Panic in EffectiveTimeout: {:?}", e);
+			dev_log!(
+				"resilience",
+				"error: [TimeoutManager] Panic in EffectiveTimeout: {:?}",
+				e
+			);
 
 			Duration::from_secs(30)
 		})
 	}
 
 	/// `true` when the global deadline has passed.
-	pub fn is_exceeded(&self) -> bool { self.global_deadline.map_or(false, |deadline| Instant::now() >= deadline) }
+	pub fn is_exceeded(&self) -> bool {
+		self.global_deadline
+			.map_or(false, |deadline| Instant::now() >= deadline)
+	}
 
 	/// Panic-safe `is_exceeded()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {
 		std::panic::catch_unwind(|| self.is_exceeded()).unwrap_or_else(|e| {
-			dev_log!("resilience", "error: [TimeoutManager] Panic in IsExceeded: {:?}", e);
+			dev_log!(
+				"resilience",
+				"error: [TimeoutManager] Panic in IsExceeded: {:?}",
+				e
+			);
 
 			true
 		})

@@ -101,10 +101,22 @@ use tokio::{
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Result as NotifyResult, Watcher};
+use notify::{
+	Event,
+	EventKind,
+	RecommendedWatcher,
+	RecursiveMode,
+	Result as NotifyResult,
+	Watcher,
+};
 use chrono::{DateTime, Utc};
 
-use crate::{AirError, Configuration::AirConfiguration::Struct, Result, dev_log};
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Struct,
+	Result,
+	dev_log,
+};
 
 // =============================================================================
 // Configuration Hot-Reload Manager
@@ -260,19 +272,25 @@ pub struct gRPCConfigValidator;
 impl ConfigValidator for gRPCConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.gRPC.BindAddress.is_empty() {
-			return Err(AirError::Configuration("gRPC bind address cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"gRPC bind address cannot be empty".to_string(),
+			));
 		}
 
 		// Validate address format
-		if !crate::Configuration::ConfigurationManager::IsValidAddress(&config.gRPC.BindAddress) {
+		if !crate::Configuration::ConfigurationManager::IsValidAddress(
+			&config.gRPC.BindAddress,
+		) {
 			return Err(AirError::Configuration(format!(
-				"Invalid gRPC bind address '{}': must be host:port or [IPv6]:port",
+				"Invalid gRPC bind address '{}': must be host:port or \
+				 [IPv6]:port",
 				config.gRPC.BindAddress
 			)));
 		}
 
 		// Validate range [10, 10000]
-		if config.gRPC.MaxConnections < 10 || config.gRPC.MaxConnections > 10000 {
+		if config.gRPC.MaxConnections < 10 || config.gRPC.MaxConnections > 10000
+		{
 			return Err(AirError::Configuration(format!(
 				"gRPC MaxConnections {} is out of range [10, 10000]",
 				config.gRPC.MaxConnections
@@ -280,7 +298,9 @@ impl ConfigValidator for gRPCConfigValidator {
 		}
 
 		// Validate range [1, 3600]
-		if config.gRPC.RequestTimeoutSecs < 1 || config.gRPC.RequestTimeoutSecs > 3600 {
+		if config.gRPC.RequestTimeoutSecs < 1
+			|| config.gRPC.RequestTimeoutSecs > 3600
+		{
 			return Err(AirError::Configuration(format!(
 				"gRPC RequestTimeoutSecs {} is out of range [1, 3600]",
 				config.gRPC.RequestTimeoutSecs
@@ -305,20 +325,26 @@ impl ConfigValidator for AuthConfigValidator {
 		if config.Authentication.Enabled {
 			if config.Authentication.CredentialsPath.is_empty() {
 				return Err(AirError::Configuration(
-					"Authentication credentials path cannot be empty when enabled".to_string(),
+					"Authentication credentials path cannot be empty when \
+					 enabled"
+						.to_string(),
 				));
 			}
 
 			// Validate path security
 			if config.Authentication.CredentialsPath.contains("..") {
 				return Err(AirError::Configuration(
-					"Authentication credentials path contains '..' which is not allowed".to_string(),
+					"Authentication credentials path contains '..' which is \
+					 not allowed"
+						.to_string(),
 				));
 			}
 		}
 
 		// Validate range [1, 8760]
-		if config.Authentication.TokenExpirationHours < 1 || config.Authentication.TokenExpirationHours > 8760 {
+		if config.Authentication.TokenExpirationHours < 1
+			|| config.Authentication.TokenExpirationHours > 8760
+		{
 			return Err(AirError::Configuration(format!(
 				"Token expiration {} hours is out of range [1, 8760]",
 				config.Authentication.TokenExpirationHours
@@ -326,7 +352,9 @@ impl ConfigValidator for AuthConfigValidator {
 		}
 
 		// Validate range [1, 1000]
-		if config.Authentication.MaxSessions < 1 || config.Authentication.MaxSessions > 1000 {
+		if config.Authentication.MaxSessions < 1
+			|| config.Authentication.MaxSessions > 1000
+		{
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} is out of range [1, 1000]",
 				config.Authentication.MaxSessions
@@ -351,7 +379,9 @@ impl ConfigValidator for UpdateConfigValidator {
 		if config.Updates.Enabled {
 			if config.Updates.UpdateServerUrl.is_empty() {
 				return Err(AirError::Configuration(
-					"Update server URL cannot be empty when updates are enabled".to_string(),
+					"Update server URL cannot be empty when updates are \
+					 enabled"
+						.to_string(),
 				));
 			}
 
@@ -364,7 +394,9 @@ impl ConfigValidator for UpdateConfigValidator {
 			}
 
 			// Validate URL format
-			if !crate::Configuration::ConfigurationManager::IsValidUrl(&config.Updates.UpdateServerUrl) {
+			if !crate::Configuration::ConfigurationManager::IsValidUrl(
+				&config.Updates.UpdateServerUrl,
+			) {
 				return Err(AirError::Configuration(format!(
 					"Invalid update server URL: {}",
 					config.Updates.UpdateServerUrl
@@ -373,7 +405,9 @@ impl ConfigValidator for UpdateConfigValidator {
 		}
 
 		// Validate range [1, 168]
-		if config.Updates.CheckIntervalHours < 1 || config.Updates.CheckIntervalHours > 168 {
+		if config.Updates.CheckIntervalHours < 1
+			|| config.Updates.CheckIntervalHours > 168
+		{
 			return Err(AirError::Configuration(format!(
 				"Update check interval {} hours is out of range [1, 168]",
 				config.Updates.CheckIntervalHours
@@ -398,19 +432,24 @@ impl ConfigValidator for DownloadConfigValidator {
 		if config.Downloader.Enabled {
 			if config.Downloader.CacheDirectory.is_empty() {
 				return Err(AirError::Configuration(
-					"Download cache directory cannot be empty when enabled".to_string(),
+					"Download cache directory cannot be empty when enabled"
+						.to_string(),
 				));
 			}
 
 			// Validate path security
 			if config.Downloader.CacheDirectory.contains("..") {
 				return Err(AirError::Configuration(
-					"Download cache directory contains '..' which is not allowed".to_string(),
+					"Download cache directory contains '..' which is not \
+					 allowed"
+						.to_string(),
 				));
 			}
 
 			// Validate range [1, 50]
-			if config.Downloader.MaxConcurrentDownloads < 1 || config.Downloader.MaxConcurrentDownloads > 50 {
+			if config.Downloader.MaxConcurrentDownloads < 1
+				|| config.Downloader.MaxConcurrentDownloads > 50
+			{
 				return Err(AirError::Configuration(format!(
 					"Max concurrent downloads {} is out of range [1, 50]",
 					config.Downloader.MaxConcurrentDownloads
@@ -418,7 +457,9 @@ impl ConfigValidator for DownloadConfigValidator {
 			}
 
 			// Validate range [10, 3600]
-			if config.Downloader.DownloadTimeoutSecs < 10 || config.Downloader.DownloadTimeoutSecs > 3600 {
+			if config.Downloader.DownloadTimeoutSecs < 10
+				|| config.Downloader.DownloadTimeoutSecs > 3600
+			{
 				return Err(AirError::Configuration(format!(
 					"Download timeout {} seconds is out of range [10, 3600]",
 					config.Downloader.DownloadTimeoutSecs
@@ -452,26 +493,32 @@ impl ConfigValidator for IndexingConfigValidator {
 		if config.Indexing.Enabled {
 			if config.Indexing.IndexDirectory.is_empty() {
 				return Err(AirError::Configuration(
-					"Index directory cannot be empty when indexing is enabled".to_string(),
+					"Index directory cannot be empty when indexing is enabled"
+						.to_string(),
 				));
 			}
 
 			// Validate path security
 			if config.Indexing.IndexDirectory.contains("..") {
 				return Err(AirError::Configuration(
-					"Index directory contains '..' which is not allowed".to_string(),
+					"Index directory contains '..' which is not allowed"
+						.to_string(),
 				));
 			}
 
 			// Validate file types is not empty
 			if config.Indexing.FileTypes.is_empty() {
 				return Err(AirError::Configuration(
-					"File types to index cannot be empty when indexing is enabled".to_string(),
+					"File types to index cannot be empty when indexing is \
+					 enabled"
+						.to_string(),
 				));
 			}
 
 			// Validate range [1, 1024]
-			if config.Indexing.MaxFileSizeMb < 1 || config.Indexing.MaxFileSizeMb > 1024 {
+			if config.Indexing.MaxFileSizeMb < 1
+				|| config.Indexing.MaxFileSizeMb > 1024
+			{
 				return Err(AirError::Configuration(format!(
 					"Max file size {} MB is out of range [1, 1024]",
 					config.Indexing.MaxFileSizeMb
@@ -479,9 +526,12 @@ impl ConfigValidator for IndexingConfigValidator {
 			}
 
 			// Validate range [1, 1440]
-			if config.Indexing.UpdateIntervalMinutes < 1 || config.Indexing.UpdateIntervalMinutes > 1440 {
+			if config.Indexing.UpdateIntervalMinutes < 1
+				|| config.Indexing.UpdateIntervalMinutes > 1440
+			{
 				return Err(AirError::Configuration(format!(
-					"Index update interval {} minutes is out of range [1, 1440]",
+					"Index update interval {} minutes is out of range [1, \
+					 1440]",
 					config.Indexing.UpdateIntervalMinutes
 				)));
 			}
@@ -513,7 +563,9 @@ impl ConfigValidator for LoggingConfigValidator {
 		}
 
 		// Validate range [1, 1000]
-		if config.Logging.MaxFileSizeMb < 1 || config.Logging.MaxFileSizeMb > 1000 {
+		if config.Logging.MaxFileSizeMb < 1
+			|| config.Logging.MaxFileSizeMb > 1000
+		{
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB is out of range [1, 1000]",
 				config.Logging.MaxFileSizeMb
@@ -544,7 +596,9 @@ pub struct PerformanceConfigValidator;
 impl ConfigValidator for PerformanceConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		// Validate range [64, 16384]
-		if config.Performance.MemoryLimitMb < 64 || config.Performance.MemoryLimitMb > 16384 {
+		if config.Performance.MemoryLimitMb < 64
+			|| config.Performance.MemoryLimitMb > 16384
+		{
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB is out of range [64, 16384]",
 				config.Performance.MemoryLimitMb
@@ -552,7 +606,9 @@ impl ConfigValidator for PerformanceConfigValidator {
 		}
 
 		// Validate range [10, 100]
-		if config.Performance.CPULimitPercent < 10 || config.Performance.CPULimitPercent > 100 {
+		if config.Performance.CPULimitPercent < 10
+			|| config.Performance.CPULimitPercent > 100
+		{
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% is out of range [10, 100]",
 				config.Performance.CPULimitPercent
@@ -560,7 +616,9 @@ impl ConfigValidator for PerformanceConfigValidator {
 		}
 
 		// Validate range [100, 102400]
-		if config.Performance.DiskLimitMb < 100 || config.Performance.DiskLimitMb > 102400 {
+		if config.Performance.DiskLimitMb < 100
+			|| config.Performance.DiskLimitMb > 102400
+		{
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB is out of range [100, 102400]",
 				config.Performance.DiskLimitMb
@@ -568,7 +626,9 @@ impl ConfigValidator for PerformanceConfigValidator {
 		}
 
 		// Validate range [1, 3600]
-		if config.Performance.BackgroundTaskIntervalSecs < 1 || config.Performance.BackgroundTaskIntervalSecs > 3600 {
+		if config.Performance.BackgroundTaskIntervalSecs < 1
+			|| config.Performance.BackgroundTaskIntervalSecs > 3600
+		{
 			return Err(AirError::Configuration(format!(
 				"Background task interval {} seconds is out of range [1, 3600]",
 				config.Performance.BackgroundTaskIntervalSecs
@@ -600,7 +660,11 @@ impl ConfigHotReload {
 	/// # Returns
 	///
 	/// New ConfigHotReload instance with validation chain initialized
-	pub async fn New(config_path:PathBuf, initial_config:Struct) -> Result<Self> {
+	pub async fn New(
+		config_path:PathBuf,
+
+		initial_config:Struct,
+	) -> Result<Self> {
 		let (change_sender, _) = broadcast::channel(100);
 
 		let (reload_tx, reload_rx) = mpsc::channel(100);
@@ -644,7 +708,9 @@ impl ConfigHotReload {
 		};
 
 		// Initialize last config hash
-		let hash = crate::Configuration::ConfigurationManager::ComputeHash(&initial_config)?;
+		let hash = crate::Configuration::ConfigurationManager::ComputeHash(
+			&initial_config,
+		)?;
 
 		*manager.last_config_hash.write().await = Some(hash);
 
@@ -669,7 +735,10 @@ impl ConfigHotReload {
 
 	/// Enable file watching for configuration changes
 	pub async fn EnableFileWatching(&mut self) -> Result<()> {
-		dev_log!("config", "[HotReload] Enabling file watching for configuration changes");
+		dev_log!(
+			"config",
+			"[HotReload] Enabling file watching for configuration changes"
+		);
 
 		let config_path = self.config_path.clone();
 
@@ -684,7 +753,12 @@ impl ConfigHotReload {
 			},
 			notify::Config::default(),
 		)
-		.map_err(|e| AirError::Configuration(format!("Failed to create file watcher: {}", e)))?;
+		.map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to create file watcher: {}",
+				e
+			))
+		})?;
 
 		// Watch the configuration file's directory
 		let watch_path = if config_path.is_file() {
@@ -693,9 +767,15 @@ impl ConfigHotReload {
 			config_path.clone()
 		};
 
-		watcher
-			.watch(&watch_path, RecursiveMode::NonRecursive)
-			.map_err(|e| AirError::Configuration(format!("Failed to watch path '{}': {}", watch_path.display(), e)))?;
+		watcher.watch(&watch_path, RecursiveMode::NonRecursive).map_err(
+			|e| {
+				AirError::Configuration(format!(
+					"Failed to watch path '{}': {}",
+					watch_path.display(),
+					e
+				))
+			},
+		)?;
 
 		// Start event processing task
 		let reload_tx = self.reload_tx.clone();
@@ -707,11 +787,10 @@ impl ConfigHotReload {
 				dev_log!("config", "file event detected: {:?}", event.kind);
 
 				// Check if the event is for our config file
-				let should_reload = event
-					.paths
-					.iter()
-					.any(|p| p == &config_path_clone || p == config_path_clone.as_path())
-					&& event.kind != EventKind::Access(notify::event::AccessKind::Any);
+				let should_reload = event.paths.iter().any(|p| {
+					p == &config_path_clone || p == config_path_clone.as_path()
+				}) && event.kind
+					!= EventKind::Access(notify::event::AccessKind::Any);
 
 				if should_reload {
 					let _ = reload_tx.send(ReloadRequest::FileChange).await;
@@ -723,7 +802,11 @@ impl ConfigHotReload {
 
 		*self.enabled.write().await = true;
 
-		dev_log!("config", "[HotReload] File watching enabled for: {}", config_path.display());
+		dev_log!(
+			"config",
+			"[HotReload] File watching enabled for: {}",
+			config_path.display()
+		);
 
 		Ok(())
 	}
@@ -742,7 +825,11 @@ impl ConfigHotReload {
 	}
 
 	/// Start the reload request processor
-	fn StartReloadProcessor(&self, mut reload_rx:mpsc::Receiver<ReloadRequest>) {
+	fn StartReloadProcessor(
+		&self,
+
+		mut reload_rx:mpsc::Receiver<ReloadRequest>,
+	) {
 		let enabled = self.enabled.clone();
 
 		let debounce_delay = self.debounce_delay;
@@ -775,13 +862,23 @@ impl ConfigHotReload {
 				// Process the reload
 				match request {
 					ReloadRequest::Manual => {
-						dev_log!("config", "[HotReload] Processing manual reload request");
+						dev_log!(
+							"config",
+							"[HotReload] Processing manual reload request"
+						);
 					},
 					ReloadRequest::Signal => {
-						dev_log!("config", "[HotReload] Processing signal-based reload request");
+						dev_log!(
+							"config",
+							"[HotReload] Processing signal-based reload \
+							 request"
+						);
 					},
 					ReloadRequest::FileChange => {
-						dev_log!("config", "[HotReload] Processing file change reload request");
+						dev_log!(
+							"config",
+							"[HotReload] Processing file change reload request"
+						);
 					},
 					ReloadRequest::Periodic => {
 						dev_log!("config", "processing periodic reload check");
@@ -801,7 +898,9 @@ impl ConfigHotReload {
 
 		// Check if enabled
 		if !*self.enabled.read().await {
-			return Err(AirError::Configuration("Hot-reload is disabled".to_string()));
+			return Err(AirError::Configuration(
+				"Hot-reload is disabled".to_string(),
+			));
 		}
 
 		let start_time = Instant::now();
@@ -832,7 +931,12 @@ impl ConfigHotReload {
 						stats.last_error = None;
 					}
 
-					dev_log!("config", "[HotReload] Configuration reloaded successfully in {:?}", duration);
+					dev_log!(
+						"config",
+						"[HotReload] Configuration reloaded successfully in \
+						 {:?}",
+						duration
+					);
 
 					return Ok(());
 				},
@@ -845,7 +949,8 @@ impl ConfigHotReload {
 
 						dev_log!(
 							"config",
-							"warn: [HotReload] Reload attempt {} failed, retrying in {:?}: {}",
+							"warn: [HotReload] Reload attempt {} failed, \
+							 retrying in {:?}: {}",
 							attempt + 1,
 							delay,
 							e
@@ -866,14 +971,23 @@ impl ConfigHotReload {
 			stats.last_error = last_error.as_ref().map(|e| e.to_string());
 		}
 
-		let error = last_error.unwrap_or_else(|| AirError::Configuration("Unknown error".to_string()));
+		let error = last_error.unwrap_or_else(|| {
+			AirError::Configuration("Unknown error".to_string())
+		});
 
 		// Attempt rollback if enabled
 		if *self.auto_rollback_enabled.read().await {
-			dev_log!("config", "[HotReload] Attempting rollback due to reload failure");
+			dev_log!(
+				"config",
+				"[HotReload] Attempting rollback due to reload failure"
+			);
 
 			if let Err(rollback_err) = self.Rollback().await {
-				dev_log!("config", "error: [HotReload] Rollback also failed: {}", rollback_err);
+				dev_log!(
+					"config",
+					"error: [HotReload] Rollback also failed: {}",
+					rollback_err
+				);
 			}
 		}
 
@@ -890,19 +1004,26 @@ impl ConfigHotReload {
 
 			stats.parse_errors += 1;
 
-			return Err(AirError::Configuration(format!("Failed to read config file: {}", e)));
+			return Err(AirError::Configuration(format!(
+				"Failed to read config file: {}",
+				e
+			)));
 		}
 
 		let content = content.unwrap();
 
-		let new_config:std::result::Result<Struct, toml::de::Error> = toml::from_str(&content);
+		let new_config:std::result::Result<Struct, toml::de::Error> =
+			toml::from_str(&content);
 
 		if let Err(e) = new_config {
 			let mut stats = self.stats.write().await;
 
 			stats.parse_errors += 1;
 
-			return Err(AirError::Configuration(format!("Failed to parse config file: {}", e)));
+			return Err(AirError::Configuration(format!(
+				"Failed to parse config file: {}",
+				e
+			)));
 		}
 
 		let new_config = new_config.unwrap();
@@ -911,13 +1032,18 @@ impl ConfigHotReload {
 		self.ValidateConfig(&new_config).await?;
 
 		// Check for actual changes
-		let new_hash = crate::Configuration::ConfigurationManager::ComputeHash(&new_config)?;
+		let new_hash = crate::Configuration::ConfigurationManager::ComputeHash(
+			&new_config,
+		)?;
 
 		let current_hash = self.last_config_hash.read().await.clone();
 
 		if let Some(ref hash) = current_hash {
 			if hash == &new_hash {
-				dev_log!("config", "[HotReload] Configuration unchanged, skipping reload");
+				dev_log!(
+					"config",
+					"[HotReload] Configuration unchanged, skipping reload"
+				);
 
 				return Ok(());
 			}
@@ -984,10 +1110,9 @@ impl ConfigHotReload {
 
 	/// Trigger a manual reload
 	pub async fn TriggerReload(&self) -> Result<()> {
-		self.reload_tx
-			.send(ReloadRequest::Manual)
-			.await
-			.map_err(|e| AirError::Configuration(format!("Failed to trigger reload: {}", e)))?;
+		self.reload_tx.send(ReloadRequest::Manual).await.map_err(|e| {
+			AirError::Configuration(format!("Failed to trigger reload: {}", e))
+		})?;
 
 		Ok(())
 	}
@@ -1011,9 +1136,18 @@ impl ConfigHotReload {
 
 				stats.last_error = Some(format!("{}: {}", validator.name(), e));
 
-				dev_log!("config", "error: [HotReload] Validation failed ({}): {}", validator.name(), e);
+				dev_log!(
+					"config",
+					"error: [HotReload] Validation failed ({}): {}",
+					validator.name(),
+					e
+				);
 
-				return Err(AirError::Configuration(format!("{}: {}", validator.name(), e)));
+				return Err(AirError::Configuration(format!(
+					"{}: {}",
+					validator.name(),
+					e
+				)));
 			}
 
 			dev_log!("config", "validator '{}' passed", validator.name());
@@ -1034,7 +1168,11 @@ impl ConfigHotReload {
 
 		validators.push(validator);
 
-		dev_log!("config", "[HotReload] Registered validator (total: {})", validators.len());
+		dev_log!(
+			"config",
+			"[HotReload] Registered validator (total: {})",
+			validators.len()
+		);
 	}
 
 	/// Rollback to previous configuration
@@ -1042,7 +1180,11 @@ impl ConfigHotReload {
 		let previous = {
 			let prev = self.previous_config.read().await.clone();
 
-			prev.ok_or_else(|| AirError::Configuration("No previous configuration to rollback to".to_string()))?
+			prev.ok_or_else(|| {
+				AirError::Configuration(
+					"No previous configuration to rollback to".to_string(),
+				)
+			})?
 		};
 
 		// Validate previous configuration
@@ -1054,7 +1196,8 @@ impl ConfigHotReload {
 		let old_hash = self.last_config_hash.read().await.clone();
 
 		*self.active_config.write().await = previous.clone();
-		let new_hash = crate::Configuration::ConfigurationManager::ComputeHash(&previous)?;
+		let new_hash =
+			crate::Configuration::ConfigurationManager::ComputeHash(&previous)?;
 
 		*self.last_config_hash.write().await = Some(new_hash.clone());
 
@@ -1094,16 +1237,25 @@ impl ConfigHotReload {
 
 		let _ = self.change_sender.send(event);
 
-		dev_log!("config", "[HotReload] Configuration rolled back successfully");
+		dev_log!(
+			"config",
+			"[HotReload] Configuration rolled back successfully"
+		);
 
 		Ok(())
 	}
 
 	/// Get current configuration
-	pub async fn GetConfig(&self) -> Struct { self.active_config.read().await.clone() }
+	pub async fn GetConfig(&self) -> Struct {
+		self.active_config.read().await.clone()
+	}
 
 	/// Get current configuration (read-only, non-copying)
-	pub async fn GetConfigRef(&self) -> tokio::sync::RwLockReadGuard<'_, Struct> { self.active_config.read().await }
+	pub async fn GetConfigRef(
+		&self,
+	) -> tokio::sync::RwLockReadGuard<'_, Struct> {
+		self.active_config.read().await
+	}
 
 	/// Set configuration value by path (e.g., "grpc.bind_address")
 	pub async fn SetValue(&self, path:&str, value:&str) -> Result<()> {
@@ -1116,17 +1268,23 @@ impl ConfigHotReload {
 		self.ValidateConfig(&config).await?;
 
 		// Save to file
-		let content = toml::to_string_pretty(&config)
-			.map_err(|e| AirError::Configuration(format!("Serialization failed: {}", e)))?;
+		let content = toml::to_string_pretty(&config).map_err(|e| {
+			AirError::Configuration(format!("Serialization failed: {}", e))
+		})?;
 
-		fs::write(&self.config_path, content)
-			.await
-			.map_err(|e| AirError::Configuration(format!("Failed to write config: {}", e)))?;
+		fs::write(&self.config_path, content).await.map_err(|e| {
+			AirError::Configuration(format!("Failed to write config: {}", e))
+		})?;
 
 		// Trigger reload
 		self.Reload().await?;
 
-		dev_log!("config", "[HotReload] Configuration value updated: {} = {}", path, value);
+		dev_log!(
+			"config",
+			"[HotReload] Configuration value updated: {} = {}",
+			path,
+			value
+		);
 
 		Ok(())
 	}
@@ -1135,15 +1293,18 @@ impl ConfigHotReload {
 	pub async fn GetValue(&self, path:&str) -> Result<serde_json::Value> {
 		let config = self.active_config.read().await;
 
-		let config_json = serde_json::to_value(&*config)
-			.map_err(|e| AirError::Configuration(format!("Serialization failed: {}", e)))?;
+		let config_json = serde_json::to_value(&*config).map_err(|e| {
+			AirError::Configuration(format!("Serialization failed: {}", e))
+		})?;
 
 		let mut current = config_json;
 
 		for key in path.split('.') {
 			current = current
 				.get(key)
-				.ok_or_else(|| AirError::Configuration(format!("Key not found: {}", path)))?
+				.ok_or_else(|| {
+					AirError::Configuration(format!("Key not found: {}", path))
+				})?
 				.clone();
 		}
 
@@ -1155,24 +1316,34 @@ impl ConfigHotReload {
 		let parts:Vec<&str> = path.split('.').collect();
 
 		match parts.as_slice() {
-			["grpc", "bind_address"] => config.gRPC.BindAddress = value.to_string(),
+			["grpc", "bind_address"] => {
+				config.gRPC.BindAddress = value.to_string()
+			},
 
 			["grpc", "max_connections"] => {
-				config.gRPC.MaxConnections = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.gRPC.MaxConnections = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["grpc", "request_timeout_secs"] => {
-				config.gRPC.RequestTimeoutSecs = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.gRPC.RequestTimeoutSecs =
+					value.parse().map_err(|_| {
+						AirError::Configuration(format!(
+							"Invalid value: {}",
+							value
+						))
+					})?;
 			},
 
 			["authentication", "enabled"] => {
-				config.Authentication.Enabled = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Authentication.Enabled =
+					value.parse().map_err(|_| {
+						AirError::Configuration(format!(
+							"Invalid value: {}",
+							value
+						))
+					})?;
 			},
 
 			["authentication", "credentials_path"] => {
@@ -1180,33 +1351,33 @@ impl ConfigHotReload {
 			},
 
 			["updates", "enabled"] => {
-				config.Updates.Enabled = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Updates.Enabled = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["updates", "auto_download"] => {
-				config.Updates.AutoDownload = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Updates.AutoDownload = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["updates", "auto_install"] => {
-				config.Updates.AutoInstall = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Updates.AutoInstall = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["downloader", "enabled"] => {
-				config.Downloader.Enabled = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Downloader.Enabled = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["indexing", "enabled"] => {
-				config.Indexing.Enabled = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Indexing.Enabled = value.parse().map_err(|_| {
+					AirError::Configuration(format!("Invalid value: {}", value))
+				})?;
 			},
 
 			["logging", "level"] => {
@@ -1214,13 +1385,20 @@ impl ConfigHotReload {
 			},
 
 			["logging", "console_enabled"] => {
-				config.Logging.ConsoleEnabled = value
-					.parse()
-					.map_err(|_| AirError::Configuration(format!("Invalid value: {}", value)))?;
+				config.Logging.ConsoleEnabled =
+					value.parse().map_err(|_| {
+						AirError::Configuration(format!(
+							"Invalid value: {}",
+							value
+						))
+					})?;
 			},
 
 			_ => {
-				return Err(AirError::Configuration(format!("Unknown configuration path: {}", path)));
+				return Err(AirError::Configuration(format!(
+					"Unknown configuration path: {}",
+					path
+				)));
 			},
 		}
 
@@ -1241,11 +1419,26 @@ impl ConfigHotReload {
 	}
 
 	/// Recursively diff JSON objects
-	fn DiffJson(prefix:&str, old:&serde_json::Value, new:&serde_json::Value, changes:&mut Vec<ConfigChange>) {
+	fn DiffJson(
+		prefix:&str,
+
+		old:&serde_json::Value,
+
+		new:&serde_json::Value,
+
+		changes:&mut Vec<ConfigChange>,
+	) {
 		match (old, new) {
-			(serde_json::Value::Object(old_map), serde_json::Value::Object(new_map)) => {
+			(
+				serde_json::Value::Object(old_map),
+				serde_json::Value::Object(new_map),
+			) => {
 				for (key, new_val) in new_map {
-					let new_prefix = if prefix.is_empty() { key.clone() } else { format!("{}.{}", prefix, key) };
+					let new_prefix = if prefix.is_empty() {
+						key.clone()
+					} else {
+						format!("{}.{}", prefix, key)
+					};
 
 					if let Some(old_val) = old_map.get(key) {
 						Self::DiffJson(&new_prefix, old_val, new_val, changes);
@@ -1272,7 +1465,11 @@ impl ConfigHotReload {
 	}
 
 	/// Get change history
-	pub async fn GetChangeHistory(&self, limit:Option<usize>) -> Vec<ConfigChangeRecord> {
+	pub async fn GetChangeHistory(
+		&self,
+
+		limit:Option<usize>,
+	) -> Vec<ConfigChangeRecord> {
 		let history = self.change_history.read().await;
 
 		if let Some(limit) = limit {
@@ -1283,13 +1480,19 @@ impl ConfigHotReload {
 	}
 
 	/// Get last reload timestamp
-	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> { *self.last_reload.read().await }
+	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {
+		*self.last_reload.read().await
+	}
 
 	/// Get last reload duration
-	pub async fn GetLastReloadDuration(&self) -> Option<Duration> { *self.last_reload_duration.read().await }
+	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {
+		*self.last_reload_duration.read().await
+	}
 
 	/// Get reload statistics
-	pub async fn GetStats(&self) -> ReloadStats { self.stats.read().await.clone() }
+	pub async fn GetStats(&self) -> ReloadStats {
+		self.stats.read().await.clone()
+	}
 
 	/// Check if hot-reload is enabled
 	pub async fn IsEnabled(&self) -> bool { *self.enabled.read().await }
@@ -1307,7 +1510,9 @@ impl ConfigHotReload {
 	/// Get configuration change event receiver
 	///
 	/// Subscribes to configuration change notifications
-	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> { self.change_sender.subscribe() }
+	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {
+		self.change_sender.subscribe()
+	}
 
 	/// Get configuration path
 	pub fn GetConfigPath(&self) -> &Path { &self.config_path }
@@ -1336,12 +1541,15 @@ mod tests {
 
 		let path = temp_file.path().to_path_buf();
 
-		let manager = ConfigHotReload::New(path, config).await.expect("Failed to create manager");
+		let manager = ConfigHotReload::New(path, config)
+			.await
+			.expect("Failed to create manager");
 
 		assert_eq!(manager.GetLastReload().await, None);
 
 		assert!(
-			!manager.GetChangeHistory(Some(10)).await.is_empty() || manager.GetChangeHistory(Some(10)).await.is_empty()
+			!manager.GetChangeHistory(Some(10)).await.is_empty()
+				|| manager.GetChangeHistory(Some(10)).await.is_empty()
 		);
 	}
 
@@ -1358,7 +1566,9 @@ mod tests {
 
 		fs::write(&path, content).await.unwrap();
 
-		let manager = ConfigHotReload::New(path, config).await.expect("Failed to create manager");
+		let manager = ConfigHotReload::New(path, config)
+			.await
+			.expect("Failed to create manager");
 
 		// Test getting value
 		let value = manager.GetValue("grpc.bind_address").await.unwrap();
@@ -1383,15 +1593,17 @@ mod tests {
 	async fn test_compute_changes() {
 		let config = AirConfiguration::default();
 
-		let manager = ConfigHotReload::New(PathBuf::from("/tmp/test.toml"), config)
-			.await
-			.expect("Failed to create manager");
+		let manager =
+			ConfigHotReload::New(PathBuf::from("/tmp/test.toml"), config)
+				.await
+				.expect("Failed to create manager");
 
 		let mut new_config = AirConfiguration::default();
 
 		new_config.gRPC.BindAddress = "[::1]:50054".to_string();
 
-		let changes = manager.ComputeChanges(&AirConfiguration::default(), &new_config);
+		let changes =
+			manager.ComputeChanges(&AirConfiguration::default(), &new_config);
 
 		assert!(!changes.is_empty());
 

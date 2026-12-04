@@ -42,7 +42,8 @@ impl PluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-						"warn: [PluginLoader] Failed to discover plugins in {}: {}",
+						"warn: [PluginLoader] Failed to discover plugins in \
+						 {}: {}",
 						path,
 						e
 					);
@@ -54,18 +55,30 @@ impl PluginLoader {
 	}
 
 	/// Discover plugins in a specific path
-	pub async fn discover_in_path(&self, path:&str) -> Result<Vec<PluginDiscoveryResult>> {
+	pub async fn discover_in_path(
+		&self,
+
+		path:&str,
+	) -> Result<Vec<PluginDiscoveryResult>> {
 		let Results = vec![];
 
 		// In production, this would scan the directory for plugin manifests
 		// For now, we return an empty list
-		dev_log!("extensions", "[PluginLoader] Discovering plugins in: {}", path);
+		dev_log!(
+			"extensions",
+			"[PluginLoader] Discovering plugins in: {}",
+			path
+		);
 
 		Ok(Results)
 	}
 
 	/// Load a plugin from a discovery result
-	pub async fn load_from_discovery(&self, discovery:&PluginDiscoveryResult) -> Result<Arc<Box<dyn Plugin>>> {
+	pub async fn load_from_discovery(
+		&self,
+
+		discovery:&PluginDiscoveryResult,
+	) -> Result<Arc<Box<dyn Plugin>>> {
 		// In production, this would load the plugin from the manifest
 		// For now, we return an error
 		Err(AirError::Plugin(format!(

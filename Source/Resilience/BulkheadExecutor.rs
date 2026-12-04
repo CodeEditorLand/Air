@@ -10,7 +10,10 @@ use std::{sync::Arc, time::Duration};
 use tokio::sync::RwLock;
 
 use crate::dev_log;
-use super::{BulkheadConfig::BulkheadConfig, BulkheadStatistics::BulkheadStatistics};
+use super::{
+	BulkheadConfig::BulkheadConfig,
+	BulkheadStatistics::BulkheadStatistics,
+};
 
 /// Bulkhead semaphore for resource isolation with metrics and panic recovery
 #[derive(Debug)]
@@ -38,7 +41,9 @@ impl BulkheadExecutor {
 		Self {
 			name:name.clone(),
 
-			semaphore:Arc::new(tokio::sync::Semaphore::new(config.max_concurrent)),
+			semaphore:Arc::new(tokio::sync::Semaphore::new(
+				config.max_concurrent,
+			)),
 
 			config,
 
@@ -78,7 +83,9 @@ impl BulkheadExecutor {
 		async {
 			// Validate timeout
 			if self.config.timeout_secs == 0 {
-				return Err("Bulkhead timeout must be greater than 0".to_string());
+				return Err(
+					"Bulkhead timeout must be greater than 0".to_string()
+				);
 			}
 
 			// Check queue size
@@ -87,7 +94,11 @@ impl BulkheadExecutor {
 			if queue >= self.config.max_queue as u32 {
 				*self.total_rejected.write().await += 1;
 
-				dev_log!("resilience", "warn: [Bulkhead] Queue full for {}, rejecting request", self.name);
+				dev_log!(
+					"resilience",
+					"warn: [Bulkhead] Queue full for {}, rejecting request",
+					self.name
+				);
 
 				return Err("Bulkhead queue full".to_string());
 			}
@@ -96,32 +107,40 @@ impl BulkheadExecutor {
 			*self.queue_size.write().await += 1;
 
 			// Acquire permit with timeout
-			let _Permit =
-				match tokio::time::timeout(Duration::from_secs(self.config.timeout_secs), self.semaphore.acquire())
-					.await
-				{
-					Ok(Ok(_)) => {
-						// Permit acquired, proceed with execution
-						// Decrement queue size
-						*self.queue_size.write().await -= 1;
-					},
+			let _Permit = match tokio::time::timeout(
+				Duration::from_secs(self.config.timeout_secs),
+				self.semaphore.acquire(),
+			)
+			.await
+			{
+				Ok(Ok(_)) => {
+					// Permit acquired, proceed with execution
+					// Decrement queue size
+					*self.queue_size.write().await -= 1;
+				},
 
-					Ok(Err(e)) => {
-						*self.queue_size.write().await -= 1;
+				Ok(Err(e)) => {
+					*self.queue_size.write().await -= 1;
 
-						return Err(format!("Bulkhead semaphore error: {}", e));
-					},
+					return Err(format!("Bulkhead semaphore error: {}", e));
+				},
 
-					Err(_) => {
-						*self.queue_size.write().await -= 1;
+				Err(_) => {
+					*self.queue_size.write().await -= 1;
 
-						*self.total_timed_out.write().await += 1;
+					*self.total_timed_out.write().await += 1;
 
-						dev_log!("resilience", "warn: [Bulkhead] Timeout waiting for permit for {}", self.name);
+					dev_log!(
+						"resilience",
+						"warn: [Bulkhead] Timeout waiting for permit for {}",
+						self.name
+					);
 
-						return Err("Bulkhead timeout waiting for permit".to_string());
-					},
-				};
+					return Err(
+						"Bulkhead timeout waiting for permit".to_string()
+					);
+				},
+			};
 
 			// Decrement queue size, increment current requests
 			*self.queue_size.write().await -= 1;
@@ -130,7 +149,11 @@ impl BulkheadExecutor {
 
 			// Execute with timeout (no catch_unwind to avoid interior
 			// mutability issues)
-			let execution_result = tokio::time::timeout(Duration::from_secs(self.config.timeout_secs), f).await;
+			let execution_result = tokio::time::timeout(
+				Duration::from_secs(self.config.timeout_secs),
+				f,
+			)
+			.await;
 
 			let execution_result:Result<R, String> = match execution_result {
 				Ok(Ok(value)) => Ok(value),

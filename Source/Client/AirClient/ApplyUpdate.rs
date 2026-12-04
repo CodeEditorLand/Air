@@ -7,7 +7,12 @@
 
 use tonic::Request;
 
-use crate::{AirError, Client::AirClient::AirClient, Vine::Generated::air::ApplyUpdateRequest, dev_log};
+use crate::{
+	AirError,
+	Client::AirClient::AirClient,
+	Vine::Generated::air::ApplyUpdateRequest,
+	dev_log,
+};
 
 impl AirClient {
 	/// Applies an update package.
@@ -17,14 +22,23 @@ impl AirClient {
 	/// - `request_id` - opaque correlation id.
 	/// - `version` - the version string of the update being applied.
 	/// - `update_path` - filesystem path of the downloaded update bundle.
-	pub async fn ApplyUpdate(&self, request_id:String, version:String, update_path:String) -> Result<(), AirError> {
+	pub async fn ApplyUpdate(
+		&self,
+
+		request_id:String,
+
+		version:String,
+
+		update_path:String,
+	) -> Result<(), AirError> {
 		dev_log!("grpc", "[AirClient] Applying update version: {}", version);
 
-		let RequestPayload = ApplyUpdateRequest { request_id, version, update_path };
+		let RequestPayload =
+			ApplyUpdateRequest { request_id, version, update_path };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -37,16 +51,27 @@ impl AirClient {
 
 					Ok(())
 				} else {
-					dev_log!("grpc", "error: [AirClient] Update application failed: {}", Response.error);
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Update application failed: {}",
+						Response.error
+					);
 
 					Err(AirError::Internal(Response.error))
 				}
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Apply update RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Apply update RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Apply update RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Apply update RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

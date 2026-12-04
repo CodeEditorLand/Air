@@ -14,16 +14,22 @@ use crate::{
 
 impl AirClient {
 	/// Gets extended file information.
-	pub async fn GetFileInfo(&self, request_id:String, path:String) -> Result<ExtendedFileInfo::Struct, AirError> {
+	pub async fn GetFileInfo(
+		&self,
+
+		request_id:String,
+
+		path:String,
+	) -> Result<ExtendedFileInfo::Struct, AirError> {
 		let PathDisplay = path.clone();
 
 		dev_log!("grpc", "[AirClient] Getting file info for: {}", path);
 
 		let RequestPayload = FileInfoRequest { request_id, path };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -48,9 +54,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Get file info RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Get file info RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Get file info RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Get file info RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

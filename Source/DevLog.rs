@@ -61,7 +61,8 @@ fn DetectAppDataPrefix() -> Option<String> {
 
 				let Name = Name.to_string_lossy();
 
-				if Name.starts_with("land.editor.") && Name.contains("mountain") {
+				if Name.starts_with("land.editor.") && Name.contains("mountain")
+				{
 					return Some(format!("{}/{}", Base, Name));
 				}
 			}
@@ -72,7 +73,9 @@ fn DetectAppDataPrefix() -> Option<String> {
 }
 
 /// Get the app-data path prefix for aliasing (cached).
-pub fn AppDataPrefix() -> &'static Option<String> { APP_DATA_PREFIX.get_or_init(DetectAppDataPrefix) }
+pub fn AppDataPrefix() -> &'static Option<String> {
+	APP_DATA_PREFIX.get_or_init(DetectAppDataPrefix)
+}
 
 /// Replace the long app-data path with `$APP` in a string.
 pub fn AliasPath(Input:&str) -> String {
@@ -91,7 +94,8 @@ pub struct DedupState {
 	pub Count:u64,
 }
 
-pub static DEDUP:Mutex<DedupState> = Mutex::new(DedupState { LastKey:String::new(), Count:0 });
+pub static DEDUP:Mutex<DedupState> =
+	Mutex::new(DedupState { LastKey:String::new(), Count:0 });
 
 /// Flush the dedup buffer - prints the pending count if > 1.
 pub fn FlushDedup() {
@@ -111,14 +115,18 @@ pub fn FlushDedup() {
 fn EnabledTags() -> &'static Vec<String> {
 	ENABLED_TAGS.get_or_init(|| {
 		match std::env::var("Trace") {
-			Ok(Val) => Val.split(',').map(|S| S.trim().to_lowercase()).collect(),
+			Ok(Val) => {
+				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
+			},
 			Err(_) => vec![],
 		}
 	})
 }
 
 /// Whether `Trace=short` is active.
-pub fn IsShort() -> bool { *SHORT_MODE.get_or_init(|| EnabledTags().iter().any(|T| T == "short")) }
+pub fn IsShort() -> bool {
+	*SHORT_MODE.get_or_init(|| EnabledTags().iter().any(|T| T == "short"))
+}
 
 /// Check if a tag is enabled.
 pub fn IsEnabled(Tag:&str) -> bool {
@@ -233,11 +241,22 @@ fn GetTraceId() -> &'static str {
 	})
 }
 
-pub fn NowNano() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos() as u64 }
+pub fn NowNano() -> u64 {
+	SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos()
+		as u64
+}
 
 /// Emit an OTLP span to the local collector (Jaeger at 127.0.0.1:4318).
 /// Fire-and-forget on a background thread. Stops trying after first failure.
-pub fn EmitOTLPSpan(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
+pub fn EmitOTLPSpan(
+	Name:&str,
+
+	StartNano:u64,
+
+	EndNano:u64,
+
+	Attributes:&[(&str, &str)],
+) {
 	if !cfg!(debug_assertions) {
 		return;
 	}
@@ -294,8 +313,10 @@ pub fn EmitOTLPSpan(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &
 			time::Duration,
 		};
 
-		let Ok(mut Stream) = TcpStream::connect_timeout(&"127.0.0.1:4318".parse().unwrap(), Duration::from_millis(200))
-		else {
+		let Ok(mut Stream) = TcpStream::connect_timeout(
+			&"127.0.0.1:4318".parse().unwrap(),
+			Duration::from_millis(200),
+		) else {
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
 
 			return;
@@ -306,8 +327,10 @@ pub fn EmitOTLPSpan(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &
 		let _ = Stream.set_read_timeout(Some(Duration::from_millis(200)));
 
 		let HttpReq = format!(
-			"POST /v1/traces HTTP/1.1\r\nHost: 127.0.0.1:4318\r\nContent-Type: application/json\r\nContent-Length: \
-			 {}\r\nConnection: close\r\n\r\n",
+			"POST /v1/traces HTTP/1.1\r\nHost: \
+			 127.0.0.1:4318\r\nContent-Type: \
+			 application/json\r\nContent-Length: {}\r\nConnection: \
+			 close\r\n\r\n",
 			Payload.len()
 		);
 
@@ -349,10 +372,20 @@ fn rand_u64() -> u64 {
 #[macro_export]
 macro_rules! otel_span {
 	($Name:expr, $Start:expr, $Attrs:expr) => {
-		$crate::DevLog::EmitOTLPSpan($Name, $Start, $crate::DevLog::NowNano(), $Attrs)
+		$crate::DevLog::EmitOTLPSpan(
+			$Name,
+			$Start,
+			$crate::DevLog::NowNano(),
+			$Attrs,
+		)
 	};
 
 	($Name:expr, $Start:expr) => {
-		$crate::DevLog::EmitOTLPSpan($Name, $Start, $crate::DevLog::NowNano(), &[])
+		$crate::DevLog::EmitOTLPSpan(
+			$Name,
+			$Start,
+			$crate::DevLog::NowNano(),
+			&[],
+		)
 	};
 }

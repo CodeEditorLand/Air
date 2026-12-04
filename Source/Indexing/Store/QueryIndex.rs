@@ -305,7 +305,8 @@ pub async fn QueryIndexSearch(
 	// Calculate pagination
 	let total_count = all_results.len() as u32;
 
-	let total_pages = if max_results == 0 { 0 } else { total_count.div_ceil(max_results) };
+	let total_pages =
+		if max_results == 0 { 0 } else { total_count.div_ceil(max_results) };
 
 	let page = query.page.min(total_pages.saturating_sub(1));
 
@@ -324,18 +325,26 @@ pub async fn QueryIndexSearch(
 		total_pages
 	);
 
-	Ok(PaginatedSearchResults { results:page_results, total_count, page, total_pages, page_size:max_results })
+	Ok(PaginatedSearchResults {
+		results:page_results,
+		total_count,
+		page,
+		total_pages,
+		page_size:max_results,
+	})
 }
 
 /// Sanitize search query to prevent injection and invalid patterns
 pub fn SanitizeSearchQuery(query:&str) -> Result<String> {
 	// Remove null bytes and control characters
-	let sanitized:String = query.chars().filter(|c| *c != '\0' && !c.is_control()).collect();
+	let sanitized:String =
+		query.chars().filter(|c| *c != '\0' && !c.is_control()).collect();
 
 	// Limit query length
 	if sanitized.len() > 1000 {
 		return Err(AirError::Validation(
-			"Search query exceeds maximum length of 1000 characters".to_string(),
+			"Search query exceeds maximum length of 1000 characters"
+				.to_string(),
 		));
 	}
 
@@ -358,15 +367,29 @@ async fn QueryIndexLiteral(
 
 	results:&mut Vec<SearchResult>,
 ) {
-	let search_query = if case_sensitive { query.to_string() } else { query.to_lowercase() };
+	let search_query =
+		if case_sensitive { query.to_string() } else { query.to_lowercase() };
 
 	// Search in content index first (faster)
-	if let Some(file_paths) = index.content_index.get(&search_query.to_lowercase()) {
+	if let Some(file_paths) =
+		index.content_index.get(&search_query.to_lowercase())
+	{
 		for file_path in file_paths {
 			if let Some(metadata) = index.files.get(file_path) {
-				if MatchesFilters(file_path, metadata, path_filter, language_filter) {
-					if let Ok(search_result) =
-						FindMatchesInFile(file_path, &search_query, case_sensitive, whole_word, index).await
+				if MatchesFilters(
+					file_path,
+					metadata,
+					path_filter,
+					language_filter,
+				) {
+					if let Ok(search_result) = FindMatchesInFile(
+						file_path,
+						&search_query,
+						case_sensitive,
+						whole_word,
+						index,
+					)
+					.await
 					{
 						if !search_result.matches.is_empty() {
 							results.push(search_result);
@@ -383,12 +406,21 @@ async fn QueryIndexLiteral(
 			break;
 		}
 
-		let file_name = file_path.file_name().unwrap_or_default().to_string_lossy().to_string();
+		let file_name = file_path
+			.file_name()
+			.unwrap_or_default()
+			.to_string_lossy()
+			.to_string();
 
-		let name_to_search = if case_sensitive { file_name.clone() } else { file_name.to_lowercase() };
+		let name_to_search = if case_sensitive {
+			file_name.clone()
+		} else {
+			file_name.to_lowercase()
+		};
 
 		if name_to_search.contains(&search_query) {
-			if MatchesFilters(file_path, metadata, path_filter, language_filter) {
+			if MatchesFilters(file_path, metadata, path_filter, language_filter)
+			{
 				// Filename match has lower relevance than content match
 				results.push(SearchResult {
 					path:file_path.to_string_lossy().to_string(),
@@ -431,7 +463,11 @@ async fn QueryIndexRegex(
 
 				results.push(SearchResult {
 					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+					file_name:file_path
+						.file_name()
+						.unwrap_or_default()
+						.to_string_lossy()
+						.to_string(),
 					matches,
 					relevance,
 					language:metadata.language.clone(),
@@ -469,14 +505,23 @@ async fn QueryIndexFuzzy(
 		if let Ok(content) = tokio::fs::read_to_string(file_path).await {
 			const MAX_FUZZY_DISTANCE:usize = 2;
 
-			let matches = FindFuzzyMatches(&content, &query_lower, case_sensitive, MAX_FUZZY_DISTANCE);
+			let matches = FindFuzzyMatches(
+				&content,
+				&query_lower,
+				case_sensitive,
+				MAX_FUZZY_DISTANCE,
+			);
 
 			if !matches.is_empty() {
 				let relevance = CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
 				results.push(SearchResult {
 					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+					file_name:file_path
+						.file_name()
+						.unwrap_or_default()
+						.to_string_lossy()
+						.to_string(),
 					matches,
 					relevance,
 					language:metadata.language.clone(),
@@ -517,7 +562,11 @@ async fn QueryIndexExact(
 
 				results.push(SearchResult {
 					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+					file_name:file_path
+						.file_name()
+						.unwrap_or_default()
+						.to_string_lossy()
+						.to_string(),
 					matches,
 					relevance,
 					language:metadata.language.clone(),
@@ -539,22 +588,26 @@ async fn FindMatchesInFile(
 
 	index:&FileIndex,
 ) -> Result<SearchResult> {
-	let content = tokio::fs::read_to_string(file_path)
-		.await
-		.map_err(|e| AirError::FileSystem(format!("Failed to read file: {}", e)))?;
+	let content = tokio::fs::read_to_string(file_path).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to read file: {}", e))
+	})?;
 
-	let metadata = index
-		.files
-		.get(file_path)
-		.ok_or_else(|| AirError::Internal("File metadata not found in index".to_string()))?;
+	let metadata = index.files.get(file_path).ok_or_else(|| {
+		AirError::Internal("File metadata not found in index".to_string())
+	})?;
 
-	let matches = FindMatchesWithContext(&content, query, case_sensitive, whole_word);
+	let matches =
+		FindMatchesWithContext(&content, query, case_sensitive, whole_word);
 
 	let relevance = CalculateRelevance(&matches, metadata);
 
 	Ok(SearchResult {
 		path:file_path.to_string_lossy().to_string(),
-		file_name:file_path.file_name().unwrap_or_default().to_string_lossy().to_string(),
+		file_name:file_path
+			.file_name()
+			.unwrap_or_default()
+			.to_string_lossy()
+			.to_string(),
 		matches,
 		relevance,
 		language:metadata.language.clone(),
@@ -562,15 +615,28 @@ async fn FindMatchesInFile(
 }
 
 /// Find matches in content with surrounding context
-fn FindMatchesWithContext(content:&str, query:&str, case_sensitive:bool, whole_word:bool) -> Vec<SearchMatch> {
+fn FindMatchesWithContext(
+	content:&str,
+
+	query:&str,
+
+	case_sensitive:bool,
+
+	whole_word:bool,
+) -> Vec<SearchMatch> {
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
 
 	let search_in = |line:&str| -> Option<(usize, usize)> {
-		let line_to_search = if case_sensitive { line.to_string() } else { line.to_lowercase() };
+		let line_to_search =
+			if case_sensitive { line.to_string() } else { line.to_lowercase() };
 
-		let query_to_find = if case_sensitive { query.to_string() } else { query.to_lowercase() };
+		let query_to_find = if case_sensitive {
+			query.to_string()
+		} else {
+			query.to_lowercase()
+		};
 
 		let start = if whole_word {
 			FindWholeWordMatch(&line_to_search, &query_to_find)
@@ -590,9 +656,15 @@ fn FindMatchesWithContext(content:&str, query:&str, case_sensitive:bool, whole_w
 
 			let context_end = (line_idx + 3).min(lines.len());
 
-			let context_before = lines[context_start..line_idx].iter().map(|s| s.to_string()).collect();
+			let context_before = lines[context_start..line_idx]
+				.iter()
+				.map(|s| s.to_string())
+				.collect();
 
-			let context_after = lines[line_idx + 1..context_end].iter().map(|s| s.to_string()).collect();
+			let context_after = lines[line_idx + 1..context_end]
+				.iter()
+				.map(|s| s.to_string())
+				.collect();
 
 			matches.push(SearchMatch {
 				line_number,
@@ -625,8 +697,11 @@ fn FindWholeWordMatch(line:&str, word:&str) -> Option<usize> {
 		// Check word boundary after
 		let match_end = actual_pos + word.len();
 
-		let valid_after =
-			match_end == line.len() || line.chars().nth(match_end).map_or(true, |c| !c.is_alphanumeric() && c != '_');
+		let valid_after = match_end == line.len()
+			|| line
+				.chars()
+				.nth(match_end)
+				.map_or(true, |c| !c.is_alphanumeric() && c != '_');
 
 		if valid_before && valid_after {
 			return Some(actual_pos);
@@ -663,7 +738,15 @@ fn FindRegexMatches(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 }
 
 /// Find fuzzy matches using Levenshtein distance algorithm
-fn FindFuzzyMatches(content:&str, query:&str, case_sensitive:bool, max_distance:usize) -> Vec<SearchMatch> {
+fn FindFuzzyMatches(
+	content:&str,
+
+	query:&str,
+
+	case_sensitive:bool,
+
+	max_distance:usize,
+) -> Vec<SearchMatch> {
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -671,12 +754,16 @@ fn FindFuzzyMatches(content:&str, query:&str, case_sensitive:bool, max_distance:
 	for (line_idx, line) in lines.iter().enumerate() {
 		let line_number = line_idx as u32 + 1;
 
-		let line_to_search = if case_sensitive { line.to_string() } else { line.to_lowercase() };
+		let line_to_search =
+			if case_sensitive { line.to_string() } else { line.to_lowercase() };
 
 		// Calculate Levenshtein distance for fuzzy matching
 		if let Some(pos) = line_to_search.find(query) {
 			// Check if the match is within the MaxDistance threshold
-			let distance = CalculateLevenshteinDistance(&line_to_search[pos..pos.saturating_add(query.len())], query);
+			let distance = CalculateLevenshteinDistance(
+				&line_to_search[pos..pos.saturating_add(query.len())],
+				query,
+			);
 
 			if distance <= max_distance {
 				matches.push(SearchMatch {
@@ -695,7 +782,9 @@ fn FindFuzzyMatches(content:&str, query:&str, case_sensitive:bool, max_distance:
 }
 
 /// Find exact matches (word boundary and case-sensitive)
-fn FindExactMatches(content:&str, query:&str) -> Vec<SearchMatch> { FindMatchesWithContext(content, query, true, true) }
+fn FindExactMatches(content:&str, query:&str) -> Vec<SearchMatch> {
+	FindMatchesWithContext(content, query, true, true)
+}
 
 /// Calculate Levenshtein distance between two strings
 fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {

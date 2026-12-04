@@ -15,14 +15,18 @@ use crate::{
 
 impl AirClient {
 	/// Gets the Air daemon status snapshot.
-	pub async fn GetStatus(&self, request_id:String) -> Result<AirStatus::Struct, AirError> {
+	pub async fn GetStatus(
+		&self,
+
+		request_id:String,
+	) -> Result<AirStatus::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Getting Air daemon status");
 
 		let RequestPayload = StatusRequest { request_id };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
@@ -50,9 +54,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Get status RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Get status RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Get status RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Get status RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

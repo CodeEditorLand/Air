@@ -39,7 +39,9 @@ impl StructuredLogEntry {
 			return Err("log message cannot be empty".into());
 		}
 
-		if !["TRACE", "DEBUG", "INFO", "WARN", "ERROR"].contains(&self.Level.as_str()) {
+		if !["TRACE", "DEBUG", "INFO", "WARN", "ERROR"]
+			.contains(&self.Level.as_str())
+		{
 			return Err(format!("invalid log level: {}", self.Level).into());
 		}
 

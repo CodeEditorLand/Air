@@ -83,15 +83,30 @@ use crate::{
 /// - File Created: Index the new file
 /// - File Modified: Re-index the modified file
 /// - File Removed: Remove from index
-pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, config:&IndexingConfig) -> Result<()> {
+pub async fn HandleFileEvent(
+	event:notify::Event,
+
+	index_arc:&RwLock<FileIndex>,
+
+	config:&IndexingConfig,
+) -> Result<()> {
 	match event.kind {
 		notify::EventKind::Create(notify::event::CreateKind::File) => {
 			for path in event.paths {
-				dev_log!("indexing", "[WatchFile] File created: {}", path.display());
+				dev_log!(
+					"indexing",
+					"[WatchFile] File created: {}",
+					path.display()
+				);
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) = crate::Indexing::Store::UpdateIndex::UpdateSingleFile(&mut index, &path, config).await {
+				if let Err(e) =
+					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
+						&mut index, &path, config,
+					)
+					.await
+				{
 					dev_log!(
 						"indexing",
 						"warn: [WatchFile] Failed to index new file {}: {}",
@@ -103,16 +118,28 @@ pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, 
 		},
 
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-		| notify::EventKind::Modify(notify::event::ModifyKind::Name(notify::event::RenameMode::Both)) => {
+		| notify::EventKind::Modify(notify::event::ModifyKind::Name(
+			notify::event::RenameMode::Both,
+		)) => {
 			for path in event.paths {
-				dev_log!("indexing", "[WatchFile] File modified: {}", path.display());
+				dev_log!(
+					"indexing",
+					"[WatchFile] File modified: {}",
+					path.display()
+				);
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) = crate::Indexing::Store::UpdateIndex::UpdateSingleFile(&mut index, &path, config).await {
+				if let Err(e) =
+					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
+						&mut index, &path, config,
+					)
+					.await
+				{
 					dev_log!(
 						"indexing",
-						"warn: [WatchFile] Failed to re-index modified file {}: {}",
+						"warn: [WatchFile] Failed to re-index modified file \
+						 {}: {}",
 						path.display(),
 						e
 					);
@@ -122,14 +149,22 @@ pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, 
 
 		notify::EventKind::Remove(notify::event::RemoveKind::File) => {
 			for path in event.paths {
-				dev_log!("indexing", "[WatchFile] File removed: {}", path.display());
+				dev_log!(
+					"indexing",
+					"[WatchFile] File removed: {}",
+					path.display()
+				);
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) = crate::Indexing::State::UpdateState::RemoveFileFromIndex(&mut index, &path) {
+				if let Err(e) =
+					crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+						&mut index, &path,
+					) {
 					dev_log!(
 						"indexing",
-						"warn: [WatchFile] Failed to remove file from index {}: {}",
+						"warn: [WatchFile] Failed to remove file from index \
+						 {}: {}",
 						path.display(),
 						e
 					);
@@ -139,7 +174,11 @@ pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, 
 
 		notify::EventKind::Create(notify::event::CreateKind::Folder) => {
 			for path in event.paths {
-				dev_log!("indexing", "[WatchFile] Directory created: {}", path.display()); // Directories themselves don't need indexing, just their
+				dev_log!(
+					"indexing",
+					"[WatchFile] Directory created: {}",
+					path.display()
+				); // Directories themselves don't need indexing, just their
 
 				// contents
 			}
@@ -147,7 +186,11 @@ pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, 
 
 		notify::EventKind::Remove(notify::event::RemoveKind::Folder) => {
 			for path in event.paths {
-				dev_log!("indexing", "[WatchFile] Directory removed: {}", path.display()); // Remove all files from this directory
+				dev_log!(
+					"indexing",
+					"[WatchFile] Directory removed: {}",
+					path.display()
+				); // Remove all files from this directory
 
 				let mut index = index_arc.write().await;
 
@@ -160,8 +203,11 @@ pub async fn HandleFileEvent(event:notify::Event, index_arc:&RwLock<FileIndex>, 
 				}
 
 				for indexed_path in paths_to_remove {
-					if let Err(e) = crate::Indexing::State::UpdateState::RemoveFileFromIndex(&mut index, &indexed_path)
-					{
+					if let Err(e) =
+						crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+							&mut index,
+							&indexed_path,
+						) {
 						dev_log!(
 							"indexing",
 							"warn: [WatchFile] Failed to remove file {}: {}",
@@ -190,7 +236,9 @@ pub struct DebouncedEventHandler {
 }
 
 impl DebouncedEventHandler {
-	pub fn new() -> Self { Self { pending_changes:Mutex::new(std::collections::HashMap::new()) } }
+	pub fn new() -> Self {
+		Self { pending_changes:Mutex::new(std::collections::HashMap::new()) }
+	}
 
 	/// Add a file change event
 	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
@@ -202,7 +250,8 @@ impl DebouncedEventHandler {
 			Some(change_info) => {
 				change_info.last_seen = now;
 
-				change_info.change_type = change_type.max(change_info.change_type);
+				change_info.change_type =
+					change_type.max(change_info.change_type);
 
 				change_info.suppressed_count += 1;
 			},
@@ -210,7 +259,12 @@ impl DebouncedEventHandler {
 			None => {
 				pending.insert(
 					path.clone(),
-					FileChangeInfo { path:path.clone(), change_type, last_seen:now, suppressed_count:0 },
+					FileChangeInfo {
+						path:path.clone(),
+						change_type,
+						last_seen:now,
+						suppressed_count:0,
+					},
 				);
 			},
 		}
@@ -250,7 +304,8 @@ impl DebouncedEventHandler {
 		for (path, change_info) in expired_paths {
 			dev_log!(
 				"indexing",
-				"[WatchFile] Processing debounced change for {} (suppressed: {})",
+				"[WatchFile] Processing debounced change for {} (suppressed: \
+				 {})",
 				path.display(),
 				change_info.suppressed_count
 			);
@@ -259,27 +314,33 @@ impl DebouncedEventHandler {
 				FileChangeType::Created => {
 					let mut index = index_arc.write().await;
 
-					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(&mut index, &path, config)
-						.await
-						.map(|_| ProcessedChangeResult::Success)
-						.unwrap_or(ProcessedChangeResult::Failed)
+					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
+						&mut index, &path, config,
+					)
+					.await
+					.map(|_| ProcessedChangeResult::Success)
+					.unwrap_or(ProcessedChangeResult::Failed)
 				},
 
 				FileChangeType::Modified => {
 					let mut index = index_arc.write().await;
 
-					super::super::Store::UpdateIndex::UpdateSingleFile(&mut index, &path, config)
-						.await
-						.map(|_| ProcessedChangeResult::Success)
-						.unwrap_or(ProcessedChangeResult::Failed)
+					super::super::Store::UpdateIndex::UpdateSingleFile(
+						&mut index, &path, config,
+					)
+					.await
+					.map(|_| ProcessedChangeResult::Success)
+					.unwrap_or(ProcessedChangeResult::Failed)
 				},
 
 				FileChangeType::Removed => {
 					let mut index = index_arc.write().await;
 
-					crate::Indexing::State::UpdateState::RemoveFileFromIndex(&mut index, &path)
-						.map(|_| ProcessedChangeResult::Success)
-						.unwrap_or(ProcessedChangeResult::Failed)
+					crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+						&mut index, &path,
+					)
+					.map(|_| ProcessedChangeResult::Success)
+					.unwrap_or(ProcessedChangeResult::Failed)
 				},
 			};
 
@@ -431,7 +492,10 @@ pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 /// Validate that a watch path exists and is accessible
 pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
 	if !path.exists() {
-		return Err(AirError::FileSystem(format!("Watch path does not exist: {}", path.display())));
+		return Err(AirError::FileSystem(format!(
+			"Watch path does not exist: {}",
+			path.display()
+		)));
 	}
 
 	if !path.is_dir() {
@@ -442,8 +506,13 @@ pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
 	}
 
 	// Check read access
-	std::fs::read_dir(path)
-		.map_err(|e| AirError::FileSystem(format!("Cannot access watch path {}: {}", path.display(), e)))?;
+	std::fs::read_dir(path).map_err(|e| {
+		AirError::FileSystem(format!(
+			"Cannot access watch path {}: {}",
+			path.display(),
+			e
+		))
+	})?;
 
 	Ok(())
 }

@@ -66,7 +66,9 @@ impl CircuitBreaker {
 	}
 
 	/// Get the circuit breaker event transmitter for subscription
-	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> { (*self.EventTx).clone() }
+	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
+		(*self.EventTx).clone()
+	}
 
 	/// Get current state with panic recovery
 	pub async fn GetState(&self) -> CircuitState { *self.State.read().await }
@@ -82,13 +84,17 @@ impl CircuitBreaker {
 		match state {
 			CircuitState::Closed => {
 				if successes != 0 {
-					return Err(format!("Inconsistent state: Closed but has {} successes", successes));
+					return Err(format!(
+						"Inconsistent state: Closed but has {} successes",
+						successes
+					));
 				}
 
 				if failures >= self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
-						"warn: [CircuitBreaker] State inconsistency: Closed but failure count ({}) >= threshold ({})",
+						"warn: [CircuitBreaker] State inconsistency: Closed \
+						 but failure count ({}) >= threshold ({})",
 						failures,
 						self.Config.FailureThreshold
 					);
@@ -99,7 +105,8 @@ impl CircuitBreaker {
 				if failures < self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
-						"warn: [CircuitBreaker] State inconsistency: Open but failure count ({}) < threshold ({})",
+						"warn: [CircuitBreaker] State inconsistency: Open but \
+						 failure count ({}) < threshold ({})",
 						failures,
 						self.Config.FailureThreshold
 					);
@@ -109,7 +116,8 @@ impl CircuitBreaker {
 			CircuitState::HalfOpen => {
 				if successes >= self.Config.SuccessThreshold {
 					return Err(format!(
-						"Inconsistent state: HalfOpen but has {} successes (should be Closed)",
+						"Inconsistent state: HalfOpen but has {} successes \
+						 (should be Closed)",
 						successes
 					));
 				}
@@ -120,7 +128,13 @@ impl CircuitBreaker {
 	}
 
 	/// Transition state with validation and event publishing
-	async fn TransitionState(&self, NewState:CircuitState, reason:&str) -> Result<(), String> {
+	async fn TransitionState(
+		&self,
+
+		NewState:CircuitState,
+
+		reason:&str,
+	) -> Result<(), String> {
 		let CurrentState = self.GetState().await;
 
 		if CurrentState == NewState {
@@ -130,7 +144,8 @@ impl CircuitBreaker {
 
 		// Validate the proposed transition
 		match (CurrentState, NewState) {
-			(CircuitState::Closed, CircuitState::Open) | (CircuitState::HalfOpen, CircuitState::Open) => {
+			(CircuitState::Closed, CircuitState::Open)
+			| (CircuitState::HalfOpen, CircuitState::Open) => {
 
 				// Valid transitions
 			},
@@ -176,7 +191,8 @@ impl CircuitBreaker {
 
 		dev_log!(
 			"resilience",
-			"[CircuitBreaker] State transition for {}: {:?} -> {:?} (reason: {})",
+			"[CircuitBreaker] State transition for {}: {:?} -> {:?} (reason: \
+			 {})",
 			self.Name,
 			CurrentState,
 			NewState,
@@ -187,7 +203,8 @@ impl CircuitBreaker {
 		self.ValidateState().await.map_err(|e| {
 			dev_log!(
 				"resilience",
-				"error: [CircuitBreaker] State validation failed after transition: {}",
+				"error: [CircuitBreaker] State validation failed after \
+				 transition: {}",
 				e
 			);
 
@@ -215,7 +232,12 @@ impl CircuitBreaker {
 
 				if *SuccessCount >= self.Config.SuccessThreshold {
 					// Close the circuit
-					let _ = self.TransitionState(CircuitState::Closed, "Success threshold reached").await;
+					let _ = self
+						.TransitionState(
+							CircuitState::Closed,
+							"Success threshold reached",
+						)
+						.await;
 
 					*self.FailureCount.write().await = 0;
 
@@ -242,7 +264,12 @@ impl CircuitBreaker {
 
 				if *FailureCount >= self.Config.FailureThreshold {
 					// Open the circuit
-					let _ = self.TransitionState(CircuitState::Open, "Failure threshold reached").await;
+					let _ = self
+						.TransitionState(
+							CircuitState::Open,
+							"Failure threshold reached",
+						)
+						.await;
 
 					*self.SuccessCount.write().await = 0;
 				}
@@ -250,7 +277,12 @@ impl CircuitBreaker {
 
 			CircuitState::HalfOpen => {
 				// Return to open state
-				let _ = self.TransitionState(CircuitState::Open, "Failure in half-open state").await;
+				let _ = self
+					.TransitionState(
+						CircuitState::Open,
+						"Failure in half-open state",
+					)
+					.await;
 
 				*self.SuccessCount.write().await = 0;
 			},
@@ -269,8 +301,15 @@ impl CircuitBreaker {
 		}
 
 		if let Some(last_failure) = *self.LastFailureTime.read().await {
-			if last_failure.elapsed() >= Duration::from_secs(self.Config.TimeoutSecs) {
-				let _ = self.TransitionState(CircuitState::HalfOpen, "Recovery timeout elapsed").await;
+			if last_failure.elapsed()
+				>= Duration::from_secs(self.Config.TimeoutSecs)
+			{
+				let _ = self
+					.TransitionState(
+						CircuitState::HalfOpen,
+						"Recovery timeout elapsed",
+					)
+					.await;
 
 				*self.SuccessCount.write().await = 0;
 

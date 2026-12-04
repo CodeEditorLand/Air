@@ -5,7 +5,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{InstallationStatus::InstallationStatus, UpdateChannel::UpdateChannel};
+use super::{
+	InstallationStatus::InstallationStatus,
+	UpdateChannel::UpdateChannel,
+};
 
 /// Update status with comprehensive state tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]

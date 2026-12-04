@@ -12,6 +12,16 @@ name = "Air"
 publish = false
 version = "0.1.0"
 
+[package.metadata.docs.rs]
+all-features = true
+cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
+default-target = "x86_64-unknown-linux-gnu"
+targets = [
+	"x86_64-unknown-linux-gnu",
+	"x86_64-apple-darwin",
+	"aarch64-apple-darwin",
+]
+
 [lib]
 name = "AirLibrary"
 path = "Source/Library.rs"
@@ -83,10 +93,10 @@ rustls-pemfile = { workspace = true }
 tokio-rustls = { workspace = true }
 rustls-native-certs = "0.8"
 
-[target.'cfg(unix)'.dependencies]
+[target."cfg(unix)".dependencies]
 libc = "0.2"
 
-[target.'cfg(windows)'.dependencies]
+[target."cfg(windows)".dependencies]
 windows = { version = "0.62", features = ["Win32_Storage_FileSystem"] }
 
 [build-dependencies]
@@ -106,16 +116,6 @@ mtls = []
 appimage = []
 deb = []
 rpm = []
-
-[package.metadata.docs.rs]
-all-features = true
-cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
-default-target = "x86_64-unknown-linux-gnu"
-targets = [
-	"x86_64-unknown-linux-gnu",
-	"x86_64-apple-darwin",
-	"aarch64-apple-darwin",
-]
 
 [dev-dependencies]
 # Async testing utilities

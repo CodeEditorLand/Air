@@ -40,13 +40,16 @@ impl LogManager {
 
 	/// Perform log rotation
 	fn Rotate(&self) -> Result<()> {
-		let CurrentFile = self.CurrentFile.lock().unwrap_or_else(|e| e.into_inner());
+		let CurrentFile =
+			self.CurrentFile.lock().unwrap_or_else(|e| e.into_inner());
 
 		if let Some(ref FilePath) = *CurrentFile {
 			// Rename current file with timestamp
-			let Timestamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+			let Timestamp =
+				SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
 
-			let RotatedPath = format!("{}.{}.log", FilePath.display(), Timestamp);
+			let RotatedPath =
+				format!("{}.{}.log", FilePath.display(), Timestamp);
 
 			std::fs::rename(FilePath, &RotatedPath)?;
 
@@ -93,9 +96,11 @@ impl LogManager {
 
 		// Sort by modification time (newest first)
 		log_files.sort_by(|a, b| {
-			let a_time = a.metadata().and_then(|m| m.modified()).unwrap_or(UNIX_EPOCH);
+			let a_time =
+				a.metadata().and_then(|m| m.modified()).unwrap_or(UNIX_EPOCH);
 
-			let b_time = b.metadata().and_then(|m| m.modified()).unwrap_or(UNIX_EPOCH);
+			let b_time =
+				b.metadata().and_then(|m| m.modified()).unwrap_or(UNIX_EPOCH);
 
 			b_time.cmp(&a_time)
 		});

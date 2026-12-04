@@ -22,18 +22,31 @@ pub trait Plugin: PluginHooks + Send + Sync {
 	fn metadata(&self) -> &PluginMetadata;
 
 	/// Get plugin sandbox configuration
-	fn sandbox_config(&self) -> PluginSandboxConfig { PluginSandboxConfig::default() }
+	fn sandbox_config(&self) -> PluginSandboxConfig {
+		PluginSandboxConfig::default()
+	}
 
 	/// Get plugin permissions
 	fn permissions(&self) -> Vec<PluginPermission> { vec![] }
 
 	/// Handle inter-plugin message
-	async fn Message(&self, from:&str, _message:&PluginMessage) -> Result<PluginMessage> {
-		Err(AirError::Plugin(format!("Plugin {} does not handle messages", from)))
+	async fn Message(
+		&self,
+
+		from:&str,
+
+		_message:&PluginMessage,
+	) -> Result<PluginMessage> {
+		Err(AirError::Plugin(format!(
+			"Plugin {} does not handle messages",
+			from
+		)))
 	}
 
 	/// Get plugin state for diagnostics
-	async fn get_state(&self) -> Result<serde_json::Value> { Ok(serde_json::json!({})) }
+	async fn get_state(&self) -> Result<serde_json::Value> {
+		Ok(serde_json::json!({}))
+	}
 
 	/// Check if plugin has specific capability
 	fn has_capability(&self, _capability:&str) -> bool { false }

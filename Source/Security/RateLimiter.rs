@@ -42,9 +42,9 @@ impl Struct {
 
 		let refill_rate = self.config.requests_per_second_ip as f64;
 
-		let bucket = buckets
-			.entry(ip.to_string())
-			.or_insert_with(|| TokenBucket::new(self.config.burst_capacity as f64, refill_rate));
+		let bucket = buckets.entry(ip.to_string()).or_insert_with(|| {
+			TokenBucket::new(self.config.burst_capacity as f64, refill_rate)
+		});
 
 		Ok(bucket.try_consume(1.0))
 	}
@@ -55,15 +55,22 @@ impl Struct {
 
 		let refill_rate = self.config.requests_per_second_client as f64;
 
-		let bucket = buckets
-			.entry(client_id.to_string())
-			.or_insert_with(|| TokenBucket::new(self.config.burst_capacity as f64, refill_rate));
+		let bucket =
+			buckets.entry(client_id.to_string()).or_insert_with(|| {
+				TokenBucket::new(self.config.burst_capacity as f64, refill_rate)
+			});
 
 		Ok(bucket.try_consume(1.0))
 	}
 
 	/// Check both IP and client rate limits
-	pub async fn CheckRateLimit(&self, ip:&str, client_id:&str) -> Result<bool> {
+	pub async fn CheckRateLimit(
+		&self,
+
+		ip:&str,
+
+		client_id:&str,
+	) -> Result<bool> {
 		let ip_allowed = self.CheckIpRateLimit(ip).await?;
 
 		let client_allowed = self.CheckClientRateLimit(client_id).await?;
@@ -123,11 +130,15 @@ impl Struct {
 
 		let mut ip_buckets = self.ip_buckets.write().await;
 
-		ip_buckets.retain(|_, bucket| now.duration_since(bucket.last_refill) < self.cleanup_interval);
+		ip_buckets.retain(|_, bucket| {
+			now.duration_since(bucket.last_refill) < self.cleanup_interval
+		});
 
 		let mut client_buckets = self.client_buckets.write().await;
 
-		client_buckets.retain(|_, bucket| now.duration_since(bucket.last_refill) < self.cleanup_interval);
+		client_buckets.retain(|_, bucket| {
+			now.duration_since(bucket.last_refill) < self.cleanup_interval
+		});
 
 		// Cleanup completed - stale buckets removed
 	}
@@ -150,11 +161,15 @@ impl Struct {
 
 				let mut buckets = ip_buckets.write().await;
 
-				buckets.retain(|_, bucket| now.duration_since(bucket.last_refill) < cleanup_interval);
+				buckets.retain(|_, bucket| {
+					now.duration_since(bucket.last_refill) < cleanup_interval
+				});
 
 				let mut buckets = client_buckets.write().await;
 
-				buckets.retain(|_, bucket| now.duration_since(bucket.last_refill) < cleanup_interval);
+				buckets.retain(|_, bucket| {
+					now.duration_since(bucket.last_refill) < cleanup_interval
+				});
 			}
 		})
 	}

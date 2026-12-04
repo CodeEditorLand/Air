@@ -87,7 +87,10 @@ use crate::dev_log;
 ///
 /// // Register a service
 /// health_manager
-/// 	.register_service("authentication".to_string(), HealthCheckLevel::Functional)
+/// 	.register_service(
+/// 		"authentication".to_string(),
+/// 		HealthCheckLevel::Functional,
+/// 	)
 /// 	.await?;
 ///
 /// // Check health

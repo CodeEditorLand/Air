@@ -100,23 +100,36 @@ impl AirServiceProvider {
 	///
 	/// Forwards any error from [`AirClient::new`].
 	pub async fn new(address:String) -> Result<Self, AirError> {
-		dev_log!("grpc", "[AirServiceProvider] Creating AirServiceProvider at: {}", address);
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] Creating AirServiceProvider at: {}",
+			address
+		);
 
 		let Client = AirClient::new(&address).await?;
 
-		dev_log!("grpc", "[AirServiceProvider] AirServiceProvider created successfully");
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] AirServiceProvider created successfully"
+		);
 
 		Ok(Self { client:Arc::new(Client) })
 	}
 
 	/// Connects using [`DEFAULT_AIR_SERVER_ADDRESS`].
-	pub async fn NewDefault() -> Result<Self, AirError> { Self::new(DEFAULT_AIR_SERVER_ADDRESS.to_string()).await }
+	pub async fn NewDefault() -> Result<Self, AirError> {
+		Self::new(DEFAULT_AIR_SERVER_ADDRESS.to_string()).await
+	}
 
 	/// Wraps an existing [`AirClient`] handle. Useful when the gRPC
 	/// channel is created elsewhere or shared with a non-provider call
 	/// site.
 	pub fn FromClient(Client:Arc<AirClient>) -> Self {
-		dev_log!("grpc", "[AirServiceProvider] Creating AirServiceProvider from existing client");
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] Creating AirServiceProvider from existing \
+			 client"
+		);
 
 		Self { client:Client }
 	}

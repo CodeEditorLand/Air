@@ -2,7 +2,11 @@
 //! resource budget. Wraps
 //! [`crate::Client::AirClient::AirClient::SetResourceLimits`].
 
-use crate::{AirError, Client::AirServiceProvider::AirServiceProvider, dev_log};
+use crate::{
+	AirError,
+	Client::AirServiceProvider::AirServiceProvider,
+	dev_log,
+};
 
 impl AirServiceProvider {
 	/// Sets memory / CPU / disk caps on the daemon.
@@ -21,10 +25,19 @@ impl AirServiceProvider {
 	) -> Result<(), AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
-		dev_log!("grpc", "[AirServiceProvider] SetResourceLimits (request_id: {})", RequestID);
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] SetResourceLimits (request_id: {})",
+			RequestID
+		);
 
 		self.client
-			.SetResourceLimits(RequestID, memory_limit_mb, cpu_limit_percent, disk_limit_mb)
+			.SetResourceLimits(
+				RequestID,
+				memory_limit_mb,
+				cpu_limit_percent,
+				disk_limit_mb,
+			)
 			.await
 	}
 }

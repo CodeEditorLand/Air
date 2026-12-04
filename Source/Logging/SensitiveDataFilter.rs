@@ -2,7 +2,11 @@
 
 use std::sync::Arc;
 
-use crate::{Logging::SensitiveDataConfig::SensitiveDataConfig, Result, dev_log};
+use crate::{
+	Logging::SensitiveDataConfig::SensitiveDataConfig,
+	Result,
+	dev_log,
+};
 
 /// Sensitive data filter for log sanitization
 #[derive(Debug, Clone)]
@@ -17,17 +21,29 @@ impl Default for SensitiveDataFilter {
 		let mut patterns = Vec::new();
 
 		// Standard sensitive patterns - simplified to avoid escaping issues
-		patterns.push(regex::Regex::new(r"(?i)password[=[:space:]]+\S+").unwrap());
+		patterns
+			.push(regex::Regex::new(r"(?i)password[=[:space:]]+\S+").unwrap());
 
 		patterns.push(regex::Regex::new(r"(?i)token[=[:space:]]+\S+").unwrap());
 
-		patterns.push(regex::Regex::new(r"(?i)secret[=[:space:]]+\S+").unwrap());
+		patterns
+			.push(regex::Regex::new(r"(?i)secret[=[:space:]]+\S+").unwrap());
 
-		patterns.push(regex::Regex::new(r"(?i)(api|private)[_-]?key[=[:space:]]+\S+").unwrap());
+		patterns.push(
+			regex::Regex::new(r"(?i)(api|private)[_-]?key[=[:space:]]+\S+")
+				.unwrap(),
+		);
 
-		patterns.push(regex::Regex::new(r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+").unwrap());
+		patterns.push(
+			regex::Regex::new(
+				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+			)
+			.unwrap(),
+		);
 
-		patterns.push(regex::Regex::new(r"(?i)credential[=[:space:]]+\S+").unwrap());
+		patterns.push(
+			regex::Regex::new(r"(?i)credential[=[:space:]]+\S+").unwrap(),
+		);
 
 		Self { enabled:true, patterns }
 	}
@@ -48,7 +64,15 @@ impl SensitiveDataFilter {
 			match regex::Regex::new(pattern) {
 				Ok(re) => filter.patterns.push(re),
 
-				Err(e) => dev_log!("air", "warn: [Logging] Failed to compile custom regex '{}': {}", pattern, e),
+				Err(e) => {
+					dev_log!(
+						"air",
+						"warn: [Logging] Failed to compile custom regex '{}': \
+						 {}",
+						pattern,
+						e
+					)
+				},
 			}
 		}
 

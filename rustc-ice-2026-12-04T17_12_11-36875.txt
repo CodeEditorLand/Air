@@ -1,0 +1,24 @@
+thread 'main' panicked at /cargo/registry/25cdd57fae9f0462/ignore-0.4.25/src/gitignore.rs:232:9:
+path is expected to be under the root
+stack backtrace:
+   0:        0x109c502a0 - <std[5df19f23fe3cf1db]::backtrace::Backtrace>::create
+   1:        0x107901ec8 - std[5df19f23fe3cf1db]::panicking::update_hook::<alloc[2618ce4d633282d6]::boxed::Box<rustc_driver_impl[bc785d36a6d8b5a9]::install_ice_hook::{closure#1}>>::{closure#0}
+   2:        0x109c64664 - std[5df19f23fe3cf1db]::panicking::panic_with_hook
+   3:        0x109c44178 - std[5df19f23fe3cf1db]::panicking::panic_handler::{closure#0}
+   4:        0x109c3b028 - std[5df19f23fe3cf1db]::sys::backtrace::__rust_end_short_backtrace::<std[5df19f23fe3cf1db]::panicking::panic_handler::{closure#0}, !>
+   5:        0x109c45b9c - __rustc[ac0920a55196cbae]::rust_begin_unwind
+   6:        0x109d4a928 - core[3631b23e1f3b4ab3]::panicking::panic_fmt
+   7:        0x100fd1454 - <rustfmt_nightly[714c228fd866d715]::ignore_path::IgnorePathSet>::is_match
+   8:        0x100f7208c - <core[3631b23e1f3b4ab3]::iter::adapters::filter::Filter<alloc[2618ce4d633282d6]::collections::btree::map::IntoIter<rustfmt_nightly[714c228fd866d715]::config::file_lines::FileName, rustfmt_nightly[714c228fd866d715]::modules::Module>, rustfmt_nightly[714c228fd866d715]::formatting::format_project<rustfmt_nightly[714c228fd866d715]::Session<std[5df19f23fe3cf1db]::io::stdio::Stdout>>::{closure#1}> as core[3631b23e1f3b4ab3]::iter::traits::iterator::Iterator>::next
+   9:        0x100f6004c - <scoped_tls[a54b59892ea2a2ff]::ScopedKey<rustc_span[6a8a29be42926e41]::SessionGlobals>>::with::<<rustfmt_nightly[714c228fd866d715]::Session<std[5df19f23fe3cf1db]::io::stdio::Stdout>>::format_input_inner::{closure#0}, core[3631b23e1f3b4ab3]::result::Result<rustfmt_nightly[714c228fd866d715]::FormatReport, rustfmt_nightly[714c228fd866d715]::ErrorKind>>
+  10:        0x100f5d22c - rustfmt[8f867e8a313ec371]::format_and_emit_report::<std[5df19f23fe3cf1db]::io::stdio::Stdout>
+  11:        0x100f6ee20 - rustfmt[8f867e8a313ec371]::execute
+  12:        0x100f6b58c - rustfmt[8f867e8a313ec371]::main
+  13:        0x100f69d94 - std[5df19f23fe3cf1db]::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  14:        0x100f6a4fc - std[5df19f23fe3cf1db]::rt::lang_start::<()>::{closure#0}
+  15:        0x109c62c2c - std[5df19f23fe3cf1db]::rt::lang_start_internal
+  16:        0x100f77cd8 - _main
+
+
+rustc version: 1.102.0-nightly (5f4effd57 2026-11-13)
+platform: aarch64-apple-darwin

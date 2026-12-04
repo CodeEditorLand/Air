@@ -13,7 +13,11 @@ impl AirServiceProvider {
 	pub async fn GetStatus(&self) -> Result<AirStatus::Struct, AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
-		dev_log!("grpc", "[AirServiceProvider] GetStatus (request_id: {})", RequestID);
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] GetStatus (request_id: {})",
+			RequestID
+		);
 
 		self.client.GetStatus(RequestID).await
 	}

@@ -41,23 +41,33 @@ impl AirClient {
 
 		let RequestPayload = DownloadStreamRequest { request_id, url, headers };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
 		match ClientGuard.download_stream(Request::new(RequestPayload)).await {
 			Ok(Response) => {
-				dev_log!("grpc", "[AirClient] Stream download initiated successfully");
+				dev_log!(
+					"grpc",
+					"[AirClient] Stream download initiated successfully"
+				);
 
 				Ok(DownloadStream::Struct::new(Response.into_inner()))
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Download stream RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Download stream RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Download stream RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Download stream RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}

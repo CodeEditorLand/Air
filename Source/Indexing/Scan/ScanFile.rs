@@ -110,13 +110,14 @@ pub async fn IndexFileInternal(
 	let start_time = Instant::now();
 
 	// Get file metadata with error handling
-	let metadata = std::fs::metadata(file_path)
-		.map_err(|e| AirError::FileSystem(format!("Failed to get file metadata: {}", e)))?;
+	let metadata = std::fs::metadata(file_path).map_err(|e| {
+		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
+	})?;
 
 	// Get modified time
-	let modified = metadata
-		.modified()
-		.map_err(|e| AirError::FileSystem(format!("Failed to get modification time: {}", e)))?;
+	let modified = metadata.modified().map_err(|e| {
+		AirError::FileSystem(format!("Failed to get modification time: {}", e))
+	})?;
 
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 
@@ -131,10 +132,18 @@ pub async fn IndexFileInternal(
 	}
 
 	// File read with timeout protection
-	let content = tokio::time::timeout(Duration::from_secs(30), tokio::fs::read(file_path))
-		.await
-		.map_err(|_| AirError::FileSystem(format!("Timeout reading file: {} (30s limit)", file_path.display())))?
-		.map_err(|e| AirError::FileSystem(format!("Failed to read file: {}", e)))?;
+	let content = tokio::time::timeout(
+		Duration::from_secs(30),
+		tokio::fs::read(file_path),
+	)
+	.await
+	.map_err(|_| {
+		AirError::FileSystem(format!(
+			"Timeout reading file: {} (30s limit)",
+			file_path.display()
+		))
+	})?
+	.map_err(|e| AirError::FileSystem(format!("Failed to read file: {}", e)))?;
 
 	// Check for symbolic link
 	let is_symlink = std::fs::symlink_metadata(file_path)
@@ -271,16 +280,19 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 
 /// Get file permissions as string for non-Unix systems
 #[cfg(not(unix))]
-pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String { "--------".to_string() }
+pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
+	"--------".to_string()
+}
 
 /// Scan file and return just the metadata (without symbols)
 pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
-	let metadata = std::fs::metadata(file_path)
-		.map_err(|e| AirError::FileSystem(format!("Failed to get file metadata: {}", e)))?;
+	let metadata = std::fs::metadata(file_path).map_err(|e| {
+		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
+	})?;
 
-	let modified = metadata
-		.modified()
-		.map_err(|e| AirError::FileSystem(format!("Failed to get modification time: {}", e)))?;
+	let modified = metadata.modified().map_err(|e| {
+		AirError::FileSystem(format!("Failed to get modification time: {}", e))
+	})?;
 
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 
@@ -301,13 +313,18 @@ pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 }
 
 /// Check if file has been modified since last indexed
-pub fn FileModifiedSince(file_path:&PathBuf, last_indexed:chrono::DateTime<chrono::Utc>) -> Result<bool> {
-	let metadata = std::fs::metadata(file_path)
-		.map_err(|e| AirError::FileSystem(format!("Failed to get file metadata: {}", e)))?;
+pub fn FileModifiedSince(
+	file_path:&PathBuf,
 
-	let modified = metadata
-		.modified()
-		.map_err(|e| AirError::FileSystem(format!("Failed to get modification time: {}", e)))?;
+	last_indexed:chrono::DateTime<chrono::Utc>,
+) -> Result<bool> {
+	let metadata = std::fs::metadata(file_path).map_err(|e| {
+		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
+	})?;
+
+	let modified = metadata.modified().map_err(|e| {
+		AirError::FileSystem(format!("Failed to get modification time: {}", e))
+	})?;
 
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 
@@ -320,8 +337,12 @@ pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
 		let file_path = file_path.to_path_buf();
 
 		move || {
-			let metadata = std::fs::metadata(&file_path)
-				.map_err(|e| AirError::FileSystem(format!("Failed to get file metadata: {}", e)))?;
+			let metadata = std::fs::metadata(&file_path).map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to get file metadata: {}",
+					e
+				))
+			})?;
 
 			Ok(metadata.len())
 		}

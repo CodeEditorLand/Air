@@ -5,7 +5,11 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 
-use crate::Plugins::{Plugin::Plugin, PluginSandboxConfig::PluginSandboxConfig, PluginState::PluginState};
+use crate::Plugins::{
+	Plugin::Plugin,
+	PluginSandboxConfig::PluginSandboxConfig,
+	PluginState::PluginState,
+};
 
 /// Plugin registry entry
 pub struct PluginRegistry {

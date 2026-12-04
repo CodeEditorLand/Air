@@ -251,7 +251,9 @@ pub fn CreateNewIndex() -> FileIndex {
 }
 
 /// Generate index version string
-pub fn GenerateIndexVersion() -> String { format!("{}-{}", env!("CARGO_PKG_VERSION"), chrono::Utc::now().timestamp()) }
+pub fn GenerateIndexVersion() -> String {
+	format!("{}-{}", env!("CARGO_PKG_VERSION"), chrono::Utc::now().timestamp())
+}
 
 /// Calculate index checksum for integrity verification
 pub fn CalculateIndexChecksum(index:&FileIndex) -> Result<String> {
@@ -324,12 +326,28 @@ pub fn CreateFileMetadata(
 }
 
 /// Create symbol info with validation
-pub fn CreateSymbolInfo(name:String, kind:SymbolKind, line:u32, column:u32, full_path:String) -> SymbolInfo {
+pub fn CreateSymbolInfo(
+	name:String,
+
+	kind:SymbolKind,
+
+	line:u32,
+
+	column:u32,
+
+	full_path:String,
+) -> SymbolInfo {
 	SymbolInfo { name, kind, line, column, full_path }
 }
 
 /// Create symbol location for cross-referencing
-pub fn CreateSymbolLocation(file_path:PathBuf, line:u32, symbol:SymbolInfo) -> SymbolLocation {
+pub fn CreateSymbolLocation(
+	file_path:PathBuf,
+
+	line:u32,
+
+	symbol:SymbolInfo,
+) -> SymbolLocation {
 	SymbolLocation { file_path, line, symbol }
 }
 
@@ -368,7 +386,9 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 
 /// Get file permissions as string for non-Unix systems
 #[cfg(not(unix))]
-pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String { "--------".to_string() }
+pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
+	"--------".to_string()
+}
 
 /// Validate file size against maximum allowed
 pub fn ValidateFileSize(size:u64) -> Result<()> {
@@ -396,7 +416,8 @@ pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
 		)));
 	}
 
-	let total_symbols:usize = index.file_symbols.values().map(|v| v.len()).sum();
+	let total_symbols:usize =
+		index.file_symbols.values().map(|v| v.len()).sum();
 
 	if total_symbols > MAX_SYMBOLS {
 		return Err(AirError::Internal(format!(

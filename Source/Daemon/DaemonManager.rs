@@ -95,7 +95,11 @@ use sha2::{Digest, Sha256};
 
 use crate::{
 	AirError,
-	Daemon::{DaemonStatus::DaemonStatus, Platform::Platform, PlatformInfo::PlatformInfo},
+	Daemon::{
+		DaemonStatus::DaemonStatus,
+		Platform::Platform,
+		PlatformInfo::PlatformInfo,
+	},
 	Result,
 	dev_log,
 };
@@ -125,7 +129,8 @@ pub struct DaemonManager {
 impl DaemonManager {
 	/// Create a new DaemonManager instance
 	pub fn New(PidFilePath:Option<PathBuf>) -> Result<Self> {
-		let PidFilePath = PidFilePath.unwrap_or_else(|| Self::DefaultPidFilePath());
+		let PidFilePath =
+			PidFilePath.unwrap_or_else(|| Self::DefaultPidFilePath());
 
 		let PlatformInfo = Self::DetectPlatformInfo();
 
@@ -178,7 +183,9 @@ impl DaemonManager {
 		let ServiceName = "Air-daemon".to_string();
 
 		// Get current user
-		let RunAsUser = std::env::var("USER").ok().or_else(|| std::env::var("USERNAME").ok());
+		let RunAsUser = std::env::var("USER")
+			.ok()
+			.or_else(|| std::env::var("USERNAME").ok());
 
 		PlatformInfo { Platform:platform, ServiceName, RunAsUser }
 	}
@@ -198,11 +205,18 @@ impl DaemonManager {
 		// against `_`, which keeps the guard alive until the arm body
 		// finishes - and the body locked the SAME mutex again, deadlocking
 		// every boot until the caller's 5s timeout killed the daemon.
-		let _lock = match tokio::time::timeout(Duration::from_secs(30), self.PidLock.lock()).await {
+		let _lock = match tokio::time::timeout(
+			Duration::from_secs(30),
+			self.PidLock.lock(),
+		)
+		.await
+		{
 			Ok(Guard) => Guard,
 
 			Err(_) => {
-				return Err(AirError::Internal("Timeout acquiring PID lock".to_string()));
+				return Err(AirError::Internal(
+					"Timeout acquiring PID lock".to_string(),
+				));
 			},
 		};
 
@@ -215,15 +229,22 @@ impl DaemonManager {
 
 		// Check if PID file exists and process is running with validation
 		if self.IsAlreadyRunning().await? {
-			return Err(AirError::ServiceUnavailable("Air daemon is already running".to_string()));
+			return Err(AirError::ServiceUnavailable(
+				"Air daemon is already running".to_string(),
+			));
 		}
 
 		// Create PID directory with secure permissions if it doesn't exist
-		let TempDir = PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
+		let TempDir =
+			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
 
 		if let Some(parent) = self.PidFilePath.parent() {
-			fs::create_dir_all(parent)
-				.map_err(|e| AirError::FileSystem(format!("Failed to create PID directory: {}", e)))?;
+			fs::create_dir_all(parent).map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to create PID directory: {}",
+					e
+				))
+			})?;
 
 			// Set secure permissions on directory (user only)
 			#[cfg(unix)]
@@ -232,8 +253,12 @@ impl DaemonManager {
 
 				let perms = fs::Permissions::from_mode(0o700);
 
-				fs::set_permissions(parent, perms)
-					.map_err(|e| AirError::FileSystem(format!("Failed to set directory permissions: {}", e)))?;
+				fs::set_permissions(parent, perms).map_err(|e| {
+					AirError::FileSystem(format!(
+						"Failed to set directory permissions: {}",
+						e
+					))
+				})?;
 			}
 		}
 
@@ -261,8 +286,12 @@ impl DaemonManager {
 		// Write to temporary file first (atomic operation)
 		let TempFileContent = format!("{}|CHECKSUM:{}", PidContent, checksum);
 
-		fs::write(&TempDir, &TempFileContent)
-			.map_err(|e| AirError::FileSystem(format!("Failed to write temporary PID file: {}", e)))?;
+		fs::write(&TempDir, &TempFileContent).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to write temporary PID file: {}",
+				e
+			))
+		})?;
 
 		// Atomic rename to avoid partial writes
 		#[cfg(unix)]
@@ -294,7 +323,11 @@ impl DaemonManager {
 			let perms = fs::Permissions::from_mode(0o600);
 
 			if let Err(e) = fs::set_permissions(&self.PidFilePath, perms) {
-				dev_log!("daemon", "warn: [Daemon] Failed to set PID file permissions: {}", e);
+				dev_log!(
+					"daemon",
+					"warn: [Daemon] Failed to set PID file permissions: {}",
+					e
+				);
 			}
 		}
 
@@ -317,14 +350,19 @@ impl DaemonManager {
 		}
 
 		// Read PID from file
-		let PidContent = fs::read_to_string(&self.PidFilePath)
-			.map_err(|e| AirError::FileSystem(format!("Failed to read PID file: {}", e)))?;
+		let PidContent =
+			fs::read_to_string(&self.PidFilePath).map_err(|e| {
+				AirError::FileSystem(format!("Failed to read PID file: {}", e))
+			})?;
 
 		// Parse PID content with checksum
 		let parts:Vec<&str> = PidContent.split('|').collect();
 
 		if parts.len() < 2 {
-			dev_log!("daemon", "warn: [Daemon] Invalid PID file format, treating as stale");
+			dev_log!(
+				"daemon",
+				"warn: [Daemon] Invalid PID file format, treating as stale"
+			);
 
 			self.CleanupStalePidFile().await?;
 
@@ -345,7 +383,11 @@ impl DaemonManager {
 
 			if let Some(ref cksum) = *CurrentChecksum {
 				if cksum != StoredChecksum {
-					dev_log!("daemon", "warn: [Daemon] PID file checksum mismatch, file may be corrupted"); // Don't automatically delete - could be a different daemon instance
+					dev_log!(
+						"daemon",
+						"warn: [Daemon] PID file checksum mismatch, file may \
+						 be corrupted"
+					); // Don't automatically delete - could be a different daemon instance
 
 					return Ok(true);
 				}
@@ -357,7 +399,11 @@ impl DaemonManager {
 
 		if !IsRunning {
 			// Clean up stale PID file with validation
-			dev_log!("daemon", "warn: [Daemon] Detected stale PID file for PID {}", pid);
+			dev_log!(
+				"daemon",
+				"warn: [Daemon] Detected stale PID file for PID {}",
+				pid
+			);
 
 			self.CleanupStalePidFile().await?;
 		}
@@ -372,7 +418,8 @@ impl DaemonManager {
 		{
 			use std::process::Command;
 
-			let output = Command::new("ps").arg("-p").arg(pid.to_string()).output();
+			let output =
+				Command::new("ps").arg("-p").arg(pid.to_string()).output();
 
 			match output {
 				Ok(output) => {
@@ -380,17 +427,20 @@ impl DaemonManager {
 						let stdout = String::from_utf8_lossy(&output.stdout);
 
 						// Validate it's actually an Air daemon process
-						stdout
-							.lines()
-							.skip(1)
-							.any(|line| line.contains("Air") || line.contains("daemon"))
+						stdout.lines().skip(1).any(|line| {
+							line.contains("Air") || line.contains("daemon")
+						})
 					} else {
 						false
 					}
 				},
 
 				Err(e) => {
-					dev_log!("daemon", "error: [Daemon] Failed to check process status: {}", e);
+					dev_log!(
+						"daemon",
+						"error: [Daemon] Failed to check process status: {}",
+						e
+					);
 
 					false
 				},
@@ -414,7 +464,9 @@ impl DaemonManager {
 						let stdout = String::from_utf8_lossy(&output.stdout);
 
 						stdout.lines().any(|line| {
-							line.contains(&pid.to_string()) && (line.contains("Air") || line.contains("daemon"))
+							line.contains(&pid.to_string())
+								&& (line.contains("Air")
+									|| line.contains("daemon"))
 						})
 					} else {
 						false
@@ -422,7 +474,11 @@ impl DaemonManager {
 				},
 
 				Err(e) => {
-					dev_log!("daemon", "error: [Daemon] Failed to check process status: {}", e);
+					dev_log!(
+						"daemon",
+						"error: [Daemon] Failed to check process status: {}",
+						e
+					);
 
 					false
 				},
@@ -439,7 +495,11 @@ impl DaemonManager {
 		// Verify the file is actually stale before deleting
 		let content = fs::read_to_string(&self.PidFilePath)
 			.map_err(|e| {
-				dev_log!("daemon", "warn: [Daemon] Cannot verify stale PID file: {}", e);
+				dev_log!(
+					"daemon",
+					"warn: [Daemon] Cannot verify stale PID file: {}",
+					e
+				);
 
 				return false;
 			})
@@ -449,9 +509,16 @@ impl DaemonManager {
 			if content.starts_with(|c:char| c.is_numeric()) {
 				// Clean up the stale PID file
 				if let Err(e) = fs::remove_file(&self.PidFilePath) {
-					dev_log!("daemon", "warn: [Daemon] Failed to remove stale PID file: {}", e);
+					dev_log!(
+						"daemon",
+						"warn: [Daemon] Failed to remove stale PID file: {}",
+						e
+					);
 
-					return Err(AirError::FileSystem(format!("Failed to remove stale PID file: {}", e)));
+					return Err(AirError::FileSystem(format!(
+						"Failed to remove stale PID file: {}",
+						e
+					)));
 				}
 
 				dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
@@ -479,19 +546,30 @@ impl DaemonManager {
 		if self.PidFilePath.exists() {
 			match fs::remove_file(&self.PidFilePath) {
 				Ok(_) => {
-					dev_log!("daemon", "[Daemon] PID file removed successfully");
+					dev_log!(
+						"daemon",
+						"[Daemon] PID file removed successfully"
+					);
 				},
 
 				Err(e) => {
-					dev_log!("daemon", "error: [Daemon] Failed to remove PID file: {}", e); // Don't fail entire operation if PID file cleanup fails
+					dev_log!(
+						"daemon",
+						"error: [Daemon] Failed to remove PID file: {}",
+						e
+					); // Don't fail entire operation if PID file cleanup fails
 
-					return Err(AirError::FileSystem(format!("Failed to remove PID file: {}", e)));
+					return Err(AirError::FileSystem(format!(
+						"Failed to remove PID file: {}",
+						e
+					)));
 				},
 			}
 		}
 
 		// Try to clean up any temporary files
-		let TempDir = PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
+		let TempDir =
+			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
 
 		if TempDir.exists() {
 			let _ = fs::remove_file(&TempDir);
@@ -522,7 +600,9 @@ impl DaemonManager {
 	}
 
 	/// Check if shutdown has been requested
-	pub async fn IsShutdownRequested(&self) -> bool { *self.ShutdownRequested.read().await }
+	pub async fn IsShutdownRequested(&self) -> bool {
+		*self.ShutdownRequested.read().await
+	}
 
 	/// Get daemon status with comprehensive health information
 	pub async fn GetStatus(&self) -> Result<DaemonStatus> {
@@ -531,9 +611,9 @@ impl DaemonManager {
 		let PidFileExists = self.PidFilePath.exists();
 
 		let pid = if PidFileExists {
-			fs::read_to_string(&self.PidFilePath)
-				.ok()
-				.and_then(|content| content.split('|').next().and_then(|s| s.trim().parse().ok()))
+			fs::read_to_string(&self.PidFilePath).ok().and_then(|content| {
+				content.split('|').next().and_then(|s| s.trim().parse().ok())
+			})
 		} else {
 			None
 		};
@@ -561,13 +641,15 @@ impl DaemonManager {
 			#[cfg(not(target_os = "windows"))]
 			Platform::Windows => {
 				Err(AirError::ServiceUnavailable(
-					"Windows service generation not available on this platform".to_string(),
+					"Windows service generation not available on this platform"
+						.to_string(),
 				))
 			},
 
 			Platform::Unknown => {
 				Err(AirError::ServiceUnavailable(
-					"Unknown platform, cannot generate service file".to_string(),
+					"Unknown platform, cannot generate service file"
+						.to_string(),
 				))
 			},
 		}
@@ -575,8 +657,12 @@ impl DaemonManager {
 
 	/// Generate systemd service file with comprehensive configuration
 	fn GenerateSystemdService(&self) -> Result<String> {
-		let ExePath = std::env::current_exe()
-			.map_err(|e| AirError::FileSystem(format!("Failed to get executable path: {}", e)))?;
+		let ExePath = std::env::current_exe().map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to get executable path: {}",
+				e
+			))
+		})?;
 
 		let user = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
@@ -789,7 +875,9 @@ WantedBy=multi-user.target
 			#[cfg(not(target_os = "windows"))]
 			Platform::Windows => {
 				Err(AirError::ServiceUnavailable(
-					"Windows service installation not available on this platform".to_string(),
+					"Windows service installation not available on this \
+					 platform"
+						.to_string(),
 				))
 			},
 
@@ -805,33 +893,50 @@ WantedBy=multi-user.target
 	async fn InstallSystemdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateSystemdService()?;
 
-		let ServiceFilePath = format!("/etc/systemd/system/{}.service", self.PlatformInfo.ServiceName);
+		let ServiceFilePath = format!(
+			"/etc/systemd/system/{}.service",
+			self.PlatformInfo.ServiceName
+		);
 
 		// Create temporary file for atomic write
 		let TempPath = format!("{}.tmp", ServiceFilePath);
 
 		// Validate service content
-		if !ServiceFileContent.contains("[Unit]") || !ServiceFileContent.contains("[Service]") {
-			return Err(AirError::Configuration("Generated service file is invalid".to_string()));
+		if !ServiceFileContent.contains("[Unit]")
+			|| !ServiceFileContent.contains("[Service]")
+		{
+			return Err(AirError::Configuration(
+				"Generated service file is invalid".to_string(),
+			));
 		}
 
 		// Write to temporary file first
-		fs::write(&TempPath, &ServiceFileContent)
-			.map_err(|e| AirError::FileSystem(format!("Failed to write temporary service file: {}", e)))?;
+		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to write temporary service file: {}",
+				e
+			))
+		})?;
 
 		// Atomic rename
 		#[cfg(unix)]
 		fs::rename(&TempPath, &ServiceFilePath).map_err(|e| {
 			let _ = fs::remove_file(&TempPath);
 
-			AirError::FileSystem(format!("Failed to rename service file: {}", e))
+			AirError::FileSystem(format!(
+				"Failed to rename service file: {}",
+				e
+			))
 		})?;
 
 		#[cfg(not(unix))]
 		fs::rename(&TempPath, &ServiceFilePath).map_err(|e| {
 			let _ = fs::remove_file(&TempPath);
 
-			AirError::FileSystem(format!("Failed to rename service file: {}", e))
+			AirError::FileSystem(format!(
+				"Failed to rename service file: {}",
+				e
+			))
 		})?;
 
 		// Set proper permissions
@@ -843,15 +948,27 @@ WantedBy=multi-user.target
 
 			fs::set_permissions(&ServiceFilePath, perms)
 				.map_err(|e| {
-					dev_log!("daemon", "error: [Daemon] Failed to set service file permissions: {}", e);
+					dev_log!(
+						"daemon",
+						"error: [Daemon] Failed to set service file \
+						 permissions: {}",
+						e
+					);
 				})
 				.ok();
 		}
 
-		dev_log!("daemon", "[Daemon] Systemd service installed at {}", ServiceFilePath);
+		dev_log!(
+			"daemon",
+			"[Daemon] Systemd service installed at {}",
+			ServiceFilePath
+		);
 
 		// Run daemon-reload to notify systemd
-		let _ = tokio::process::Command::new("systemctl").args(["daemon-reload"]).output().await;
+		let _ = tokio::process::Command::new("systemctl")
+			.args(["daemon-reload"])
+			.output()
+			.await;
 
 		Ok(())
 	}
@@ -860,19 +977,30 @@ WantedBy=multi-user.target
 	async fn InstallLaunchdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateLaunchdService()?;
 
-		let ServiceFilePath = format!("/Library/LaunchDaemons/{}.plist", self.PlatformInfo.ServiceName);
+		let ServiceFilePath = format!(
+			"/Library/LaunchDaemons/{}.plist",
+			self.PlatformInfo.ServiceName
+		);
 
 		// Create temporary file for atomic write
 		let TempPath = format!("{}.tmp", ServiceFilePath);
 
 		// Validate plist content
-		if !ServiceFileContent.contains("<?xml") || !ServiceFileContent.contains("<!DOCTYPE plist") {
-			return Err(AirError::Configuration("Generated plist file is invalid".to_string()));
+		if !ServiceFileContent.contains("<?xml")
+			|| !ServiceFileContent.contains("<!DOCTYPE plist")
+		{
+			return Err(AirError::Configuration(
+				"Generated plist file is invalid".to_string(),
+			));
 		}
 
 		// Write to temporary file first
-		fs::write(&TempPath, &ServiceFileContent)
-			.map_err(|e| AirError::FileSystem(format!("Failed to write temporary plist file: {}", e)))?;
+		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to write temporary plist file: {}",
+				e
+			))
+		})?;
 
 		// Atomic rename
 		#[cfg(unix)]
@@ -898,12 +1026,21 @@ WantedBy=multi-user.target
 
 			fs::set_permissions(&ServiceFilePath, perms)
 				.map_err(|e| {
-					dev_log!("daemon", "error: [Daemon] Failed to set plist file permissions: {}", e);
+					dev_log!(
+						"daemon",
+						"error: [Daemon] Failed to set plist file \
+						 permissions: {}",
+						e
+					);
 				})
 				.ok();
 		}
 
-		dev_log!("daemon", "[Daemon] Launchd service installed at {}", ServiceFilePath);
+		dev_log!(
+			"daemon",
+			"[Daemon] Launchd service installed at {}",
+			ServiceFilePath
+		);
 
 		// No need to load immediately - launchd will pick it up automatically
 		// User can run: sudo launchctl load -w
@@ -924,29 +1061,43 @@ WantedBy=multi-user.target
 
 		let ServiceDir = "C:\\ProgramData\\Air";
 
-		let ServiceFilePath = format!("{}\\{}.xml", ServiceDir, self.PlatformInfo.ServiceName);
+		let ServiceFilePath =
+			format!("{}\\{}.xml", ServiceDir, self.PlatformInfo.ServiceName);
 
 		// Create directory if it doesn't exist
-		fs::create_dir_all(&ServiceDir)
-			.map_err(|e| AirError::FileSystem(format!("Failed to create service directory: {}", e)))?;
+		fs::create_dir_all(&ServiceDir).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to create service directory: {}",
+				e
+			))
+		})?;
 
 		// Create temporary file for atomic write
 		let TempPath = format!("{}.tmp", ServiceFilePath);
 
 		// Validate service content
 		if !ServiceFileContent.contains("<service>") {
-			return Err(AirError::Configuration("Generated service file is invalid".to_string()));
+			return Err(AirError::Configuration(
+				"Generated service file is invalid".to_string(),
+			));
 		}
 
 		// Write to temporary file first
-		fs::write(&TempPath, &ServiceFileContent)
-			.map_err(|e| AirError::FileSystem(format!("Failed to write temporary service file: {}", e)))?;
+		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to write temporary service file: {}",
+				e
+			))
+		})?;
 
 		// Atomic rename
 		fs::rename(&TempPath, &ServiceFilePath).map_err(|e| {
 			let _ = fs::remove_file(&TempPath);
 
-			AirError::FileSystem(format!("Failed to rename service file: {}", e))
+			AirError::FileSystem(format!(
+				"Failed to rename service file: {}",
+				e
+			))
 		})?;
 
 		dev_log!(
@@ -959,8 +1110,11 @@ WantedBy=multi-user.target
 
 		dev_log!(
 			"daemon",
-			"[Daemon]   sc create AirDaemon binPath= \"{}\" DisplayName= \"Air Daemon\"",
-			std::env::current_exe().unwrap_or_else(|_| "air.exe".into()).display()
+			"[Daemon]   sc create AirDaemon binPath= \"{}\" DisplayName= \
+			 \"Air Daemon\"",
+			std::env::current_exe()
+				.unwrap_or_else(|_| "air.exe".into())
+				.display()
 		);
 
 		dev_log!("daemon", "[Daemon]   sc config AirDaemon start= auto");
@@ -985,7 +1139,9 @@ WantedBy=multi-user.target
 			#[cfg(not(target_os = "windows"))]
 			Platform::Windows => {
 				Err(AirError::ServiceUnavailable(
-					"Windows service uninstallation not available on this platform".to_string(),
+					"Windows service uninstallation not available on this \
+					 platform"
+						.to_string(),
 				))
 			},
 
@@ -999,7 +1155,10 @@ WantedBy=multi-user.target
 
 	/// Uninstall systemd service with proper coordination
 	async fn UninstallSystemdService(&self) -> Result<()> {
-		let ServiceFilePath = format!("/etc/systemd/system/{}.service", self.PlatformInfo.ServiceName);
+		let ServiceFilePath = format!(
+			"/etc/systemd/system/{}.service",
+			self.PlatformInfo.ServiceName
+		);
 
 		// Stop service first if running
 		let _ = tokio::process::Command::new("systemctl")
@@ -1017,11 +1176,18 @@ WantedBy=multi-user.target
 		if fs::remove_file(&ServiceFilePath).is_ok() {
 			dev_log!("daemon", "[Daemon] Systemd service file removed");
 		} else {
-			dev_log!("daemon", "warn: [Daemon] Service file {} not found", ServiceFilePath);
+			dev_log!(
+				"daemon",
+				"warn: [Daemon] Service file {} not found",
+				ServiceFilePath
+			);
 		}
 
 		// Reload systemd
-		let _ = tokio::process::Command::new("systemctl").args(["daemon-reload"]).output().await;
+		let _ = tokio::process::Command::new("systemctl")
+			.args(["daemon-reload"])
+			.output()
+			.await;
 
 		dev_log!("daemon", "[Daemon] Systemd service uninstalled");
 
@@ -1030,7 +1196,10 @@ WantedBy=multi-user.target
 
 	/// Uninstall launchd service with proper coordination
 	async fn UninstallLaunchdService(&self) -> Result<()> {
-		let ServiceFilePath = format!("/Library/LaunchDaemons/{}.plist", self.PlatformInfo.ServiceName);
+		let ServiceFilePath = format!(
+			"/Library/LaunchDaemons/{}.plist",
+			self.PlatformInfo.ServiceName
+		);
 
 		// Unload service first
 		let _ = tokio::process::Command::new("launchctl")
@@ -1042,7 +1211,11 @@ WantedBy=multi-user.target
 		if fs::remove_file(&ServiceFilePath).is_ok() {
 			dev_log!("daemon", "[Daemon] Launchd service file removed");
 		} else {
-			dev_log!("daemon", "warn: [Daemon] Service file {} not found", ServiceFilePath);
+			dev_log!(
+				"daemon",
+				"warn: [Daemon] Service file {} not found",
+				ServiceFilePath
+			);
 		}
 
 		dev_log!("daemon", "[Daemon] Launchd service uninstalled");
@@ -1057,13 +1230,23 @@ WantedBy=multi-user.target
 	/// Control Manager (SCM).
 	#[cfg(target_os = "windows")]
 	async fn UninstallWindowsService(&self) -> Result<()> {
-		let ServiceFilePath = format!("C:\\ProgramData\\Air\\{}.xml", self.PlatformInfo.ServiceName);
+		let ServiceFilePath = format!(
+			"C:\\ProgramData\\Air\\{}.xml",
+			self.PlatformInfo.ServiceName
+		);
 
 		// Remove the configuration file
 		if fs::remove_file(&ServiceFilePath).is_ok() {
-			dev_log!("daemon", "[Daemon] Windows service configuration removed");
+			dev_log!(
+				"daemon",
+				"[Daemon] Windows service configuration removed"
+			);
 		} else {
-			dev_log!("daemon", "warn: [Daemon] Service file {} not found", ServiceFilePath);
+			dev_log!(
+				"daemon",
+				"warn: [Daemon] Service file {} not found",
+				ServiceFilePath
+			);
 		}
 
 		dev_log!("daemon", "[Daemon] To unregister the service, run:");

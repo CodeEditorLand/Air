@@ -21,7 +21,10 @@ async fn test_land_dns_resolver_localhost() {
 	let resolver = Mist::resolver::land_resolver(port);
 
 	// Test that code.editor.land resolves to localhost
-	let lookup = resolver.lookup_ip("code.editor.land").await.expect("DNS lookup failed");
+	let lookup = resolver
+		.lookup_ip("code.editor.land")
+		.await
+		.expect("DNS lookup failed");
 
 	let resolved_ips:Vec<_> = lookup.iter().collect();
 
@@ -62,7 +65,11 @@ async fn test_land_dns_resolver_wildcard() {
 
 		println!("Resolved IPs for {}: {:?}", domain, resolved_ips);
 
-		assert!(!resolved_ips.is_empty(), "{} should resolve to at least one IP", domain);
+		assert!(
+			!resolved_ips.is_empty(),
+			"{} should resolve to at least one IP",
+			domain
+		);
 
 		assert!(
 			resolved_ips.iter().all(|ip| ip.is_loopback()),
@@ -85,7 +92,10 @@ async fn test_ip_validation_blocks_non_localhost_for_editor_land() {
 	let resolver = Mist::resolver::land_resolver(port);
 
 	// Query editor.land domain
-	let lookup = resolver.lookup_ip("code.editor.land").await.expect("DNS lookup failed");
+	let lookup = resolver
+		.lookup_ip("code.editor.land")
+		.await
+		.expect("DNS lookup failed");
 
 	// Verify ALL returned IPs are loopback
 	let mut all_loopback = true;
@@ -94,16 +104,22 @@ async fn test_ip_validation_blocks_non_localhost_for_editor_land() {
 		if !ip.is_loopback() {
 			all_loopback = false;
 
-			println!("SECURITY WARNING: editor.land resolved to non-loopback IP: {}", ip);
+			println!(
+				"SECURITY WARNING: editor.land resolved to non-loopback IP: {}",
+				ip
+			);
 		}
 	}
 
 	assert!(
 		all_loopback,
-		"SECURITY: editor.land domains must only resolve to loopback addresses (127.x.x.x)"
+		"SECURITY: editor.land domains must only resolve to loopback \
+		 addresses (127.x.x.x)"
 	);
 
-	println!("Security check passed: All editor.land IPs are loopback addresses");
+	println!(
+		"Security check passed: All editor.land IPs are loopback addresses"
+	);
 }
 
 #[tokio::test]
@@ -162,12 +178,18 @@ async fn test_resolver_caching() {
 	let resolver = Mist::resolver::land_resolver(port);
 
 	// First query
-	let lookup1 = resolver.lookup_ip("code.editor.land").await.expect("DNS lookup failed");
+	let lookup1 = resolver
+		.lookup_ip("code.editor.land")
+		.await
+		.expect("DNS lookup failed");
 
 	let ips1:Vec<_> = lookup1.iter().collect();
 
 	// Second query (should be cached)
-	let lookup2 = resolver.lookup_ip("code.editor.land").await.expect("DNS lookup failed");
+	let lookup2 = resolver
+		.lookup_ip("code.editor.land")
+		.await
+		.expect("DNS lookup failed");
 
 	let ips2:Vec<_> = lookup2.iter().collect();
 
@@ -175,7 +197,11 @@ async fn test_resolver_caching() {
 
 	println!("Second query IPs: {:?}", ips2);
 
-	assert_eq!(ips1.len(), ips2.len(), "Cached queries should return same number of IPs");
+	assert_eq!(
+		ips1.len(),
+		ips2.len(),
+		"Cached queries should return same number of IPs"
+	);
 
 	println!("Resolver caching works correctly");
 }
@@ -245,9 +271,15 @@ async fn test_resolver_port_configuration() {
 	let resolver = Mist::resolver::land_resolver(port);
 
 	// Verify resolver works
-	let lookup = resolver.lookup_ip("code.editor.land").await.expect("DNS lookup failed");
+	let lookup = resolver
+		.lookup_ip("code.editor.land")
+		.await
+		.expect("DNS lookup failed");
 
-	assert!(!lookup.iter().collect::<Vec<_>>().is_empty(), "Resolver should resolve domains");
+	assert!(
+		!lookup.iter().collect::<Vec<_>>().is_empty(),
+		"Resolver should resolve domains"
+	);
 
 	println!("Resolver configured with port {}: OK", port);
 }
@@ -349,7 +381,10 @@ async fn test_resolver_timeout_handling() {
 
 	assert!(result.is_ok(), "Query should succeed");
 
-	assert!(elapsed < Duration::from_secs(5), "Query should complete in under 5 seconds");
+	assert!(
+		elapsed < Duration::from_secs(5),
+		"Query should complete in under 5 seconds"
+	);
 }
 
 #[tokio::test]
@@ -399,7 +434,11 @@ async fn test_resolver_multiple_domains_batch() {
 
 		println!("Resolved {}: {:?}", domain, ips);
 
-		assert!(!ips.is_empty(), "{} should resolve to at least one IP", domain);
+		assert!(
+			!ips.is_empty(),
+			"{} should resolve to at least one IP",
+			domain
+		);
 	}
 
 	println!("Batch resolution test completed successfully");

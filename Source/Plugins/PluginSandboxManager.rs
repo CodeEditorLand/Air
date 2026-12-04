@@ -14,10 +14,18 @@ pub struct PluginSandboxManager {
 
 impl PluginSandboxManager {
 	/// Create a new sandbox manager
-	pub fn new() -> Self { Self { sandboxes:Arc::new(RwLock::new(HashMap::new())) } }
+	pub fn new() -> Self {
+		Self { sandboxes:Arc::new(RwLock::new(HashMap::new())) }
+	}
 
 	/// Create a sandbox for a plugin
-	pub async fn create_sandbox(&self, plugin_id:String, config:PluginSandboxConfig) -> Result<()> {
+	pub async fn create_sandbox(
+		&self,
+
+		plugin_id:String,
+
+		config:PluginSandboxConfig,
+	) -> Result<()> {
 		let mut sandboxes = self.sandboxes.write().await;
 
 		sandboxes.insert(plugin_id, config);
@@ -26,7 +34,11 @@ impl PluginSandboxManager {
 	}
 
 	/// Get sandbox configuration
-	pub async fn get_sandbox(&self, plugin_id:&str) -> Option<PluginSandboxConfig> {
+	pub async fn get_sandbox(
+		&self,
+
+		plugin_id:&str,
+	) -> Option<PluginSandboxConfig> {
 		let sandboxes = self.sandboxes.read().await;
 
 		sandboxes.get(plugin_id).cloned()

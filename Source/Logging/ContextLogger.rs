@@ -69,7 +69,11 @@ impl ContextLogger {
 	}
 
 	/// Set sensitive data filter configuration
-	pub fn WithSensitiveFilter(mut self, Config:SensitiveDataConfig) -> Result<Self> {
+	pub fn WithSensitiveFilter(
+		mut self,
+
+		Config:SensitiveDataConfig,
+	) -> Result<Self> {
 		self.sensitive_filter = Arc::new(SensitiveDataFilter::new(Config)?);
 
 		Ok(self)
@@ -78,14 +82,17 @@ impl ContextLogger {
 	/// Initialize the logging system with tracing
 	pub fn Initialize(&self) -> Result<()> {
 		// Check if already initialized
-		let mut initialized = self.initialized.lock().unwrap_or_else(|e| e.into_inner());
+		let mut initialized =
+			self.initialized.lock().unwrap_or_else(|e| e.into_inner());
 
 		if *initialized {
 			return Ok(());
 		}
 
 		let filter = tracing_subscriber::EnvFilter::from_default_env()
-			.add_directive(tracing_subscriber::filter::LevelFilter::INFO.into());
+			.add_directive(
+				tracing_subscriber::filter::LevelFilter::INFO.into(),
+			);
 
 		if self.json_output {
 			// JSON output format
@@ -100,19 +107,24 @@ impl ContextLogger {
 				.with_ansi(false)
 				.with_span_events(FmtSpan::FULL);
 
-			let registry = tracing_subscriber::registry().with(filter).with(fmt_layer);
+			let registry =
+				tracing_subscriber::registry().with(filter).with(fmt_layer);
 
 			// Set up log file if specified
 			if let Some(ref log_path) = self.log_file_path {
-				let log_dir = std::path::Path::new(log_path).parent().unwrap_or(std::path::Path::new("."));
+				let log_dir = std::path::Path::new(log_path)
+					.parent()
+					.unwrap_or(std::path::Path::new("."));
 
 				let log_file = std::path::Path::new(log_path)
 					.file_name()
 					.unwrap_or(std::ffi::OsStr::new("Air.log"));
 
-				let file_appender = tracing_appender::rolling::daily(log_dir, log_file);
+				let file_appender =
+					tracing_appender::rolling::daily(log_dir, log_file);
 
-				let (non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
+				let (non_blocking, _guard) =
+					tracing_appender::non_blocking(file_appender);
 
 				let file_layer = tracing_subscriber::fmt::layer()
 					.json()
@@ -139,19 +151,24 @@ impl ContextLogger {
 				.with_ansi(true)
 				.with_span_events(FmtSpan::NEW | FmtSpan::CLOSE);
 
-			let registry = tracing_subscriber::registry().with(filter).with(fmt_layer);
+			let registry =
+				tracing_subscriber::registry().with(filter).with(fmt_layer);
 
 			// Set up log file if specified
 			if let Some(ref log_path) = self.log_file_path {
-				let log_dir = std::path::Path::new(log_path).parent().unwrap_or(std::path::Path::new("."));
+				let log_dir = std::path::Path::new(log_path)
+					.parent()
+					.unwrap_or(std::path::Path::new("."));
 
 				let log_file = std::path::Path::new(log_path)
 					.file_name()
 					.unwrap_or(std::ffi::OsStr::new("Air.log"));
 
-				let file_appender = tracing_appender::rolling::daily(log_dir, log_file);
+				let file_appender =
+					tracing_appender::rolling::daily(log_dir, log_file);
 
-				let (non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
+				let (non_blocking, _guard) =
+					tracing_appender::non_blocking(file_appender);
 
 				let file_layer = tracing_subscriber::fmt::layer()
 					.with_target(true)
@@ -168,7 +185,11 @@ impl ContextLogger {
 		}
 
 		*initialized = true;
-		dev_log!("air", "[Logging] ContextLogger initialized - JSON output: {}", self.json_output);
+		dev_log!(
+			"air",
+			"[Logging] ContextLogger initialized - JSON output: {}",
+			self.json_output
+		);
 
 		Ok(())
 	}
@@ -250,12 +271,19 @@ impl ContextLogger {
 	}
 }
 
-static LOGGER_INSTANCE:std::sync::OnceLock<ContextLogger> = std::sync::OnceLock::new();
+static LOGGER_INSTANCE:std::sync::OnceLock<ContextLogger> =
+	std::sync::OnceLock::new();
 
-pub fn GetLogger() -> &'static ContextLogger { LOGGER_INSTANCE.get_or_init(|| ContextLogger::New(false, None)) }
+pub fn GetLogger() -> &'static ContextLogger {
+	LOGGER_INSTANCE.get_or_init(|| ContextLogger::New(false, None))
+}
 
 /// Initialize the global context logger
-pub fn InitializeLogger(json_output:bool, log_file_path:Option<String>) -> Result<()> {
+pub fn InitializeLogger(
+	json_output:bool,
+
+	log_file_path:Option<String>,
+) -> Result<()> {
 	let logger = ContextLogger::New(json_output, log_file_path);
 
 	logger.Initialize()?;
@@ -275,7 +303,11 @@ pub fn InitializeLoggerWithRotation(
 
 	sensitive_config:Option<SensitiveDataConfig>,
 ) -> Result<()> {
-	let mut logger = ContextLogger::WithRotation(json_output, log_file_path, rotation_config)?;
+	let mut logger = ContextLogger::WithRotation(
+		json_output,
+		log_file_path,
+		rotation_config,
+	)?;
 
 	if let Some(sensitive_config) = sensitive_config {
 		logger = logger.WithSensitiveFilter(sensitive_config)?;

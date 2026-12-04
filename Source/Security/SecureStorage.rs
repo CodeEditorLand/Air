@@ -103,7 +103,11 @@ impl Struct {
 	}
 
 	/// Generate a secure master key from password using PBKDF2
-	pub fn DeriveKeyFromPassword(password:&str, salt:Option<&[u8]>) -> (Vec<u8>, [u8; 16]) {
+	pub fn DeriveKeyFromPassword(
+		password:&str,
+
+		salt:Option<&[u8]>,
+	) -> (Vec<u8>, [u8; 16]) {
 		const N_ITERATIONS:u32 = 100_000;
 
 		const CREDENTIAL_LEN:usize = 32;
@@ -199,15 +203,19 @@ impl Struct {
 
 		match storage.get(key) {
 			Some(encrypted) => {
-				let nonce = STANDARD
-					.decode(&encrypted.nonce)
-					.map_err(|e| AirError::Internal(format!("Failed to decode nonce: {}", e)))?;
+				let nonce = STANDARD.decode(&encrypted.nonce).map_err(|e| {
+					AirError::Internal(format!("Failed to decode nonce: {}", e))
+				})?;
 
-				let salt = STANDARD
-					.decode(&encrypted.salt)
-					.map_err(|e| AirError::Internal(format!("Failed to decode salt: {}", e)))?;
+				let salt = STANDARD.decode(&encrypted.salt).map_err(|e| {
+					AirError::Internal(format!("Failed to decode salt: {}", e))
+				})?;
 
-				let credential = self.DecryptCredential(&encrypted.cipher_text, &nonce, &salt)?;
+				let credential = self.DecryptCredential(
+					&encrypted.cipher_text,
+					&nonce,
+					&salt,
+				)?;
 
 				// Log credential retrieval event (without exposing the
 				// credential)
@@ -240,7 +248,15 @@ impl Struct {
 	}
 
 	/// Encrypt credential data using AES-GCM
-	fn EncryptCredential(&self, data:&str, nonce:&[u8; 12], salt:&[u8; 16]) -> Result<String> {
+	fn EncryptCredential(
+		&self,
+
+		data:&str,
+
+		nonce:&[u8; 12],
+
+		salt:&[u8; 16],
+	) -> Result<String> {
 		// Derive a subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
 
@@ -263,14 +279,27 @@ impl Struct {
 	}
 
 	/// Decrypt credential data
-	fn DecryptCredential(&self, cipher_text:&str, nonce:&[u8], salt:&[u8]) -> Result<String> {
+	fn DecryptCredential(
+		&self,
+
+		cipher_text:&str,
+
+		nonce:&[u8],
+
+		salt:&[u8],
+	) -> Result<String> {
 		// Derive the subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
 
 		let encrypted_bytes = match standard_decode(cipher_text) {
 			Ok(bytes) => bytes,
 
-			Err(e) => return Err(AirError::Internal(format!("Failed to decode cipher text: {}", e))),
+			Err(e) => {
+				return Err(AirError::Internal(format!(
+					"Failed to decode cipher text: {}",
+					e
+				)));
+			},
 		};
 
 		let mut result = Vec::with_capacity(encrypted_bytes.len());
@@ -288,7 +317,12 @@ impl Struct {
 		match String::from_utf8(result) {
 			Ok(s) => Ok(s),
 
-			Err(e) => Err(AirError::Internal(format!("Failed to decode decrypted data: {}", e))),
+			Err(e) => {
+				Err(AirError::Internal(format!(
+					"Failed to decode decrypted data: {}",
+					e
+				)))
+			},
 		}
 	}
 
@@ -312,7 +346,11 @@ impl Struct {
 	}
 
 	/// Rotate the master key and re-encrypt all credentials
-	pub async fn RotateMasterKey(&self, new_master_key:Vec<u8>) -> Result<KeyRotationResult> {
+	pub async fn RotateMasterKey(
+		&self,
+
+		new_master_key:Vec<u8>,
+	) -> Result<KeyRotationResult> {
 		let old_key_version = self.key_version;
 
 		let credentials_rotated = 0;
@@ -347,16 +385,29 @@ impl Struct {
 
 			ClientId:None,
 
-			Details:format!("Master key rotated from version {} to {}", old_key_version, old_key_version + 1),
+			Details:format!(
+				"Master key rotated from version {} to {}",
+				old_key_version,
+				old_key_version + 1
+			),
 
 			Metadata:{
 				let mut meta = HashMap::new();
 
-				meta.insert("old_key_version".to_string(), old_key_version.to_string());
+				meta.insert(
+					"old_key_version".to_string(),
+					old_key_version.to_string(),
+				);
 
-				meta.insert("new_key_version".to_string(), (old_key_version + 1).to_string());
+				meta.insert(
+					"new_key_version".to_string(),
+					(old_key_version + 1).to_string(),
+				);
 
-				meta.insert("credentials_rotated".to_string(), credentials_to_rotate.len().to_string());
+				meta.insert(
+					"credentials_rotated".to_string(),
+					credentials_to_rotate.len().to_string(),
+				);
 
 				meta
 			},
@@ -467,5 +518,8 @@ fn zeroize(bytes:&mut SecureBytesType) {
 
 	// If bytes are shared (Arc count > 1), we can't zeroize here
 	// The Drop implementation will handle it when the last reference is dropped
-	dev_log!("security", "[Security] Zeroized secure bytes (immediate cleanup requested)");
+	dev_log!(
+		"security",
+		"[Security] Zeroized secure bytes (immediate cleanup requested)"
+	);
 }

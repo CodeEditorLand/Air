@@ -304,7 +304,9 @@ pub enum AirError {
 }
 
 impl From<config::ConfigError> for AirError {
-	fn from(err:config::ConfigError) -> Self { AirError::Configuration(err.to_string()) }
+	fn from(err:config::ConfigError) -> Self {
+		AirError::Configuration(err.to_string())
+	}
 }
 
 impl From<reqwest::Error> for AirError {
@@ -312,27 +314,39 @@ impl From<reqwest::Error> for AirError {
 }
 
 impl From<std::io::Error> for AirError {
-	fn from(err:std::io::Error) -> Self { AirError::FileSystem(err.to_string()) }
+	fn from(err:std::io::Error) -> Self {
+		AirError::FileSystem(err.to_string())
+	}
 }
 
 impl From<tonic::transport::Error> for AirError {
-	fn from(err:tonic::transport::Error) -> Self { AirError::gRPC(err.to_string()) }
+	fn from(err:tonic::transport::Error) -> Self {
+		AirError::gRPC(err.to_string())
+	}
 }
 
 impl From<serde_json::Error> for AirError {
-	fn from(err:serde_json::Error) -> Self { AirError::Serialization(err.to_string()) }
+	fn from(err:serde_json::Error) -> Self {
+		AirError::Serialization(err.to_string())
+	}
 }
 
 impl From<toml::de::Error> for AirError {
-	fn from(err:toml::de::Error) -> Self { AirError::Serialization(err.to_string()) }
+	fn from(err:toml::de::Error) -> Self {
+		AirError::Serialization(err.to_string())
+	}
 }
 
 impl From<uuid::Error> for AirError {
-	fn from(err:uuid::Error) -> Self { AirError::Internal(format!("UUID error: {}", err)) }
+	fn from(err:uuid::Error) -> Self {
+		AirError::Internal(format!("UUID error: {}", err))
+	}
 }
 
 impl From<tokio::task::JoinError> for AirError {
-	fn from(err:tokio::task::JoinError) -> Self { AirError::Internal(format!("Task join error: {}", err)) }
+	fn from(err:tokio::task::JoinError) -> Self {
+		AirError::Internal(format!("Task join error: {}", err))
+	}
 }
 
 impl From<&str> for AirError {
@@ -343,9 +357,17 @@ impl From<String> for AirError {
 	fn from(err:String) -> Self { AirError::Internal(err) }
 }
 
-impl From<(crate::HealthCheck::HealthStatus::HealthStatus, Option<String>)> for AirError {
-	fn from((status, message):(crate::HealthCheck::HealthStatus::HealthStatus, Option<String>)) -> Self {
-		let msg = message.unwrap_or_else(|| format!("Health check failed: {:?}", status));
+impl From<(crate::HealthCheck::HealthStatus::HealthStatus, Option<String>)>
+	for AirError
+{
+	fn from(
+		(status, message):(
+			crate::HealthCheck::HealthStatus::HealthStatus,
+			Option<String>,
+		),
+	) -> Self {
+		let msg = message
+			.unwrap_or_else(|| format!("Health check failed: {:?}", status));
 
 		AirError::ServiceUnavailable(msg)
 	}
@@ -387,7 +409,9 @@ pub mod Utility {
 	/// let id = GenerateRequestIdWithPrefix("auth");
 	/// // Returns: "auth-550e8400-e29b-41d4-a716-446655440000"
 	/// ```
-	pub fn GenerateRequestIdWithPrefix(Prefix:&str) -> String { format!("{}-{}", Prefix, uuid::Uuid::new_v4()) }
+	pub fn GenerateRequestIdWithPrefix(Prefix:&str) -> String {
+		format!("{}-{}", Prefix, uuid::Uuid::new_v4())
+	}
 
 	/// Get current timestamp in milliseconds since UNIX epoch
 	///
@@ -418,13 +442,16 @@ pub mod Utility {
 	///
 	/// ISO 8601 formatted string or "Invalid timestamp" on error
 	pub fn TimestampToISO8601(Millis:u64) -> String {
-		match std::time::UNIX_EPOCH.checked_add(std::time::Duration::from_millis(Millis)) {
+		match std::time::UNIX_EPOCH
+			.checked_add(std::time::Duration::from_millis(Millis))
+		{
 			Some(Time) => {
 				use std::time::SystemTime;
 
 				match SystemTime::try_from(Time) {
 					Ok(SystemTime) => {
-						let DateTime:chrono::DateTime<chrono::Utc> = SystemTime.into();
+						let DateTime:chrono::DateTime<chrono::Utc> =
+							SystemTime.into();
 
 						DateTime.to_rfc3339()
 					},
@@ -459,7 +486,9 @@ pub mod Utility {
 
 		// Length check
 		if Path.len() > 4096 {
-			return Err(AirError::Validation("Path too long (max: 4096 characters)".to_string()));
+			return Err(AirError::Validation(
+				"Path too long (max: 4096 characters)".to_string(),
+			));
 		}
 
 		// Path traversal check
@@ -475,12 +504,16 @@ pub mod Utility {
 			// Additional Windows-specific checks could be added here
 		} else if Path.contains('\\') {
 			// On Unix, backslashes are unusual
-			return Err(AirError::Validation("Path contains backslash on Unix".to_string()));
+			return Err(AirError::Validation(
+				"Path contains backslash on Unix".to_string(),
+			));
 		}
 
 		// Null character check
 		if Path.contains('\0') {
-			return Err(AirError::Validation("Path contains null character".to_string()));
+			return Err(AirError::Validation(
+				"Path contains null character".to_string(),
+			));
 		}
 
 		Ok(())
@@ -507,17 +540,23 @@ pub mod Utility {
 
 		// Length check
 		if URL.len() > 2048 {
-			return Err(AirError::Validation("URL too long (max: 2048 characters)".to_string()));
+			return Err(AirError::Validation(
+				"URL too long (max: 2048 characters)".to_string(),
+			));
 		}
 
 		// Basic scheme check
 		if !URL.starts_with("http://") && !URL.starts_with("https://") {
-			return Err(AirError::Validation("URL must start with http:// or https://".to_string()));
+			return Err(AirError::Validation(
+				"URL must start with http:// or https://".to_string(),
+			));
 		}
 
 		// Null character check
 		if URL.contains('\0') {
-			return Err(AirError::Validation("URL contains null character".to_string()));
+			return Err(AirError::Validation(
+				"URL contains null character".to_string(),
+			));
 		}
 
 		// FUTURE: More comprehensive validation using url crate for full RFC
@@ -534,7 +573,13 @@ pub mod Utility {
 	/// * `value` - The string to validate
 	/// * `min_len` - Minimum allowed length (inclusive)
 	/// * `MaxLength` - Maximum allowed length (inclusive)
-	pub fn ValidateStringLength(Value:&str, MinLen:usize, MaxLen:usize) -> Result<()> {
+	pub fn ValidateStringLength(
+		Value:&str,
+
+		MinLen:usize,
+
+		MaxLen:usize,
+	) -> Result<()> {
 		if Value.len() < MinLen {
 			return Err(AirError::Validation(format!(
 				"String too short (min: {}, got: {})",
@@ -591,10 +636,12 @@ pub mod Utility {
 	/// Sanitized string safe for logging.
 	pub fn SanitizeForLogging(Value:&str, MaxLength:usize) -> String {
 		// Truncate if too long
-		let Truncated = if Value.len() > MaxLength { &Value[..MaxLength] } else { Value };
+		let Truncated =
+			if Value.len() > MaxLength { &Value[..MaxLength] } else { Value };
 
 		// Remove or escape sensitive patterns
-		let Sanitized = Truncated.replace('\n', " ").replace('\r', " ").replace('\t', " ");
+		let Sanitized =
+			Truncated.replace('\n', " ").replace('\r', " ").replace('\t', " ");
 
 		// If we truncated, add indicator
 		if Value.len() > MaxLength {
@@ -617,7 +664,13 @@ pub mod Utility {
 	/// # Returns
 	///
 	/// Calculated delay in milliseconds with jitter applied.
-	pub fn CalculateBackoffDelay(Attempt:u32, BaseDelayMs:u64, MaxDelayMs:u64) -> u64 {
+	pub fn CalculateBackoffDelay(
+		Attempt:u32,
+
+		BaseDelayMs:u64,
+
+		MaxDelayMs:u64,
+	) -> u64 {
 		// Calculate exponential delay: base * 2^attempt
 		let ExponentialDelay = BaseDelayMs * 2u64.pow(Attempt);
 
@@ -703,14 +756,16 @@ pub mod Utility {
 			let start = pos;
 
 			while pos < input.len()
-				&& (input.chars().nth(pos).unwrap().is_ascii_digit() || input.chars().nth(pos).unwrap() == '.')
+				&& (input.chars().nth(pos).unwrap().is_ascii_digit()
+					|| input.chars().nth(pos).unwrap() == '.')
 			{
 				pos += 1;
 			}
 
 			if start == pos {
 				return Err(AirError::Internal(format!(
-					"Invalid duration format: expected number at position {} in '{}'",
+					"Invalid duration format: expected number at position {} \
+					 in '{}'",
 					pos, DurationStr
 				)));
 			}
@@ -718,7 +773,10 @@ pub mod Utility {
 			let num_str = &input[start..pos];
 
 			let num_value:f64 = num_str.parse().map_err(|_| {
-				AirError::Internal(format!("Invalid number '{}' in duration '{}'", num_str, DurationStr))
+				AirError::Internal(format!(
+					"Invalid number '{}' in duration '{}'",
+					num_str, DurationStr
+				))
 			})?;
 
 			// Extract the unit part
@@ -752,7 +810,8 @@ pub mod Utility {
 
 				_ => {
 					return Err(AirError::Internal(format!(
-						"Invalid duration unit '{}', expected one of: ms, s, m, h",
+						"Invalid duration unit '{}', expected one of: ms, s, \
+						 m, h",
 						unit
 					)));
 				},

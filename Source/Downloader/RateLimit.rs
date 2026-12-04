@@ -35,7 +35,15 @@ impl TokenBucket {
 
 		let capacity = refill_rate * capacity_factor;
 
-		Self { tokens:capacity, capacity, refill_rate, last_refill:Instant::now() }
+		Self {
+			tokens:capacity,
+
+			capacity,
+
+			refill_rate,
+
+			last_refill:Instant::now(),
+		}
 	}
 
 	/// Replenish tokens based on elapsed wall time. Call before every consume.
@@ -43,7 +51,8 @@ impl TokenBucket {
 		let elapsed = self.last_refill.elapsed().as_secs_f64();
 
 		if elapsed > 0.0 {
-			self.tokens = (self.tokens + elapsed * self.refill_rate).min(self.capacity);
+			self.tokens =
+				(self.tokens + elapsed * self.refill_rate).min(self.capacity);
 
 			self.last_refill = Instant::now();
 		}

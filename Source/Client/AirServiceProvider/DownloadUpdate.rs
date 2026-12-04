@@ -26,10 +26,20 @@ impl AirServiceProvider {
 	) -> Result<FileInfo::Struct, AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
-		dev_log!("grpc", "[AirServiceProvider] DownloadUpdate (request_id: {})", RequestID);
+		dev_log!(
+			"grpc",
+			"[AirServiceProvider] DownloadUpdate (request_id: {})",
+			RequestID
+		);
 
 		self.client
-			.DownloadUpdate(RequestID, url, destination_path, checksum, HashMap::new())
+			.DownloadUpdate(
+				RequestID,
+				url,
+				destination_path,
+				checksum,
+				HashMap::new(),
+			)
 			.await
 	}
 }

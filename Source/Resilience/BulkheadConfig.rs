@@ -19,5 +19,7 @@ pub struct BulkheadConfig {
 }
 
 impl Default for BulkheadConfig {
-	fn default() -> Self { Self { max_concurrent:10, max_queue:100, timeout_secs:30 } }
+	fn default() -> Self {
+		Self { max_concurrent:10, max_queue:100, timeout_secs:30 }
+	}
 }

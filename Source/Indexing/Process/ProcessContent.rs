@@ -199,17 +199,27 @@ pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
 
 			"graphqlrc" => "application/json".to_string(),
 
-			"graphqlconfig.yaml" | "graphqlrc.yaml" => "text/x-yaml".to_string(),
+			"graphqlconfig.yaml" | "graphqlrc.yaml" => {
+				"text/x-yaml".to_string()
+			},
 
 			"graphqlrc.yml" => "text/x-yaml".to_string(),
 
-			"graphqlconfig.json" | "graphqlrc.json" => "application/json".to_string(),
+			"graphqlconfig.json" | "graphqlrc.json" => {
+				"application/json".to_string()
+			},
 
-			"graphqlconfig.js" | "graphqlrc.js" => "text/javascript".to_string(),
+			"graphqlconfig.js" | "graphqlrc.js" => {
+				"text/javascript".to_string()
+			},
 
-			"graphqlconfig.ts" | "graphqlrc.ts" => "text/x-typescript".to_string(),
+			"graphqlconfig.ts" | "graphqlrc.ts" => {
+				"text/x-typescript".to_string()
+			},
 
-			"graphqlconfig.toml" | "graphqlrc.toml" => "text/x-toml".to_string(),
+			"graphqlconfig.toml" | "graphqlrc.toml" => {
+				"text/x-toml".to_string()
+			},
 
 			_ => {
 				// Use content-based detection
@@ -234,11 +244,14 @@ fn DetectMimeTypeFromContent(content:&[u8]) -> String {
 		"text/x-shellscript".to_string()
 	} else if content.starts_with(b"<?xml") {
 		"application/xml".to_string()
-	} else if content.starts_with(b"<!DOCTYPE") || content.starts_with(b"<html") {
+	} else if content.starts_with(b"<!DOCTYPE") || content.starts_with(b"<html")
+	{
 		"text/html".to_string()
 	} else if content.starts_with(b"---") {
 		"text/x-yaml".to_string()
-	} else if content.is_ascii() && !content.windows(4).any(|w| w.starts_with(&[0u8])) {
+	} else if content.is_ascii()
+		&& !content.windows(4).any(|w| w.starts_with(&[0u8]))
+	{
 		"text/plain".to_string()
 	} else {
 		"application/octet-stream".to_string()
@@ -259,7 +272,8 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 
 			"toml" | "graphqlconfig.toml" | "graphqlrc.toml" => "toml",
 
-			"yaml" | "yml" | "graphqlconfig.yaml" | "graphqlrc.yaml" | "graphqlrc.yml" => "yaml",
+			"yaml" | "yml" | "graphqlconfig.yaml" | "graphqlrc.yaml"
+			| "graphqlrc.yml" => "yaml",
 
 			"md" | "mdx" => "markdown",
 
@@ -359,7 +373,8 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	if let Ok(content) = std::fs::read_to_string(file_path) {
 		if let Some(first_line) = content.lines().next() {
 			if first_line.starts_with("#!") {
-				let shebang_path = first_line.split_whitespace().nth(1).unwrap_or("");
+				let shebang_path =
+					first_line.split_whitespace().nth(1).unwrap_or("");
 
 				let lang = match shebang_path.rsplit('/').next().unwrap_or("") {
 					"bash" => "shellscript",
@@ -441,12 +456,15 @@ pub fn TokenizeContent(content:&str) -> Vec<String> {
 }
 
 /// Remove null bytes and control characters from content
-pub fn SanitizeContent(content:&str) -> String { content.chars().filter(|c| *c != '\0' && !c.is_control()).collect() }
+pub fn SanitizeContent(content:&str) -> String {
+	content.chars().filter(|c| *c != '\0' && !c.is_control()).collect()
+}
 
 /// Convert content to UTF-8 string with error handling
 pub fn ContentToString(content:&[u8]) -> Result<String> {
-	String::from_utf8(content.to_vec())
-		.map_err(|e| crate::AirError::FileSystem(format!("Invalid UTF-8 content: {}", e)))
+	String::from_utf8(content.to_vec()).map_err(|e| {
+		crate::AirError::FileSystem(format!("Invalid UTF-8 content: {}", e))
+	})
 }
 
 /// Check if content is likely binary (contains null bytes or high ratio of
@@ -469,7 +487,9 @@ pub fn IsBinaryContent(content:&[u8]) -> bool {
 
 	let text_ratio = scan_bytes
 		.iter()
-		.filter(|&&b| b.is_ascii_graphic() || b.is_ascii_whitespace() || b >= 0x80)
+		.filter(|&&b| {
+			b.is_ascii_graphic() || b.is_ascii_whitespace() || b >= 0x80
+		})
 		.count() as f64
 		/ scan_length as f64;
 

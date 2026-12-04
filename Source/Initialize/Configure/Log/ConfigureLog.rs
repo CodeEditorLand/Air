@@ -107,7 +107,8 @@ pub fn ConfigureLog() {
 
 			if normalized != "true" && normalized != "false" {
 				eprintln!(
-					"Warning: Invalid AIR_LOG_JSON value '{}', expected 'true' or 'false'. Using default: false",
+					"Warning: Invalid AIR_LOG_JSON value '{}', expected \
+					 'true' or 'false'. Using default: false",
 					val
 				);
 
@@ -136,7 +137,8 @@ pub fn ConfigureLog() {
 					Some(path)
 				} else {
 					eprintln!(
-						"Warning: Log file directory does not exist: {}. Logging to stdout only.",
+						"Warning: Log file directory does not exist: {}. \
+						 Logging to stdout only.",
 						parent.display()
 					);
 
@@ -149,7 +151,8 @@ pub fn ConfigureLog() {
 	});
 
 	// Initialize structured logging with defensive error handling
-	let log_result = Logging::initialize_logger(json_output, log_file_path.clone());
+	let log_result =
+		Logging::initialize_logger(json_output, log_file_path.clone());
 
 	match log_result {
 		Ok(_) => {
@@ -159,7 +162,12 @@ pub fn ConfigureLog() {
 				None => "stdout/stderr".to_string(),
 			};
 
-			dev_log!("air", "logging initialized - JSON: {}, Output: {}", json_output, log_info);
+			dev_log!(
+				"air",
+				"logging initialized - JSON: {}, Output: {}",
+				json_output,
+				log_info
+			);
 		},
 
 		Err(e) => {

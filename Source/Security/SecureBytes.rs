@@ -26,7 +26,9 @@ impl Struct {
 	pub fn is_empty(&self) -> bool { self.Data.is_empty() }
 
 	/// Constant-time comparison
-	pub fn ct_eq(&self, Other:&Self) -> bool { self.Data.ct_eq(&Other.Data).into() }
+	pub fn ct_eq(&self, Other:&Self) -> bool {
+		self.Data.ct_eq(&Other.Data).into()
+	}
 }
 
 impl Drop for Struct {

@@ -2,7 +2,10 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{SecurityEventType::SecurityEventType, SecuritySeverity::SecuritySeverity};
+use super::{
+	SecurityEventType::SecurityEventType,
+	SecuritySeverity::SecuritySeverity,
+};
 
 /// Security event audit log
 #[derive(Debug, Clone, Serialize, Deserialize)]

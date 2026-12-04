@@ -3,7 +3,12 @@
 //! `CliParser` converts raw `Vec<String>` args into a typed `Command`,
 //! validating each sub-command's flags and values inline.
 
-use super::CommandTypes::{Command, ConfigCommand, DebugCommand, DiagnosticLevel};
+use super::CommandTypes::{
+	Command,
+	ConfigCommand,
+	DebugCommand,
+	DiagnosticLevel,
+};
 
 /// CLI arguments parser with validation
 pub struct CliParser {
@@ -18,7 +23,9 @@ impl CliParser {
 	pub fn with_timeout(TimeoutSecs:u64) -> Self { Self { TimeoutSecs } }
 
 	/// Parse command line arguments into Command
-	pub fn parse(args:Vec<String>) -> Result<Command, String> { Self::new().parse_args(args) }
+	pub fn parse(args:Vec<String>) -> Result<Command, String> {
+		Self::new().parse_args(args)
+	}
 
 	/// Parse command line arguments into Command with timeout setting
 	pub fn parse_args(&self, args:Vec<String>) -> Result<Command, String> {
@@ -50,7 +57,8 @@ impl CliParser {
 
 			_ => {
 				Err(format!(
-					"Unknown command: {}\n\nUse 'Air help' for available commands.",
+					"Unknown command: {}\n\nUse 'Air help' for available \
+					 commands.",
 					command
 				))
 			},
@@ -107,7 +115,8 @@ impl CliParser {
 
 				_ => {
 					return Err(format!(
-						"Unknown flag for 'status' command: {}\n\nValid flags are: --service, --verbose, --json",
+						"Unknown flag for 'status' command: {}\n\nValid flags \
+						 are: --service, --verbose, --json",
 						args[i]
 					));
 				},
@@ -147,7 +156,8 @@ impl CliParser {
 
 				_ => {
 					return Err(format!(
-						"Unknown flag for 'restart' command: {}\n\nValid flags are: --service, --force",
+						"Unknown flag for 'restart' command: {}\n\nValid \
+						 flags are: --service, --force",
 						args[i]
 					));
 				},
@@ -160,11 +170,10 @@ impl CliParser {
 	/// Parse config subcommand with validation
 	fn parse_config(&self, args:&[String]) -> Result<Command, String> {
 		if args.is_empty() {
-			return Err(
-				"config requires a subcommand: get, set, reload, show, validate\n\nUse 'Air help config' for more \
-				 information."
-					.to_string(),
-			);
+			return Err("config requires a subcommand: get, set, reload, \
+			            show, validate\n\nUse 'Air help config' for more \
+			            information."
+				.to_string());
 		}
 
 		let subcommand = &args[0];
@@ -172,7 +181,9 @@ impl CliParser {
 		match subcommand.as_str() {
 			"get" => {
 				if args.len() < 2 {
-					return Err("config get requires a key\n\nExample: Air config get grpc.BindAddress".to_string());
+					return Err("config get requires a key\n\nExample: Air \
+					            config get grpc.BindAddress"
+						.to_string());
 				}
 
 				let key = args[1].clone();
@@ -184,8 +195,9 @@ impl CliParser {
 
 			"set" => {
 				if args.len() < 3 {
-					return Err("config set requires key and value\n\nExample: Air config set grpc.BindAddress \
-					            \"[::1]:50053\""
+					return Err("config set requires key and \
+					            value\n\nExample: Air config set \
+					            grpc.BindAddress \"[::1]:50053\""
 						.to_string());
 				}
 
@@ -224,7 +236,8 @@ impl CliParser {
 
 			_ => {
 				Err(format!(
-					"Unknown config subcommand: {}\n\nValid subcommands are: get, set, reload, show, validate",
+					"Unknown config subcommand: {}\n\nValid subcommands are: \
+					 get, set, reload, show, validate",
 					subcommand
 				))
 			},
@@ -261,7 +274,8 @@ impl CliParser {
 
 				_ => {
 					return Err(format!(
-						"Unknown flag for 'metrics' command: {}\n\nValid flags are: --service, --json",
+						"Unknown flag for 'metrics' command: {}\n\nValid \
+						 flags are: --service, --json",
 						args[i]
 					));
 				},
@@ -299,12 +313,20 @@ impl CliParser {
 
 				"--tail" | "-n" => {
 					if i + 1 < args.len() {
-						tail = Some(args[i + 1].parse::<usize>().map_err(|_| {
-							format!("Invalid tail value '{}': must be a positive integer", args[i + 1])
-						})?);
+						tail = Some(args[i + 1].parse::<usize>().map_err(
+							|_| {
+								format!(
+									"Invalid tail value '{}': must be a \
+									 positive integer",
+									args[i + 1]
+								)
+							},
+						)?);
 
 						if tail.unwrap_or(0) == 0 {
-							return Err("Invalid tail value: must be a positive integer".to_string());
+							return Err("Invalid tail value: must be a \
+							            positive integer"
+								.to_string());
 						}
 
 						i += 2;
@@ -333,7 +355,8 @@ impl CliParser {
 
 				_ => {
 					return Err(format!(
-						"Unknown flag for 'logs' command: {}\n\nValid flags are: --service, --tail, --filter, --follow",
+						"Unknown flag for 'logs' command: {}\n\nValid flags \
+						 are: --service, --tail, --filter, --follow",
 						args[i]
 					));
 				},
@@ -346,11 +369,10 @@ impl CliParser {
 	/// Parse debug subcommand with validation
 	fn parse_debug(&self, args:&[String]) -> Result<Command, String> {
 		if args.is_empty() {
-			return Err(
-				"debug requires a subcommand: dump-state, dump-connections, health-check, diagnostics\n\nUse 'Air \
-				 help debug' for more information."
-					.to_string(),
-			);
+			return Err("debug requires a subcommand: dump-state, \
+			            dump-connections, health-check, diagnostics\n\nUse \
+			            'Air help debug' for more information."
+				.to_string());
 		}
 
 		let subcommand = &args[0];
@@ -373,7 +395,9 @@ impl CliParser {
 
 								i += 2;
 							} else {
-								return Err("--service requires a value".to_string());
+								return Err(
+									"--service requires a value".to_string()
+								);
 							}
 						},
 
@@ -385,7 +409,8 @@ impl CliParser {
 
 						_ => {
 							return Err(format!(
-								"Unknown flag for 'debug dump-state': {}\n\nValid flags are: --service, --json",
+								"Unknown flag for 'debug dump-state': \
+								 {}\n\nValid flags are: --service, --json",
 								args[i]
 							));
 						},
@@ -410,13 +435,16 @@ impl CliParser {
 
 								i += 2;
 							} else {
-								return Err("--format requires a value (json, table, plain)".to_string());
+								return Err("--format requires a value \
+								            (json, table, plain)"
+									.to_string());
 							}
 						},
 
 						_ => {
 							return Err(format!(
-								"Unknown flag for 'debug dump-connections': {}\n\nValid flags are: --format",
+								"Unknown flag for 'debug dump-connections': \
+								 {}\n\nValid flags are: --format",
 								args[i]
 							));
 						},
@@ -443,7 +471,9 @@ impl CliParser {
 
 								i += 2;
 							} else {
-								return Err("--service requires a value".to_string());
+								return Err(
+									"--service requires a value".to_string()
+								);
 							}
 						},
 
@@ -453,14 +483,18 @@ impl CliParser {
 
 						_ => {
 							return Err(format!(
-								"Unknown flag for 'debug health-check': {}\n\nValid flags are: --service, --verbose",
+								"Unknown flag for 'debug health-check': \
+								 {}\n\nValid flags are: --service, --verbose",
 								args[i]
 							));
 						},
 					}
 				}
 
-				Ok(Command::Debug(DebugCommand::HealthCheck { verbose, service }))
+				Ok(Command::Debug(DebugCommand::HealthCheck {
+					verbose,
+					service,
+				}))
 			},
 
 			"diagnostics" => {
@@ -490,7 +524,8 @@ impl CliParser {
 
 						_ => {
 							return Err(format!(
-								"Unknown flag for 'debug diagnostics': {}\n\nValid flags are: --basic, --extended, \
+								"Unknown flag for 'debug diagnostics': \
+								 {}\n\nValid flags are: --basic, --extended, \
 								 --full",
 								args[i]
 							));
@@ -503,8 +538,8 @@ impl CliParser {
 
 			_ => {
 				Err(format!(
-					"Unknown debug subcommand: {}\n\nValid subcommands are: dump-state, dump-connections, \
-					 health-check, diagnostics",
+					"Unknown debug subcommand: {}\n\nValid subcommands are: \
+					 dump-state, dump-connections, health-check, diagnostics",
 					subcommand
 				))
 			},
@@ -530,13 +565,15 @@ impl CliParser {
 			}
 
 			if s.len() > 100 {
-				return Err("Service name too long (max 100 characters)".to_string());
+				return Err(
+					"Service name too long (max 100 characters)".to_string()
+				);
 			}
 
 			if !s.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_') {
-				return Err(
-					"Service name can only contain alphanumeric characters, hyphens, and underscores".to_string(),
-				);
+				return Err("Service name can only contain alphanumeric \
+				            characters, hyphens, and underscores"
+					.to_string());
 			}
 		}
 
@@ -550,22 +587,35 @@ impl CliParser {
 		}
 
 		if key.len() > 255 {
-			return Err("Configuration key too long (max 255 characters)".to_string());
+			return Err(
+				"Configuration key too long (max 255 characters)".to_string()
+			);
 		}
 
 		if !key.contains('.') {
-			return Err("Configuration key must use dot notation (e.g., 'section.subsection.key')".to_string());
+			return Err("Configuration key must use dot notation (e.g., \
+			            'section.subsection.key')"
+				.to_string());
 		}
 
 		let parts:Vec<&str> = key.split('.').collect();
 
 		for part in &parts {
 			if part.is_empty() {
-				return Err("Configuration key cannot have empty segments (e.g., 'section..key')".to_string());
+				return Err("Configuration key cannot have empty segments \
+				            (e.g., 'section..key')"
+					.to_string());
 			}
 
-			if !part.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') {
-				return Err(format!("Invalid configuration key segment '{}': must be alphanumeric", part));
+			if !part
+				.chars()
+				.all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+			{
+				return Err(format!(
+					"Invalid configuration key segment '{}': must be \
+					 alphanumeric",
+					part
+				));
 			}
 		}
 
@@ -579,7 +629,8 @@ impl CliParser {
 		}
 
 		if value.len() > 10000 {
-			return Err("Configuration value too long (max 10000 characters)".to_string());
+			return Err("Configuration value too long (max 10000 characters)"
+				.to_string());
 		}
 
 		// Validate specific keys
@@ -596,7 +647,11 @@ impl CliParser {
 			return Err("Bind address cannot be empty".to_string());
 		}
 
-		if address.starts_with("127.0.0.1") || address.starts_with("[::1]") || address == "0.0.0.0" || address == "::" {
+		if address.starts_with("127.0.0.1")
+			|| address.starts_with("[::1]")
+			|| address == "0.0.0.0"
+			|| address == "::"
+		{
 			return Ok(());
 		}
 
@@ -609,8 +664,14 @@ impl CliParser {
 			return Err("Configuration path cannot be empty".to_string());
 		}
 
-		if !path.ends_with(".json") && !path.ends_with(".toml") && !path.ends_with(".yaml") && !path.ends_with(".yml") {
-			return Err("Configuration file must be .json, .toml, .yaml, or .yml".to_string());
+		if !path.ends_with(".json")
+			&& !path.ends_with(".toml")
+			&& !path.ends_with(".yaml")
+			&& !path.ends_with(".yml")
+		{
+			return Err("Configuration file must be .json, .toml, .yaml, or \
+			            .yml"
+				.to_string());
 		}
 
 		Ok(())
@@ -624,7 +685,9 @@ impl CliParser {
 			}
 
 			if f.len() > 1000 {
-				return Err("Filter pattern too long (max 1000 characters)".to_string());
+				return Err(
+					"Filter pattern too long (max 1000 characters)".to_string()
+				);
 			}
 		}
 
@@ -637,7 +700,13 @@ impl CliParser {
 			match f.as_str() {
 				"json" | "table" | "plain" => Ok(()),
 
-				_ => Err(format!("Invalid output format '{}'. Valid formats: json, table, plain", f)),
+				_ => {
+					Err(format!(
+						"Invalid output format '{}'. Valid formats: json, \
+						 table, plain",
+						f
+					))
+				},
 			}
 		} else {
 			Ok(())

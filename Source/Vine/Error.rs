@@ -97,5 +97,7 @@ impl AirCompat {
 	}
 
 	/// Maps onto [`VineError::InvalidState`].
-	pub fn Internal(Message:impl Into<String>) -> VineError { VineError::InvalidState(Message.into()) }
+	pub fn Internal(Message:impl Into<String>) -> VineError {
+		VineError::InvalidState(Message.into())
+	}
 }

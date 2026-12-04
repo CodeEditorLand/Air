@@ -120,34 +120,50 @@ impl Struct {
 	) -> Result<()> {
 		// Validate connection ID
 		if ConnectionId.is_empty() {
-			return Err(AirError::Configuration("Connection ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Connection ID cannot be empty".to_string(),
+			));
 		}
 
 		// Validate client ID
 		if ClientId.is_empty() {
-			return Err(AirError::Configuration("Client ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Client ID cannot be empty".to_string(),
+			));
 		}
 
 		// Validate protocol version
 		if ProtocolVersion == 0 {
-			return Err(AirError::Configuration("Protocol version must be greater than 0".to_string()));
+			return Err(AirError::Configuration(
+				"Protocol version must be greater than 0".to_string(),
+			));
 		}
 
 		let mut Connection = self.Connection.write().await;
 
 		// Check for duplicate connections
 		if Connection.contains_key(&ConnectionId) {
-			return Err(AirError::Configuration(format!("Connection {} already exists", ConnectionId)));
+			return Err(AirError::Configuration(format!(
+				"Connection {} already exists",
+				ConnectionId
+			)));
 		}
 
 		// Implement connection pooling for Mountain clients
-		if matches!(ConnectionType, ConnectionType::MountainMain | ConnectionType::MountainWorker) {
+		if matches!(
+			ConnectionType,
+			ConnectionType::MountainMain | ConnectionType::MountainWorker
+		) {
 			// Check if client has too many connections
 			let ClientConnCount = Connection
 				.values()
 				.filter(|c| {
 					c.ClientId == ClientId
-						&& matches!(c.ConnectionType, ConnectionType::MountainMain | ConnectionType::MountainWorker)
+						&& matches!(
+							c.ConnectionType,
+							ConnectionType::MountainMain
+								| ConnectionType::MountainWorker
+						)
 				})
 				.count();
 
@@ -189,7 +205,9 @@ impl Struct {
 	/// Validates heartbeat timing and connection state
 	pub async fn UpdateHeartbeat(&self, ConnectionId:&str) -> Result<()> {
 		if ConnectionId.is_empty() {
-			return Err(AirError::Configuration("Connection ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Connection ID cannot be empty".to_string(),
+			));
 		}
 
 		let mut Connection = self.Connection.write().await;
@@ -220,7 +238,10 @@ impl Struct {
 				Connection.ClientId
 			);
 		} else {
-			return Err(AirError::Internal(format!("Connection {} not found", ConnectionId)));
+			return Err(AirError::Internal(format!(
+				"Connection {} not found",
+				ConnectionId
+			)));
 		}
 
 		Ok(())
@@ -230,7 +251,9 @@ impl Struct {
 	/// Ensures all resources associated with the connection are cleaned up
 	pub async fn RemoveConnection(&self, ConnectionId:&str) -> Result<()> {
 		if ConnectionId.is_empty() {
-			return Err(AirError::Configuration("Connection ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Connection ID cannot be empty".to_string(),
+			));
 		}
 
 		let mut Connection = self.Connection.write().await;
@@ -269,7 +292,11 @@ impl Struct {
 	}
 
 	/// Get connection count by type
-	pub async fn GetConnectionCountByType(&self, ConnectionType:ConnectionType) -> usize {
+	pub async fn GetConnectionCountByType(
+		&self,
+
+		ConnectionType:ConnectionType,
+	) -> usize {
 		let Connection = self.Connection.read().await;
 
 		Connection
@@ -279,7 +306,11 @@ impl Struct {
 	}
 
 	/// Get connections by type
-	pub async fn GetConnectionsByType(&self, ConnectionType:ConnectionType) -> Vec<ConnectionInfo> {
+	pub async fn GetConnectionsByType(
+		&self,
+
+		ConnectionType:ConnectionType,
+	) -> Vec<ConnectionInfo> {
 		let Connection = self.Connection.read().await;
 
 		Connection
@@ -297,7 +328,11 @@ impl Struct {
 		let MountainConnection:Vec<_> = Connection
 			.values()
 			.filter(|c| {
-				matches!(c.ConnectionType, ConnectionType::MountainMain | ConnectionType::MountainWorker) && c.IsActive
+				matches!(
+					c.ConnectionType,
+					ConnectionType::MountainMain
+						| ConnectionType::MountainWorker
+				) && c.IsActive
 			})
 			.collect();
 
@@ -320,7 +355,11 @@ impl Struct {
 	/// Clean up stale connections with comprehensive tracking
 	/// Removes connections that haven't sent a heartbeat within the timeout
 	/// period
-	pub async fn CleanupStaleConnections(&self, TimeoutSeconds:u64) -> Result<usize> {
+	pub async fn CleanupStaleConnections(
+		&self,
+
+		TimeoutSeconds:u64,
+	) -> Result<usize> {
 		let mut Connection = self.Connection.write().await;
 
 		let CurrentTime = Utility::CurrentTimestamp();
@@ -335,14 +374,17 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
-					"warn: Removing stale connection: {} - {} ({:?}) - idle: {}ms",
+					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
+					 {}ms",
 					Id,
 					Connection.ClientId,
 					Connection.ConnectionType,
 					CurrentTime - Connection.LastHeartbeat
 				);
 
-				*RemovedByType.entry(format!("{:?}", Connection.ConnectionType)).or_insert(0) += 1;
+				*RemovedByType
+					.entry(format!("{:?}", Connection.ConnectionType))
+					.or_insert(0) += 1;
 
 				RemovedCount += 1;
 
@@ -353,10 +395,19 @@ impl Struct {
 		});
 
 		if RemovedCount > 0 {
-			dev_log!("lifecycle", "Cleaned up {} stale connections", RemovedCount);
+			dev_log!(
+				"lifecycle",
+				"Cleaned up {} stale connections",
+				RemovedCount
+			);
 
 			for (ConnType, Count) in RemovedByType {
-				dev_log!("lifecycle", "  - {} connections: {}", ConnType, Count);
+				dev_log!(
+					"lifecycle",
+					"  - {} connections: {}",
+					ConnType,
+					Count
+				);
 			}
 		}
 
@@ -364,12 +415,20 @@ impl Struct {
 	}
 
 	/// Register background task with tracking
-	pub async fn RegisterBackgroundTask(&self, TaskItem:tokio::task::JoinHandle<()>) -> Result<()> {
+	pub async fn RegisterBackgroundTask(
+		&self,
+
+		TaskItem:tokio::task::JoinHandle<()>,
+	) -> Result<()> {
 		let mut BackgroundTask = self.BackgroundTask.lock().await;
 
 		BackgroundTask.push(TaskItem);
 
-		dev_log!("lifecycle", "Background task registered. Total tasks: {}", BackgroundTask.len());
+		dev_log!(
+			"lifecycle",
+			"Background task registered. Total tasks: {}",
+			BackgroundTask.len()
+		);
 
 		Ok(())
 	}
@@ -393,9 +452,17 @@ impl Struct {
 	}
 
 	/// Update service status with validation
-	pub async fn UpdateServiceStatus(&self, Service:&str, Status:ServiceStatus) -> Result<()> {
+	pub async fn UpdateServiceStatus(
+		&self,
+
+		Service:&str,
+
+		Status:ServiceStatus,
+	) -> Result<()> {
 		if Service.is_empty() {
-			return Err(AirError::Configuration("Service name cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Service name cannot be empty".to_string(),
+			));
 		}
 
 		let mut ServiceStatus = self.ServiceStatus.write().await;
@@ -404,40 +471,64 @@ impl Struct {
 
 		ServiceStatus.insert(Service.to_string(), Status);
 
-		dev_log!("lifecycle", "Service status updated: {} -> {:?}", Service, StatusClone);
+		dev_log!(
+			"lifecycle",
+			"Service status updated: {} -> {:?}",
+			Service,
+			StatusClone
+		);
 
 		Ok(())
 	}
 
 	/// Get service status
-	pub async fn GetServiceStatus(&self, Service:&str) -> Option<ServiceStatus> {
+	pub async fn GetServiceStatus(
+		&self,
+
+		Service:&str,
+	) -> Option<ServiceStatus> {
 		let ServiceStatus = self.ServiceStatus.read().await;
 
 		ServiceStatus.get(Service).cloned()
 	}
 
 	/// Get all service statuses
-	pub async fn GetAllServiceStatuses(&self) -> HashMap<String, ServiceStatus> {
+	pub async fn GetAllServiceStatuses(
+		&self,
+	) -> HashMap<String, ServiceStatus> {
 		let ServiceStatus = self.ServiceStatus.read().await;
 
 		ServiceStatus.clone()
 	}
 
 	/// Register a new request with validation
-	pub async fn RegisterRequest(&self, RequestId:String, Service:String) -> Result<()> {
+	pub async fn RegisterRequest(
+		&self,
+
+		RequestId:String,
+
+		Service:String,
+	) -> Result<()> {
 		if RequestId.is_empty() {
-			return Err(AirError::Configuration("Request ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Request ID cannot be empty".to_string(),
+			));
 		}
 
 		if Service.is_empty() {
-			return Err(AirError::Configuration("Service name cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Service name cannot be empty".to_string(),
+			));
 		}
 
 		let mut Request = self.ActiveRequest.lock().await;
 
 		// Check for duplicate request IDs
 		if Request.contains_key(&RequestId) {
-			return Err(AirError::Configuration(format!("Request {} already exists", RequestId)));
+			return Err(AirError::Configuration(format!(
+				"Request {} already exists",
+				RequestId
+			)));
 		}
 
 		Request.insert(
@@ -457,15 +548,27 @@ impl Struct {
 	}
 
 	/// Update request status with validation
-	pub async fn UpdateRequestStatus(&self, RequestId:&str, Status:RequestState, Progress:Option<f32>) -> Result<()> {
+	pub async fn UpdateRequestStatus(
+		&self,
+
+		RequestId:&str,
+
+		Status:RequestState,
+
+		Progress:Option<f32>,
+	) -> Result<()> {
 		if RequestId.is_empty() {
-			return Err(AirError::Configuration("Request ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Request ID cannot be empty".to_string(),
+			));
 		}
 
 		// Validate progress value
 		if let Some(p) = Progress {
 			if !(0.0..=1.0).contains(&p) {
-				return Err(AirError::Configuration("Progress must be between 0.0 and 1.0".to_string()));
+				return Err(AirError::Configuration(
+					"Progress must be between 0.0 and 1.0".to_string(),
+				));
 			}
 		}
 
@@ -476,7 +579,10 @@ impl Struct {
 
 			Request.Progress = Progress;
 		} else {
-			return Err(AirError::Internal(format!("Request {} not found", RequestId)));
+			return Err(AirError::Internal(format!(
+				"Request {} not found",
+				RequestId
+			)));
 		}
 
 		Ok(())
@@ -485,7 +591,9 @@ impl Struct {
 	/// Remove completed request with validation
 	pub async fn RemoveRequest(&self, RequestId:&str) -> Result<()> {
 		if RequestId.is_empty() {
-			return Err(AirError::Configuration("Request ID cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Request ID cannot be empty".to_string(),
+			));
 		}
 
 		let mut request = self.ActiveRequest.lock().await;
@@ -498,7 +606,13 @@ impl Struct {
 	}
 
 	/// Update performance metrics with validation
-	pub async fn UpdateMetrics(&self, Success:bool, ResponseTime:u64) -> Result<()> {
+	pub async fn UpdateMetrics(
+		&self,
+
+		Success:bool,
+
+		ResponseTime:u64,
+	) -> Result<()> {
 		let mut Metrics = self.Metrics.write().await;
 
 		Metrics.TotalRequest += 1;
@@ -512,7 +626,8 @@ impl Struct {
 		// Update average response time using exponential moving average
 		let Alpha = 0.1; // Smoothing factor
 
-		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64) + (1.0 - Alpha) * Metrics.AverageResponseTime;
+		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
+			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
 
 		Metrics.LastUpdated = Utility::CurrentTimestamp();
 
@@ -525,7 +640,9 @@ impl Struct {
 
 		// Memory usage - collect outside lock
 		let MemoryUsage = if let Ok(Memory) = Sys.memory() {
-			(Memory.total.as_u64() - Memory.free.as_u64()) as f64 / 1024.0 / 1024.0
+			(Memory.total.as_u64() - Memory.free.as_u64()) as f64
+				/ 1024.0
+				/ 1024.0
 		} else {
 			dev_log!("lifecycle", "warn: Failed to get memory usage");
 
@@ -539,7 +656,10 @@ impl Struct {
 			if let Ok(CPU) = CPU.done() {
 				(CPU.user + CPU.nice + CPU.system) as f64 * 100.0
 			} else {
-				dev_log!("lifecycle", "warn: Failed to get CPU usage after sampling");
+				dev_log!(
+					"lifecycle",
+					"warn: Failed to get CPU usage after sampling"
+				);
 
 				0.0
 			}
@@ -594,7 +714,9 @@ impl Struct {
 	}
 
 	/// Get current configuration
-	pub async fn GetConfiguration(&self) -> Arc<AirConfig> { self.Configuration.clone() }
+	pub async fn GetConfiguration(&self) -> Arc<AirConfig> {
+		self.Configuration.clone()
+	}
 
 	/// Update configuration with validation and atomic operations
 	pub async fn UpdateConfiguration(
@@ -604,16 +726,24 @@ impl Struct {
 
 		Updates:std::collections::HashMap<String, String>,
 	) -> Result<()> {
-		dev_log!("lifecycle", "[ApplicationState] Updating configuration section: {}", Section);
+		dev_log!(
+			"lifecycle",
+			"[ApplicationState] Updating configuration section: {}",
+			Section
+		);
 
 		// Validate section
 		if Section.is_empty() {
-			return Err(AirError::Configuration("Configuration section cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Configuration section cannot be empty".to_string(),
+			));
 		}
 
 		// Validate updates
 		if Updates.is_empty() {
-			return Err(AirError::Configuration("Configuration updates cannot be empty".to_string()));
+			return Err(AirError::Configuration(
+				"Configuration updates cannot be empty".to_string(),
+			));
 		}
 
 		// For now, just log the update
@@ -625,27 +755,50 @@ impl Struct {
 
 		match Section.as_str() {
 			"grpc" => {
-				dev_log!("lifecycle", "Updating gRPC configuration: {:?}", Updates);
+				dev_log!(
+					"lifecycle",
+					"Updating gRPC configuration: {:?}",
+					Updates
+				);
 			},
 
 			"updates" => {
-				dev_log!("lifecycle", "Updating updates configuration: {:?}", Updates);
+				dev_log!(
+					"lifecycle",
+					"Updating updates configuration: {:?}",
+					Updates
+				);
 			},
 
 			"downloader" => {
-				dev_log!("lifecycle", "Updating downloader configuration: {:?}", Updates);
+				dev_log!(
+					"lifecycle",
+					"Updating downloader configuration: {:?}",
+					Updates
+				);
 			},
 
 			"indexing" => {
-				dev_log!("lifecycle", "Updating indexing configuration: {:?}", Updates);
+				dev_log!(
+					"lifecycle",
+					"Updating indexing configuration: {:?}",
+					Updates
+				);
 			},
 
 			"daemon" => {
-				dev_log!("lifecycle", "Updating daemon configuration: {:?}", Updates);
+				dev_log!(
+					"lifecycle",
+					"Updating daemon configuration: {:?}",
+					Updates
+				);
 			},
 
 			_ => {
-				return Err(AirError::Configuration(format!("Unknown configuration section: {}", Section)));
+				return Err(AirError::Configuration(format!(
+					"Unknown configuration section: {}",
+					Section
+				)));
 			},
 		}
 
@@ -664,7 +817,8 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-			"[ApplicationState] Setting resource limits memory={:?}, CPU={:?}, disk={:?}",
+			"[ApplicationState] Setting resource limits memory={:?}, \
+			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
 			CPULimitPercent,
 			DiskLimitMb
@@ -673,21 +827,27 @@ impl Struct {
 		// Validate CPU limit
 		if let Some(CPU) = CPULimitPercent {
 			if !(0.0..=100.0).contains(&CPU) {
-				return Err(AirError::ResourceLimit("CPU limit must be between 0 and 100".to_string()));
+				return Err(AirError::ResourceLimit(
+					"CPU limit must be between 0 and 100".to_string(),
+				));
 			}
 		}
 
 		// Validate memory limit
 		if let Some(Memory) = MemoryLimitMb {
 			if Memory == 0 {
-				return Err(AirError::ResourceLimit("Memory limit must be greater than 0".to_string()));
+				return Err(AirError::ResourceLimit(
+					"Memory limit must be greater than 0".to_string(),
+				));
 			}
 		}
 
 		// Validate disk limit
 		if let Some(Disk) = DiskLimitMb {
 			if Disk == 0 {
-				return Err(AirError::ResourceLimit("Disk limit must be greater than 0".to_string()));
+				return Err(AirError::ResourceLimit(
+					"Disk limit must be greater than 0".to_string(),
+				));
 			}
 		}
 
@@ -701,15 +861,27 @@ impl Struct {
 		// 5. Implement graceful degradation
 
 		if MemoryLimitMb.is_some() {
-			dev_log!("lifecycle", "Memory limit set: {} MB", MemoryLimitMb.unwrap());
+			dev_log!(
+				"lifecycle",
+				"Memory limit set: {} MB",
+				MemoryLimitMb.unwrap()
+			);
 		}
 
 		if CPULimitPercent.is_some() {
-			dev_log!("lifecycle", "CPU limit set: {}%", CPULimitPercent.unwrap());
+			dev_log!(
+				"lifecycle",
+				"CPU limit set: {}%",
+				CPULimitPercent.unwrap()
+			);
 		}
 
 		if DiskLimitMb.is_some() {
-			dev_log!("lifecycle", "Disk limit set: {} MB", DiskLimitMb.unwrap());
+			dev_log!(
+				"lifecycle",
+				"Disk limit set: {} MB",
+				DiskLimitMb.unwrap()
+			);
 		}
 
 		Ok(())
@@ -746,7 +918,9 @@ impl Struct {
 				Healthy += 1;
 			}
 
-			*ByType.entry(format!("{:?}", ConnectionItem.ConnectionType)).or_insert(0) += 1;
+			*ByType
+				.entry(format!("{:?}", ConnectionItem.ConnectionType))
+				.or_insert(0) += 1;
 		}
 
 		ConnectionHealthReport {

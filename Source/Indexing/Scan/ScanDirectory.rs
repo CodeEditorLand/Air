@@ -72,7 +72,10 @@ use tokio::sync::Semaphore;
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::IndexingConfig,
-	Indexing::{Scan::ScanFile::ValidateFileAccess, State::CreateState::FileIndex},
+	Indexing::{
+		Scan::ScanFile::ValidateFileAccess,
+		State::CreateState::FileIndex,
+	},
 	Result,
 	dev_log,
 };
@@ -111,22 +114,30 @@ pub async fn ScanDirectory(
 
 	_max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
-	let directory_path = crate::Configuration::ConfigurationManager::ExpandPath(path)?;
+	let directory_path =
+		crate::Configuration::ConfigurationManager::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	if !directory_path.exists() {
-		return Err(AirError::FileSystem(format!("Directory does not exist: {}", path)));
+		return Err(AirError::FileSystem(format!(
+			"Directory does not exist: {}",
+			path
+		)));
 	}
 
 	if !directory_path.is_dir() {
-		return Err(AirError::FileSystem(format!("Path is not a directory: {}", path)));
+		return Err(AirError::FileSystem(format!(
+			"Path is not a directory: {}",
+			path
+		)));
 	}
 
 	// Check directory permissions
 	CheckDirectoryPermissions(&directory_path).await?;
 
 	// Build file patterns
-	let include_patterns = if patterns.is_empty() { config.FileTypes.clone() } else { patterns };
+	let include_patterns =
+		if patterns.is_empty() { config.FileTypes.clone() } else { patterns };
 
 	// Walk directory with .gitignore support
 	let walker = ignore::WalkBuilder::new(&directory_path)
@@ -155,7 +166,11 @@ pub async fn ScanDirectory(
 
 					// Check if file is a symbolic link
 					if entry.path_is_symlink() {
-						dev_log!("indexing", "[ScanDirectory] Skipping symlink: {}", file_path.display());
+						dev_log!(
+							"indexing",
+							"[ScanDirectory] Skipping symlink: {}",
+							file_path.display()
+						);
 
 						files_skipped += 1;
 
@@ -166,10 +181,12 @@ pub async fn ScanDirectory(
 					if let Ok(metadata) = entry.metadata() {
 						let file_size = metadata.len();
 
-						if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024 {
+						if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024
+						{
 							dev_log!(
 								"indexing",
-								"warn: [ScanDirectory] Skipping oversized file: {} ({} bytes)",
+								"warn: [ScanDirectory] Skipping oversized \
+								 file: {} ({} bytes)",
 								file_path.display(),
 								file_size
 							);
@@ -191,7 +208,8 @@ pub async fn ScanDirectory(
 							} else {
 								dev_log!(
 									"indexing",
-									"warn: [ScanDirectory] Cannot access file (permission denied): {}",
+									"warn: [ScanDirectory] Cannot access file \
+									 (permission denied): {}",
 									file_path.display()
 								);
 
@@ -207,7 +225,11 @@ pub async fn ScanDirectory(
 			},
 
 			Err(e) => {
-				dev_log!("indexing", "warn: [ScanDirectory] Error walking directory: {}", e);
+				dev_log!(
+					"indexing",
+					"warn: [ScanDirectory] Error walking directory: {}",
+					e
+				);
 
 				errors += 1;
 			},
@@ -216,7 +238,8 @@ pub async fn ScanDirectory(
 
 	dev_log!(
 		"indexing",
-		"[ScanDirectory] Directory scan completed: {} files, {} skipped, {} errors, {} bytes",
+		"[ScanDirectory] Directory scan completed: {} files, {} skipped, {} \
+		 errors, {} bytes",
 		files_found,
 		files_skipped,
 		errors,
@@ -230,7 +253,11 @@ pub async fn ScanDirectory(
 }
 
 /// Scan a directory and remove deleted files from index
-pub async fn ScanAndRemoveDeleted(index:&mut FileIndex, directory_path:&Path) -> Result<u32> {
+pub async fn ScanAndRemoveDeleted(
+	index:&mut FileIndex,
+
+	directory_path:&Path,
+) -> Result<u32> {
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -268,8 +295,13 @@ async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
 		let path = path.to_path_buf();
 
 		move || {
-			std::fs::read_dir(&path)
-				.map_err(|e| AirError::FileSystem(format!("Cannot read directory {}: {}", path.display(), e)))?;
+			std::fs::read_dir(&path).map_err(|e| {
+				AirError::FileSystem(format!(
+					"Cannot read directory {}: {}",
+					path.display(),
+					e
+				))
+			})?;
 
 			Ok(())
 		}
@@ -283,7 +315,8 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 		return true;
 	}
 
-	let file_name = file_path.file_name().unwrap_or_default().to_string_lossy().to_string();
+	let file_name =
+		file_path.file_name().unwrap_or_default().to_string_lossy().to_string();
 
 	for pattern in patterns {
 		if MatchesPattern(&file_name, pattern) {
@@ -345,7 +378,15 @@ pub async fn ScanDirectoriesParallel(
 
 	let mut all_files = Vec::new();
 
-	let mut total_result = ScanDirectoryResult { files_found:0, files_skipped:0, errors:0, total_size:0 };
+	let mut total_result = ScanDirectoryResult {
+		files_found:0,
+
+		files_skipped:0,
+
+		errors:0,
+
+		total_size:0,
+	};
 
 	let mut scan_tasks = Vec::new();
 
@@ -359,7 +400,13 @@ pub async fn ScanDirectoriesParallel(
 		let task = tokio::spawn(async move {
 			let _permit = permit;
 
-			ScanDirectory(&directory, patterns_clone, &config_clone, max_parallel).await
+			ScanDirectory(
+				&directory,
+				patterns_clone,
+				&config_clone,
+				max_parallel,
+			)
+			.await
 		});
 
 		scan_tasks.push(task);
@@ -381,13 +428,21 @@ pub async fn ScanDirectoriesParallel(
 			},
 
 			Ok(Err(e)) => {
-				dev_log!("indexing", "error: [ScanDirectory] Parallel scan failed: {}", e);
+				dev_log!(
+					"indexing",
+					"error: [ScanDirectory] Parallel scan failed: {}",
+					e
+				);
 
 				total_result.errors += 1;
 			},
 
 			Err(e) => {
-				dev_log!("indexing", "error: [ScanDirectory] Parallel task panicked: {}", e);
+				dev_log!(
+					"indexing",
+					"error: [ScanDirectory] Parallel task panicked: {}",
+					e
+				);
 
 				total_result.errors += 1;
 			},
@@ -398,11 +453,19 @@ pub async fn ScanDirectoriesParallel(
 }
 
 /// Get file count statistics for a directory without full scan
-pub async fn GetDirectoryStatistics(path:&str, max_depth:Option<usize>) -> Result<DirectoryStatistics> {
-	let directory_path = crate::Configuration::ConfigurationManager::ExpandPath(path)?;
+pub async fn GetDirectoryStatistics(
+	path:&str,
+
+	max_depth:Option<usize>,
+) -> Result<DirectoryStatistics> {
+	let directory_path =
+		crate::Configuration::ConfigurationManager::ExpandPath(path)?;
 
 	if !directory_path.exists() || !directory_path.is_dir() {
-		return Err(AirError::FileSystem(format!("Invalid directory: {}", path)));
+		return Err(AirError::FileSystem(format!(
+			"Invalid directory: {}",
+			path
+		)));
 	}
 
 	let mut file_count = 0u64;
@@ -442,7 +505,12 @@ pub async fn GetDirectoryStatistics(path:&str, max_depth:Option<usize>) -> Resul
 		}
 	}
 
-	Ok(DirectoryStatistics { file_count, directory_count, hidden_count, total_size })
+	Ok(DirectoryStatistics {
+		file_count,
+		directory_count,
+		hidden_count,
+		total_size,
+	})
 }
 
 /// Directory statistics

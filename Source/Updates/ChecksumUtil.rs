@@ -40,7 +40,9 @@ pub fn crc32_hex(data:&[u8]) -> String {
 }
 
 /// SHA-256 hex digest of a file at `path`.
-pub async fn sha256_file(path:&std::path::Path) -> Result<String, std::io::Error> {
+pub async fn sha256_file(
+	path:&std::path::Path,
+) -> Result<String, std::io::Error> {
 	let content = tokio::fs::read(path).await?;
 
 	Ok(sha256_hex(&content))

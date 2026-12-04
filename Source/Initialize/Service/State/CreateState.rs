@@ -109,25 +109,37 @@ pub async fn CreateState(
 	// Initialize state with timeout
 	let state_result = tokio::time::timeout(
 		Duration::from_secs(10),
-		crate::ApplicationState::ApplicationState::Struct::New(configuration.clone()),
+		crate::ApplicationState::ApplicationState::Struct::New(
+			configuration.clone(),
+		),
 	)
 	.await;
 
 	match state_result {
 		Ok(Ok(state)) => {
-			dev_log!("lifecycle", "[State] Application state initialized successfully");
+			dev_log!(
+				"lifecycle",
+				"[State] Application state initialized successfully"
+			);
 
 			Ok(Arc::new(state))
 		},
 
 		Ok(Err(e)) => {
-			dev_log!("lifecycle", "error: [State] Failed to initialize application state: {}", e);
+			dev_log!(
+				"lifecycle",
+				"error: [State] Failed to initialize application state: {}",
+				e
+			);
 
 			Err(format!("Application state initialization failed: {}", e))
 		},
 
 		Err(_) => {
-			dev_log!("lifecycle", "error: [State] Application state initialization timed out");
+			dev_log!(
+				"lifecycle",
+				"error: [State] Application state initialization timed out"
+			);
 
 			Err("Application state initialization timed out".to_string())
 		},

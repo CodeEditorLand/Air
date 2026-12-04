@@ -27,10 +27,16 @@ pub fn set_propagation_context(context:PropagationContext) {
 }
 
 /// Get the current propagation context
-pub fn get_propagation_context() -> Option<PropagationContext> { PROPAGATION_CONTEXT.with(|ctx| ctx.borrow().clone()) }
+pub fn get_propagation_context() -> Option<PropagationContext> {
+	PROPAGATION_CONTEXT.with(|ctx| ctx.borrow().clone())
+}
 
 /// Create a propagation context from a trace span
-pub async fn create_propagation_context(TraceId:String, ParentSpanId:Option<String>) -> PropagationContext {
+pub async fn create_propagation_context(
+	TraceId:String,
+
+	ParentSpanId:Option<String>,
+) -> PropagationContext {
 	let SpanId = TraceGenerator::generate_span_id();
 
 	let CorrelationId = crate::Utility::GenerateRequestId();

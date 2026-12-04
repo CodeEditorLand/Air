@@ -4,17 +4,26 @@
 
 use std::collections::HashMap;
 
-use crate::{AirError, Client::AirServiceProvider::AirServiceProvider, dev_log};
+use crate::{
+	AirError,
+	Client::AirServiceProvider::AirServiceProvider,
+	dev_log,
+};
 
 impl AirServiceProvider {
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
-	pub async fn GetConfiguration(&self, section:String) -> Result<HashMap<String, String>, AirError> {
+	pub async fn GetConfiguration(
+		&self,
+
+		section:String,
+	) -> Result<HashMap<String, String>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestId();
 
 		dev_log!(
 			"grpc",
-			"[AirServiceProvider] GetConfiguration (request_id: {}, section: {})",
+			"[AirServiceProvider] GetConfiguration (request_id: {}, section: \
+			 {})",
 			RequestID,
 			section
 		);

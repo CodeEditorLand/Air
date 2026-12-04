@@ -30,17 +30,23 @@ impl AirClient {
 
 		channel:String,
 	) -> Result<UpdateInfo::Struct, AirError> {
-		dev_log!("grpc", "[AirClient] Checking for updates for version '{}'", current_version);
+		dev_log!(
+			"grpc",
+			"[AirClient] Checking for updates for version '{}'",
+			current_version
+		);
 
-		let RequestPayload = UpdateCheckRequest { request_id, current_version, channel };
+		let RequestPayload =
+			UpdateCheckRequest { request_id, current_version, channel };
 
-		let Client = self
-			.Client()
-			.ok_or_else(|| AirError::Network("Air client not initialized".to_string()))?;
+		let Client = self.Client().ok_or_else(|| {
+			AirError::Network("Air client not initialized".to_string())
+		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.check_for_updates(Request::new(RequestPayload)).await {
+		match ClientGuard.check_for_updates(Request::new(RequestPayload)).await
+		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
 
@@ -59,9 +65,16 @@ impl AirClient {
 			},
 
 			Err(Status) => {
-				dev_log!("grpc", "error: [AirClient] Check for updates RPC error: {}", Status);
+				dev_log!(
+					"grpc",
+					"error: [AirClient] Check for updates RPC error: {}",
+					Status
+				);
 
-				Err(AirError::Network(format!("Check for updates RPC error: {}", Status)))
+				Err(AirError::Network(format!(
+					"Check for updates RPC error: {}",
+					Status
+				)))
 			},
 		}
 	}
