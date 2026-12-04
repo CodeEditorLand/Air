@@ -500,6 +500,7 @@ impl Binary {
 	/// Logs at INFO level for major phases, DEBUG for details
 	pub async fn initialize(
 		&mut self,
+
 		binary_config:BinaryConfig,
 	) -> Result<StartupResult, Error> {
 		let start_time = std::time::Instant::now();
@@ -1185,6 +1186,7 @@ impl Binary {
 	#[tracing::instrument(skip(config))]
 	async fn initialize_observability(
 		&mut self,
+
 		config:&BinaryConfig,
 	) -> Result<(), Error> {
 		dev_log!(
@@ -1261,6 +1263,7 @@ impl Binary {
 	#[tracing::instrument(skip(config))]
 	async fn load_configuration(
 		&self,
+
 		config:&BinaryConfig,
 	) -> Result<Struct, Error> {
 		dev_log!(
@@ -1328,6 +1331,7 @@ impl Binary {
 	#[tracing::instrument(skip(config))]
 	async fn validate_environment(
 		&self,
+
 		config:&BinaryConfig,
 	) -> Result<(), Error> {
 		dev_log!("lifecycle", "Validating runtime environment");
@@ -1483,6 +1487,7 @@ impl Binary {
 	#[tracing::instrument(skip(config))]
 	async fn start_server(
 		&self,
+
 		config:&BinaryConfig,
 	) -> Result<tokio::task::JoinHandle<()>, Error> {
 		dev_log!(
@@ -1543,6 +1548,7 @@ impl Binary {
 	#[tracing::instrument(skip(server_handle))]
 	async fn stop_server(
 		&self,
+
 		server_handle:&tokio::task::JoinHandle<()>,
 	) -> Result<(), Error> {
 		dev_log!("grpc", "Stopping Vine gRPC server");
@@ -1650,6 +1656,7 @@ impl Binary {
 	#[tracing::instrument(skip(handles))]
 	async fn stop_monitoring(
 		&self,
+
 		handles:&MonitoringHandles,
 	) -> Result<(), Error> {
 		dev_log!("lifecycle", "Stopping background monitoring");

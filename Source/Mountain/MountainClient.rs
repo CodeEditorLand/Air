@@ -197,6 +197,7 @@ impl MountainClient {
 	/// Result containing the configuration value or an error
 	pub async fn get_config(
 		&self,
+
 		key:&str,
 	) -> Result<Option<String>, Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Getting Mountain config: {}", key);
@@ -219,7 +220,9 @@ impl MountainClient {
 	/// Result indicating success or failure
 	pub async fn set_config(
 		&self,
+
 		key:&str,
+
 		value:&str,
 	) -> Result<(), Box<dyn std::error::Error>> {
 		dev_log!("grpc", "Setting Mountain config: {} = {}", key, value);
