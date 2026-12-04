@@ -54,23 +54,6 @@ update. The main window never blocks waiting for a download."_
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Rust Version](https://img.shields.io/static/v1?label=Rust&message=1.95.0%2B&color=orange)](https://www.rust-lang.org/)
 
-Both badges moved off the `/badge/` path, whose single-string slugs
-(`License-CC0_1.0-lightgrey.svg` and `Rust-1.95.0+-orange.svg`) break as soon as
-a label or message contains a slash. The superseded markup is kept here for
-provenance:
-
-**`README.md` (superseded badge markup)**
-
-```md
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Air/tree/Current/LICENSE)
-[![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
-```
-
-> [!NOTE]
->
-> Same two badges, same meaning - only the endpoint changed, with `+` encoded as
-> `%2F`-style percent escaping (`%2B`) so the message survives the URL.
-
 **[Rust API Documentation](https://rust.documentation.air.editor.land/)** 📖
 
 ---
