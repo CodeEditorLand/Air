@@ -76,8 +76,8 @@ impl MountainClient {
 
 			dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
 
-			// Convert to tonic's ClientTLSConfig for gRPC over TLS
-			let tls = tonic::transport::ClientTLSConfig::new()
+			// Convert to tonic's ClientTlsConfig for gRPC over TLS
+			let tls = tonic::transport::ClientTlsConfig::new()
 				.domain_name(domain_name.clone());
 
 			let channel = endpoint
