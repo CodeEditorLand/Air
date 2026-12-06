@@ -149,11 +149,11 @@ pub fn IsEnabled(Tag:&str) -> bool {
 #[macro_export]
 macro_rules! dev_log {
 
-	($Tag:expr, $($Arg:tt)*) => {
+	($Tag:expr, $($Argument:tt)*) => {
 
 		if $crate::DevLog::IsEnabled($Tag) {
 
-			let RawMessage = format!($($Arg)*);
+			let RawMessage = format!($($Argument)*);
 
 			let TagUpper = $Tag.to_uppercase();
 
@@ -220,7 +220,7 @@ static OTLP_AVAILABLE:AtomicBool = AtomicBool::new(true);
 
 static OTLP_TRACE_ID:OnceLock<String> = OnceLock::new();
 
-fn GetTraceId() -> &'static str {
+fn GetTraceID() -> &'static str {
 	OTLP_TRACE_ID.get_or_init(|| {
 		use std::{
 			collections::hash_map::DefaultHasher,
@@ -265,13 +265,13 @@ pub fn EmitOTLPSpan(
 		return;
 	}
 
-	let SpanId = format!("{:016x}", rand_u64());
+	let SpanID = format!("{:016x}", rand_u64());
 
-	let TraceId = GetTraceId().to_string();
+	let TraceID = GetTraceID().to_string();
 
 	let SpanName = Name.to_string();
 
-	let AttributesJson:Vec<String> = Attributes
+	let AttributesJSON:Vec<String> = Attributes
 		.iter()
 		.map(|(K, V)| {
 			format!(
@@ -292,23 +292,23 @@ pub fn EmitOTLPSpan(
 			r#"{{"key":"service.name","value":{{"stringValue":"land-editor-air"}}}},"#,
 			r#"{{"key":"service.version","value":{{"stringValue":"0.0.1"}}}}"#,
 			r#"]}},"scopeSpans":[{{"scope":{{"name":"air.daemon","version":"1.0.0"}},"#,
-			r#""spans":[{{"traceId":"{}","spanId":"{}","name":"{}","kind":1,"#,
+			r#""spans":[{{"traceID":"{}","spanID":"{}","name":"{}","kind":1,"#,
 			r#""startTimeUnixNano":"{}","endTimeUnixNano":"{}","#,
 			r#""attributes":[{}],"status":{{"code":{}}}}}]}}]}}]}}"#,
 		),
-		TraceId,
-		SpanId,
+		TraceID,
+		SpanID,
 		SpanName,
 		StartNano,
 		EndNano,
-		AttributesJson.join(","),
+		AttributesJSON.join(","),
 		StatusCode,
 	);
 
 	// Fire-and-forget on a background thread
 	std::thread::spawn(move || {
 		use std::{
-			io::{Read as IoRead, Write as IoWrite},
+			io::{Read as IORead, Write as IOWrite},
 			net::TcpStream,
 			time::Duration,
 		};
@@ -326,7 +326,7 @@ pub fn EmitOTLPSpan(
 
 		let _ = Stream.set_read_timeout(Some(Duration::from_millis(200)));
 
-		let HttpReq = format!(
+		let HTTPReq = format!(
 			"POST /v1/traces HTTP/1.1\r\nHost: \
 			 127.0.0.1:4318\r\nContent-Type: \
 			 application/json\r\nContent-Length: {}\r\nConnection: \
@@ -334,7 +334,7 @@ pub fn EmitOTLPSpan(
 			Payload.len()
 		);
 
-		if Stream.write_all(HttpReq.as_bytes()).is_err() {
+		if Stream.write_all(HTTPReq.as_bytes()).is_err() {
 			return;
 		}
 
@@ -342,11 +342,11 @@ pub fn EmitOTLPSpan(
 			return;
 		}
 
-		let mut Buf = [0u8; 32];
+		let mut Buffer = [0u8; 32];
 
-		let _ = Stream.read(&mut Buf);
+		let _ = Stream.read(&mut Buffer);
 
-		if !(Buf.starts_with(b"HTTP/1.1 2") || Buf.starts_with(b"HTTP/1.0 2")) {
+		if !(Buffer.starts_with(b"HTTP/1.1 2") || Buffer.starts_with(b"HTTP/1.0 2")) {
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
 		}
 	});

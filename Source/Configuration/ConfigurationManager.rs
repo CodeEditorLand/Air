@@ -33,7 +33,7 @@ pub struct Struct {
 	EnableBackup:bool,
 
 	/// Environment variable prefix for overrides
-	EnvPrefix:String,
+	EnvironmentPrefix:String,
 }
 
 impl Struct {
@@ -59,7 +59,7 @@ impl Struct {
 			ConfigPath:path,
 			BackupDir,
 			EnableBackup:true,
-			EnvPrefix:"AIR_".to_string(),
+			EnvironmentPrefix:"AIR_".to_string(),
 		})
 	}
 
@@ -69,13 +69,13 @@ impl Struct {
 	///
 	/// * `ConfigPath` - Optional path to configuration file
 	/// * `EnableBackup` - Whether to enable automatic backups
-	/// * `EnvPrefix` - Prefix for environment variable overrides
+	/// * `EnvironmentPrefix` - Prefix for environment variable overrides
 	pub fn NewWithSettings(
 		ConfigPath:Option<String>,
 
 		EnableBackup:bool,
 
-		EnvPrefix:String,
+		EnvironmentPrefix:String,
 	) -> Result<Self> {
 		let path = ConfigPath.map(PathBuf::from);
 
@@ -87,7 +87,7 @@ impl Struct {
 			None
 		};
 
-		Ok(Self { ConfigPath:path, BackupDir, EnableBackup, EnvPrefix })
+		Ok(Self { ConfigPath:path, BackupDir, EnableBackup, EnvironmentPrefix })
 	}
 
 	/// Load configuration from file, environment, or create default
@@ -428,7 +428,7 @@ impl Struct {
 	fn ValidateUpdateConfig(&self, updates:&UpdateConfig) -> Result<()> {
 		if updates.Enabled {
 			// Validate update server URL
-			if updates.UpdateServerUrl.is_empty() {
+			if updates.UpdateServerURL.is_empty() {
 				return Err(AirError::Configuration(
 					"Update server URL cannot be empty when updates are \
 					 enabled"
@@ -437,18 +437,18 @@ impl Struct {
 			}
 
 			// Must be HTTPS for security
-			if !updates.UpdateServerUrl.starts_with("https://") {
+			if !updates.UpdateServerURL.starts_with("https://") {
 				return Err(AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
-					updates.UpdateServerUrl
+					updates.UpdateServerURL
 				)));
 			}
 
 			// Validate URL format
-			if !Self::IsValidUrl(&updates.UpdateServerUrl) {
+			if !Self::IsValidURL(&updates.UpdateServerURL) {
 				return Err(AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
-					updates.UpdateServerUrl
+					updates.UpdateServerURL
 				)));
 			}
 		}
@@ -791,14 +791,14 @@ impl Struct {
 	}
 
 	/// Validate URL format
-	fn IsValidUrl(url:&str) -> bool { url::Url::parse(url).is_ok() }
+	fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
 
 	/// Perform schema-based validation
 	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
 		let _schema = generate_schema();
 
 		// Convert config to JSON for validation
-		let ConfigJson = serde_json::to_value(config).map_err(|e| {
+		let ConfigJSON = serde_json::to_value(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config for schema validation: {}",
 				e
@@ -807,7 +807,7 @@ impl Struct {
 
 		// Basic schema validation (would use jsonschema crate in production)
 		// For now, we do manual validation
-		if !ConfigJson.is_object() {
+		if !ConfigJSON.is_object() {
 			return Err(AirError::Configuration(
 				"Configuration must be an object".to_string(),
 			));
@@ -831,7 +831,7 @@ impl Struct {
 
 		// gRPC overrides
 		if let Ok(val) =
-			env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvPrefix))
+			env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
 		{
 			config.gRPC.BindAddress = val;
 
@@ -839,7 +839,7 @@ impl Struct {
 		}
 
 		if let Ok(val) =
-			env::var(&format!("{}GRPC_MAX_CONNECTIONS", self.EnvPrefix))
+			env::var(&format!("{}GRPC_MAX_CONNECTIONS", self.EnvironmentPrefix))
 		{
 			config.gRPC.MaxConnections = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
@@ -852,7 +852,7 @@ impl Struct {
 		}
 
 		// Authentication overrides
-		if let Ok(val) = env::var(&format!("{}AUTH_ENABLED", self.EnvPrefix)) {
+		if let Ok(val) = env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
 			config.Authentication.Enabled = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
 					"Invalid AUTH_ENABLED value: {}",
@@ -864,7 +864,7 @@ impl Struct {
 		}
 
 		if let Ok(val) =
-			env::var(&format!("{}AUTH_CREDENTIALS_PATH", self.EnvPrefix))
+			env::var(&format!("{}AUTH_CREDENTIALS_PATH", self.EnvironmentPrefix))
 		{
 			config.Authentication.CredentialsPath = val;
 
@@ -872,7 +872,7 @@ impl Struct {
 		}
 
 		// Update overrides
-		if let Ok(val) = env::var(&format!("{}UPDATE_ENABLED", self.EnvPrefix))
+		if let Ok(val) = env::var(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix))
 		{
 			config.Updates.Enabled = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
@@ -885,7 +885,7 @@ impl Struct {
 		}
 
 		if let Ok(val) =
-			env::var(&format!("{}UPDATE_AUTO_DOWNLOAD", self.EnvPrefix))
+			env::var(&format!("{}UPDATE_AUTO_DOWNLOAD", self.EnvironmentPrefix))
 		{
 			config.Updates.AutoDownload = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
@@ -898,7 +898,7 @@ impl Struct {
 		}
 
 		// Logging overrides
-		if let Ok(val) = env::var(&format!("{}LOGGING_LEVEL", self.EnvPrefix)) {
+		if let Ok(val) = env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
 			config.Logging.Level = val.to_lowercase();
 
 			override_count += 1;
@@ -1185,7 +1185,7 @@ impl Struct {
 	/// # Returns
 	///
 	/// JSON string representation of configuration
-	pub fn ExportToJson(config:&AirConfig) -> Result<String> {
+	pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
 		serde_json::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!("Failed to export to JSON: {}", e))
 		})
@@ -1200,7 +1200,7 @@ impl Struct {
 	/// # Returns
 	///
 	/// Parsed and validated configuration
-	pub fn ImportFromJson(json_str:&str) -> Result<AirConfig> {
+	pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to import from JSON: {}",
@@ -1215,7 +1215,7 @@ impl Struct {
 	///
 	/// Returns a mapping of configuration paths to environment variable names
 	pub fn GetEnvironmentMappings(&self) -> HashMap<String, String> {
-		let prefix = &self.EnvPrefix;
+		let prefix = &self.EnvironmentPrefix;
 
 		let mut mappings = HashMap::new();
 
@@ -1294,7 +1294,7 @@ pub fn ComputeHash(config:&AirConfig) -> Result<String> {
 pub fn IsValidAddress(addr:&str) -> bool { Struct::IsValidAddress(addr) }
 
 /// Validate a URL string
-pub fn IsValidUrl(url:&str) -> bool { Struct::IsValidUrl(url) }
+pub fn IsValidURL(url:&str) -> bool { Struct::IsValidURL(url) }
 
 /// Get profile-specific default configuration
 pub fn GetProfileDefaults(profile:&str) -> AirConfig {
@@ -1307,13 +1307,13 @@ pub fn New(ConfigPath:Option<String>) -> Result<Struct> {
 }
 
 /// Export configuration to JSON string
-pub fn ExportToJson(config:&AirConfig) -> Result<String> {
-	Struct::ExportToJson(config)
+pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
+	Struct::ExportToJSON(config)
 }
 
 /// Import configuration from JSON string
-pub fn ImportFromJson(json_str:&str) -> Result<AirConfig> {
-	Struct::ImportFromJson(json_str)
+pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
+	Struct::ImportFromJSON(json_str)
 }
 
 /// Load configuration from a specific file path

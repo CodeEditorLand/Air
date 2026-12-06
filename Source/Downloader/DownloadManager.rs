@@ -189,27 +189,27 @@ impl Struct {
 		config:DownloadConfig,
 	) -> Result<DownloadResult> {
 		// Defensive: Validate and sanitize URL
-		let SanitizedUrl = Self::ValidateAndSanitizeUrl(&config.url)?;
+		let SanitizedURL = Self::ValidateAndSanitizeURL(&config.url)?;
 
 		// Defensive: Check if download is already active
-		let DownloadId = Utility::GenerateRequestId();
+		let DownloadID = Utility::GenerateRequestID();
 
 		dev_log!(
 			"update",
 			"[DownloadManager] Starting download [ID: {}] - URL: {}",
-			DownloadId,
-			SanitizedUrl
+			DownloadID,
+			SanitizedURL
 		);
 
 		// Defensive: URL cannot be empty
-		if SanitizedUrl.is_empty() {
+		if SanitizedURL.is_empty() {
 			return Err(AirError::Network("URL cannot be empty".to_string()));
 		}
 
 		// Expand and validate destination path
 		let Destination = if config.destination.is_empty() {
 			// Generate filename from URL
-			let Filename = SanitizedUrl
+			let Filename = SanitizedURL
 				.split('/')
 				.last()
 				.and_then(|s| s.split('?').next())
@@ -234,8 +234,8 @@ impl Struct {
 
 		// Register download in tracking system
 		self.RegisterDownload(
-			&DownloadId,
-			&SanitizedUrl,
+			&DownloadID,
+			&SanitizedURL,
 			&Destination,
 			ExpectedChecksum.clone(),
 		)
@@ -245,14 +245,14 @@ impl Struct {
 		if config.ValidateDiskSpace {
 			if let Some(MaxSize) = config.MaxFileSize {
 				self.ValidateDiskSpace(
-					&SanitizedUrl,
+					&SanitizedURL,
 					&Destination,
 					MaxSize * 2,
 				)
 				.await?;
 			} else {
 				self.ValidateDiskSpace(
-					&SanitizedUrl,
+					&SanitizedURL,
 					&Destination,
 					1024 * 1024 * 1024,
 				)
@@ -275,8 +275,8 @@ impl Struct {
 		// Execute download with full resilience
 		let Result = self
 			.DownloadWithRetry(
-				&DownloadId,
-				&SanitizedUrl,
+				&DownloadID,
+				&SanitizedURL,
 				&Destination,
 				&config,
 			)
@@ -292,7 +292,7 @@ impl Struct {
 				self.UpdateStatistics(true, FileInfo.size, Duration).await;
 
 				self.UpdateDownloadStatus(
-					&DownloadId,
+					&DownloadID,
 					DownloadState::Completed,
 					Some(100.0),
 					None,
@@ -303,7 +303,7 @@ impl Struct {
 					"update",
 					"[DownloadManager] Download completed [ID: {}] - Size: {} \
 					 bytes in {:.2}s ({:.2} MB/s)",
-					DownloadId,
+					DownloadID,
 					FileInfo.size,
 					Duration.as_secs_f64(),
 					FileInfo.size as f64 / 1_048_576.0 / Duration.as_secs_f64()
@@ -317,7 +317,7 @@ impl Struct {
 				self.UpdateStatistics(false, 0, Duration).await;
 
 				self.UpdateDownloadStatus(
-					&DownloadId,
+					&DownloadID,
 					DownloadState::Failed,
 					None,
 					Some(E.to_string()),
@@ -340,7 +340,7 @@ impl Struct {
 					"update",
 					"error: [DownloadManager] Download failed [ID: {}] - \
 					 Error: {}",
-					DownloadId,
+					DownloadID,
 					E
 				);
 
@@ -350,7 +350,7 @@ impl Struct {
 	}
 
 	/// Validate and sanitize URL to prevent injection attacks
-	fn ValidateAndSanitizeUrl(url:&str) -> Result<String> {
+	fn ValidateAndSanitizeURL(url:&str) -> Result<String> {
 		let url = url.trim();
 
 		// Check for empty URL
@@ -745,7 +745,7 @@ impl Struct {
 	async fn DownloadWithRetry(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 
 		url:&str,
 
@@ -794,7 +794,7 @@ impl Struct {
 			}
 
 			// Check for cancellation before attempting download
-			if let Some(status) = self.GetDownloadStatus(DownloadId).await {
+			if let Some(status) = self.GetDownloadStatus(DownloadID).await {
 				if status.status == DownloadState::Cancelled {
 					return Err(AirError::Network(
 						"Download cancelled".to_string(),
@@ -803,7 +803,7 @@ impl Struct {
 			}
 
 			match self
-				.PerformDownload(DownloadId, url, destination, config)
+				.PerformDownload(DownloadID, url, destination, config)
 				.await
 			{
 				Ok(file_info) => {
@@ -812,7 +812,7 @@ impl Struct {
 						ExpectedChecksumFromConfig(config)
 					{
 						self.UpdateDownloadStatus(
-							DownloadId,
+							DownloadID,
 							DownloadState::Verifying,
 							Some(100.0),
 							None,
@@ -827,7 +827,7 @@ impl Struct {
 								"update",
 								"warn: [DownloadManager] Checksum \
 								 verification failed [ID: {}]: {}",
-								DownloadId,
+								DownloadID,
 								e
 							);
 
@@ -845,7 +845,7 @@ impl Struct {
 									"update",
 									"[DownloadManager] Retrying download [ID: \
 									 {}] (attempt {}/{}) after {:?}",
-									DownloadId,
+									DownloadID,
 									attempt + 1,
 									config.MaxRetries + 1,
 									delay
@@ -881,7 +881,7 @@ impl Struct {
 							"update",
 							"warn: [DownloadManager] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {}",
-							DownloadId,
+							DownloadID,
 							attempt + 1,
 							config.MaxRetries + 1,
 							e
@@ -902,7 +902,7 @@ impl Struct {
 	async fn PerformDownload(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 
 		url:&str,
 
@@ -920,7 +920,7 @@ impl Struct {
 			})?;
 
 		self.UpdateDownloadStatus(
-			DownloadId,
+			DownloadID,
 			DownloadState::Downloading,
 			Some(0.0),
 			None,
@@ -964,10 +964,10 @@ impl Struct {
 		})?;
 
 		// Handle redirect if needed
-		let FinalUrl = response.url().clone();
+		let FinalURL = response.url().clone();
 
-		let response = if FinalUrl.as_str() != url {
-			dev_log!("update", "[DownloadManager] Redirected to: {}", FinalUrl);
+		let response = if FinalURL.as_str() != url {
+			dev_log!("update", "[DownloadManager] Redirected to: {}", FinalURL);
 
 			response
 		} else {
@@ -1034,7 +1034,7 @@ impl Struct {
 
 		while let Some(result) = BytesStream.next().await {
 			// Check for pause/cancel before processing chunk
-			if let Some(status) = self.GetDownloadStatus(DownloadId).await {
+			if let Some(status) = self.GetDownloadStatus(DownloadID).await {
 				match status.status {
 					DownloadState::Cancelled => {
 						// Clean up temporary file
@@ -1052,7 +1052,7 @@ impl Struct {
 								.await;
 
 							if let Some(s) =
-								self.GetDownloadStatus(DownloadId).await
+								self.GetDownloadStatus(DownloadID).await
 							{
 								match s.status {
 									DownloadState::Paused => continue,
@@ -1073,7 +1073,7 @@ impl Struct {
 											"update",
 											"[DownloadManager] Resuming \
 											 paused download [ID: {}]",
-											DownloadId
+											DownloadID
 										);
 
 										break;
@@ -1126,7 +1126,7 @@ impl Struct {
 								(downloaded as f32 / TotalSize as f32) * 100.0;
 
 							self.UpdateDownloadStatus(
-								DownloadId,
+								DownloadID,
 								DownloadState::Downloading,
 								Some(progress),
 								None,
@@ -1136,10 +1136,10 @@ impl Struct {
 
 						// Calculate and update download rate
 						let rate = self
-							.CalculateDownloadRate(DownloadId, downloaded)
+							.CalculateDownloadRate(DownloadID, downloaded)
 							.await;
 
-						self.UpdateDownloadRate(DownloadId, rate).await;
+						self.UpdateDownloadRate(DownloadID, rate).await;
 					}
 				},
 
@@ -1169,7 +1169,7 @@ impl Struct {
 
 		// Final progress update
 		self.UpdateDownloadStatus(
-			DownloadId,
+			DownloadID,
 			DownloadState::Downloading,
 			Some(100.0),
 			None,
@@ -1195,7 +1195,7 @@ impl Struct {
 		let checksum = self.CalculateChecksum(destination).await?;
 
 		// Update status with final checksum
-		self.UpdateActualChecksum(DownloadId, &checksum).await;
+		self.UpdateActualChecksum(DownloadID, &checksum).await;
 
 		Ok(DownloadResult {
 			path:destination.to_string_lossy().to_string(),
@@ -1273,7 +1273,7 @@ impl Struct {
 	async fn RegisterDownload(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 
 		url:&str,
 
@@ -1288,9 +1288,9 @@ impl Struct {
 		stats.ActiveDownloads += 1;
 
 		downloads.insert(
-			DownloadId.to_string(),
+			DownloadID.to_string(),
 			DownloadStatus {
-				DownloadId:DownloadId.to_string(),
+				DownloadID:DownloadID.to_string(),
 				url:url.to_string(),
 				destination:destination.clone(),
 				TotalSize:0,
@@ -1315,7 +1315,7 @@ impl Struct {
 	async fn UpdateDownloadStatus(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 
 		status:DownloadState,
 
@@ -1325,7 +1325,7 @@ impl Struct {
 	) -> Result<()> {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadId) {
+		if let Some(download) = downloads.get_mut(DownloadID) {
 			if status == DownloadState::Completed
 				|| status == DownloadState::Failed
 			{
@@ -1345,19 +1345,19 @@ impl Struct {
 	}
 
 	/// Update download rate tracking
-	async fn UpdateDownloadRate(&self, DownloadId:&str, rate:u64) {
+	async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadId) {
+		if let Some(download) = downloads.get_mut(DownloadID) {
 			download.DownloadRateBytesPerSec = rate;
 		}
 	}
 
 	/// Update actual checksum after calculation
-	async fn UpdateActualChecksum(&self, DownloadId:&str, checksum:&str) {
+	async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadId) {
+		if let Some(download) = downloads.get_mut(DownloadID) {
 			download.ActualChecksum = Some(checksum.to_string());
 		}
 	}
@@ -1366,13 +1366,13 @@ impl Struct {
 	async fn CalculateDownloadRate(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 
 		CurrentBytes:u64,
 	) -> u64 {
 		let downloads = self.ActiveDownloads.read().await;
 
-		if let Some(download) = downloads.get(DownloadId) {
+		if let Some(download) = downloads.get(DownloadID) {
 			if let Some(StartedAt) = download.StartedAt {
 				let elapsed =
 					chrono::Utc::now().signed_duration_since(StartedAt);
@@ -1435,11 +1435,11 @@ impl Struct {
 	pub async fn GetDownloadStatus(
 		&self,
 
-		DownloadId:&str,
+		DownloadID:&str,
 	) -> Option<DownloadStatus> {
 		let downloads = self.ActiveDownloads.read().await;
 
-		downloads.get(DownloadId).cloned()
+		downloads.get(DownloadID).cloned()
 	}
 
 	/// Get all active downloads
@@ -1450,15 +1450,15 @@ impl Struct {
 	}
 
 	/// Cancel a download with proper cleanup
-	pub async fn CancelDownload(&self, DownloadId:&str) -> Result<()> {
+	pub async fn CancelDownload(&self, DownloadID:&str) -> Result<()> {
 		dev_log!(
 			"update",
 			"[DownloadManager] Cancelling download [ID: {}]",
-			DownloadId
+			DownloadID
 		);
 
 		self.UpdateDownloadStatus(
-			DownloadId,
+			DownloadID,
 			DownloadState::Cancelled,
 			None,
 			None,
@@ -1466,7 +1466,7 @@ impl Struct {
 		.await?;
 
 		// Clean up temporary file if it exists
-		if let Some(status) = self.GetDownloadStatus(DownloadId).await {
+		if let Some(status) = self.GetDownloadStatus(DownloadID).await {
 			let TempPath = status.destination.with_extension("tmp");
 
 			if TempPath.exists() {
@@ -1487,9 +1487,9 @@ impl Struct {
 	}
 
 	/// Pause a download (supports resume)
-	pub async fn PauseDownload(&self, DownloadId:&str) -> Result<()> {
+	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
 		self.UpdateDownloadStatus(
-			DownloadId,
+			DownloadID,
 			DownloadState::Paused,
 			None,
 			None,
@@ -1499,18 +1499,18 @@ impl Struct {
 		dev_log!(
 			"update",
 			"[DownloadManager] Download paused [ID: {}]",
-			DownloadId
+			DownloadID
 		);
 
 		Ok(())
 	}
 
 	/// Resume a paused download
-	pub async fn ResumeDownload(&self, DownloadId:&str) -> Result<()> {
-		if let Some(status) = self.GetDownloadStatus(DownloadId).await {
+	pub async fn ResumeDownload(&self, DownloadID:&str) -> Result<()> {
+		if let Some(status) = self.GetDownloadStatus(DownloadID).await {
 			if status.status == DownloadState::Paused {
 				self.UpdateDownloadStatus(
-					DownloadId,
+					DownloadID,
 					DownloadState::Resuming,
 					None,
 					None,
@@ -1519,7 +1519,7 @@ impl Struct {
 
 				// The download loop handles the actual resume
 				self.UpdateDownloadStatus(
-					DownloadId,
+					DownloadID,
 					DownloadState::Downloading,
 					None,
 					None,
@@ -1529,7 +1529,7 @@ impl Struct {
 				dev_log!(
 					"update",
 					"[DownloadManager] Download resumed [ID: {}]",
-					DownloadId
+					DownloadID
 				);
 			} else {
 				return Err(AirError::Network(
@@ -1579,7 +1579,7 @@ impl Struct {
 
 		priority:DownloadPriority,
 	) -> Result<String> {
-		let DownloadId = Utility::GenerateRequestId();
+		let DownloadID = Utility::GenerateRequestID();
 
 		let destination = if destination.is_empty() {
 			let filename = url.split('/').last().unwrap_or("download.bin");
@@ -1590,7 +1590,7 @@ impl Struct {
 		};
 
 		let queued_download = QueuedDownload {
-			DownloadId:DownloadId.clone(),
+			DownloadID:DownloadID.clone(),
 
 			url,
 
@@ -1631,11 +1631,11 @@ impl Struct {
 		dev_log!(
 			"update",
 			"[DownloadManager] Download queued [ID: {}] with priority {:?}",
-			DownloadId,
+			DownloadID,
 			priority
 		);
 
-		Ok(DownloadId)
+		Ok(DownloadID)
 	}
 
 	/// Process next download from queue
@@ -1643,7 +1643,7 @@ impl Struct {
 		let mut queue = self.DownloadQueue.write().await;
 
 		if let Some(queued) = queue.pop_front() {
-			let download_id = queued.DownloadId.clone();
+			let download_id = queued.DownloadID.clone();
 
 			drop(queue); // Release lock before starting download
 
@@ -2091,7 +2091,7 @@ impl Struct {
 		);
 
 		// Defensive: Validate URL first
-		let sanitized_url = Self::ValidateAndSanitizeUrl(&url)?;
+		let sanitized_url = Self::ValidateAndSanitizeURL(&url)?;
 
 		// Get file size first using HEAD request
 		let total_size = self.GetRemoteFileSize(&sanitized_url).await?;
@@ -2129,7 +2129,7 @@ impl Struct {
 			num_concurrent
 		);
 
-		let DownloadId = Utility::GenerateRequestId();
+		let DownloadID = Utility::GenerateRequestID();
 
 		let DestinationPath = if destination.is_empty() {
 			let filename =
@@ -2185,7 +2185,7 @@ impl Struct {
 
 			let completed_tracker = completed_tracker.clone();
 
-			let _Did = DownloadId.clone();
+			let _Did = DownloadID.clone();
 
 			let handle = tokio::spawn(async move {
 				manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;

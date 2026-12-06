@@ -23,7 +23,7 @@ impl AirServiceProvider {
 
 		channel:String,
 	) -> Result<Option<UpdateInfo::Struct>, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

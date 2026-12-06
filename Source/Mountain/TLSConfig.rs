@@ -18,7 +18,7 @@ use crate::dev_log;
 /// TLS/mTLS authentication when connecting to Mountain.
 #[cfg(feature = "mtls")]
 #[derive(Debug, Clone)]
-pub struct TlsConfig {
+pub struct TLSConfig {
 	/// Path to the CA certificate file (optional, uses system defaults if not
 	/// provided)
 	pub ca_cert_path:Option<PathBuf>,
@@ -37,7 +37,7 @@ pub struct TlsConfig {
 }
 
 #[cfg(feature = "mtls")]
-impl Default for TlsConfig {
+impl Default for TLSConfig {
 	fn default() -> Self {
 		Self {
 			ca_cert_path:None,
@@ -54,14 +54,14 @@ impl Default for TlsConfig {
 }
 
 #[cfg(feature = "mtls")]
-impl TlsConfig {
+impl TLSConfig {
 	/// Creates a new TLS configuration for server authentication only.
 	///
 	/// # Parameters
 	/// - `ca_cert_path`: Path to the CA certificate file
 	///
 	/// # Returns
-	/// New TlsConfig instance
+	/// New TLSConfig instance
 	pub fn server_auth(ca_cert_path:PathBuf) -> Self {
 		Self {
 			ca_cert_path:Some(ca_cert_path),
@@ -84,7 +84,7 @@ impl TlsConfig {
 	/// - `client_key_path`: Path to the client private key file
 	///
 	/// # Returns
-	/// New TlsConfig instance with mTLS enabled
+	/// New TLSConfig instance with mTLS enabled
 	pub fn mtls(
 		ca_cert_path:PathBuf,
 
@@ -106,7 +106,7 @@ impl TlsConfig {
 	}
 }
 
-/// Creates a TLS client configuration from a TlsConfig.
+/// Creates a TLS client configuration from a TLSConfig.
 ///
 /// Loads certificates and keys from the file system and
 /// constructs a rustls ClientConfig suitable for gRPC connections.
@@ -118,7 +118,7 @@ impl TlsConfig {
 /// Result containing the ClientConfig or an error if certificate loading fails
 #[cfg(feature = "mtls")]
 pub fn create_tls_client_config(
-	tls_config:&TlsConfig,
+	tls_config:&TLSConfig,
 ) -> Result<ClientConfig, Box<dyn std::error::Error>> {
 	dev_log!("grpc", "Creating TLS client configuration");
 

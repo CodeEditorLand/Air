@@ -1,7 +1,7 @@
 //! # Air::Client::AirServiceProvider
 //!
 //! High-level façade over [`crate::Client::AirClient::AirClient`]. Each
-//! method generates a request id via [`crate::Utility::GenerateRequestId`],
+//! method generates a request id via [`crate::Utility::GenerateRequestID`],
 //! issues the gRPC call, and returns [`crate::AirError`] on failure.
 //! Compared with the raw `AirClient` surface, this layer:
 //!

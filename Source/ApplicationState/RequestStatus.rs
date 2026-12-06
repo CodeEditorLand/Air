@@ -3,7 +3,7 @@ use crate::ApplicationState::RequestState::RequestState;
 /// Request status tracking
 #[derive(Debug, Clone)]
 pub struct RequestStatus {
-	pub RequestId:String,
+	pub RequestID:String,
 
 	pub Service:String,
 

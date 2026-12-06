@@ -393,7 +393,7 @@ pub mod Utility {
 	/// The ID is guaranteed to be unique (with extremely high probability).
 	// Using UUID v4 for request ID generation (can be replaced with ULID if
 	// sortable IDs needed)
-	pub fn GenerateRequestId() -> String { uuid::Uuid::new_v4().to_string() }
+	pub fn GenerateRequestID() -> String { uuid::Uuid::new_v4().to_string() }
 
 	/// Generate a unique request ID with a prefix
 	///
@@ -406,10 +406,10 @@ pub mod Utility {
 	/// # Example
 	///
 	/// ```
-	/// let id = GenerateRequestIdWithPrefix("auth");
+	/// let id = GenerateRequestIDWithPrefix("auth");
 	/// // Returns: "auth-550e8400-e29b-41d4-a716-446655440000"
 	/// ```
-	pub fn GenerateRequestIdWithPrefix(Prefix:&str) -> String {
+	pub fn GenerateRequestIDWithPrefix(Prefix:&str) -> String {
 		format!("{}-{}", Prefix, uuid::Uuid::new_v4())
 	}
 
@@ -532,7 +532,7 @@ pub mod Utility {
 	///
 	/// Returns an error if the URL is invalid.
 	// Basic URL validation using std::uri::Uri for RFC 3986 compliance
-	pub fn ValidateUrl(URL:&str) -> Result<()> {
+	pub fn ValidateURL(URL:&str) -> Result<()> {
 		// Null check
 		if URL.is_empty() {
 			return Err(AirError::Validation("URL is empty".to_string()));

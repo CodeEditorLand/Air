@@ -23,7 +23,7 @@ impl AirServiceProvider {
 
 		disk_limit_mb:u32,
 	) -> Result<(), AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

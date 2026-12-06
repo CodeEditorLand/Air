@@ -8,7 +8,7 @@
 pub(super) enum PackageFormat {
 	WindowsExe,
 
-	MacOsDmg,
+	MacOSDmg,
 
 	LinuxAppImage,
 

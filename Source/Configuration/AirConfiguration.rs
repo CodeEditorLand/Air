@@ -125,7 +125,7 @@ pub struct UpdateConfig {
 	/// Security: HTTPS required for security
 	/// Default: <https://update.editor.land>
 	#[serde(default = "default_update_server_url")]
-	pub UpdateServerUrl:String,
+	pub UpdateServerURL:String,
 
 	/// Auto-download updates
 	#[serde(default = "default_update_auto_download")]
@@ -369,7 +369,7 @@ impl Default for Struct {
 
 				CheckIntervalHours:default_update_check_interval(),
 
-				UpdateServerUrl:default_update_server_url(),
+				UpdateServerURL:default_update_server_url(),
 
 				AutoDownload:default_update_auto_download(),
 

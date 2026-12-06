@@ -47,7 +47,8 @@ pub enum DownloadPriority {
 /// Live status snapshot for one active download.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadStatus {
-	pub DownloadId:String,
+	#[serde(rename = "DownloadId")]
+	pub DownloadID:String,
 
 	pub url:String,
 
@@ -81,7 +82,8 @@ pub struct DownloadStatus {
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QueuedDownload {
-	pub DownloadId:String,
+	#[serde(rename = "DownloadId")]
+	pub DownloadID:String,
 
 	pub url:String,
 

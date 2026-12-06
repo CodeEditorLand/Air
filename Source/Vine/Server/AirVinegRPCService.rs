@@ -89,7 +89,7 @@ pub struct AirVinegRPCService {
 /// Connection metadata for tracking client state
 #[derive(Debug, Clone)]
 struct ConnectionMetadata {
-	pub ClientId:String,
+	pub ClientID:String,
 
 	pub ClientVersion:String,
 
@@ -144,12 +144,12 @@ impl AirVinegRPCService {
 	) -> std::result::Result<String, Status> {
 		let Metadata = Request.metadata();
 
-		let ConnectionId = Metadata
+		let ConnectionID = Metadata
 			.get("connection-id")
 			.map(|v| v.to_str().unwrap_or_default().to_string())
-			.unwrap_or_else(|| crate::Utility::GenerateRequestId());
+			.unwrap_or_else(|| crate::Utility::GenerateRequestID());
 
-		let ClientId = Metadata
+		let ClientID = Metadata
 			.get("client-id")
 			.map(|v| v.to_str().unwrap_or_default().to_string())
 			.unwrap_or_else(|| "unknown".to_string());
@@ -167,9 +167,9 @@ impl AirVinegRPCService {
 		// Update connection tracking
 		let mut Connections = self.ActiveConnections.write().await;
 
-		let ConnectionMetadata = Connections.entry(ConnectionId.clone()).or_insert_with(|| {
+		let ConnectionMetadata = Connections.entry(ConnectionID.clone()).or_insert_with(|| {
 			ConnectionMetadata {
-				ClientId:ClientId.clone(),
+				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
 				ProtocolVersion,
 				LastRequestTime:crate::Utility::CurrentTimestamp(),
@@ -185,9 +185,9 @@ impl AirVinegRPCService {
 		// Register connection with application state
 		self.AppState
 			.RegisterConnection(
-				ConnectionId.clone(),
+				ConnectionID.clone(),
 
-				ClientId,
+				ClientID,
 
 				ClientVersion,
 
@@ -198,7 +198,7 @@ impl AirVinegRPCService {
 			.await
 			.map_err(|e| Status::internal(e.to_string()))?;
 
-		Ok(ConnectionId)
+		Ok(ConnectionID)
 	}
 
 	/// Validate protocol version compatibility
@@ -237,7 +237,7 @@ impl AirService for AirVinegRPCService {
 		Request:Request<AuthenticationRequest>,
 	) -> std::result::Result<Response<AuthenticationResponse>, Status> {
 		// Track connection and validate protocol (before consuming Request)
-		let ConnectionId =
+		let ConnectionID =
 			self.TrackConnection(&Request, "authentication").await?;
 
 		let RequestData = Request.into_inner();
@@ -249,7 +249,7 @@ impl AirService for AirVinegRPCService {
 			"[AirVinegRPCService] Authentication request received [ID: {}] \
 			 [Connection: {}]",
 			request_id,
-			ConnectionId
+			ConnectionID
 		);
 
 		self.AppState
@@ -314,7 +314,7 @@ impl AirService for AirVinegRPCService {
 					"[AirVinegRPCService] Authentication successful for user: \
 					 {} [Connection: {}]",
 					username_for_log,
-					ConnectionId
+					ConnectionID
 				);
 
 				Ok(Response::new(air_generated::AuthenticationResponse {
@@ -343,7 +343,7 @@ impl AirService for AirVinegRPCService {
 					"warn: [AirVinegRPCService] Authentication failed for \
 					 user: {} [Connection: {}] - {}",
 					username_for_log,
-					ConnectionId,
+					ConnectionID,
 					e
 				);
 
@@ -544,7 +544,7 @@ impl AirService for AirVinegRPCService {
 
 		// Request ID for tracking (use provided or generate)
 		let download_request_id = if request_id.is_empty() {
-			crate::Utility::GenerateRequestId()
+			crate::Utility::GenerateRequestID()
 		} else {
 			request_id.clone()
 		};
@@ -2459,7 +2459,7 @@ impl AirService for AirVinegRPCService {
 
 				config_map.insert(
 					"update_server_url".to_string(),
-					config.Updates.UpdateServerUrl.clone(),
+					config.Updates.UpdateServerURL.clone(),
 				);
 
 				config_map.insert(

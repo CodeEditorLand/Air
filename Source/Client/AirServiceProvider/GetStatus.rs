@@ -11,7 +11,7 @@ use crate::{
 impl AirServiceProvider {
 	/// Fetches the daemon's runtime status snapshot.
 	pub async fn GetStatus(&self) -> Result<AirStatus::Struct, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

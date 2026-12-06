@@ -1,10 +1,10 @@
 //! API version compatibility management for the plugin system.
 //!
-//! `ApiVersion` represents a semver triple with an optional pre-release tag.
+//! `APIVersion` represents a semver triple with an optional pre-release tag.
 //! Compatibility follows the semver major-version rule: plugins with the same
 //! major version and a minor version ≥ the host's are considered compatible.
 //!
-//! `ApiVersionManager` tracks the current host version and the set of
+//! `APIVersionManager` tracks the current host version and the set of
 //! explicitly registered compatible versions.
 
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,7 @@ use crate::Result;
 
 /// Semver-style API version.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct ApiVersion {
+pub struct APIVersion {
 	pub major:u32,
 
 	pub minor:u32,
@@ -23,7 +23,7 @@ pub struct ApiVersion {
 	pub PreRelease:Option<String>,
 }
 
-impl ApiVersion {
+impl APIVersion {
 	/// The current host API version.
 	pub fn current() -> Self {
 		Self { major:1, minor:0, patch:0, PreRelease:None }
@@ -54,21 +54,21 @@ impl ApiVersion {
 	}
 
 	/// `true` when `other` is compatible: same major, minor ≥ self.minor.
-	pub fn IsCompatible(&self, other:&ApiVersion) -> bool {
+	pub fn IsCompatible(&self, other:&APIVersion) -> bool {
 		self.major == other.major && other.minor >= self.minor
 	}
 }
 
 /// Tracks the current host API version and a set of compatible peer versions.
-pub struct ApiVersionManager {
-	CurrentVersion:ApiVersion,
+pub struct APIVersionManager {
+	CurrentVersion:APIVersion,
 
-	CompatibleVersions:Vec<ApiVersion>,
+	CompatibleVersions:Vec<APIVersion>,
 }
 
-impl ApiVersionManager {
+impl APIVersionManager {
 	pub fn new() -> Self {
-		let current = ApiVersion::current();
+		let current = APIVersion::current();
 
 		Self {
 			CompatibleVersions:vec![current.clone()],
@@ -77,14 +77,14 @@ impl ApiVersionManager {
 		}
 	}
 
-	pub fn current(&self) -> &ApiVersion { &self.CurrentVersion }
+	pub fn current(&self) -> &APIVersion { &self.CurrentVersion }
 
-	pub fn IsCompatible(&self, version:&ApiVersion) -> bool {
+	pub fn IsCompatible(&self, version:&APIVersion) -> bool {
 		self.CurrentVersion.IsCompatible(version)
 	}
 
 	/// Register `version` as compatible if it passes the compatibility check.
-	pub fn register_compatible(&mut self, version:ApiVersion) {
+	pub fn register_compatible(&mut self, version:APIVersion) {
 		if self.IsCompatible(&version)
 			&& !self.CompatibleVersions.contains(&version)
 		{
@@ -93,6 +93,6 @@ impl ApiVersionManager {
 	}
 }
 
-impl Default for ApiVersionManager {
+impl Default for APIVersionManager {
 	fn default() -> Self { Self::new() }
 }

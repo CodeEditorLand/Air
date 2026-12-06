@@ -195,7 +195,7 @@ pub async fn HandleCommand(
 				{
 					Ok(Client) => {
 						match Client
-							.GetStatus(Utility::GenerateRequestId())
+							.GetStatus(Utility::GenerateRequestID())
 							.await
 						{
 							Ok(Status) => {

@@ -7,5 +7,5 @@ pub enum OutputFormat {
 
 	Table,
 
-	Json,
+	JSON,
 }

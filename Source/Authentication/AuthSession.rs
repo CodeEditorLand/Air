@@ -4,9 +4,11 @@ use serde::{Deserialize, Serialize};
 /// Authentication session
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthSession {
-	pub SessionId:String,
+	#[serde(rename = "SessionId")]
+	pub SessionID:String,
 
-	pub UserId:String,
+	#[serde(rename = "UserId")]
+	pub UserID:String,
 
 	pub Provider:String,
 
@@ -22,7 +24,8 @@ pub struct AuthSession {
 /// User credentials
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserCredentials {
-	pub UserId:String,
+	#[serde(rename = "UserId")]
+	pub UserID:String,
 
 	pub Provider:String,
 

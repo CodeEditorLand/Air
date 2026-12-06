@@ -24,7 +24,7 @@ impl AirServiceProvider {
 
 		checksum:String,
 	) -> Result<FileInfo::Struct, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

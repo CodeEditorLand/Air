@@ -137,7 +137,7 @@ impl PluginManager {
 		self.CheckAirVersionCompatibility(metadata)?;
 
 		// Check API version compatibility
-		self.CheckApiVersionCompatibility(metadata)?;
+		self.CheckAPIVersionCompatibility(metadata)?;
 
 		// Check dependencies
 		self.check_dependencies(metadata).await?;
@@ -310,7 +310,7 @@ impl PluginManager {
 	}
 
 	/// Check API version compatibility
-	pub fn CheckApiVersionCompatibility(
+	pub fn CheckAPIVersionCompatibility(
 		&self,
 
 		_Metadata:&PluginMetadata,
@@ -331,10 +331,10 @@ impl PluginManager {
 		for dep in &metadata.dependencies {
 			if !dep.optional {
 				let DepPlugin =
-					plugins.get(&dep.PluginId).ok_or_else(|| {
+					plugins.get(&dep.PluginID).ok_or_else(|| {
 						AirError::Plugin(format!(
 							"Required dependency not found: {}",
-							dep.PluginId
+							dep.PluginID
 						))
 					})?;
 
@@ -344,7 +344,7 @@ impl PluginManager {
 					return Err(AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \
 						 requirement {}",
-						dep.PluginId, DepVersion, dep.MinVersion
+						dep.PluginID, DepVersion, dep.MinVersion
 					)));
 				}
 
@@ -353,7 +353,7 @@ impl PluginManager {
 				{
 					return Err(AirError::Plugin(format!(
 						"Dependency {} is not ready (state: {:?})",
-						dep.PluginId, DepPlugin.state
+						dep.PluginID, DepPlugin.state
 					)));
 				}
 			}
@@ -363,18 +363,18 @@ impl PluginManager {
 	}
 
 	/// Start a plugin
-	pub async fn start(&self, PluginId:&str) -> Result<()> {
+	pub async fn start(&self, PluginID:&str) -> Result<()> {
 		let mut plugins = self.plugins.write().await;
 
-		let registry = plugins.get_mut(PluginId).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", PluginId))
+		let registry = plugins.get_mut(PluginID).ok_or_else(|| {
+			AirError::Plugin(format!("Plugin not found: {}", PluginID))
 		})?;
 
 		if registry.state == PluginState::Running {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Plugin {} already running",
-				PluginId
+				PluginID
 			);
 
 			return Ok(());
@@ -387,7 +387,7 @@ impl PluginManager {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Starting plugin {} in sandbox mode",
-				PluginId
+				PluginID
 			);
 		}
 
@@ -402,7 +402,7 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Running;
 
 					registry.StartedAt = Some(Utc::now());
@@ -413,7 +413,7 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"[PluginManager] Plugin started: {}",
-					PluginId
+					PluginID
 				);
 
 				Ok(())
@@ -422,7 +422,7 @@ impl PluginManager {
 			Ok(Err(e)) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Error;
 
 					registry.error = Some(e.to_string());
@@ -431,7 +431,7 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"error: [PluginManager] Plugin start failed: {}: {}",
-					PluginId,
+					PluginID,
 					e
 				);
 
@@ -441,7 +441,7 @@ impl PluginManager {
 			Err(_) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Error;
 
 					registry.error = Some(format!(
@@ -453,30 +453,30 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"error: [PluginManager] Plugin start timeout: {}",
-					PluginId
+					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} startup timeout",
-					PluginId
+					PluginID
 				)))
 			},
 		}
 	}
 
 	/// Stop a plugin
-	pub async fn stop(&self, PluginId:&str) -> Result<()> {
+	pub async fn stop(&self, PluginID:&str) -> Result<()> {
 		let mut plugins = self.plugins.write().await;
 
-		let registry = plugins.get_mut(PluginId).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", PluginId))
+		let registry = plugins.get_mut(PluginID).ok_or_else(|| {
+			AirError::Plugin(format!("Plugin not found: {}", PluginID))
 		})?;
 
 		if registry.state != PluginState::Running {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Plugin {} not running",
-				PluginId
+				PluginID
 			);
 
 			return Ok(());
@@ -495,7 +495,7 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Loaded;
 
 					registry.StartedAt = None;
@@ -504,7 +504,7 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"[PluginManager] Plugin stopped: {}",
-					PluginId
+					PluginID
 				);
 
 				Ok(())
@@ -513,7 +513,7 @@ impl PluginManager {
 			Ok(Err(e)) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Error;
 
 					registry.error = Some(e.to_string());
@@ -522,7 +522,7 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"error: [PluginManager] Plugin stop failed: {}: {}",
-					PluginId,
+					PluginID,
 					e
 				);
 
@@ -532,7 +532,7 @@ impl PluginManager {
 			Err(_) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginId) {
+				if let Some(registry) = plugins.get_mut(PluginID) {
 					registry.state = PluginState::Error;
 
 					registry.error = Some(format!(
@@ -544,12 +544,12 @@ impl PluginManager {
 				dev_log!(
 					"extensions",
 					"error: [PluginManager] Plugin stop timeout: {}",
-					PluginId
+					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} stop timeout",
-					PluginId
+					PluginID
 				)))
 			},
 		}
@@ -557,21 +557,21 @@ impl PluginManager {
 
 	/// Start all registered plugins
 	pub async fn start_all(&self) -> Result<()> {
-		let PluginIds:Vec<String> =
+		let PluginIDs:Vec<String> =
 			self.plugins.read().await.keys().cloned().collect();
 
 		dev_log!(
 			"extensions",
 			"[PluginManager] Starting {} plugins",
-			PluginIds.len()
+			PluginIDs.len()
 		);
 
-		for PluginId in PluginIds {
-			if let Err(e) = self.start(&PluginId).await {
+		for PluginID in PluginIDs {
+			if let Err(e) = self.start(&PluginID).await {
 				dev_log!(
 					"extensions",
 					"warn: [PluginManager] Failed to start plugin {}: {}",
-					PluginId,
+					PluginID,
 					e
 				);
 			}
@@ -582,17 +582,17 @@ impl PluginManager {
 
 	/// Stop all running plugins
 	pub async fn stop_all(&self) -> Result<()> {
-		let PluginIds:Vec<String> =
+		let PluginIDs:Vec<String> =
 			self.plugins.read().await.keys().cloned().collect();
 
 		dev_log!(
 			"extensions",
 			"[PluginManager] Stopping {} plugins",
-			PluginIds.len()
+			PluginIDs.len()
 		);
 
 		// Stop in reverse order to respect dependencies
-		for plugin_id in PluginIds.into_iter().rev() {
+		for plugin_id in PluginIDs.into_iter().rev() {
 			if let Err(e) = self.stop(&plugin_id).await {
 				dev_log!(
 					"extensions",
@@ -935,7 +935,7 @@ impl PluginManager {
 			let dependencies:Vec<String> = metadata
 				.dependencies
 				.iter()
-				.map(|d| d.PluginId.clone())
+				.map(|d| d.PluginID.clone())
 				.collect();
 
 			graph.insert(id.clone(), serde_json::json!(dependencies));
@@ -989,7 +989,7 @@ impl PluginManager {
 			for dep in &metadata.dependencies {
 				if !dep.optional {
 					self.VisitPluginForLoadOrder(
-						&dep.PluginId,
+						&dep.PluginID,
 						visited,
 						order,
 						plugins,

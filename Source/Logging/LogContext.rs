@@ -5,20 +5,25 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::{Result, Utility::GenerateRequestId, dev_log};
+use crate::{Result, Utility::GenerateRequestID, dev_log};
 
 /// Context for structured logging with request IDs and metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LogContext {
-	pub RequestId:String,
+	#[serde(rename = "RequestId")]
+	pub RequestID:String,
 
-	pub TraceId:String,
+	#[serde(rename = "TraceId")]
+	pub TraceID:String,
 
-	pub SpanId:String,
+	#[serde(rename = "SpanId")]
+	pub SpanID:String,
 
-	pub UserId:Option<String>,
+	#[serde(rename = "UserId")]
+	pub UserID:Option<String>,
 
-	pub SessionId:Option<String>,
+	#[serde(rename = "SessionId")]
+	pub SessionID:Option<String>,
 
 	pub Operation:String,
 
@@ -28,22 +33,22 @@ pub struct LogContext {
 impl LogContext {
 	/// Create a new log context
 	pub fn New(Operation:impl Into<String>) -> Self {
-		let RequestId = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
-		let TraceId = crate::Utility::GenerateRequestId();
+		let TraceID = crate::Utility::GenerateRequestID();
 
-		let SpanId = uuid::Uuid::new_v4().to_string();
+		let SpanID = uuid::Uuid::new_v4().to_string();
 
 		Self {
-			RequestId,
+			RequestID,
 
-			TraceId,
+			TraceID,
 
-			SpanId,
+			SpanID,
 
-			UserId:None,
+			UserID:None,
 
-			SessionId:None,
+			SessionID:None,
 
 			Operation:Operation.into(),
 
@@ -53,11 +58,11 @@ impl LogContext {
 
 	/// Validate log context for required fields
 	pub fn Validate(&self) -> Result<()> {
-		if self.RequestId.is_empty() {
+		if self.RequestID.is_empty() {
 			return Err("RequestId cannot be empty".into());
 		}
 
-		if self.TraceId.is_empty() {
+		if self.TraceID.is_empty() {
 			return Err("TraceId cannot be empty".into());
 		}
 
@@ -69,15 +74,15 @@ impl LogContext {
 	}
 
 	/// Set user ID in context
-	pub fn WithUserId(mut self, UserId:String) -> Self {
-		self.UserId = Some(UserId);
+	pub fn WithUserID(mut self, UserID:String) -> Self {
+		self.UserID = Some(UserID);
 
 		self
 	}
 
 	/// Set session ID in context
-	pub fn WithSessionId(mut self, SessionId:String) -> Self {
-		self.SessionId = Some(SessionId);
+	pub fn WithSessionID(mut self, SessionID:String) -> Self {
+		self.SessionID = Some(SessionID);
 
 		self
 	}

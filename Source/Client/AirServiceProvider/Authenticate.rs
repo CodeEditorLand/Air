@@ -22,7 +22,7 @@ impl AirServiceProvider {
 
 		provider:String,
 	) -> Result<String, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

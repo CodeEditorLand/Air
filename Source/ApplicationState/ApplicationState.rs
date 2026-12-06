@@ -108,9 +108,9 @@ impl Struct {
 	pub async fn RegisterConnection(
 		&self,
 
-		ConnectionId:String,
+		ConnectionID:String,
 
-		ClientId:String,
+		ClientID:String,
 
 		ClientVersion:String,
 
@@ -119,14 +119,14 @@ impl Struct {
 		ConnectionType:ConnectionType,
 	) -> Result<()> {
 		// Validate connection ID
-		if ConnectionId.is_empty() {
+		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
 				"Connection ID cannot be empty".to_string(),
 			));
 		}
 
 		// Validate client ID
-		if ClientId.is_empty() {
+		if ClientID.is_empty() {
 			return Err(AirError::Configuration(
 				"Client ID cannot be empty".to_string(),
 			));
@@ -142,10 +142,10 @@ impl Struct {
 		let mut Connection = self.Connection.write().await;
 
 		// Check for duplicate connections
-		if Connection.contains_key(&ConnectionId) {
+		if Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
-				ConnectionId
+				ConnectionID
 			)));
 		}
 
@@ -158,7 +158,7 @@ impl Struct {
 			let ClientConnCount = Connection
 				.values()
 				.filter(|c| {
-					c.ClientId == ClientId
+					c.ClientID == ClientID
 						&& matches!(
 							c.ConnectionType,
 							ConnectionType::MountainMain
@@ -172,16 +172,16 @@ impl Struct {
 			if ClientConnCount >= MAX_CONN_PER_CLIENT {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
-					ClientId, MAX_CONN_PER_CLIENT
+					ClientID, MAX_CONN_PER_CLIENT
 				)));
 			}
 		}
 
 		Connection.insert(
-			ConnectionId.clone(),
+			ConnectionID.clone(),
 			ConnectionInfo {
-				ConnectionId:ConnectionId.clone(),
-				ClientId:ClientId.clone(),
+				ConnectionID:ConnectionID.clone(),
+				ClientID:ClientID.clone(),
 				ClientVersion,
 				ProtocolVersion,
 				LastHeartbeat:Utility::CurrentTimestamp(),
@@ -193,8 +193,8 @@ impl Struct {
 		dev_log!(
 			"lifecycle",
 			"Connection registered: {} - {} ({:?})",
-			ConnectionId,
-			ClientId,
+			ConnectionID,
+			ClientID,
 			ConnectionType
 		);
 
@@ -203,8 +203,8 @@ impl Struct {
 
 	/// Update connection heartbeat with validation
 	/// Validates heartbeat timing and connection state
-	pub async fn UpdateHeartbeat(&self, ConnectionId:&str) -> Result<()> {
-		if ConnectionId.is_empty() {
+	pub async fn UpdateHeartbeat(&self, ConnectionID:&str) -> Result<()> {
+		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
 				"Connection ID cannot be empty".to_string(),
 			));
@@ -212,7 +212,7 @@ impl Struct {
 
 		let mut Connection = self.Connection.write().await;
 
-		if let Some(Connection) = Connection.get_mut(ConnectionId) {
+		if let Some(Connection) = Connection.get_mut(ConnectionID) {
 			let CurrentTime = Utility::CurrentTimestamp();
 
 			const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
@@ -222,7 +222,7 @@ impl Struct {
 				dev_log!(
 					"lifecycle",
 					"warn: Long heartbeat interval for connection {}: {}ms",
-					ConnectionId,
+					ConnectionID,
 					CurrentTime - Connection.LastHeartbeat
 				);
 			}
@@ -234,13 +234,13 @@ impl Struct {
 			dev_log!(
 				"lifecycle",
 				"Heartbeat updated for connection: {} (client: {})",
-				ConnectionId,
-				Connection.ClientId
+				ConnectionID,
+				Connection.ClientID
 			);
 		} else {
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
-				ConnectionId
+				ConnectionID
 			)));
 		}
 
@@ -249,8 +249,8 @@ impl Struct {
 
 	/// Remove connection with proper cleanup and validation
 	/// Ensures all resources associated with the connection are cleaned up
-	pub async fn RemoveConnection(&self, ConnectionId:&str) -> Result<()> {
-		if ConnectionId.is_empty() {
+	pub async fn RemoveConnection(&self, ConnectionID:&str) -> Result<()> {
+		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
 				"Connection ID cannot be empty".to_string(),
 			));
@@ -258,12 +258,12 @@ impl Struct {
 
 		let mut Connection = self.Connection.write().await;
 
-		if let Some(Connection) = Connection.remove(ConnectionId) {
+		if let Some(Connection) = Connection.remove(ConnectionID) {
 			dev_log!(
 				"lifecycle",
 				"Connection removed: {} (client: {}, type: {:?})",
-				ConnectionId,
-				Connection.ClientId,
+				ConnectionID,
+				Connection.ClientID,
 				Connection.ConnectionType
 			);
 
@@ -277,7 +277,7 @@ impl Struct {
 			dev_log!(
 				"lifecycle",
 				"warn: Attempted to remove non-existent connection: {}",
-				ConnectionId
+				ConnectionID
 			);
 		}
 
@@ -370,14 +370,14 @@ impl Struct {
 
 		let mut RemovedByType:HashMap<String, usize> = HashMap::new();
 
-		Connection.retain(|Id, Connection| {
+		Connection.retain(|ID, Connection| {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
-					Id,
-					Connection.ClientId,
+					ID,
+					Connection.ClientID,
 					Connection.ConnectionType,
 					CurrentTime - Connection.LastHeartbeat
 				);
@@ -505,11 +505,11 @@ impl Struct {
 	pub async fn RegisterRequest(
 		&self,
 
-		RequestId:String,
+		RequestID:String,
 
 		Service:String,
 	) -> Result<()> {
-		if RequestId.is_empty() {
+		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
 				"Request ID cannot be empty".to_string(),
 			));
@@ -524,17 +524,17 @@ impl Struct {
 		let mut Request = self.ActiveRequest.lock().await;
 
 		// Check for duplicate request IDs
-		if Request.contains_key(&RequestId) {
+		if Request.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
-				RequestId
+				RequestID
 			)));
 		}
 
 		Request.insert(
-			RequestId.clone(),
+			RequestID.clone(),
 			RequestStatus {
-				RequestId:RequestId.clone(),
+				RequestID:RequestID.clone(),
 				Service,
 				StartedAt:Utility::CurrentTimestamp(),
 				Status:RequestState::Pending,
@@ -542,7 +542,7 @@ impl Struct {
 			},
 		);
 
-		dev_log!("lifecycle", "Request registered: {}", RequestId);
+		dev_log!("lifecycle", "Request registered: {}", RequestID);
 
 		Ok(())
 	}
@@ -551,13 +551,13 @@ impl Struct {
 	pub async fn UpdateRequestStatus(
 		&self,
 
-		RequestId:&str,
+		RequestID:&str,
 
 		Status:RequestState,
 
 		Progress:Option<f32>,
 	) -> Result<()> {
-		if RequestId.is_empty() {
+		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
 				"Request ID cannot be empty".to_string(),
 			));
@@ -574,14 +574,14 @@ impl Struct {
 
 		let mut Request = self.ActiveRequest.lock().await;
 
-		if let Some(Request) = Request.get_mut(RequestId) {
+		if let Some(Request) = Request.get_mut(RequestID) {
 			Request.Status = Status;
 
 			Request.Progress = Progress;
 		} else {
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
-				RequestId
+				RequestID
 			)));
 		}
 
@@ -589,8 +589,8 @@ impl Struct {
 	}
 
 	/// Remove completed request with validation
-	pub async fn RemoveRequest(&self, RequestId:&str) -> Result<()> {
-		if RequestId.is_empty() {
+	pub async fn RemoveRequest(&self, RequestID:&str) -> Result<()> {
+		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
 				"Request ID cannot be empty".to_string(),
 			));
@@ -598,8 +598,8 @@ impl Struct {
 
 		let mut request = self.ActiveRequest.lock().await;
 
-		if request.remove(RequestId).is_some() {
-			dev_log!("lifecycle", "Request removed: {}", RequestId);
+		if request.remove(RequestID).is_some() {
+			dev_log!("lifecycle", "Request removed: {}", RequestID);
 		}
 
 		Ok(())
@@ -703,10 +703,10 @@ impl Struct {
 	}
 
 	/// Check if a request is cancelled
-	pub async fn IsRequestCancelled(&self, RequestId:&str) -> bool {
+	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
 		let Request = self.ActiveRequest.lock().await;
 
-		if let Some(Request) = Request.get(RequestId) {
+		if let Some(Request) = Request.get(RequestID) {
 			matches!(Request.Status, RequestState::Cancelled)
 		} else {
 			false

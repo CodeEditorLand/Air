@@ -4,13 +4,13 @@
 //! field of `AirConfiguration`. The schema is used by `ConfigurationManager::
 //! SchemaValidate` and can be exported for editor tooling or CI validation.
 
-use serde_json::{Value as JsonValue, json};
+use serde_json::{Value as JSONValue, json};
 
 /// Generate the JSON Schema (Draft-07) for `AirConfiguration`.
 /// The returned object describes every sub-configuration section
 /// (grpc, authentication, updates, downloader, indexing, logging,
 /// performance) with their types, enums, ranges, and formats.
-pub fn generate_schema() -> JsonValue {
+pub fn generate_schema() -> JSONValue {
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",
 		"title": "Air Configuration Schema",

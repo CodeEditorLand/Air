@@ -229,7 +229,7 @@ impl UpdateManager {
 		let package_format = match (platform, arch) {
 			("windows", _) => PackageFormat::WindowsExe,
 
-			("macos", _) => PackageFormat::MacOsDmg,
+			("macos", _) => PackageFormat::MacOSDmg,
 
 			("linux", "x64") => PackageFormat::LinuxAppImage,
 
@@ -931,7 +931,7 @@ impl UpdateManager {
 				))
 			},
 
-			PackageFormat::MacOsDmg => self.ApplyMacOsUpdate(&file_path).await,
+			PackageFormat::MacOSDmg => self.ApplyMacOSUpdate(&file_path).await,
 
 			#[cfg(all(target_os = "linux", feature = "appimage"))]
 			PackageFormat::LinuxAppImage => {
@@ -1176,7 +1176,7 @@ impl UpdateManager {
 			// Build request URL with all necessary parameters
 			let update_url = format!(
 				"{}/check?version={}&platform={}&arch={}&channel={}",
-				config.UpdateServerUrl,
+				config.UpdateServerURL,
 				current_version,
 				self.platform_config.platform,
 				self.platform_config.arch,
@@ -2059,7 +2059,7 @@ impl UpdateManager {
 
 	/// Platform-specific update installation for macOS
 	#[cfg(target_os = "macos")]
-	async fn ApplyMacOsUpdate(&self, file_path:&Path) -> Result<()> {
+	async fn ApplyMacOSUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing macOS update: {:?}",

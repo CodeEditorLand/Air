@@ -17,7 +17,7 @@ impl AirServiceProvider {
 
 		metric_type:Option<String>,
 	) -> Result<AirMetrics::Struct, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

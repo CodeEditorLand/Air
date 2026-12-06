@@ -37,7 +37,7 @@ impl UpdateChannel {
 pub enum PackageFormat {
 	WindowsExe,
 
-	MacOsDmg,
+	MacOSDmg,
 
 	LinuxAppImage,
 

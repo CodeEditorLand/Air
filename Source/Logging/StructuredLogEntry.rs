@@ -15,15 +15,19 @@ pub struct StructuredLogEntry {
 
 	pub Message:String,
 
-	pub RequestId:Option<String>,
+	#[serde(rename = "RequestId")]
+	pub RequestID:Option<String>,
 
-	pub TraceId:Option<String>,
+	#[serde(rename = "TraceId")]
+	pub TraceID:Option<String>,
 
-	pub SpanId:Option<String>,
+	#[serde(rename = "SpanId")]
+	pub SpanID:Option<String>,
 
 	pub Operation:Option<String>,
 
-	pub UserId:Option<String>,
+	#[serde(rename = "UserId")]
+	pub UserID:Option<String>,
 
 	pub Metadata:HashMap<String, String>,
 }

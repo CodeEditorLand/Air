@@ -1838,7 +1838,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// release builds and when `Capture=false`. Idempotent.
 	// -------------------------------------------------------------------------
 	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Tier::Air,
+		CommonLibrary::Telemetry::Tier::Enum::Air,
 	)
 	.await;
 

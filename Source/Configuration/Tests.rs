@@ -61,15 +61,15 @@ mod tests {
 
 	#[test]
 	fn test_url_validation() {
-		assert!(ConfigurationManager::IsValidUrl("https://example.com"));
+		assert!(ConfigurationManager::IsValidURL("https://example.com"));
 
-		assert!(ConfigurationManager::IsValidUrl(
+		assert!(ConfigurationManager::IsValidURL(
 			"https://updates.editor.land"
 		));
 
-		assert!(!ConfigurationManager::IsValidUrl("not-a-url"));
+		assert!(!ConfigurationManager::IsValidURL("not-a-url"));
 
-		assert!(!ConfigurationManager::IsValidUrl("http://insecure.com"));
+		assert!(!ConfigurationManager::IsValidURL("http://insecure.com"));
 	}
 
 	#[test]
@@ -89,9 +89,9 @@ mod tests {
 	async fn test_export_import_json() {
 		let config = AirConfiguration::default();
 
-		let json_str = ConfigurationManager::ExportToJson(&config).unwrap();
+		let json_str = ConfigurationManager::ExportToJSON(&config).unwrap();
 
-		let imported = ConfigurationManager::ImportFromJson(&json_str).unwrap();
+		let imported = ConfigurationManager::ImportFromJSON(&json_str).unwrap();
 
 		assert_eq!(imported.SchemaVersion, config.SchemaVersion);
 

@@ -81,7 +81,7 @@
 //! - Plugin authentication and signing to prevent malicious plugins
 //! - Filesystem and network access restrictions
 
-pub mod ApiVersion;
+pub mod APIVersion;
 
 pub mod EventBus;
 

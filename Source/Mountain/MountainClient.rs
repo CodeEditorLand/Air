@@ -12,7 +12,7 @@ use crate::{
 	dev_log,
 };
 #[cfg(feature = "mtls")]
-use crate::Mountain::TlsConfig::create_tls_client_config;
+use crate::Mountain::TLSConfig::create_tls_client_config;
 
 /// Mountain gRPC client wrapper for Air.
 ///
@@ -76,8 +76,8 @@ impl MountainClient {
 
 			dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
 
-			// Convert to tonic's ClientTlsConfig for gRPC over TLS
-			let tls = tonic::transport::ClientTlsConfig::new()
+			// Convert to tonic's ClientTLSConfig for gRPC over TLS
+			let tls = tonic::transport::ClientTLSConfig::new()
 				.domain_name(domain_name.clone());
 
 			let channel = endpoint
@@ -265,7 +265,7 @@ mod tests {
 		MountainClientConfig::MountainClientConfig,
 	};
 	#[cfg(feature = "mtls")]
-	use crate::Mountain::TlsConfig::TlsConfig;
+	use crate::Mountain::TLSConfig::TLSConfig;
 
 	#[test]
 	fn test_config_builder() {
@@ -284,7 +284,7 @@ mod tests {
 	#[test]
 	fn test_tls_config_server_auth() {
 		let tls =
-			TlsConfig::server_auth(std::path::PathBuf::from("/path/to/ca.pem"));
+			TLSConfig::server_auth(std::path::PathBuf::from("/path/to/ca.pem"));
 
 		assert_eq!(tls.server_name, Some("localhost".to_string()));
 
@@ -300,7 +300,7 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_tls_config_mtls() {
-		let tls = TlsConfig::mtls(
+		let tls = TLSConfig::mtls(
 			std::path::PathBuf::from("/path/to/ca.pem"),
 			std::path::PathBuf::from("/path/to/cert.pem"),
 			std::path::PathBuf::from("/path/to/key.pem"),
@@ -320,7 +320,7 @@ mod tests {
 	#[cfg(feature = "mtls")]
 	#[test]
 	fn test_tls_config_default() {
-		let tls = TlsConfig::default();
+		let tls = TLSConfig::default();
 
 		assert!(tls.ca_cert_path.is_none());
 

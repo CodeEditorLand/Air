@@ -5,9 +5,11 @@ use crate::ApplicationState::ConnectionType::ConnectionType;
 /// Connection information for Mountain clients
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConnectionInfo {
-	pub ConnectionId:String,
+	#[serde(rename = "ConnectionId")]
+	pub ConnectionID:String,
 
-	pub ClientId:String,
+	#[serde(rename = "ClientId")]
+	pub ClientID:String,
 
 	pub ClientVersion:String,
 

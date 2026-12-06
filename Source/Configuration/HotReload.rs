@@ -377,7 +377,7 @@ pub struct UpdateConfigValidator;
 impl ConfigValidator for UpdateConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Updates.Enabled {
-			if config.Updates.UpdateServerUrl.is_empty() {
+			if config.Updates.UpdateServerURL.is_empty() {
 				return Err(AirError::Configuration(
 					"Update server URL cannot be empty when updates are \
 					 enabled"
@@ -386,20 +386,20 @@ impl ConfigValidator for UpdateConfigValidator {
 			}
 
 			// Must be HTTPS
-			if !config.Updates.UpdateServerUrl.starts_with("https://") {
+			if !config.Updates.UpdateServerURL.starts_with("https://") {
 				return Err(AirError::Configuration(format!(
 					"Update server URL must use HTTPS: {}",
-					config.Updates.UpdateServerUrl
+					config.Updates.UpdateServerURL
 				)));
 			}
 
 			// Validate URL format
-			if !crate::Configuration::ConfigurationManager::IsValidUrl(
-				&config.Updates.UpdateServerUrl,
+			if !crate::Configuration::ConfigurationManager::IsValidURL(
+				&config.Updates.UpdateServerURL,
 			) {
 				return Err(AirError::Configuration(format!(
 					"Invalid update server URL: {}",
-					config.Updates.UpdateServerUrl
+					config.Updates.UpdateServerURL
 				)));
 			}
 		}
@@ -1413,13 +1413,13 @@ impl ConfigHotReload {
 
 		let new_json = serde_json::to_value(new).unwrap_or_default();
 
-		Self::DiffJson("", &old_json, &new_json, &mut changes);
+		Self::DiffJSON("", &old_json, &new_json, &mut changes);
 
 		changes
 	}
 
 	/// Recursively diff JSON objects
-	fn DiffJson(
+	fn DiffJSON(
 		prefix:&str,
 
 		old:&serde_json::Value,
@@ -1441,7 +1441,7 @@ impl ConfigHotReload {
 					};
 
 					if let Some(old_val) = old_map.get(key) {
-						Self::DiffJson(&new_prefix, old_val, new_val, changes);
+						Self::DiffJSON(&new_prefix, old_val, new_val, changes);
 					} else {
 						changes.push(ConfigChange {
 							path:new_prefix,

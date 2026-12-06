@@ -20,7 +20,7 @@ pub struct PlatformInfo {
 pub enum PackageFormat {
 	WindowsExe,
 
-	MacOsDmg,
+	MacOSDmg,
 
 	LinuxAppImage,
 
@@ -34,7 +34,7 @@ impl PackageFormat {
 		match self {
 			PackageFormat::WindowsExe => "exe",
 
-			PackageFormat::MacOsDmg => "dmg",
+			PackageFormat::MacOSDmg => "dmg",
 
 			PackageFormat::LinuxAppImage => "AppImage",
 
@@ -70,7 +70,7 @@ pub fn detect_platform() -> PlatformInfo {
 	let package_format = match (platform, arch) {
 		("windows", _) => PackageFormat::WindowsExe,
 
-		("macos", _) => PackageFormat::MacOsDmg,
+		("macos", _) => PackageFormat::MacOSDmg,
 
 		("linux", _) => PackageFormat::LinuxAppImage,
 

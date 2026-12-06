@@ -19,7 +19,7 @@ impl AirServiceProvider {
 
 		max_results:u32,
 	) -> Result<Vec<FileResult::Struct>, AirError> {
-		let RequestID = crate::Utility::GenerateRequestId();
+		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",

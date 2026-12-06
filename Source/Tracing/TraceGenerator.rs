@@ -132,10 +132,10 @@ impl TraceGenerator {
 		}
 
 		Ok(PropagationContext {
-			TraceId:trace_id,
-			SpanId:Self::generate_span_id(),
-			CorrelationId:crate::Utility::GenerateRequestId(),
-			ParentSpanId:parent_span_id,
+			TraceID:trace_id,
+			SpanID:Self::generate_span_id(),
+			CorrelationID:crate::Utility::GenerateRequestID(),
+			ParentSpanID:parent_span_id,
 		})
 	}
 

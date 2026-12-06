@@ -203,9 +203,9 @@ impl ContextLogger {
 				"air",
 				"[{}] req={} trace={} span={} {}",
 				Context.Operation,
-				Context.RequestId,
-				Context.TraceId,
-				Context.SpanId,
+				Context.RequestID,
+				Context.TraceID,
+				Context.SpanID,
 				msg
 			);
 		} else {
@@ -222,9 +222,9 @@ impl ContextLogger {
 				"air",
 				"[{}] req={} trace={} span={} {}",
 				Context.Operation,
-				Context.RequestId,
-				Context.TraceId,
-				Context.SpanId,
+				Context.RequestID,
+				Context.TraceID,
+				Context.SpanID,
 				msg
 			);
 		} else {
@@ -241,9 +241,9 @@ impl ContextLogger {
 				"air",
 				"warn: [{}] req={} trace={} span={} {}",
 				Context.Operation,
-				Context.RequestId,
-				Context.TraceId,
-				Context.SpanId,
+				Context.RequestID,
+				Context.TraceID,
+				Context.SpanID,
 				msg
 			);
 		} else {
@@ -260,9 +260,9 @@ impl ContextLogger {
 				"air",
 				"error: [{}] req={} trace={} span={} {}",
 				Context.Operation,
-				Context.RequestId,
-				Context.TraceId,
-				Context.SpanId,
+				Context.RequestID,
+				Context.TraceID,
+				Context.SpanID,
 				msg
 			);
 		} else {

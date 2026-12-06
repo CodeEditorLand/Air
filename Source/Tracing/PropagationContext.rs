@@ -5,13 +5,17 @@ use crate::{Result, Tracing::TraceGenerator::TraceGenerator};
 /// Context propagation information
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PropagationContext {
-	pub TraceId:String,
+	#[serde(rename = "TraceId")]
+	pub TraceID:String,
 
-	pub SpanId:String,
+	#[serde(rename = "SpanId")]
+	pub SpanID:String,
 
-	pub CorrelationId:String,
+	#[serde(rename = "CorrelationId")]
+	pub CorrelationID:String,
 
-	pub ParentSpanId:Option<String>,
+	#[serde(rename = "ParentSpanId")]
+	pub ParentSpanID:Option<String>,
 }
 
 thread_local! {
@@ -33,18 +37,18 @@ pub fn get_propagation_context() -> Option<PropagationContext> {
 
 /// Create a propagation context from a trace span
 pub async fn create_propagation_context(
-	TraceId:String,
+	TraceID:String,
 
-	ParentSpanId:Option<String>,
+	ParentSpanID:Option<String>,
 ) -> PropagationContext {
-	let SpanId = TraceGenerator::generate_span_id();
+	let SpanID = TraceGenerator::generate_span_id();
 
-	let CorrelationId = crate::Utility::GenerateRequestId();
+	let CorrelationID = crate::Utility::GenerateRequestID();
 
-	PropagationContext { TraceId, SpanId, CorrelationId, ParentSpanId }
+	PropagationContext { TraceID, SpanID, CorrelationID, ParentSpanID }
 }
 
 /// Create a W3C trace context header from propagation context
 pub fn create_trace_context_header(context:&PropagationContext) -> String {
-	format!("traceparent=00-{}-{}-01", context.TraceId, context.SpanId)
+	format!("traceparent=00-{}-{}-01", context.TraceID, context.SpanID)
 }

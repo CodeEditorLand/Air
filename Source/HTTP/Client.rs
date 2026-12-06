@@ -9,7 +9,7 @@ use std::{sync::Arc, time::Duration};
 
 use anyhow::Result;
 // Re-export types from Mist workspace dependency
-pub use Mist::Resolver::LandDnsResolver;
+pub use Mist::Resolver::LandDNSResolver;
 pub use Mist::Resolver::{LandResolver, TokioResolver};
 
 /// Creates a secured reqwest ClientBuilder with DNS override configured.
@@ -46,7 +46,7 @@ pub use Mist::Resolver::{LandResolver, TokioResolver};
 /// }
 /// ```
 pub fn secured_client_builder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
-	let resolver = Arc::new(LandDnsResolver::new(dns_port));
+	let resolver = Arc::new(LandDNSResolver::new(dns_port));
 
 	Ok(reqwest::Client::builder().dns_resolver(resolver))
 }

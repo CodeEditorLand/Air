@@ -97,7 +97,7 @@ mod tests {
 
 			SourceIp:Some("127.0.0.1".to_string()),
 
-			ClientId:Some("test_client".to_string()),
+			ClientID:Some("test_client".to_string()),
 
 			Details:"Test event".to_string(),
 

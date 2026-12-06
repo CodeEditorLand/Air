@@ -23,7 +23,8 @@ pub struct Struct {
 	pub SourceIp:Option<String>,
 
 	/// Client ID (if applicable)
-	pub ClientId:Option<String>,
+	#[serde(rename = "ClientId")]
+	pub ClientID:Option<String>,
 
 	/// Event details
 	pub Details:String,

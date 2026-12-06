@@ -11,7 +11,7 @@ use crate::Mountain::Constants::{
 	DEFAULT_REQUEST_TIMEOUT_SECS,
 };
 #[cfg(feature = "mtls")]
-use crate::Mountain::TlsConfig::TlsConfig;
+use crate::Mountain::TLSConfig::TLSConfig;
 
 /// Configuration for connecting to Mountain.
 #[derive(Debug, Clone)]
@@ -27,7 +27,7 @@ pub struct MountainClientConfig {
 
 	/// TLS configuration (if mtls feature is enabled)
 	#[cfg(feature = "mtls")]
-	pub tls_config:Option<TlsConfig>,
+	pub tls_config:Option<TLSConfig>,
 }
 
 impl Default for MountainClientConfig {
@@ -96,7 +96,7 @@ impl MountainClientConfig {
 			.map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 			.unwrap_or(false)
 		{
-			Some(TlsConfig {
+			Some(TLSConfig {
 				ca_cert_path:env::var("MOUNTAIN_CA_CERT")
 					.ok()
 					.map(PathBuf::from),
@@ -164,7 +164,7 @@ impl MountainClientConfig {
 	/// # Returns
 	/// Self for method chaining
 	#[cfg(feature = "mtls")]
-	pub fn with_tls(mut self, tls_config:TlsConfig) -> Self {
+	pub fn with_tls(mut self, tls_config:TLSConfig) -> Self {
 		self.tls_config = Some(tls_config);
 
 		self

@@ -69,7 +69,7 @@ pub mod DownloadUpdate;
 // Downloads
 pub mod DownloadFile;
 
-pub mod DownloadStreamRpc;
+pub mod DownloadStreamRPC;
 
 // Indexing
 pub mod GetFileInfo;

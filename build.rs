@@ -11,7 +11,7 @@
 use serde::Deserialize;
 
 #[derive(Deserialize)]
-struct Toml {
+struct Manifest {
 	package:Package,
 }
 
@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!(
 		"cargo:rustc-env=CARGO_PKG_VERSION={}",
-		toml::from_str::<Toml>(
+		toml::from_str::<Manifest>(
 			&std::fs::read_to_string("Cargo.toml").expect("Cannot Cargo.toml.")
 		)
 		.expect("Cannot toml.")

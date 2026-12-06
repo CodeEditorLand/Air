@@ -107,12 +107,12 @@ impl AuthenticationService {
 		let Token = self.GenerateSessionToken(&Username, &Provider).await?;
 
 		// Create session
-		let SessionId = Utility::GenerateRequestId();
+		let SessionID = Utility::GenerateRequestID();
 
 		let Session = AuthSession {
-			SessionId,
+			SessionID,
 
-			UserId:Username.clone(),
+			UserID:Username.clone(),
 
 			Provider:Provider.clone(),
 
@@ -135,7 +135,7 @@ impl AuthenticationService {
 		{
 			let mut Sessions = self.Sessions.write().await;
 
-			Sessions.insert(Session.SessionId.clone(), Session);
+			Sessions.insert(Session.SessionID.clone(), Session);
 		}
 
 		// Update credentials usage

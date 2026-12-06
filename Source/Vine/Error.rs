@@ -20,7 +20,7 @@
 //! - `TonicTransportError(tonic::transport::Error)`
 //! - `InternalLockError(String)`
 //! - `InvalidState(String)`
-//! - `InvalidUri(http::uri::InvalidUri)`
+//! - `InvalidURI(http::uri::InvalidURI)`
 //! - `AddressParseError(std::net::AddrParseError)`
 //!
 //! Plus [`VineError::IsRecoverable`] / [`VineError::ToTonicStatus`] and

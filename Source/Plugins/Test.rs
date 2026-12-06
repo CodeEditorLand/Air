@@ -8,7 +8,7 @@ mod tests {
 	use async_trait::async_trait;
 
 	use crate::Plugins::{
-		ApiVersion::ApiVersion,
+		APIVersion::APIVersion,
 		Plugin::Plugin,
 		PluginHooks::PluginHooks,
 		PluginManager::PluginManager,
@@ -126,11 +126,11 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_api_version_compatibility() {
-		let v1 = ApiVersion { major:1, minor:0, patch:0, PreRelease:None };
+		let v1 = APIVersion { major:1, minor:0, patch:0, PreRelease:None };
 
-		let v2 = ApiVersion { major:1, minor:1, patch:0, PreRelease:None };
+		let v2 = APIVersion { major:1, minor:1, patch:0, PreRelease:None };
 
-		let v3 = ApiVersion { major:2, minor:0, patch:0, PreRelease:None };
+		let v3 = APIVersion { major:2, minor:0, patch:0, PreRelease:None };
 
 		assert!(v1.IsCompatible(&v2));
 

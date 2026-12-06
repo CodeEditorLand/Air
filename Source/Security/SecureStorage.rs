@@ -72,7 +72,7 @@ impl Struct {
 
 			SourceIp:None,
 
-			ClientId:None,
+			ClientID:None,
 
 			Details:"Master key generated for secure storage".to_string(),
 
@@ -185,7 +185,7 @@ impl Struct {
 
 			SourceIp:None,
 
-			ClientId:None,
+			ClientID:None,
 
 			Details:format!("Credential stored for key: {}", key),
 
@@ -228,7 +228,7 @@ impl Struct {
 
 					SourceIp:None,
 
-					ClientId:None,
+					ClientID:None,
 
 					Details:format!("Credential retrieved for key: {}", key),
 
@@ -383,7 +383,7 @@ impl Struct {
 
 			SourceIp:None,
 
-			ClientId:None,
+			ClientID:None,
 
 			Details:format!(
 				"Master key rotated from version {} to {}",
@@ -447,7 +447,7 @@ impl Struct {
 
 			SourceIp:None,
 
-			ClientId:None,
+			ClientID:None,
 
 			Details:format!("All credentials cleared ({} credentials)", count),
 
