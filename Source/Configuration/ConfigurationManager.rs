@@ -852,7 +852,9 @@ impl Struct {
 		}
 
 		// Authentication overrides
-		if let Ok(val) = env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
+		if let Ok(val) =
+			env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix))
+		{
 			config.Authentication.Enabled = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
 					"Invalid AUTH_ENABLED value: {}",
@@ -863,16 +865,18 @@ impl Struct {
 			override_count += 1;
 		}
 
-		if let Ok(val) =
-			env::var(&format!("{}AUTH_CREDENTIALS_PATH", self.EnvironmentPrefix))
-		{
+		if let Ok(val) = env::var(&format!(
+			"{}AUTH_CREDENTIALS_PATH",
+			self.EnvironmentPrefix
+		)) {
 			config.Authentication.CredentialsPath = val;
 
 			override_count += 1;
 		}
 
 		// Update overrides
-		if let Ok(val) = env::var(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix))
+		if let Ok(val) =
+			env::var(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix))
 		{
 			config.Updates.Enabled = val.parse().map_err(|e| {
 				AirError::Configuration(format!(
@@ -898,7 +902,9 @@ impl Struct {
 		}
 
 		// Logging overrides
-		if let Ok(val) = env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
+		if let Ok(val) =
+			env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix))
+		{
 			config.Logging.Level = val.to_lowercase();
 
 			override_count += 1;
