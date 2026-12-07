@@ -5,9 +5,11 @@ mod tests {
 
 	use super::*;
 
+	use std::path::PathBuf;
+
 	#[test]
 	fn test_default_configuration() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		assert_eq!(config.SchemaVersion, "1.0.0");
 
@@ -87,7 +89,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_export_import_json() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		let json_str = ConfigurationManager::ExportToJSON(&config).unwrap();
 
@@ -102,7 +104,7 @@ mod tests {
 
 	#[test]
 	fn test_compute_hash() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		let hash1 = ConfigurationManager::ComputeHash(&config).unwrap();
 
@@ -121,7 +123,7 @@ mod tests {
 
 	#[test]
 	fn test_generate_schema() {
-		let schema = generate_schema();
+		let schema = Schema::generate_schema();
 
 		assert!(schema.is_object());
 

@@ -729,7 +729,7 @@ impl Struct {
 	}
 
 	/// Validate path for security (prevent directory traversal)
-	fn ValidatePath(&self, path:&str) -> Result<()> {
+	pub fn ValidatePath(&self, path:&str) -> Result<()> {
 		if path.is_empty() {
 			return Err(AirError::Configuration(
 				"Path cannot be empty".to_string(),

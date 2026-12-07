@@ -1535,7 +1535,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_config_hot_reload_creation() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		let temp_file = NamedTempFile::new().unwrap();
 
@@ -1555,7 +1555,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_get_set_value() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		let temp_file = NamedTempFile::new().unwrap();
 
@@ -1591,19 +1591,19 @@ mod tests {
 
 	#[tokio::test]
 	async fn test_compute_changes() {
-		let config = AirConfiguration::default();
+		let config = AirConfiguration::Struct::default();
 
 		let manager =
 			ConfigHotReload::New(PathBuf::from("/tmp/test.toml"), config)
 				.await
 				.expect("Failed to create manager");
 
-		let mut new_config = AirConfiguration::default();
+		let mut new_config = AirConfiguration::Struct::default();
 
 		new_config.gRPC.BindAddress = "[::1]:50054".to_string();
 
 		let changes =
-			manager.ComputeChanges(&AirConfiguration::default(), &new_config);
+			manager.ComputeChanges(&AirConfiguration::Struct::default(), &new_config);
 
 		assert!(!changes.is_empty());
 
