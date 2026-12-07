@@ -91,13 +91,13 @@ zip = { workspace = true }
 rustls = { workspace = true }
 rustls-pemfile = { workspace = true }
 tokio-rustls = { workspace = true }
-rustls-native-certs = "0.8"
+rustls-native-certs = "0.8.5"
 
 [target."cfg(unix)".dependencies]
-libc = "0.2"
+libc = "0.2.191"
 
 [target."cfg(windows)".dependencies]
-windows = { version = "0.62", features = ["Win32_Storage_FileSystem"] }
+windows = { version = "0.62.2", features = ["Win32_Storage_FileSystem"] }
 
 [build-dependencies]
 tonic-build = { workspace = true }
@@ -119,6 +119,6 @@ rpm = []
 
 [dev-dependencies]
 # Async testing utilities
-tokio-test = "0.4"
+tokio-test = "0.4.6"
 # Test utilities
 futures = { workspace = true }
