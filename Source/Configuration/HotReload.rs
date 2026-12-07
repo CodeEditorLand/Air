@@ -1531,6 +1531,8 @@ mod tests {
 
 	use tempfile::NamedTempFile;
 
+	use crate::Configuration::AirConfiguration;
+
 	use super::*;
 
 	#[tokio::test]
