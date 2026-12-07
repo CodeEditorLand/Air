@@ -3,9 +3,9 @@ use super::*;
 #[cfg(test)]
 mod tests {
 
-	use super::*;
-
 	use std::path::PathBuf;
+
+	use super::*;
 
 	#[test]
 	fn test_default_configuration() {

@@ -1532,7 +1532,6 @@ mod tests {
 	use tempfile::NamedTempFile;
 
 	use crate::Configuration::AirConfiguration;
-
 	use super::*;
 
 	#[tokio::test]
@@ -1604,8 +1603,8 @@ mod tests {
 
 		new_config.gRPC.BindAddress = "[::1]:50054".to_string();
 
-		let changes =
-			manager.ComputeChanges(&AirConfiguration::Struct::default(), &new_config);
+		let changes = manager
+			.ComputeChanges(&AirConfiguration::Struct::default(), &new_config);
 
 		assert!(!changes.is_empty());
 
