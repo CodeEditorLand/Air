@@ -85,6 +85,8 @@
 //! - Sensitive values support environment variable injection
 //! - Configuration files enforce proper permissions
 //! - Atomic updates prevent partial/corrupted state
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod AirConfiguration;
 

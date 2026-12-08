@@ -86,6 +86,8 @@
 //! - `response_time_threshold_ms`: Response time threshold for recovery
 //! - `enable_auto_recovery`: Enable/disable automatic recovery
 //! - `recovery_timeout_sec`: Maximum time for recovery actions
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod DegradationLevel;
 

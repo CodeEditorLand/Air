@@ -66,6 +66,8 @@
 //! - Redact error messages before logging/event publishing
 //! - Avoid including request payloads in resilience events
 //! - Sanitize service names before publishing to telemetry
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod Retry;
 

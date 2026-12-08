@@ -69,6 +69,8 @@
 //! - User-identifiable information is masked
 //! - API keys and secrets are removed
 //! - Error messages are parsed for sensitive patterns
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod ContextLogger;
 

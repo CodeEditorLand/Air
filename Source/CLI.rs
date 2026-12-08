@@ -67,6 +67,8 @@
 //! - Daemon communication uses secure IPC channels
 //! - Sensitive information is masked in logs and error messages
 //! - Timeouts prevent hanging on unresponsive daemon
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod CliHandler;
 

@@ -21,6 +21,8 @@
 //! Cheap to clone (Arc ref-count bump). The interior `tokio::sync::Mutex`
 //! serialises concurrent RPCs on a single channel - tonic recommends this
 //! pattern for clients that are shared across many call sites.
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod AirClient;
 

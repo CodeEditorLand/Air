@@ -61,6 +61,8 @@
 //! - [ ] Implement search history and recent queries
 //! - [ ] Add search result preview with context
 //! - [ ] Implement parallel indexing for large directories
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 // Submodule declarations
 pub mod State;

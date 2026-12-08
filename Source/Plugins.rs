@@ -80,6 +80,8 @@
 //! - Resource limits prevent plugin exhaustion attacks
 //! - Plugin authentication and signing to prevent malicious plugins
 //! - Filesystem and network access restrictions
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod APIVersion;
 

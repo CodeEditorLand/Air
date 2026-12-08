@@ -74,6 +74,8 @@
 //! - No authentication tokens in labels
 //! - No user-identifiable information in error classifications
 //! - IP addresses and PII are aggregated, not logged individually
+//!
+//! Schema index: this file declares its children and holds no definition of its own.
 
 pub mod AggregationValidator;
 
