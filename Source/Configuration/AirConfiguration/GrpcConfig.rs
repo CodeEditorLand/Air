@@ -10,6 +10,8 @@
 //! - A listener with no address: the bind address is part of the record, so a
 //!   gRPC endpoint cannot be configured without saying where it listens.
 
+use serde::{Deserialize, Serialize};
+
 /// gRPC server configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GrpcConfig {
