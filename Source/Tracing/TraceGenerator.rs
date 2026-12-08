@@ -558,34 +558,15 @@ impl Default for TraceGenerator {
 	fn default() -> Self { Self::new() }
 }
 
-/// Global trace generator instance
-static TRACE_GENERATOR:std::sync::OnceLock<TraceGenerator> =
-	std::sync::OnceLock::new();
+pub mod Get;
 
-/// Get or initialize the global trace generator
-pub fn get_trace_generator() -> &'static TraceGenerator {
-	TRACE_GENERATOR.get_or_init(TraceGenerator::new)
-}
+pub mod Initialize;
 
-/// Initialize the global trace generator with custom sampling
-pub fn initialize_tracing(
-	sampling_config:Option<SamplingConfig>,
-) -> crate::Result<()> {
-	let generator = match sampling_config {
-		Some(config) => TraceGenerator::with_sampling(config)?,
+pub mod Instance;
 
-		None => TraceGenerator::new(),
-	};
-
-	let _old = TRACE_GENERATOR.set(generator);
-
-	crate::dev_log!(
-		"air",
-		"[Tracing] Trace generator initialized with tracing"
-	);
-
-	Ok(())
-}
-
-/// Initialize tracing (alias for initialize_tracing with default config)
-pub fn initialize() -> crate::Result<()> { initialize_tracing(None) }
+/// Initialize tracing with the default configuration.
+///
+/// Compatibility wrapper with no callers in the tree; it exists so an external
+/// caller can initialise without naming a sampling config. Kept rather than
+/// removed because it is public API.
+pub fn initialize() -> crate::Result<()> { Initialize::Fn(None) }

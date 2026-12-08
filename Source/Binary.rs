@@ -2030,7 +2030,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	}
 
 	// Initialize tracing with error handling
-	match Tracing::TraceGenerator::initialize_tracing(None) {
+	match Tracing::TraceGenerator::Initialize::Fn(None) {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
