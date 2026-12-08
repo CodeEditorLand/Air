@@ -10,7 +10,7 @@ use crate::Plugins::{
 
 /// Plugin manifest
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PluginManifest {
+pub struct Struct {
 	pub plugin:PluginMetadata,
 
 	pub main:String,
