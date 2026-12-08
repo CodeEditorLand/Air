@@ -4,10 +4,10 @@
 //! validating each sub-command's flags and values inline.
 
 use super::CommandTypes::{
-	Command,
-	ConfigCommand,
-	DebugCommand,
-	DiagnosticLevel,
+	Command::Command,
+	ConfigCommand::ConfigCommand,
+	DebugCommand::DebugCommand,
+	DiagnosticLevel::DiagnosticLevel,
 };
 
 /// CLI arguments parser with validation

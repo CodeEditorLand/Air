@@ -4,7 +4,11 @@
 //! JSON text. The `HELP_*` constants supply the help screens dispatched
 //! by `format_help`.
 
-use super::ResponseTypes::{MetricsResponse, ServiceHealth, StatusResponse};
+use super::ResponseTypes::{
+	MetricsResponse::MetricsResponse,
+	ServiceHealth::ServiceHealth,
+	StatusResponse::StatusResponse,
+};
 
 // =============================================================================
 // Help Messages

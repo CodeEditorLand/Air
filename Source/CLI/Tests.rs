@@ -14,7 +14,7 @@ mod Test {
 
 	use super::super::{
 		CliParser::CliParser,
-		CommandTypes::{Command, ConfigCommand},
+		CommandTypes::{Command::Command, ConfigCommand::ConfigCommand},
 	};
 
 	#[test]

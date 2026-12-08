@@ -5,7 +5,12 @@
 
 use crate::dev_log;
 use super::{
-	CommandTypes::{Command, ConfigCommand, DebugCommand, PermissionLevel},
+	CommandTypes::{
+		Command::Command,
+		ConfigCommand::ConfigCommand,
+		DebugCommand::DebugCommand,
+		PermissionLevel::PermissionLevel,
+	},
 	DaemonClient::DaemonClient,
 	OutputFormat::OutputFormat,
 	OutputFormatter::OutputFormatter,
