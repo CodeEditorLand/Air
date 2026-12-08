@@ -25,7 +25,7 @@ pub struct AuthenticationService {
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
 	/// Active sessions
-	pub Sessions:Arc<RwLock<HashMap<String, AuthSession>>>,
+	pub Sessions:Arc<RwLock<HashMap<String, AuthSession::Struct>>>,
 
 	/// Credentials storage
 	pub Credentials:Arc<Mutex<CredentialsStore>>,
@@ -109,7 +109,7 @@ impl AuthenticationService {
 		// Create session
 		let SessionID = Utility::GenerateRequestID();
 
-		let Session = AuthSession {
+		let Session = AuthSession::Struct {
 			SessionID,
 
 			UserID:Username.clone(),
@@ -153,14 +153,14 @@ impl AuthenticationService {
 		Password:&str,
 
 		Provider:&str,
-	) -> Result<crate::Authentication::AuthSession::UserCredentials> {
+	) -> Result<crate::Authentication::AuthSession::AuthSession::Credentials::Struct> {
 		let CredentialsStore = self.Credentials.lock().await;
 
 		let Key = format!("{}:{}", Provider, Username);
 
 		match CredentialsStore.Credentials.get(&Key) {
-			Some(UserCredentials) => {
-				if !UserCredentials.IsValid {
+			Some(AuthSession::Credentials::Struct) => {
+				if !AuthSession::Credentials::Struct.IsValid {
 					return Err(AirError::Authentication(
 						"Credentials are invalid".to_string(),
 					));
@@ -169,11 +169,11 @@ impl AuthenticationService {
 				// Verify password (in a real implementation, this would decrypt
 				// and verify) For now, we'll use a simple approach
 				let DecryptedPassword = self
-					.DecryptPassword(&UserCredentials.EncryptedPassword)
+					.DecryptPassword(&AuthSession::Credentials::Struct.EncryptedPassword)
 					.await?;
 
 				if DecryptedPassword == Password {
-					Ok(UserCredentials.clone())
+					Ok(AuthSession::Credentials::Struct.clone())
 				} else {
 					Err(AirError::Authentication(
 						"Invalid password".to_string(),
@@ -228,8 +228,8 @@ impl AuthenticationService {
 		let Key = format!("{}:{}", Provider, Username);
 
 		match CredentialsStore.Credentials.get_mut(&Key) {
-			Some(UserCredentials) => {
-				UserCredentials.LastUsed = Utc::now();
+			Some(AuthSession::Credentials::Struct) => {
+				AuthSession::Credentials::Struct.LastUsed = Utc::now();
 			},
 
 			None => {},
@@ -361,7 +361,7 @@ impl AuthenticationService {
 
 			let Credentials:HashMap<
 				String,
-				crate::Authentication::AuthSession::UserCredentials,
+				crate::Authentication::AuthSession::AuthSession::Credentials::Struct,
 			> = serde_json::from_str(&Content).map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to parse credentials file: {}",
