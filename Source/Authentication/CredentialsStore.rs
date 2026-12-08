@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Authentication::AuthSession::AuthSession::Credentials::Struct;
+use crate::Authentication::AuthSession::{self, Credentials};
 
 /// Credentials storage
 #[derive(Debug, Serialize, Deserialize)]

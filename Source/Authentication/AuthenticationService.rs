@@ -9,7 +9,7 @@ use crate::{
 	AirError,
 	ApplicationState::ApplicationState::Struct,
 	Authentication::{
-		AuthSession::AuthSession,
+		AuthSession,
 		CredentialsStore::CredentialsStore,
 		CryptoKeys::CryptoKeys,
 	},
@@ -153,14 +153,14 @@ impl AuthenticationService {
 		Password:&str,
 
 		Provider:&str,
-	) -> Result<crate::Authentication::AuthSession::AuthSession::Credentials::Struct> {
+	) -> Result<crate::Authentication::AuthSession::Credentials::Struct> {
 		let CredentialsStore = self.Credentials.lock().await;
 
 		let Key = format!("{}:{}", Provider, Username);
 
 		match CredentialsStore.Credentials.get(&Key) {
-			Some(AuthSession::Credentials::Struct) => {
-				if !AuthSession::Credentials::Struct.IsValid {
+			Some(Credentials) => {
+				if !Credentials.IsValid {
 					return Err(AirError::Authentication(
 						"Credentials are invalid".to_string(),
 					));
@@ -169,11 +169,11 @@ impl AuthenticationService {
 				// Verify password (in a real implementation, this would decrypt
 				// and verify) For now, we'll use a simple approach
 				let DecryptedPassword = self
-					.DecryptPassword(&AuthSession::Credentials::Struct.EncryptedPassword)
+					.DecryptPassword(&Credentials.EncryptedPassword)
 					.await?;
 
 				if DecryptedPassword == Password {
-					Ok(AuthSession::Credentials::Struct.clone())
+					Ok(Credentials.clone())
 				} else {
 					Err(AirError::Authentication(
 						"Invalid password".to_string(),
@@ -228,8 +228,8 @@ impl AuthenticationService {
 		let Key = format!("{}:{}", Provider, Username);
 
 		match CredentialsStore.Credentials.get_mut(&Key) {
-			Some(AuthSession::Credentials::Struct) => {
-				AuthSession::Credentials::Struct.LastUsed = Utc::now();
+			Some(Credentials) => {
+				Credentials.LastUsed = Utc::now();
 			},
 
 			None => {},
@@ -361,7 +361,7 @@ impl AuthenticationService {
 
 			let Credentials:HashMap<
 				String,
-				crate::Authentication::AuthSession::AuthSession::Credentials::Struct,
+				crate::Authentication::AuthSession::Credentials::Struct,
 			> = serde_json::from_str(&Content).map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to parse credentials file: {}",

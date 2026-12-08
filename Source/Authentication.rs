@@ -7,7 +7,7 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod AuthSession::Struct;
+pub mod AuthSession;
 
 pub mod CredentialsStore;
 
