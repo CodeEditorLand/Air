@@ -1578,7 +1578,7 @@ impl ConfigHotReload {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use tempfile::NamedTempFile;
 

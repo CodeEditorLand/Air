@@ -4,7 +4,7 @@
 //! breaker state transitions, bulkhead execution, and timeout management.
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::time::{Duration, Instant};
 

@@ -170,7 +170,7 @@ pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

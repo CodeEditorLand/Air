@@ -144,7 +144,7 @@ pub async fn StartAuth(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

@@ -256,7 +256,7 @@ pub async fn connect_to_mountain_at(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::{env, path::PathBuf};
 

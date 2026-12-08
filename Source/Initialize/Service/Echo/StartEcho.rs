@@ -93,7 +93,7 @@ pub async fn StartEcho() -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use crate::dev_log;
 	use super::*;

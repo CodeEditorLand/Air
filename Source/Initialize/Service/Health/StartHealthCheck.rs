@@ -113,7 +113,7 @@ pub async fn StartHealthCheck() -> Arc<HealthCheckManager> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

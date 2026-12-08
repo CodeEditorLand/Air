@@ -1135,7 +1135,7 @@ async fn HandleDebugCommand(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

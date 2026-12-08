@@ -180,7 +180,7 @@ pub fn ConfigureLog() {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

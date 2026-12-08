@@ -279,7 +279,7 @@ pub fn ParseArguments() -> ParsedArguments {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

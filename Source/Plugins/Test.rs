@@ -1,7 +1,7 @@
 //! Unit tests for the Plugins module.
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::sync::Arc;
 

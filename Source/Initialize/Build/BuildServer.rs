@@ -173,7 +173,7 @@ pub fn BuildServer(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::sync::Arc;
 

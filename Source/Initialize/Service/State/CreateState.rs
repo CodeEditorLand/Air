@@ -147,7 +147,7 @@ pub async fn CreateState(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

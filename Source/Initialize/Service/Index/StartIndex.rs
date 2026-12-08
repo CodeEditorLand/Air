@@ -140,7 +140,7 @@ pub async fn StartIndex(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

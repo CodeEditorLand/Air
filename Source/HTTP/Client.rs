@@ -139,7 +139,7 @@ pub fn secured_client_with_timeout(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

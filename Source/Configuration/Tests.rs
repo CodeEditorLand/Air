@@ -1,7 +1,7 @@
 use super::*;
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use std::path::PathBuf;
 

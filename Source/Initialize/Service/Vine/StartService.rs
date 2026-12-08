@@ -243,7 +243,7 @@ pub async fn WaitForShutdown(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

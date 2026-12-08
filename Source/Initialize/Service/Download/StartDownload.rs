@@ -142,7 +142,7 @@ pub async fn StartDownload(
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

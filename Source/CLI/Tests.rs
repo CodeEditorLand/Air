@@ -1,5 +1,5 @@
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::super::{
 		CliParser::CliParser,

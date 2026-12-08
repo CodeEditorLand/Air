@@ -177,7 +177,7 @@ pub fn ValidatePort(port:u16) -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 

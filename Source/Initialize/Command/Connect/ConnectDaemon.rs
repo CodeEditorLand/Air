@@ -106,7 +106,7 @@ pub async fn Connect() -> Result<(), String> {
 }
 
 #[cfg(test)]
-mod tests {
+mod Test {
 
 	use super::*;
 
