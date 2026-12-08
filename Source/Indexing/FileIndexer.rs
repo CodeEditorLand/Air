@@ -7,7 +7,7 @@ use crate::{
 	ApplicationState::ApplicationState::Struct,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		IndexResult::{IndexResult, IndexStatistics},
+		IndexResult::{Statistics, Struct},
 		Scan::{
 			ScanDirectory::{ScanAndRemoveDeleted, ScanDirectoriesParallel},
 			ScanFile::IndexFileInternal,
@@ -189,7 +189,7 @@ impl FileIndexer {
 		path:String,
 
 		patterns:Vec<String>,
-	) -> Result<IndexResult> {
+	) -> Result<Struct> {
 		let start_time = std::time::Instant::now();
 
 		dev_log!(
@@ -336,7 +336,7 @@ impl FileIndexer {
 			duration
 		);
 
-		Ok(IndexResult {
+		Ok(Struct {
 			files_indexed,
 			total_size,
 			duration_seconds:duration,
@@ -414,7 +414,7 @@ impl FileIndexer {
 	}
 
 	/// Get index statistics
-	pub async fn GetIndexStatistics(&self) -> Result<IndexStatistics> {
+	pub async fn GetIndexStatistics(&self) -> Result<Statistics::Struct> {
 		let index = self.file_index.read().await;
 
 		let mut language_counts:HashMap<String, u32> = HashMap::new();
@@ -433,7 +433,7 @@ impl FileIndexer {
 			}
 		}
 
-		Ok(IndexStatistics {
+		Ok(Statistics::Struct {
 			file_count:index.files.len() as u32,
 			total_size,
 			total_symbols,

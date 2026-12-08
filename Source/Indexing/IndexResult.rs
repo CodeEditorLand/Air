@@ -1,8 +1,19 @@
-use std::collections::HashMap;
+//! # Indexing::IndexResult: what one indexing run produced
+//!
+//! ## What this is
+//!
+//! The per-run result: how many files were indexed, how large they were, how long
+//! it took, how many symbols came out and how many files failed.
+//!
+//! ## What it refuses
+//!
+//! - A hidden failure count: `files_with_errors` is part of the result, so a run
+//!   that half-failed cannot be mistaken for a clean one.
 
-/// Indexing result with statistics
+pub mod Statistics;
+
 #[derive(Debug, Clone)]
-pub struct IndexResult {
+pub struct Struct {
 	/// Number of files successfully indexed
 	pub files_indexed:u32,
 
@@ -17,20 +28,4 @@ pub struct IndexResult {
 
 	/// Number of files with errors
 	pub files_with_errors:u32,
-}
-
-/// Index statistics
-#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-pub struct IndexStatistics {
-	pub file_count:u32,
-
-	pub total_size:u64,
-
-	pub total_symbols:u32,
-
-	pub language_counts:HashMap<String, u32>,
-
-	pub last_updated:chrono::DateTime<chrono::Utc>,
-
-	pub index_version:String,
 }
