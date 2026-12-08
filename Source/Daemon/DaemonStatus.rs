@@ -11,7 +11,7 @@
 //!   separate field, so "a pid file exists" is never read as "the process is
 //!   alive".
 
-use crate::Daemon::Platform::Platform;
+use crate::Daemon::Platform::Enum as Platform;
 
 /// Daemon status information
 #[derive(Debug, Clone)]

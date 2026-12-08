@@ -1,4 +1,4 @@
-//! # HealthCheck::ServiceHealth: one service's health
+//! # HealthCheck::Struct: one service's health
 //!
 //! ## What this is
 //!
@@ -12,11 +12,14 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{HealthCheckLevel::HealthCheckLevel, HealthStatus::HealthStatus};
+use super::{
+	HealthCheckLevel::Enum as HealthCheckLevel,
+	HealthStatus::Enum as HealthStatus,
+};
 
 /// Service health information
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ServiceHealth {
+pub struct Struct {
 	/// Service name
 	pub ServiceName:String,
 

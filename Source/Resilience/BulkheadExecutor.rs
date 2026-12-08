@@ -12,7 +12,7 @@ use tokio::sync::RwLock;
 use crate::dev_log;
 use super::{
 	BulkheadConfig::BulkheadConfig,
-	BulkheadStatistics::BulkheadStatistics,
+	BulkheadStatistics::Struct as BulkheadStatistics,
 };
 
 /// Bulkhead semaphore for resource isolation with metrics and panic recovery

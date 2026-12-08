@@ -1,4 +1,4 @@
-//! # Daemon::Platform: which platform the daemon is on
+//! # Daemon::Enum: which platform the daemon is on
 //!
 //! ## What this is
 //!
@@ -10,9 +10,9 @@
 //! - A guess: `Unknown` is a state in its own right, so an unrecognised
 //!   platform is reported rather than assumed to be Linux.
 
-/// Platform enum
+/// Enum enum
 #[derive(Debug, Clone, PartialEq)]
-pub enum Platform {
+pub enum Enum {
 	Linux,
 
 	MacOS,

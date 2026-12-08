@@ -1,4 +1,4 @@
-//! # ApplicationState::ServiceStatus: where a managed service stands
+//! # ApplicationState::Enum: where a managed service stands
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// Service status enum
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum ServiceStatus {
+pub enum Enum {
 	Starting,
 
 	Running,

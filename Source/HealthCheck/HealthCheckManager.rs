@@ -23,12 +23,12 @@ use tokio::sync::RwLock;
 use crate::{AirError, Result, Utility, dev_log};
 use super::{
 	HealthCheckConfig::HealthCheckConfig,
-	HealthCheckLevel::HealthCheckLevel,
-	HealthCheckRecord::HealthCheckRecord,
+	HealthCheckLevel::Enum as HealthCheckLevel,
+	HealthCheckRecord::Struct as HealthCheckRecord,
 	HealthStatistics::HealthStatistics,
-	HealthStatus::HealthStatus,
-	RecoveryAction::RecoveryAction,
-	ServiceHealth::ServiceHealth,
+	HealthStatus::Enum as HealthStatus,
+	RecoveryAction::Struct as RecoveryAction,
+	ServiceHealth::Struct as ServiceHealth,
 };
 
 /// Health check manager

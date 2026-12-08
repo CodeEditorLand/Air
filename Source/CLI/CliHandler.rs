@@ -6,13 +6,13 @@
 use crate::dev_log;
 use super::{
 	CommandTypes::{
-		Command::Command,
-		ConfigCommand::ConfigCommand,
-		DebugCommand::DebugCommand,
-		PermissionLevel::PermissionLevel,
+		Command::Enum as Command,
+		ConfigCommand::Enum as ConfigCommand,
+		DebugCommand::Enum as DebugCommand,
+		PermissionLevel::Enum as PermissionLevel,
 	},
 	DaemonClient::DaemonClient,
-	OutputFormat::OutputFormat,
+	OutputFormat::Enum as OutputFormat,
 	OutputFormatter::OutputFormatter,
 };
 

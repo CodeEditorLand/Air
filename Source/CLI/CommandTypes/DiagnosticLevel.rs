@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::DiagnosticLevel: Verbosity level for diagnostic operations.
+//! # crate::CLI::CommandTypes::Enum: Verbosity level for diagnostic operations.
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 
 /// Verbosity level for diagnostic operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DiagnosticLevel {
+pub enum Enum {
 	Basic,
 
 	Extended,

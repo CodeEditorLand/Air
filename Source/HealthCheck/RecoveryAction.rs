@@ -1,4 +1,4 @@
-//! # HealthCheck::RecoveryAction: one configured remedy
+//! # HealthCheck::Struct: one configured remedy
 //!
 //! ## What this is
 //!
@@ -13,13 +13,13 @@
 use serde::{Deserialize, Serialize};
 
 use super::{
-	RecoveryActionType::RecoveryActionType,
-	RecoveryTrigger::RecoveryTrigger,
+	RecoveryActionType::Enum as RecoveryActionType,
+	RecoveryTrigger::Enum as RecoveryTrigger,
 };
 
 /// Recovery action configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RecoveryAction {
+pub struct Struct {
 	/// Action name
 	pub Name:String,
 

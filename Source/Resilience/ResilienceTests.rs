@@ -13,7 +13,7 @@ mod Test {
 		BulkheadExecutor::BulkheadExecutor,
 		CircuitBreaker::CircuitBreaker,
 		CircuitBreakerConfig::CircuitBreakerConfig,
-		CircuitState::CircuitState,
+		CircuitState::Enum as CircuitState,
 		Retry::{ErrorClass, RetryManager, RetryPolicy},
 		Timeout::TimeoutManager,
 	};

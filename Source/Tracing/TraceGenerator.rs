@@ -28,12 +28,12 @@ use crate::{
 	Tracing::{
 		PropagationContext::PropagationContext,
 		SamplingConfig::SamplingConfig,
-		SpanEvent::SpanEvent,
-		SpanStatus::SpanStatus,
-		TraceMetadata::TraceMetadata,
-		TraceSpan::TraceSpan,
-		TraceStatistics::TraceStatistics,
-		TraceStatus::TraceStatus,
+		SpanEvent::Struct as SpanEvent,
+		SpanStatus::Enum as SpanStatus,
+		TraceMetadata::Struct as TraceMetadata,
+		TraceSpan::Struct as TraceSpan,
+		TraceStatistics::Struct as TraceStatistics,
+		TraceStatus::Enum as TraceStatus,
 	},
 	dev_log,
 };

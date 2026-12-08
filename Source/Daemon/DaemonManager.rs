@@ -97,8 +97,8 @@ use crate::{
 	AirError,
 	Daemon::{
 		DaemonStatus::DaemonStatus,
-		Platform::Platform,
-		PlatformInfo::PlatformInfo,
+		Platform::Enum as Platform,
+		PlatformInfo::Struct as PlatformInfo,
 	},
 	Result,
 	dev_log,

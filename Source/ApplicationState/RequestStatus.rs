@@ -1,4 +1,4 @@
-//! # ApplicationState::RequestStatus: one in-flight request
+//! # ApplicationState::Struct: one in-flight request
 //!
 //! ## What this is
 //!
@@ -10,11 +10,11 @@
 //! - A fabricated progress figure: `Progress` is optional, so an indeterminate
 //!   request reports `None` rather than an invented percentage.
 
-use crate::ApplicationState::RequestState::RequestState;
+use crate::ApplicationState::RequestState::Enum as RequestState;
 
 /// Request status tracking
 #[derive(Debug, Clone)]
-pub struct RequestStatus {
+pub struct Struct {
 	pub RequestID:String,
 
 	pub Service:String,

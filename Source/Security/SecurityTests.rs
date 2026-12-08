@@ -18,8 +18,8 @@ mod Test {
 	use crate::Security::{
 		SecurityAuditor::Struct as SecurityAuditor,
 		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::SecurityEventType,
-		SecuritySeverity::SecuritySeverity,
+		SecurityEventType::Enum as SecurityEventType,
+		SecuritySeverity::Enum as SecuritySeverity,
 	};
 	use super::super::{
 		ChecksumVerifier::Struct as ChecksumVerifier,

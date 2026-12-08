@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 /// Update telemetry data for analytics
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UpdateTelemetry {
+pub struct Struct {
 	/// Unique telemetry event ID
 	pub event_id:String,
 

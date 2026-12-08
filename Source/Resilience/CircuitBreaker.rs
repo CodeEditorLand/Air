@@ -15,8 +15,8 @@ use tokio::sync::{RwLock, broadcast};
 use crate::dev_log;
 use super::{
 	CircuitBreakerConfig::CircuitBreakerConfig,
-	CircuitEvent::CircuitEvent,
-	CircuitState::CircuitState,
+	CircuitEvent::Struct as CircuitEvent,
+	CircuitState::Enum as CircuitState,
 	CircuitStatistics::CircuitStatistics,
 };
 

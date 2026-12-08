@@ -1,4 +1,4 @@
-//! # HealthCheck::RecoveryActionType: what a check may prescribe
+//! # HealthCheck::Enum: what a check may prescribe
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// Recovery action types
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum RecoveryActionType {
+pub enum Enum {
 	/// Restart the service
 	RestartService,
 

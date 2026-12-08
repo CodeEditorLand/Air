@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ConnectionInfo: Active IPC connection metadata.
+//! # crate::CLI::ResponseTypes::Struct: Active IPC connection metadata.
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Active IPC connection metadata.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ConnectionInfo {
+pub struct Struct {
 	pub id:String,
 
 	pub remote_address:String,

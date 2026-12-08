@@ -1,4 +1,4 @@
-//! # HealthCheck::HealthCheckLevel: how deep a check goes
+//! # HealthCheck::Enum: how deep a check goes
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Health check level
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum HealthCheckLevel {
+pub enum Enum {
 	/// Basic liveness check
 	Alive,
 

@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::Plugins::{
-	PluginMetadata::PluginMetadata,
+	PluginMetadata::Struct as PluginMetadata,
 	PluginSandboxConfig::PluginSandboxConfig,
 };
 

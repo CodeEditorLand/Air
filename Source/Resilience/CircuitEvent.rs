@@ -5,11 +5,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::CircuitState::CircuitState;
+use super::CircuitState::Enum as CircuitState;
 
 /// Circuit breaker events for metrics and telemetry integration
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CircuitEvent {
+pub struct Struct {
 	pub name:String,
 
 	pub FromState:CircuitState,

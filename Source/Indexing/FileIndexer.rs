@@ -135,7 +135,7 @@ impl FileIndexer {
 			.AppState
 			.UpdateServiceStatus(
 				"indexing",
-				crate::ApplicationState::ServiceStatus::ServiceStatus::Running,
+				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;

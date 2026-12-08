@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::PermissionLevel: Minimum privilege required to execute a command.
+//! # crate::CLI::CommandTypes::Enum: Minimum privilege required to execute a command.
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 
 /// Minimum privilege required to execute a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PermissionLevel {
+pub enum Enum {
 	User,
 
 	Admin,

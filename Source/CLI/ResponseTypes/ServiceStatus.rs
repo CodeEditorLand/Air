@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ServiceStatus: Per-service status inside a `StatusResponse`.
+//! # crate::CLI::ResponseTypes::Struct: Per-service status inside a `StatusResponse`.
 //!
 //! ## What this is
 //!
@@ -12,13 +12,13 @@
 use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::{
-	ServiceHealth::ServiceHealth,
-	StatusResponse::StatusResponse,
+	ServiceHealth::Enum as ServiceHealth,
+	StatusResponse::Struct as StatusResponse,
 };
 
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ServiceStatus {
+pub struct Struct {
 	pub name:String,
 
 	pub running:bool,

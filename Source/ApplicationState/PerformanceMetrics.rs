@@ -1,4 +1,4 @@
-//! # ApplicationState::PerformanceMetrics: request counts and timings
+//! # ApplicationState::Struct: request counts and timings
 //!
 //! ## What this is
 //!
@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 /// Performance metrics
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PerformanceMetrics {
+pub struct Struct {
 	pub TotalRequest:u64,
 
 	pub SuccessfulRequest:u64,

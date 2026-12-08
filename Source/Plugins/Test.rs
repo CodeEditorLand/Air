@@ -9,14 +9,14 @@ mod Test {
 
 	use crate::Plugins::{
 		APIVersion::APIVersion,
-		Plugin::Plugin,
-		PluginHooks::PluginHooks,
+		Plugin::Trait as Plugin,
+		PluginHooks::Trait as PluginHooks,
 		PluginManager::PluginManager,
 		PluginMessage::PluginMessage,
-		PluginMetadata::PluginMetadata,
+		PluginMetadata::Struct as PluginMetadata,
 		PluginSandboxConfig::PluginSandboxConfig,
-		PluginState::PluginState,
-		PluginValidationResult::PluginValidationResult,
+		PluginState::Enum as PluginState,
+		PluginValidationResult::Enum as PluginValidationResult,
 	};
 
 	struct TestPlugin;

@@ -11,7 +11,10 @@ use tonic::{Request, Response, Status};
 use tokio_stream::StreamExt as TokioStreamExt;
 use async_trait::async_trait;
 
-use crate::{ApplicationState::ConnectionType::ConnectionType, dev_log};
+use crate::{
+	ApplicationState::ConnectionType::Enum as ConnectionType,
+	dev_log,
+};
 // Note: Mist is available as a workspace dependency, no extern crate
 // needed
 use crate::{
@@ -167,16 +170,17 @@ impl AirVinegRPCService {
 		// Update connection tracking
 		let mut Connections = self.ActiveConnections.write().await;
 
-		let ConnectionMetadata = Connections.entry(ConnectionID.clone()).or_insert_with(|| {
-			ConnectionMetadata {
+		let ConnectionMetadata =
+			Connections.entry(ConnectionID.clone()).or_insert_with(|| {
+				ConnectionMetadata {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
 				ProtocolVersion,
 				LastRequestTime:crate::Utility::CurrentTimestamp(),
 				RequestCount:0,
-				ConnectionType:crate::ApplicationState::ConnectionType::ConnectionType::MountainMain,
+				ConnectionType:crate::ApplicationState::ConnectionType::Enum::MountainMain,
 			}
-		});
+			});
 
 		ConnectionMetadata.LastRequestTime = crate::Utility::CurrentTimestamp();
 
@@ -186,14 +190,10 @@ impl AirVinegRPCService {
 		self.AppState
 			.RegisterConnection(
 				ConnectionID.clone(),
-
 				ClientID,
-
 				ClientVersion,
-
 				ProtocolVersion,
-
-				crate::ApplicationState::ConnectionType::ConnectionType::MountainMain,
+				crate::ApplicationState::ConnectionType::Enum::MountainMain,
 			)
 			.await
 			.map_err(|e| Status::internal(e.to_string()))?;
@@ -267,7 +267,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
 					None,
@@ -300,9 +300,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -329,9 +327,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -390,7 +388,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.to_string(),
 					),
 					None,
@@ -420,7 +418,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
 					None,
@@ -439,9 +437,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -477,9 +473,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.clone(),
+						),
 						None,
 					)
 					.await
@@ -499,9 +495,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -564,7 +560,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -589,7 +585,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -643,7 +639,7 @@ impl AirService for AirVinegRPCService {
 								.UpdateRequestStatus(
 									&download_request_id,
 
-									crate::ApplicationState::RequestState::RequestState::Failed(error_msg.clone()),
+									crate::ApplicationState::RequestState::Enum::Failed(error_msg.clone()),
 
 									None,
 								)
@@ -682,9 +678,7 @@ impl AirService for AirVinegRPCService {
 				let _ = state
 					.UpdateRequestStatus(
 						&id,
-
-						crate::ApplicationState::RequestState::RequestState::InProgress,
-
+						crate::ApplicationState::RequestState::Enum::InProgress,
 						Some(progress),
 					)
 					.await;
@@ -707,9 +701,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -737,9 +729,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -797,9 +789,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -818,9 +808,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -912,7 +902,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -934,7 +924,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1000,7 +990,7 @@ impl AirService for AirVinegRPCService {
 							.UpdateRequestStatus(
 								&request_id,
 
-								crate::ApplicationState::RequestState::RequestState::Failed(error_msg.to_string()),
+								crate::ApplicationState::RequestState::Enum::Failed(error_msg.to_string()),
 
 								None,
 							)
@@ -1038,9 +1028,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -1069,9 +1057,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.clone(),
+						),
 						None,
 					)
 					.await
@@ -1091,9 +1079,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.clone(),
+						),
 						None,
 					)
 					.await
@@ -1113,9 +1101,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -1172,7 +1160,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1192,7 +1180,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1215,7 +1203,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1239,9 +1227,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(error_msg.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							error_msg.to_string(),
+						),
 						None,
 					)
 					.await
@@ -1258,7 +1246,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1302,9 +1290,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Completed,
-
+						crate::ApplicationState::RequestState::Enum::Completed,
 						Some(100.0),
 					)
 					.await
@@ -1383,9 +1369,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(error_msg.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							error_msg.clone(),
+						),
 						None,
 					)
 					.await
@@ -1404,9 +1390,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.clone(),
+						),
 						None,
 					)
 					.await
@@ -1430,9 +1416,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(e.to_string()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							e.to_string(),
+						),
 						None,
 					)
 					.await
@@ -1497,7 +1483,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -1515,7 +1501,7 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::RequestState::Failed(
+					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -1550,9 +1536,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(error_msg.clone()),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							error_msg.clone(),
+						),
 						None,
 					)
 					.await
@@ -1631,9 +1617,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
-							crate::ApplicationState::RequestState::RequestState::Failed(error),
-
+							crate::ApplicationState::RequestState::Enum::Failed(
+								error,
+							),
 							None,
 						)
 						.await
@@ -1666,9 +1652,9 @@ impl AirService for AirVinegRPCService {
 				AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
-						crate::ApplicationState::RequestState::RequestState::Failed(error),
-
+						crate::ApplicationState::RequestState::Enum::Failed(
+							error,
+						),
 						None,
 					)
 					.await
@@ -1687,9 +1673,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
-							crate::ApplicationState::RequestState::RequestState::Failed(error),
-
+							crate::ApplicationState::RequestState::Enum::Failed(
+								error,
+							),
 							None,
 						)
 						.await
@@ -1751,7 +1737,7 @@ impl AirService for AirVinegRPCService {
 							.UpdateRequestStatus(
 								&download_request_id,
 
-								crate::ApplicationState::RequestState::RequestState::Failed(error),
+								crate::ApplicationState::RequestState::Enum::Failed(error),
 
 								None,
 							)
@@ -1792,7 +1778,7 @@ impl AirService for AirVinegRPCService {
 								.UpdateRequestStatus(
 									&download_request_id,
 
-									crate::ApplicationState::RequestState::RequestState::Cancelled,
+									crate::ApplicationState::RequestState::Enum::Cancelled,
 
 									None,
 								)
@@ -1835,7 +1821,7 @@ impl AirService for AirVinegRPCService {
 											.UpdateRequestStatus(
 												&download_request_id,
 
-												crate::ApplicationState::RequestState::RequestState::InProgress,
+												crate::ApplicationState::RequestState::Enum::InProgress,
 
 												Some(progress),
 											)
@@ -1869,7 +1855,7 @@ impl AirService for AirVinegRPCService {
 											.UpdateRequestStatus(
 												&download_request_id,
 
-												crate::ApplicationState::RequestState::RequestState::Failed(
+												crate::ApplicationState::RequestState::Enum::Failed(
 													"Client disconnected".to_string(),
 												),
 
@@ -1919,7 +1905,7 @@ impl AirService for AirVinegRPCService {
 									.UpdateRequestStatus(
 										&download_request_id,
 
-										crate::ApplicationState::RequestState::RequestState::Failed(error),
+										crate::ApplicationState::RequestState::Enum::Failed(error),
 
 										None,
 									)
@@ -1964,7 +1950,7 @@ impl AirService for AirVinegRPCService {
 						.UpdateRequestStatus(
 							&download_request_id,
 
-							crate::ApplicationState::RequestState::RequestState::Completed,
+							crate::ApplicationState::RequestState::Enum::Completed,
 
 							Some(100.0),
 						)
@@ -2016,9 +2002,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
-							crate::ApplicationState::RequestState::RequestState::Failed(error),
-
+							crate::ApplicationState::RequestState::Enum::Failed(
+								error,
+							),
 							None,
 						)
 						.await

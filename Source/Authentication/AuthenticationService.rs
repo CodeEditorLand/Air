@@ -27,8 +27,8 @@ use crate::{
 	ApplicationState::ApplicationState::Struct,
 	Authentication::{
 		AuthSession,
-		CredentialsStore::CredentialsStore,
-		CryptoKeys::CryptoKeys,
+		CredentialsStore::Struct as CredentialsStore,
+		CryptoKeys::Struct as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,
@@ -91,7 +91,7 @@ impl AuthenticationService {
 			.AppState
 			.UpdateServiceStatus(
 				"authentication",
-				crate::ApplicationState::ServiceStatus::ServiceStatus::Running,
+				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
 			.map_err(|e| AirError::Authentication(e.to_string()))?;

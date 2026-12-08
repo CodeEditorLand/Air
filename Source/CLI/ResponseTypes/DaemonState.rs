@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::DaemonState: Full daemon state snapshot (debug dump).
+//! # crate::CLI::ResponseTypes::Struct: Full daemon state snapshot (debug dump).
 //!
 //! ## What this is
 //!
@@ -15,11 +15,11 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-use crate::CLI::ResponseTypes::ConnectionInfo::ConnectionInfo;
+use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;
 
 /// Full daemon state snapshot (debug dump).
 #[derive(Debug, Serialize, Deserialize)]
-pub struct DaemonState {
+pub struct Struct {
 	pub timestamp:DateTime<Utc>,
 
 	pub version:String,

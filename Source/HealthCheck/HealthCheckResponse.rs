@@ -18,10 +18,10 @@ use serde::{Deserialize, Serialize};
 use crate::Utility;
 use super::{
 	HealthStatistics::HealthStatistics,
-	HealthStatus::HealthStatus,
+	HealthStatus::Enum as HealthStatus,
 	PerformanceIndicators::PerformanceIndicators,
-	ResourceWarning::ResourceWarning,
-	ServiceHealth::ServiceHealth,
+	ResourceWarning::Struct as ResourceWarning,
+	ServiceHealth::Struct as ServiceHealth,
 };
 
 /// Health check response for gRPC

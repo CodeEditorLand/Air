@@ -1,4 +1,4 @@
-//! # Daemon::PlatformInfo: the platform-specific daemon facts
+//! # Daemon::Struct: the platform-specific daemon facts
 //!
 //! ## What this is
 //!
@@ -10,11 +10,11 @@
 //! - A generic service name: the name is part of the record, so installing the
 //!   daemon cannot fall back to a label the system will not recognise.
 
-use crate::Daemon::Platform::Platform;
+use crate::Daemon::Platform::Enum as Platform;
 
 /// Platform-specific daemon information
 #[derive(Debug)]
-pub struct PlatformInfo {
+pub struct Struct {
 	/// Platform type
 	pub Platform:Platform,
 

@@ -1,4 +1,4 @@
-//! # Tracing::SpanStatus: where a span stands
+//! # Tracing::Enum: where a span stands
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Span status
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum SpanStatus {
+pub enum Enum {
 	Started,
 
 	Active,

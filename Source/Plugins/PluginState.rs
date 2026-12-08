@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Plugin state tracking
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum PluginState {
+pub enum Enum {
 	#[serde(rename = "unloaded")]
 	Unloaded,
 

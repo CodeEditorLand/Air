@@ -1,4 +1,4 @@
-//! # Security::SecuritySeverity: how serious a security event is
+//! # Security::Enum: how serious a security event is
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// Security severity levels
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum SecuritySeverity {
+pub enum Enum {
 	Informational,
 
 	Warning,

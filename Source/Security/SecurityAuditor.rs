@@ -17,8 +17,8 @@ use tokio::sync::RwLock;
 use crate::dev_log;
 use super::{
 	SecurityEvent::Struct as SecurityEvent,
-	SecurityEventType::SecurityEventType,
-	SecuritySeverity::SecuritySeverity,
+	SecurityEventType::Enum as SecurityEventType,
+	SecuritySeverity::Enum as SecuritySeverity,
 };
 
 /// Security auditor for logging security events

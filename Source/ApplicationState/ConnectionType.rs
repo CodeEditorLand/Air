@@ -1,4 +1,4 @@
-//! # ApplicationState::ConnectionType: the kinds of peer Air serves
+//! # ApplicationState::Enum: the kinds of peer Air serves
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Connection type enum
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum ConnectionType {
+pub enum Enum {
 	MountainMain,
 
 	MountainWorker,

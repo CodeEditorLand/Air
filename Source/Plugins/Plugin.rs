@@ -1,4 +1,4 @@
-//! Plugin interface trait: extends PluginHooks with metadata, sandbox,
+//! Trait interface trait: extends PluginHooks with metadata, sandbox,
 //! permissions, message handling, state, and capability checks.
 
 use async_trait::async_trait;
@@ -6,18 +6,18 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	Plugins::{
-		PluginHooks::PluginHooks,
+		PluginHooks::Trait as PluginHooks,
 		PluginMessage::PluginMessage,
-		PluginMetadata::PluginMetadata,
-		PluginPermission::PluginPermission,
+		PluginMetadata::Struct as PluginMetadata,
+		PluginPermission::Enum as PluginPermission,
 		PluginSandboxConfig::PluginSandboxConfig,
 	},
 	Result,
 };
 
-/// Plugin interface trait
+/// Trait interface trait
 #[async_trait]
-pub trait Plugin: PluginHooks + Send + Sync {
+pub trait Trait: PluginHooks + Send + Sync {
 	/// Get plugin metadata
 	fn metadata(&self) -> &PluginMetadata;
 
@@ -38,7 +38,7 @@ pub trait Plugin: PluginHooks + Send + Sync {
 		_message:&PluginMessage,
 	) -> Result<PluginMessage> {
 		Err(AirError::Plugin(format!(
-			"Plugin {} does not handle messages",
+			"Trait {} does not handle messages",
 			from
 		)))
 	}

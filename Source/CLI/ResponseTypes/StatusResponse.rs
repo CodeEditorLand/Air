@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::StatusResponse: Overall daemon + services status.
+//! # crate::CLI::ResponseTypes::Struct: Overall daemon + services status.
 //!
 //! ## What this is
 //!
@@ -13,11 +13,11 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceStatus::ServiceStatus;
+use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;
 
 /// Overall daemon + services status.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct StatusResponse {
+pub struct Struct {
 	pub daemon_running:bool,
 
 	pub uptime_secs:u64,

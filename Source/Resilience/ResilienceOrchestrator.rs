@@ -13,10 +13,10 @@ use crate::dev_log;
 use super::{
 	BulkheadConfig::BulkheadConfig,
 	BulkheadExecutor::BulkheadExecutor,
-	BulkheadStatistics::BulkheadStatistics,
+	BulkheadStatistics::Struct as BulkheadStatistics,
 	CircuitBreaker::CircuitBreaker,
 	CircuitBreakerConfig::CircuitBreakerConfig,
-	CircuitState::CircuitState,
+	CircuitState::Enum as CircuitState,
 	CircuitStatistics::CircuitStatistics,
 	Retry::{ErrorClass, RetryEvent, RetryManager, RetryPolicy},
 	Timeout::TimeoutManager,

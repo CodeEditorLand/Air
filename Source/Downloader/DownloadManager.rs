@@ -149,7 +149,7 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
-				crate::ApplicationState::ServiceStatus::ServiceStatus::Running,
+				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
@@ -803,7 +803,7 @@ impl Struct {
 		loop {
 			// Check circuit breaker state
 			if CircuitBreaker.GetState().await
-				== crate::Resilience::CircuitState::CircuitState::Open
+				== crate::Resilience::CircuitState::Enum::Open
 			{
 				if !CircuitBreaker.AttemptRecovery().await {
 					return Err(AirError::Network(
@@ -2000,7 +2000,7 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
-				crate::ApplicationState::ServiceStatus::ServiceStatus::Stopped,
+				crate::ApplicationState::ServiceStatus::Enum::Stopped,
 			)
 			.await;
 	}

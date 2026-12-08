@@ -1,4 +1,4 @@
-//! # Tracing::TraceMetadata: the identity of a trace
+//! # Tracing::Struct: the identity of a trace
 //!
 //! ## What this is
 //!
@@ -11,11 +11,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Tracing::TraceStatus::TraceStatus;
+use crate::Tracing::TraceStatus::Enum as TraceStatus;
 
 /// Distributed trace metadata
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TraceMetadata {
+pub struct Struct {
 	pub trace_id:String,
 
 	pub root_span_id:String,

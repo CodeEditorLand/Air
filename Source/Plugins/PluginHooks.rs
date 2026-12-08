@@ -7,7 +7,7 @@ use crate::Result;
 
 /// Plugin lifecycle hooks
 #[async_trait]
-pub trait PluginHooks: Send + Sync {
+pub trait Trait: Send + Sync {
 	/// Called when plugin is being loaded
 	async fn on_load(&self) -> Result<()> { Ok(()) }
 

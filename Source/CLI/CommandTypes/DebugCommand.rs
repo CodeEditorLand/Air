@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::DebugCommand: Debug and diagnostic sub-commands.
+//! # crate::CLI::CommandTypes::Enum: Debug and diagnostic sub-commands.
 //!
 //! ## What this is
 //!
@@ -9,11 +9,11 @@
 //! - A second home: this definition lives in this file alone, so it cannot
 //!   drift from a copy elsewhere in the module.
 
-use crate::CLI::CommandTypes::DiagnosticLevel::DiagnosticLevel;
+use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
 
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
-pub enum DebugCommand {
+pub enum Enum {
 	DumpState { service:Option<String>, json:bool },
 
 	DumpConnections { format:Option<String> },

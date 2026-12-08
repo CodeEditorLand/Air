@@ -15,7 +15,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::DegradationLevel::DegradationLevel;
+use super::DegradationLevel::Enum as DegradationLevel;
 
 /// Performance degradation indicators
 #[derive(Debug, Clone, Serialize, Deserialize)]

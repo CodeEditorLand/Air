@@ -1,4 +1,4 @@
-//! # HealthCheck::DegradationLevel: how far a service has fallen
+//! # HealthCheck::Enum: how far a service has fallen
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Degradation levels
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum DegradationLevel {
+pub enum Enum {
 	Optimal,
 
 	Acceptable,

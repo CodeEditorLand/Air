@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::ConfigCommand: Configuration management sub-commands.
+//! # crate::CLI::CommandTypes::Enum: Configuration management sub-commands.
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 
 /// Configuration management sub-commands.
 #[derive(Debug, Clone)]
-pub enum ConfigCommand {
+pub enum Enum {
 	Get { key:String },
 
 	Set { key:String, value:String },

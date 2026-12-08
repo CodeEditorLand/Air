@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::LogEntry: Single structured log line.
+//! # crate::CLI::ResponseTypes::Struct: Single structured log line.
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde_json;
 
 /// Single structured log line.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct LogEntry {
+pub struct Struct {
 	pub timestamp:DateTime<Utc>,
 
 	pub level:String,

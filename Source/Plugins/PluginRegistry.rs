@@ -6,13 +6,13 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 
 use crate::Plugins::{
-	Plugin::Plugin,
+	Plugin::Trait as Plugin,
 	PluginSandboxConfig::PluginSandboxConfig,
-	PluginState::PluginState,
+	PluginState::Enum as PluginState,
 };
 
 /// Plugin registry entry
-pub struct PluginRegistry {
+pub struct Struct {
 	pub plugin:Arc<Box<dyn Plugin>>,
 
 	pub state:PluginState,

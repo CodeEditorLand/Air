@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::MetricsResponse: Aggregated performance metrics snapshot.
+//! # crate::CLI::ResponseTypes::Struct: Aggregated performance metrics snapshot.
 //!
 //! ## What this is
 //!
@@ -13,11 +13,11 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceMetrics::ServiceMetrics;
+use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;
 
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct MetricsResponse {
+pub struct Struct {
 	pub timestamp:String,
 
 	pub memory_used_mb:f64,

@@ -31,13 +31,13 @@ use super::{
 	InstallationStatus::InstallationStatus,
 	PackageFormat::PackageFormat,
 	PlatformConfig::PlatformConfig,
-	PlatformMetadata::PlatformMetadata,
+	PlatformMetadata::Struct as PlatformMetadata,
 	RollbackHistory::RollbackHistory,
-	RollbackState::RollbackState,
+	RollbackState::Struct as RollbackState,
 	UpdateChannel::UpdateChannel,
-	UpdateInfo::UpdateInfo,
-	UpdateStatus::UpdateStatus,
-	UpdateTelemetry::UpdateTelemetry,
+	UpdateInfo::Struct as UpdateInfo,
+	UpdateStatus::Struct as UpdateStatus,
+	UpdateTelemetry::Struct as UpdateTelemetry,
 };
 
 /// Update manager implementation with full lifecycle support
@@ -189,7 +189,7 @@ impl UpdateManager {
 			.AppState
 			.UpdateServiceStatus(
 				"updates",
-				crate::ApplicationState::ServiceStatus::ServiceStatus::Running,
+				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
@@ -1212,7 +1212,7 @@ impl UpdateManager {
 		loop {
 			// Check circuit breaker state before attempting request
 			if circuit_breaker.GetState().await
-				== crate::Resilience::CircuitState::CircuitState::Open
+				== crate::Resilience::CircuitState::Enum::Open
 			{
 				if !circuit_breaker.AttemptRecovery().await {
 					dev_log!(

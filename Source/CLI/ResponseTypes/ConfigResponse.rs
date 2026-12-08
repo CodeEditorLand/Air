@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ConfigResponse: Configuration key/value read result.
+//! # crate::CLI::ResponseTypes::Struct: Configuration key/value read result.
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde_json;
 
 /// Configuration key/value read result.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ConfigResponse {
+pub struct Struct {
 	pub key:Option<String>,
 
 	pub value:serde_json::Value,

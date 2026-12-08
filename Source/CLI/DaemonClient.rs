@@ -9,18 +9,18 @@ use std::{collections::HashMap, time::Duration};
 use chrono::Utc;
 
 use super::{
-	CommandTypes::DiagnosticLevel::DiagnosticLevel,
+	CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel,
 	ResponseTypes::{
-		ConfigResponse::ConfigResponse,
-		ConnectionInfo::ConnectionInfo,
-		DaemonState::DaemonState,
-		HealthCheckResponse::HealthCheckResponse,
-		LogEntry::LogEntry,
-		MetricsResponse::MetricsResponse,
-		ServiceHealth::ServiceHealth,
-		ServiceMetrics::ServiceMetrics,
-		ServiceStatus::ServiceStatus,
-		StatusResponse::StatusResponse,
+		ConfigResponse::Struct as ConfigResponse,
+		ConnectionInfo::Struct as ConnectionInfo,
+		DaemonState::Struct as DaemonState,
+		HealthCheckResponse::Struct as HealthCheckResponse,
+		LogEntry::Struct as LogEntry,
+		MetricsResponse::Struct as MetricsResponse,
+		ServiceHealth::Enum as ServiceHealth,
+		ServiceMetrics::Struct as ServiceMetrics,
+		ServiceStatus::Struct as ServiceStatus,
+		StatusResponse::Struct as StatusResponse,
 	},
 };
 

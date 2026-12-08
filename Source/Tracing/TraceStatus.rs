@@ -1,4 +1,4 @@
-//! # Tracing::TraceStatus: where a trace stands
+//! # Tracing::Enum: where a trace stands
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Trace status
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum TraceStatus {
+pub enum Enum {
 	InProgress,
 
 	Completed,

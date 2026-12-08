@@ -1,4 +1,4 @@
-//! # HealthCheck::HealthCheckRecord: one check's outcome
+//! # HealthCheck::Struct: one check's outcome
 //!
 //! ## What this is
 //!
@@ -15,11 +15,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::HealthStatus::HealthStatus;
+use super::HealthStatus::Enum as HealthStatus;
 
 /// Health check record for history tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct HealthCheckRecord {
+pub struct Struct {
 	/// Timestamp
 	pub Timestamp:u64,
 

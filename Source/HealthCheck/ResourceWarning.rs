@@ -1,4 +1,4 @@
-//! # HealthCheck::ResourceWarning: one resource over its limit
+//! # HealthCheck::Struct: one resource over its limit
 //!
 //! ## What this is
 //!
@@ -13,13 +13,13 @@
 use serde::{Deserialize, Serialize};
 
 use super::{
-	ResourceWarningType::ResourceWarningType,
-	WarningSeverity::WarningSeverity,
+	ResourceWarningType::Enum as ResourceWarningType,
+	WarningSeverity::Enum as WarningSeverity,
 };
 
 /// Resource warning types
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ResourceWarning {
+pub struct Struct {
 	pub WarningType:ResourceWarningType,
 
 	pub ServiceName:Option<String>,

@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ServiceMetrics: Per-service request latency counters.
+//! # crate::CLI::ResponseTypes::Struct: Per-service request latency counters.
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Per-service request latency counters.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ServiceMetrics {
+pub struct Struct {
 	pub name:String,
 
 	pub requests_total:u64,

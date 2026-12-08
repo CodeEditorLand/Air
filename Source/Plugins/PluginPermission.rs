@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 /// Plugin permission
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub enum PluginPermission {
+pub enum Enum {
 	/// Access filesystem
 	Filesystem { read:bool, write:bool, paths:Vec<String> },
 

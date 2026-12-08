@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 /// Bulkhead statistics for metrics export
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct BulkheadStatistics {
+pub struct Struct {
 	pub name:String,
 
 	pub current_concurrent:u32,

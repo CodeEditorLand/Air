@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::RollbackState::RollbackState;
+use super::RollbackState::Struct as RollbackState;
 
 /// Rollback history for automatic and manual rollback
 #[derive(Debug, Clone, Serialize, Deserialize)]

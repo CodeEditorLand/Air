@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ServiceHealthDetail: Fine-grained health detail for one service.
+//! # crate::CLI::ResponseTypes::Struct: Fine-grained health detail for one service.
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Fine-grained health detail for one service.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ServiceHealthDetail {
+pub struct Struct {
 	pub name:String,
 
 	pub healthy:bool,

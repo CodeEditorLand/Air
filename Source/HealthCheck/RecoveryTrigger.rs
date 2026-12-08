@@ -1,4 +1,4 @@
-//! # HealthCheck::RecoveryTrigger: why recovery was attempted
+//! # HealthCheck::Enum: why recovery was attempted
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// Recovery trigger conditions
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum RecoveryTrigger {
+pub enum Enum {
 	/// Trigger after N consecutive failures
 	ConsecutiveFailures(u32),
 

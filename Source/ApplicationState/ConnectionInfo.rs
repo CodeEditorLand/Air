@@ -1,4 +1,4 @@
-//! # ApplicationState::ConnectionInfo: one live connection
+//! # ApplicationState::Struct: one live connection
 //!
 //! ## What this is
 //!
@@ -14,11 +14,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::ApplicationState::ConnectionType::ConnectionType;
+use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 
 /// Connection information for Mountain clients
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ConnectionInfo {
+pub struct Struct {
 	#[serde(rename = "ConnectionId")]
 	pub ConnectionID:String,
 

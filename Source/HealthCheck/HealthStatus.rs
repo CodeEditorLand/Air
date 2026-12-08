@@ -1,4 +1,4 @@
-//! # HealthCheck::HealthStatus: the verdict on one service
+//! # HealthCheck::Enum: the verdict on one service
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Health status enum
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum HealthStatus {
+pub enum Enum {
 	/// Service is healthy
 	Healthy,
 

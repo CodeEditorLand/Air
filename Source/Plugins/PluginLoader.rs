@@ -5,7 +5,10 @@ use std::sync::Arc;
 
 use crate::{
 	AirError,
-	Plugins::{Plugin::Plugin, PluginDiscoveryResult::PluginDiscoveryResult},
+	Plugins::{
+		Plugin::Trait as Plugin,
+		PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+	},
 	Result,
 	dev_log,
 };

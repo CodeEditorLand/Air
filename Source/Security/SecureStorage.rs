@@ -26,8 +26,8 @@ use super::{
 	SecureBytes::Struct as SecureBytesType,
 	SecurityAuditor::Struct as SecurityAuditorType,
 	SecurityEvent::Struct as SecurityEvent,
-	SecurityEventType::SecurityEventType,
-	SecuritySeverity::SecuritySeverity,
+	SecurityEventType::Enum as SecurityEventType,
+	SecuritySeverity::Enum as SecuritySeverity,
 };
 
 /// Secure credential storage with AES-GCM encryption

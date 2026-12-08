@@ -1,4 +1,4 @@
-//! # HealthCheck::ResourceWarningType: which resource is under pressure
+//! # HealthCheck::Enum: which resource is under pressure
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Resource warning types
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum ResourceWarningType {
+pub enum Enum {
 	HighMemoryUsage,
 
 	HighCPUUsage,

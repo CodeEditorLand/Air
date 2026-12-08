@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::ServiceHealth: Coarse service health classification.
+//! # crate::CLI::ResponseTypes::Enum: Coarse service health classification.
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// Coarse service health classification.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
-pub enum ServiceHealth {
+pub enum Enum {
 	Healthy,
 
 	Degraded,

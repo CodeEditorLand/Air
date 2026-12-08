@@ -1,4 +1,4 @@
-//! # crate::CLI::ResponseTypes::HealthCheckResponse: Result of a health-check sweep across all services.
+//! # crate::CLI::ResponseTypes::Struct: Result of a health-check sweep across all services.
 //!
 //! ## What this is
 //!
@@ -13,11 +13,11 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceHealthDetail::ServiceHealthDetail;
+use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetail;
 
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct HealthCheckResponse {
+pub struct Struct {
 	pub overall_healthy:bool,
 
 	pub overall_health_percentage:f64,

@@ -15,8 +15,8 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use super::{
-	SecurityEventType::SecurityEventType,
-	SecuritySeverity::SecuritySeverity,
+	SecurityEventType::Enum as SecurityEventType,
+	SecuritySeverity::Enum as SecuritySeverity,
 };
 
 /// Security event audit log

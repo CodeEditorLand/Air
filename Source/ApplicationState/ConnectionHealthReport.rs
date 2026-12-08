@@ -1,4 +1,4 @@
-//! # ApplicationState::ConnectionHealthReport: a health snapshot
+//! # ApplicationState::Struct: a health snapshot
 //!
 //! ## What this is
 //!
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 
 /// Connection health report
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ConnectionHealthReport {
+pub struct Struct {
 	pub TotalConnection:usize,
 
 	pub HealthyConnection:usize,

@@ -1,4 +1,4 @@
-//! # ApplicationState::RequestState: where a tracked request stands
+//! # ApplicationState::Enum: where a tracked request stands
 //!
 //! ## What this is
 //!
@@ -12,7 +12,7 @@
 
 /// Request state enum
 #[derive(Debug, Clone)]
-pub enum RequestState {
+pub enum Enum {
 	Pending,
 
 	InProgress,

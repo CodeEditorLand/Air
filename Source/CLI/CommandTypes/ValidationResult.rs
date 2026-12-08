@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::ValidationResult: Result of argument validation for a parsed command.
+//! # crate::CLI::CommandTypes::Enum: Result of argument validation for a parsed command.
 //!
 //! ## What this is
 //!
@@ -11,7 +11,7 @@
 
 /// Result of argument validation for a parsed command.
 #[derive(Debug, Clone)]
-pub enum ValidationResult {
+pub enum Enum {
 	Valid,
 
 	Invalid(String),

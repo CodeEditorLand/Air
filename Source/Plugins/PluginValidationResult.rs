@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 /// Plugin validation result
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum PluginValidationResult {
+pub enum Enum {
 	Valid,
 
 	Invalid(String),

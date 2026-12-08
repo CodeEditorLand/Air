@@ -3,11 +3,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::PluginMetadata::PluginMetadata;
+use crate::Plugins::PluginMetadata::Struct as PluginMetadata;
 
 /// Plugin discovery result
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PluginDiscoveryResult {
+pub struct Struct {
 	pub plugin_id:String,
 
 	pub ManifestPath:String,

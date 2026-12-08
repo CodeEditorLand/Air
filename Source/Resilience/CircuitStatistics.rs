@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
-use super::CircuitState::CircuitState;
+use super::CircuitState::Enum as CircuitState;
 
 /// Circuit breaker statistics for metrics export
 #[derive(Debug, Clone, Serialize)]

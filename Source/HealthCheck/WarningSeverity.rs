@@ -1,4 +1,4 @@
-//! # HealthCheck::WarningSeverity: how serious a warning is
+//! # HealthCheck::Enum: how serious a warning is
 //!
 //! ## What this is
 //!
@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 /// Warning severity levels
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum WarningSeverity {
+pub enum Enum {
 	Low,
 
 	Medium,

@@ -1,4 +1,4 @@
-//! # Tracing::TraceStatistics: the trace tally
+//! # Tracing::Struct: the trace tally
 //!
 //! ## What this is
 //!
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 /// Trace statistics for monitoring
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TraceStatistics {
+pub struct Struct {
 	pub total_traces:u64,
 
 	pub total_spans:u64,

@@ -1,4 +1,4 @@
-//! # Authentication::CredentialsStore: the stored credentials
+//! # Authentication::Struct: the stored credentials
 //!
 //! ## What this is
 //!
@@ -18,7 +18,7 @@ use crate::Authentication::AuthSession::{self, Credentials};
 
 /// Credentials storage
 #[derive(Debug, Serialize, Deserialize)]
-pub struct CredentialsStore {
+pub struct Struct {
 	pub Credentials:HashMap<String, AuthSession::Credentials::Struct>,
 
 	pub FilePath:String,

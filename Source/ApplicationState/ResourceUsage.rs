@@ -1,4 +1,4 @@
-//! # ApplicationState::ResourceUsage: the daemon's own footprint
+//! # ApplicationState::Struct: the daemon's own footprint
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Resource usage tracking
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ResourceUsage {
+pub struct Struct {
 	pub MemoryUsageMb:f64,
 
 	pub CPUUsagePercent:f64,

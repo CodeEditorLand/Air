@@ -3,13 +3,13 @@
 use serde::{Deserialize, Serialize};
 
 use crate::Plugins::{
-	PluginMetadata::PluginMetadata,
-	PluginState::PluginState,
+	PluginMetadata::Struct as PluginMetadata,
+	PluginState::Enum as PluginState,
 };
 
 /// Plugin information for listing
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PluginInfo {
+pub struct Struct {
 	pub id:String,
 
 	pub metadata:PluginMetadata,

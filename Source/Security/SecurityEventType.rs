@@ -1,4 +1,4 @@
-//! # Security::SecurityEventType: what kind of security event happened
+//! # Security::Enum: what kind of security event happened
 //!
 //! ## What this is
 //!
@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 /// Security event types
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum SecurityEventType {
+pub enum Enum {
 	/// Authentication attempt succeeded
 	AuthSuccess,
 

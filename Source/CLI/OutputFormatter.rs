@@ -5,9 +5,9 @@
 //! by `format_help`.
 
 use super::ResponseTypes::{
-	MetricsResponse::MetricsResponse,
-	ServiceHealth::ServiceHealth,
-	StatusResponse::StatusResponse,
+	MetricsResponse::Struct as MetricsResponse,
+	ServiceHealth::Enum as ServiceHealth,
+	StatusResponse::Struct as StatusResponse,
 };
 
 // =============================================================================

@@ -1,4 +1,4 @@
-//! # crate::CLI::CommandTypes::Command: Top-level CLI command.
+//! # crate::CLI::CommandTypes::Enum: Top-level CLI command.
 //!
 //! ## What this is
 //!
@@ -10,13 +10,13 @@
 //!   drift from a copy elsewhere in the module.
 
 use crate::CLI::CommandTypes::{
-	ConfigCommand::ConfigCommand,
-	DebugCommand::DebugCommand,
+	ConfigCommand::Enum as ConfigCommand,
+	DebugCommand::Enum as DebugCommand,
 };
 
 /// Top-level CLI command.
 #[derive(Debug, Clone)]
-pub enum Command {
+pub enum Enum {
 	Status {
 		service:Option<String>,
 

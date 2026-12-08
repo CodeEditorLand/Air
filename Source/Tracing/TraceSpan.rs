@@ -1,4 +1,4 @@
-//! # Tracing::TraceSpan: one span in a trace
+//! # Tracing::Struct: one span in a trace
 //!
 //! ## What this is
 //!
@@ -14,11 +14,14 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Tracing::{SpanEvent::SpanEvent, SpanStatus::SpanStatus};
+use crate::Tracing::{
+	SpanEvent::Struct as SpanEvent,
+	SpanStatus::Enum as SpanStatus,
+};
 
 /// A single span in a trace
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TraceSpan {
+pub struct Struct {
 	pub span_id:String,
 
 	pub trace_id:String,

@@ -1,4 +1,4 @@
-//! # Tracing::SpanEvent: one moment inside a span
+//! # Tracing::Struct: one moment inside a span
 //!
 //! ## What this is
 //!
@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 /// Event within a span
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SpanEvent {
+pub struct Struct {
 	pub timestamp:u64,
 
 	pub name:String,
