@@ -2286,7 +2286,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let auth_service:std::sync::Arc<AuthenticationService> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-			AuthenticationService::new(AppState.clone()),
+			AuthenticationService::New(AppState.clone()),
 		)
 		.await
 		{

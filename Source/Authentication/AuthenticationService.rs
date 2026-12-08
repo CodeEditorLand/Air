@@ -1,3 +1,20 @@
+//! # Authentication::AuthenticationService: the authentication lifecycle
+//!
+//! ## What this is
+//!
+//! Holds the application state and the map of active sessions, authenticates a
+//! user, and starts and stops the background tasks that keep sessions alive.
+//!
+//! ## What it refuses
+//!
+//! - An anonymous session: sessions live in a map keyed by id, so a session
+//!   always has an owner key rather than existing as an unnamed value.
+//! - A background task that outlives the service: `StopBackgroundTasks` is the
+//!   explicit counterpart to `StartBackgroundTasks`, so the tasks can be stopped
+//!   instead of being left to the runtime.
+//! - A half-updated session map: it sits behind an `RwLock`, so a reader never
+//!   observes a map that is part-way through a write.
+
 use std::{collections::HashMap, sync::Arc};
 
 use chrono::Utc;
@@ -39,7 +56,7 @@ pub struct AuthenticationService {
 
 impl AuthenticationService {
 	/// Create a new authentication service
-	pub async fn new(
+	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
 		let config = &AppState.Configuration.Authentication;
