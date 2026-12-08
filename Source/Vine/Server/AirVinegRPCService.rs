@@ -2104,16 +2104,24 @@ impl AirService for AirVinegRPCService {
 					};
 
 					// Get file size from metadata or filesystem
-					let size = if let Ok(Some(metadata)) =
-						self.FileIndexer.GetFileInfo(r.path.clone()).await
-					{
-						metadata.size
-					} else if let Ok(file_metadata) = std::fs::metadata(&r.path)
-					{
-						file_metadata.len()
-					} else {
-						0
-					};
+					let size = match self.FileIndexer.GetFileInfo(r.path.clone()).await {
+	Ok(Some(metadata)) => {
+							metadata.size
+					
+	},
+
+	_ => match std::fs::metadata(&r.path) {
+	Ok(file_metadata) => {
+							file_metadata.len()
+					
+	},
+
+	_ => {
+							0
+					
+	}
+}
+};
 
 					file_results.push(FileResult {
 						path:r.path,
