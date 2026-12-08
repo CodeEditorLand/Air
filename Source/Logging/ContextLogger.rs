@@ -111,36 +111,41 @@ impl ContextLogger {
 				tracing_subscriber::registry().with(filter).with(fmt_layer);
 
 			// Set up log file if specified
-			if let Some(ref log_path) = self.log_file_path {
-				let log_dir = std::path::Path::new(log_path)
-					.parent()
-					.unwrap_or(std::path::Path::new("."));
+			match self.log_file_path {
+	Some(ref log_path) => {
+					let log_dir = std::path::Path::new(log_path)
+						.parent()
+						.unwrap_or(std::path::Path::new("."));
 
-				let log_file = std::path::Path::new(log_path)
-					.file_name()
-					.unwrap_or(std::ffi::OsStr::new("Air.log"));
+					let log_file = std::path::Path::new(log_path)
+						.file_name()
+						.unwrap_or(std::ffi::OsStr::new("Air.log"));
 
-				let file_appender =
-					tracing_appender::rolling::daily(log_dir, log_file);
+					let file_appender =
+						tracing_appender::rolling::daily(log_dir, log_file);
 
-				let (non_blocking, _guard) =
-					tracing_appender::non_blocking(file_appender);
+					let (non_blocking, _guard) =
+						tracing_appender::non_blocking(file_appender);
 
-				let file_layer = tracing_subscriber::fmt::layer()
-					.json()
-					.with_current_span(true)
-					.with_span_list(false)
-					.with_target(true)
-					.with_file(true)
-					.with_line_number(true)
-					.with_writer(non_blocking)
-					.with_ansi(false)
-					.with_span_events(FmtSpan::FULL);
+					let file_layer = tracing_subscriber::fmt::layer()
+						.json()
+						.with_current_span(true)
+						.with_span_list(false)
+						.with_target(true)
+						.with_file(true)
+						.with_line_number(true)
+						.with_writer(non_blocking)
+						.with_ansi(false)
+						.with_span_events(FmtSpan::FULL);
 
-				registry.with(file_layer).init();
-			} else {
-				registry.init();
-			}
+					registry.with(file_layer).init();
+			
+	},
+
+	None => {
+					registry.init();
+			
+	}}
 		} else {
 			// Standard text output format
 			let fmt_layer = tracing_subscriber::fmt::layer()
@@ -155,33 +160,38 @@ impl ContextLogger {
 				tracing_subscriber::registry().with(filter).with(fmt_layer);
 
 			// Set up log file if specified
-			if let Some(ref log_path) = self.log_file_path {
-				let log_dir = std::path::Path::new(log_path)
-					.parent()
-					.unwrap_or(std::path::Path::new("."));
+			match self.log_file_path {
+	Some(ref log_path) => {
+					let log_dir = std::path::Path::new(log_path)
+						.parent()
+						.unwrap_or(std::path::Path::new("."));
 
-				let log_file = std::path::Path::new(log_path)
-					.file_name()
-					.unwrap_or(std::ffi::OsStr::new("Air.log"));
+					let log_file = std::path::Path::new(log_path)
+						.file_name()
+						.unwrap_or(std::ffi::OsStr::new("Air.log"));
 
-				let file_appender =
-					tracing_appender::rolling::daily(log_dir, log_file);
+					let file_appender =
+						tracing_appender::rolling::daily(log_dir, log_file);
 
-				let (non_blocking, _guard) =
-					tracing_appender::non_blocking(file_appender);
+					let (non_blocking, _guard) =
+						tracing_appender::non_blocking(file_appender);
 
-				let file_layer = tracing_subscriber::fmt::layer()
-					.with_target(true)
-					.with_file(true)
-					.with_line_number(true)
-					.with_writer(non_blocking)
-					.with_ansi(false)
-					.with_span_events(FmtSpan::NEW | FmtSpan::CLOSE);
+					let file_layer = tracing_subscriber::fmt::layer()
+						.with_target(true)
+						.with_file(true)
+						.with_line_number(true)
+						.with_writer(non_blocking)
+						.with_ansi(false)
+						.with_span_events(FmtSpan::NEW | FmtSpan::CLOSE);
 
-				registry.with(file_layer).init();
-			} else {
-				registry.init();
-			}
+					registry.with(file_layer).init();
+			
+	},
+
+	None => {
+					registry.init();
+			
+	}}
 		}
 
 		*initialized = true;
@@ -198,76 +208,96 @@ impl ContextLogger {
 	pub fn Info(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
-		if let Some(Context) = GetLogContext() {
-			dev_log!(
-				"air",
-				"[{}] req={} trace={} span={} {}",
-				Context.Operation,
-				Context.RequestID,
-				Context.TraceID,
-				Context.SpanID,
-				msg
-			);
-		} else {
-			dev_log!("air", "{}", msg);
-		}
+		match GetLogContext() {
+	Some(Context) => {
+				dev_log!(
+					"air",
+					"[{}] req={} trace={} span={} {}",
+					Context.Operation,
+					Context.RequestID,
+					Context.TraceID,
+					Context.SpanID,
+					msg
+				);
+		
+	},
+
+	None => {
+				dev_log!("air", "{}", msg);
+		
+	}}
 	}
 
 	/// Log with context at debug level
 	pub fn Debug(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
-		if let Some(Context) = GetLogContext() {
-			dev_log!(
-				"air",
-				"[{}] req={} trace={} span={} {}",
-				Context.Operation,
-				Context.RequestID,
-				Context.TraceID,
-				Context.SpanID,
-				msg
-			);
-		} else {
-			dev_log!("air", "{}", msg);
-		}
+		match GetLogContext() {
+	Some(Context) => {
+				dev_log!(
+					"air",
+					"[{}] req={} trace={} span={} {}",
+					Context.Operation,
+					Context.RequestID,
+					Context.TraceID,
+					Context.SpanID,
+					msg
+				);
+		
+	},
+
+	None => {
+				dev_log!("air", "{}", msg);
+		
+	}}
 	}
 
 	/// Log with context at warn level
 	pub fn Warn(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
-		if let Some(Context) = GetLogContext() {
-			dev_log!(
-				"air",
-				"warn: [{}] req={} trace={} span={} {}",
-				Context.Operation,
-				Context.RequestID,
-				Context.TraceID,
-				Context.SpanID,
-				msg
-			);
-		} else {
-			dev_log!("air", "warn: {}", msg);
-		}
+		match GetLogContext() {
+	Some(Context) => {
+				dev_log!(
+					"air",
+					"warn: [{}] req={} trace={} span={} {}",
+					Context.Operation,
+					Context.RequestID,
+					Context.TraceID,
+					Context.SpanID,
+					msg
+				);
+		
+	},
+
+	None => {
+				dev_log!("air", "warn: {}", msg);
+		
+	}}
 	}
 
 	/// Log with context at error level
 	pub fn Error(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
-		if let Some(Context) = GetLogContext() {
-			dev_log!(
-				"air",
-				"error: [{}] req={} trace={} span={} {}",
-				Context.Operation,
-				Context.RequestID,
-				Context.TraceID,
-				Context.SpanID,
-				msg
-			);
-		} else {
-			dev_log!("air", "error: {}", msg);
-		}
+		match GetLogContext() {
+	Some(Context) => {
+				dev_log!(
+					"air",
+					"error: [{}] req={} trace={} span={} {}",
+					Context.Operation,
+					Context.RequestID,
+					Context.TraceID,
+					Context.SpanID,
+					msg
+				);
+		
+	},
+
+	None => {
+				dev_log!("air", "error: {}", msg);
+		
+	}}
 	}
 }
 
@@ -309,9 +339,13 @@ pub fn InitializeLoggerWithRotation(
 		rotation_config,
 	)?;
 
-	if let Some(sensitive_config) = sensitive_config {
-		logger = logger.WithSensitiveFilter(sensitive_config)?;
-	}
+	match sensitive_config {
+	Some(sensitive_config) => {
+			logger = logger.WithSensitiveFilter(sensitive_config)?;
+	
+	},
+
+	None => {}}
 
 	logger.Initialize()?;
 

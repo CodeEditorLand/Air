@@ -178,49 +178,54 @@ pub async fn ScanDirectory(
 					}
 
 					// Check file size limit
-					if let Ok(metadata) = entry.metadata() {
-						let file_size = metadata.len();
+					match entry.metadata() {
+	Ok(metadata) => {
+							let file_size = metadata.len();
 
-						if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024
-						{
-							dev_log!(
-								"indexing",
-								"warn: [ScanDirectory] Skipping oversized \
-								 file: {} ({} bytes)",
-								file_path.display(),
-								file_size
-							);
-
-							files_skipped += 1;
-
-							continue;
-						}
-
-						// Check file pattern
-						if MatchesPatterns(&file_path, &include_patterns) {
-							// Try to get file access to validate permissions
-							if ValidateFileAccess(&file_path).await {
-								files_to_scan.push(file_path);
-
-								files_found += 1;
-
-								total_size += file_size;
-							} else {
+							if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024
+							{
 								dev_log!(
 									"indexing",
-									"warn: [ScanDirectory] Cannot access file \
-									 (permission denied): {}",
-									file_path.display()
+									"warn: [ScanDirectory] Skipping oversized \
+									 file: {} ({} bytes)",
+									file_path.display(),
+									file_size
 								);
 
-								errors += 1;
+								files_skipped += 1;
+
+								continue;
 							}
-						} else {
-							files_skipped += 1;
-						}
-					} else {
-						errors += 1;
-					}
+
+							// Check file pattern
+							if MatchesPatterns(&file_path, &include_patterns) {
+								// Try to get file access to validate permissions
+								if ValidateFileAccess(&file_path).await {
+									files_to_scan.push(file_path);
+
+									files_found += 1;
+
+									total_size += file_size;
+								} else {
+									dev_log!(
+										"indexing",
+										"warn: [ScanDirectory] Cannot access file \
+										 (permission denied): {}",
+										file_path.display()
+									);
+
+									errors += 1;
+								}
+							} else {
+								files_skipped += 1;
+							}
+					
+	},
+
+	Err(_) => {
+							errors += 1;
+					
+	}}
 				}
 			},
 
@@ -488,9 +493,13 @@ pub async fn GetDirectoryStatistics(
 		if file_type.is_file() {
 			file_count += 1;
 
-			if let Ok(metadata) = entry.metadata() {
-				total_size += metadata.len();
-			}
+			match entry.metadata() {
+	Ok(metadata) => {
+					total_size += metadata.len();
+			
+	},
+
+	Err(_) => {}}
 		} else if file_type.is_dir() {
 			directory_count += 1;
 		}

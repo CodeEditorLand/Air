@@ -54,13 +54,17 @@ impl PluginEventBus {
 		let handlers = self.handlers.read().await;
 
 		for handler in handlers.iter() {
-			if let Err(Error) = handler.Event(&event).await {
-				dev_log!(
-					"extensions",
-					"error: [PluginEventBus] Event handler error: {}",
-					Error
-				);
-			}
+			match handler.Event(&event).await {
+	Err(Error) => {
+					dev_log!(
+						"extensions",
+						"error: [PluginEventBus] Event handler error: {}",
+						Error
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 }

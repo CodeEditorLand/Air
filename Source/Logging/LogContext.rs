@@ -108,15 +108,19 @@ thread_local! {
 }
 
 pub fn SetLogContext(Context:LogContext) {
-	if let Err(e) = Context.Validate() {
-		dev_log!(
-			"air",
-			"error: [Logging] Invalid log context provided: {:?}",
-			e
-		);
+	match Context.Validate() {
+	Err(e) => {
+			dev_log!(
+				"air",
+				"error: [Logging] Invalid log context provided: {:?}",
+				e
+			);
 
-		return;
-	}
+			return;
+	
+	},
+
+	Ok(_) => {}}
 
 	LOG_CONTEXT.with(|ctx| {
 		*ctx.borrow_mut() = Some(Context);

@@ -158,27 +158,32 @@ impl AuthenticationService {
 
 		let Key = format!("{}:{}", Provider, Username);
 
-		if let Some(UserCredentials) = CredentialsStore.Credentials.get(&Key) {
-			if !UserCredentials.IsValid {
-				return Err(AirError::Authentication(
-					"Credentials are invalid".to_string(),
-				));
-			}
+		match CredentialsStore.Credentials.get(&Key) {
+	Some(UserCredentials) => {
+				if !UserCredentials.IsValid {
+					return Err(AirError::Authentication(
+						"Credentials are invalid".to_string(),
+					));
+				}
 
-			// Verify password (in a real implementation, this would decrypt and
-			// verify) For now, we'll use a simple approach
-			let DecryptedPassword = self
-				.DecryptPassword(&UserCredentials.EncryptedPassword)
-				.await?;
+				// Verify password (in a real implementation, this would decrypt and
+				// verify) For now, we'll use a simple approach
+				let DecryptedPassword = self
+					.DecryptPassword(&UserCredentials.EncryptedPassword)
+					.await?;
 
-			if DecryptedPassword == Password {
-				Ok(UserCredentials.clone())
-			} else {
-				Err(AirError::Authentication("Invalid password".to_string()))
-			}
-		} else {
-			Err(AirError::Authentication("User not found".to_string()))
-		}
+				if DecryptedPassword == Password {
+					Ok(UserCredentials.clone())
+				} else {
+					Err(AirError::Authentication("Invalid password".to_string()))
+				}
+		
+	},
+
+	None => {
+				Err(AirError::Authentication("User not found".to_string()))
+		
+	}}
 	}
 
 	/// Generate a session token
@@ -223,11 +228,13 @@ impl AuthenticationService {
 
 		let Key = format!("{}:{}", Provider, Username);
 
-		if let Some(UserCredentials) =
-			CredentialsStore.Credentials.get_mut(&Key)
-		{
-			UserCredentials.LastUsed = Utc::now();
-		}
+		match CredentialsStore.Credentials.get_mut(&Key) {
+	Some(UserCredentials) => {
+				UserCredentials.LastUsed = Utc::now();
+		
+	},
+
+	None => {}}
 
 		// Save updated credentials
 		self.SaveCredentialsStore(&CredentialsStore).await?;
@@ -391,27 +398,32 @@ impl AuthenticationService {
 			})?;
 
 		// Create directory if it doesn't exist
-		if let Some(Parent) = std::path::Path::new(&Store.FilePath).parent() {
-			tokio::fs::create_dir_all(Parent).await.map_err(|e| {
-				AirError::Authentication(format!(
-					"Failed to create credentials directory: {}",
-					e
-				))
-			})?;
+		match std::path::Path::new(&Store.FilePath).parent() {
+	Some(Parent) => {
+				tokio::fs::create_dir_all(Parent).await.map_err(|e| {
+					AirError::Authentication(format!(
+						"Failed to create credentials directory: {}",
+						e
+					))
+				})?;
 
-			tokio::fs::write(&Store.FilePath, Content).await.map_err(|e| {
-				AirError::Authentication(format!(
-					"Failed to write credentials file: {}",
-					e
-				))
-			})?;
+				tokio::fs::write(&Store.FilePath, Content).await.map_err(|e| {
+					AirError::Authentication(format!(
+						"Failed to write credentials file: {}",
+						e
+					))
+				})?;
 
-			Ok(())
-		} else {
-			Err(AirError::Authentication(
-				"Invalid file path - no parent directory".to_string(),
-			))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(AirError::Authentication(
+					"Invalid file path - no parent directory".to_string(),
+				))
+		
+	}}
 	}
 
 	/// Generate cryptographic keys
@@ -482,13 +494,17 @@ impl AuthenticationService {
 			self.CleanupExpiredSessions().await;
 
 			// Save credentials periodically
-			if let Err(E) = self.SaveCredentialsPeriodically().await {
-				dev_log!(
-					"lifecycle",
-					"error: [Authentication] Failed to save credentials: {}",
-					E
-				);
-			}
+			match self.SaveCredentialsPeriodically().await {
+	Err(E) => {
+					dev_log!(
+						"lifecycle",
+						"error: [Authentication] Failed to save credentials: {}",
+						E
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 

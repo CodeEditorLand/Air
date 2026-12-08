@@ -254,9 +254,13 @@ impl OutputFormatter {
 				status.uptime_secs
 			));
 
-			if let Some(error) = &status.error {
-				output.push_str(&format!("║     Error: {}\n", error));
-			}
+			match &status.error {
+	Some(error) => {
+					output.push_str(&format!("║     Error: {}\n", error));
+			
+	},
+
+	None => {}}
 		}
 
 		output.push_str("╚════════════════════════════════════════╝\n");

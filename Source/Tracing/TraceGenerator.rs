@@ -227,26 +227,36 @@ impl TraceGenerator {
 
 		let mut spans = self.trace_spans.write().await;
 
-		if let Some(span) = spans.get_mut(span_id) {
-			span.events.push(event);
+		match spans.get_mut(span_id) {
+	Some(span) => {
+				span.events.push(event);
 
-			Ok(())
-		} else {
-			Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(AirError::Internal(format!("Span not found: {}", span_id)))
+		
+	}}
 	}
 
 	/// Mark a span as active
 	pub async fn mark_span_active(&self, span_id:&str) -> Result<()> {
 		let mut spans = self.trace_spans.write().await;
 
-		if let Some(span) = spans.get_mut(span_id) {
-			span.status = SpanStatus::Active;
+		match spans.get_mut(span_id) {
+	Some(span) => {
+				span.status = SpanStatus::Active;
 
-			Ok(())
-		} else {
-			Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(AirError::Internal(format!("Span not found: {}", span_id)))
+		
+	}}
 	}
 
 	/// Complete a span with optional error
@@ -261,23 +271,28 @@ impl TraceGenerator {
 
 		let mut spans = self.trace_spans.write().await;
 
-		if let Some(span) = spans.get_mut(span_id) {
-			span.end_time = Some(Now);
+		match spans.get_mut(span_id) {
+	Some(span) => {
+				span.end_time = Some(Now);
 
-			span.duration_ms = Some(Now.saturating_sub(span.start_time));
+				span.duration_ms = Some(Now.saturating_sub(span.start_time));
 
-			span.status = if error.is_some() {
-				SpanStatus::Failed
-			} else {
-				SpanStatus::Completed
-			};
+				span.status = if error.is_some() {
+					SpanStatus::Failed
+				} else {
+					SpanStatus::Completed
+				};
 
-			span.error = error.map(|e| self.sanitize_error_message(&e));
+				span.error = error.map(|e| self.sanitize_error_message(&e));
 
-			Ok(span.duration_ms.unwrap_or(0))
-		} else {
-			Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		}
+				Ok(span.duration_ms.unwrap_or(0))
+		
+	},
+
+	None => {
+				Err(AirError::Internal(format!("Span not found: {}", span_id)))
+		
+	}}
 	}
 
 	/// Add attribute to a span
@@ -305,15 +320,20 @@ impl TraceGenerator {
 
 		let mut spans = self.trace_spans.write().await;
 
-		if let Some(span) = spans.get_mut(span_id) {
-			for (key, value) in sanitized {
-				span.attributes.insert(key, value);
-			}
+		match spans.get_mut(span_id) {
+	Some(span) => {
+				for (key, value) in sanitized {
+					span.attributes.insert(key, value);
+				}
 
-			Ok(())
-		} else {
-			Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		}
+				Ok(())
+		
+	},
+
+	None => {
+				Err(AirError::Internal(format!("Span not found: {}", span_id)))
+		
+	}}
 	}
 
 	/// Get a span by ID
@@ -524,9 +544,13 @@ impl TraceGenerator {
 		];
 
 		for (pattern, replacement) in patterns {
-			if let Ok(re) = regex::Regex::new(pattern) {
-				sanitized = re.replace_all(&sanitized, replacement).to_string();
-			}
+			match regex::Regex::new(pattern) {
+	Ok(re) => {
+					sanitized = re.replace_all(&sanitized, replacement).to_string();
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		sanitized
@@ -550,11 +574,16 @@ pub fn get_trace_generator() -> &'static TraceGenerator {
 pub fn initialize_tracing(
 	sampling_config:Option<SamplingConfig>,
 ) -> crate::Result<()> {
-	let generator = if let Some(config) = sampling_config {
-		TraceGenerator::with_sampling(config)?
-	} else {
-		TraceGenerator::new()
-	};
+	let generator = match sampling_config {
+	Some(config) => {
+			TraceGenerator::with_sampling(config)?
+	
+	},
+
+	None => {
+			TraceGenerator::new()
+	
+	}};
 
 	let _old = TRACE_GENERATOR.set(generator);
 

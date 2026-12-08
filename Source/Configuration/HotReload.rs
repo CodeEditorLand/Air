@@ -747,9 +747,13 @@ impl ConfigHotReload {
 
 		let mut watcher = RecommendedWatcher::new(
 			move |res:NotifyResult<Event>| {
-				if let Ok(event) = res {
-					let _ = tx.blocking_send(event);
-				}
+				match res {
+	Ok(event) => {
+						let _ = tx.blocking_send(event);
+				
+	},
+
+	Err(_) => {}}
 			},
 			notify::Config::default(),
 		)
@@ -815,9 +819,13 @@ impl ConfigHotReload {
 	pub async fn DisableFileWatching(&mut self) -> Result<()> {
 		*self.enabled.write().await = false;
 
-		if let Some(watcher) = self.watcher.take() {
-			drop(watcher);
-		}
+		match self.watcher.take() {
+	Some(watcher) => {
+				drop(watcher);
+		
+	},
+
+	None => {}}
 
 		dev_log!("config", "[HotReload] File watching disabled");
 
@@ -848,11 +856,15 @@ impl ConfigHotReload {
 				{
 					let mut last_change = last_change_time.write().await;
 
-					if let Some(last) = *last_change {
-						if now.duration_since(last) < debounce_delay {
-							continue; // Skip, too soon since last change
-						}
-					}
+					match *last_change {
+	Some(last) => {
+							if now.duration_since(last) < debounce_delay {
+								continue; // Skip, too soon since last change
+							}
+					
+	},
+
+	None => {}}
 
 					*last_change = Some(now);
 				}
@@ -982,13 +994,17 @@ impl ConfigHotReload {
 				"[HotReload] Attempting rollback due to reload failure"
 			);
 
-			if let Err(rollback_err) = self.Rollback().await {
-				dev_log!(
-					"config",
-					"error: [HotReload] Rollback also failed: {}",
-					rollback_err
-				);
-			}
+			match self.Rollback().await {
+	Err(rollback_err) => {
+					dev_log!(
+						"config",
+						"error: [HotReload] Rollback also failed: {}",
+						rollback_err
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		Err(error)
@@ -999,32 +1015,40 @@ impl ConfigHotReload {
 		// Load new configuration
 		let content = fs::read_to_string(&self.config_path).await;
 
-		if let Err(e) = content {
-			let mut stats = self.stats.write().await;
+		match content {
+	Err(e) => {
+				let mut stats = self.stats.write().await;
 
-			stats.parse_errors += 1;
+				stats.parse_errors += 1;
 
-			return Err(AirError::Configuration(format!(
-				"Failed to read config file: {}",
-				e
-			)));
-		}
+				return Err(AirError::Configuration(format!(
+					"Failed to read config file: {}",
+					e
+				)));
+		
+	},
+
+	Ok(_) => {}}
 
 		let content = content.unwrap();
 
 		let new_config:std::result::Result<Struct, toml::de::Error> =
 			toml::from_str(&content);
 
-		if let Err(e) = new_config {
-			let mut stats = self.stats.write().await;
+		match new_config {
+	Err(e) => {
+				let mut stats = self.stats.write().await;
 
-			stats.parse_errors += 1;
+				stats.parse_errors += 1;
 
-			return Err(AirError::Configuration(format!(
-				"Failed to parse config file: {}",
-				e
-			)));
-		}
+				return Err(AirError::Configuration(format!(
+					"Failed to parse config file: {}",
+					e
+				)));
+		
+	},
+
+	Ok(_) => {}}
 
 		let new_config = new_config.unwrap();
 
@@ -1038,16 +1062,20 @@ impl ConfigHotReload {
 
 		let current_hash = self.last_config_hash.read().await.clone();
 
-		if let Some(ref hash) = current_hash {
-			if hash == &new_hash {
-				dev_log!(
-					"config",
-					"[HotReload] Configuration unchanged, skipping reload"
-				);
+		match current_hash {
+	Some(ref hash) => {
+				if hash == &new_hash {
+					dev_log!(
+						"config",
+						"[HotReload] Configuration unchanged, skipping reload"
+					);
 
-				return Ok(());
-			}
-		}
+					return Ok(());
+				}
+		
+	},
+
+	None => {}}
 
 		// Atomically swap configurations
 		let old_config = self.active_config.read().await.clone();
@@ -1129,26 +1157,30 @@ impl ConfigHotReload {
 		for validator in sorted_validators {
 			let result = validator.validate(config);
 
-			if let Err(e) = result {
-				let mut stats = self.stats.write().await;
+			match result {
+	Err(e) => {
+					let mut stats = self.stats.write().await;
 
-				stats.validation_errors += 1;
+					stats.validation_errors += 1;
 
-				stats.last_error = Some(format!("{}: {}", validator.name(), e));
+					stats.last_error = Some(format!("{}: {}", validator.name(), e));
 
-				dev_log!(
-					"config",
-					"error: [HotReload] Validation failed ({}): {}",
-					validator.name(),
-					e
-				);
+					dev_log!(
+						"config",
+						"error: [HotReload] Validation failed ({}): {}",
+						validator.name(),
+						e
+					);
 
-				return Err(AirError::Configuration(format!(
-					"{}: {}",
-					validator.name(),
-					e
-				)));
-			}
+					return Err(AirError::Configuration(format!(
+						"{}: {}",
+						validator.name(),
+						e
+					)));
+			
+	},
+
+	Ok(_) => {}}
 
 			dev_log!("config", "validator '{}' passed", validator.name());
 		}
@@ -1491,15 +1523,20 @@ impl ConfigHotReload {
 						format!("{}.{}", prefix, segment)
 					};
 
-					if let Some(old_val) = old_map.get(key) {
-						Self::DiffJSON(&new_prefix, old_val, new_val, changes);
-					} else {
-						changes.push(ConfigChange {
-							path:new_prefix,
-							old_value:serde_json::Value::Null,
-							new_value:new_val.clone(),
-						});
-					}
+					match old_map.get(key) {
+	Some(old_val) => {
+							Self::DiffJSON(&new_prefix, old_val, new_val, changes);
+					
+	},
+
+	None => {
+							changes.push(ConfigChange {
+								path:new_prefix,
+								old_value:serde_json::Value::Null,
+								new_value:new_val.clone(),
+							});
+					
+	}}
 				}
 			},
 
@@ -1523,11 +1560,16 @@ impl ConfigHotReload {
 	) -> Vec<ConfigChangeRecord> {
 		let history = self.change_history.read().await;
 
-		if let Some(limit) = limit {
-			history.iter().rev().take(limit).cloned().collect()
-		} else {
-			history.iter().rev().cloned().collect()
-		}
+		match limit {
+	Some(limit) => {
+				history.iter().rev().take(limit).cloned().collect()
+		
+	},
+
+	None => {
+				history.iter().rev().cloned().collect()
+		
+	}}
 	}
 
 	/// Get last reload timestamp

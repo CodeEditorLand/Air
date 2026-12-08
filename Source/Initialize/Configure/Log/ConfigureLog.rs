@@ -129,24 +129,29 @@ pub fn ConfigureLog() {
 			None
 		} else {
 			// Check if directory exists for the log file
-			if let Some(parent) = std::path::PathBuf::from(&path).parent() {
-				if parent.as_os_str().is_empty() {
-					// No parent directory, use current directory
-					Some(path)
-				} else if parent.exists() {
-					Some(path)
-				} else {
-					eprintln!(
-						"Warning: Log file directory does not exist: {}. \
-						 Logging to stdout only.",
-						parent.display()
-					);
+			match std::path::PathBuf::from(&path).parent() {
+	Some(parent) => {
+					if parent.as_os_str().is_empty() {
+						// No parent directory, use current directory
+						Some(path)
+					} else if parent.exists() {
+						Some(path)
+					} else {
+						eprintln!(
+							"Warning: Log file directory does not exist: {}. \
+							 Logging to stdout only.",
+							parent.display()
+						);
 
-					None
-				}
-			} else {
-				Some(path)
-			}
+						None
+					}
+			
+	},
+
+	None => {
+					Some(path)
+			
+	}}
 		}
 	});
 

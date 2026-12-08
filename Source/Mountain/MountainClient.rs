@@ -51,50 +51,54 @@ impl MountainClient {
 
 		// Configure TLS if enabled
 		#[cfg(feature = "mtls")]
-		if let Some(tls_config) = &config.tls_config {
-			dev_log!(
-				"grpc",
-				"TLS configuration provided, configuring secure connection"
-			);
+		match &config.tls_config {
+	Some(tls_config) => {
+				dev_log!(
+					"grpc",
+					"TLS configuration provided, configuring secure connection"
+				);
 
-			let _client_config =
-				create_tls_client_config(tls_config).map_err(|e| {
-					dev_log!(
-						"grpc",
-						"error: Failed to create TLS client configuration: {}",
-						e
-					);
+				let _client_config =
+					create_tls_client_config(tls_config).map_err(|e| {
+						dev_log!(
+							"grpc",
+							"error: Failed to create TLS client configuration: {}",
+							e
+						);
 
-					format!("TLS configuration error: {}", e)
-				})?;
+						format!("TLS configuration error: {}", e)
+					})?;
 
-			// Create TLS configuration using tonic's API
-			let domain_name = tls_config
-				.server_name
-				.clone()
-				.unwrap_or_else(|| "localhost".to_string());
+				// Create TLS configuration using tonic's API
+				let domain_name = tls_config
+					.server_name
+					.clone()
+					.unwrap_or_else(|| "localhost".to_string());
 
-			dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
+				dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
 
-			// Convert to tonic's ClientTlsConfig for gRPC over TLS
-			let tls = tonic::transport::ClientTlsConfig::new()
-				.domain_name(domain_name.clone());
+				// Convert to tonic's ClientTlsConfig for gRPC over TLS
+				let tls = tonic::transport::ClientTlsConfig::new()
+					.domain_name(domain_name.clone());
 
-			let channel = endpoint
-				.tcp_keepalive(Some(Duration::from_secs(60)))
-				.tls_config(tls)?
-				.connect()
-				.await
-				.map_err(|e| format!("Failed to connect with TLS: {}", e))?;
+				let channel = endpoint
+					.tcp_keepalive(Some(Duration::from_secs(60)))
+					.tls_config(tls)?
+					.connect()
+					.await
+					.map_err(|e| format!("Failed to connect with TLS: {}", e))?;
 
-			dev_log!(
-				"grpc",
-				"Successfully connected to Mountain at {} with TLS",
-				config.address
-			);
+				dev_log!(
+					"grpc",
+					"Successfully connected to Mountain at {} with TLS",
+					config.address
+				);
 
-			return Ok(Self { channel, config });
-		}
+				return Ok(Self { channel, config });
+		
+	},
+
+	None => {}}
 
 		// Unencrypted connection
 		dev_log!("grpc", "Using unencrypted connection");

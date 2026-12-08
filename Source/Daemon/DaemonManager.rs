@@ -238,29 +238,33 @@ impl DaemonManager {
 		let TempDir =
 			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
 
-		if let Some(parent) = self.PidFilePath.parent() {
-			fs::create_dir_all(parent).map_err(|e| {
-				AirError::FileSystem(format!(
-					"Failed to create PID directory: {}",
-					e
-				))
-			})?;
-
-			// Set secure permissions on directory (user only)
-			#[cfg(unix)]
-			{
-				use std::os::unix::fs::PermissionsExt;
-
-				let perms = fs::Permissions::from_mode(0o700);
-
-				fs::set_permissions(parent, perms).map_err(|e| {
+		match self.PidFilePath.parent() {
+	Some(parent) => {
+				fs::create_dir_all(parent).map_err(|e| {
 					AirError::FileSystem(format!(
-						"Failed to set directory permissions: {}",
+						"Failed to create PID directory: {}",
 						e
 					))
 				})?;
-			}
-		}
+
+				// Set secure permissions on directory (user only)
+				#[cfg(unix)]
+				{
+					use std::os::unix::fs::PermissionsExt;
+
+					let perms = fs::Permissions::from_mode(0o700);
+
+					fs::set_permissions(parent, perms).map_err(|e| {
+						AirError::FileSystem(format!(
+							"Failed to set directory permissions: {}",
+							e
+						))
+					})?;
+				}
+		
+	},
+
+	None => {}}
 
 		// Generate PID content with checksum for validation
 		let pid = std::process::id();
@@ -322,13 +326,17 @@ impl DaemonManager {
 
 			let perms = fs::Permissions::from_mode(0o600);
 
-			if let Err(e) = fs::set_permissions(&self.PidFilePath, perms) {
-				dev_log!(
-					"daemon",
-					"warn: [Daemon] Failed to set PID file permissions: {}",
-					e
-				);
-			}
+			match fs::set_permissions(&self.PidFilePath, perms) {
+	Err(e) => {
+					dev_log!(
+						"daemon",
+						"warn: [Daemon] Failed to set PID file permissions: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		dev_log!("daemon", "[Daemon] Daemon lock acquired (PID: {})", pid);
@@ -381,17 +389,21 @@ impl DaemonManager {
 
 			let CurrentChecksum = self.PidChecksum.lock().await;
 
-			if let Some(ref cksum) = *CurrentChecksum {
-				if cksum != StoredChecksum {
-					dev_log!(
-						"daemon",
-						"warn: [Daemon] PID file checksum mismatch, file may \
-						 be corrupted"
-					); // Don't automatically delete - could be a different daemon instance
+			match *CurrentChecksum {
+	Some(ref cksum) => {
+					if cksum != StoredChecksum {
+						dev_log!(
+							"daemon",
+							"warn: [Daemon] PID file checksum mismatch, file may \
+							 be corrupted"
+						); // Don't automatically delete - could be a different daemon instance
 
-					return Ok(true);
-				}
-			}
+						return Ok(true);
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		// Check if process exists with validation
@@ -505,25 +517,29 @@ impl DaemonManager {
 			})
 			.ok();
 
-		if let Some(content) = content {
-			if content.starts_with(|c:char| c.is_numeric()) {
-				// Clean up the stale PID file
-				if let Err(e) = fs::remove_file(&self.PidFilePath) {
-					dev_log!(
-						"daemon",
-						"warn: [Daemon] Failed to remove stale PID file: {}",
-						e
-					);
+		match content {
+	Some(content) => {
+				if content.starts_with(|c:char| c.is_numeric()) {
+					// Clean up the stale PID file
+					if let Err(e) = fs::remove_file(&self.PidFilePath) {
+						dev_log!(
+							"daemon",
+							"warn: [Daemon] Failed to remove stale PID file: {}",
+							e
+						);
 
-					return Err(AirError::FileSystem(format!(
-						"Failed to remove stale PID file: {}",
-						e
-					)));
+						return Err(AirError::FileSystem(format!(
+							"Failed to remove stale PID file: {}",
+							e
+						)));
+					}
+
+					dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
 				}
+		
+	},
 
-				dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
-			}
-		}
+	None => {}}
 
 		Ok(())
 	}

@@ -129,13 +129,21 @@ impl ResilienceOrchestrator {
 			Box<dyn std::future::Future<Output = Result<R, String>> + Send>,
 		>, {
 		// Validate configurations
-		if let Err(e) = CircuitBreaker::ValidateConfig(&circuit_config) {
-			return Err(format!("Invalid circuit breaker config: {}", e));
-		}
+		match CircuitBreaker::ValidateConfig(&circuit_config) {
+	Err(e) => {
+				return Err(format!("Invalid circuit breaker config: {}", e));
+		
+	},
 
-		if let Err(e) = BulkheadExecutor::ValidateConfig(&bulkhead_config) {
-			return Err(format!("Invalid bulkhead config: {}", e));
-		}
+	Ok(_) => {}}
+
+		match BulkheadExecutor::ValidateConfig(&bulkhead_config) {
+	Err(e) => {
+				return Err(format!("Invalid bulkhead config: {}", e));
+		
+	},
+
+	Ok(_) => {}}
 
 		let breaker = self.GetCircuitBreaker(service, circuit_config).await;
 
@@ -256,9 +264,13 @@ impl ResilienceOrchestrator {
 		];
 
 		for (pattern, replacement) in patterns {
-			if let Ok(re) = regex::Regex::new(pattern) {
-				redacted = re.replace_all(&redacted, replacement).to_string();
-			}
+			match regex::Regex::new(pattern) {
+	Ok(re) => {
+					redacted = re.replace_all(&redacted, replacement).to_string();
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		redacted

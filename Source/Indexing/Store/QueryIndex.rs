@@ -250,28 +250,33 @@ pub async fn QueryIndexSearch(
 		},
 
 		SearchMode::Regex => {
-			if let Some(regex) = &query.regex {
-				QueryIndexRegex(
-					regex,
-					path_filter.as_deref(),
-					language_filter.as_deref(),
-					index,
-					&mut all_results,
-				)
-				.await;
-			} else {
-				// Try to compile regex from query
-				if let Ok(regex) = Regex::new(&sanitized_query) {
+			match &query.regex {
+	Some(regex) => {
 					QueryIndexRegex(
-						&regex,
+						regex,
 						path_filter.as_deref(),
 						language_filter.as_deref(),
 						index,
 						&mut all_results,
 					)
 					.await;
-				}
-			}
+			
+	},
+
+	None => {
+					// Try to compile regex from query
+					if let Ok(regex) = Regex::new(&sanitized_query) {
+						QueryIndexRegex(
+							&regex,
+							path_filter.as_deref(),
+							language_filter.as_deref(),
+							index,
+							&mut all_results,
+						)
+						.await;
+					}
+			
+	}}
 		},
 
 		SearchMode::Fuzzy => {
@@ -371,34 +376,36 @@ async fn QueryIndexLiteral(
 		if case_sensitive { query.to_string() } else { query.to_lowercase() };
 
 	// Search in content index first (faster)
-	if let Some(file_paths) =
-		index.content_index.get(&search_query.to_lowercase())
-	{
-		for file_path in file_paths {
-			if let Some(metadata) = index.files.get(file_path) {
-				if MatchesFilters(
-					file_path,
-					metadata,
-					path_filter,
-					language_filter,
-				) {
-					if let Ok(search_result) = FindMatchesInFile(
+	match index.content_index.get(&search_query.to_lowercase()) {
+	Some(file_paths) => {
+			for file_path in file_paths {
+				if let Some(metadata) = index.files.get(file_path) {
+					if MatchesFilters(
 						file_path,
-						&search_query,
-						case_sensitive,
-						whole_word,
-						index,
-					)
-					.await
-					{
-						if !search_result.matches.is_empty() {
-							results.push(search_result);
+						metadata,
+						path_filter,
+						language_filter,
+					) {
+						if let Ok(search_result) = FindMatchesInFile(
+							file_path,
+							&search_query,
+							case_sensitive,
+							whole_word,
+							index,
+						)
+						.await
+						{
+							if !search_result.matches.is_empty() {
+								results.push(search_result);
+							}
 						}
 					}
 				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	// Also search in file names
 	for (file_path, metadata) in &index.files {
@@ -455,25 +462,29 @@ async fn QueryIndexRegex(
 			continue;
 		}
 
-		if let Ok(content) = tokio::fs::read_to_string(file_path).await {
-			let matches = FindRegexMatches(&content, regex);
+		match tokio::fs::read_to_string(file_path).await {
+	Ok(content) => {
+				let matches = FindRegexMatches(&content, regex);
 
-			if !matches.is_empty() {
-				let relevance = CalculateRelevance(&matches, metadata);
+				if !matches.is_empty() {
+					let relevance = CalculateRelevance(&matches, metadata);
 
-				results.push(SearchResult {
-					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path
-						.file_name()
-						.unwrap_or_default()
-						.to_string_lossy()
-						.to_string(),
-					matches,
-					relevance,
-					language:metadata.language.clone(),
-				});
-			}
-		}
+					results.push(SearchResult {
+						path:file_path.to_string_lossy().to_string(),
+						file_name:file_path
+							.file_name()
+							.unwrap_or_default()
+							.to_string_lossy()
+							.to_string(),
+						matches,
+						relevance,
+						language:metadata.language.clone(),
+					});
+				}
+		
+	},
+
+	Err(_) => {}}
 	}
 }
 
@@ -502,32 +513,36 @@ async fn QueryIndexFuzzy(
 			continue;
 		}
 
-		if let Ok(content) = tokio::fs::read_to_string(file_path).await {
-			const MAX_FUZZY_DISTANCE:usize = 2;
+		match tokio::fs::read_to_string(file_path).await {
+	Ok(content) => {
+				const MAX_FUZZY_DISTANCE:usize = 2;
 
-			let matches = FindFuzzyMatches(
-				&content,
-				&query_lower,
-				case_sensitive,
-				MAX_FUZZY_DISTANCE,
-			);
+				let matches = FindFuzzyMatches(
+					&content,
+					&query_lower,
+					case_sensitive,
+					MAX_FUZZY_DISTANCE,
+				);
 
-			if !matches.is_empty() {
-				let relevance = CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
+				if !matches.is_empty() {
+					let relevance = CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
-				results.push(SearchResult {
-					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path
-						.file_name()
-						.unwrap_or_default()
-						.to_string_lossy()
-						.to_string(),
-					matches,
-					relevance,
-					language:metadata.language.clone(),
-				});
-			}
-		}
+					results.push(SearchResult {
+						path:file_path.to_string_lossy().to_string(),
+						file_name:file_path
+							.file_name()
+							.unwrap_or_default()
+							.to_string_lossy()
+							.to_string(),
+						matches,
+						relevance,
+						language:metadata.language.clone(),
+					});
+				}
+		
+	},
+
+	Err(_) => {}}
 	}
 }
 
@@ -554,25 +569,29 @@ async fn QueryIndexExact(
 			continue;
 		}
 
-		if let Ok(content) = tokio::fs::read_to_string(file_path).await {
-			let matches = FindExactMatches(&content, query);
+		match tokio::fs::read_to_string(file_path).await {
+	Ok(content) => {
+				let matches = FindExactMatches(&content, query);
 
-			if !matches.is_empty() {
-				let relevance = CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
+				if !matches.is_empty() {
+					let relevance = CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
 
-				results.push(SearchResult {
-					path:file_path.to_string_lossy().to_string(),
-					file_name:file_path
-						.file_name()
-						.unwrap_or_default()
-						.to_string_lossy()
-						.to_string(),
-					matches,
-					relevance,
-					language:metadata.language.clone(),
-				});
-			}
-		}
+					results.push(SearchResult {
+						path:file_path.to_string_lossy().to_string(),
+						file_name:file_path
+							.file_name()
+							.unwrap_or_default()
+							.to_string_lossy()
+							.to_string(),
+						matches,
+						relevance,
+						language:metadata.language.clone(),
+					});
+				}
+		
+	},
+
+	Err(_) => {}}
 	}
 }
 
@@ -758,24 +777,28 @@ fn FindFuzzyMatches(
 			if case_sensitive { line.to_string() } else { line.to_lowercase() };
 
 		// Calculate Levenshtein distance for fuzzy matching
-		if let Some(pos) = line_to_search.find(query) {
-			// Check if the match is within the MaxDistance threshold
-			let distance = CalculateLevenshteinDistance(
-				&line_to_search[pos..pos.saturating_add(query.len())],
-				query,
-			);
+		match line_to_search.find(query) {
+	Some(pos) => {
+				// Check if the match is within the MaxDistance threshold
+				let distance = CalculateLevenshteinDistance(
+					&line_to_search[pos..pos.saturating_add(query.len())],
+					query,
+				);
 
-			if distance <= max_distance {
-				matches.push(SearchMatch {
-					line_number,
-					line_content:line.to_string(),
-					match_start:pos,
-					match_end:pos + query.len(),
-					context_before:Vec::new(),
-					context_after:Vec::new(),
-				});
-			}
-		}
+				if distance <= max_distance {
+					matches.push(SearchMatch {
+						line_number,
+						line_content:line.to_string(),
+						match_start:pos,
+						match_end:pos + query.len(),
+						context_before:Vec::new(),
+						context_after:Vec::new(),
+					});
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	matches
@@ -862,18 +885,26 @@ pub fn MatchesFilters(
 	language_filter:Option<&str>,
 ) -> bool {
 	// Check path filter
-	if let Some(search_path) = path_filter {
-		if !file_path.to_string_lossy().contains(search_path) {
-			return false;
-		}
-	}
+	match path_filter {
+	Some(search_path) => {
+			if !file_path.to_string_lossy().contains(search_path) {
+				return false;
+			}
+	
+	},
+
+	None => {}}
 
 	// Check language filter
-	if let Some(lang) = language_filter {
-		if metadata.language.as_deref() != Some(lang) {
-			return false;
-		}
-	}
+	match language_filter {
+	Some(lang) => {
+			if metadata.language.as_deref() != Some(lang) {
+				return false;
+			}
+	
+	},
+
+	None => {}}
 
 	true
 }

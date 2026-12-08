@@ -101,19 +101,21 @@ pub async fn HandleFileEvent(
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) =
-					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
+				match crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
 						&mut index, &path, config,
 					)
-					.await
-				{
-					dev_log!(
-						"indexing",
-						"warn: [WatchFile] Failed to index new file {}: {}",
-						path.display(),
-						e
-					);
-				}
+					.await {
+	Err(e) => {
+						dev_log!(
+							"indexing",
+							"warn: [WatchFile] Failed to index new file {}: {}",
+							path.display(),
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		},
 
@@ -130,20 +132,22 @@ pub async fn HandleFileEvent(
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) =
-					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
+				match crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
 						&mut index, &path, config,
 					)
-					.await
-				{
-					dev_log!(
-						"indexing",
-						"warn: [WatchFile] Failed to re-index modified file \
-						 {}: {}",
-						path.display(),
-						e
-					);
-				}
+					.await {
+	Err(e) => {
+						dev_log!(
+							"indexing",
+							"warn: [WatchFile] Failed to re-index modified file \
+							 {}: {}",
+							path.display(),
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		},
 
@@ -157,18 +161,21 @@ pub async fn HandleFileEvent(
 
 				let mut index = index_arc.write().await;
 
-				if let Err(e) =
-					crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+				match crate::Indexing::State::UpdateState::RemoveFileFromIndex(
 						&mut index, &path,
 					) {
-					dev_log!(
-						"indexing",
-						"warn: [WatchFile] Failed to remove file from index \
-						 {}: {}",
-						path.display(),
-						e
-					);
-				}
+	Err(e) => {
+						dev_log!(
+							"indexing",
+							"warn: [WatchFile] Failed to remove file from index \
+							 {}: {}",
+							path.display(),
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 			}
 		},
 
@@ -203,18 +210,21 @@ pub async fn HandleFileEvent(
 				}
 
 				for indexed_path in paths_to_remove {
-					if let Err(e) =
-						crate::Indexing::State::UpdateState::RemoveFileFromIndex(
+					match crate::Indexing::State::UpdateState::RemoveFileFromIndex(
 							&mut index,
 							&indexed_path,
 						) {
-						dev_log!(
-							"indexing",
-							"warn: [WatchFile] Failed to remove file {}: {}",
-							indexed_path.display(),
-							e
-						);
-					}
+	Err(e) => {
+							dev_log!(
+								"indexing",
+								"warn: [WatchFile] Failed to remove file {}: {}",
+								indexed_path.display(),
+								e
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 			}
 		},

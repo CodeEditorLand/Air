@@ -111,178 +111,214 @@ fn ExtractRustSymbolsFromLine(
 	let mut symbols = Vec::new();
 
 	// Struct
-	if let Some(rest) = line_content.strip_prefix("struct ") {
-		let name =
-			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("struct") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Struct,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// impl
-	if let Some(rest) = line_content.strip_prefix("impl ") {
-		let name =
-			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("impl") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Method,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}::", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Function
-	if let Some(rest) = line_content.strip_prefix("fn ") {
-		let name = rest
-			.split(|c| c == '(' || c == '<' || c == ':')
-			.next()
-			.unwrap_or("")
-			.trim();
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("fn") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Function,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Module
-	if let Some(rest) = line_content.strip_prefix("mod ") {
-		let name =
-			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("mod") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Module,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}::", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Enum
-	if let Some(rest) = line_content.strip_prefix("enum ") {
-		let name =
-			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("enum") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Enum,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Trait
-	if let Some(rest) = line_content.strip_prefix("trait ") {
-		let name =
-			rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("trait") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Interface,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Type alias
-	if let Some(rest) = line_content.strip_prefix("type ") {
-		let name =
-			rest.split('=').next().unwrap_or("").trim().trim_end_matches(';');
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("type") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::TypeParameter,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Const
-	if line_content.starts_with("const ") && !line_content.contains('=') {
-		if let Some(rest) = line_content.strip_prefix("const ") {
-			let name = rest
-				.split(|c| c == ':' || c == '=')
-				.next()
-				.unwrap_or("")
-				.trim();
+	match line_content.strip_prefix("struct ") {
+	Some(rest) => {
+			let name =
+				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("const") {
+				if let Some(col) = line.find("struct") {
 					symbols.push(SymbolInfo {
 						name:name.to_string(),
-						kind:SymbolKind::Constant,
+						kind:SymbolKind::Struct,
 						line:line_num,
 						column:col as u32,
 						full_path:format!("{}::{}", file_path.display(), name),
 					});
 				}
 			}
-		}
+	
+	},
+
+	None => {}}
+
+	// impl
+	match line_content.strip_prefix("impl ") {
+	Some(rest) => {
+			let name =
+				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("impl") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Method,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}::", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Function
+	match line_content.strip_prefix("fn ") {
+	Some(rest) => {
+			let name = rest
+				.split(|c| c == '(' || c == '<' || c == ':')
+				.next()
+				.unwrap_or("")
+				.trim();
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("fn") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Function,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Module
+	match line_content.strip_prefix("mod ") {
+	Some(rest) => {
+			let name =
+				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("mod") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Module,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}::", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Enum
+	match line_content.strip_prefix("enum ") {
+	Some(rest) => {
+			let name =
+				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("enum") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Enum,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Trait
+	match line_content.strip_prefix("trait ") {
+	Some(rest) => {
+			let name =
+				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("trait") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Interface,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Type alias
+	match line_content.strip_prefix("type ") {
+	Some(rest) => {
+			let name =
+				rest.split('=').next().unwrap_or("").trim().trim_end_matches(';');
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("type") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::TypeParameter,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Const
+	if line_content.starts_with("const ") && !line_content.contains('=') {
+		match line_content.strip_prefix("const ") {
+	Some(rest) => {
+				let name = rest
+					.split(|c| c == ':' || c == '=')
+					.next()
+					.unwrap_or("")
+					.trim();
+
+				if !name.is_empty() {
+					if let Some(col) = line.find("const") {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Constant,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+					}
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	// Static
 	if line_content.starts_with("static ") {
-		if let Some(rest) = line_content.strip_prefix("static ") {
-			let name = rest
-				.split(|c| c == ':' || c == '=')
-				.next()
-				.unwrap_or("")
-				.trim();
+		match line_content.strip_prefix("static ") {
+	Some(rest) => {
+				let name = rest
+					.split(|c| c == ':' || c == '=')
+					.next()
+					.unwrap_or("")
+					.trim();
 
-			if !name.is_empty() {
-				if let Some(col) = line.find("static") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Variable,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
+				if !name.is_empty() {
+					if let Some(col) = line.find("static") {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Variable,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 	}
 
 	symbols

@@ -52,22 +52,26 @@ static APP_DATA_PREFIX:OnceLock<Option<String>> = OnceLock::new();
 
 fn DetectAppDataPrefix() -> Option<String> {
 	// Match the bundle identifier pattern used by Air/Mountain
-	if let Ok(Home) = std::env::var("HOME") {
-		let Base = format!("{}/Library/Application Support", Home);
+	match std::env::var("HOME") {
+	Ok(Home) => {
+			let Base = format!("{}/Library/Application Support", Home);
 
-		if let Ok(Entries) = std::fs::read_dir(&Base) {
-			for Entry in Entries.flatten() {
-				let Name = Entry.file_name();
+			if let Ok(Entries) = std::fs::read_dir(&Base) {
+				for Entry in Entries.flatten() {
+					let Name = Entry.file_name();
 
-				let Name = Name.to_string_lossy();
+					let Name = Name.to_string_lossy();
 
-				if Name.starts_with("land.editor.") && Name.contains("mountain")
-				{
-					return Some(format!("{}/{}", Base, Name));
+					if Name.starts_with("land.editor.") && Name.contains("mountain")
+					{
+						return Some(format!("{}/{}", Base, Name));
+					}
 				}
 			}
-		}
-	}
+	
+	},
+
+	Err(_) => {}}
 
 	None
 }
@@ -79,11 +83,16 @@ pub fn AppDataPrefix() -> &'static Option<String> {
 
 /// Replace the long app-data path with `$APP` in a string.
 pub fn AliasPath(Input:&str) -> String {
-	if let Some(Prefix) = AppDataPrefix() {
-		Input.replace(Prefix.as_str(), "$APP")
-	} else {
-		Input.to_string()
-	}
+	match AppDataPrefix() {
+	Some(Prefix) => {
+			Input.replace(Prefix.as_str(), "$APP")
+	
+	},
+
+	None => {
+			Input.to_string()
+	
+	}}
 }
 
 // ── Dedup buffer ────────────────────────────────────────────────────────
@@ -99,15 +108,19 @@ pub static DEDUP:Mutex<DedupState> =
 
 /// Flush the dedup buffer - prints the pending count if > 1.
 pub fn FlushDedup() {
-	if let Ok(mut State) = DEDUP.lock() {
-		if State.Count > 1 {
-			eprintln!("  (x{})", State.Count);
-		}
+	match DEDUP.lock() {
+	Ok(mut State) => {
+			if State.Count > 1 {
+				eprintln!("  (x{})", State.Count);
+			}
 
-		State.LastKey.clear();
+			State.LastKey.clear();
 
-		State.Count = 0;
-	}
+			State.Count = 0;
+	
+	},
+
+	Err(_) => {}}
 }
 
 // ── Tag resolution ──────────────────────────────────────────────────────
@@ -165,34 +178,39 @@ macro_rules! dev_log {
 
 				let ShouldPrint = {
 
-					if let Ok(mut State) = $crate::DevLog::DEDUP.lock() {
+					match $crate::DevLog::DEDUP.lock() {
+	Ok(mut State) => {
 
-						if State.LastKey == Key {
+							if State.LastKey == Key {
 
-							State.Count += 1;
+								State.Count += 1;
 
-							false
-						} else {
+								false
+							} else {
 
-							let PrevCount = State.Count;
+								let PrevCount = State.Count;
 
-							let HadPrev = !State.LastKey.is_empty();
+								let HadPrev = !State.LastKey.is_empty();
 
-							State.LastKey = Key;
+								State.LastKey = Key;
 
-							State.Count = 1;
+								State.Count = 1;
 
-							if HadPrev && PrevCount > 1 {
+								if HadPrev && PrevCount > 1 {
 
-								eprintln!("  (x{})", PrevCount);
+									eprintln!("  (x{})", PrevCount);
+								}
+
+								true
 							}
+					
+	},
+
+	Err(_) => {
 
 							true
-						}
-					} else {
-
-						true
-					}
+					
+	}}
 				};
 
 				if ShouldPrint {

@@ -256,18 +256,20 @@ impl FileIndexer {
 					indexed_paths.insert(file_path.clone());
 
 					// Index content for search
-					if let Err(e) =
-						UpdateFileContent(&mut index, &file_path, &metadata)
-							.await
-					{
-						dev_log!(
-							"indexing",
-							"warn: [FileIndexer] Failed to index content for \
-							 {}: {}",
-							file_path.display(),
-							e
-						);
-					}
+					match UpdateFileContent(&mut index, &file_path, &metadata)
+							.await {
+	Err(e) => {
+							dev_log!(
+								"indexing",
+								"warn: [FileIndexer] Failed to index content for \
+								 {}: {}",
+								file_path.display(),
+								e
+							);
+					
+	},
+
+	Ok(_) => {}}
 
 					// Index symbols
 					index
@@ -421,9 +423,13 @@ impl FileIndexer {
 		let total_symbols = index.files.values().map(|m| m.symbol_count).sum();
 
 		for metadata in index.files.values() {
-			if let Some(lang) = &metadata.language {
-				*language_counts.entry(lang.clone()).or_insert(0) += 1;
-			}
+			match &metadata.language {
+	Some(lang) => {
+					*language_counts.entry(lang.clone()).or_insert(0) += 1;
+			
+	},
+
+	None => {}}
 		}
 
 		Ok(IndexStatistics {

@@ -212,37 +212,42 @@ impl Struct {
 
 		let mut Connection = self.Connection.write().await;
 
-		if let Some(Connection) = Connection.get_mut(ConnectionID) {
-			let CurrentTime = Utility::CurrentTimestamp();
+		match Connection.get_mut(ConnectionID) {
+	Some(Connection) => {
+				let CurrentTime = Utility::CurrentTimestamp();
 
-			const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
+				const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
 
-			// Validate heartbeat timing
-			if CurrentTime - Connection.LastHeartbeat > MAX_HEARTBEAT_INTERVAL {
+				// Validate heartbeat timing
+				if CurrentTime - Connection.LastHeartbeat > MAX_HEARTBEAT_INTERVAL {
+					dev_log!(
+						"lifecycle",
+						"warn: Long heartbeat interval for connection {}: {}ms",
+						ConnectionID,
+						CurrentTime - Connection.LastHeartbeat
+					);
+				}
+
+				Connection.LastHeartbeat = CurrentTime;
+
+				Connection.IsActive = true;
+
 				dev_log!(
 					"lifecycle",
-					"warn: Long heartbeat interval for connection {}: {}ms",
+					"Heartbeat updated for connection: {} (client: {})",
 					ConnectionID,
-					CurrentTime - Connection.LastHeartbeat
+					Connection.ClientID
 				);
-			}
+		
+	},
 
-			Connection.LastHeartbeat = CurrentTime;
-
-			Connection.IsActive = true;
-
-			dev_log!(
-				"lifecycle",
-				"Heartbeat updated for connection: {} (client: {})",
-				ConnectionID,
-				Connection.ClientID
-			);
-		} else {
-			return Err(AirError::Internal(format!(
-				"Connection {} not found",
-				ConnectionID
-			)));
-		}
+	None => {
+				return Err(AirError::Internal(format!(
+					"Connection {} not found",
+					ConnectionID
+				)));
+		
+	}}
 
 		Ok(())
 	}
@@ -258,28 +263,33 @@ impl Struct {
 
 		let mut Connection = self.Connection.write().await;
 
-		if let Some(Connection) = Connection.remove(ConnectionID) {
-			dev_log!(
-				"lifecycle",
-				"Connection removed: {} (client: {}, type: {:?})",
-				ConnectionID,
-				Connection.ClientID,
-				Connection.ConnectionType
-			);
+		match Connection.remove(ConnectionID) {
+	Some(Connection) => {
+				dev_log!(
+					"lifecycle",
+					"Connection removed: {} (client: {}, type: {:?})",
+					ConnectionID,
+					Connection.ClientID,
+					Connection.ConnectionType
+				);
 
-			// Clean up any resources associated with this connection
-			// Note: The Connection struct would contain references to resources
-			// that need cleanup such as file handles, pending
-			// requests, etc. These would be released via Drop trait
-			// implementation or explicit cleanup methods as needed.
-			drop(Connection); // Explicit drop to trigger any cleanup logic
-		} else {
-			dev_log!(
-				"lifecycle",
-				"warn: Attempted to remove non-existent connection: {}",
-				ConnectionID
-			);
-		}
+				// Clean up any resources associated with this connection
+				// Note: The Connection struct would contain references to resources
+				// that need cleanup such as file handles, pending
+				// requests, etc. These would be released via Drop trait
+				// implementation or explicit cleanup methods as needed.
+				drop(Connection); // Explicit drop to trigger any cleanup logic
+		
+	},
+
+	None => {
+				dev_log!(
+					"lifecycle",
+					"warn: Attempted to remove non-existent connection: {}",
+					ConnectionID
+				);
+		
+	}}
 
 		Ok(())
 	}
@@ -564,26 +574,35 @@ impl Struct {
 		}
 
 		// Validate progress value
-		if let Some(p) = Progress {
-			if !(0.0..=1.0).contains(&p) {
-				return Err(AirError::Configuration(
-					"Progress must be between 0.0 and 1.0".to_string(),
-				));
-			}
-		}
+		match Progress {
+	Some(p) => {
+				if !(0.0..=1.0).contains(&p) {
+					return Err(AirError::Configuration(
+						"Progress must be between 0.0 and 1.0".to_string(),
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		let mut Request = self.ActiveRequest.lock().await;
 
-		if let Some(Request) = Request.get_mut(RequestID) {
-			Request.Status = Status;
+		match Request.get_mut(RequestID) {
+	Some(Request) => {
+				Request.Status = Status;
 
-			Request.Progress = Progress;
-		} else {
-			return Err(AirError::Internal(format!(
-				"Request {} not found",
-				RequestID
-			)));
-		}
+				Request.Progress = Progress;
+		
+	},
+
+	None => {
+				return Err(AirError::Internal(format!(
+					"Request {} not found",
+					RequestID
+				)));
+		
+	}}
 
 		Ok(())
 	}
@@ -639,35 +658,45 @@ impl Struct {
 		let Sys = System::new();
 
 		// Memory usage - collect outside lock
-		let MemoryUsage = if let Ok(Memory) = Sys.memory() {
-			(Memory.total.as_u64() - Memory.free.as_u64()) as f64
-				/ 1024.0
-				/ 1024.0
-		} else {
-			dev_log!("lifecycle", "warn: Failed to get memory usage");
+		let MemoryUsage = match Sys.memory() {
+	Ok(Memory) => {
+				(Memory.total.as_u64() - Memory.free.as_u64()) as f64
+					/ 1024.0
+					/ 1024.0
+		
+	},
 
-			0.0
-		};
-
-		// CPU usage - requires sampling, do this outside lock
-		let CPUUsage = if let Ok(CPU) = Sys.cpu_load_aggregate() {
-			tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-
-			if let Ok(CPU) = CPU.done() {
-				(CPU.user + CPU.nice + CPU.system) as f64 * 100.0
-			} else {
-				dev_log!(
-					"lifecycle",
-					"warn: Failed to get CPU usage after sampling"
-				);
+	Err(_) => {
+				dev_log!("lifecycle", "warn: Failed to get memory usage");
 
 				0.0
-			}
-		} else {
-			dev_log!("lifecycle", "warn: Failed to start CPU load sampling");
+		
+	}};
 
-			0.0
-		};
+		// CPU usage - requires sampling, do this outside lock
+		let CPUUsage = match Sys.cpu_load_aggregate() {
+	Ok(CPU) => {
+				tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+
+				if let Ok(CPU) = CPU.done() {
+					(CPU.user + CPU.nice + CPU.system) as f64 * 100.0
+				} else {
+					dev_log!(
+						"lifecycle",
+						"warn: Failed to get CPU usage after sampling"
+					);
+
+					0.0
+				}
+		
+	},
+
+	Err(_) => {
+				dev_log!("lifecycle", "warn: Failed to start CPU load sampling");
+
+				0.0
+		
+	}};
 
 		// Update state with collected metrics
 		let mut Resources = self.Resources.write().await;
@@ -706,11 +735,16 @@ impl Struct {
 	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
 		let Request = self.ActiveRequest.lock().await;
 
-		if let Some(Request) = Request.get(RequestID) {
-			matches!(Request.Status, RequestState::Cancelled)
-		} else {
-			false
-		}
+		match Request.get(RequestID) {
+	Some(Request) => {
+				matches!(Request.Status, RequestState::Cancelled)
+		
+	},
+
+	None => {
+				false
+		
+	}}
 	}
 
 	/// Get current configuration
@@ -825,31 +859,43 @@ impl Struct {
 		);
 
 		// Validate CPU limit
-		if let Some(CPU) = CPULimitPercent {
-			if !(0.0..=100.0).contains(&CPU) {
-				return Err(AirError::ResourceLimit(
-					"CPU limit must be between 0 and 100".to_string(),
-				));
-			}
-		}
+		match CPULimitPercent {
+	Some(CPU) => {
+				if !(0.0..=100.0).contains(&CPU) {
+					return Err(AirError::ResourceLimit(
+						"CPU limit must be between 0 and 100".to_string(),
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		// Validate memory limit
-		if let Some(Memory) = MemoryLimitMb {
-			if Memory == 0 {
-				return Err(AirError::ResourceLimit(
-					"Memory limit must be greater than 0".to_string(),
-				));
-			}
-		}
+		match MemoryLimitMb {
+	Some(Memory) => {
+				if Memory == 0 {
+					return Err(AirError::ResourceLimit(
+						"Memory limit must be greater than 0".to_string(),
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		// Validate disk limit
-		if let Some(Disk) = DiskLimitMb {
-			if Disk == 0 {
-				return Err(AirError::ResourceLimit(
-					"Disk limit must be greater than 0".to_string(),
-				));
-			}
-		}
+		match DiskLimitMb {
+	Some(Disk) => {
+				if Disk == 0 {
+					return Err(AirError::ResourceLimit(
+						"Disk limit must be greater than 0".to_string(),
+					));
+				}
+		
+	},
+
+	None => {}}
 
 		// Apply limits - this would affect how services operate
 		// For now, just log and return success

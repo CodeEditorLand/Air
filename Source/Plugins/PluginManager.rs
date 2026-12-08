@@ -296,15 +296,19 @@ impl PluginManager {
 			)));
 		}
 
-		if let Some(max_version) = &metadata.MaxAirVersion {
-			if !self.version_satisfies(max_version, &self.AirVersion) {
-				return Err(AirError::Plugin(format!(
-					"Plugin is incompatible with Air version {}, max \
-					 supported: {}",
-					self.AirVersion, max_version
-				)));
-			}
-		}
+		match &metadata.MaxAirVersion {
+	Some(max_version) => {
+				if !self.version_satisfies(max_version, &self.AirVersion) {
+					return Err(AirError::Plugin(format!(
+						"Plugin is incompatible with Air version {}, max \
+						 supported: {}",
+						self.AirVersion, max_version
+					)));
+				}
+		
+	},
+
+	None => {}}
 
 		Ok(())
 	}
@@ -402,13 +406,17 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Running;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Running;
 
-					registry.StartedAt = Some(Utc::now());
+						registry.StartedAt = Some(Utc::now());
 
-					registry.error = None;
-				}
+						registry.error = None;
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -422,11 +430,15 @@ impl PluginManager {
 			Ok(Err(e)) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(e.to_string());
-				}
+						registry.error = Some(e.to_string());
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -441,14 +453,18 @@ impl PluginManager {
 			Err(_) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(format!(
-						"Startup timeout after {:?}",
-						self.StartupTimeout
-					));
-				}
+						registry.error = Some(format!(
+							"Startup timeout after {:?}",
+							self.StartupTimeout
+						));
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -495,11 +511,15 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Loaded;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Loaded;
 
-					registry.StartedAt = None;
-				}
+						registry.StartedAt = None;
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -513,11 +533,15 @@ impl PluginManager {
 			Ok(Err(e)) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(e.to_string());
-				}
+						registry.error = Some(e.to_string());
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -532,14 +556,18 @@ impl PluginManager {
 			Err(_) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(PluginID) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(PluginID) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(format!(
-						"Stop timeout after {:?}",
-						self.OperationTimeout
-					));
-				}
+						registry.error = Some(format!(
+							"Stop timeout after {:?}",
+							self.OperationTimeout
+						));
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -567,14 +595,18 @@ impl PluginManager {
 		);
 
 		for PluginID in PluginIDs {
-			if let Err(e) = self.start(&PluginID).await {
-				dev_log!(
-					"extensions",
-					"warn: [PluginManager] Failed to start plugin {}: {}",
-					PluginID,
-					e
-				);
-			}
+			match self.start(&PluginID).await {
+	Err(e) => {
+					dev_log!(
+						"extensions",
+						"warn: [PluginManager] Failed to start plugin {}: {}",
+						PluginID,
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		Ok(())
@@ -593,14 +625,18 @@ impl PluginManager {
 
 		// Stop in reverse order to respect dependencies
 		for plugin_id in PluginIDs.into_iter().rev() {
-			if let Err(e) = self.stop(&plugin_id).await {
-				dev_log!(
-					"extensions",
-					"warn: [PluginManager] Failed to stop plugin {}: {}",
-					plugin_id,
-					e
-				);
-			}
+			match self.stop(&plugin_id).await {
+	Err(e) => {
+					dev_log!(
+						"extensions",
+						"warn: [PluginManager] Failed to stop plugin {}: {}",
+						plugin_id,
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 
 		Ok(())
@@ -635,13 +671,17 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(plugin_id) {
-					registry.state = PluginState::Loaded;
+				match plugins.get_mut(plugin_id) {
+	Some(registry) => {
+						registry.state = PluginState::Loaded;
 
-					registry.LoadedAt = Some(Utc::now());
+						registry.LoadedAt = Some(Utc::now());
 
-					registry.error = None;
-				}
+						registry.error = None;
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -655,11 +695,15 @@ impl PluginManager {
 			Ok(Err(e)) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(plugin_id) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(plugin_id) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(e.to_string());
-				}
+						registry.error = Some(e.to_string());
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -674,14 +718,18 @@ impl PluginManager {
 			Err(_) => {
 				let mut plugins = self.plugins.write().await;
 
-				if let Some(registry) = plugins.get_mut(plugin_id) {
-					registry.state = PluginState::Error;
+				match plugins.get_mut(plugin_id) {
+	Some(registry) => {
+						registry.state = PluginState::Error;
 
-					registry.error = Some(format!(
-						"Load timeout after {:?}",
-						self.StartupTimeout
-					));
-				}
+						registry.error = Some(format!(
+							"Load timeout after {:?}",
+							self.StartupTimeout
+						));
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"extensions",
@@ -908,17 +956,25 @@ impl PluginManager {
 		let metadata = plugin.metadata();
 
 		// Validate metadata
-		if let Err(e) = self.ValidatePluginMetadata(metadata) {
-			return PluginValidationResult::Invalid(e.to_string());
-		}
+		match self.ValidatePluginMetadata(metadata) {
+	Err(e) => {
+				return PluginValidationResult::Invalid(e.to_string());
+		
+	},
+
+	Ok(_) => {}}
 
 		// Check version compatibility
-		if let Err(e) = self.CheckAirVersionCompatibility(metadata) {
-			return PluginValidationResult::Invalid(format!(
-				"Version compatibility error: {}",
-				e
-			));
-		}
+		match self.CheckAirVersionCompatibility(metadata) {
+	Err(e) => {
+				return PluginValidationResult::Invalid(format!(
+					"Version compatibility error: {}",
+					e
+				));
+		
+	},
+
+	Ok(_) => {}}
 
 		PluginValidationResult::Valid
 	}
@@ -983,20 +1039,24 @@ impl PluginManager {
 
 		visited.insert(plugin_id.to_string());
 
-		if let Some(registry) = plugins.get(plugin_id) {
-			let metadata = registry.plugin.metadata();
+		match plugins.get(plugin_id) {
+	Some(registry) => {
+				let metadata = registry.plugin.metadata();
 
-			for dep in &metadata.dependencies {
-				if !dep.optional {
-					self.VisitPluginForLoadOrder(
-						&dep.PluginID,
-						visited,
-						order,
-						plugins,
-					)?;
+				for dep in &metadata.dependencies {
+					if !dep.optional {
+						self.VisitPluginForLoadOrder(
+							&dep.PluginID,
+							visited,
+							order,
+							plugins,
+						)?;
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 
 		order.push(plugin_id.to_string());
 

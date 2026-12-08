@@ -82,46 +82,56 @@ impl Struct {
 	pub async fn GetIpStatus(&self, ip:&str) -> RateLimitStatus {
 		let buckets = self.ip_buckets.read().await;
 
-		if let Some(bucket) = buckets.get(ip) {
-			RateLimitStatus {
-				remaining_tokens:bucket.tokens as u32,
+		match buckets.get(ip) {
+	Some(bucket) => {
+				RateLimitStatus {
+					remaining_tokens:bucket.tokens as u32,
 
-				capacity:bucket.capacity as u32,
+					capacity:bucket.capacity as u32,
 
-				refill_rate:bucket.refill_rate as u32,
-			}
-		} else {
-			RateLimitStatus {
-				remaining_tokens:self.config.burst_capacity,
+					refill_rate:bucket.refill_rate as u32,
+				}
+		
+	},
 
-				capacity:self.config.burst_capacity,
+	None => {
+				RateLimitStatus {
+					remaining_tokens:self.config.burst_capacity,
 
-				refill_rate:self.config.requests_per_second_ip,
-			}
-		}
+					capacity:self.config.burst_capacity,
+
+					refill_rate:self.config.requests_per_second_ip,
+				}
+		
+	}}
 	}
 
 	/// Get current rate limit status for client
 	pub async fn GetClientStatus(&self, client_id:&str) -> RateLimitStatus {
 		let buckets = self.client_buckets.read().await;
 
-		if let Some(bucket) = buckets.get(client_id) {
-			RateLimitStatus {
-				remaining_tokens:bucket.tokens as u32,
+		match buckets.get(client_id) {
+	Some(bucket) => {
+				RateLimitStatus {
+					remaining_tokens:bucket.tokens as u32,
 
-				capacity:bucket.capacity as u32,
+					capacity:bucket.capacity as u32,
 
-				refill_rate:bucket.refill_rate as u32,
-			}
-		} else {
-			RateLimitStatus {
-				remaining_tokens:self.config.burst_capacity,
+					refill_rate:bucket.refill_rate as u32,
+				}
+		
+	},
 
-				capacity:self.config.burst_capacity,
+	None => {
+				RateLimitStatus {
+					remaining_tokens:self.config.burst_capacity,
 
-				refill_rate:self.config.requests_per_second_client,
-			}
-		}
+					capacity:self.config.burst_capacity,
+
+					refill_rate:self.config.requests_per_second_client,
+				}
+		
+	}}
 	}
 
 	/// Clean up old buckets

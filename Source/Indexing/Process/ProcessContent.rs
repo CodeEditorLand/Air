@@ -101,135 +101,140 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 
 /// Detect MIME type with comprehensive file type detection
 pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
-	if let Some(extension) = file_path.extension() {
-		match extension.to_string_lossy().to_lowercase().as_str() {
-			"rs" => "text/x-rust".to_string(),
+	match file_path.extension() {
+	Some(extension) => {
+			match extension.to_string_lossy().to_lowercase().as_str() {
+				"rs" => "text/x-rust".to_string(),
 
-			"ts" => "text/x-typescript".to_string(),
+				"ts" => "text/x-typescript".to_string(),
 
-			"tsx" => "text/typescript-jsx".to_string(),
+				"tsx" => "text/typescript-jsx".to_string(),
 
-			"js" => "text/javascript".to_string(),
+				"js" => "text/javascript".to_string(),
 
-			"jsx" => "text/javascript-jsx".to_string(),
+				"jsx" => "text/javascript-jsx".to_string(),
 
-			"mjs" => "text/javascript".to_string(),
+				"mjs" => "text/javascript".to_string(),
 
-			"cjs" => "text/javascript".to_string(),
+				"cjs" => "text/javascript".to_string(),
 
-			"json" => "application/json".to_string(),
+				"json" => "application/json".to_string(),
 
-			"jsonc" => "application/json+comments".to_string(),
+				"jsonc" => "application/json+comments".to_string(),
 
-			"toml" => "text/x-toml".to_string(),
+				"toml" => "text/x-toml".to_string(),
 
-			"yaml" | "yml" => "text/x-yaml".to_string(),
+				"yaml" | "yml" => "text/x-yaml".to_string(),
 
-			"md" => "text/markdown".to_string(),
+				"md" => "text/markdown".to_string(),
 
-			"mdx" => "text/markdown-jsx".to_string(),
+				"mdx" => "text/markdown-jsx".to_string(),
 
-			"txt" => "text/plain".to_string(),
+				"txt" => "text/plain".to_string(),
 
-			"html" | "htm" => "text/html".to_string(),
+				"html" | "htm" => "text/html".to_string(),
 
-			"css" => "text/css".to_string(),
+				"css" => "text/css".to_string(),
 
-			"scss" => "text/x-scss".to_string(),
+				"scss" => "text/x-scss".to_string(),
 
-			"sass" => "text/x-sass".to_string(),
+				"sass" => "text/x-sass".to_string(),
 
-			"less" => "text/x-less".to_string(),
+				"less" => "text/x-less".to_string(),
 
-			"xml" => "application/xml".to_string(),
+				"xml" => "application/xml".to_string(),
 
-			"py" => "text/x-python".to_string(),
+				"py" => "text/x-python".to_string(),
 
-			"java" => "text/x-java".to_string(),
+				"java" => "text/x-java".to_string(),
 
-			"go" => "text/x-go".to_string(),
+				"go" => "text/x-go".to_string(),
 
-			"sh" => "text/x-shellscript".to_string(),
+				"sh" => "text/x-shellscript".to_string(),
 
-			"bash" => "text/x-shellscript".to_string(),
+				"bash" => "text/x-shellscript".to_string(),
 
-			"zsh" => "text/x-shellscript".to_string(),
+				"zsh" => "text/x-shellscript".to_string(),
 
-			"fish" => "text/x-shellscript".to_string(),
+				"fish" => "text/x-shellscript".to_string(),
 
-			"rb" => "text/x-ruby".to_string(),
+				"rb" => "text/x-ruby".to_string(),
 
-			"php" => "text/x-php".to_string(),
+				"php" => "text/x-php".to_string(),
 
-			"swift" => "text/x-swift".to_string(),
+				"swift" => "text/x-swift".to_string(),
 
-			"kt" | "kts" => "text/x-kotlin".to_string(),
+				"kt" | "kts" => "text/x-kotlin".to_string(),
 
-			"scala" => "text/x-scala".to_string(),
+				"scala" => "text/x-scala".to_string(),
 
-			"cs" => "text/x-csharp".to_string(),
+				"cs" => "text/x-csharp".to_string(),
 
-			"vb" => "text/x-vbnet".to_string(),
+				"vb" => "text/x-vbnet".to_string(),
 
-			"f#" => "text/x-fsharp".to_string(),
+				"f#" => "text/x-fsharp".to_string(),
 
-			"r" => "text/x-r".to_string(),
+				"r" => "text/x-r".to_string(),
 
-			"lua" => "text/x-lua".to_string(),
+				"lua" => "text/x-lua".to_string(),
 
-			"pl" => "text/x-perl".to_string(),
+				"pl" => "text/x-perl".to_string(),
 
-			"ps1" => "text/x-powershell".to_string(),
+				"ps1" => "text/x-powershell".to_string(),
 
-			"sql" => "text/x-sql".to_string(),
+				"sql" => "text/x-sql".to_string(),
 
-			"graphql" | "gql" => "application/graphql".to_string(),
+				"graphql" | "gql" => "application/graphql".to_string(),
 
-			"graphqls" => "application/graphql".to_string(),
+				"graphqls" => "application/graphql".to_string(),
 
-			"proto" => "text/x-protobuf".to_string(),
+				"proto" => "text/x-protobuf".to_string(),
 
-			"wasm" => "application/wasm".to_string(),
+				"wasm" => "application/wasm".to_string(),
 
-			"wat" => "text/x-wat".to_string(),
+				"wat" => "text/x-wat".to_string(),
 
-			"lock" => "application/json".to_string(),
+				"lock" => "application/json".to_string(),
 
-			"graphqlconfig" => "application/json".to_string(),
+				"graphqlconfig" => "application/json".to_string(),
 
-			"graphqlrc" => "application/json".to_string(),
+				"graphqlrc" => "application/json".to_string(),
 
-			"graphqlconfig.yaml" | "graphqlrc.yaml" => {
-				"text/x-yaml".to_string()
-			},
+				"graphqlconfig.yaml" | "graphqlrc.yaml" => {
+					"text/x-yaml".to_string()
+				},
 
-			"graphqlrc.yml" => "text/x-yaml".to_string(),
+				"graphqlrc.yml" => "text/x-yaml".to_string(),
 
-			"graphqlconfig.json" | "graphqlrc.json" => {
-				"application/json".to_string()
-			},
+				"graphqlconfig.json" | "graphqlrc.json" => {
+					"application/json".to_string()
+				},
 
-			"graphqlconfig.js" | "graphqlrc.js" => {
-				"text/javascript".to_string()
-			},
+				"graphqlconfig.js" | "graphqlrc.js" => {
+					"text/javascript".to_string()
+				},
 
-			"graphqlconfig.ts" | "graphqlrc.ts" => {
-				"text/x-typescript".to_string()
-			},
+				"graphqlconfig.ts" | "graphqlrc.ts" => {
+					"text/x-typescript".to_string()
+				},
 
-			"graphqlconfig.toml" | "graphqlrc.toml" => {
-				"text/x-toml".to_string()
-			},
+				"graphqlconfig.toml" | "graphqlrc.toml" => {
+					"text/x-toml".to_string()
+				},
 
-			_ => {
-				// Use content-based detection
-				DetectMimeTypeFromContent(content)
-			},
-		}
-	} else {
-		// No extension, try content-based detection
-		DetectMimeTypeFromContent(content)
-	}
+				_ => {
+					// Use content-based detection
+					DetectMimeTypeFromContent(content)
+				},
+			}
+	
+	},
+
+	None => {
+			// No extension, try content-based detection
+			DetectMimeTypeFromContent(content)
+	
+	}}
 }
 
 /// Detect MIME type from content (magic numbers)
@@ -260,166 +265,174 @@ fn DetectMimeTypeFromContent(content:&[u8]) -> String {
 
 /// Detect programming language from file extension and shebang
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
-	if let Some(extension) = file_path.extension() {
-		let lang = match extension.to_string_lossy().to_lowercase().as_str() {
-			"rs" => "rust",
+	match file_path.extension() {
+	Some(extension) => {
+			let lang = match extension.to_string_lossy().to_lowercase().as_str() {
+				"rs" => "rust",
 
-			"ts" | "tsx" => "typescript",
+				"ts" | "tsx" => "typescript",
 
-			"js" | "jsx" | "mjs" | "cjs" => "javascript",
+				"js" | "jsx" | "mjs" | "cjs" => "javascript",
 
-			"json" | "jsonc" | "graphqlconfig" | "graphqlrc" | "lock" => "json",
+				"json" | "jsonc" | "graphqlconfig" | "graphqlrc" | "lock" => "json",
 
-			"toml" | "graphqlconfig.toml" | "graphqlrc.toml" => "toml",
+				"toml" | "graphqlconfig.toml" | "graphqlrc.toml" => "toml",
 
-			"yaml" | "yml" | "graphqlconfig.yaml" | "graphqlrc.yaml"
-			| "graphqlrc.yml" => "yaml",
+				"yaml" | "yml" | "graphqlconfig.yaml" | "graphqlrc.yaml"
+				| "graphqlrc.yml" => "yaml",
 
-			"md" | "mdx" => "markdown",
+				"md" | "mdx" => "markdown",
 
-			"txt" => "plaintext",
+				"txt" => "plaintext",
 
-			"html" | "htm" => "html",
+				"html" | "htm" => "html",
 
-			"css" => "css",
+				"css" => "css",
 
-			"scss" => "scss",
+				"scss" => "scss",
 
-			"sass" => "sass",
+				"sass" => "sass",
 
-			"less" => "less",
+				"less" => "less",
 
-			"xml" => "xml",
+				"xml" => "xml",
 
-			"py" => "python",
+				"py" => "python",
 
-			"java" => "java",
+				"java" => "java",
 
-			"go" => "go",
+				"go" => "go",
 
-			"sh" | "bash" => "shellscript",
+				"sh" | "bash" => "shellscript",
 
-			"zsh" => "shellscript",
+				"zsh" => "shellscript",
 
-			"fish" => "fish",
+				"fish" => "fish",
 
-			"rb" => "ruby",
+				"rb" => "ruby",
 
-			"php" => "php",
+				"php" => "php",
 
-			"swift" => "swift",
+				"swift" => "swift",
 
-			"kt" | "kts" => "kotlin",
+				"kt" | "kts" => "kotlin",
 
-			"scala" => "scala",
+				"scala" => "scala",
 
-			"cpp" | "cc" | "cxx" | "hpp" | "hxx" => "cpp",
+				"cpp" | "cc" | "cxx" | "hpp" | "hxx" => "cpp",
 
-			"c" | "h" => "c",
+				"c" | "h" => "c",
 
-			"cs" => "csharp",
+				"cs" => "csharp",
 
-			"vb" => "vb",
+				"vb" => "vb",
 
-			"f#" | "fs" | "fsi" | "fsx" => "fsharp",
+				"f#" | "fs" | "fsi" | "fsx" => "fsharp",
 
-			"r" | "rmd" => "r",
+				"r" | "rmd" => "r",
 
-			"jl" => "julia",
+				"jl" => "julia",
 
-			"lua" => "lua",
+				"lua" => "lua",
 
-			"pl" => "perl",
+				"pl" => "perl",
 
-			"ps1" | "psm1" | "psd1" => "powershell",
+				"ps1" | "psm1" | "psd1" => "powershell",
 
-			"sql" => "sql",
+				"sql" => "sql",
 
-			"graphql" | "gql" | "graphqls" => "graphql",
+				"graphql" | "gql" | "graphqls" => "graphql",
 
-			"proto" => "protobuf",
+				"proto" => "protobuf",
 
-			"wasm" => "wasm",
+				"wasm" => "wasm",
 
-			"wat" => "wat",
+				"wat" => "wat",
 
-			"clj" | "cljs" | "cljc" | "edn" => "clojure",
+				"clj" | "cljs" | "cljc" | "edn" => "clojure",
 
-			"hs" | "lhs" => "haskell",
+				"hs" | "lhs" => "haskell",
 
-			"erl" | "hrl" => "erlang",
+				"erl" | "hrl" => "erlang",
 
-			"ex" | "exs" => "elixir",
+				"ex" | "exs" => "elixir",
 
-			"dart" => "dart",
+				"dart" => "dart",
 
-			"nim" => "nim",
+				"nim" => "nim",
 
-			"v" => "v",
+				"v" => "v",
 
-			"zig" => "zig",
+				"zig" => "zig",
 
-			"odin" => "odin",
+				"odin" => "odin",
 
-			"mojo" => "mojo",
+				"mojo" => "mojo",
 
-			_ => return None,
-		};
+				_ => return None,
+			};
 
-		return Some(lang.to_string());
-	}
+			return Some(lang.to_string());
+	
+	},
+
+	None => {}}
 
 	// Try to detect from shebang
-	if let Ok(content) = std::fs::read_to_string(file_path) {
-		if let Some(first_line) = content.lines().next() {
-			if first_line.starts_with("#!") {
-				let shebang_path =
-					first_line.split_whitespace().nth(1).unwrap_or("");
+	match std::fs::read_to_string(file_path) {
+	Ok(content) => {
+			if let Some(first_line) = content.lines().next() {
+				if first_line.starts_with("#!") {
+					let shebang_path =
+						first_line.split_whitespace().nth(1).unwrap_or("");
 
-				let lang = match shebang_path.rsplit('/').next().unwrap_or("") {
-					"bash" => "shellscript",
+					let lang = match shebang_path.rsplit('/').next().unwrap_or("") {
+						"bash" => "shellscript",
 
-					"sh" => "shellscript",
+						"sh" => "shellscript",
 
-					"zsh" => "shellscript",
+						"zsh" => "shellscript",
 
-					"fish" => "fish",
+						"fish" => "fish",
 
-					"python" | "python2" | "python3" => "python",
+						"python" | "python2" | "python3" => "python",
 
-					"node" => "javascript",
+						"node" => "javascript",
 
-					"ruby" => "ruby",
+						"ruby" => "ruby",
 
-					"perl" => "perl",
+						"perl" => "perl",
 
-					"php" => "php",
+						"php" => "php",
 
-					"lua" => "lua",
+						"lua" => "lua",
 
-					"r" | "Rscript" => "r",
+						"r" | "Rscript" => "r",
 
-					"julia" => "julia",
+						"julia" => "julia",
 
-					"rust" | "rustc" => "rust",
+						"rust" | "rustc" => "rust",
 
-					"go" => "go",
+						"go" => "go",
 
-					"java" => "java",
+						"java" => "java",
 
-					"scala" | "scalac" => "scala",
+						"scala" | "scalac" => "scala",
 
-					"kotlin" | "kotlinc" => "kotlin",
+						"kotlin" | "kotlinc" => "kotlin",
 
-					"swift" => "swift",
+						"swift" => "swift",
 
-					_ => return None,
-				};
+						_ => return None,
+					};
 
-				return Some(lang.to_string());
+					return Some(lang.to_string());
+				}
 			}
-		}
-	}
+	
+	},
+
+	Err(_) => {}}
 
 	None
 }

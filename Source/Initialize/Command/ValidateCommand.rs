@@ -89,31 +89,43 @@ use AirLibrary::CLI::CommandTypes::Command;
 pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	match cmd {
 		Command::Help { command } => {
-			if let Some(ref cmd) = command {
-				if cmd.len() > 128 {
-					return Err("Command name too long (max: 128)".to_string());
-				}
-			}
+			match command {
+	Some(ref cmd) => {
+					if cmd.len() > 128 {
+						return Err("Command name too long (max: 128)".to_string());
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Command::Status { service, .. } => {
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err(
-						"Service name must be 1-64 characters".to_string()
-					);
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err(
+							"Service name must be 1-64 characters".to_string()
+						);
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Command::Restart { service, .. } => {
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err(
-						"Service name must be 1-64 characters".to_string()
-					);
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err(
+							"Service name must be 1-64 characters".to_string()
+						);
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Command::Config(_) => {
@@ -122,37 +134,53 @@ pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 		},
 
 		Command::Metrics { service, .. } => {
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err(
-						"Service name must be 1-64 characters".to_string()
-					);
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err(
+							"Service name must be 1-64 characters".to_string()
+						);
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Command::Logs { service, tail, filter, .. } => {
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err(
-						"Service name must be 1-64 characters".to_string()
-					);
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err(
+							"Service name must be 1-64 characters".to_string()
+						);
+					}
+			
+	},
 
-			if let Some(n) = tail {
-				if n < 1 || n > 10000 {
-					return Err("Tail count must be 1-10000 lines".to_string());
-				}
-			}
+	None => {}}
 
-			if let Some(ref f) = filter {
-				if f.is_empty() || f.len() > 512 {
-					return Err(
-						"Filter string must be 1-512 characters".to_string()
-					);
-				}
-			}
+			match tail {
+	Some(n) => {
+					if n < 1 || n > 10000 {
+						return Err("Tail count must be 1-10000 lines".to_string());
+					}
+			
+	},
+
+	None => {}}
+
+			match filter {
+	Some(ref f) => {
+					if f.is_empty() || f.len() > 512 {
+						return Err(
+							"Filter string must be 1-512 characters".to_string()
+						);
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Command::Debug(_) => {

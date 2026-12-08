@@ -115,197 +115,229 @@ fn ExtractTypeScriptSymbolsFromLine(
 	let mut symbols = Vec::new();
 
 	// Class
-	if let Some(rest) = line_content.strip_prefix("class ") {
-		let name = rest
-			.split(|c| c == '{' || c == '<' || c == ' ')
-			.next()
-			.unwrap_or("")
-			.trim();
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("class") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Class,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Interface
-	if let Some(rest) = line_content.strip_prefix("interface ") {
-		let name = rest
-			.split(|c| c == '{' || c == '<' || c == ' ')
-			.next()
-			.unwrap_or("")
-			.trim();
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("interface") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Interface,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Type
-	if let Some(rest) = line_content.strip_prefix("type ") {
-		// Handle type aliases which may end with = or {
-		let name = rest
-			.split(|c| c == '=' || c == '{' || c == ';')
-			.next()
-			.unwrap_or("")
-			.trim();
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("type") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::TypeParameter,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Enum
-	if let Some(rest) = line_content.strip_prefix("enum ") {
-		let name =
-			rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
-
-		if !name.is_empty() {
-			if let Some(col) = line.find("enum") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Enum,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
-			}
-		}
-	}
-
-	// Function declaration
-	if let Some(rest) = line_content.strip_prefix("function ") {
-		let name = rest.split('(').next().unwrap_or("").trim();
-
-		if !name.is_empty() {
-			// Check for arrow functions: const name = () => {}
-			if !name.contains("=") {
-				if let Some(col) = line.find("function") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Function,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
-			}
-		}
-	}
-
-	// Arrow function
-	if line_content.contains("=>") {
-		if let Some(col) = line.find("=>") {
-			let before_arrow = &line[..col];
-
-			// Try to extract function name
-			let name_part = before_arrow.split('=').next().unwrap_or("").trim();
-
-			let func_name =
-				if name_part.contains("(") || name_part.contains("<") {
-					let mut parts =
-						name_part.split(|c| c == '(' || c == '<' || c == ':');
-
-					let name = parts.next().unwrap_or("").trim();
-
-					name
-				} else {
-					name_part
-				};
-
-			// Filter out keywords and non-names
-			if !func_name.is_empty()
-				&& func_name != "const"
-				&& func_name != "let"
-				&& func_name != "var"
-			{
-				symbols.push(SymbolInfo {
-					name:func_name.to_string(),
-					kind:SymbolKind::Function,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), func_name),
-				});
-			}
-		}
-	}
-
-	// Const/let/var declarations
-	for kw in &["const ", "let ", "var "] {
-		if let Some(rest) = line_content.strip_prefix(kw) {
+	match line_content.strip_prefix("class ") {
+	Some(rest) => {
 			let name = rest
-				.split(|c| c == '=' || c == ':' || c == ';')
+				.split(|c| c == '{' || c == '<' || c == ' ')
 				.next()
 				.unwrap_or("")
 				.trim();
 
-			// Check if it's a function assignment: const myFunc = () => {}
-			let _is_function_assignment = !line_content.contains("=>")
-				&& !line_content.contains("function")
-				&& (line_content.contains("=>")
-					|| rest.to_lowercase().contains("function"));
-
 			if !name.is_empty() {
-				// Determine if it's a constant or variable
-				let kind = if line_content.starts_with("const ") {
-					SymbolKind::Constant
-				} else {
-					SymbolKind::Variable
-				};
-
-				if let Some(col) = line.find(kw) {
+				if let Some(col) = line.find("class") {
 					symbols.push(SymbolInfo {
 						name:name.to_string(),
-						kind,
+						kind:SymbolKind::Class,
 						line:line_num,
 						column:col as u32,
 						full_path:format!("{}::{}", file_path.display(), name),
 					});
 				}
 			}
-		}
+	
+	},
+
+	None => {}}
+
+	// Interface
+	match line_content.strip_prefix("interface ") {
+	Some(rest) => {
+			let name = rest
+				.split(|c| c == '{' || c == '<' || c == ' ')
+				.next()
+				.unwrap_or("")
+				.trim();
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("interface") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Interface,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Type
+	match line_content.strip_prefix("type ") {
+	Some(rest) => {
+			// Handle type aliases which may end with = or {
+			let name = rest
+				.split(|c| c == '=' || c == '{' || c == ';')
+				.next()
+				.unwrap_or("")
+				.trim();
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("type") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::TypeParameter,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Enum
+	match line_content.strip_prefix("enum ") {
+	Some(rest) => {
+			let name =
+				rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+
+			if !name.is_empty() {
+				if let Some(col) = line.find("enum") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Enum,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Function declaration
+	match line_content.strip_prefix("function ") {
+	Some(rest) => {
+			let name = rest.split('(').next().unwrap_or("").trim();
+
+			if !name.is_empty() {
+				// Check for arrow functions: const name = () => {}
+				if !name.contains("=") {
+					if let Some(col) = line.find("function") {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Function,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+					}
+				}
+			}
+	
+	},
+
+	None => {}}
+
+	// Arrow function
+	if line_content.contains("=>") {
+		match line.find("=>") {
+	Some(col) => {
+				let before_arrow = &line[..col];
+
+				// Try to extract function name
+				let name_part = before_arrow.split('=').next().unwrap_or("").trim();
+
+				let func_name =
+					if name_part.contains("(") || name_part.contains("<") {
+						let mut parts =
+							name_part.split(|c| c == '(' || c == '<' || c == ':');
+
+						let name = parts.next().unwrap_or("").trim();
+
+						name
+					} else {
+						name_part
+					};
+
+				// Filter out keywords and non-names
+				if !func_name.is_empty()
+					&& func_name != "const"
+					&& func_name != "let"
+					&& func_name != "var"
+				{
+					symbols.push(SymbolInfo {
+						name:func_name.to_string(),
+						kind:SymbolKind::Function,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), func_name),
+					});
+				}
+		
+	},
+
+	None => {}}
+	}
+
+	// Const/let/var declarations
+	for kw in &["const ", "let ", "var "] {
+		match line_content.strip_prefix(kw) {
+	Some(rest) => {
+				let name = rest
+					.split(|c| c == '=' || c == ':' || c == ';')
+					.next()
+					.unwrap_or("")
+					.trim();
+
+				// Check if it's a function assignment: const myFunc = () => {}
+				let _is_function_assignment = !line_content.contains("=>")
+					&& !line_content.contains("function")
+					&& (line_content.contains("=>")
+						|| rest.to_lowercase().contains("function"));
+
+				if !name.is_empty() {
+					// Determine if it's a constant or variable
+					let kind = if line_content.starts_with("const ") {
+						SymbolKind::Constant
+					} else {
+						SymbolKind::Variable
+					};
+
+					if let Some(col) = line.find(kw) {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+					}
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	// Namespace
-	if let Some(rest) = line_content.strip_prefix("namespace ") {
-		let name =
-			rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+	match line_content.strip_prefix("namespace ") {
+	Some(rest) => {
+			let name =
+				rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
 
-		if !name.is_empty() {
-			if let Some(col) = line.find("namespace") {
-				symbols.push(SymbolInfo {
-					name:name.to_string(),
-					kind:SymbolKind::Namespace,
-					line:line_num,
-					column:col as u32,
-					full_path:format!("{}::{}", file_path.display(), name),
-				});
+			if !name.is_empty() {
+				if let Some(col) = line.find("namespace") {
+					symbols.push(SymbolInfo {
+						name:name.to_string(),
+						kind:SymbolKind::Namespace,
+						line:line_num,
+						column:col as u32,
+						full_path:format!("{}::{}", file_path.display(), name),
+					});
+				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	symbols
 }
@@ -376,40 +408,49 @@ pub fn ExtractExportModifier(line:&str) -> Option<&str> {
 
 /// Extract TypeScript/JavaScript type annotation from a declaration
 pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
-	if let Some(colon_idx) = line.find(':') {
-		let rest = &line[colon_idx + 1..];
+	match line.find(':') {
+	Some(colon_idx) => {
+			let rest = &line[colon_idx + 1..];
 
-		// Find the end of the type annotation (before =, {, ;, or <)
-		let end_idx = rest
-			.find(|c| c == '=' || c == '{' || c == ';' || c == ',')
-			.unwrap_or(rest.len());
+			// Find the end of the type annotation (before =, {, ;, or <)
+			let end_idx = rest
+				.find(|c| c == '=' || c == '{' || c == ';' || c == ',')
+				.unwrap_or(rest.len());
 
-		let type_str = rest[..end_idx].trim();
+			let type_str = rest[..end_idx].trim();
 
-		if !type_str.is_empty() { Some(type_str.to_string()) } else { None }
-	} else {
-		None
-	}
+			if !type_str.is_empty() { Some(type_str.to_string()) } else { None }
+	
+	},
+
+	None => {
+			None
+	
+	}}
 }
 
 /// Parse TypeScript/JavaScript generic parameters
 pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 	let mut generics = Vec::new();
 
-	if let Some(start) = line.find('<') {
-		if let Some(end) = line.rfind('>') {
-			let content = &line[start + 1..end];
+	match line.find('<') {
+	Some(start) => {
+			if let Some(end) = line.rfind('>') {
+				let content = &line[start + 1..end];
 
-			// Split by comma and trim
-			for part in content.split(',') {
-				let trimmed = part.trim();
+				// Split by comma and trim
+				for part in content.split(',') {
+					let trimmed = part.trim();
 
-				if !trimmed.is_empty() {
-					generics.push(trimmed.to_string());
+					if !trimmed.is_empty() {
+						generics.push(trimmed.to_string());
+					}
 				}
 			}
-		}
-	}
+	
+	},
+
+	None => {}}
 
 	generics
 }

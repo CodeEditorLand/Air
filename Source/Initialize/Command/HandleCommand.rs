@@ -101,24 +101,32 @@ pub async fn HandleCommand(
 	// Validate command parameters before execution
 	let validation_result = super::ValidateCommand::ValidateCommand(&cmd);
 
-	if let Err(e) = validation_result {
-		eprintln!("[ERROR] Command validation failed: {}", e);
+	match validation_result {
+	Err(e) => {
+			eprintln!("[ERROR] Command validation failed: {}", e);
 
-		return Err(e.into());
-	}
+			return Err(e.into());
+	
+	},
+
+	Ok(_) => {}}
 
 	match cmd {
 		Command::Help { command } => {
 			// Defensive: Ensure command string is not too long
-			if let Some(ref cmd) = command {
-				if cmd.len() > 128 {
-					eprintln!(
-						"[ERROR] Command name too long (max: 128 characters)"
-					);
+			match command {
+	Some(ref cmd) => {
+					if cmd.len() > 128 {
+						eprintln!(
+							"[ERROR] Command name too long (max: 128 characters)"
+						);
 
-					return Err("Command name too long".into());
-				}
-			}
+						return Err("Command name too long".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!(
 				"{}",
@@ -149,227 +157,236 @@ pub async fn HandleCommand(
 
 		Command::Status { service, verbose, json } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			// Connect to daemon via gRPC and request status
-			if let Some(svc) = service {
-				println!("Status for service: {}", svc);
+			match service {
+	Some(svc) => {
+					println!("Status for service: {}", svc);
 
-				// Attempt connection with timeout
-				match super::Connect::ConnectDaemon::Connect().await {
-					Ok(_) => {
-						println!("  Status: Running (basic check)");
+					// Attempt connection with timeout
+					match super::Connect::ConnectDaemon::Connect().await {
+						Ok(_) => {
+							println!("  Status: Running (basic check)");
 
-						println!(
-							"  Note: Connect to gRPC endpoint for detailed \
-							 status"
-						);
-					},
+							println!(
+								"  Note: Connect to gRPC endpoint for detailed \
+								 status"
+							);
+						},
 
-					Err(e) => {
-						println!("  Status: Cannot connect to daemon");
+						Err(e) => {
+							println!("  Status: Cannot connect to daemon");
 
-						println!("  Error: {}", e);
+							println!("  Error: {}", e);
 
-						println!("");
+							println!("");
 
-						println!("  To start the daemon, run: Air --daemon");
+							println!("  To start the daemon, run: Air --daemon");
 
-						return Err(
-							format!("Cannot connect to daemon: {}", e).into()
-						);
-					},
-				}
-			} else {
-				println!("Air Daemon Status");
+							return Err(
+								format!("Cannot connect to daemon: {}", e).into()
+							);
+						},
+					}
+			
+	},
 
-				println!("");
+	None => {
+					println!("Air Daemon Status");
 
-				// Connect via gRPC and fetch a live status snapshot.
-				match AirClient::new(&format!("http://{}", DefaultBindAddress))
-					.await
-				{
-					Ok(Client) => {
-						match Client
-							.GetStatus(Utility::GenerateRequestID())
-							.await
-						{
-							Ok(Status) => {
-								println!("  Overall: [OK] Running");
+					println!("");
 
-								println!("");
+					// Connect via gRPC and fetch a live status snapshot.
+					match AirClient::new(&format!("http://{}", DefaultBindAddress))
+						.await
+					{
+						Ok(Client) => {
+							match Client
+								.GetStatus(Utility::GenerateRequestID())
+								.await
+							{
+								Ok(Status) => {
+									println!("  Overall: [OK] Running");
 
-								println!("  Services:");
-
-								println!(
-									"    gRPC Server:      [OK] Listening"
-								);
-
-								println!(
-									"    Authentication:   [OK] {}",
-									if Status.active_requests > 0 {
-										"Active"
-									} else {
-										"Idle"
-									}
-								);
-
-								println!(
-									"    Updates:          [OK] {}",
-									if Status.uptime_seconds > 0 {
-										"Running"
-									} else {
-										"Starting"
-									}
-								);
-
-								println!(
-									"    Download Manager: [OK] {}",
-									if Status.active_requests > 0 {
-										"Active"
-									} else {
-										"Idle"
-									}
-								);
-
-								println!(
-									"    File Indexer:     [OK] {}",
-									if Status.active_requests > 0 {
-										"Active"
-									} else {
-										"Idle"
-									}
-								);
-
-								println!("");
-
-								println!("  Version:  {}", Status.version);
-
-								println!(
-									"  Uptime:   {}s",
-									Status.uptime_seconds
-								);
-
-								println!(
-									"  Requests: {} total, {} ok, {} failed",
-									Status.total_requests,
-									Status.successful_requests,
-									Status.failed_requests
-								);
-
-								println!(
-									"  Memory:   {:.1} MB",
-									Status.memory_usage_mb
-								);
-
-								println!(
-									"  CPU:      {:.1}%",
-									Status.cpu_usage_percent
-								);
-
-								if verbose {
 									println!("");
 
-									println!("Verbose Information:");
+									println!("  Services:");
 
 									println!(
-										"  Debug mode: Disabled by default"
+										"    gRPC Server:      [OK] Listening"
 									);
 
-									println!("  Log level: info");
+									println!(
+										"    Authentication:   [OK] {}",
+										if Status.active_requests > 0 {
+											"Active"
+										} else {
+											"Idle"
+										}
+									);
 
 									println!(
-										"  Config file: {}",
-										DefaultConfigFile
+										"    Updates:          [OK] {}",
+										if Status.uptime_seconds > 0 {
+											"Running"
+										} else {
+											"Starting"
+										}
+									);
+
+									println!(
+										"    Download Manager: [OK] {}",
+										if Status.active_requests > 0 {
+											"Active"
+										} else {
+											"Idle"
+										}
+									);
+
+									println!(
+										"    File Indexer:     [OK] {}",
+										if Status.active_requests > 0 {
+											"Active"
+										} else {
+											"Idle"
+										}
 									);
 
 									println!("");
 
+									println!("  Version:  {}", Status.version);
+
 									println!(
-										"  Active in-flight requests: {}",
-										Status.active_requests
+										"  Uptime:   {}s",
+										Status.uptime_seconds
 									);
 
 									println!(
-										"  Average response time:     {:.2}ms",
-										Status.average_response_time
+										"  Requests: {} total, {} ok, {} failed",
+										Status.total_requests,
+										Status.successful_requests,
+										Status.failed_requests
 									);
-								}
-
-								if json {
-									println!("");
-
-									println!("JSON Output:");
 
 									println!(
-										"{}",
-										serde_json::json!({
-											"overall": "running",
-											"version": Status.version,
-											"uptime_seconds": Status.uptime_seconds,
-											"requests": {
-												"total": Status.total_requests,
-												"successful": Status.successful_requests,
-												"failed": Status.failed_requests,
-												"active": Status.active_requests
-											},
-											"performance": {
-												"average_response_time_ms": Status.average_response_time,
-												"memory_usage_mb": Status.memory_usage_mb,
-												"cpu_usage_percent": Status.cpu_usage_percent
-											},
-											"services": {
-												"grpc": "listening",
-												"authentication": "running",
-												"updates": "running",
-												"download_manager": "running",
-												"file_indexer": "running"
-											}
-										})
+										"  Memory:   {:.1} MB",
+										Status.memory_usage_mb
 									);
-								}
-							},
-
-							Err(E) => {
-								println!(
-									"  Overall: [WARN] Connected but status \
-									 unavailable"
-								);
-
-								println!("  Error: {}", E);
-
-								if json {
-									println!("");
 
 									println!(
-										"{}",
-										serde_json::json!({
-											"overall": "degraded",
-											"error": E.to_string()
-										})
+										"  CPU:      {:.1}%",
+										Status.cpu_usage_percent
 									);
-								}
-							},
-						}
-					},
 
-					Err(e) => {
-						println!("  Overall: [ERROR] Daemon not running");
+									if verbose {
+										println!("");
 
-						println!("  Error: {}", e);
+										println!("Verbose Information:");
 
-						println!("");
+										println!(
+											"  Debug mode: Disabled by default"
+										);
 
-						println!("  To start the daemon, run: Air --daemon");
+										println!("  Log level: info");
 
-						return Err("Daemon not running".into());
-					},
-				}
-			}
+										println!(
+											"  Config file: {}",
+											DefaultConfigFile
+										);
+
+										println!("");
+
+										println!(
+											"  Active in-flight requests: {}",
+											Status.active_requests
+										);
+
+										println!(
+											"  Average response time:     {:.2}ms",
+											Status.average_response_time
+										);
+									}
+
+									if json {
+										println!("");
+
+										println!("JSON Output:");
+
+										println!(
+											"{}",
+											serde_json::json!({
+												"overall": "running",
+												"version": Status.version,
+												"uptime_seconds": Status.uptime_seconds,
+												"requests": {
+													"total": Status.total_requests,
+													"successful": Status.successful_requests,
+													"failed": Status.failed_requests,
+													"active": Status.active_requests
+												},
+												"performance": {
+													"average_response_time_ms": Status.average_response_time,
+													"memory_usage_mb": Status.memory_usage_mb,
+													"cpu_usage_percent": Status.cpu_usage_percent
+												},
+												"services": {
+													"grpc": "listening",
+													"authentication": "running",
+													"updates": "running",
+													"download_manager": "running",
+													"file_indexer": "running"
+												}
+											})
+										);
+									}
+								},
+
+								Err(E) => {
+									println!(
+										"  Overall: [WARN] Connected but status \
+										 unavailable"
+									);
+
+									println!("  Error: {}", E);
+
+									if json {
+										println!("");
+
+										println!(
+											"{}",
+											serde_json::json!({
+												"overall": "degraded",
+												"error": E.to_string()
+											})
+										);
+									}
+								},
+							}
+						},
+
+						Err(e) => {
+							println!("  Overall: [ERROR] Daemon not running");
+
+							println!("  Error: {}", e);
+
+							println!("");
+
+							println!("  To start the daemon, run: Air --daemon");
+
+							return Err("Daemon not running".into());
+						},
+					}
+			
+	}}
 
 			// verbose/json for the single-service path are a no-op today;
 			// bind to suppress unused-variable warnings.
@@ -380,34 +397,43 @@ pub async fn HandleCommand(
 
 		Command::Restart { service, force } => {
 			// Validate input
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Restart Command");
 
 			println!("");
 
-			if let Some(svc) = service {
-				println!("Restarting service: {}", svc);
+			match service {
+	Some(svc) => {
+					println!("Restarting service: {}", svc);
 
-				println!(
-					"  Note: Individual service restart requires gRPC \
-					 integration"
-				);
+					println!(
+						"  Note: Individual service restart requires gRPC \
+						 integration"
+					);
 
-				println!("  Workaround: Restart the entire daemon");
-			} else {
-				println!("Restarting all services...");
+					println!("  Workaround: Restart the entire daemon");
+			
+	},
 
-				println!(
-					"  Note: Full daemon restart requires gRPC integration"
-				);
+	None => {
+					println!("Restarting all services...");
 
-				println!("  Workaround: Use: kill <pid> && Air --daemon");
-			}
+					println!(
+						"  Note: Full daemon restart requires gRPC integration"
+					);
+
+					println!("  Workaround: Use: kill <pid> && Air --daemon");
+			
+	}}
 
 			if force {
 				println!("");
@@ -427,11 +453,15 @@ pub async fn HandleCommand(
 
 		Command::Metrics { json, service } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Metrics");
 
@@ -507,36 +537,52 @@ pub async fn HandleCommand(
 				);
 			}
 
-			if let Some(svc) = service {
-				println!("");
+			match service {
+	Some(svc) => {
+					println!("");
 
-				println!("  Service-specific metrics requested: {}", svc);
+					println!("  Service-specific metrics requested: {}", svc);
 
-				println!("  Note: Service isolation not yet implemented");
-			}
+					println!("  Note: Service isolation not yet implemented");
+			
+	},
+
+	None => {}}
 
 			Ok(())
 		},
 
 		Command::Logs { service, tail, filter, follow } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
 
-			if let Some(n) = tail {
-				if n < 1 || n > 10000 {
-					return Err("Tail count must be 1-10000 lines".into());
-				}
-			}
+	None => {}}
 
-			if let Some(ref f) = filter {
-				if f.is_empty() || f.len() > 512 {
-					return Err("Filter string must be 1-512 characters".into());
-				}
-			}
+			match tail {
+	Some(n) => {
+					if n < 1 || n > 10000 {
+						return Err("Tail count must be 1-10000 lines".into());
+					}
+			
+	},
+
+	None => {}}
+
+			match filter {
+	Some(ref f) => {
+					if f.is_empty() || f.len() > 512 {
+						return Err("Filter string must be 1-512 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Logs");
 
@@ -571,14 +617,18 @@ pub async fn HandleCommand(
 							file
 						);
 
-						if let Some(f) = filter {
-							println!(
-								"    - grep '{}' {} | tail -n {}",
-								f,
-								file,
-								tail.unwrap_or(100)
-							);
-						}
+						match filter {
+	Some(f) => {
+								println!(
+									"    - grep '{}' {} | tail -n {}",
+									f,
+									file,
+									tail.unwrap_or(100)
+								);
+						
+	},
+
+	None => {}}
 
 						if follow {
 							println!("    - tail -f {}", file);
@@ -617,13 +667,17 @@ pub async fn HandleCommand(
 				},
 			}
 
-			if let Some(svc) = service {
-				println!("");
+			match service {
+	Some(svc) => {
+					println!("");
 
-				println!("  Service-specific logs requested: {}", svc);
+					println!("  Service-specific logs requested: {}", svc);
 
-				println!("  Note: Service log isolation not yet implemented");
-			}
+					println!("  Note: Service log isolation not yet implemented");
+			
+	},
+
+	None => {}}
 
 			Err("Logs command not yet fully implemented".into())
 		},
@@ -862,17 +916,21 @@ async fn HandleConfigCommand(
 
 		ConfigCommand::Validate { path } => {
 			// Validate path if provided
-			if let Some(ref p) = path {
-				if p.is_empty() || p.len() > 512 {
-					return Err("Config path must be 1-512 characters".into());
-				}
+			match path {
+	Some(ref p) => {
+					if p.is_empty() || p.len() > 512 {
+						return Err("Config path must be 1-512 characters".into());
+					}
 
-				if p.contains("..") || p.contains('\0') {
-					return Err(
-						"Config path contains invalid characters".into()
-					);
-				}
-			}
+					if p.contains("..") || p.contains('\0') {
+						return Err(
+							"Config path contains invalid characters".into()
+						);
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Validate Configuration");
 
@@ -914,25 +972,34 @@ async fn HandleDebugCommand(
 	match debug_cmd {
 		DebugCommand::DumpState { service, json } => {
 			// Validate input
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Debug: Dump State");
 
 			println!("");
 
-			if let Some(svc) = service {
-				println!("  Service: {}", svc);
+			match service {
+	Some(svc) => {
+					println!("  Service: {}", svc);
 
-				println!("  Note: Service state isolation not yet implemented");
-			} else {
-				println!("  Dumping all service states...");
+					println!("  Note: Service state isolation not yet implemented");
+			
+	},
 
-				println!("  Note: State dumping not yet implemented");
-			}
+	None => {
+					println!("  Dumping all service states...");
+
+					println!("  Note: State dumping not yet implemented");
+			
+	}}
 
 			if json {
 				println!("");
@@ -988,13 +1055,17 @@ async fn HandleDebugCommand(
 				},
 			}
 
-			if let Some(fmt) = format {
-				println!("");
+			match format {
+	Some(fmt) => {
+					println!("");
 
-				println!("  Format: {}", fmt);
+					println!("  Format: {}", fmt);
 
-				println!("  Note: Custom format not yet implemented");
-			}
+					println!("  Note: Custom format not yet implemented");
+			
+	},
+
+	None => {}}
 
 			println!("");
 
@@ -1017,11 +1088,15 @@ async fn HandleDebugCommand(
 
 		DebugCommand::HealthCheck { verbose, service } => {
 			// Validate input
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("Debug: Health Check");
 
@@ -1033,26 +1108,31 @@ async fn HandleDebugCommand(
 
 					println!("");
 
-					if let Some(svc) = service {
-						println!("  Service: {}", svc);
+					match service {
+	Some(svc) => {
+							println!("  Service: {}", svc);
 
-						println!(
-							"  Status: Not checked (detailed checks not \
-							 implemented)"
-						);
-					} else {
-						println!("  Services:");
+							println!(
+								"  Status: Not checked (detailed checks not \
+								 implemented)"
+							);
+					
+	},
 
-						println!("    gRPC Server: [OK] Responding");
+	None => {
+							println!("  Services:");
 
-						println!("    Authentication: [?] Not checked");
+							println!("    gRPC Server: [OK] Responding");
 
-						println!("    Updates: [?] Not checked");
+							println!("    Authentication: [?] Not checked");
 
-						println!("    Download Manager: [?] Not checked");
+							println!("    Updates: [?] Not checked");
 
-						println!("    File Indexer: [?] Not checked");
-					}
+							println!("    Download Manager: [?] Not checked");
+
+							println!("    File Indexer: [?] Not checked");
+					
+	}}
 
 					if verbose {
 						println!("");

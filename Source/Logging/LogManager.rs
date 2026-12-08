@@ -43,24 +43,28 @@ impl LogManager {
 		let CurrentFile =
 			self.CurrentFile.lock().unwrap_or_else(|e| e.into_inner());
 
-		if let Some(ref FilePath) = *CurrentFile {
-			// Rename current file with timestamp
-			let Timestamp =
-				SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+		match *CurrentFile {
+	Some(ref FilePath) => {
+				// Rename current file with timestamp
+				let Timestamp =
+					SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
 
-			let RotatedPath =
-				format!("{}.{}.log", FilePath.display(), Timestamp);
+				let RotatedPath =
+					format!("{}.{}.log", FilePath.display(), Timestamp);
 
-			std::fs::rename(FilePath, &RotatedPath)?;
+				std::fs::rename(FilePath, &RotatedPath)?;
 
-			// Compress if enabled
-			if self.Config.Compress {
-				self.CompressFile(&RotatedPath)?;
-			}
+				// Compress if enabled
+				if self.Config.Compress {
+					self.CompressFile(&RotatedPath)?;
+				}
 
-			// Cleanup old log files
-			self.CleanupOldLogs()?;
-		}
+				// Cleanup old log files
+				self.CleanupOldLogs()?;
+		
+	},
+
+	None => {}}
 
 		*self.CurrentSize.lock().unwrap_or_else(|e| e.into_inner()) = 0;
 

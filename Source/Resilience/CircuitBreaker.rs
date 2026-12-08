@@ -316,22 +316,26 @@ impl CircuitBreaker {
 			return state == CircuitState::HalfOpen;
 		}
 
-		if let Some(last_failure) = *self.LastFailureTime.read().await {
-			if last_failure.elapsed()
-				>= Duration::from_secs(self.Config.TimeoutSecs)
-			{
-				let _ = self
-					.TransitionState(
-						CircuitState::HalfOpen,
-						"Recovery timeout elapsed",
-					)
-					.await;
+		match *self.LastFailureTime.read().await {
+	Some(last_failure) => {
+				if last_failure.elapsed()
+					>= Duration::from_secs(self.Config.TimeoutSecs)
+				{
+					let _ = self
+						.TransitionState(
+							CircuitState::HalfOpen,
+							"Recovery timeout elapsed",
+						)
+						.await;
 
-				*self.SuccessCount.write().await = 0;
+					*self.SuccessCount.write().await = 0;
 
-				return true;
-			}
-		}
+					return true;
+				}
+		
+	},
+
+	None => {}}
 
 		false
 	}

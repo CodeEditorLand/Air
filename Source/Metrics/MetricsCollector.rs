@@ -193,9 +193,13 @@ impl MetricsCollector {
 
 		let RedactedErrorClone = RedactedError.clone();
 
-		if let Ok(mut error_map) = self.errors_by_type.lock() {
-			*error_map.entry(RedactedError).or_insert(0) += 1;
-		}
+		match self.errors_by_type.lock() {
+	Ok(mut error_map) => {
+				*error_map.entry(RedactedError).or_insert(0) += 1;
+		
+	},
+
+	Err(_) => {}}
 
 		dev_log!(
 			"metrics",

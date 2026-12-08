@@ -243,32 +243,41 @@ impl Struct {
 
 		// Defensive: Validate disk space before download
 		if config.ValidateDiskSpace {
-			if let Some(MaxSize) = config.MaxFileSize {
-				self.ValidateDiskSpace(
-					&SanitizedURL,
-					&Destination,
-					MaxSize * 2,
-				)
-				.await?;
-			} else {
-				self.ValidateDiskSpace(
-					&SanitizedURL,
-					&Destination,
-					1024 * 1024 * 1024,
-				)
-				.await?; // Default 1GB check
-			}
+			match config.MaxFileSize {
+	Some(MaxSize) => {
+					self.ValidateDiskSpace(
+						&SanitizedURL,
+						&Destination,
+						MaxSize * 2,
+					)
+					.await?;
+			
+	},
+
+	None => {
+					self.ValidateDiskSpace(
+						&SanitizedURL,
+						&Destination,
+						1024 * 1024 * 1024,
+					)
+					.await?; // Default 1GB check
+			
+	}}
 		}
 
 		// Create destination directory if it doesn't exist
-		if let Some(Parent) = Destination.parent() {
-			tokio::fs::create_dir_all(Parent).await.map_err(|e| {
-				AirError::FileSystem(format!(
-					"Failed to create destination directory: {}",
-					e
-				))
-			})?;
-		}
+		match Destination.parent() {
+	Some(Parent) => {
+				tokio::fs::create_dir_all(Parent).await.map_err(|e| {
+					AirError::FileSystem(format!(
+						"Failed to create destination directory: {}",
+						e
+					))
+				})?;
+		
+	},
+
+	None => {}}
 
 		let StartTime = Instant::now();
 
@@ -392,22 +401,26 @@ impl Struct {
 
 		#[cfg(not(debug_assertions))]
 		{
-			if let Some(host) = parsed.host_str() {
-				if host == "localhost" || host == "127.0.0.1" || host == "::1" {
-					return Err(AirError::Network(
-						"Localhost addresses are not allowed".to_string(),
-					));
-				}
+			match parsed.host_str() {
+	Some(host) => {
+					if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+						return Err(AirError::Network(
+							"Localhost addresses are not allowed".to_string(),
+						));
+					}
 
-				if host.starts_with("192.168.")
-					|| host.starts_with("10.")
-					|| host.starts_with("172.16.")
-				{
-					return Err(AirError::Network(
-						"Private network addresses are not allowed".to_string(),
-					));
-				}
-			}
+					if host.starts_with("192.168.")
+						|| host.starts_with("10.")
+						|| host.starts_with("172.16.")
+					{
+						return Err(AirError::Network(
+							"Private network addresses are not allowed".to_string(),
+						));
+					}
+			
+	},
+
+	None => {}}
 		}
 
 		// Remove sensitive parameters (prevent credential leakage)
@@ -693,31 +706,36 @@ impl Struct {
 
 				let parent = current.parent();
 
-				if let Some(parent_path) = parent {
-					let ParentMetadata = std::fs::metadata(parent_path)
-						.map_err(|e| {
-							AirError::FileSystem(format!(
-								"Failed to get parent metadata: {}",
-								e
-							))
-						})?;
+				match parent {
+	Some(parent_path) => {
+						let ParentMetadata = std::fs::metadata(parent_path)
+							.map_err(|e| {
+								AirError::FileSystem(format!(
+									"Failed to get parent metadata: {}",
+									e
+								))
+							})?;
 
-					#[cfg(unix)]
-					let ParentDevice = {
-						use std::os::unix::fs::MetadataExt;
+						#[cfg(unix)]
+						let ParentDevice = {
+							use std::os::unix::fs::MetadataExt;
 
-						ParentMetadata.dev()
-					};
+							ParentMetadata.dev()
+						};
 
-					#[cfg(not(unix))]
-					let ParentDevice = 0u64; // Dummy value for non-unix systems
+						#[cfg(not(unix))]
+						let ParentDevice = 0u64; // Dummy value for non-unix systems
 
-					if ParentDevice != CurrentDevice {
+						if ParentDevice != CurrentDevice {
+							return Ok(current);
+						}
+				
+	},
+
+	None => {
 						return Ok(current);
-					}
-				} else {
-					return Ok(current);
-				}
+				
+	}}
 
 				current.pop();
 			}
@@ -794,13 +812,17 @@ impl Struct {
 			}
 
 			// Check for cancellation before attempting download
-			if let Some(status) = self.GetDownloadStatus(DownloadID).await {
-				if status.status == DownloadState::Cancelled {
-					return Err(AirError::Network(
-						"Download cancelled".to_string(),
-					));
-				}
-			}
+			match self.GetDownloadStatus(DownloadID).await {
+	Some(status) => {
+					if status.status == DownloadState::Cancelled {
+						return Err(AirError::Network(
+							"Download cancelled".to_string(),
+						));
+					}
+			
+	},
+
+	None => {}}
 
 			match self
 				.PerformDownload(DownloadID, url, destination, config)
@@ -808,61 +830,63 @@ impl Struct {
 			{
 				Ok(file_info) => {
 					// Verify checksum if provided
-					if let Some(ref ExpectedChecksum) =
-						ExpectedChecksumFromConfig(config)
-					{
-						self.UpdateDownloadStatus(
-							DownloadID,
-							DownloadState::Verifying,
-							Some(100.0),
-							None,
-						)
-						.await?;
-
-						if let Err(e) = self
-							.VerifyChecksum(destination, ExpectedChecksum)
-							.await
-						{
-							dev_log!(
-								"update",
-								"warn: [DownloadManager] Checksum \
-								 verification failed [ID: {}]: {}",
+					match ExpectedChecksumFromConfig(config) {
+	Some(ref ExpectedChecksum) => {
+							self.UpdateDownloadStatus(
 								DownloadID,
-								e
-							);
+								DownloadState::Verifying,
+								Some(100.0),
+								None,
+							)
+							.await?;
 
-							CircuitBreaker.RecordFailure().await;
-
-							if attempt < config.MaxRetries
-								&& RetryManager.CanRetry("downloader").await
+							if let Err(e) = self
+								.VerifyChecksum(destination, ExpectedChecksum)
+								.await
 							{
-								attempt += 1;
-
-								let delay =
-									RetryManager.CalculateRetryDelay(attempt);
-
 								dev_log!(
 									"update",
-									"[DownloadManager] Retrying download [ID: \
-									 {}] (attempt {}/{}) after {:?}",
+									"warn: [DownloadManager] Checksum \
+									 verification failed [ID: {}]: {}",
 									DownloadID,
-									attempt + 1,
-									config.MaxRetries + 1,
-									delay
+									e
 								);
 
-								tokio::time::sleep(delay).await;
+								CircuitBreaker.RecordFailure().await;
 
-								continue;
-							} else {
-								return Err(AirError::Network(format!(
-									"Checksum verification failed after {} \
-									 retries: {}",
-									attempt, e
-								)));
+								if attempt < config.MaxRetries
+									&& RetryManager.CanRetry("downloader").await
+								{
+									attempt += 1;
+
+									let delay =
+										RetryManager.CalculateRetryDelay(attempt);
+
+									dev_log!(
+										"update",
+										"[DownloadManager] Retrying download [ID: \
+										 {}] (attempt {}/{}) after {:?}",
+										DownloadID,
+										attempt + 1,
+										config.MaxRetries + 1,
+										delay
+									);
+
+									tokio::time::sleep(delay).await;
+
+									continue;
+								} else {
+									return Err(AirError::Network(format!(
+										"Checksum verification failed after {} \
+										 retries: {}",
+										attempt, e
+									)));
+								}
 							}
-						}
-					}
+					
+	},
+
+	None => {}}
 
 					CircuitBreaker.RecordSuccess().await;
 
@@ -934,15 +958,19 @@ impl Struct {
 		let mut ExistingSize:u64 = 0;
 
 		if TempDestination.exists() {
-			if let Ok(metadata) = tokio::fs::metadata(&TempDestination).await {
-				ExistingSize = metadata.len();
+			match tokio::fs::metadata(&TempDestination).await {
+	Ok(metadata) => {
+					ExistingSize = metadata.len();
 
-				dev_log!(
-					"update",
-					"[DownloadManager] Resuming download from {} bytes",
-					ExistingSize
-				);
-			}
+					dev_log!(
+						"update",
+						"[DownloadManager] Resuming download from {} bytes",
+						ExistingSize
+					);
+			
+	},
+
+	Err(_) => {}}
 		}
 
 		// Build request with Range header for resume
@@ -987,26 +1015,35 @@ impl Struct {
 		}
 
 		// Get total size (handle both fresh and resume scenarios)
-		let TotalSize = if let Some(cl) = response.content_length() {
-			if StatusCode == reqwest::StatusCode::PARTIAL_CONTENT {
-				cl + ExistingSize
-			} else {
-				cl
-			}
-		} else {
-			0
-		};
+		let TotalSize = match response.content_length() {
+	Some(cl) => {
+				if StatusCode == reqwest::StatusCode::PARTIAL_CONTENT {
+					cl + ExistingSize
+				} else {
+					cl
+				}
+		
+	},
+
+	None => {
+				0
+		
+	}};
 
 		// Defensive: Validate file size if max size specified
-		if let Some(max_size) = config.MaxFileSize {
-			if TotalSize > 0 && TotalSize > max_size {
-				return Err(AirError::Network(format!(
-					"File too large: {} bytes exceeds maximum allowed size: \
-					 {} bytes",
-					TotalSize, max_size
-				)));
-			}
-		}
+		match config.MaxFileSize {
+	Some(max_size) => {
+				if TotalSize > 0 && TotalSize > max_size {
+					return Err(AirError::Network(format!(
+						"File too large: {} bytes exceeds maximum allowed size: \
+						 {} bytes",
+						TotalSize, max_size
+					)));
+				}
+		
+	},
+
+	None => {}}
 
 		// Open file in append mode if resuming
 		let mut file = tokio::fs::OpenOptions::new()
@@ -1034,60 +1071,64 @@ impl Struct {
 
 		while let Some(result) = BytesStream.next().await {
 			// Check for pause/cancel before processing chunk
-			if let Some(status) = self.GetDownloadStatus(DownloadID).await {
-				match status.status {
-					DownloadState::Cancelled => {
-						// Clean up temporary file
-						let _ = tokio::fs::remove_file(&TempDestination).await;
+			match self.GetDownloadStatus(DownloadID).await {
+	Some(status) => {
+					match status.status {
+						DownloadState::Cancelled => {
+							// Clean up temporary file
+							let _ = tokio::fs::remove_file(&TempDestination).await;
 
-						return Err(AirError::Network(
-							"Download cancelled".to_string(),
-						));
-					},
+							return Err(AirError::Network(
+								"Download cancelled".to_string(),
+							));
+						},
 
-					DownloadState::Paused => {
-						// Wait until resumed or cancelled
-						loop {
-							tokio::time::sleep(Duration::from_millis(250))
-								.await;
+						DownloadState::Paused => {
+							// Wait until resumed or cancelled
+							loop {
+								tokio::time::sleep(Duration::from_millis(250))
+									.await;
 
-							if let Some(s) =
-								self.GetDownloadStatus(DownloadID).await
-							{
-								match s.status {
-									DownloadState::Paused => continue,
+								if let Some(s) =
+									self.GetDownloadStatus(DownloadID).await
+								{
+									match s.status {
+										DownloadState::Paused => continue,
 
-									DownloadState::Cancelled => {
-										let _ = tokio::fs::remove_file(
-											&TempDestination,
-										)
-										.await;
+										DownloadState::Cancelled => {
+											let _ = tokio::fs::remove_file(
+												&TempDestination,
+											)
+											.await;
 
-										return Err(AirError::Network(
-											"Download cancelled".to_string(),
-										));
-									},
+											return Err(AirError::Network(
+												"Download cancelled".to_string(),
+											));
+										},
 
-									_ => {
-										dev_log!(
-											"update",
-											"[DownloadManager] Resuming \
-											 paused download [ID: {}]",
-											DownloadID
-										);
+										_ => {
+											dev_log!(
+												"update",
+												"[DownloadManager] Resuming \
+												 paused download [ID: {}]",
+												DownloadID
+											);
 
-										break;
-									},
+											break;
+										},
+									}
+								} else {
+									break;
 								}
-							} else {
-								break;
 							}
-						}
-					},
+						},
 
-					_ => {},
-				}
-			}
+						_ => {},
+					}
+			
+	},
+
+	None => {}}
 
 			match result {
 				Ok(chunk) => {
@@ -1097,14 +1138,18 @@ impl Struct {
 					{
 						let mut bucket = self.TokenBucket.write().await;
 
-						if let Err(e) = bucket.consume(ChunkSize as u64).await {
-							dev_log!(
-								"update",
-								"warn: [DownloadManager] Bandwidth throttling \
-								 error: {}, continuing anyway",
-								e
-							);
-						}
+						match bucket.consume(ChunkSize as u64).await {
+	Err(e) => {
+								dev_log!(
+									"update",
+									"warn: [DownloadManager] Bandwidth throttling \
+									 error: {}, continuing anyway",
+									e
+								);
+						
+	},
+
+	Ok(_) => {}}
 					}
 
 					file.write_all(&chunk).await.map_err(|e| {
@@ -1325,21 +1370,25 @@ impl Struct {
 	) -> Result<()> {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadID) {
-			if status == DownloadState::Completed
-				|| status == DownloadState::Failed
-			{
-				download.CompletedAt = Some(chrono::Utc::now());
-			}
+		match downloads.get_mut(DownloadID) {
+	Some(download) => {
+				if status == DownloadState::Completed
+					|| status == DownloadState::Failed
+				{
+					download.CompletedAt = Some(chrono::Utc::now());
+				}
 
-			download.status = status;
+				download.status = status;
 
-			if let Some(progress) = progress {
-				download.progress = progress;
-			}
+				if let Some(progress) = progress {
+					download.progress = progress;
+				}
 
-			download.error = error;
-		}
+				download.error = error;
+		
+	},
+
+	None => {}}
 
 		Ok(())
 	}
@@ -1348,18 +1397,26 @@ impl Struct {
 	async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadID) {
-			download.DownloadRateBytesPerSec = rate;
-		}
+		match downloads.get_mut(DownloadID) {
+	Some(download) => {
+				download.DownloadRateBytesPerSec = rate;
+		
+	},
+
+	None => {}}
 	}
 
 	/// Update actual checksum after calculation
 	async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
 		let mut downloads = self.ActiveDownloads.write().await;
 
-		if let Some(download) = downloads.get_mut(DownloadID) {
-			download.ActualChecksum = Some(checksum.to_string());
-		}
+		match downloads.get_mut(DownloadID) {
+	Some(download) => {
+				download.ActualChecksum = Some(checksum.to_string());
+		
+	},
+
+	None => {}}
 	}
 
 	/// Calculate download rate based on progress
@@ -1372,18 +1429,22 @@ impl Struct {
 	) -> u64 {
 		let downloads = self.ActiveDownloads.read().await;
 
-		if let Some(download) = downloads.get(DownloadID) {
-			if let Some(StartedAt) = download.StartedAt {
-				let elapsed =
-					chrono::Utc::now().signed_duration_since(StartedAt);
+		match downloads.get(DownloadID) {
+	Some(download) => {
+				if let Some(StartedAt) = download.StartedAt {
+					let elapsed =
+						chrono::Utc::now().signed_duration_since(StartedAt);
 
-				let ElapsedSecs = elapsed.num_seconds() as u64;
+					let ElapsedSecs = elapsed.num_seconds() as u64;
 
-				if ElapsedSecs > 0 {
-					return CurrentBytes / ElapsedSecs;
+					if ElapsedSecs > 0 {
+						return CurrentBytes / ElapsedSecs;
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 
 		0
 	}
@@ -1466,13 +1527,17 @@ impl Struct {
 		.await?;
 
 		// Clean up temporary file if it exists
-		if let Some(status) = self.GetDownloadStatus(DownloadID).await {
-			let TempPath = status.destination.with_extension("tmp");
+		match self.GetDownloadStatus(DownloadID).await {
+	Some(status) => {
+				let TempPath = status.destination.with_extension("tmp");
 
-			if TempPath.exists() {
-				let _ = tokio::fs::remove_file(&TempPath).await;
-			}
-		}
+				if TempPath.exists() {
+					let _ = tokio::fs::remove_file(&TempPath).await;
+				}
+		
+	},
+
+	None => {}}
 
 		// Update statistics
 		{
@@ -1507,38 +1572,43 @@ impl Struct {
 
 	/// Resume a paused download
 	pub async fn ResumeDownload(&self, DownloadID:&str) -> Result<()> {
-		if let Some(status) = self.GetDownloadStatus(DownloadID).await {
-			if status.status == DownloadState::Paused {
-				self.UpdateDownloadStatus(
-					DownloadID,
-					DownloadState::Resuming,
-					None,
-					None,
-				)
-				.await?;
+		match self.GetDownloadStatus(DownloadID).await {
+	Some(status) => {
+				if status.status == DownloadState::Paused {
+					self.UpdateDownloadStatus(
+						DownloadID,
+						DownloadState::Resuming,
+						None,
+						None,
+					)
+					.await?;
 
-				// The download loop handles the actual resume
-				self.UpdateDownloadStatus(
-					DownloadID,
-					DownloadState::Downloading,
-					None,
-					None,
-				)
-				.await?;
+					// The download loop handles the actual resume
+					self.UpdateDownloadStatus(
+						DownloadID,
+						DownloadState::Downloading,
+						None,
+						None,
+					)
+					.await?;
 
-				dev_log!(
-					"update",
-					"[DownloadManager] Download resumed [ID: {}]",
-					DownloadID
-				);
-			} else {
-				return Err(AirError::Network(
-					"Can only resume paused downloads".to_string(),
-				));
-			}
-		} else {
-			return Err(AirError::Network("Download not found".to_string()));
-		}
+					dev_log!(
+						"update",
+						"[DownloadManager] Download resumed [ID: {}]",
+						DownloadID
+					);
+				} else {
+					return Err(AirError::Network(
+						"Can only resume paused downloads".to_string(),
+					));
+				}
+		
+	},
+
+	None => {
+				return Err(AirError::Network("Download not found".to_string()));
+		
+	}}
 
 		Ok(())
 	}
@@ -1642,62 +1712,67 @@ impl Struct {
 	pub async fn ProcessQueue(&self) -> Result<Option<String>> {
 		let mut queue = self.DownloadQueue.write().await;
 
-		if let Some(queued) = queue.pop_front() {
-			let download_id = queued.DownloadID.clone();
+		match queue.pop_front() {
+	Some(queued) => {
+				let download_id = queued.DownloadID.clone();
 
-			drop(queue); // Release lock before starting download
+				drop(queue); // Release lock before starting download
 
-			let config = DownloadConfig {
-				url:queued.url.clone(),
+				let config = DownloadConfig {
+					url:queued.url.clone(),
 
-				destination:queued.destination.to_string_lossy().to_string(),
+					destination:queued.destination.to_string_lossy().to_string(),
 
-				checksum:queued.checksum.clone(),
+					checksum:queued.checksum.clone(),
 
-				priority:queued.priority,
+					priority:queued.priority,
 
-				MaxFileSize:queued.MaxFileSize,
+					MaxFileSize:queued.MaxFileSize,
 
-				ValidateDiskSpace:queued.ValidateDiskSpace,
-				..Default::default()
-			};
+					ValidateDiskSpace:queued.ValidateDiskSpace,
+					..Default::default()
+				};
 
-			{
-				let mut stats = self.statistics.write().await;
+				{
+					let mut stats = self.statistics.write().await;
 
-				stats.QueuedDownloads = stats.QueuedDownloads.saturating_sub(1);
-			}
-
-			// Spawn download task in background
-			let manager = self.clone();
-
-			let download_id_clone = download_id.clone();
-
-			tokio::spawn(async move {
-				if let Err(e) = manager.DownloadFileWithConfig(config).await {
-					dev_log!(
-						"update",
-						"error: [DownloadManager] Queued download failed [ID: \
-						 {}]: {}",
-						download_id_clone,
-						e
-					); // Update download status to failed
-
-					let _ = manager
-						.UpdateDownloadStatus(
-							&download_id_clone,
-							DownloadState::Failed,
-							None,
-							Some(e.to_string()),
-						)
-						.await;
+					stats.QueuedDownloads = stats.QueuedDownloads.saturating_sub(1);
 				}
-			});
 
-			Ok(Some(download_id))
-		} else {
-			Ok(None)
-		}
+				// Spawn download task in background
+				let manager = self.clone();
+
+				let download_id_clone = download_id.clone();
+
+				tokio::spawn(async move {
+					if let Err(e) = manager.DownloadFileWithConfig(config).await {
+						dev_log!(
+							"update",
+							"error: [DownloadManager] Queued download failed [ID: \
+							 {}]: {}",
+							download_id_clone,
+							e
+						); // Update download status to failed
+
+						let _ = manager
+							.UpdateDownloadStatus(
+								&download_id_clone,
+								DownloadState::Failed,
+								None,
+								Some(e.to_string()),
+							)
+							.await;
+					}
+				});
+
+				Ok(Some(download_id))
+		
+	},
+
+	None => {
+				Ok(None)
+		
+	}}
 	}
 
 	/// Start background tasks for cleanup and queue processing
@@ -1723,25 +1798,33 @@ impl Struct {
 			interval.tick().await;
 
 			// Process queue
-			if let Err(e) = self.ProcessQueue().await {
-				dev_log!(
-					"update",
-					"error: [DownloadManager] Queue processing error: {}",
-					e
-				);
-			}
+			match self.ProcessQueue().await {
+	Err(e) => {
+					dev_log!(
+						"update",
+						"error: [DownloadManager] Queue processing error: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 
 			// Clean up completed downloads
 			self.CleanupCompletedDownloads().await;
 
 			// Clean up old cache files
-			if let Err(e) = self.CleanupCache().await {
-				dev_log!(
-					"update",
-					"error: [DownloadManager] Cache cleanup failed: {}",
-					e
-				);
-			}
+			match self.CleanupCache().await {
+	Err(e) => {
+					dev_log!(
+						"update",
+						"error: [DownloadManager] Cache cleanup failed: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 

@@ -620,47 +620,51 @@ impl AirService for AirVinegRPCService {
 		// Validate target directory exists
 		let dest_path = std::path::Path::new(&DestinationPath);
 
-		if let Some(parent) = dest_path.parent() {
-			if !parent.exists() {
-				match tokio::fs::create_dir_all(parent).await {
-					Ok(_) => {
-						dev_log!(
-							"grpc",
-							"[AirVinegRPCService] Created destination \
-							 directory: {}",
-							parent.display()
-						);
-					},
+		match dest_path.parent() {
+	Some(parent) => {
+				if !parent.exists() {
+					match tokio::fs::create_dir_all(parent).await {
+						Ok(_) => {
+							dev_log!(
+								"grpc",
+								"[AirVinegRPCService] Created destination \
+								 directory: {}",
+								parent.display()
+							);
+						},
 
-					Err(e) => {
-						let error_msg = format!(
-							"Failed to create destination directory: {}",
-							e
-						);
+						Err(e) => {
+							let error_msg = format!(
+								"Failed to create destination directory: {}",
+								e
+							);
 
-						self.AppState
-							.UpdateRequestStatus(
-								&download_request_id,
+							self.AppState
+								.UpdateRequestStatus(
+									&download_request_id,
 
-								crate::ApplicationState::RequestState::RequestState::Failed(error_msg.clone()),
+									crate::ApplicationState::RequestState::RequestState::Failed(error_msg.clone()),
 
-								None,
-							)
-							.await
-							.ok();
+									None,
+								)
+								.await
+								.ok();
 
-						return Ok(Response::new(DownloadResponse {
-							request_id:download_request_id,
-							success:false,
-							file_path:String::new(),
-							file_size:0,
-							checksum:String::new(),
-							error:error_msg,
-						}));
-					},
+							return Ok(Response::new(DownloadResponse {
+								request_id:download_request_id,
+								success:false,
+								file_path:String::new(),
+								file_size:0,
+								checksum:String::new(),
+								error:error_msg,
+							}));
+						},
+					}
 				}
-			}
-		}
+		
+	},
+
+	None => {}}
 
 		// Set up granular progress callback mechanism
 		let _download_manager = self.DownloadManager.clone();
@@ -953,58 +957,67 @@ impl AirService for AirVinegRPCService {
 			// Use provided destination
 			let dest_path = std::path::Path::new(&RequestData.destination_path);
 
-			if let Some(parent) = dest_path.parent() {
-				if parent.as_os_str().is_empty() {
-					// Relative path in cache directory
-					self.UpdateManager
-						.GetCacheDirectory()
-						.join(&RequestData.destination_path)
-						.to_string_lossy()
-						.to_string()
-				} else {
-					// Absolute or full path
+			match dest_path.parent() {
+	Some(parent) => {
+					if parent.as_os_str().is_empty() {
+						// Relative path in cache directory
+						self.UpdateManager
+							.GetCacheDirectory()
+							.join(&RequestData.destination_path)
+							.to_string_lossy()
+							.to_string()
+					} else {
+						// Absolute or full path
+						RequestData.destination_path.clone()
+					}
+			
+	},
+
+	None => {
 					RequestData.destination_path.clone()
-				}
-			} else {
-				RequestData.destination_path.clone()
-			}
+			
+	}}
 		};
 
 		// Check if destination directory exists and is writeable
 		let dest_path = std::path::Path::new(&destination);
 
-		if let Some(parent) = dest_path.parent() {
-			if !parent.exists() {
-				return Err(Status::failed_precondition(format!(
-					"Destination directory does not exist: {}",
-					parent.display()
-				)));
-			}
+		match dest_path.parent() {
+	Some(parent) => {
+				if !parent.exists() {
+					return Err(Status::failed_precondition(format!(
+						"Destination directory does not exist: {}",
+						parent.display()
+					)));
+				}
 
-			// Test writeability
-			if let Err(e) = std::fs::write(parent.join(".write_test"), "") {
-				let error_msg = crate::AirError::FileSystem(format!(
-					"Destination directory not writeable: {}",
-					e
-				));
+				// Test writeability
+				if let Err(e) = std::fs::write(parent.join(".write_test"), "") {
+					let error_msg = crate::AirError::FileSystem(format!(
+						"Destination directory not writeable: {}",
+						e
+					));
 
-				self.AppState
-					.UpdateRequestStatus(
-						&request_id,
+					self.AppState
+						.UpdateRequestStatus(
+							&request_id,
 
-						crate::ApplicationState::RequestState::RequestState::Failed(error_msg.to_string()),
+							crate::ApplicationState::RequestState::RequestState::Failed(error_msg.to_string()),
 
-						None,
-					)
-					.await
-					.ok();
+							None,
+						)
+						.await
+						.ok();
 
-				return Err(Status::permission_denied(error_msg.to_string()));
-			}
+					return Err(Status::permission_denied(error_msg.to_string()));
+				}
 
-			// Cleanup test file
-			let _ = std::fs::remove_file(parent.join(".write_test"));
-		}
+				// Cleanup test file
+				let _ = std::fs::remove_file(parent.join(".write_test"));
+		
+	},
+
+	None => {}}
 
 		// Use download manager - includes SHA256 checksum verification,
 		// progress tracking, and retry logic
@@ -1257,14 +1270,18 @@ impl AirService for AirVinegRPCService {
 		let rollback_backup_path =
 			self.prepare_rollback_backup(&RequestData.version).await;
 
-		if let Err(ref e) = rollback_backup_path {
-			dev_log!(
-				"grpc",
-				"warn: [AirVinegRPCService] Failed to prepare rollback \
-				 backup: {}. Proceeding without rollback capability.",
-				e
-			);
-		}
+		match rollback_backup_path {
+	Err(ref e) => {
+				dev_log!(
+					"grpc",
+					"warn: [AirVinegRPCService] Failed to prepare rollback \
+					 backup: {}. Proceeding without rollback capability.",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		// Verify update file integrity (checksum check)
 		match self
@@ -1309,38 +1326,42 @@ impl AirService for AirVinegRPCService {
 					);
 
 					// Graceful shutdown implementation
-					if let Err(e) = AppState.StopAllBackgroundTasks().await {
-						dev_log!(
-							"grpc",
-							"error: [AirVinegRPCService] Failed to initiate \
-							 graceful shutdown: {}",
-							e
-						);
-
-						// Implement rollback if update fails
-						dev_log!(
-							"grpc",
-							"warn: [AirVinegRPCService] Rollback initiated \
-							 due to graceful shutdown failure"
-						);
-
-						if let Err(rollback_error) =
-							self_clone.perform_rollback(&version).await
-						{
+					match AppState.StopAllBackgroundTasks().await {
+	Err(e) => {
 							dev_log!(
 								"grpc",
-								"error: [AirVinegRPCService] Rollback failed: \
-								 {}",
-								rollback_error
+								"error: [AirVinegRPCService] Failed to initiate \
+								 graceful shutdown: {}",
+								e
 							);
-						} else {
+
+							// Implement rollback if update fails
 							dev_log!(
 								"grpc",
-								"[AirVinegRPCService] Rollback completed \
-								 successfully"
+								"warn: [AirVinegRPCService] Rollback initiated \
+								 due to graceful shutdown failure"
 							);
-						}
-					}
+
+							if let Err(rollback_error) =
+								self_clone.perform_rollback(&version).await
+							{
+								dev_log!(
+									"grpc",
+									"error: [AirVinegRPCService] Rollback failed: \
+									 {}",
+									rollback_error
+								);
+							} else {
+								dev_log!(
+									"grpc",
+									"[AirVinegRPCService] Rollback completed \
+									 successfully"
+								);
+							}
+					
+	},
+
+	Ok(_) => {}}
 				});
 
 				Ok(Response::new(ApplyUpdateResponse {
@@ -1785,18 +1806,22 @@ impl AirService for AirVinegRPCService {
 										calculate_chunk_checksum(&buffer);
 
 									// Calculate progress
-									let progress = if let Some(ts) = total_size
-									{
-										if ts > 0 {
-											(total_downloaded as f32
-												/ ts as f32)
-												* 100.0
-										} else {
+									let progress = match total_size {
+	Some(ts) => {
+											if ts > 0 {
+												(total_downloaded as f32
+													/ ts as f32)
+													* 100.0
+											} else {
+												0.0
+											}
+									
+	},
+
+	None => {
 											0.0
-										}
-									} else {
-										0.0
-									};
+									
+	}};
 
 									// Update request status periodically
 									if progress - last_progress >= 5.0 {
@@ -2062,26 +2087,35 @@ impl AirService for AirVinegRPCService {
 				for r in search_results {
 					// Create a preview from the first match if available
 					let (match_preview, line_number) =
-						if let Some(first_match) = r.matches.first() {
-							(
-								first_match.line_content.clone(),
-								first_match.line_number,
-							)
-						} else {
-							(String::new(), 0)
-						};
+						match r.matches.first() {
+	Some(first_match) => {
+								(
+									first_match.line_content.clone(),
+									first_match.line_number,
+								)
+						
+	},
+
+	None => {
+								(String::new(), 0)
+						
+	}};
 
 					// Get file size from metadata or filesystem
 					let size = if let Ok(Some(metadata)) =
 						self.FileIndexer.GetFileInfo(r.path.clone()).await
 					{
 						metadata.size
-					} else if let Ok(file_metadata) = std::fs::metadata(&r.path)
-					{
-						file_metadata.len()
-					} else {
-						0
-					};
+					} else match std::fs::metadata(&r.path) {
+	Ok(file_metadata) => {
+							file_metadata.len()
+					
+	},
+
+	Err(_) => {
+							0
+					
+	}};
 
 					file_results.push(FileResult {
 						path:r.path,
@@ -2673,9 +2707,13 @@ impl AirVinegRPCService {
 				.await
 			{
 				Ok(file_info) => {
-					if let Some(ref callback) = progress_callback {
-						callback(100.0);
-					}
+					match progress_callback {
+	Some(ref callback) => {
+							callback(100.0);
+					
+	},
+
+	None => {}}
 
 					return Ok(file_info);
 				},
@@ -2698,14 +2736,18 @@ impl AirVinegRPCService {
 							backoff_secs
 						);
 
-						if let Some(ref callback) = progress_callback {
-							// Notify retry attempts
-							let progress = (retries as f32
-								/ config.MaxRetries as f32)
-								* 10.0;
+						match progress_callback {
+	Some(ref callback) => {
+								// Notify retry attempts
+								let progress = (retries as f32
+									/ config.MaxRetries as f32)
+									* 10.0;
 
-							callback(progress);
-						}
+								callback(progress);
+						
+	},
+
+	None => {}}
 
 						tokio::time::sleep(tokio::time::Duration::from_secs(
 							backoff_secs,
@@ -2773,12 +2815,16 @@ impl AirVinegRPCService {
 		let rollback_dir = cache_dir.join("rollback");
 
 		// Create rollback directory if it doesn't exist
-		if let Err(e) = tokio::fs::create_dir_all(&rollback_dir).await {
-			return Err(AirError::FileSystem(format!(
-				"Failed to create rollback directory: {}",
-				e
-			)));
-		}
+		match tokio::fs::create_dir_all(&rollback_dir).await {
+	Err(e) => {
+				return Err(AirError::FileSystem(format!(
+					"Failed to create rollback directory: {}",
+					e
+				)));
+		
+	},
+
+	Ok(_) => {}}
 
 		// Create backup marker file with version
 		let backup_file =
@@ -2790,12 +2836,16 @@ impl AirVinegRPCService {
 			chrono::Utc::now().to_rfc3339()
 		);
 
-		if let Err(e) = tokio::fs::write(&backup_file, marker_content).await {
-			return Err(AirError::FileSystem(format!(
-				"Failed to create backup marker: {}",
-				e
-			)));
-		}
+		match tokio::fs::write(&backup_file, marker_content).await {
+	Err(e) => {
+				return Err(AirError::FileSystem(format!(
+					"Failed to create backup marker: {}",
+					e
+				)));
+		
+	},
+
+	Ok(_) => {}}
 
 		dev_log!(
 			"grpc",
@@ -2818,12 +2868,16 @@ impl AirVinegRPCService {
 			rollback_dir.join(format!("backup-{}.marker", version));
 
 		if backup_file.exists() {
-			if let Err(e) = tokio::fs::remove_file(&backup_file).await {
-				return Err(AirError::FileSystem(format!(
-					"Failed to cleanup rollback backup: {}",
-					e
-				)));
-			}
+			match tokio::fs::remove_file(&backup_file).await {
+	Err(e) => {
+					return Err(AirError::FileSystem(format!(
+						"Failed to cleanup rollback backup: {}",
+						e
+					)));
+			
+	},
+
+	Ok(_) => {}}
 
 			dev_log!(
 				"grpc",
@@ -2897,14 +2951,18 @@ impl AirVinegRPCService {
 		);
 
 		// Cleanup backup marker after successful rollback
-		if let Err(e) = tokio::fs::remove_file(&backup_file).await {
-			dev_log!(
-				"grpc",
-				"warn: [AirVinegRPCService] Failed to cleanup backup marker \
-				 after rollback: {}",
-				e
-			);
-		}
+		match tokio::fs::remove_file(&backup_file).await {
+	Err(e) => {
+				dev_log!(
+					"grpc",
+					"warn: [AirVinegRPCService] Failed to cleanup backup marker \
+					 after rollback: {}",
+					e
+				);
+		
+	},
+
+	Ok(_) => {}}
 
 		Ok(())
 	}

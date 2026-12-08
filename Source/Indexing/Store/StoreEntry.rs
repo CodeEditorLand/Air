@@ -335,11 +335,15 @@ pub async fn CleanupOldBackups(
 		if file_name.starts_with("file_index.corrupted.")
 			&& file_name.ends_with(".json")
 		{
-			if let Ok(metadata) = entry.metadata().await {
-				if let Ok(modified) = metadata.modified() {
-					backups.push((entry.path(), modified));
-				}
-			}
+			match entry.metadata().await {
+	Ok(metadata) => {
+					if let Ok(modified) = metadata.modified() {
+						backups.push((entry.path(), modified));
+					}
+			
+	},
+
+	Err(_) => {}}
 		}
 	}
 

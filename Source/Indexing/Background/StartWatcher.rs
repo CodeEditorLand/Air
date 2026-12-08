@@ -152,45 +152,49 @@ pub async fn StartFileWatcher(
 	// Create and start the watcher
 	let mut watcher:notify::RecommendedWatcher = Watcher::new(
 		move |res:std::result::Result<notify::Event, notify::Error>| {
-			if let Ok(event) = res {
-				// Check corruption flag before processing events
-				if *corruption_flag.blocking_lock() {
-					dev_log!(
-						"indexing",
-						"warn: [StartWatcher] Skipping file event - index \
-						 marked as corrupted"
-					);
+			match res {
+	Ok(event) => {
+					// Check corruption flag before processing events
+					if *corruption_flag.blocking_lock() {
+						dev_log!(
+							"indexing",
+							"warn: [StartWatcher] Skipping file event - index \
+							 marked as corrupted"
+						);
 
-					return;
-				}
+						return;
+					}
 
-				let index = index.clone();
+					let index = index.clone();
 
-				// Variables cloned for use in async task
-				let _index = index.clone();
+					// Variables cloned for use in async task
+					let _index = index.clone();
 
-				let debounced_handler = debounced_handler.clone();
+					let debounced_handler = debounced_handler.clone();
 
-				let _config_clone = config.clone();
+					let _config_clone = config.clone();
 
-				tokio::spawn(async move {
-					// Convert event to change type and add to debounced handler
-					if let Some(change_type) =
-						crate::Indexing::Watch::WatchFile::EventKindToChangeType(
-							event.kind,
-						) {
-						for path in &event.paths {
-							if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
-								path,
-
-								&crate::Indexing::Watch::WatchFile::GetDefaultIgnoredPatterns(),
+					tokio::spawn(async move {
+						// Convert event to change type and add to debounced handler
+						if let Some(change_type) =
+							crate::Indexing::Watch::WatchFile::EventKindToChangeType(
+								event.kind,
 							) {
-								debounced_handler.AddChange(path.clone(), change_type).await;
+							for path in &event.paths {
+								if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
+									path,
+
+									&crate::Indexing::Watch::WatchFile::GetDefaultIgnoredPatterns(),
+								) {
+									debounced_handler.AddChange(path.clone(), change_type).await;
+								}
 							}
 						}
-					}
-				});
-			}
+					});
+			
+	},
+
+	Err(_) => {}}
 		},
 		notify::Config::default(),
 	)
@@ -339,11 +343,15 @@ pub async fn StopBackgroundTasks(_context:&BackgroundIndexerContext) {
 
 /// Stop file watcher
 pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
-	if let Some(watcher) = context.file_watcher.lock().await.take() {
-		drop(watcher);
+	match context.file_watcher.lock().await.take() {
+	Some(watcher) => {
+			drop(watcher);
 
-		dev_log!("indexing", "[StartWatcher] File watcher stopped");
-	}
+			dev_log!("indexing", "[StartWatcher] File watcher stopped");
+	
+	},
+
+	None => {}}
 }
 
 /// Background task for periodic indexing
@@ -384,20 +392,23 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 			// Re-index configured directories
 			let directories = config.IndexDirectory.clone();
 
-			if let Err(e) = crate::Indexing::Scan::ScanDirectory::ScanDirectory(
+			match crate::Indexing::Scan::ScanDirectory::ScanDirectory(
 				&directories,
 				vec![],
 				&config,
 				10,
 			)
-			.await
-			{
-				dev_log!(
-					"indexing",
-					"error: [StartWatcher] Background indexing failed: {}",
-					e
-				);
-			}
+			.await {
+	Err(e) => {
+					dev_log!(
+						"indexing",
+						"error: [StartWatcher] Background indexing failed: {}",
+						e
+					);
+			
+	},
+
+	Ok(_) => {}}
 		}
 	}
 }

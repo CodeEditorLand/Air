@@ -67,11 +67,16 @@ impl DaemonClient {
 
 		force:bool,
 	) -> Result<String, String> {
-		Ok(if let Some(s) = service {
-			format!("Service {} restarted (force: {})", s, force)
-		} else {
-			format!("All services restarted (force: {})", force)
-		})
+		Ok(match service {
+	Some(s) => {
+				format!("Service {} restarted (force: {})", s, force)
+		
+	},
+
+	None => {
+				format!("All services restarted (force: {})", force)
+		
+	}})
 	}
 
 	/// Connect to daemon and execute config get command

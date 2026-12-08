@@ -114,17 +114,22 @@ impl Struct {
 
 		let mut key_salt = [0u8; 16];
 
-		if let Some(provided_salt) = salt {
-			if provided_salt.len() >= 16 {
-				key_salt.copy_from_slice(&provided_salt[..16]);
-			} else {
-				key_salt[..provided_salt.len()].copy_from_slice(provided_salt);
-			}
-		} else {
-			let mut rng = rng();
+		match salt {
+	Some(provided_salt) => {
+				if provided_salt.len() >= 16 {
+					key_salt.copy_from_slice(&provided_salt[..16]);
+				} else {
+					key_salt[..provided_salt.len()].copy_from_slice(provided_salt);
+				}
+		
+	},
 
-			rng.fill_bytes(&mut key_salt);
-		}
+	None => {
+				let mut rng = rng();
+
+				rng.fill_bytes(&mut key_salt);
+		
+	}}
 
 		let mut key = vec![0u8; CREDENTIAL_LEN];
 

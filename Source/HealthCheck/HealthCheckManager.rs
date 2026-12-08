@@ -398,40 +398,45 @@ impl HealthCheckManager {
 	) -> Result<()> {
 		let mut HealthMap = self.ServiceHealth.write().await;
 
-		if let Some(ServiceHealth) = HealthMap.get_mut(ServiceName) {
-			ServiceHealth.Status = status.clone();
+		match HealthMap.get_mut(ServiceName) {
+	Some(ServiceHealth) => {
+				ServiceHealth.Status = status.clone();
 
-			ServiceHealth.LastCheck = Utility::CurrentTimestamp();
+				ServiceHealth.LastCheck = Utility::CurrentTimestamp();
 
-			ServiceHealth.ResponseTimeMs = Some(ResponseTime);
+				ServiceHealth.ResponseTimeMs = Some(ResponseTime);
 
-			match status {
-				HealthStatus::Healthy => {
-					ServiceHealth.LastSuccess =
-						Some(Utility::CurrentTimestamp());
+				match status {
+					HealthStatus::Healthy => {
+						ServiceHealth.LastSuccess =
+							Some(Utility::CurrentTimestamp());
 
-					ServiceHealth.FailureCount = 0;
+						ServiceHealth.FailureCount = 0;
 
-					ServiceHealth.ErrorMessage = None;
-				},
+						ServiceHealth.ErrorMessage = None;
+					},
 
-				HealthStatus::Degraded | HealthStatus::Unhealthy => {
-					ServiceHealth.FailureCount += 1;
+					HealthStatus::Degraded | HealthStatus::Unhealthy => {
+						ServiceHealth.FailureCount += 1;
 
-					ServiceHealth.ErrorMessage = ErrorMessage.clone();
-				},
+						ServiceHealth.ErrorMessage = ErrorMessage.clone();
+					},
 
-				HealthStatus::Unknown => {
+					HealthStatus::Unknown => {
 
-					// Keep existing state
-				},
-			}
-		} else {
-			return Err(AirError::Internal(format!(
-				"Service not registered: {}",
-				ServiceName
-			)));
-		}
+						// Keep existing state
+					},
+				}
+		
+	},
+
+	None => {
+				return Err(AirError::Internal(format!(
+					"Service not registered: {}",
+					ServiceName
+				)));
+		
+	}}
 
 		dev_log!(
 			"lifecycle",
@@ -482,39 +487,43 @@ impl HealthCheckManager {
 	async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
 		let HealthMap = self.ServiceHealth.read().await;
 
-		if let Some(ServiceHealth) = HealthMap.get(ServiceName) {
-			// Check if recovery is needed based on failure count
-			if ServiceHealth.FailureCount
-				>= self.config.ConsecutiveFailuresThreshold
-			{
-				dev_log!(
-					"lifecycle",
-					"warn: [HealthCheck] Service {} has {} consecutive \
-					 failures, triggering recovery",
-					ServiceName,
-					ServiceHealth.FailureCount
-				);
-
-				self.PerformRecoveryAction(ServiceName).await;
-			}
-
-			// Check if recovery is needed based on response time
-			if let Some(ResponseTime) = ServiceHealth.ResponseTimeMs {
-				if ResponseTime > self.config.ResponseTimeThresholdMs {
+		match HealthMap.get(ServiceName) {
+	Some(ServiceHealth) => {
+				// Check if recovery is needed based on failure count
+				if ServiceHealth.FailureCount
+					>= self.config.ConsecutiveFailuresThreshold
+				{
 					dev_log!(
 						"lifecycle",
-						"warn: [HealthCheck] Service {} response time {}ms \
-						 exceeds threshold {}ms",
+						"warn: [HealthCheck] Service {} has {} consecutive \
+						 failures, triggering recovery",
 						ServiceName,
-						ResponseTime,
-						self.config.ResponseTimeThresholdMs
+						ServiceHealth.FailureCount
 					);
 
-					self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
-						.await;
+					self.PerformRecoveryAction(ServiceName).await;
 				}
-			}
-		}
+
+				// Check if recovery is needed based on response time
+				if let Some(ResponseTime) = ServiceHealth.ResponseTimeMs {
+					if ResponseTime > self.config.ResponseTimeThresholdMs {
+						dev_log!(
+							"lifecycle",
+							"warn: [HealthCheck] Service {} response time {}ms \
+							 exceeds threshold {}ms",
+							ServiceName,
+							ResponseTime,
+							self.config.ResponseTimeThresholdMs
+						);
+
+						self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
+							.await;
+					}
+				}
+		
+	},
+
+	None => {}}
 	}
 
 	/// Handle response time-based recovery
@@ -773,23 +782,32 @@ impl HealthCheckManager {
 		let History = self.HealthHistory.read().await;
 
 		let mut FilteredHistory:Vec<HealthCheckRecord> =
-			if let Some(service) = service_name {
-				History
-					.iter()
-					.filter(|Record| Record.ServiceName == service)
-					.cloned()
-					.collect()
-			} else {
-				History.clone()
-			};
+			match service_name {
+	Some(service) => {
+					History
+						.iter()
+						.filter(|Record| Record.ServiceName == service)
+						.cloned()
+						.collect()
+			
+	},
+
+	None => {
+					History.clone()
+			
+	}};
 
 		// Reverse to get most recent first
 		FilteredHistory.reverse();
 
 		// Apply limit
-		if let Some(limit) = limit {
-			FilteredHistory.truncate(limit);
-		}
+		match limit {
+	Some(limit) => {
+				FilteredHistory.truncate(limit);
+		
+	},
+
+	None => {}}
 
 		FilteredHistory
 	}
@@ -856,9 +874,13 @@ impl HealthCheckManager {
 			let mut SuccessfulChecks = 0;
 
 			for Record in history.iter() {
-				if let Some(ResponseTime) = Record.ResponseTimeMs {
-					TotalResponseTime += ResponseTime;
-				}
+				match Record.ResponseTimeMs {
+	Some(ResponseTime) => {
+						TotalResponseTime += ResponseTime;
+				
+	},
+
+	None => {}}
 
 				if Record.Status == HealthStatus::Healthy {
 					SuccessfulChecks += 1;
