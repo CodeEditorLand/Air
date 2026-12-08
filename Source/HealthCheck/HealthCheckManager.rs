@@ -505,7 +505,7 @@ impl HealthCheckManager {
 
 				// Check if recovery is needed based on response time
 				match ServiceHealth.ResponseTimeMs {
-	Some(ResponseTime) => {
+					Some(ResponseTime) => {
 						if ResponseTime > self.config.ResponseTimeThresholdMs {
 							dev_log!(
 								"lifecycle",
@@ -522,10 +522,10 @@ impl HealthCheckManager {
 							)
 							.await;
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

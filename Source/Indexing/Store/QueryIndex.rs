@@ -265,7 +265,7 @@ pub async fn QueryIndexSearch(
 				None => {
 					// Try to compile regex from query
 					match Regex::new(&sanitized_query) {
-	Ok(regex) => {
+						Ok(regex) => {
 							QueryIndexRegex(
 								&regex,
 								path_filter.as_deref(),
@@ -274,10 +274,10 @@ pub async fn QueryIndexSearch(
 								&mut all_results,
 							)
 							.await;
-					
-	},
+						},
 
-	Err(_) => {}}
+						Err(_) => {},
+					}
 				},
 			}
 		},
@@ -383,7 +383,7 @@ async fn QueryIndexLiteral(
 		Some(file_paths) => {
 			for file_path in file_paths {
 				match index.files.get(file_path) {
-	Some(metadata) => {
+					Some(metadata) => {
 						if MatchesFilters(
 							file_path,
 							metadata,
@@ -397,20 +397,21 @@ async fn QueryIndexLiteral(
 								whole_word,
 								index,
 							)
-							.await {
-	Ok(search_result) => {
+							.await
+							{
+								Ok(search_result) => {
 									if !search_result.matches.is_empty() {
 										results.push(search_result);
 									}
-							
-	},
+								},
 
-	Err(_) => {}}
+								Err(_) => {},
+							}
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 

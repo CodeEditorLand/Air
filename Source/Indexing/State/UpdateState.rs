@@ -212,12 +212,12 @@ pub fn UpdateFileSymbols(
 		Some(old_symbols) => {
 			for old_symbol in old_symbols {
 				match index.symbol_index.get_mut(&old_symbol.name) {
-	Some(locations) => {
+					Some(locations) => {
 						locations.retain(|loc| loc.file_path != *file_path);
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 

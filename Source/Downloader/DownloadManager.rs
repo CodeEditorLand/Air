@@ -844,8 +844,9 @@ impl Struct {
 
 							match self
 								.VerifyChecksum(destination, ExpectedChecksum)
-								.await {
-	Err(e) => {
+								.await
+							{
+								Err(e) => {
 									dev_log!(
 										"update",
 										"warn: [DownloadManager] Checksum \
@@ -857,7 +858,9 @@ impl Struct {
 									CircuitBreaker.RecordFailure().await;
 
 									if attempt < config.MaxRetries
-										&& RetryManager.CanRetry("downloader").await
+										&& RetryManager
+											.CanRetry("downloader")
+											.await
 									{
 										attempt += 1;
 
@@ -866,8 +869,9 @@ impl Struct {
 
 										dev_log!(
 											"update",
-											"[DownloadManager] Retrying download \
-											 [ID: {}] (attempt {}/{}) after {:?}",
+											"[DownloadManager] Retrying \
+											 download [ID: {}] (attempt \
+											 {}/{}) after {:?}",
 											DownloadID,
 											attempt + 1,
 											config.MaxRetries + 1,
@@ -878,16 +882,18 @@ impl Struct {
 
 										continue;
 									} else {
-										return Err(AirError::Network(format!(
-											"Checksum verification failed after \
-											 {} retries: {}",
-											attempt, e
-										)));
+										return Err(AirError::Network(
+											format!(
+												"Checksum verification failed \
+												 after {} retries: {}",
+												attempt, e
+											),
+										));
 									}
-							
-	},
+								},
 
-	Ok(_) => {}}
+								Ok(_) => {},
+							}
 						},
 
 						None => {},
@@ -1093,7 +1099,7 @@ impl Struct {
 									.await;
 
 								match self.GetDownloadStatus(DownloadID).await {
-	Some(s) => {
+									Some(s) => {
 										match s.status {
 											DownloadState::Paused => continue,
 
@@ -1112,21 +1118,21 @@ impl Struct {
 											_ => {
 												dev_log!(
 													"update",
-													"[DownloadManager] Resuming \
-													 paused download [ID: {}]",
+													"[DownloadManager] \
+													 Resuming paused download \
+													 [ID: {}]",
 													DownloadID
 												);
 
 												break;
 											},
 										}
-								
-	},
+									},
 
-	None => {
+									None => {
 										break;
-								
-	}}
+									},
+								}
 							}
 						},
 
@@ -1388,12 +1394,12 @@ impl Struct {
 				download.status = status;
 
 				match progress {
-	Some(progress) => {
+					Some(progress) => {
 						download.progress = progress;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				download.error = error;
 			},
@@ -1443,7 +1449,7 @@ impl Struct {
 		match downloads.get(DownloadID) {
 			Some(download) => {
 				match download.StartedAt {
-	Some(StartedAt) => {
+					Some(StartedAt) => {
 						let elapsed =
 							chrono::Utc::now().signed_duration_since(StartedAt);
 
@@ -1452,10 +1458,10 @@ impl Struct {
 						if ElapsedSecs > 0 {
 							return CurrentBytes / ElapsedSecs;
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},
@@ -1766,11 +1772,11 @@ impl Struct {
 
 				tokio::spawn(async move {
 					match manager.DownloadFileWithConfig(config).await {
-	Err(e) => {
+						Err(e) => {
 							dev_log!(
 								"update",
-								"error: [DownloadManager] Queued download failed \
-								 [ID: {}]: {}",
+								"error: [DownloadManager] Queued download \
+								 failed [ID: {}]: {}",
 								download_id_clone,
 								e
 							); // Update download status to failed
@@ -1783,10 +1789,10 @@ impl Struct {
 									Some(e.to_string()),
 								)
 								.await;
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				});
 
 				Ok(Some(download_id))

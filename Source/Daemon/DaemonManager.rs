@@ -522,11 +522,11 @@ impl DaemonManager {
 				if content.starts_with(|c:char| c.is_numeric()) {
 					// Clean up the stale PID file
 					match fs::remove_file(&self.PidFilePath) {
-	Err(e) => {
+						Err(e) => {
 							dev_log!(
 								"daemon",
-								"warn: [Daemon] Failed to remove stale PID file: \
-								 {}",
+								"warn: [Daemon] Failed to remove stale PID \
+								 file: {}",
 								e
 							);
 
@@ -534,10 +534,10 @@ impl DaemonManager {
 								"Failed to remove stale PID file: {}",
 								e
 							)));
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 
 					dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
 				}

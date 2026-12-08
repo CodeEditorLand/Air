@@ -121,18 +121,22 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("struct") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Struct,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -150,7 +154,7 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("impl") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Method,
@@ -162,10 +166,10 @@ fn ExtractRustSymbolsFromLine(
 								name
 							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -183,18 +187,22 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("fn") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Function,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -212,7 +220,7 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("mod") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Module,
@@ -224,10 +232,10 @@ fn ExtractRustSymbolsFromLine(
 								name
 							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -245,18 +253,22 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("enum") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Enum,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -274,18 +286,22 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("trait") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Interface,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -304,18 +320,22 @@ fn ExtractRustSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("type") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::TypeParameter,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -334,7 +354,7 @@ fn ExtractRustSymbolsFromLine(
 
 				if !name.is_empty() {
 					match line.find("const") {
-	Some(col) => {
+						Some(col) => {
 							symbols.push(SymbolInfo {
 								name:name.to_string(),
 								kind:SymbolKind::Constant,
@@ -346,10 +366,10 @@ fn ExtractRustSymbolsFromLine(
 									name
 								),
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 			},
 
@@ -369,7 +389,7 @@ fn ExtractRustSymbolsFromLine(
 
 				if !name.is_empty() {
 					match line.find("static") {
-	Some(col) => {
+						Some(col) => {
 							symbols.push(SymbolInfo {
 								name:name.to_string(),
 								kind:SymbolKind::Variable,
@@ -381,10 +401,10 @@ fn ExtractRustSymbolsFromLine(
 									name
 								),
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 			},
 

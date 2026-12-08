@@ -314,7 +314,7 @@ impl UpdateManager {
 			Some(ref info) => {
 				// Verify minimum compatibility
 				match info.min_compatible_version {
-	Some(ref min_version) => {
+					Some(ref min_version) => {
 						let current_version = env!("CARGO_PKG_VERSION");
 
 						if UpdateManager::CompareVersions(
@@ -324,8 +324,9 @@ impl UpdateManager {
 						{
 							dev_log!(
 								"update",
-								"warn: [UpdateManager] Update requires minimum \
-								 version {} but current is {}. Skipping.",
+								"warn: [UpdateManager] Update requires \
+								 minimum version {} but current is {}. \
+								 Skipping.",
 								min_version,
 								current_version
 							);
@@ -339,10 +340,10 @@ impl UpdateManager {
 
 							return Ok(None);
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"update",
@@ -386,16 +387,17 @@ impl UpdateManager {
 				// Auto-download if configured
 				if config.AutoDownload {
 					match self.DownloadUpdate(info).await {
-	Err(e) => {
+						Err(e) => {
 							dev_log!(
 								"update",
-								"error: [UpdateManager] Auto-download failed: {}",
+								"error: [UpdateManager] Auto-download failed: \
+								 {}",
 								e
 							); // Don't fail the check, just log the error
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 				}
 			},
 
@@ -1018,7 +1020,7 @@ impl UpdateManager {
 
 				// Rollback to the backup
 				match self.RollbackToBackup(&backup_info).await {
-	Err(rollback_err) => {
+					Err(rollback_err) => {
 						dev_log!(
 							"update",
 							"error: [UpdateManager] Rollback also failed: {}",
@@ -1030,7 +1032,8 @@ impl UpdateManager {
 
 						status.installation_status =
 							InstallationStatus::Failed(format!(
-								"Installation failed and rollback failed: {} / {}",
+								"Installation failed and rollback failed: {} \
+								 / {}",
 								e, rollback_err
 							));
 
@@ -1054,11 +1057,13 @@ impl UpdateManager {
 							"Installation failed and rollback failed: {} / {}",
 							e, rollback_err
 						)));
-				
-	},
+					},
 
-	Ok(_) => {
-						dev_log!("update", "[UpdateManager] Rollback successful");
+					Ok(_) => {
+						dev_log!(
+							"update",
+							"[UpdateManager] Rollback successful"
+						);
 
 						let mut status = self.update_status.write().await;
 
@@ -1083,8 +1088,8 @@ impl UpdateManager {
 							"Installation failed, rollback successful: {}",
 							e
 						)));
-				
-	}}
+					},
+				}
 			},
 
 			Ok(_) => {},
@@ -2036,7 +2041,7 @@ impl UpdateManager {
 
 				// Verify file size matches expected
 				match Some(info.size) {
-	Some(expected_size) => {
+					Some(expected_size) => {
 						if metadata.len() != expected_size {
 							return Err(AirError::Configuration(format!(
 								"File size mismatch: expected {}, got {}",
@@ -2044,10 +2049,10 @@ impl UpdateManager {
 								metadata.len()
 							)));
 						}
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			},
 
 			None => {},

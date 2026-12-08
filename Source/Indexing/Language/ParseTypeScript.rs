@@ -125,18 +125,22 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("class") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Class,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -154,18 +158,22 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("interface") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Interface,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -184,18 +192,22 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("type") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::TypeParameter,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -213,18 +225,22 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("enum") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Enum,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -240,7 +256,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 				// Check for arrow functions: const name = () => {}
 				if !name.contains("=") {
 					match line.find("function") {
-	Some(col) => {
+						Some(col) => {
 							symbols.push(SymbolInfo {
 								name:name.to_string(),
 								kind:SymbolKind::Function,
@@ -252,10 +268,10 @@ fn ExtractTypeScriptSymbolsFromLine(
 									name
 								),
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 			}
 		},
@@ -334,7 +350,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 					};
 
 					match line.find(kw) {
-	Some(col) => {
+						Some(col) => {
 							symbols.push(SymbolInfo {
 								name:name.to_string(),
 								kind,
@@ -346,10 +362,10 @@ fn ExtractTypeScriptSymbolsFromLine(
 									name
 								),
 							});
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 				}
 			},
 
@@ -368,18 +384,22 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 			if !name.is_empty() {
 				match line.find("namespace") {
-	Some(col) => {
+					Some(col) => {
 						symbols.push(SymbolInfo {
 							name:name.to_string(),
 							kind:SymbolKind::Namespace,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		},
 
@@ -480,7 +500,7 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 	match line.find('<') {
 		Some(start) => {
 			match line.rfind('>') {
-	Some(end) => {
+				Some(end) => {
 					let content = &line[start + 1..end];
 
 					// Split by comma and trim
@@ -491,10 +511,10 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 							generics.push(trimmed.to_string());
 						}
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		None => {},

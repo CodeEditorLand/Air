@@ -57,7 +57,7 @@ fn DetectAppDataPrefix() -> Option<String> {
 			let Base = format!("{}/Library/Application Support", Home);
 
 			match std::fs::read_dir(&Base) {
-	Ok(Entries) => {
+				Ok(Entries) => {
 					for Entry in Entries.flatten() {
 						let Name = Entry.file_name();
 
@@ -69,10 +69,10 @@ fn DetectAppDataPrefix() -> Option<String> {
 							return Some(format!("{}/{}", Base, Name));
 						}
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		},
 
 		Err(_) => {},

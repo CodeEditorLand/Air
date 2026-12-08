@@ -383,13 +383,14 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match std::fs::read_to_string(file_path) {
 		Ok(content) => {
 			match content.lines().next() {
-	Some(first_line) => {
+				Some(first_line) => {
 					if first_line.starts_with("#!") {
 						let shebang_path =
 							first_line.split_whitespace().nth(1).unwrap_or("");
 
 						let lang =
-							match shebang_path.rsplit('/').next().unwrap_or("") {
+							match shebang_path.rsplit('/').next().unwrap_or("")
+							{
 								"bash" => "shellscript",
 
 								"sh" => "shellscript",
@@ -431,10 +432,10 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 
 						return Some(lang.to_string());
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Err(_) => {},
