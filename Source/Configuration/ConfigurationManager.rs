@@ -34,12 +34,12 @@ use super::{
 	AirConfiguration::{
 		AuthConfig,
 		DownloadConfig,
+		GrpcConfig,
 		IndexingConfig,
 		LoggingConfig,
 		PerformanceConfig,
 		Struct as AirConfig,
 		UpdateConfig,
-		gRPCConfig,
 	},
 	Schema::generate_schema,
 };
@@ -277,7 +277,7 @@ impl Struct {
 		self.ValidateProfile(&config.Profile)?;
 
 		// gRPC configuration validation
-		self.ValidategRPCConfig(&config.gRPC)?;
+		self.ValidateGrpcConfig(&config.gRPC)?;
 
 		// Authentication configuration validation
 		self.ValidateAuthConfig(&config.Authentication)?;
@@ -349,7 +349,7 @@ impl Struct {
 	}
 
 	/// Validate gRPC configuration with range checking
-	fn ValidategRPCConfig(&self, grpc:&gRPCConfig) -> Result<()> {
+	fn ValidateGrpcConfig(&self, grpc:&GrpcConfig) -> Result<()> {
 		// Validate bind address
 		if grpc.BindAddress.is_empty() {
 			return Err(AirError::Configuration(

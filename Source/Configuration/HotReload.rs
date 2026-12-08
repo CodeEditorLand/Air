@@ -267,9 +267,9 @@ pub trait ConfigValidator: Send + Sync {
 // =============================================================================
 
 /// Validator for gRPC configuration
-pub struct gRPCConfigValidator;
+pub struct GrpcConfigValidator;
 
-impl ConfigValidator for gRPCConfigValidator {
+impl ConfigValidator for GrpcConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.gRPC.BindAddress.is_empty() {
 			return Err(AirError::Configuration(
@@ -310,7 +310,7 @@ impl ConfigValidator for gRPCConfigValidator {
 		Ok(())
 	}
 
-	fn name(&self) -> &str { "gRPCConfigValidator" }
+	fn name(&self) -> &str { "GrpcConfigValidator" }
 
 	fn priority(&self) -> u32 {
 		100 // High priority - network configuration is critical
@@ -724,7 +724,7 @@ impl ConfigHotReload {
 	/// Get the default set of validators
 	fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
 		vec![
-			Box::new(gRPCConfigValidator),
+			Box::new(GrpcConfigValidator),
 			Box::new(AuthConfigValidator),
 			Box::new(UpdateConfigValidator),
 			Box::new(DownloadConfigValidator),
@@ -1676,7 +1676,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_validator_priority() {
-		let grpc = gRPCConfigValidator;
+		let grpc = GrpcConfigValidator;
 
 		let auth = AuthConfigValidator;
 
