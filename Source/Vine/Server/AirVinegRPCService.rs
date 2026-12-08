@@ -2929,11 +2929,16 @@ impl AirVinegRPCService {
 		let mut rollback_available = false;
 
 		for line in marker_content.lines() {
-			if let Some(value) = line.strip_prefix("timestamp=") {
-				timestamp = Some(value.to_string());
-			} else if line == "rollback_available=true" {
+			match line.strip_prefix("timestamp=") {
+	Some(value) => {
+					timestamp = Some(value.to_string());
+			
+	},
+
+	_ => if line == "rollback_available=true" {
 				rollback_available = true;
 			}
+}
 		}
 
 		if !rollback_available {
