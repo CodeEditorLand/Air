@@ -291,14 +291,14 @@ pub fn FindSymbolsMatching<'a>(
 			}
 
 			match line_range {
-	Some((start, end)) => {
+				Some((start, end)) => {
 					if s.line < start || s.line > end {
 						return false;
 					}
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 
 			true
 		})

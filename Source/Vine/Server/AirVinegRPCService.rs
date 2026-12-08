@@ -1716,12 +1716,12 @@ impl AirService for AirVinegRPCService {
 							),
 							reqwest::header::HeaderValue::from_str(&value),
 						) {
-	(Ok(header_name), Ok(header_value)) => {
+							(Ok(header_name), Ok(header_value)) => {
 								map.insert(header_name, header_value);
-						
-	},
+							},
 
-	_ => {}}
+							_ => {},
+						}
 					}
 
 					map
@@ -2104,24 +2104,21 @@ impl AirService for AirVinegRPCService {
 					};
 
 					// Get file size from metadata or filesystem
-					let size = match self.FileIndexer.GetFileInfo(r.path.clone()).await {
-	Ok(Some(metadata)) => {
-							metadata.size
-					
-	},
+					let size = match self
+						.FileIndexer
+						.GetFileInfo(r.path.clone())
+						.await
+					{
+						Ok(Some(metadata)) => metadata.size,
 
-	_ => match std::fs::metadata(&r.path) {
-	Ok(file_metadata) => {
-							file_metadata.len()
-					
-	},
+						_ => {
+							match std::fs::metadata(&r.path) {
+								Ok(file_metadata) => file_metadata.len(),
 
-	_ => {
-							0
-					
-	}
-}
-};
+								_ => 0,
+							}
+						},
+					};
 
 					file_results.push(FileResult {
 						path:r.path,
@@ -2930,15 +2927,16 @@ impl AirVinegRPCService {
 
 		for line in marker_content.lines() {
 			match line.strip_prefix("timestamp=") {
-	Some(value) => {
+				Some(value) => {
 					timestamp = Some(value.to_string());
-			
-	},
+				},
 
-	_ => if line == "rollback_available=true" {
-				rollback_available = true;
+				_ => {
+					if line == "rollback_available=true" {
+						rollback_available = true;
+					}
+				},
 			}
-}
 		}
 
 		if !rollback_available {

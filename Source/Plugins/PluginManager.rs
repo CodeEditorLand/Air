@@ -1074,16 +1074,16 @@ impl PluginManager {
 				ActualParts.get(i).unwrap_or(&"0").parse::<u32>(),
 				required_part.parse::<u32>(),
 			) {
-	(Ok(a), Ok(r)) => {
+				(Ok(a), Ok(r)) => {
 					if a > r {
 						return true;
 					} else if a < r {
 						return false;
 					}
-			
-	},
+				},
 
-	_ => {}}
+				_ => {},
+			}
 		}
 
 		true

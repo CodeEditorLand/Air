@@ -683,7 +683,7 @@ fn FindMatchesWithContext(
 		let line_number = line_idx as u32 + 1;
 
 		match search_in(line) {
-	Some((match_start, match_end)) => {
+			Some((match_start, match_end)) => {
 				// Get context lines (2 before, 2 after)
 				let context_start = line_idx.saturating_sub(2);
 
@@ -707,10 +707,10 @@ fn FindMatchesWithContext(
 					context_before,
 					context_after,
 				});
-		
-	},
+			},
 
-	_ => {}}
+			_ => {},
+		}
 	}
 
 	matches
