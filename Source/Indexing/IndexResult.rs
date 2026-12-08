@@ -2,13 +2,13 @@
 //!
 //! ## What this is
 //!
-//! The per-run result: how many files were indexed, how large they were, how long
-//! it took, how many symbols came out and how many files failed.
+//! The per-run result: how many files were indexed, how large they were, how
+//! long it took, how many symbols came out and how many files failed.
 //!
 //! ## What it refuses
 //!
-//! - A hidden failure count: `files_with_errors` is part of the result, so a run
-//!   that half-failed cannot be mistaken for a clean one.
+//! - A hidden failure count: `files_with_errors` is part of the result, so a
+//!   run that half-failed cannot be mistaken for a clean one.
 
 pub mod Statistics;
 
