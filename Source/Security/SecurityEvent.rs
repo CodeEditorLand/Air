@@ -1,3 +1,13 @@
+//! # Security::SecurityEvent: one audit entry
+//!
+//! ## What this is
+//!
+//! When a security event happened, what kind it was, how severe, and the context that explains it.
+//!
+//! ## What it refuses
+//!
+//! - An undated entry: `Timestamp` is required, so the audit history cannot contain an event that cannot be placed in time.
+
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};

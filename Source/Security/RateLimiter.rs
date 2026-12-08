@@ -1,3 +1,14 @@
+//! # Security::RateLimiter: per-IP and per-client buckets
+//!
+//! ## What this is
+//!
+//! Tracks allowance in separate token buckets for each IP and each client, and sweeps idle buckets on an interval.
+//!
+//! ## What it refuses
+//!
+//! - A shared budget: the IP and client maps are distinct, so one client's burst does not consume another's allowance.
+//! - An unbounded map: idle buckets are swept every five minutes, so a long-running daemon does not accumulate one entry per address it has ever seen.
+
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use tokio::sync::RwLock;

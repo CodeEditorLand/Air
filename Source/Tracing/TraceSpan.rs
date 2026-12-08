@@ -1,3 +1,13 @@
+//! # Tracing::TraceSpan: one span in a trace
+//!
+//! ## What this is
+//!
+//! A span's identity - its own id, its trace, its optional parent - together with the operation it covers, its status and the events inside it.
+//!
+//! ## What it refuses
+//!
+//! - An orphan span: the trace id and the optional parent id travel with the span, so a span can be placed in its trace even when it is the root.
+
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};

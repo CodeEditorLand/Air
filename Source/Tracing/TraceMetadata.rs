@@ -1,3 +1,13 @@
+//! # Tracing::TraceMetadata: the identity of a trace
+//!
+//! ## What this is
+//!
+//! A trace's id, the id of its root span, and its current status.
+//!
+//! ## What it refuses
+//!
+//! - An anonymous trace: the trace and root-span ids are part of the record, so a trace can be joined across processes rather than inferred from timing.
+
 use serde::{Deserialize, Serialize};
 
 use crate::Tracing::TraceStatus::TraceStatus;

@@ -1,3 +1,14 @@
+//! # Security::SecureBytes: a buffer that wipes itself
+//!
+//! ## What this is
+//!
+//! A byte buffer holding a secret, which zeroizes its memory when dropped and compares in constant time.
+//!
+//! ## What it refuses
+//!
+//! - A lingering copy: `Zeroize` on drop wipes the buffer, so the secret does not survive the value that held it.
+//! - A timing leak: comparison goes through `ConstantTimeEq`, so a wrong secret does not reveal how far it matched.
+
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroize;
 use subtle::ConstantTimeEq;

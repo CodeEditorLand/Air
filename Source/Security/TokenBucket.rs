@@ -1,3 +1,13 @@
+//! # Security::TokenBucket: the allowance behind a rate limit
+//!
+//! ## What this is
+//!
+//! The tokens a caller has left, the bucket's capacity, and the rate at which it refills.
+//!
+//! ## What it refuses
+//!
+//! - A hard cliff: the bucket refills over time rather than resetting on a boundary, so a client that paces itself is not punished for an earlier burst.
+
 /// Rate limit bucket for token bucket algorithm
 #[derive(Debug, Clone)]
 pub(crate) struct TokenBucket {

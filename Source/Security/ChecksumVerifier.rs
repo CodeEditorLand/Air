@@ -1,3 +1,13 @@
+//! # Security::ChecksumVerifier: verify a file against its digest
+//!
+//! ## What this is
+//!
+//! Computes a file's SHA-256 and compares it with the expected digest.
+//!
+//! ## What it refuses
+//!
+//! - A timing leak: the comparison is constant-time, so a wrong digest does not reveal how far it matched.
+
 use std::path::Path;
 
 use sha2::{Digest, Sha256};

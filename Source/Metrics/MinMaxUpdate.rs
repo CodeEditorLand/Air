@@ -1,3 +1,13 @@
+//! # Metrics::MinMaxUpdate: update a min/max pair
+//!
+//! ## What this is
+//!
+//! Updates a minimum and a maximum from one observation, using atomics rather than a lock.
+//!
+//! ## What it refuses
+//!
+//! - An unsynchronised write: both extremes are `AtomicU64`, so the helper updates them without a lock and without a torn 64-bit read.
+
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Helper function to update min/max values atomically
