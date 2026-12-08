@@ -1,3 +1,15 @@
+//! # Configuration::Tests: the configuration tests
+//!
+//! ## What this is
+//!
+//! Covers the default configuration, profile defaults, path expansion, and
+//! address and URL validation.
+//!
+//! ## What it refuses
+//!
+//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
+//!   compiles only under test and never enters the binary.
+
 use super::*;
 
 #[cfg(test)]

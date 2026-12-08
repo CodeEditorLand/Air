@@ -1,3 +1,15 @@
+//! # Security::SecurityTests: the security tests
+//!
+//! ## What this is
+//!
+//! Covers the rate limiter, checksum verification, secure storage,
+//! constant-time comparison and the auditor.
+//!
+//! ## What it refuses
+//!
+//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
+//!   compiles only under test and never enters the binary.
+
 #[cfg(test)]
 mod Test {
 

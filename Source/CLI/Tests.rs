@@ -1,3 +1,14 @@
+//! # CLI::Tests: the command-line parsing tests
+//!
+//! ## What this is
+//!
+//! Covers parsing of the status command and of `config set`.
+//!
+//! ## What it refuses
+//!
+//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
+//!   compiles only under test and never enters the binary.
+
 #[cfg(test)]
 mod Test {
 
