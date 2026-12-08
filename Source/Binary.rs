@@ -2503,13 +2503,17 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				interval.tick().await;
 
 				// Update resource usage with error handling
-				if let Err(e) = AppState.UpdateResourceUsage().await {
-					dev_log!(
-						"lifecycle",
-						"warn: [ConnectionMonitor] Failed to update resource \
-						 usage: {}",
-						e
-					);
+				match AppState.UpdateResourceUsage().await {
+					Err(e) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [ConnectionMonitor] Failed to update \
+							 resource usage: {}",
+							e
+						);
+					},
+
+					Ok(_) => {},
 				}
 
 				// Get resource metrics
@@ -2807,12 +2811,16 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Release daemon lock
 	dev_log!("lifecycle", "[Shutdown] Releasing daemon lock...");
 
-	if let Err(e) = daemon_manager.ReleaseLock().await {
-		dev_log!(
-			"lifecycle",
-			"warn: [Shutdown] Failed to release daemon lock: {}",
-			e
-		);
+	match daemon_manager.ReleaseLock().await {
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [Shutdown] Failed to release daemon lock: {}",
+				e
+			);
+		},
+
+		Ok(_) => {},
 	}
 
 	dev_log!("lifecycle", "[Shutdown] All services stopped");
