@@ -2388,7 +2388,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let file_indexer:std::sync::Arc<FileIndexer> = match tokio::time::timeout(
 		Duration::from_secs(10),
-		FileIndexer::new(AppState.clone()),
+		FileIndexer::New(AppState.clone()),
 	)
 	.await
 	{

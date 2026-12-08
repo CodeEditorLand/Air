@@ -1,3 +1,14 @@
+//! # Configuration::AirConfiguration: the configuration schema
+//!
+//! ## What this is
+//!
+//! The whole stored configuration: schema version, profile, and the authentication, updates, downloader, indexing, logging, performance and gRPC sections, each with its own defaults.
+//!
+//! ## What it refuses
+//!
+//! - A configuration without a version: `SchemaVersion` travels with the value, so a stored configuration can be migrated rather than guessed at.
+//! - A profile-less configuration: `Profile` names the profile it was built for, so a default can be traced back to the profile that supplied it.
+
 use serde::{Deserialize, Serialize};
 
 // =============================================================================

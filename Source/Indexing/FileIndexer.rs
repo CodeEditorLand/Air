@@ -1,3 +1,14 @@
+//! # Indexing::FileIndexer: build and query the file index
+//!
+//! ## What this is
+//!
+//! Walks a directory into the index, records the symbols it finds, answers searches by file name and by symbol, and reports index statistics.
+//!
+//! ## What it refuses
+//!
+//! - A damaged index read as an empty one: `RecoverFromCorruption` is an explicit recovery path, so corruption is repaired rather than silently presenting as "nothing indexed".
+//! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is not indexed is an error rather than a defaulted entry.
+
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use tokio::sync::{Mutex, RwLock};
@@ -81,7 +92,7 @@ impl FileIndexer {
 	/// - Existing index loading or fresh creation
 	/// - Index corruption detection
 	/// - Service status initialization
-	pub async fn new(
+	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
 		let config = &AppState.Configuration.Indexing;
@@ -444,7 +455,7 @@ impl FileIndexer {
 	}
 
 	/// Recover corrupted index
-	pub async fn recover_from_corruption(&self) -> Result<()> {
+	pub async fn RecoverFromCorruption(&self) -> Result<()> {
 		dev_log!(
 			"indexing",
 			"[FileIndexer] Recovering from corrupted index..."
