@@ -1,3 +1,16 @@
+//! # HealthCheck::HealthStatistics: the health tally
+//!
+//! ## What this is
+//!
+//! How many services exist and how they are split across healthy, degraded and
+//! unhealthy, plus the number of checks run, the average response time and the
+//! success rate.
+//!
+//! ## What it refuses
+//!
+//! - A rate without its base: `TotalChecks` travels with `SuccessRate`, so a
+//!   percentage cannot be quoted without the number of checks behind it.
+
 use serde::{Deserialize, Serialize};
 
 /// Health statistics

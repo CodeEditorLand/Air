@@ -1,3 +1,17 @@
+//! # HealthCheck::PerformanceIndicators: how the system is degrading
+//!
+//! ## What this is
+//!
+//! Latency at the 99th and 95th percentile, throughput, error rate, the resulting
+//! degradation level, and which service is the bottleneck if one is identifiable.
+//!
+//! ## What it refuses
+//!
+//! - An unexplained level: `DegradationLevel` travels with the measurements that
+//!   produced it, so the verdict can be checked against the numbers.
+//! - A guessed bottleneck: `BottleneckService` stays `None` when no single service
+//!   is responsible, rather than naming one arbitrarily.
+
 use serde::{Deserialize, Serialize};
 
 use super::DegradationLevel::DegradationLevel;
