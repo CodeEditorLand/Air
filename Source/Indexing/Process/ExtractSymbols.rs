@@ -270,24 +270,25 @@ pub fn FindSymbolsMatching<'a>(
 		.iter()
 		.filter(|s| {
 			match name_pattern {
-	Some(pattern) => {
-					if !s.name.to_lowercase().contains(&pattern.to_lowercase()) {
+				Some(pattern) => {
+					if !s.name.to_lowercase().contains(&pattern.to_lowercase())
+					{
 						return false;
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match kind {
-	Some(k) => {
+				Some(k) => {
 					if s.kind != *k {
 						return false;
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			if let Some((start, end)) = line_range {
 				if s.line < start || s.line > end {

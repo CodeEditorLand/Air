@@ -58,27 +58,28 @@ impl Struct {
 		let events = self.events.read().await;
 
 		let mut filtered:Vec<SecurityEvent> = match event_type {
-	Some(evt_type) => {
-				events.iter().filter(|e| e.EventType == evt_type).cloned().collect()
-		
-	},
+			Some(evt_type) => {
+				events
+					.iter()
+					.filter(|e| e.EventType == evt_type)
+					.cloned()
+					.collect()
+			},
 
-	None => {
-				events.clone()
-		
-	}};
+			None => events.clone(),
+		};
 
 		// Reverse to get most recent first
 		filtered.reverse();
 
 		// Apply limit
 		match limit {
-	Some(limit) => {
+			Some(limit) => {
 				filtered.truncate(limit);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		filtered
 	}

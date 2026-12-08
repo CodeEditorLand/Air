@@ -4,7 +4,8 @@
 //! daemon, including configuration, service status, resource tracking, and
 //! connection management.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod ApplicationState;
 

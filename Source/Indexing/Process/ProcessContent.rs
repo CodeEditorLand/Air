@@ -102,7 +102,7 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 /// Detect MIME type with comprehensive file type detection
 pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
-	Some(extension) => {
+		Some(extension) => {
 			match extension.to_string_lossy().to_lowercase().as_str() {
 				"rs" => "text/x-rust".to_string(),
 
@@ -227,14 +227,13 @@ pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
 					DetectMimeTypeFromContent(content)
 				},
 			}
-	
-	},
+		},
 
-	None => {
+		None => {
 			// No extension, try content-based detection
 			DetectMimeTypeFromContent(content)
-	
-	}}
+		},
+	}
 }
 
 /// Detect MIME type from content (magic numbers)
@@ -266,173 +265,176 @@ fn DetectMimeTypeFromContent(content:&[u8]) -> String {
 /// Detect programming language from file extension and shebang
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match file_path.extension() {
-	Some(extension) => {
-			let lang = match extension.to_string_lossy().to_lowercase().as_str() {
-				"rs" => "rust",
+		Some(extension) => {
+			let lang =
+				match extension.to_string_lossy().to_lowercase().as_str() {
+					"rs" => "rust",
 
-				"ts" | "tsx" => "typescript",
+					"ts" | "tsx" => "typescript",
 
-				"js" | "jsx" | "mjs" | "cjs" => "javascript",
+					"js" | "jsx" | "mjs" | "cjs" => "javascript",
 
-				"json" | "jsonc" | "graphqlconfig" | "graphqlrc" | "lock" => "json",
+					"json" | "jsonc" | "graphqlconfig" | "graphqlrc"
+					| "lock" => "json",
 
-				"toml" | "graphqlconfig.toml" | "graphqlrc.toml" => "toml",
+					"toml" | "graphqlconfig.toml" | "graphqlrc.toml" => "toml",
 
-				"yaml" | "yml" | "graphqlconfig.yaml" | "graphqlrc.yaml"
-				| "graphqlrc.yml" => "yaml",
+					"yaml" | "yml" | "graphqlconfig.yaml"
+					| "graphqlrc.yaml" | "graphqlrc.yml" => "yaml",
 
-				"md" | "mdx" => "markdown",
+					"md" | "mdx" => "markdown",
 
-				"txt" => "plaintext",
+					"txt" => "plaintext",
 
-				"html" | "htm" => "html",
+					"html" | "htm" => "html",
 
-				"css" => "css",
+					"css" => "css",
 
-				"scss" => "scss",
+					"scss" => "scss",
 
-				"sass" => "sass",
+					"sass" => "sass",
 
-				"less" => "less",
+					"less" => "less",
 
-				"xml" => "xml",
+					"xml" => "xml",
 
-				"py" => "python",
+					"py" => "python",
 
-				"java" => "java",
+					"java" => "java",
 
-				"go" => "go",
+					"go" => "go",
 
-				"sh" | "bash" => "shellscript",
+					"sh" | "bash" => "shellscript",
 
-				"zsh" => "shellscript",
+					"zsh" => "shellscript",
 
-				"fish" => "fish",
+					"fish" => "fish",
 
-				"rb" => "ruby",
+					"rb" => "ruby",
 
-				"php" => "php",
+					"php" => "php",
 
-				"swift" => "swift",
+					"swift" => "swift",
 
-				"kt" | "kts" => "kotlin",
+					"kt" | "kts" => "kotlin",
 
-				"scala" => "scala",
+					"scala" => "scala",
 
-				"cpp" | "cc" | "cxx" | "hpp" | "hxx" => "cpp",
+					"cpp" | "cc" | "cxx" | "hpp" | "hxx" => "cpp",
 
-				"c" | "h" => "c",
+					"c" | "h" => "c",
 
-				"cs" => "csharp",
+					"cs" => "csharp",
 
-				"vb" => "vb",
+					"vb" => "vb",
 
-				"f#" | "fs" | "fsi" | "fsx" => "fsharp",
+					"f#" | "fs" | "fsi" | "fsx" => "fsharp",
 
-				"r" | "rmd" => "r",
+					"r" | "rmd" => "r",
 
-				"jl" => "julia",
+					"jl" => "julia",
 
-				"lua" => "lua",
+					"lua" => "lua",
 
-				"pl" => "perl",
+					"pl" => "perl",
 
-				"ps1" | "psm1" | "psd1" => "powershell",
+					"ps1" | "psm1" | "psd1" => "powershell",
 
-				"sql" => "sql",
+					"sql" => "sql",
 
-				"graphql" | "gql" | "graphqls" => "graphql",
+					"graphql" | "gql" | "graphqls" => "graphql",
 
-				"proto" => "protobuf",
+					"proto" => "protobuf",
 
-				"wasm" => "wasm",
+					"wasm" => "wasm",
 
-				"wat" => "wat",
+					"wat" => "wat",
 
-				"clj" | "cljs" | "cljc" | "edn" => "clojure",
+					"clj" | "cljs" | "cljc" | "edn" => "clojure",
 
-				"hs" | "lhs" => "haskell",
+					"hs" | "lhs" => "haskell",
 
-				"erl" | "hrl" => "erlang",
+					"erl" | "hrl" => "erlang",
 
-				"ex" | "exs" => "elixir",
+					"ex" | "exs" => "elixir",
 
-				"dart" => "dart",
+					"dart" => "dart",
 
-				"nim" => "nim",
+					"nim" => "nim",
 
-				"v" => "v",
+					"v" => "v",
 
-				"zig" => "zig",
+					"zig" => "zig",
 
-				"odin" => "odin",
+					"odin" => "odin",
 
-				"mojo" => "mojo",
+					"mojo" => "mojo",
 
-				_ => return None,
-			};
+					_ => return None,
+				};
 
 			return Some(lang.to_string());
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Try to detect from shebang
 	match std::fs::read_to_string(file_path) {
-	Ok(content) => {
+		Ok(content) => {
 			if let Some(first_line) = content.lines().next() {
 				if first_line.starts_with("#!") {
 					let shebang_path =
 						first_line.split_whitespace().nth(1).unwrap_or("");
 
-					let lang = match shebang_path.rsplit('/').next().unwrap_or("") {
-						"bash" => "shellscript",
+					let lang =
+						match shebang_path.rsplit('/').next().unwrap_or("") {
+							"bash" => "shellscript",
 
-						"sh" => "shellscript",
+							"sh" => "shellscript",
 
-						"zsh" => "shellscript",
+							"zsh" => "shellscript",
 
-						"fish" => "fish",
+							"fish" => "fish",
 
-						"python" | "python2" | "python3" => "python",
+							"python" | "python2" | "python3" => "python",
 
-						"node" => "javascript",
+							"node" => "javascript",
 
-						"ruby" => "ruby",
+							"ruby" => "ruby",
 
-						"perl" => "perl",
+							"perl" => "perl",
 
-						"php" => "php",
+							"php" => "php",
 
-						"lua" => "lua",
+							"lua" => "lua",
 
-						"r" | "Rscript" => "r",
+							"r" | "Rscript" => "r",
 
-						"julia" => "julia",
+							"julia" => "julia",
 
-						"rust" | "rustc" => "rust",
+							"rust" | "rustc" => "rust",
 
-						"go" => "go",
+							"go" => "go",
 
-						"java" => "java",
+							"java" => "java",
 
-						"scala" | "scalac" => "scala",
+							"scala" | "scalac" => "scala",
 
-						"kotlin" | "kotlinc" => "kotlin",
+							"kotlin" | "kotlinc" => "kotlin",
 
-						"swift" => "swift",
+							"swift" => "swift",
 
-						_ => return None,
-					};
+							_ => return None,
+						};
 
 					return Some(lang.to_string());
 				}
 			}
-	
-	},
+		},
 
-	Err(_) => {}}
+		Err(_) => {},
+	}
 
 	None
 }

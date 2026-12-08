@@ -311,13 +311,15 @@ impl UpdateManager {
 		};
 
 		match update_info {
-	Some(ref info) => {
+			Some(ref info) => {
 				// Verify minimum compatibility
 				if let Some(ref min_version) = info.min_compatible_version {
 					let current_version = env!("CARGO_PKG_VERSION");
 
-					if UpdateManager::CompareVersions(current_version, min_version)
-						< 0
+					if UpdateManager::CompareVersions(
+						current_version,
+						min_version,
+					) < 0
 					{
 						dev_log!(
 							"update",
@@ -387,10 +389,9 @@ impl UpdateManager {
 						); // Don't fail the check, just log the error
 					}
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("update", "[UpdateManager] No updates available");
 
 				// Update status
@@ -415,8 +416,8 @@ impl UpdateManager {
 					None,
 				)
 				.await;
-		
-	}}
+			},
+		}
 
 		Ok(update_info)
 	}
@@ -694,12 +695,12 @@ impl UpdateManager {
 						let mut sessions = self.download_sessions.write().await;
 
 						match sessions.get_mut(&session_id) {
-	Some(session) => {
+							Some(session) => {
 								session.downloaded_bytes = downloaded;
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 					}
 				},
 
@@ -772,7 +773,7 @@ impl UpdateManager {
 
 		// Verify cryptographic signature if provided
 		match update_info.signature {
-	Some(ref signature) => {
+			Some(ref signature) => {
 				{
 					let mut status = self.update_status.write().await;
 
@@ -781,10 +782,10 @@ impl UpdateManager {
 				}
 
 				self.VerifySignature(&temp_path, signature).await?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Move temp file to final location (atomic)
 		if temp_path.exists() {
@@ -801,12 +802,12 @@ impl UpdateManager {
 			let mut sessions = self.download_sessions.write().await;
 
 			match sessions.get_mut(&session_id) {
-	Some(session) => {
+				Some(session) => {
 					session.complete = true;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// Update status to completed
@@ -904,7 +905,7 @@ impl UpdateManager {
 
 		// Verify signature if provided
 		match update_info.signature {
-	Some(ref signature) => {
+			Some(ref signature) => {
 				{
 					let mut status = self.update_status.write().await;
 
@@ -913,10 +914,10 @@ impl UpdateManager {
 				}
 
 				self.VerifySignature(&file_path, signature).await?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Create backup before applying update
 		{
@@ -991,7 +992,7 @@ impl UpdateManager {
 		};
 
 		match result {
-	Err(e) => {
+			Err(e) => {
 				dev_log!(
 					"update",
 					"error: [UpdateManager] Installation failed, initiating \
@@ -1003,11 +1004,13 @@ impl UpdateManager {
 				{
 					let mut status = self.update_status.write().await;
 
-					status.installation_status = InstallationStatus::RollingBack;
+					status.installation_status =
+						InstallationStatus::RollingBack;
 				}
 
 				// Rollback to the backup
-				if let Err(rollback_err) = self.RollbackToBackup(&backup_info).await
+				if let Err(rollback_err) =
+					self.RollbackToBackup(&backup_info).await
 				{
 					dev_log!(
 						"update",
@@ -1024,8 +1027,9 @@ impl UpdateManager {
 							e, rollback_err
 						));
 
-					status.last_error =
-						Some(format!("Installation failed and rollback failed"));
+					status.last_error = Some(format!(
+						"Installation failed and rollback failed"
+					));
 
 					self.record_telemetry(
 						"install",
@@ -1048,9 +1052,11 @@ impl UpdateManager {
 
 					let mut status = self.update_status.write().await;
 
-					status.installation_status = InstallationStatus::Failed(
-						format!("Installation failed, rollback successful: {}", e),
-					);
+					status.installation_status =
+						InstallationStatus::Failed(format!(
+							"Installation failed, rollback successful: {}",
+							e
+						));
 
 					status.last_error = Some(e.to_string());
 
@@ -1068,10 +1074,10 @@ impl UpdateManager {
 						e
 					)));
 				}
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Update successful - add to rollback history
 		{
@@ -1082,14 +1088,15 @@ impl UpdateManager {
 			// Keep only max_versions
 			while history.versions.len() > history.max_versions {
 				match history.versions.pop() {
-	Some(old_backup) => {
+					Some(old_backup) => {
 						// Clean up old backup directory
-						let _ = tokio::fs::remove_dir_all(&old_backup.backup_path)
-							.await;
-				
-	},
+						let _ =
+							tokio::fs::remove_dir_all(&old_backup.backup_path)
+								.await;
+					},
 
-	None => {}}
+					None => {},
+				}
 			}
 		}
 
@@ -1993,9 +2000,10 @@ impl UpdateManager {
 
 		// Verify checksums if UpdateInfo is provided
 		match update_info {
-	Some(info) => {
+			Some(info) => {
 				if !info.checksum.is_empty() {
-					let actual_checksum = self.CalculateFileChecksum(&path).await?;
+					let actual_checksum =
+						self.CalculateFileChecksum(&path).await?;
 
 					if actual_checksum != info.checksum {
 						return Err(AirError::Configuration(format!(
@@ -2025,10 +2033,10 @@ impl UpdateManager {
 						)));
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(true)
 	}
@@ -2239,18 +2247,19 @@ impl UpdateManager {
 			.arg("detach")
 			.arg(&MountPoint)
 			.output()
-			.await {
-	Err(Error) => {
+			.await
+		{
+			Err(Error) => {
 				dev_log!(
 					"update",
 					"warn: [UpdateManager] could not detach {:?}: {}",
 					MountPoint,
 					Error
 				);
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		Ok(())
 	}
@@ -2300,7 +2309,7 @@ impl UpdateManager {
 			file_path,
 			std::fs::Permissions::from_mode(0o755),
 		) {
-	Err(Error) => {
+			Err(Error) => {
 				dev_log!(
 					"update",
 					"warn: [UpdateManager] cannot make {:?} executable ({}); \
@@ -2310,10 +2319,10 @@ impl UpdateManager {
 				);
 
 				return Ok(());
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		match tokio::fs::rename(file_path, &Current).await {
 			Ok(()) => {
@@ -2557,25 +2566,24 @@ impl UpdateManager {
 		#[cfg(debug_assertions)]
 		{
 			match serde_json::to_string(&telemetry) {
-	Ok(telemetry_json) => {
+				Ok(telemetry_json) => {
 					dev_log!(
 						"update",
 						"[UpdateManager] Telemetry data: {}",
 						telemetry_json
 					); // In development, we log telemetry data
 
-				// In a production implementation, this would send to an
-				// analytics endpoint
-			
-	},
+					// In a production implementation, this would send to an
+					// analytics endpoint
+				},
 
-	Err(_) => {
+				Err(_) => {
 					dev_log!(
 						"update",
 						"error: [UpdateManager] Failed to serialize telemetry"
 					);
-			
-	}}
+				},
+			}
 		}
 
 		// In production builds, no telemetry is sent at all
@@ -2712,17 +2720,17 @@ impl UpdateManager {
 		for session in sessions.values() {
 			if session.temp_path.exists() {
 				match tokio::fs::remove_file(&session.temp_path).await {
-	Err(e) => {
+					Err(e) => {
 						dev_log!(
 							"update",
-							"warn: [UpdateManager] Failed to remove partial file: \
-							 {}",
+							"warn: [UpdateManager] Failed to remove partial \
+							 file: {}",
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 
 				dev_log!(
 					"update",
@@ -3084,17 +3092,19 @@ impl UpdateManager {
 		let mut task_handle = self.background_task.lock().await;
 
 		match task_handle.take() {
-	Some(handle) => {
+			Some(handle) => {
 				handle.abort();
 
 				dev_log!("update", "[UpdateManager] Background task aborted");
-		
-	},
+			},
 
-	None => {
-				dev_log!("update", "[UpdateManager] No background task to stop");
-		
-	}}
+			None => {
+				dev_log!(
+					"update",
+					"[UpdateManager] No background task to stop"
+				);
+			},
+		}
 	}
 
 	/// Format byte count to human-readable string

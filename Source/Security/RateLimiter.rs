@@ -83,7 +83,7 @@ impl Struct {
 		let buckets = self.ip_buckets.read().await;
 
 		match buckets.get(ip) {
-	Some(bucket) => {
+			Some(bucket) => {
 				RateLimitStatus {
 					remaining_tokens:bucket.tokens as u32,
 
@@ -91,10 +91,9 @@ impl Struct {
 
 					refill_rate:bucket.refill_rate as u32,
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				RateLimitStatus {
 					remaining_tokens:self.config.burst_capacity,
 
@@ -102,8 +101,8 @@ impl Struct {
 
 					refill_rate:self.config.requests_per_second_ip,
 				}
-		
-	}}
+			},
+		}
 	}
 
 	/// Get current rate limit status for client
@@ -111,7 +110,7 @@ impl Struct {
 		let buckets = self.client_buckets.read().await;
 
 		match buckets.get(client_id) {
-	Some(bucket) => {
+			Some(bucket) => {
 				RateLimitStatus {
 					remaining_tokens:bucket.tokens as u32,
 
@@ -119,10 +118,9 @@ impl Struct {
 
 					refill_rate:bucket.refill_rate as u32,
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				RateLimitStatus {
 					remaining_tokens:self.config.burst_capacity,
 
@@ -130,8 +128,8 @@ impl Struct {
 
 					refill_rate:self.config.requests_per_second_client,
 				}
-		
-	}}
+			},
+		}
 	}
 
 	/// Clean up old buckets

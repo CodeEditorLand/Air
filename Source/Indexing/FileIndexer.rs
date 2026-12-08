@@ -257,19 +257,20 @@ impl FileIndexer {
 
 					// Index content for search
 					match UpdateFileContent(&mut index, &file_path, &metadata)
-							.await {
-	Err(e) => {
+						.await
+					{
+						Err(e) => {
 							dev_log!(
 								"indexing",
-								"warn: [FileIndexer] Failed to index content for \
-								 {}: {}",
+								"warn: [FileIndexer] Failed to index content \
+								 for {}: {}",
 								file_path.display(),
 								e
 							);
-					
-	},
+						},
 
-	Ok(_) => {}}
+						Ok(_) => {},
+					}
 
 					// Index symbols
 					index
@@ -424,12 +425,12 @@ impl FileIndexer {
 
 		for metadata in index.files.values() {
 			match &metadata.language {
-	Some(lang) => {
+				Some(lang) => {
 					*language_counts.entry(lang.clone()).or_insert(0) += 1;
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		Ok(IndexStatistics {

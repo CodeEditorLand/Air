@@ -748,12 +748,12 @@ impl ConfigHotReload {
 		let mut watcher = RecommendedWatcher::new(
 			move |res:NotifyResult<Event>| {
 				match res {
-	Ok(event) => {
+					Ok(event) => {
 						let _ = tx.blocking_send(event);
-				
-	},
+					},
 
-	Err(_) => {}}
+					Err(_) => {},
+				}
 			},
 			notify::Config::default(),
 		)
@@ -820,12 +820,12 @@ impl ConfigHotReload {
 		*self.enabled.write().await = false;
 
 		match self.watcher.take() {
-	Some(watcher) => {
+			Some(watcher) => {
 				drop(watcher);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		dev_log!("config", "[HotReload] File watching disabled");
 
@@ -857,14 +857,14 @@ impl ConfigHotReload {
 					let mut last_change = last_change_time.write().await;
 
 					match *last_change {
-	Some(last) => {
+						Some(last) => {
 							if now.duration_since(last) < debounce_delay {
 								continue; // Skip, too soon since last change
 							}
-					
-	},
+						},
 
-	None => {}}
+						None => {},
+					}
 
 					*last_change = Some(now);
 				}
@@ -995,16 +995,16 @@ impl ConfigHotReload {
 			);
 
 			match self.Rollback().await {
-	Err(rollback_err) => {
+				Err(rollback_err) => {
 					dev_log!(
 						"config",
 						"error: [HotReload] Rollback also failed: {}",
 						rollback_err
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		Err(error)
@@ -1016,7 +1016,7 @@ impl ConfigHotReload {
 		let content = fs::read_to_string(&self.config_path).await;
 
 		match content {
-	Err(e) => {
+			Err(e) => {
 				let mut stats = self.stats.write().await;
 
 				stats.parse_errors += 1;
@@ -1025,10 +1025,10 @@ impl ConfigHotReload {
 					"Failed to read config file: {}",
 					e
 				)));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		let content = content.unwrap();
 
@@ -1036,7 +1036,7 @@ impl ConfigHotReload {
 			toml::from_str(&content);
 
 		match new_config {
-	Err(e) => {
+			Err(e) => {
 				let mut stats = self.stats.write().await;
 
 				stats.parse_errors += 1;
@@ -1045,10 +1045,10 @@ impl ConfigHotReload {
 					"Failed to parse config file: {}",
 					e
 				)));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		let new_config = new_config.unwrap();
 
@@ -1063,7 +1063,7 @@ impl ConfigHotReload {
 		let current_hash = self.last_config_hash.read().await.clone();
 
 		match current_hash {
-	Some(ref hash) => {
+			Some(ref hash) => {
 				if hash == &new_hash {
 					dev_log!(
 						"config",
@@ -1072,10 +1072,10 @@ impl ConfigHotReload {
 
 					return Ok(());
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Atomically swap configurations
 		let old_config = self.active_config.read().await.clone();
@@ -1158,12 +1158,13 @@ impl ConfigHotReload {
 			let result = validator.validate(config);
 
 			match result {
-	Err(e) => {
+				Err(e) => {
 					let mut stats = self.stats.write().await;
 
 					stats.validation_errors += 1;
 
-					stats.last_error = Some(format!("{}: {}", validator.name(), e));
+					stats.last_error =
+						Some(format!("{}: {}", validator.name(), e));
 
 					dev_log!(
 						"config",
@@ -1177,10 +1178,10 @@ impl ConfigHotReload {
 						validator.name(),
 						e
 					)));
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 
 			dev_log!("config", "validator '{}' passed", validator.name());
 		}
@@ -1524,19 +1525,23 @@ impl ConfigHotReload {
 					};
 
 					match old_map.get(key) {
-	Some(old_val) => {
-							Self::DiffJSON(&new_prefix, old_val, new_val, changes);
-					
-	},
+						Some(old_val) => {
+							Self::DiffJSON(
+								&new_prefix,
+								old_val,
+								new_val,
+								changes,
+							);
+						},
 
-	None => {
+						None => {
 							changes.push(ConfigChange {
 								path:new_prefix,
 								old_value:serde_json::Value::Null,
 								new_value:new_val.clone(),
 							});
-					
-	}}
+						},
+					}
 				}
 			},
 
@@ -1561,15 +1566,10 @@ impl ConfigHotReload {
 		let history = self.change_history.read().await;
 
 		match limit {
-	Some(limit) => {
-				history.iter().rev().take(limit).cloned().collect()
-		
-	},
+			Some(limit) => history.iter().rev().take(limit).cloned().collect(),
 
-	None => {
-				history.iter().rev().cloned().collect()
-		
-	}}
+			None => history.iter().rev().cloned().collect(),
+		}
 	}
 
 	/// Get last reload timestamp

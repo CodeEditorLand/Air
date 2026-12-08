@@ -233,9 +233,9 @@ impl CircuitBreaker {
 				let Count = *SuccessCount;
 
 				// Release the write guard before transitioning: TransitionState
-				// calls ValidateState, which reads this same lock. A tokio RwLock
-				// is not reentrant, so holding the write guard across that await
-				// deadlocks the task.
+				// calls ValidateState, which reads this same lock. A tokio
+				// RwLock is not reentrant, so holding the write guard across
+				// that await deadlocks the task.
 				drop(SuccessCount);
 
 				if Count >= self.Config.SuccessThreshold {
@@ -273,9 +273,9 @@ impl CircuitBreaker {
 				let Count = *FailureCount;
 
 				// Release the write guard before transitioning: TransitionState
-				// calls ValidateState, which reads this same lock. A tokio RwLock
-				// is not reentrant, so holding the write guard across that await
-				// deadlocks the task.
+				// calls ValidateState, which reads this same lock. A tokio
+				// RwLock is not reentrant, so holding the write guard across
+				// that await deadlocks the task.
 				drop(FailureCount);
 
 				if Count >= self.Config.FailureThreshold {
@@ -317,7 +317,7 @@ impl CircuitBreaker {
 		}
 
 		match *self.LastFailureTime.read().await {
-	Some(last_failure) => {
+			Some(last_failure) => {
 				if last_failure.elapsed()
 					>= Duration::from_secs(self.Config.TimeoutSecs)
 				{
@@ -332,10 +332,10 @@ impl CircuitBreaker {
 
 					return true;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		false
 	}

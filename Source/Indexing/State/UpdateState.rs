@@ -209,7 +209,7 @@ pub fn UpdateFileSymbols(
 
 	// Remove old symbols from symbol index
 	match index.file_symbols.get(file_path) {
-	Some(old_symbols) => {
+		Some(old_symbols) => {
 			for old_symbol in old_symbols {
 				if let Some(locations) =
 					index.symbol_index.get_mut(&old_symbol.name)
@@ -217,10 +217,10 @@ pub fn UpdateFileSymbols(
 					locations.retain(|loc| loc.file_path != *file_path);
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Add new symbols
 	index.file_symbols.insert(file_path.clone(), symbols.clone());

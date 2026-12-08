@@ -179,10 +179,11 @@ pub async fn ScanDirectory(
 
 					// Check file size limit
 					match entry.metadata() {
-	Ok(metadata) => {
+						Ok(metadata) => {
 							let file_size = metadata.len();
 
-							if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024
+							if file_size
+								> config.MaxFileSizeMb as u64 * 1024 * 1024
 							{
 								dev_log!(
 									"indexing",
@@ -199,7 +200,8 @@ pub async fn ScanDirectory(
 
 							// Check file pattern
 							if MatchesPatterns(&file_path, &include_patterns) {
-								// Try to get file access to validate permissions
+								// Try to get file access to validate
+								// permissions
 								if ValidateFileAccess(&file_path).await {
 									files_to_scan.push(file_path);
 
@@ -209,8 +211,8 @@ pub async fn ScanDirectory(
 								} else {
 									dev_log!(
 										"indexing",
-										"warn: [ScanDirectory] Cannot access file \
-										 (permission denied): {}",
+										"warn: [ScanDirectory] Cannot access \
+										 file (permission denied): {}",
 										file_path.display()
 									);
 
@@ -219,13 +221,12 @@ pub async fn ScanDirectory(
 							} else {
 								files_skipped += 1;
 							}
-					
-	},
+						},
 
-	Err(_) => {
+						Err(_) => {
 							errors += 1;
-					
-	}}
+						},
+					}
 				}
 			},
 
@@ -494,12 +495,12 @@ pub async fn GetDirectoryStatistics(
 			file_count += 1;
 
 			match entry.metadata() {
-	Ok(metadata) => {
+				Ok(metadata) => {
 					total_size += metadata.len();
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		} else if file_type.is_dir() {
 			directory_count += 1;
 		}

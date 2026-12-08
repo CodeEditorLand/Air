@@ -5,6 +5,7 @@
 //! ensuring that `*.editor.land` domains resolve only to `127.x.x.x`
 //! addresses.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod Client;

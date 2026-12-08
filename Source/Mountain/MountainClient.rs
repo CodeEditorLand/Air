@@ -52,17 +52,18 @@ impl MountainClient {
 		// Configure TLS if enabled
 		#[cfg(feature = "mtls")]
 		match &config.tls_config {
-	Some(tls_config) => {
+			Some(tls_config) => {
 				dev_log!(
 					"grpc",
 					"TLS configuration provided, configuring secure connection"
 				);
 
-				let _client_config =
-					create_tls_client_config(tls_config).map_err(|e| {
+				let _client_config = create_tls_client_config(tls_config)
+					.map_err(|e| {
 						dev_log!(
 							"grpc",
-							"error: Failed to create TLS client configuration: {}",
+							"error: Failed to create TLS client \
+							 configuration: {}",
 							e
 						);
 
@@ -75,7 +76,11 @@ impl MountainClient {
 					.clone()
 					.unwrap_or_else(|| "localhost".to_string());
 
-				dev_log!("grpc", "Setting server name for SNI: {}", domain_name);
+				dev_log!(
+					"grpc",
+					"Setting server name for SNI: {}",
+					domain_name
+				);
 
 				// Convert to tonic's ClientTlsConfig for gRPC over TLS
 				let tls = tonic::transport::ClientTlsConfig::new()
@@ -86,7 +91,9 @@ impl MountainClient {
 					.tls_config(tls)?
 					.connect()
 					.await
-					.map_err(|e| format!("Failed to connect with TLS: {}", e))?;
+					.map_err(|e| {
+						format!("Failed to connect with TLS: {}", e)
+					})?;
 
 				dev_log!(
 					"grpc",
@@ -95,10 +102,10 @@ impl MountainClient {
 				);
 
 				return Ok(Self { channel, config });
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Unencrypted connection
 		dev_log!("grpc", "Using unencrypted connection");

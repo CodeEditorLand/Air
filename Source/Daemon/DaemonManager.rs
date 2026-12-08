@@ -239,7 +239,7 @@ impl DaemonManager {
 			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
 
 		match self.PidFilePath.parent() {
-	Some(parent) => {
+			Some(parent) => {
 				fs::create_dir_all(parent).map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to create PID directory: {}",
@@ -261,10 +261,10 @@ impl DaemonManager {
 						))
 					})?;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Generate PID content with checksum for validation
 		let pid = std::process::id();
@@ -327,16 +327,16 @@ impl DaemonManager {
 			let perms = fs::Permissions::from_mode(0o600);
 
 			match fs::set_permissions(&self.PidFilePath, perms) {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"daemon",
 						"warn: [Daemon] Failed to set PID file permissions: {}",
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		dev_log!("daemon", "[Daemon] Daemon lock acquired (PID: {})", pid);
@@ -390,20 +390,20 @@ impl DaemonManager {
 			let CurrentChecksum = self.PidChecksum.lock().await;
 
 			match *CurrentChecksum {
-	Some(ref cksum) => {
+				Some(ref cksum) => {
 					if cksum != StoredChecksum {
 						dev_log!(
 							"daemon",
-							"warn: [Daemon] PID file checksum mismatch, file may \
-							 be corrupted"
+							"warn: [Daemon] PID file checksum mismatch, file \
+							 may be corrupted"
 						); // Don't automatically delete - could be a different daemon instance
 
 						return Ok(true);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		// Check if process exists with validation
@@ -518,13 +518,14 @@ impl DaemonManager {
 			.ok();
 
 		match content {
-	Some(content) => {
+			Some(content) => {
 				if content.starts_with(|c:char| c.is_numeric()) {
 					// Clean up the stale PID file
 					if let Err(e) = fs::remove_file(&self.PidFilePath) {
 						dev_log!(
 							"daemon",
-							"warn: [Daemon] Failed to remove stale PID file: {}",
+							"warn: [Daemon] Failed to remove stale PID file: \
+							 {}",
 							e
 						);
 
@@ -536,10 +537,10 @@ impl DaemonManager {
 
 					dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}

@@ -130,20 +130,20 @@ impl ResilienceOrchestrator {
 		>, {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
-	Err(e) => {
+			Err(e) => {
 				return Err(format!("Invalid circuit breaker config: {}", e));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		match BulkheadExecutor::ValidateConfig(&bulkhead_config) {
-	Err(e) => {
+			Err(e) => {
 				return Err(format!("Invalid bulkhead config: {}", e));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		let breaker = self.GetCircuitBreaker(service, circuit_config).await;
 
@@ -265,12 +265,13 @@ impl ResilienceOrchestrator {
 
 		for (pattern, replacement) in patterns {
 			match regex::Regex::new(pattern) {
-	Ok(re) => {
-					redacted = re.replace_all(&redacted, replacement).to_string();
-			
-	},
+				Ok(re) => {
+					redacted =
+						re.replace_all(&redacted, replacement).to_string();
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		redacted

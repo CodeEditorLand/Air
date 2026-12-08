@@ -171,15 +171,10 @@ pub async fn IndexFileInternal(
 
 	// Extract symbols from code for VSCode Outline View
 	let symbols = match &language {
-	Some(lang) => {
-			ExtractSymbols(file_path, &content, lang).await?
-	
-	},
+		Some(lang) => ExtractSymbols(file_path, &content, lang).await?,
 
-	None => {
-			Vec::new()
-	
-	}};
+		None => Vec::new(),
+	};
 
 	let permissions = GetPermissionsString(&metadata);
 

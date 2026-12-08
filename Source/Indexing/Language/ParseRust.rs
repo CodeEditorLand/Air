@@ -112,9 +112,12 @@ fn ExtractRustSymbolsFromLine(
 
 	// Struct
 	match line_content.strip_prefix("struct ") {
-	Some(rest) => {
-			let name =
-				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		Some(rest) => {
+			let name = rest
+				.split_whitespace()
+				.next()
+				.unwrap_or("")
+				.trim_end_matches('{');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("struct") {
@@ -127,16 +130,19 @@ fn ExtractRustSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// impl
 	match line_content.strip_prefix("impl ") {
-	Some(rest) => {
-			let name =
-				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		Some(rest) => {
+			let name = rest
+				.split_whitespace()
+				.next()
+				.unwrap_or("")
+				.trim_end_matches('{');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("impl") {
@@ -145,18 +151,22 @@ fn ExtractRustSymbolsFromLine(
 						kind:SymbolKind::Method,
 						line:line_num,
 						column:col as u32,
-						full_path:format!("{}::{}::", file_path.display(), name),
+						full_path:format!(
+							"{}::{}::",
+							file_path.display(),
+							name
+						),
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Function
 	match line_content.strip_prefix("fn ") {
-	Some(rest) => {
+		Some(rest) => {
 			let name = rest
 				.split(|c| c == '(' || c == '<' || c == ':')
 				.next()
@@ -174,16 +184,19 @@ fn ExtractRustSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Module
 	match line_content.strip_prefix("mod ") {
-	Some(rest) => {
-			let name =
-				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		Some(rest) => {
+			let name = rest
+				.split_whitespace()
+				.next()
+				.unwrap_or("")
+				.trim_end_matches('{');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("mod") {
@@ -192,20 +205,27 @@ fn ExtractRustSymbolsFromLine(
 						kind:SymbolKind::Module,
 						line:line_num,
 						column:col as u32,
-						full_path:format!("{}::{}::", file_path.display(), name),
+						full_path:format!(
+							"{}::{}::",
+							file_path.display(),
+							name
+						),
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Enum
 	match line_content.strip_prefix("enum ") {
-	Some(rest) => {
-			let name =
-				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		Some(rest) => {
+			let name = rest
+				.split_whitespace()
+				.next()
+				.unwrap_or("")
+				.trim_end_matches('{');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("enum") {
@@ -218,16 +238,19 @@ fn ExtractRustSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Trait
 	match line_content.strip_prefix("trait ") {
-	Some(rest) => {
-			let name =
-				rest.split_whitespace().next().unwrap_or("").trim_end_matches('{');
+		Some(rest) => {
+			let name = rest
+				.split_whitespace()
+				.next()
+				.unwrap_or("")
+				.trim_end_matches('{');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("trait") {
@@ -240,16 +263,20 @@ fn ExtractRustSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Type alias
 	match line_content.strip_prefix("type ") {
-	Some(rest) => {
-			let name =
-				rest.split('=').next().unwrap_or("").trim().trim_end_matches(';');
+		Some(rest) => {
+			let name = rest
+				.split('=')
+				.next()
+				.unwrap_or("")
+				.trim()
+				.trim_end_matches(';');
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("type") {
@@ -262,15 +289,15 @@ fn ExtractRustSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Const
 	if line_content.starts_with("const ") && !line_content.contains('=') {
 		match line_content.strip_prefix("const ") {
-	Some(rest) => {
+			Some(rest) => {
 				let name = rest
 					.split(|c| c == ':' || c == '=')
 					.next()
@@ -284,20 +311,24 @@ fn ExtractRustSymbolsFromLine(
 							kind:SymbolKind::Constant,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	// Static
 	if line_content.starts_with("static ") {
 		match line_content.strip_prefix("static ") {
-	Some(rest) => {
+			Some(rest) => {
 				let name = rest
 					.split(|c| c == ':' || c == '=')
 					.next()
@@ -311,14 +342,18 @@ fn ExtractRustSymbolsFromLine(
 							kind:SymbolKind::Variable,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	symbols

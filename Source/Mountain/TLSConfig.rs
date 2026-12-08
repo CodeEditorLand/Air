@@ -126,7 +126,7 @@ pub fn create_tls_client_config(
 	let mut root_store = RootCertStore::empty();
 
 	match &tls_config.ca_cert_path {
-	Some(ca_path) => {
+		Some(ca_path) => {
 			// Load CA certificate from file
 			dev_log!("grpc", "Loading CA certificate from {:?}", ca_path);
 
@@ -139,8 +139,9 @@ pub fn create_tls_client_config(
 			let certs:Result<Vec<_>, _> =
 				rustls_pemfile::certs(&mut reader).collect();
 
-			let certs = certs
-				.map_err(|e| format!("Failed to parse CA certificate: {}", e))?;
+			let certs = certs.map_err(|e| {
+				format!("Failed to parse CA certificate: {}", e)
+			})?;
 
 			if certs.is_empty() {
 				return Err("No CA certificates found in file".into());
@@ -153,10 +154,9 @@ pub fn create_tls_client_config(
 			}
 
 			dev_log!("grpc", "Loaded CA certificate from {:?}", ca_path);
-	
-	},
+		},
 
-	None => {
+		None => {
 			// Use system root certificates via rustls-native-certs 0.8.x API
 			dev_log!("grpc", "Loading system root certificates");
 
@@ -166,7 +166,8 @@ pub fn create_tls_client_config(
 			if !cert_result.errors.is_empty() {
 				dev_log!(
 					"grpc",
-					"warn: Encountered errors loading system certificates: {:?}",
+					"warn: Encountered errors loading system certificates: \
+					 {:?}",
 					cert_result.errors
 				);
 			}
@@ -179,7 +180,10 @@ pub fn create_tls_client_config(
 
 			for cert in native_certs {
 				root_store.add(cert).map_err(|e| {
-					format!("Failed to add system certificate to root store: {}", e)
+					format!(
+						"Failed to add system certificate to root store: {}",
+						e
+					)
 				})?;
 			}
 
@@ -188,8 +192,8 @@ pub fn create_tls_client_config(
 				"Loaded {} system root certificates",
 				root_store.len()
 			);
-	
-	}}
+		},
+	}
 
 	// Load client certificate and key for mTLS (if provided)
 	let client_certs = if tls_config.client_cert_path.is_some()

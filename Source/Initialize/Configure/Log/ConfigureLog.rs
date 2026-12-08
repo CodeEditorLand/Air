@@ -130,7 +130,7 @@ pub fn ConfigureLog() {
 		} else {
 			// Check if directory exists for the log file
 			match std::path::PathBuf::from(&path).parent() {
-	Some(parent) => {
+				Some(parent) => {
 					if parent.as_os_str().is_empty() {
 						// No parent directory, use current directory
 						Some(path)
@@ -145,13 +145,10 @@ pub fn ConfigureLog() {
 
 						None
 					}
-			
-	},
+				},
 
-	None => {
-					Some(path)
-			
-	}}
+				None => Some(path),
+			}
 		}
 	});
 

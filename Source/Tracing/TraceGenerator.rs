@@ -228,17 +228,16 @@ impl TraceGenerator {
 		let mut spans = self.trace_spans.write().await;
 
 		match spans.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				span.events.push(event);
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		
-	}}
+			},
+		}
 	}
 
 	/// Mark a span as active
@@ -246,17 +245,16 @@ impl TraceGenerator {
 		let mut spans = self.trace_spans.write().await;
 
 		match spans.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				span.status = SpanStatus::Active;
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		
-	}}
+			},
+		}
 	}
 
 	/// Complete a span with optional error
@@ -272,7 +270,7 @@ impl TraceGenerator {
 		let mut spans = self.trace_spans.write().await;
 
 		match spans.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				span.end_time = Some(Now);
 
 				span.duration_ms = Some(Now.saturating_sub(span.start_time));
@@ -286,13 +284,12 @@ impl TraceGenerator {
 				span.error = error.map(|e| self.sanitize_error_message(&e));
 
 				Ok(span.duration_ms.unwrap_or(0))
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		
-	}}
+			},
+		}
 	}
 
 	/// Add attribute to a span
@@ -321,19 +318,18 @@ impl TraceGenerator {
 		let mut spans = self.trace_spans.write().await;
 
 		match spans.get_mut(span_id) {
-	Some(span) => {
+			Some(span) => {
 				for (key, value) in sanitized {
 					span.attributes.insert(key, value);
 				}
 
 				Ok(())
-		
-	},
+			},
 
-	None => {
+			None => {
 				Err(AirError::Internal(format!("Span not found: {}", span_id)))
-		
-	}}
+			},
+		}
 	}
 
 	/// Get a span by ID
@@ -545,12 +541,13 @@ impl TraceGenerator {
 
 		for (pattern, replacement) in patterns {
 			match regex::Regex::new(pattern) {
-	Ok(re) => {
-					sanitized = re.replace_all(&sanitized, replacement).to_string();
-			
-	},
+				Ok(re) => {
+					sanitized =
+						re.replace_all(&sanitized, replacement).to_string();
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		sanitized
@@ -575,15 +572,10 @@ pub fn initialize_tracing(
 	sampling_config:Option<SamplingConfig>,
 ) -> crate::Result<()> {
 	let generator = match sampling_config {
-	Some(config) => {
-			TraceGenerator::with_sampling(config)?
-	
-	},
+		Some(config) => TraceGenerator::with_sampling(config)?,
 
-	None => {
-			TraceGenerator::new()
-	
-	}};
+		None => TraceGenerator::new(),
+	};
 
 	let _old = TRACE_GENERATOR.set(generator);
 

@@ -55,16 +55,16 @@ impl PluginEventBus {
 
 		for handler in handlers.iter() {
 			match handler.Event(&event).await {
-	Err(Error) => {
+				Err(Error) => {
 					dev_log!(
 						"extensions",
 						"error: [PluginEventBus] Event handler error: {}",
 						Error
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 }

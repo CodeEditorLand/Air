@@ -102,31 +102,32 @@ pub async fn HandleCommand(
 	let validation_result = super::ValidateCommand::ValidateCommand(&cmd);
 
 	match validation_result {
-	Err(e) => {
+		Err(e) => {
 			eprintln!("[ERROR] Command validation failed: {}", e);
 
 			return Err(e.into());
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	match cmd {
 		Command::Help { command } => {
 			// Defensive: Ensure command string is not too long
 			match command {
-	Some(ref cmd) => {
+				Some(ref cmd) => {
 					if cmd.len() > 128 {
 						eprintln!(
-							"[ERROR] Command name too long (max: 128 characters)"
+							"[ERROR] Command name too long (max: 128 \
+							 characters)"
 						);
 
 						return Err("Command name too long".into());
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!(
 				"{}",
@@ -158,18 +159,20 @@ pub async fn HandleCommand(
 		Command::Status { service, verbose, json } => {
 			// Validate inputs
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			// Connect to daemon via gRPC and request status
 			match service {
-	Some(svc) => {
+				Some(svc) => {
 					println!("Status for service: {}", svc);
 
 					// Attempt connection with timeout
@@ -178,8 +181,8 @@ pub async fn HandleCommand(
 							println!("  Status: Running (basic check)");
 
 							println!(
-								"  Note: Connect to gRPC endpoint for detailed \
-								 status"
+								"  Note: Connect to gRPC endpoint for \
+								 detailed status"
 							);
 						},
 
@@ -190,24 +193,30 @@ pub async fn HandleCommand(
 
 							println!("");
 
-							println!("  To start the daemon, run: Air --daemon");
-
-							return Err(
-								format!("Cannot connect to daemon: {}", e).into()
+							println!(
+								"  To start the daemon, run: Air --daemon"
 							);
+
+							return Err(format!(
+								"Cannot connect to daemon: {}",
+								e
+							)
+							.into());
 						},
 					}
-			
-	},
+				},
 
-	None => {
+				None => {
 					println!("Air Daemon Status");
 
 					println!("");
 
 					// Connect via gRPC and fetch a live status snapshot.
-					match AirClient::new(&format!("http://{}", DefaultBindAddress))
-						.await
+					match AirClient::new(&format!(
+						"http://{}",
+						DefaultBindAddress
+					))
+					.await
 					{
 						Ok(Client) => {
 							match Client
@@ -271,7 +280,8 @@ pub async fn HandleCommand(
 									);
 
 									println!(
-										"  Requests: {} total, {} ok, {} failed",
+										"  Requests: {} total, {} ok, {} \
+										 failed",
 										Status.total_requests,
 										Status.successful_requests,
 										Status.failed_requests
@@ -311,7 +321,8 @@ pub async fn HandleCommand(
 										);
 
 										println!(
-											"  Average response time:     {:.2}ms",
+											"  Average response time:     \
+											 {:.2}ms",
 											Status.average_response_time
 										);
 									}
@@ -352,8 +363,8 @@ pub async fn HandleCommand(
 
 								Err(E) => {
 									println!(
-										"  Overall: [WARN] Connected but status \
-										 unavailable"
+										"  Overall: [WARN] Connected but \
+										 status unavailable"
 									);
 
 									println!("  Error: {}", E);
@@ -380,13 +391,15 @@ pub async fn HandleCommand(
 
 							println!("");
 
-							println!("  To start the daemon, run: Air --daemon");
+							println!(
+								"  To start the daemon, run: Air --daemon"
+							);
 
 							return Err("Daemon not running".into());
 						},
 					}
-			
-	}}
+				},
+			}
 
 			// verbose/json for the single-service path are a no-op today;
 			// bind to suppress unused-variable warnings.
@@ -398,21 +411,23 @@ pub async fn HandleCommand(
 		Command::Restart { service, force } => {
 			// Validate input
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Restart Command");
 
 			println!("");
 
 			match service {
-	Some(svc) => {
+				Some(svc) => {
 					println!("Restarting service: {}", svc);
 
 					println!(
@@ -421,10 +436,9 @@ pub async fn HandleCommand(
 					);
 
 					println!("  Workaround: Restart the entire daemon");
-			
-	},
+				},
 
-	None => {
+				None => {
 					println!("Restarting all services...");
 
 					println!(
@@ -432,8 +446,8 @@ pub async fn HandleCommand(
 					);
 
 					println!("  Workaround: Use: kill <pid> && Air --daemon");
-			
-	}}
+				},
+			}
 
 			if force {
 				println!("");
@@ -454,14 +468,16 @@ pub async fn HandleCommand(
 		Command::Metrics { json, service } => {
 			// Validate inputs
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Metrics");
 
@@ -538,16 +554,16 @@ pub async fn HandleCommand(
 			}
 
 			match service {
-	Some(svc) => {
+				Some(svc) => {
 					println!("");
 
 					println!("  Service-specific metrics requested: {}", svc);
 
 					println!("  Note: Service isolation not yet implemented");
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			Ok(())
 		},
@@ -555,34 +571,38 @@ pub async fn HandleCommand(
 		Command::Logs { service, tail, filter, follow } => {
 			// Validate inputs
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match tail {
-	Some(n) => {
+				Some(n) => {
 					if n < 1 || n > 10000 {
 						return Err("Tail count must be 1-10000 lines".into());
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match filter {
-	Some(ref f) => {
+				Some(ref f) => {
 					if f.is_empty() || f.len() > 512 {
-						return Err("Filter string must be 1-512 characters".into());
+						return Err(
+							"Filter string must be 1-512 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Logs");
 
@@ -618,17 +638,17 @@ pub async fn HandleCommand(
 						);
 
 						match filter {
-	Some(f) => {
+							Some(f) => {
 								println!(
 									"    - grep '{}' {} | tail -n {}",
 									f,
 									file,
 									tail.unwrap_or(100)
 								);
-						
-	},
+							},
 
-	None => {}}
+							None => {},
+						}
 
 						if follow {
 							println!("    - tail -f {}", file);
@@ -668,16 +688,18 @@ pub async fn HandleCommand(
 			}
 
 			match service {
-	Some(svc) => {
+				Some(svc) => {
 					println!("");
 
 					println!("  Service-specific logs requested: {}", svc);
 
-					println!("  Note: Service log isolation not yet implemented");
-			
-	},
+					println!(
+						"  Note: Service log isolation not yet implemented"
+					);
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			Err("Logs command not yet fully implemented".into())
 		},
@@ -917,9 +939,11 @@ async fn HandleConfigCommand(
 		ConfigCommand::Validate { path } => {
 			// Validate path if provided
 			match path {
-	Some(ref p) => {
+				Some(ref p) => {
 					if p.is_empty() || p.len() > 512 {
-						return Err("Config path must be 1-512 characters".into());
+						return Err(
+							"Config path must be 1-512 characters".into()
+						);
 					}
 
 					if p.contains("..") || p.contains('\0') {
@@ -927,10 +951,10 @@ async fn HandleConfigCommand(
 							"Config path contains invalid characters".into()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Validate Configuration");
 
@@ -973,33 +997,36 @@ async fn HandleDebugCommand(
 		DebugCommand::DumpState { service, json } => {
 			// Validate input
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Debug: Dump State");
 
 			println!("");
 
 			match service {
-	Some(svc) => {
+				Some(svc) => {
 					println!("  Service: {}", svc);
 
-					println!("  Note: Service state isolation not yet implemented");
-			
-	},
+					println!(
+						"  Note: Service state isolation not yet implemented"
+					);
+				},
 
-	None => {
+				None => {
 					println!("  Dumping all service states...");
 
 					println!("  Note: State dumping not yet implemented");
-			
-	}}
+				},
+			}
 
 			if json {
 				println!("");
@@ -1056,16 +1083,16 @@ async fn HandleDebugCommand(
 			}
 
 			match format {
-	Some(fmt) => {
+				Some(fmt) => {
 					println!("");
 
 					println!("  Format: {}", fmt);
 
 					println!("  Note: Custom format not yet implemented");
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("");
 
@@ -1089,14 +1116,16 @@ async fn HandleDebugCommand(
 		DebugCommand::HealthCheck { verbose, service } => {
 			// Validate input
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
-						return Err("Service name must be 1-64 characters".into());
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			println!("Debug: Health Check");
 
@@ -1109,17 +1138,16 @@ async fn HandleDebugCommand(
 					println!("");
 
 					match service {
-	Some(svc) => {
+						Some(svc) => {
 							println!("  Service: {}", svc);
 
 							println!(
 								"  Status: Not checked (detailed checks not \
 								 implemented)"
 							);
-					
-	},
+						},
 
-	None => {
+						None => {
 							println!("  Services:");
 
 							println!("    gRPC Server: [OK] Responding");
@@ -1131,8 +1159,8 @@ async fn HandleDebugCommand(
 							println!("    Download Manager: [?] Not checked");
 
 							println!("    File Indexer: [?] Not checked");
-					
-	}}
+						},
+					}
 
 					if verbose {
 						println!("");

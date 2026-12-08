@@ -251,7 +251,7 @@ pub async fn QueryIndexSearch(
 
 		SearchMode::Regex => {
 			match &query.regex {
-	Some(regex) => {
+				Some(regex) => {
 					QueryIndexRegex(
 						regex,
 						path_filter.as_deref(),
@@ -260,10 +260,9 @@ pub async fn QueryIndexSearch(
 						&mut all_results,
 					)
 					.await;
-			
-	},
+				},
 
-	None => {
+				None => {
 					// Try to compile regex from query
 					if let Ok(regex) = Regex::new(&sanitized_query) {
 						QueryIndexRegex(
@@ -275,8 +274,8 @@ pub async fn QueryIndexSearch(
 						)
 						.await;
 					}
-			
-	}}
+				},
+			}
 		},
 
 		SearchMode::Fuzzy => {
@@ -377,7 +376,7 @@ async fn QueryIndexLiteral(
 
 	// Search in content index first (faster)
 	match index.content_index.get(&search_query.to_lowercase()) {
-	Some(file_paths) => {
+		Some(file_paths) => {
 			for file_path in file_paths {
 				if let Some(metadata) = index.files.get(file_path) {
 					if MatchesFilters(
@@ -402,10 +401,10 @@ async fn QueryIndexLiteral(
 					}
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Also search in file names
 	for (file_path, metadata) in &index.files {
@@ -463,7 +462,7 @@ async fn QueryIndexRegex(
 		}
 
 		match tokio::fs::read_to_string(file_path).await {
-	Ok(content) => {
+			Ok(content) => {
 				let matches = FindRegexMatches(&content, regex);
 
 				if !matches.is_empty() {
@@ -481,10 +480,10 @@ async fn QueryIndexRegex(
 						language:metadata.language.clone(),
 					});
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 }
 
@@ -514,7 +513,7 @@ async fn QueryIndexFuzzy(
 		}
 
 		match tokio::fs::read_to_string(file_path).await {
-	Ok(content) => {
+			Ok(content) => {
 				const MAX_FUZZY_DISTANCE:usize = 2;
 
 				let matches = FindFuzzyMatches(
@@ -525,7 +524,8 @@ async fn QueryIndexFuzzy(
 				);
 
 				if !matches.is_empty() {
-					let relevance = CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
+					let relevance =
+						CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
@@ -539,10 +539,10 @@ async fn QueryIndexFuzzy(
 						language:metadata.language.clone(),
 					});
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 }
 
@@ -570,11 +570,12 @@ async fn QueryIndexExact(
 		}
 
 		match tokio::fs::read_to_string(file_path).await {
-	Ok(content) => {
+			Ok(content) => {
 				let matches = FindExactMatches(&content, query);
 
 				if !matches.is_empty() {
-					let relevance = CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
+					let relevance =
+						CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
@@ -588,10 +589,10 @@ async fn QueryIndexExact(
 						language:metadata.language.clone(),
 					});
 				}
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 	}
 }
 
@@ -778,7 +779,7 @@ fn FindFuzzyMatches(
 
 		// Calculate Levenshtein distance for fuzzy matching
 		match line_to_search.find(query) {
-	Some(pos) => {
+			Some(pos) => {
 				// Check if the match is within the MaxDistance threshold
 				let distance = CalculateLevenshteinDistance(
 					&line_to_search[pos..pos.saturating_add(query.len())],
@@ -795,10 +796,10 @@ fn FindFuzzyMatches(
 						context_after:Vec::new(),
 					});
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	matches
@@ -886,25 +887,25 @@ pub fn MatchesFilters(
 ) -> bool {
 	// Check path filter
 	match path_filter {
-	Some(search_path) => {
+		Some(search_path) => {
 			if !file_path.to_string_lossy().contains(search_path) {
 				return false;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Check language filter
 	match language_filter {
-	Some(lang) => {
+		Some(lang) => {
 			if metadata.language.as_deref() != Some(lang) {
 				return false;
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	true
 }

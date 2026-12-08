@@ -255,12 +255,12 @@ impl OutputFormatter {
 			));
 
 			match &status.error {
-	Some(error) => {
+				Some(error) => {
 					output.push_str(&format!("║     Error: {}\n", error));
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		}
 
 		output.push_str("╚════════════════════════════════════════╝\n");

@@ -90,42 +90,44 @@ pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	match cmd {
 		Command::Help { command } => {
 			match command {
-	Some(ref cmd) => {
+				Some(ref cmd) => {
 					if cmd.len() > 128 {
-						return Err("Command name too long (max: 128)".to_string());
+						return Err(
+							"Command name too long (max: 128)".to_string()
+						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Command::Status { service, .. } => {
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
 						return Err(
 							"Service name must be 1-64 characters".to_string()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Command::Restart { service, .. } => {
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
 						return Err(
 							"Service name must be 1-64 characters".to_string()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Command::Config(_) => {
@@ -135,52 +137,53 @@ pub fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 
 		Command::Metrics { service, .. } => {
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
 						return Err(
 							"Service name must be 1-64 characters".to_string()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 		},
 
 		Command::Logs { service, tail, filter, .. } => {
 			match service {
-	Some(ref svc) => {
+				Some(ref svc) => {
 					if svc.is_empty() || svc.len() > 64 {
 						return Err(
 							"Service name must be 1-64 characters".to_string()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
 
 			match tail {
-	Some(n) => {
+				Some(n) => {
 					if n < 1 || n > 10000 {
-						return Err("Tail count must be 1-10000 lines".to_string());
-					}
-			
-	},
-
-	None => {}}
-
-			match filter {
-	Some(ref f) => {
-					if f.is_empty() || f.len() > 512 {
 						return Err(
-							"Filter string must be 1-512 characters".to_string()
+							"Tail count must be 1-10000 lines".to_string()
 						);
 					}
-			
-	},
+				},
 
-	None => {}}
+				None => {},
+			}
+
+			match filter {
+				Some(ref f) => {
+					if f.is_empty() || f.len() > 512 {
+						return Err("Filter string must be 1-512 characters"
+							.to_string());
+					}
+				},
+
+				None => {},
+			}
 		},
 
 		Command::Debug(_) => {

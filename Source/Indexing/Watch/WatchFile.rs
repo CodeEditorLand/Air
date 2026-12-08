@@ -102,20 +102,21 @@ pub async fn HandleFileEvent(
 				let mut index = index_arc.write().await;
 
 				match crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
-						&mut index, &path, config,
-					)
-					.await {
-	Err(e) => {
+					&mut index, &path, config,
+				)
+				.await
+				{
+					Err(e) => {
 						dev_log!(
 							"indexing",
 							"warn: [WatchFile] Failed to index new file {}: {}",
 							path.display(),
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		},
 
@@ -133,21 +134,22 @@ pub async fn HandleFileEvent(
 				let mut index = index_arc.write().await;
 
 				match crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
-						&mut index, &path, config,
-					)
-					.await {
-	Err(e) => {
+					&mut index, &path, config,
+				)
+				.await
+				{
+					Err(e) => {
 						dev_log!(
 							"indexing",
-							"warn: [WatchFile] Failed to re-index modified file \
-							 {}: {}",
+							"warn: [WatchFile] Failed to re-index modified \
+							 file {}: {}",
 							path.display(),
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		},
 
@@ -162,20 +164,20 @@ pub async fn HandleFileEvent(
 				let mut index = index_arc.write().await;
 
 				match crate::Indexing::State::UpdateState::RemoveFileFromIndex(
-						&mut index, &path,
-					) {
-	Err(e) => {
+					&mut index, &path,
+				) {
+					Err(e) => {
 						dev_log!(
 							"indexing",
-							"warn: [WatchFile] Failed to remove file from index \
-							 {}: {}",
+							"warn: [WatchFile] Failed to remove file from \
+							 index {}: {}",
 							path.display(),
 							e
 						);
-				
-	},
+					},
 
-	Ok(_) => {}}
+					Ok(_) => {},
+				}
 			}
 		},
 
@@ -212,13 +214,17 @@ pub async fn HandleFileEvent(
 				for indexed_path in paths_to_remove {
 					match crate::Indexing::State::UpdateState::RemoveFileFromIndex(
 							&mut index,
+
 							&indexed_path,
 						) {
 	Err(e) => {
 							dev_log!(
 								"indexing",
+
 								"warn: [WatchFile] Failed to remove file {}: {}",
+
 								indexed_path.display(),
+
 								e
 							);
 					

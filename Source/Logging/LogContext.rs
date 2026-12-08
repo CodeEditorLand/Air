@@ -109,7 +109,7 @@ thread_local! {
 
 pub fn SetLogContext(Context:LogContext) {
 	match Context.Validate() {
-	Err(e) => {
+		Err(e) => {
 			dev_log!(
 				"air",
 				"error: [Logging] Invalid log context provided: {:?}",
@@ -117,10 +117,10 @@ pub fn SetLogContext(Context:LogContext) {
 			);
 
 			return;
-	
-	},
+		},
 
-	Ok(_) => {}}
+		Ok(_) => {},
+	}
 
 	LOG_CONTEXT.with(|ctx| {
 		*ctx.borrow_mut() = Some(Context);

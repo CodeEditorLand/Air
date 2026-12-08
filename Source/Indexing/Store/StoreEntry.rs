@@ -336,14 +336,14 @@ pub async fn CleanupOldBackups(
 			&& file_name.ends_with(".json")
 		{
 			match entry.metadata().await {
-	Ok(metadata) => {
+				Ok(metadata) => {
 					if let Ok(modified) = metadata.modified() {
 						backups.push((entry.path(), modified));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 	}
 

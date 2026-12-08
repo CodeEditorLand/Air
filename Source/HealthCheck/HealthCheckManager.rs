@@ -399,7 +399,7 @@ impl HealthCheckManager {
 		let mut HealthMap = self.ServiceHealth.write().await;
 
 		match HealthMap.get_mut(ServiceName) {
-	Some(ServiceHealth) => {
+			Some(ServiceHealth) => {
 				ServiceHealth.Status = status.clone();
 
 				ServiceHealth.LastCheck = Utility::CurrentTimestamp();
@@ -427,16 +427,15 @@ impl HealthCheckManager {
 						// Keep existing state
 					},
 				}
-		
-	},
+			},
 
-	None => {
+			None => {
 				return Err(AirError::Internal(format!(
 					"Service not registered: {}",
 					ServiceName
 				)));
-		
-	}}
+			},
+		}
 
 		dev_log!(
 			"lifecycle",
@@ -488,7 +487,7 @@ impl HealthCheckManager {
 		let HealthMap = self.ServiceHealth.read().await;
 
 		match HealthMap.get(ServiceName) {
-	Some(ServiceHealth) => {
+			Some(ServiceHealth) => {
 				// Check if recovery is needed based on failure count
 				if ServiceHealth.FailureCount
 					>= self.config.ConsecutiveFailuresThreshold
@@ -509,21 +508,24 @@ impl HealthCheckManager {
 					if ResponseTime > self.config.ResponseTimeThresholdMs {
 						dev_log!(
 							"lifecycle",
-							"warn: [HealthCheck] Service {} response time {}ms \
-							 exceeds threshold {}ms",
+							"warn: [HealthCheck] Service {} response time \
+							 {}ms exceeds threshold {}ms",
 							ServiceName,
 							ResponseTime,
 							self.config.ResponseTimeThresholdMs
 						);
 
-						self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
-							.await;
+						self.HandleResponseTimeRecovery(
+							ServiceName,
+							ResponseTime,
+						)
+						.await;
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	/// Handle response time-based recovery
@@ -781,33 +783,29 @@ impl HealthCheckManager {
 	) -> Vec<HealthCheckRecord> {
 		let History = self.HealthHistory.read().await;
 
-		let mut FilteredHistory:Vec<HealthCheckRecord> =
-			match service_name {
-	Some(service) => {
-					History
-						.iter()
-						.filter(|Record| Record.ServiceName == service)
-						.cloned()
-						.collect()
-			
-	},
+		let mut FilteredHistory:Vec<HealthCheckRecord> = match service_name {
+			Some(service) => {
+				History
+					.iter()
+					.filter(|Record| Record.ServiceName == service)
+					.cloned()
+					.collect()
+			},
 
-	None => {
-					History.clone()
-			
-	}};
+			None => History.clone(),
+		};
 
 		// Reverse to get most recent first
 		FilteredHistory.reverse();
 
 		// Apply limit
 		match limit {
-	Some(limit) => {
+			Some(limit) => {
 				FilteredHistory.truncate(limit);
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		FilteredHistory
 	}
@@ -875,12 +873,12 @@ impl HealthCheckManager {
 
 			for Record in history.iter() {
 				match Record.ResponseTimeMs {
-	Some(ResponseTime) => {
+					Some(ResponseTime) => {
 						TotalResponseTime += ResponseTime;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				if Record.Status == HealthStatus::Healthy {
 					SuccessfulChecks += 1;

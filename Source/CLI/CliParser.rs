@@ -228,12 +228,12 @@ impl CliParser {
 				let path = args.get(1).cloned();
 
 				match &path {
-	Some(p) => {
+					Some(p) => {
 						Self::validate_config_path(p)?;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				Ok(Command::Config(ConfigCommand::Validate { path }))
 			},
@@ -564,26 +564,28 @@ impl CliParser {
 	/// Validate service name format
 	fn validate_service_name(service:&Option<String>) -> Result<(), String> {
 		match service {
-	Some(s) => {
+			Some(s) => {
 				if s.is_empty() {
 					return Err("Service name cannot be empty".to_string());
 				}
 
 				if s.len() > 100 {
-					return Err(
-						"Service name too long (max 100 characters)".to_string()
-					);
+					return Err("Service name too long (max 100 characters)"
+						.to_string());
 				}
 
-				if !s.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_') {
+				if !s
+					.chars()
+					.all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+				{
 					return Err("Service name can only contain alphanumeric \
 					            characters, hyphens, and underscores"
 						.to_string());
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -688,20 +690,20 @@ impl CliParser {
 	/// Validate log filter pattern
 	fn validate_filter_pattern(filter:&Option<String>) -> Result<(), String> {
 		match filter {
-	Some(f) => {
+			Some(f) => {
 				if f.is_empty() {
 					return Err("Filter pattern cannot be empty".to_string());
 				}
 
 				if f.len() > 1000 {
-					return Err(
-						"Filter pattern too long (max 1000 characters)".to_string()
-					);
+					return Err("Filter pattern too long (max 1000 \
+					            characters)"
+						.to_string());
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -709,7 +711,7 @@ impl CliParser {
 	/// Validate output format
 	fn validate_output_format(format:&Option<String>) -> Result<(), String> {
 		match format {
-	Some(f) => {
+			Some(f) => {
 				match f.as_str() {
 					"json" | "table" | "plain" => Ok(()),
 
@@ -721,12 +723,9 @@ impl CliParser {
 						))
 					},
 				}
-		
-	},
+			},
 
-	None => {
-				Ok(())
-		
-	}}
+			None => Ok(()),
+		}
 	}
 }

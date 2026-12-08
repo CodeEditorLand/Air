@@ -116,7 +116,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 	// Class
 	match line_content.strip_prefix("class ") {
-	Some(rest) => {
+		Some(rest) => {
 			let name = rest
 				.split(|c| c == '{' || c == '<' || c == ' ')
 				.next()
@@ -134,14 +134,14 @@ fn ExtractTypeScriptSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Interface
 	match line_content.strip_prefix("interface ") {
-	Some(rest) => {
+		Some(rest) => {
 			let name = rest
 				.split(|c| c == '{' || c == '<' || c == ' ')
 				.next()
@@ -159,14 +159,14 @@ fn ExtractTypeScriptSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Type
 	match line_content.strip_prefix("type ") {
-	Some(rest) => {
+		Some(rest) => {
 			// Handle type aliases which may end with = or {
 			let name = rest
 				.split(|c| c == '=' || c == '{' || c == ';')
@@ -185,16 +185,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Enum
 	match line_content.strip_prefix("enum ") {
-	Some(rest) => {
-			let name =
-				rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+		Some(rest) => {
+			let name = rest
+				.split(|c| c == '{' || c == ';')
+				.next()
+				.unwrap_or("")
+				.trim();
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("enum") {
@@ -207,14 +210,14 @@ fn ExtractTypeScriptSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Function declaration
 	match line_content.strip_prefix("function ") {
-	Some(rest) => {
+		Some(rest) => {
 			let name = rest.split('(').next().unwrap_or("").trim();
 
 			if !name.is_empty() {
@@ -226,29 +229,34 @@ fn ExtractTypeScriptSymbolsFromLine(
 							kind:SymbolKind::Function,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
 					}
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	// Arrow function
 	if line_content.contains("=>") {
 		match line.find("=>") {
-	Some(col) => {
+			Some(col) => {
 				let before_arrow = &line[..col];
 
 				// Try to extract function name
-				let name_part = before_arrow.split('=').next().unwrap_or("").trim();
+				let name_part =
+					before_arrow.split('=').next().unwrap_or("").trim();
 
 				let func_name =
 					if name_part.contains("(") || name_part.contains("<") {
-						let mut parts =
-							name_part.split(|c| c == '(' || c == '<' || c == ':');
+						let mut parts = name_part
+							.split(|c| c == '(' || c == '<' || c == ':');
 
 						let name = parts.next().unwrap_or("").trim();
 
@@ -268,19 +276,23 @@ fn ExtractTypeScriptSymbolsFromLine(
 						kind:SymbolKind::Function,
 						line:line_num,
 						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), func_name),
+						full_path:format!(
+							"{}::{}",
+							file_path.display(),
+							func_name
+						),
 					});
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	// Const/let/var declarations
 	for kw in &["const ", "let ", "var "] {
 		match line_content.strip_prefix(kw) {
-	Some(rest) => {
+			Some(rest) => {
 				let name = rest
 					.split(|c| c == '=' || c == ':' || c == ';')
 					.next()
@@ -307,21 +319,28 @@ fn ExtractTypeScriptSymbolsFromLine(
 							kind,
 							line:line_num,
 							column:col as u32,
-							full_path:format!("{}::{}", file_path.display(), name),
+							full_path:format!(
+								"{}::{}",
+								file_path.display(),
+								name
+							),
 						});
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 	}
 
 	// Namespace
 	match line_content.strip_prefix("namespace ") {
-	Some(rest) => {
-			let name =
-				rest.split(|c| c == '{' || c == ';').next().unwrap_or("").trim();
+		Some(rest) => {
+			let name = rest
+				.split(|c| c == '{' || c == ';')
+				.next()
+				.unwrap_or("")
+				.trim();
 
 			if !name.is_empty() {
 				if let Some(col) = line.find("namespace") {
@@ -334,10 +353,10 @@ fn ExtractTypeScriptSymbolsFromLine(
 					});
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	symbols
 }
@@ -409,7 +428,7 @@ pub fn ExtractExportModifier(line:&str) -> Option<&str> {
 /// Extract TypeScript/JavaScript type annotation from a declaration
 pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 	match line.find(':') {
-	Some(colon_idx) => {
+		Some(colon_idx) => {
 			let rest = &line[colon_idx + 1..];
 
 			// Find the end of the type annotation (before =, {, ;, or <)
@@ -420,13 +439,10 @@ pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 			let type_str = rest[..end_idx].trim();
 
 			if !type_str.is_empty() { Some(type_str.to_string()) } else { None }
-	
-	},
+		},
 
-	None => {
-			None
-	
-	}}
+		None => None,
+	}
 }
 
 /// Parse TypeScript/JavaScript generic parameters
@@ -434,7 +450,7 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 	let mut generics = Vec::new();
 
 	match line.find('<') {
-	Some(start) => {
+		Some(start) => {
 			if let Some(end) = line.rfind('>') {
 				let content = &line[start + 1..end];
 
@@ -447,10 +463,10 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 					}
 				}
 			}
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	generics
 }

@@ -297,7 +297,7 @@ impl PluginManager {
 		}
 
 		match &metadata.MaxAirVersion {
-	Some(max_version) => {
+			Some(max_version) => {
 				if !self.version_satisfies(max_version, &self.AirVersion) {
 					return Err(AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
@@ -305,10 +305,10 @@ impl PluginManager {
 						self.AirVersion, max_version
 					)));
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		Ok(())
 	}
@@ -407,16 +407,16 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Running;
 
 						registry.StartedAt = Some(Utc::now());
 
 						registry.error = None;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -431,14 +431,14 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(e.to_string());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -454,17 +454,17 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(format!(
 							"Startup timeout after {:?}",
 							self.StartupTimeout
 						));
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -512,14 +512,14 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Loaded;
 
 						registry.StartedAt = None;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -534,14 +534,14 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(e.to_string());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -557,17 +557,17 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(PluginID) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(format!(
 							"Stop timeout after {:?}",
 							self.OperationTimeout
 						));
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -596,17 +596,17 @@ impl PluginManager {
 
 		for PluginID in PluginIDs {
 			match self.start(&PluginID).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"extensions",
 						"warn: [PluginManager] Failed to start plugin {}: {}",
 						PluginID,
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		Ok(())
@@ -626,17 +626,17 @@ impl PluginManager {
 		// Stop in reverse order to respect dependencies
 		for plugin_id in PluginIDs.into_iter().rev() {
 			match self.stop(&plugin_id).await {
-	Err(e) => {
+				Err(e) => {
 					dev_log!(
 						"extensions",
 						"warn: [PluginManager] Failed to stop plugin {}: {}",
 						plugin_id,
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 
 		Ok(())
@@ -672,16 +672,16 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(plugin_id) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Loaded;
 
 						registry.LoadedAt = Some(Utc::now());
 
 						registry.error = None;
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -696,14 +696,14 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(plugin_id) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(e.to_string());
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -719,17 +719,17 @@ impl PluginManager {
 				let mut plugins = self.plugins.write().await;
 
 				match plugins.get_mut(plugin_id) {
-	Some(registry) => {
+					Some(registry) => {
 						registry.state = PluginState::Error;
 
 						registry.error = Some(format!(
 							"Load timeout after {:?}",
 							self.StartupTimeout
 						));
-				
-	},
+					},
 
-	None => {}}
+					None => {},
+				}
 
 				dev_log!(
 					"extensions",
@@ -957,24 +957,24 @@ impl PluginManager {
 
 		// Validate metadata
 		match self.ValidatePluginMetadata(metadata) {
-	Err(e) => {
+			Err(e) => {
 				return PluginValidationResult::Invalid(e.to_string());
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		// Check version compatibility
 		match self.CheckAirVersionCompatibility(metadata) {
-	Err(e) => {
+			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"Version compatibility error: {}",
 					e
 				));
-		
-	},
+			},
 
-	Ok(_) => {}}
+			Ok(_) => {},
+		}
 
 		PluginValidationResult::Valid
 	}
@@ -1040,7 +1040,7 @@ impl PluginManager {
 		visited.insert(plugin_id.to_string());
 
 		match plugins.get(plugin_id) {
-	Some(registry) => {
+			Some(registry) => {
 				let metadata = registry.plugin.metadata();
 
 				for dep in &metadata.dependencies {
@@ -1053,10 +1053,10 @@ impl PluginManager {
 						)?;
 					}
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		order.push(plugin_id.to_string());
 

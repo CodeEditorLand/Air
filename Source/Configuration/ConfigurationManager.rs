@@ -194,7 +194,7 @@ impl Struct {
 
 		// Create parent directory if it doesn't exist
 		match ConfigPath.parent() {
-	Some(parent) => {
+			Some(parent) => {
 				tokio::fs::create_dir_all(parent).await.map_err(|e| {
 					AirError::Configuration(format!(
 						"Failed to create config directory '{}': {}",
@@ -202,10 +202,10 @@ impl Struct {
 						e
 					))
 				})?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Atomic write: write to temp file, then rename
 		let TempPath = ConfigPath.with_extension("tmp");
@@ -623,14 +623,14 @@ impl Struct {
 
 		// Validate file path if provided
 		match logging.FilePath {
-	Some(ref FilePath) => {
+			Some(ref FilePath) => {
 				if !FilePath.is_empty() {
 					self.ValidatePath(FilePath)?;
 				}
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		// Validate MaxFileSizeMb range [1, 1000]
 		if logging.MaxFileSizeMb < 1 {
@@ -789,12 +789,12 @@ impl Struct {
 
 			// Validate port
 			match parts[1].parse::<u16>() {
-	Ok(port) => {
+				Ok(port) => {
 					return port > 0;
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 
 			return false;
 		}
@@ -842,18 +842,22 @@ impl Struct {
 		let mut override_count = 0;
 
 		// gRPC overrides
-		match env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix)) {
-	Ok(val) => {
+		match env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
+		{
+			Ok(val) => {
 				config.gRPC.BindAddress = val;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
-		match env::var(&format!("{}GRPC_MAX_CONNECTIONS", self.EnvironmentPrefix)) {
-	Ok(val) => {
+		match env::var(&format!(
+			"{}GRPC_MAX_CONNECTIONS",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
 				config.gRPC.MaxConnections = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_MAX_CONNECTIONS value: {}",
@@ -862,14 +866,14 @@ impl Struct {
 				})?;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		// Authentication overrides
 		match env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
-	Ok(val) => {
+			Ok(val) => {
 				config.Authentication.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid AUTH_ENABLED value: {}",
@@ -878,27 +882,27 @@ impl Struct {
 				})?;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		match env::var(&format!(
 			"{}AUTH_CREDENTIALS_PATH",
 			self.EnvironmentPrefix
 		)) {
-	Ok(val) => {
+			Ok(val) => {
 				config.Authentication.CredentialsPath = val;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		// Update overrides
 		match env::var(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix)) {
-	Ok(val) => {
+			Ok(val) => {
 				config.Updates.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_ENABLED value: {}",
@@ -907,13 +911,16 @@ impl Struct {
 				})?;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
-		match env::var(&format!("{}UPDATE_AUTO_DOWNLOAD", self.EnvironmentPrefix)) {
-	Ok(val) => {
+		match env::var(&format!(
+			"{}UPDATE_AUTO_DOWNLOAD",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
 				config.Updates.AutoDownload = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
@@ -922,21 +929,21 @@ impl Struct {
 				})?;
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		// Logging overrides
 		match env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
-	Ok(val) => {
+			Ok(val) => {
 				config.Logging.Level = val.to_lowercase();
 
 				override_count += 1;
-		
-	},
+			},
 
-	Err(_) => {}}
+			Err(_) => {},
+		}
 
 		if override_count > 0 {
 			dev_log!(
@@ -1044,16 +1051,16 @@ impl Struct {
 			})?;
 
 			match metadata.modified() {
-	Ok(modified) => {
+				Ok(modified) => {
 					if most_recent.is_none()
 						|| modified > most_recent.as_ref().unwrap().1
 					{
 						most_recent = Some((entry, modified));
 					}
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		}
 
 		let (backup_entry, _) = most_recent.ok_or_else(|| {
@@ -1085,15 +1092,10 @@ impl Struct {
 	/// Returns the configured path or the default path
 	fn GetConfigPath(&self) -> Result<PathBuf> {
 		match self.ConfigPath {
-	Some(ref path) => {
-				Ok(path.clone())
-		
-	},
+			Some(ref path) => Ok(path.clone()),
 
-	None => {
-				Self::GetDefaultConfigPath()
-		
-	}}
+			None => Self::GetDefaultConfigPath(),
+		}
 	}
 
 	/// Get default configuration file path

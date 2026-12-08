@@ -44,10 +44,12 @@ impl LogManager {
 			self.CurrentFile.lock().unwrap_or_else(|e| e.into_inner());
 
 		match *CurrentFile {
-	Some(ref FilePath) => {
+			Some(ref FilePath) => {
 				// Rename current file with timestamp
-				let Timestamp =
-					SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+				let Timestamp = SystemTime::now()
+					.duration_since(UNIX_EPOCH)
+					.unwrap()
+					.as_secs();
 
 				let RotatedPath =
 					format!("{}.{}.log", FilePath.display(), Timestamp);
@@ -61,10 +63,10 @@ impl LogManager {
 
 				// Cleanup old log files
 				self.CleanupOldLogs()?;
-		
-	},
+			},
 
-	None => {}}
+			None => {},
+		}
 
 		*self.CurrentSize.lock().unwrap_or_else(|e| e.into_inner()) = 0;
 

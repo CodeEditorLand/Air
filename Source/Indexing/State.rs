@@ -12,7 +12,8 @@
 //! - `CreateState` - State structure creation and initialization
 //! - `UpdateState` - State modification and update operations
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 pub mod CreateState;
 

@@ -153,7 +153,7 @@ pub async fn StartFileWatcher(
 	let mut watcher:notify::RecommendedWatcher = Watcher::new(
 		move |res:std::result::Result<notify::Event, notify::Error>| {
 			match res {
-	Ok(event) => {
+				Ok(event) => {
 					// Check corruption flag before processing events
 					if *corruption_flag.blocking_lock() {
 						dev_log!(
@@ -175,7 +175,8 @@ pub async fn StartFileWatcher(
 					let _config_clone = config.clone();
 
 					tokio::spawn(async move {
-						// Convert event to change type and add to debounced handler
+						// Convert event to change type and add to debounced
+						// handler
 						if let Some(change_type) =
 							crate::Indexing::Watch::WatchFile::EventKindToChangeType(
 								event.kind,
@@ -191,10 +192,10 @@ pub async fn StartFileWatcher(
 							}
 						}
 					});
-			
-	},
+				},
 
-	Err(_) => {}}
+				Err(_) => {},
+			}
 		},
 		notify::Config::default(),
 	)
@@ -344,14 +345,14 @@ pub async fn StopBackgroundTasks(_context:&BackgroundIndexerContext) {
 /// Stop file watcher
 pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
 	match context.file_watcher.lock().await.take() {
-	Some(watcher) => {
+		Some(watcher) => {
 			drop(watcher);
 
 			dev_log!("indexing", "[StartWatcher] File watcher stopped");
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 }
 
 /// Background task for periodic indexing
@@ -398,17 +399,18 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 				&config,
 				10,
 			)
-			.await {
-	Err(e) => {
+			.await
+			{
+				Err(e) => {
 					dev_log!(
 						"indexing",
 						"error: [StartWatcher] Background indexing failed: {}",
 						e
 					);
-			
-	},
+				},
 
-	Ok(_) => {}}
+				Ok(_) => {},
+			}
 		}
 	}
 }

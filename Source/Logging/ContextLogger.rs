@@ -112,7 +112,7 @@ impl ContextLogger {
 
 			// Set up log file if specified
 			match self.log_file_path {
-	Some(ref log_path) => {
+				Some(ref log_path) => {
 					let log_dir = std::path::Path::new(log_path)
 						.parent()
 						.unwrap_or(std::path::Path::new("."));
@@ -139,13 +139,12 @@ impl ContextLogger {
 						.with_span_events(FmtSpan::FULL);
 
 					registry.with(file_layer).init();
-			
-	},
+				},
 
-	None => {
+				None => {
 					registry.init();
-			
-	}}
+				},
+			}
 		} else {
 			// Standard text output format
 			let fmt_layer = tracing_subscriber::fmt::layer()
@@ -161,7 +160,7 @@ impl ContextLogger {
 
 			// Set up log file if specified
 			match self.log_file_path {
-	Some(ref log_path) => {
+				Some(ref log_path) => {
 					let log_dir = std::path::Path::new(log_path)
 						.parent()
 						.unwrap_or(std::path::Path::new("."));
@@ -185,13 +184,12 @@ impl ContextLogger {
 						.with_span_events(FmtSpan::NEW | FmtSpan::CLOSE);
 
 					registry.with(file_layer).init();
-			
-	},
+				},
 
-	None => {
+				None => {
 					registry.init();
-			
-	}}
+				},
+			}
 		}
 
 		*initialized = true;
@@ -209,7 +207,7 @@ impl ContextLogger {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {
-	Some(Context) => {
+			Some(Context) => {
 				dev_log!(
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -219,13 +217,12 @@ impl ContextLogger {
 					Context.SpanID,
 					msg
 				);
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("air", "{}", msg);
-		
-	}}
+			},
+		}
 	}
 
 	/// Log with context at debug level
@@ -233,7 +230,7 @@ impl ContextLogger {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {
-	Some(Context) => {
+			Some(Context) => {
 				dev_log!(
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -243,13 +240,12 @@ impl ContextLogger {
 					Context.SpanID,
 					msg
 				);
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("air", "{}", msg);
-		
-	}}
+			},
+		}
 	}
 
 	/// Log with context at warn level
@@ -257,7 +253,7 @@ impl ContextLogger {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {
-	Some(Context) => {
+			Some(Context) => {
 				dev_log!(
 					"air",
 					"warn: [{}] req={} trace={} span={} {}",
@@ -267,13 +263,12 @@ impl ContextLogger {
 					Context.SpanID,
 					msg
 				);
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("air", "warn: {}", msg);
-		
-	}}
+			},
+		}
 	}
 
 	/// Log with context at error level
@@ -281,7 +276,7 @@ impl ContextLogger {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {
-	Some(Context) => {
+			Some(Context) => {
 				dev_log!(
 					"air",
 					"error: [{}] req={} trace={} span={} {}",
@@ -291,13 +286,12 @@ impl ContextLogger {
 					Context.SpanID,
 					msg
 				);
-		
-	},
+			},
 
-	None => {
+			None => {
 				dev_log!("air", "error: {}", msg);
-		
-	}}
+			},
+		}
 	}
 }
 
@@ -340,12 +334,12 @@ pub fn InitializeLoggerWithRotation(
 	)?;
 
 	match sensitive_config {
-	Some(sensitive_config) => {
+		Some(sensitive_config) => {
 			logger = logger.WithSensitiveFilter(sensitive_config)?;
-	
-	},
+		},
 
-	None => {}}
+		None => {},
+	}
 
 	logger.Initialize()?;
 
