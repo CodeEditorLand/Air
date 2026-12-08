@@ -7,7 +7,7 @@ use crate::{
 	ApplicationState::ApplicationState::Struct,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		IndexResult::{Statistics, Struct},
+		IndexResult::{self, Statistics},
 		Scan::{
 			ScanDirectory::{ScanAndRemoveDeleted, ScanDirectoriesParallel},
 			ScanFile::IndexFileInternal,
@@ -189,7 +189,7 @@ impl FileIndexer {
 		path:String,
 
 		patterns:Vec<String>,
-	) -> Result<Struct> {
+	) -> Result<IndexResult::Struct> {
 		let start_time = std::time::Instant::now();
 
 		dev_log!(
@@ -336,7 +336,7 @@ impl FileIndexer {
 			duration
 		);
 
-		Ok(Struct {
+		Ok(IndexResult::Struct {
 			files_indexed,
 			total_size,
 			duration_seconds:duration,
