@@ -1859,7 +1859,7 @@ fn HandleMetricsRequest() -> String {
 	// Defensive: Use a timeout to prevent metrics export from blocking
 	let _timeout_duration = std::time::Duration::from_millis(100);
 
-	let metrics_collector = Metrics::GetMetrics::GetMetrics();
+	let metrics_collector = Metrics::GetMetrics::Fn();
 
 	// Export metrics with error handling and timeout
 	let export_result =
@@ -2010,7 +2010,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Trace!("[Boot] [Observability] Initializing observability systems...");
 
 	// Initialize metrics with error handling
-	match Metrics::GetMetrics::InitializeMetrics() {
+	match Metrics::GetMetrics::Initialize::Fn() {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -2635,7 +2635,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				let resources = AppState.GetResourceUsage().await;
 
 				// Record metrics
-				let metrics_collector = Metrics::GetMetrics::GetMetrics();
+				let metrics_collector = Metrics::GetMetrics::Fn();
 
 				metrics_collector.UpdateResourceMetrics(
 					(resources.MemoryUsageMb * 1024.0 * 1024.0) as u64, // Convert MB to bytes
@@ -2673,7 +2673,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 						// Record metrics for failed health check
 						let metrics_collector =
-							Metrics::GetMetrics::GetMetrics();
+							Metrics::GetMetrics::Fn();
 
 						metrics_collector
 							.RecordRequestFailure("health_check_failed", 0.0);
@@ -2893,7 +2893,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		health_manager.GetHealthStatistics().await;
 
 	// Get final metrics data
-	let metrics_data = Metrics::GetMetrics::GetMetrics().GetMetricsData();
+	let metrics_data = Metrics::GetMetrics::Fn().GetMetricsData();
 
 	dev_log!("lifecycle", "===========================================");
 

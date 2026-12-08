@@ -156,7 +156,7 @@ pub async fn StartMonitoring(
 					AppState.GetActiveTaskCount().await.unwrap_or(0);
 
 				// Record metrics
-				let MetricsCollector = Metrics::GetMetrics::GetMetrics();
+				let MetricsCollector = Metrics::GetMetrics::Fn();
 
 				MetricsCollector.UpdateResourceMetrics(
 					Resources
@@ -197,7 +197,7 @@ pub async fn StartMonitoring(
 
 						// Record metrics for failed health check
 						let MetricsCollector =
-							Metrics::GetMetrics::GetMetrics();
+							Metrics::GetMetrics::Fn();
 
 						MetricsCollector
 							.RecordRequestFailure("health_check_failed", 0.0);
