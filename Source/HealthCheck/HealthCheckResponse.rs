@@ -1,3 +1,16 @@
+//! # HealthCheck::HealthCheckResponse: the answer to a health query
+//!
+//! ## What this is
+//!
+//! The gRPC reply: an overall status beside per-service health, statistics,
+//! performance indicators and resource warnings.
+//!
+//! ## What it refuses
+//!
+//! - A summary that contradicts its parts: the aggregate status travels with the
+//!   per-service map, so a caller can check the headline against the detail instead
+//!   of trusting it.
+
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
