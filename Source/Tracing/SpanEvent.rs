@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! When something happened within a span, what it was called, and the attributes that describe it.
+//! When something happened within a span, what it was called, and the
+//! attributes that describe it.
 //!
 //! ## What it refuses
 //!
-//! - An undated event: `timestamp` is required, so an event cannot be recorded out of order or without a place in the span.
+//! - An undated event: `timestamp` is required, so an event cannot be recorded
+//!   out of order or without a place in the span.
 
 use std::collections::HashMap;
 

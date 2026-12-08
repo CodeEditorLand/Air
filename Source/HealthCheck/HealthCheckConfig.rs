@@ -2,13 +2,14 @@
 //!
 //! ## What this is
 //!
-//! How often checks run, how much history is kept, how many consecutive failures
-//! count as a problem, and how slow a response has to be to count as one.
+//! How often checks run, how much history is kept, how many consecutive
+//! failures count as a problem, and how slow a response has to be to count as
+//! one.
 //!
 //! ## What it refuses
 //!
-//! - An untuned check: every threshold is explicit, so a check cannot quietly fall
-//!   back to a hard-coded default that nobody chose.
+//! - An untuned check: every threshold is explicit, so a check cannot quietly
+//!   fall back to a hard-coded default that nobody chose.
 
 use serde::{Deserialize, Serialize};
 

@@ -2,13 +2,13 @@
 //!
 //! ## What this is
 //!
-//! A named recovery rule: which service it applies to, the trigger condition that
-//! fires it, and the action to take.
+//! A named recovery rule: which service it applies to, the trigger condition
+//! that fires it, and the action to take.
 //!
 //! ## What it refuses
 //!
-//! - An unprovoked action: `Trigger` is required, so a remedy cannot be configured
-//!   without the condition that justifies it.
+//! - An unprovoked action: `Trigger` is required, so a remedy cannot be
+//!   configured without the condition that justifies it.
 
 use serde::{Deserialize, Serialize};
 

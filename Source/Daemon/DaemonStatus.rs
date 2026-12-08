@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! Whether it is running, whether a pid file exists, the pid when one is known, and the platform and service it belongs to.
+//! Whether it is running, whether a pid file exists, the pid when one is known,
+//! and the platform and service it belongs to.
 //!
 //! ## What it refuses
 //!
-//! - A pid claim without evidence: `Pid` is optional and `PidFileExists` is a separate field, so "a pid file exists" is never read as "the process is alive".
+//! - A pid claim without evidence: `Pid` is optional and `PidFileExists` is a
+//!   separate field, so "a pid file exists" is never read as "the process is
+//!   alive".
 
 use crate::Daemon::Platform::Platform;
 

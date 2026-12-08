@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Holds the time of the last accepted sample and the window that must pass before another is accepted.
+//! Holds the time of the last accepted sample and the window that must pass
+//! before another is accepted.
 //!
 //! ## What it refuses
 //!
-//! - A double count: a sample arriving inside the validation window is rejected, so one observation cannot be aggregated twice.
+//! - A double count: a sample arriving inside the validation window is
+//!   rejected, so one observation cannot be aggregated twice.
 
 use std::time::{Duration, Instant};
 

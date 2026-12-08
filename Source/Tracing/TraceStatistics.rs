@@ -2,11 +2,14 @@
 //!
 //! ## What this is
 //!
-//! How many traces and spans have run, and how the spans split across completed, failed and in progress.
+//! How many traces and spans have run, and how the spans split across
+//! completed, failed and in progress.
 //!
 //! ## What it refuses
 //!
-//! - A count that does not add up: the per-state span counts are reported beside the total they came from, so a reader can check the parts against the whole.
+//! - A count that does not add up: the per-state span counts are reported
+//!   beside the total they came from, so a reader can check the parts against
+//!   the whole.
 
 use serde::{Deserialize, Serialize};
 

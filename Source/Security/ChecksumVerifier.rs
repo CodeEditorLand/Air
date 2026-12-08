@@ -6,7 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A timing leak: the comparison is constant-time, so a wrong digest does not reveal how far it matched.
+//! - A timing leak: the comparison is constant-time, so a wrong digest does not
+//!   reveal how far it matched.
 
 use std::path::Path;
 

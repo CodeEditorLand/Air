@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! A warning about a resource - what kind it is, how severe, and the measurement
-//! that tripped it.
+//! A warning about a resource - what kind it is, how severe, and the
+//! measurement that tripped it.
 //!
 //! ## What it refuses
 //!

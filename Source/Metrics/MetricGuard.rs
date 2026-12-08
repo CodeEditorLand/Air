@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! A counter paired with its ceiling, which increments only while there is room.
+//! A counter paired with its ceiling, which increments only while there is
+//! room.
 //!
 //! ## What it refuses
 //!
-//! - A wrapping increment: the check uses `saturating_sub`, so a counter at its maximum stops rather than wrapping to zero and reporting a tiny value.
+//! - A wrapping increment: the check uses `saturating_sub`, so a counter at its
+//!   maximum stops rather than wrapping to zero and reporting a tiny value.
 
 use crate::dev_log;
 

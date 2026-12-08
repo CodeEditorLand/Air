@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! A service's status, when it was last checked, when it last succeeded, and how
-//! many failures it has accumulated.
+//! A service's status, when it was last checked, when it last succeeded, and
+//! how many failures it has accumulated.
 //!
 //! ## What it refuses
 //!

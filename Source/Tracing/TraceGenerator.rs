@@ -2,19 +2,20 @@
 //!
 //! ## What this is
 //!
-//! Creates spans, records their events and attributes, completes them, and answers
-//! whether a given trace should be sampled at all. It also mints trace and span
-//! ids and parses an incoming W3C trace context.
+//! Creates spans, records their events and attributes, completes them, and
+//! answers whether a given trace should be sampled at all. It also mints trace
+//! and span ids and parses an incoming W3C trace context.
 //!
 //! ## What it refuses
 //!
 //! - An invalid sampling configuration: `with_sampling` validates before it
-//!   installs, so a rate outside 0.0-1.0 is an error rather than a silent clamp.
-//! - A missing span: `get_span` returns a `Result`, so asking for a span that was
-//!   never created is an error rather than a defaulted value.
-//! - An implicit sampling decision: `should_sample` takes whether the operation is
-//!   critical, so the caller states what it is sampling for instead of the rate
-//!   being applied blindly.
+//!   installs, so a rate outside 0.0-1.0 is an error rather than a silent
+//!   clamp.
+//! - A missing span: `get_span` returns a `Result`, so asking for a span that
+//!   was never created is an error rather than a defaulted value.
+//! - An implicit sampling decision: `should_sample` takes whether the operation
+//!   is critical, so the caller states what it is sampling for instead of the
+//!   rate being applied blindly.
 
 use std::{collections::HashMap, sync::Arc};
 

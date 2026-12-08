@@ -6,8 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A guess: `Unknown` is a state in its own right, so a service that was never
-//!   checked cannot be reported as healthy.
+//! - A guess: `Unknown` is a state in its own right, so a service that was
+//!   never checked cannot be reported as healthy.
 
 use serde::{Deserialize, Serialize};
 

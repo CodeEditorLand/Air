@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Records security events and keeps a bounded history of them for later inspection.
+//! Records security events and keeps a bounded history of them for later
+//! inspection.
 //!
 //! ## What it refuses
 //!
-//! - An unbounded log: `retention` caps the event list, so a long-running daemon does not grow its memory with every event it has ever recorded.
+//! - An unbounded log: `retention` caps the event list, so a long-running
+//!   daemon does not grow its memory with every event it has ever recorded.
 
 use std::sync::Arc;
 

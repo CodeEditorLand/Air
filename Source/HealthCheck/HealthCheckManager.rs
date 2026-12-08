@@ -2,9 +2,9 @@
 //!
 //! ## What this is
 //!
-//! Everything Air knows about service health: the current status per service, the
-//! history of checks that produced it, the recovery actions configured for those
-//! services, and the thresholds they run under.
+//! Everything Air knows about service health: the current status per service,
+//! the history of checks that produced it, the recovery actions configured for
+//! those services, and the thresholds they run under.
 //!
 //! ## What it refuses
 //!
@@ -12,8 +12,9 @@
 //!   service's current state can be traced to the checks that produced it.
 //! - An unbounded history: `HistoryRetention` trims the record list, so a
 //!   long-running daemon does not grow its memory with every check it ever ran.
-//! - A recovery nobody configured: only services present in `RecoveryActions` are
-//!   acted on, so the manager never invents a remedy for a service no rule covers.
+//! - A recovery nobody configured: only services present in `RecoveryActions`
+//!   are acted on, so the manager never invents a remedy for a service no rule
+//!   covers.
 
 use std::{collections::HashMap, sync::Arc};
 

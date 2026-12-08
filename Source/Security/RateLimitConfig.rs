@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Requests per second per IP and per client, the burst capacity, and the other limits the limiter enforces.
+//! Requests per second per IP and per client, the burst capacity, and the other
+//! limits the limiter enforces.
 //!
 //! ## What it refuses
 //!
-//! - An untuned limiter: every threshold is explicit, so the limiter cannot fall back to a default nobody chose.
+//! - An untuned limiter: every threshold is explicit, so the limiter cannot
+//!   fall back to a default nobody chose.
 
 use serde::{Deserialize, Serialize};
 

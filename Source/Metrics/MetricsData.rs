@@ -2,11 +2,13 @@
 //!
 //! ## What this is
 //!
-//! Request and error counts, memory, CPU and connection figures, captured at one instant for serialisation.
+//! Request and error counts, memory, CPU and connection figures, captured at
+//! one instant for serialisation.
 //!
 //! ## What it refuses
 //!
-//! - A figure without an age: `timestamp` travels with the numbers, so a reader can tell how stale the snapshot is.
+//! - A figure without an age: `timestamp` travels with the numbers, so a reader
+//!   can tell how stale the snapshot is.
 
 use serde::{Deserialize, Serialize};
 

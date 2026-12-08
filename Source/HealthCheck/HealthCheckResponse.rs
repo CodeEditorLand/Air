@@ -7,9 +7,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A summary that contradicts its parts: the aggregate status travels with the
-//!   per-service map, so a caller can check the headline against the detail instead
-//!   of trusting it.
+//! - A summary that contradicts its parts: the aggregate status travels with
+//!   the per-service map, so a caller can check the headline against the detail
+//!   instead of trusting it.
 
 use std::collections::HashMap;
 

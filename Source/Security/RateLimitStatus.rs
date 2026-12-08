@@ -6,7 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A bare verdict: the status reports the state rather than allow-or-deny, so a caller can explain a refusal with the numbers behind it.
+//! - A bare verdict: the status reports the state rather than allow-or-deny, so
+//!   a caller can explain a refusal with the numbers behind it.
 
 use serde::{Deserialize, Serialize};
 

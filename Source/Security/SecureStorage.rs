@@ -2,12 +2,15 @@
 //!
 //! ## What this is
 //!
-//! Stores secrets under keys derived with PBKDF2, holds the master key and the values as `SecureBytes`, and records its accesses through the auditor.
+//! Stores secrets under keys derived with PBKDF2, holds the master key and the
+//! values as `SecureBytes`, and records its accesses through the auditor.
 //!
 //! ## What it refuses
 //!
-//! - A plaintext secret in memory: keys and values are `SecureBytes`, so a stored secret is zeroized when the value that held it is dropped.
-//! - An unrecorded access: the store holds an auditor and records events as it works, so reading a secret leaves a trail rather than happening invisibly.
+//! - A plaintext secret in memory: keys and values are `SecureBytes`, so a
+//!   stored secret is zeroized when the value that held it is dropped.
+//! - An unrecorded access: the store holds an auditor and records events as it
+//!   works, so reading a secret leaves a trail rather than happening invisibly.
 
 use std::{collections::HashMap, sync::Arc};
 

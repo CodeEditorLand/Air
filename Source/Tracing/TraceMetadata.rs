@@ -6,7 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An anonymous trace: the trace and root-span ids are part of the record, so a trace can be joined across processes rather than inferred from timing.
+//! - An anonymous trace: the trace and root-span ids are part of the record, so
+//!   a trace can be joined across processes rather than inferred from timing.
 
 use serde::{Deserialize, Serialize};
 

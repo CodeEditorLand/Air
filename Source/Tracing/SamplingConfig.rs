@@ -2,12 +2,15 @@
 //!
 //! ## What this is
 //!
-//! The share of traces to collect, a higher rate for critical operations, and a cap on how many spans one trace may hold.
+//! The share of traces to collect, a higher rate for critical operations, and a
+//! cap on how many spans one trace may hold.
 //!
 //! ## What it refuses
 //!
-//! - An unbounded trace: `max_spans_per_trace` caps a single trace, so a pathological loop cannot grow one trace until memory runs out.
-//! - A uniform rate: critical operations can be sampled more heavily than the rest, so a rare failure is not lost to sampling.
+//! - An unbounded trace: `max_spans_per_trace` caps a single trace, so a
+//!   pathological loop cannot grow one trace until memory runs out.
+//! - A uniform rate: critical operations can be sampled more heavily than the
+//!   rest, so a rare failure is not lost to sampling.
 
 use serde::{Deserialize, Serialize};
 
