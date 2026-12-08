@@ -53,39 +53,49 @@ mod Test {
 	fn test_path_expansion() {
 		let Home = dirs::home_dir().expect("Cannot determine home directory");
 
-		let Expanded = ConfigurationManager::ExpandPath("~/test").unwrap();
+		let Expanded =
+			ConfigurationManager::Struct::ExpandPath("~/test").unwrap();
 
 		assert_eq!(Expanded, Home.join("test"));
 
-		let Absolute = ConfigurationManager::ExpandPath("/tmp/test").unwrap();
+		let Absolute =
+			ConfigurationManager::Struct::ExpandPath("/tmp/test").unwrap();
 
 		assert_eq!(Absolute, PathBuf::from("/tmp/test"));
 	}
 
 	#[test]
 	fn test_address_validation() {
-		assert!(ConfigurationManager::IsValidAddress("[::1]:50053"));
+		assert!(ConfigurationManager::Struct::IsValidAddress("[::1]:50053"));
 
-		assert!(ConfigurationManager::IsValidAddress("127.0.0.1:50053"));
+		assert!(ConfigurationManager::Struct::IsValidAddress(
+			"127.0.0.1:50053"
+		));
 
-		assert!(ConfigurationManager::IsValidAddress("localhost:50053"));
+		assert!(ConfigurationManager::Struct::IsValidAddress(
+			"localhost:50053"
+		));
 
-		assert!(!ConfigurationManager::IsValidAddress("invalid"));
+		assert!(!ConfigurationManager::Struct::IsValidAddress("invalid"));
 	}
 
 	#[test]
 	fn test_url_validation() {
-		assert!(ConfigurationManager::IsValidURL("https://example.com"));
+		assert!(ConfigurationManager::Struct::IsValidURL(
+			"https://example.com"
+		));
 
-		assert!(ConfigurationManager::IsValidURL(
+		assert!(ConfigurationManager::Struct::IsValidURL(
 			"https://updates.editor.land"
 		));
 
-		assert!(!ConfigurationManager::IsValidURL("not-a-url"));
+		assert!(!ConfigurationManager::Struct::IsValidURL("not-a-url"));
 
 		// `IsValidURL` only checks URL syntax; the HTTPS requirement for update
 		// servers is enforced separately by the configuration validators.
-		assert!(ConfigurationManager::IsValidURL("http://insecure.com"));
+		assert!(ConfigurationManager::Struct::IsValidURL(
+			"http://insecure.com"
+		));
 	}
 
 	#[test]
@@ -120,9 +130,9 @@ mod Test {
 	fn test_compute_hash() {
 		let config = AirConfiguration::Struct::default();
 
-		let hash1 = ConfigurationManager::ComputeHash(&config).unwrap();
+		let hash1 = ConfigurationManager::Struct::ComputeHash(&config).unwrap();
 
-		let hash2 = ConfigurationManager::ComputeHash(&config).unwrap();
+		let hash2 = ConfigurationManager::Struct::ComputeHash(&config).unwrap();
 
 		assert_eq!(hash1, hash2);
 
@@ -130,7 +140,8 @@ mod Test {
 
 		modified.gRPC.BindAddress = "[::1]:50054".to_string();
 
-		let hash3 = ConfigurationManager::ComputeHash(&modified).unwrap();
+		let hash3 =
+			ConfigurationManager::Struct::ComputeHash(&modified).unwrap();
 
 		assert_ne!(hash1, hash3);
 	}

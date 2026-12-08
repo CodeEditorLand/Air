@@ -2,12 +2,16 @@
 //!
 //! ## What this is
 //!
-//! Walks a directory into the index, records the symbols it finds, answers searches by file name and by symbol, and reports index statistics.
+//! Walks a directory into the index, records the symbols it finds, answers
+//! searches by file name and by symbol, and reports index statistics.
 //!
 //! ## What it refuses
 //!
-//! - A damaged index read as an empty one: `RecoverFromCorruption` is an explicit recovery path, so corruption is repaired rather than silently presenting as "nothing indexed".
-//! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is not indexed is an error rather than a defaulted entry.
+//! - A damaged index read as an empty one: `RecoverFromCorruption` is an
+//!   explicit recovery path, so corruption is repaired rather than silently
+//!   presenting as "nothing indexed".
+//! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is
+//!   not indexed is an error rather than a defaulted entry.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
@@ -147,7 +151,7 @@ impl FileIndexer {
 
 	/// Validate and expand path with traversal protection
 	fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
-		let expanded = ConfigurationManager::ExpandPath(path)?;
+		let expanded = ConfigurationManager::Struct::ExpandPath(path)?;
 
 		// Prevent path traversal attacks
 		let path_str = expanded.to_string_lossy();

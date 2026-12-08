@@ -278,7 +278,7 @@ impl ConfigValidator for gRPCConfigValidator {
 		}
 
 		// Validate address format
-		if !crate::Configuration::ConfigurationManager::IsValidAddress(
+		if !crate::Configuration::ConfigurationManager::Struct::IsValidAddress(
 			&config.gRPC.BindAddress,
 		) {
 			return Err(AirError::Configuration(format!(
@@ -394,7 +394,7 @@ impl ConfigValidator for UpdateConfigValidator {
 			}
 
 			// Validate URL format
-			if !crate::Configuration::ConfigurationManager::IsValidURL(
+			if !crate::Configuration::ConfigurationManager::Struct::IsValidURL(
 				&config.Updates.UpdateServerURL,
 			) {
 				return Err(AirError::Configuration(format!(
@@ -708,9 +708,10 @@ impl ConfigHotReload {
 		};
 
 		// Initialize last config hash
-		let hash = crate::Configuration::ConfigurationManager::ComputeHash(
-			&initial_config,
-		)?;
+		let hash =
+			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+				&initial_config,
+			)?;
 
 		*manager.last_config_hash.write().await = Some(hash);
 
@@ -1056,9 +1057,10 @@ impl ConfigHotReload {
 		self.ValidateConfig(&new_config).await?;
 
 		// Check for actual changes
-		let new_hash = crate::Configuration::ConfigurationManager::ComputeHash(
-			&new_config,
-		)?;
+		let new_hash =
+			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+				&new_config,
+			)?;
 
 		let current_hash = self.last_config_hash.read().await.clone();
 
@@ -1230,7 +1232,9 @@ impl ConfigHotReload {
 
 		*self.active_config.write().await = previous.clone();
 		let new_hash =
-			crate::Configuration::ConfigurationManager::ComputeHash(&previous)?;
+			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+				&previous,
+			)?;
 
 		*self.last_config_hash.write().await = Some(new_hash.clone());
 

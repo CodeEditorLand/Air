@@ -115,7 +115,7 @@ pub async fn ScanDirectory(
 	_max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
 	let directory_path =
-		crate::Configuration::ConfigurationManager::ExpandPath(path)?;
+		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	if !directory_path.exists() {
@@ -465,7 +465,7 @@ pub async fn GetDirectoryStatistics(
 	max_depth:Option<usize>,
 ) -> Result<DirectoryStatistics> {
 	let directory_path =
-		crate::Configuration::ConfigurationManager::ExpandPath(path)?;
+		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	if !directory_path.exists() || !directory_path.is_dir() {
 		return Err(AirError::FileSystem(format!(

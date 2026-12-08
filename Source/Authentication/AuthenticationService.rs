@@ -10,8 +10,8 @@
 //! - An anonymous session: sessions live in a map keyed by id, so a session
 //!   always has an owner key rather than existing as an unnamed value.
 //! - A background task that outlives the service: `StopBackgroundTasks` is the
-//!   explicit counterpart to `StartBackgroundTasks`, so the tasks can be stopped
-//!   instead of being left to the runtime.
+//!   explicit counterpart to `StartBackgroundTasks`, so the tasks can be
+//!   stopped instead of being left to the runtime.
 //! - A half-updated session map: it sits behind an `RwLock`, so a reader never
 //!   observes a map that is part-way through a write.
 
@@ -63,7 +63,7 @@ impl AuthenticationService {
 
 		// Expand credentials path
 		let CredentialsPath =
-			ConfigurationManager::ExpandPath(&config.CredentialsPath)?;
+			ConfigurationManager::Struct::ExpandPath(&config.CredentialsPath)?;
 
 		// Load or create credentials store
 		let CredentialsStore =

@@ -81,7 +81,7 @@ impl UpdateManager {
 		let config = &AppState.Configuration.Updates;
 
 		// Expand cache directory path
-		let cache_directory = ConfigurationManager::ExpandPath(
+		let cache_directory = ConfigurationManager::Struct::ExpandPath(
 			&AppState.Configuration.Downloader.CacheDirectory,
 		)?;
 

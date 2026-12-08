@@ -5,19 +5,20 @@
 //! Loads, validates, saves and rolls back Air's configuration. It also supplies
 //! the supporting pieces: profile defaults, path expansion, a content hash for
 //! comparison, JSON import and export, and the environment-variable mappings a
-//! configuration implies. The free functions at the foot of the file delegate to
-//! the same methods for callers that do not hold a manager.
+//! configuration implies. The free functions at the foot of the file delegate
+//! to the same methods for callers that do not hold a manager.
 //!
 //! ## What it refuses
 //!
 //! - A bad value reaching a file: `ValidatePath`, `IsValidAddress` and
 //!   `IsValidURL` reject a path or endpoint before anything is written, so an
-//!   invalid configuration is refused rather than persisted and discovered later.
+//!   invalid configuration is refused rather than persisted and discovered
+//!   later.
 //! - A save with no way back: `RollbackConfiguration` returns the path it
 //!   restored, so a save is paired with a rollback that reports what it undid.
 //! - An unverifiable change: `ComputeHash` gives a stable digest of a
-//!   configuration, so two configurations can be compared without writing either
-//!   one to disk.
+//!   configuration, so two configurations can be compared without writing
+//!   either one to disk.
 
 use std::{
 	collections::HashMap,
@@ -794,7 +795,7 @@ impl Struct {
 	}
 
 	/// Validate address format (IP:port or hostname:port)
-	fn IsValidAddress(addr:&str) -> bool {
+	pub fn IsValidAddress(addr:&str) -> bool {
 		// Check for IPv6 format: [IPv6]:port
 		if addr.starts_with('[') && addr.contains("]:") {
 			return true;
@@ -824,7 +825,7 @@ impl Struct {
 	}
 
 	/// Validate URL format
-	fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
+	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
 
 	/// Perform schema-based validation
 	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
@@ -1347,20 +1348,6 @@ impl Struct {
 // =============================================================================
 // Free-function wrappers
 // =============================================================================
-
-/// Expand a path with home directory (~) expansion
-pub fn ExpandPath(path:&str) -> Result<PathBuf> { Struct::ExpandPath(path) }
-
-/// Compute SHA-256 hash of configuration for change detection
-pub fn ComputeHash(config:&AirConfig) -> Result<String> {
-	Struct::ComputeHash(config)
-}
-
-/// Validate an address string (IP:port or hostname:port format)
-pub fn IsValidAddress(addr:&str) -> bool { Struct::IsValidAddress(addr) }
-
-/// Validate a URL string
-pub fn IsValidURL(url:&str) -> bool { Struct::IsValidURL(url) }
 
 /// Get profile-specific default configuration
 pub fn GetProfileDefaults(profile:&str) -> AirConfig {

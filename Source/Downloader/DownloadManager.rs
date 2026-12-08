@@ -73,7 +73,7 @@ impl Struct {
 
 		// Expand and validate cache directory path
 		let CacheDirectory =
-			ConfigurationManager::ExpandPath(&config.CacheDirectory)?;
+			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
 
 		// Clone CacheDirectory before moving
 		let CacheDirectoryClone = CacheDirectory.clone();
@@ -217,7 +217,7 @@ impl Struct {
 
 			self.CacheDirectory.join(Filename)
 		} else {
-			ConfigurationManager::ExpandPath(&config.destination)?
+			ConfigurationManager::Struct::ExpandPath(&config.destination)?
 		};
 
 		// Defensive: Validate file path security
@@ -1678,7 +1678,7 @@ impl Struct {
 
 			self.CacheDirectory.join(filename)
 		} else {
-			ConfigurationManager::ExpandPath(&destination)?
+			ConfigurationManager::Struct::ExpandPath(&destination)?
 		};
 
 		let queued_download = QueuedDownload {
@@ -2261,7 +2261,7 @@ impl Struct {
 
 			self.CacheDirectory.join(filename)
 		} else {
-			ConfigurationManager::ExpandPath(&destination)?
+			ConfigurationManager::Struct::ExpandPath(&destination)?
 		};
 
 		// Create temporary directory for chunks
