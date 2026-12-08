@@ -16,15 +16,20 @@ mod Test {
 
 		let cmd = CliParser::parse(args).unwrap();
 
-		if let Command::Status { service, verbose, json } = cmd {
-			assert!(verbose);
+		match cmd {
+	Command::Status { service, verbose, json } => {
+				assert!(verbose);
 
-			assert!(!json);
+				assert!(!json);
 
-			assert!(service.is_none());
-		} else {
-			panic!("Expected Status command");
-		}
+				assert!(service.is_none());
+		
+	},
+
+	_ => {
+				panic!("Expected Status command");
+		
+	}}
 	}
 
 	#[test]
@@ -39,12 +44,17 @@ mod Test {
 
 		let cmd = CliParser::parse(args).unwrap();
 
-		if let Command::Config(ConfigCommand::Set { key, value }) = cmd {
-			assert_eq!(key, "grpc.bind_address");
+		match cmd {
+	Command::Config(ConfigCommand::Set { key, value }) => {
+				assert_eq!(key, "grpc.bind_address");
 
-			assert_eq!(value, "[::1]:50053");
-		} else {
-			panic!("Expected Config Set command");
-		}
+				assert_eq!(value, "[::1]:50053");
+		
+	},
+
+	_ => {
+				panic!("Expected Config Set command");
+		
+	}}
 	}
 }

@@ -1070,16 +1070,20 @@ impl PluginManager {
 		let RequiredParts:Vec<&str> = required.split('.').collect();
 
 		for (i, required_part) in RequiredParts.iter().enumerate() {
-			if let (Ok(a), Ok(r)) = (
+			match (
 				ActualParts.get(i).unwrap_or(&"0").parse::<u32>(),
 				required_part.parse::<u32>(),
 			) {
-				if a > r {
-					return true;
-				} else if a < r {
-					return false;
-				}
-			}
+	(Ok(a), Ok(r)) => {
+					if a > r {
+						return true;
+					} else if a < r {
+						return false;
+					}
+			
+	},
+
+	_ => {}}
 		}
 
 		true

@@ -290,11 +290,15 @@ pub fn FindSymbolsMatching<'a>(
 				None => {},
 			}
 
-			if let Some((start, end)) = line_range {
-				if s.line < start || s.line > end {
-					return false;
-				}
-			}
+			match line_range {
+	Some((start, end)) => {
+					if s.line < start || s.line > end {
+						return false;
+					}
+			
+	},
+
+	_ => {}}
 
 			true
 		})

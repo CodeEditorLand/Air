@@ -682,31 +682,35 @@ fn FindMatchesWithContext(
 	for (line_idx, line) in lines.iter().enumerate() {
 		let line_number = line_idx as u32 + 1;
 
-		if let Some((match_start, match_end)) = search_in(line) {
-			// Get context lines (2 before, 2 after)
-			let context_start = line_idx.saturating_sub(2);
+		match search_in(line) {
+	Some((match_start, match_end)) => {
+				// Get context lines (2 before, 2 after)
+				let context_start = line_idx.saturating_sub(2);
 
-			let context_end = (line_idx + 3).min(lines.len());
+				let context_end = (line_idx + 3).min(lines.len());
 
-			let context_before = lines[context_start..line_idx]
-				.iter()
-				.map(|s| s.to_string())
-				.collect();
+				let context_before = lines[context_start..line_idx]
+					.iter()
+					.map(|s| s.to_string())
+					.collect();
 
-			let context_after = lines[line_idx + 1..context_end]
-				.iter()
-				.map(|s| s.to_string())
-				.collect();
+				let context_after = lines[line_idx + 1..context_end]
+					.iter()
+					.map(|s| s.to_string())
+					.collect();
 
-			matches.push(SearchMatch {
-				line_number,
-				line_content:line.to_string(),
-				match_start,
-				match_end,
-				context_before,
-				context_after,
-			});
-		}
+				matches.push(SearchMatch {
+					line_number,
+					line_content:line.to_string(),
+					match_start,
+					match_end,
+					context_before,
+					context_after,
+				});
+		
+	},
+
+	_ => {}}
 	}
 
 	matches

@@ -1710,14 +1710,18 @@ impl AirService for AirVinegRPCService {
 					let mut map = reqwest::header::HeaderMap::new();
 
 					for (key, value) in headers {
-						if let (Ok(header_name), Ok(header_value)) = (
+						match (
 							reqwest::header::HeaderName::from_bytes(
 								key.as_bytes(),
 							),
 							reqwest::header::HeaderValue::from_str(&value),
 						) {
-							map.insert(header_name, header_value);
-						}
+	(Ok(header_name), Ok(header_value)) => {
+								map.insert(header_name, header_value);
+						
+	},
+
+	_ => {}}
 					}
 
 					map
