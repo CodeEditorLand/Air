@@ -32,7 +32,7 @@
 //! ## Dependents
 //!
 //! - `Indexing::Scan::ScanFile` - Symbol extraction during file scan
-//! - `Indexing::mod::FileIndexer` - Symbol search operations
+//! - `Indexing::Mod::FileIndexer` - Symbol search operations
 //!
 //! ## VSCode Pattern Reference
 //!

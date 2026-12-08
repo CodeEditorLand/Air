@@ -33,7 +33,7 @@
 //!
 //! ## Dependents
 //!
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //!
 //! ## VSCode Pattern Reference
 //!

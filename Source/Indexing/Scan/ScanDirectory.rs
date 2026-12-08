@@ -33,7 +33,7 @@
 //!
 //! ## Dependents
 //!
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //! - `Indexing::Background::StartWatcher` - Background task scanning
 //!
 //! ## VSCode Pattern Reference

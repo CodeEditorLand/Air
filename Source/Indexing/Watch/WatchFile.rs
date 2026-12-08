@@ -35,7 +35,7 @@
 //! ## Dependents
 //!
 //! - `Indexing::Background::StartWatcher` - Watcher setup and management
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //!
 //! ## VSCode Pattern Reference
 //!

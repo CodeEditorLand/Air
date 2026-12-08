@@ -35,7 +35,7 @@
 //!
 //! - `Indexing::Store::StoreEntry` - Creates entries for index storage
 //! - `Indexing::Store::UpdateIndex` - Updates index state
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //!
 //! ## VSCode Pattern Reference
 //!

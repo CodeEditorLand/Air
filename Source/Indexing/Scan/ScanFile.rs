@@ -39,7 +39,7 @@
 //!
 //! - `Indexing::Scan::ScanDirectory` - Batch file processing
 //! - `Indexing::Watch::WatchFile` - Individual file change handling
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //!
 //! ## VSCode Pattern Reference
 //!

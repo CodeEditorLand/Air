@@ -37,7 +37,7 @@
 //! ## Dependents
 //!
 //! - `Indexing::Watch::WatchFile` - File watcher event handlers
-//! - `Indexing::mod::FileIndexer` - Main file indexer implementation
+//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
 //!
 //! ## VSCode Pattern Reference
 //!
