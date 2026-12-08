@@ -1,3 +1,24 @@
+//! # Configuration::ConfigurationManager: Air's configuration lifecycle
+//!
+//! ## What this is
+//!
+//! Loads, validates, saves and rolls back Air's configuration. It also supplies
+//! the supporting pieces: profile defaults, path expansion, a content hash for
+//! comparison, JSON import and export, and the environment-variable mappings a
+//! configuration implies. The free functions at the foot of the file delegate to
+//! the same methods for callers that do not hold a manager.
+//!
+//! ## What it refuses
+//!
+//! - A bad value reaching a file: `ValidatePath`, `IsValidAddress` and
+//!   `IsValidURL` reject a path or endpoint before anything is written, so an
+//!   invalid configuration is refused rather than persisted and discovered later.
+//! - A save with no way back: `RollbackConfiguration` returns the path it
+//!   restored, so a save is paired with a rollback that reports what it undid.
+//! - An unverifiable change: `ComputeHash` gives a stable digest of a
+//!   configuration, so two configurations can be compared without writing either
+//!   one to disk.
+
 use std::{
 	collections::HashMap,
 	env,
