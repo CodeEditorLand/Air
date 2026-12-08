@@ -327,24 +327,29 @@ fn InitializeLogging() {
 			None
 		} else {
 			// Check if directory exists for the log file
-			if let Some(parent) = std::path::PathBuf::from(&path).parent() {
-				if parent.as_os_str().is_empty() {
-					// No parent directory, use current directory
-					Some(path)
-				} else if parent.exists() {
-					Some(path)
-				} else {
-					eprintln!(
-						"Warning: Log file directory does not exist: {}. \
-						 Logging to stdout only.",
-						parent.display()
-					);
+			match std::path::PathBuf::from(&path).parent() {
+	Some(parent) => {
+					if parent.as_os_str().is_empty() {
+						// No parent directory, use current directory
+						Some(path)
+					} else if parent.exists() {
+						Some(path)
+					} else {
+						eprintln!(
+							"Warning: Log file directory does not exist: {}. \
+							 Logging to stdout only.",
+							parent.display()
+						);
 
-					None
-				}
-			} else {
-				Some(path)
-			}
+						None
+					}
+			
+	},
+
+	None => {
+					Some(path)
+			
+	}}
 		}
 	});
 
@@ -570,24 +575,32 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	// Validate command parameters before execution
 	let validation_result = validate_command(&cmd);
 
-	if let Err(e) = validation_result {
-		eprintln!("[ERROR] Command validation failed: {}", e);
+	match validation_result {
+	Err(e) => {
+			eprintln!("[ERROR] Command validation failed: {}", e);
 
-		return Err(e.into());
-	}
+			return Err(e.into());
+	
+	},
+
+	Ok(_) => {}}
 
 	match cmd {
 		Command::Help { command } => {
 			// Defensive: Ensure command string is not too long if provided
-			if let Some(ref cmd) = command {
-				if cmd.len() > 128 {
-					eprintln!(
-						"[ERROR] Command name too long (max: 128 characters)"
-					);
+			match command {
+	Some(ref cmd) => {
+					if cmd.len() > 128 {
+						eprintln!(
+							"[ERROR] Command name too long (max: 128 characters)"
+						);
 
-					return Err("Command name too long".into());
-				}
-			}
+						return Err("Command name too long".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!(
 				"{}",
@@ -618,99 +631,108 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 		Command::Status { service, verbose, json } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			// Connect to daemon via gRPC and request status
 			// For now, perform basic connection check
 
 			// Implementation note: Detailed service status requires gRPC client
 			// integration
-			if let Some(svc) = service {
-				println!("📊 Status for service: {}", svc);
+			match service {
+	Some(svc) => {
+					println!("📊 Status for service: {}", svc);
 
-				// Attempt connection with timeout
-				match attempt_daemon_connection().await {
-					Ok(_) => {
-						println!("  Status: ⚠️  Running (basic check)");
+					// Attempt connection with timeout
+					match attempt_daemon_connection().await {
+						Ok(_) => {
+							println!("  Status: ⚠️  Running (basic check)");
 
-						println!(
-							"  Note: Connect to gRPC endpoint for detailed \
-							 status"
-						);
-					},
+							println!(
+								"  Note: Connect to gRPC endpoint for detailed \
+								 status"
+							);
+						},
 
-					Err(e) => {
-						println!("  Status: ❌ Cannot connect to daemon");
+						Err(e) => {
+							println!("  Status: ❌ Cannot connect to daemon");
 
-						println!("  Error: {}", e);
+							println!("  Error: {}", e);
 
-						println!("");
+							println!("");
 
-						println!("  To start the daemon, run: Air --daemon");
+							println!("  To start the daemon, run: Air --daemon");
 
-						return Err(
-							format!("Cannot connect to daemon: {}", e).into()
-						);
-					},
-				}
-			} else {
-				println!("📊 Air Daemon Status");
+							return Err(
+								format!("Cannot connect to daemon: {}", e).into()
+							);
+						},
+					}
+			
+	},
 
-				println!("");
+	None => {
+					println!("📊 Air Daemon Status");
 
-				// Attempt connection
-				match attempt_daemon_connection().await {
-					Ok(_) => {
-						println!("  Overall: ⚠️  Running (basic check)");
+					println!("");
 
-						println!(
-							"  Note: Connect to gRPC endpoint for detailed \
-							 status"
-						);
+					// Attempt connection
+					match attempt_daemon_connection().await {
+						Ok(_) => {
+							println!("  Overall: ⚠️  Running (basic check)");
 
-						println!("");
+							println!(
+								"  Note: Connect to gRPC endpoint for detailed \
+								 status"
+							);
 
-						println!("  Services:");
+							println!("");
 
-						println!("    gRPC Server: ✅ Listening");
+							println!("  Services:");
 
-						println!(
-							"    Authentication: ⚠️  Status check not \
-							 implemented"
-						);
+							println!("    gRPC Server: ✅ Listening");
 
-						println!(
-							"    Updates: ⚠️  Status check not implemented"
-						);
+							println!(
+								"    Authentication: ⚠️  Status check not \
+								 implemented"
+							);
 
-						println!(
-							"    Download Manager: ⚠️  Status check not \
-							 implemented"
-						);
+							println!(
+								"    Updates: ⚠️  Status check not implemented"
+							);
 
-						println!(
-							"    File Indexer: ⚠️  Status check not \
-							 implemented"
-						);
-					},
+							println!(
+								"    Download Manager: ⚠️  Status check not \
+								 implemented"
+							);
 
-					Err(e) => {
-						println!("  Overall: ❌ Daemon not running");
+							println!(
+								"    File Indexer: ⚠️  Status check not \
+								 implemented"
+							);
+						},
 
-						println!("  Error: {}", e);
+						Err(e) => {
+							println!("  Overall: ❌ Daemon not running");
 
-						println!("");
+							println!("  Error: {}", e);
 
-						println!("  To start the daemon, run: Air --daemon");
+							println!("");
 
-						return Err("Daemon not running".into());
-					},
-				}
-			}
+							println!("  To start the daemon, run: Air --daemon");
+
+							return Err("Daemon not running".into());
+						},
+					}
+			
+	}}
 
 			if verbose {
 				println!("");
@@ -761,11 +783,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 		Command::Restart { service, force } => {
 			// Validate input
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			// Restart daemon via gRPC
 			// Implementation note: Requires gRPC client with Restart RPC method
@@ -773,24 +799,29 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			println!("");
 
-			if let Some(svc) = service {
-				println!("Restarting service: {}", svc);
+			match service {
+	Some(svc) => {
+					println!("Restarting service: {}", svc);
 
-				println!(
-					"  Note: Individual service restart requires gRPC \
-					 integration"
-				);
+					println!(
+						"  Note: Individual service restart requires gRPC \
+						 integration"
+					);
 
-				println!("  Workaround: Restart the entire daemon");
-			} else {
-				println!("Restarting all services...");
+					println!("  Workaround: Restart the entire daemon");
+			
+	},
 
-				println!(
-					"  Note: Full daemon restart requires gRPC integration"
-				);
+	None => {
+					println!("Restarting all services...");
 
-				println!("  Workaround: Use: kill <pid> && Air --daemon");
-			}
+					println!(
+						"  Note: Full daemon restart requires gRPC integration"
+					);
+
+					println!("  Workaround: Use: kill <pid> && Air --daemon");
+			
+	}}
 
 			if force {
 				println!("");
@@ -1075,19 +1106,23 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				ConfigCommand::Validate { path } => {
 					// Validate path if provided
-					if let Some(ref p) = path {
-						if p.is_empty() || p.len() > 512 {
-							return Err(
-								"Config path must be 1-512 characters".into()
-							);
-						}
+					match path {
+	Some(ref p) => {
+							if p.is_empty() || p.len() > 512 {
+								return Err(
+									"Config path must be 1-512 characters".into()
+								);
+							}
 
-						if p.contains("..") || p.contains('\0') {
-							return Err("Config path contains invalid \
-							            characters"
-								.into());
-						}
-					}
+							if p.contains("..") || p.contains('\0') {
+								return Err("Config path contains invalid \
+								            characters"
+									.into());
+							}
+					
+	},
+
+	None => {}}
 
 					println!("✅ Validate Configuration");
 
@@ -1131,11 +1166,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 		Command::Metrics { json, service } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("📊 Metrics");
 
@@ -1211,36 +1250,52 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				);
 			}
 
-			if let Some(svc) = service {
-				println!("");
+			match service {
+	Some(svc) => {
+					println!("");
 
-				println!("  Service-specific metrics requested: {}", svc);
+					println!("  Service-specific metrics requested: {}", svc);
 
-				println!("  Note: Service isolation not yet implemented");
-			}
+					println!("  Note: Service isolation not yet implemented");
+			
+	},
+
+	None => {}}
 
 			Ok(())
 		},
 
 		Command::Logs { service, tail, filter, follow } => {
 			// Validate inputs
-			if let Some(ref svc) = service {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err("Service name must be 1-64 characters".into());
-				}
-			}
+			match service {
+	Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err("Service name must be 1-64 characters".into());
+					}
+			
+	},
 
-			if let Some(n) = tail {
-				if n < 1 || n > 10000 {
-					return Err("Tail count must be 1-10000 lines".into());
-				}
-			}
+	None => {}}
 
-			if let Some(ref f) = filter {
-				if f.is_empty() || f.len() > 512 {
-					return Err("Filter string must be 1-512 characters".into());
-				}
-			}
+			match tail {
+	Some(n) => {
+					if n < 1 || n > 10000 {
+						return Err("Tail count must be 1-10000 lines".into());
+					}
+			
+	},
+
+	None => {}}
+
+			match filter {
+	Some(ref f) => {
+					if f.is_empty() || f.len() > 512 {
+						return Err("Filter string must be 1-512 characters".into());
+					}
+			
+	},
+
+	None => {}}
 
 			println!("📝 Logs");
 
@@ -1277,14 +1332,18 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							file
 						);
 
-						if let Some(f) = filter {
-							println!(
-								"    - grep '{}' {} | tail -n {}",
-								f,
-								file,
-								tail.unwrap_or(100)
-							);
-						}
+						match filter {
+	Some(f) => {
+								println!(
+									"    - grep '{}' {} | tail -n {}",
+									f,
+									file,
+									tail.unwrap_or(100)
+								);
+						
+	},
+
+	None => {}}
 
 						if follow {
 							println!("    - tail -f {}", file);
@@ -1323,13 +1382,17 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 			}
 
-			if let Some(svc) = service {
-				println!("");
+			match service {
+	Some(svc) => {
+					println!("");
 
-				println!("  Service-specific logs requested: {}", svc);
+					println!("  Service-specific logs requested: {}", svc);
 
-				println!("  Note: Service log isolation not yet implemented");
-			}
+					println!("  Note: Service log isolation not yet implemented");
+			
+	},
+
+	None => {}}
 
 			// For now, show a placeholder
 			Err("Logs command not yet fully implemented".into())
@@ -1339,30 +1402,39 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			match debug_cmd {
 				DebugCommand::DumpState { service, json } => {
 					// Validate input
-					if let Some(ref svc) = service {
-						if svc.is_empty() || svc.len() > 64 {
-							return Err(
-								"Service name must be 1-64 characters".into()
-							);
-						}
-					}
+					match service {
+	Some(ref svc) => {
+							if svc.is_empty() || svc.len() > 64 {
+								return Err(
+									"Service name must be 1-64 characters".into()
+								);
+							}
+					
+	},
+
+	None => {}}
 
 					println!("🔧 Debug: Dump State");
 
 					println!("");
 
-					if let Some(svc) = service {
-						println!("  Service: {}", svc);
+					match service {
+	Some(svc) => {
+							println!("  Service: {}", svc);
 
-						println!(
-							"  Note: Service state isolation not yet \
-							 implemented"
-						);
-					} else {
-						println!("  Dumping all service states...");
+							println!(
+								"  Note: Service state isolation not yet \
+								 implemented"
+							);
+					
+	},
 
-						println!("  Note: State dumping not yet implemented");
-					}
+	None => {
+							println!("  Dumping all service states...");
+
+							println!("  Note: State dumping not yet implemented");
+					
+	}}
 
 					if json {
 						println!("");
@@ -1427,13 +1499,17 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						},
 					}
 
-					if let Some(fmt) = format {
-						println!("");
+					match format {
+	Some(fmt) => {
+							println!("");
 
-						println!("  Format: {}", fmt);
+							println!("  Format: {}", fmt);
 
-						println!("  Note: Custom format not yet implemented");
-					}
+							println!("  Note: Custom format not yet implemented");
+					
+	},
+
+	None => {}}
 
 					println!("");
 
@@ -1459,13 +1535,17 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				DebugCommand::HealthCheck { verbose, service } => {
 					// Validate input
-					if let Some(ref svc) = service {
-						if svc.is_empty() || svc.len() > 64 {
-							return Err(
-								"Service name must be 1-64 characters".into()
-							);
-						}
-					}
+					match service {
+	Some(ref svc) => {
+							if svc.is_empty() || svc.len() > 64 {
+								return Err(
+									"Service name must be 1-64 characters".into()
+								);
+							}
+					
+	},
+
+	None => {}}
 
 					println!("🔧 Debug: Health Check");
 
@@ -1477,28 +1557,33 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 							println!("");
 
-							if let Some(svc) = service {
-								println!("  Service: {}", svc);
+							match service {
+	Some(svc) => {
+									println!("  Service: {}", svc);
 
-								println!(
-									"  Status: Not checked (detailed checks \
-									 not implemented)"
-								);
-							} else {
-								println!("  Services:");
+									println!(
+										"  Status: Not checked (detailed checks \
+										 not implemented)"
+									);
+							
+	},
 
-								println!("    gRPC Server: ✅ Responding");
+	None => {
+									println!("  Services:");
 
-								println!("    Authentication: ⏸️  Not checked");
+									println!("    gRPC Server: ✅ Responding");
 
-								println!("    Updates: ⏸️  Not checked");
+									println!("    Authentication: ⏸️  Not checked");
 
-								println!(
-									"    Download Manager: ⏸️  Not checked"
-								);
+									println!("    Updates: ⏸️  Not checked");
 
-								println!("    File Indexer: ⏸️  Not checked");
-							}
+									println!(
+										"    Download Manager: ⏸️  Not checked"
+									);
+
+									println!("    File Indexer: ⏸️  Not checked");
+							
+	}}
 
 							if verbose {
 								println!("");
@@ -1600,11 +1685,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 fn validate_command(cmd:&Command) -> Result<(), String> {
 	match cmd {
 		Command::Help { command } => {
-			if let Some(cmd) = command {
-				if cmd.len() > 128 {
-					return Err("Command name too long (max: 128)".to_string());
-				}
-			}
+			match command {
+	Some(cmd) => {
+					if cmd.len() > 128 {
+						return Err("Command name too long (max: 128)".to_string());
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		_ => {},
@@ -1951,32 +2040,36 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let (config_path, bind_address, cli_command) = ParseArguments();
 
 	// If a CLI command was provided, handle it and exit
-	if let Some(cmd) = cli_command {
-		dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
+	match cli_command {
+	Some(cmd) => {
+			dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
 
-		let result = HandleCommand(cmd).await;
+			let result = HandleCommand(cmd).await;
 
-		match &result {
-			Ok(_) => {
-				dev_log!(
-					"lifecycle",
-					"[Boot] CLI command completed successfully"
-				);
+			match &result {
+				Ok(_) => {
+					dev_log!(
+						"lifecycle",
+						"[Boot] CLI command completed successfully"
+					);
 
-				std::process::exit(0);
-			},
+					std::process::exit(0);
+				},
 
-			Err(e) => {
-				dev_log!(
-					"lifecycle",
-					"error: [Boot] CLI command failed: {}",
-					e
-				);
+				Err(e) => {
+					dev_log!(
+						"lifecycle",
+						"error: [Boot] CLI command failed: {}",
+						e
+					);
 
-				std::process::exit(1);
-			},
-		}
-	}
+					std::process::exit(1);
+				},
+			}
+	
+	},
+
+	None => {}}
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Configuration] Load configuration
@@ -2533,14 +2626,18 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				);
 
 				// Clean up stale connections (5 minute timeout)
-				if let Err(e) = AppState.CleanupStaleConnections(300).await {
-					dev_log!(
-						"lifecycle",
-						"warn: [ConnectionMonitor] Failed to cleanup stale \
-						 connections: {}",
-						e
-					);
-				}
+				match AppState.CleanupStaleConnections(300).await {
+	Err(e) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [ConnectionMonitor] Failed to cleanup stale \
+							 connections: {}",
+							e
+						);
+				
+	},
+
+	Ok(_) => {}}
 
 				// Perform health checks
 				match health_manager.CheckService("connections").await {
@@ -2571,17 +2668,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	});
 
 	// Register background task with error handling
-	if let Err(e) =
-		AppState.RegisterBackgroundTask(connection_monitor_handle).await
-	{
-		dev_log!(
-			"lifecycle",
-			"warn: [Boot] Failed to register connection monitor: {}",
-			e
-		);
+	match AppState.RegisterBackgroundTask(connection_monitor_handle).await {
+	Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [Boot] Failed to register connection monitor: {}",
+				e
+			);
 
-		// Non-fatal: continue monitoring may not be tracked
-	}
+			// Non-fatal: continue monitoring may not be tracked
+	
+	},
+
+	Ok(_) => {}}
 
 	// Start health monitoring background task
 	let health_monitor_handle:tokio::task::JoinHandle<()> = tokio::spawn({
@@ -2603,15 +2702,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				];
 
 				for service in services.iter() {
-					if let Err(e) = health_manager.CheckService(service).await {
-						dev_log!(
-							"lifecycle",
-							"warn: [HealthMonitor] Health check failed for \
-							 {}: {}",
-							service,
-							e
-						);
-					}
+					match health_manager.CheckService(service).await {
+	Err(e) => {
+							dev_log!(
+								"lifecycle",
+								"warn: [HealthMonitor] Health check failed for \
+								 {}: {}",
+								service,
+								e
+							);
+					
+	},
+
+	Ok(_) => {}}
 				}
 
 				// Log overall health status
@@ -2627,16 +2730,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	});
 
 	// Register health monitoring task with error handling
-	if let Err(e) = AppState.RegisterBackgroundTask(health_monitor_handle).await
-	{
-		dev_log!(
-			"lifecycle",
-			"warn: [Boot] Failed to register health monitor: {}",
-			e
-		);
+	match AppState.RegisterBackgroundTask(health_monitor_handle).await {
+	Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [Boot] Failed to register health monitor: {}",
+				e
+			);
 
-		// Non-fatal: continue monitoring may not be tracked
-	}
+			// Non-fatal: continue monitoring may not be tracked
+	
+	},
+
+	Ok(_) => {}}
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Startup] Start services
@@ -2730,16 +2836,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Stop all background tasks with timeout
 	dev_log!("lifecycle", "[Shutdown] Stopping background tasks...");
 
-	if let Err(_) = tokio::time::timeout(Duration::from_secs(10), async {
+	match tokio::time::timeout(Duration::from_secs(10), async {
 		AppState.StopAllBackgroundTasks().await
 	})
-	.await
-	{
-		dev_log!(
-			"lifecycle",
-			"warn: [Shutdown] Background tasks stop timed out or failed"
-		);
-	}
+	.await {
+	Err(_) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [Shutdown] Background tasks stop timed out or failed"
+			);
+	
+	},
+
+	Ok(_) => {}}
 
 	// Stop background services
 	dev_log!("lifecycle", "[Shutdown] Stopping background services...");
@@ -2850,11 +2959,15 @@ async fn validate_environment() -> Result<(), String> {
 	);
 
 	// Validate required environment variables
-	if let Ok(home) = std::env::var("HOME") {
-		if home.is_empty() {
-			return Err("HOME environment variable is not set".to_string());
-		}
-	}
+	match std::env::var("HOME") {
+	Ok(home) => {
+			if home.is_empty() {
+				return Err("HOME environment variable is not set".to_string());
+			}
+	
+	},
+
+	Err(_) => {}}
 
 	// Verify we can create lock files
 	let lock_path = "/tmp/Air-test-lock.tmp";
