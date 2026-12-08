@@ -337,9 +337,13 @@ pub async fn CleanupOldBackups(
 		{
 			match entry.metadata().await {
 				Ok(metadata) => {
-					if let Ok(modified) = metadata.modified() {
-						backups.push((entry.path(), modified));
-					}
+					match metadata.modified() {
+	Ok(modified) => {
+							backups.push((entry.path(), modified));
+					
+	},
+
+	Err(_) => {}}
 				},
 
 				Err(_) => {},

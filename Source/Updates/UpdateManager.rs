@@ -313,32 +313,36 @@ impl UpdateManager {
 		match update_info {
 			Some(ref info) => {
 				// Verify minimum compatibility
-				if let Some(ref min_version) = info.min_compatible_version {
-					let current_version = env!("CARGO_PKG_VERSION");
+				match info.min_compatible_version {
+	Some(ref min_version) => {
+						let current_version = env!("CARGO_PKG_VERSION");
 
-					if UpdateManager::CompareVersions(
-						current_version,
-						min_version,
-					) < 0
-					{
-						dev_log!(
-							"update",
-							"warn: [UpdateManager] Update requires minimum \
-							 version {} but current is {}. Skipping.",
+						if UpdateManager::CompareVersions(
+							current_version,
 							min_version,
-							current_version
-						);
+						) < 0
+						{
+							dev_log!(
+								"update",
+								"warn: [UpdateManager] Update requires minimum \
+								 version {} but current is {}. Skipping.",
+								min_version,
+								current_version
+							);
 
-						let mut status = self.update_status.write().await;
+							let mut status = self.update_status.write().await;
 
-						status.last_error = Some(format!(
-							"Update requires minimum version {}",
-							min_version
-						));
+							status.last_error = Some(format!(
+								"Update requires minimum version {}",
+								min_version
+							));
 
-						return Ok(None);
-					}
-				}
+							return Ok(None);
+						}
+				
+	},
+
+	None => {}}
 
 				dev_log!(
 					"update",
@@ -381,13 +385,17 @@ impl UpdateManager {
 
 				// Auto-download if configured
 				if config.AutoDownload {
-					if let Err(e) = self.DownloadUpdate(info).await {
-						dev_log!(
-							"update",
-							"error: [UpdateManager] Auto-download failed: {}",
-							e
-						); // Don't fail the check, just log the error
-					}
+					match self.DownloadUpdate(info).await {
+	Err(e) => {
+							dev_log!(
+								"update",
+								"error: [UpdateManager] Auto-download failed: {}",
+								e
+							); // Don't fail the check, just log the error
+					
+	},
+
+	Ok(_) => {}}
 				}
 			},
 
@@ -1009,71 +1017,74 @@ impl UpdateManager {
 				}
 
 				// Rollback to the backup
-				if let Err(rollback_err) =
-					self.RollbackToBackup(&backup_info).await
-				{
-					dev_log!(
-						"update",
-						"error: [UpdateManager] Rollback also failed: {}",
-						rollback_err
-					);
+				match self.RollbackToBackup(&backup_info).await {
+	Err(rollback_err) => {
+						dev_log!(
+							"update",
+							"error: [UpdateManager] Rollback also failed: {}",
+							rollback_err
+						);
 
-					// Critical error - both update and rollback failed
-					let mut status = self.update_status.write().await;
+						// Critical error - both update and rollback failed
+						let mut status = self.update_status.write().await;
 
-					status.installation_status =
-						InstallationStatus::Failed(format!(
+						status.installation_status =
+							InstallationStatus::Failed(format!(
+								"Installation failed and rollback failed: {} / {}",
+								e, rollback_err
+							));
+
+						status.last_error = Some(format!(
+							"Installation failed and rollback failed"
+						));
+
+						self.record_telemetry(
+							"install",
+							false,
+							start_time.elapsed().as_millis() as u64,
+							None,
+							Some(format!(
+								"Update and rollback failed: {}",
+								rollback_err
+							)),
+						)
+						.await;
+
+						return Err(AirError::Internal(format!(
 							"Installation failed and rollback failed: {} / {}",
 							e, rollback_err
-						));
+						)));
+				
+	},
 
-					status.last_error = Some(format!(
-						"Installation failed and rollback failed"
-					));
+	Ok(_) => {
+						dev_log!("update", "[UpdateManager] Rollback successful");
 
-					self.record_telemetry(
-						"install",
-						false,
-						start_time.elapsed().as_millis() as u64,
-						None,
-						Some(format!(
-							"Update and rollback failed: {}",
-							rollback_err
-						)),
-					)
-					.await;
+						let mut status = self.update_status.write().await;
 
-					return Err(AirError::Internal(format!(
-						"Installation failed and rollback failed: {} / {}",
-						e, rollback_err
-					)));
-				} else {
-					dev_log!("update", "[UpdateManager] Rollback successful");
+						status.installation_status =
+							InstallationStatus::Failed(format!(
+								"Installation failed, rollback successful: {}",
+								e
+							));
 
-					let mut status = self.update_status.write().await;
+						status.last_error = Some(e.to_string());
 
-					status.installation_status =
-						InstallationStatus::Failed(format!(
+						self.record_telemetry(
+							"install",
+							false,
+							start_time.elapsed().as_millis() as u64,
+							None,
+							Some(e.to_string()),
+						)
+						.await;
+
+						return Err(AirError::Internal(format!(
 							"Installation failed, rollback successful: {}",
 							e
-						));
-
-					status.last_error = Some(e.to_string());
-
-					self.record_telemetry(
-						"install",
-						false,
-						start_time.elapsed().as_millis() as u64,
-						None,
-						Some(e.to_string()),
-					)
-					.await;
-
-					return Err(AirError::Internal(format!(
-						"Installation failed, rollback successful: {}",
-						e
-					)));
-				}
+						)));
+				
+	}}
 			},
 
 			Ok(_) => {},
@@ -2024,15 +2035,19 @@ impl UpdateManager {
 				}
 
 				// Verify file size matches expected
-				if let Some(expected_size) = Some(info.size) {
-					if metadata.len() != expected_size {
-						return Err(AirError::Configuration(format!(
-							"File size mismatch: expected {}, got {}",
-							expected_size,
-							metadata.len()
-						)));
-					}
-				}
+				match Some(info.size) {
+	Some(expected_size) => {
+						if metadata.len() != expected_size {
+							return Err(AirError::Configuration(format!(
+								"File size mismatch: expected {}, got {}",
+								expected_size,
+								metadata.len()
+							)));
+						}
+				
+	},
+
+	None => {}}
 			},
 
 			None => {},

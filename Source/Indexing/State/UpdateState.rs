@@ -211,11 +211,13 @@ pub fn UpdateFileSymbols(
 	match index.file_symbols.get(file_path) {
 		Some(old_symbols) => {
 			for old_symbol in old_symbols {
-				if let Some(locations) =
-					index.symbol_index.get_mut(&old_symbol.name)
-				{
-					locations.retain(|loc| loc.file_path != *file_path);
-				}
+				match index.symbol_index.get_mut(&old_symbol.name) {
+	Some(locations) => {
+						locations.retain(|loc| loc.file_path != *file_path);
+				
+	},
+
+	None => {}}
 			}
 		},
 

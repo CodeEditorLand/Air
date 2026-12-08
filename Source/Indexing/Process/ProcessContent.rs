@@ -382,55 +382,59 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	// Try to detect from shebang
 	match std::fs::read_to_string(file_path) {
 		Ok(content) => {
-			if let Some(first_line) = content.lines().next() {
-				if first_line.starts_with("#!") {
-					let shebang_path =
-						first_line.split_whitespace().nth(1).unwrap_or("");
+			match content.lines().next() {
+	Some(first_line) => {
+					if first_line.starts_with("#!") {
+						let shebang_path =
+							first_line.split_whitespace().nth(1).unwrap_or("");
 
-					let lang =
-						match shebang_path.rsplit('/').next().unwrap_or("") {
-							"bash" => "shellscript",
+						let lang =
+							match shebang_path.rsplit('/').next().unwrap_or("") {
+								"bash" => "shellscript",
 
-							"sh" => "shellscript",
+								"sh" => "shellscript",
 
-							"zsh" => "shellscript",
+								"zsh" => "shellscript",
 
-							"fish" => "fish",
+								"fish" => "fish",
 
-							"python" | "python2" | "python3" => "python",
+								"python" | "python2" | "python3" => "python",
 
-							"node" => "javascript",
+								"node" => "javascript",
 
-							"ruby" => "ruby",
+								"ruby" => "ruby",
 
-							"perl" => "perl",
+								"perl" => "perl",
 
-							"php" => "php",
+								"php" => "php",
 
-							"lua" => "lua",
+								"lua" => "lua",
 
-							"r" | "Rscript" => "r",
+								"r" | "Rscript" => "r",
 
-							"julia" => "julia",
+								"julia" => "julia",
 
-							"rust" | "rustc" => "rust",
+								"rust" | "rustc" => "rust",
 
-							"go" => "go",
+								"go" => "go",
 
-							"java" => "java",
+								"java" => "java",
 
-							"scala" | "scalac" => "scala",
+								"scala" | "scalac" => "scala",
 
-							"kotlin" | "kotlinc" => "kotlin",
+								"kotlin" | "kotlinc" => "kotlin",
 
-							"swift" => "swift",
+								"swift" => "swift",
 
-							_ => return None,
-						};
+								_ => return None,
+							};
 
-					return Some(lang.to_string());
-				}
-			}
+						return Some(lang.to_string());
+					}
+			
+	},
+
+	None => {}}
 		},
 
 		Err(_) => {},

@@ -521,19 +521,23 @@ impl DaemonManager {
 			Some(content) => {
 				if content.starts_with(|c:char| c.is_numeric()) {
 					// Clean up the stale PID file
-					if let Err(e) = fs::remove_file(&self.PidFilePath) {
-						dev_log!(
-							"daemon",
-							"warn: [Daemon] Failed to remove stale PID file: \
-							 {}",
-							e
-						);
+					match fs::remove_file(&self.PidFilePath) {
+	Err(e) => {
+							dev_log!(
+								"daemon",
+								"warn: [Daemon] Failed to remove stale PID file: \
+								 {}",
+								e
+							);
 
-						return Err(AirError::FileSystem(format!(
-							"Failed to remove stale PID file: {}",
-							e
-						)));
-					}
+							return Err(AirError::FileSystem(format!(
+								"Failed to remove stale PID file: {}",
+								e
+							)));
+					
+	},
+
+	Ok(_) => {}}
 
 					dev_log!("daemon", "[Daemon] Cleaned up stale PID file");
 				}

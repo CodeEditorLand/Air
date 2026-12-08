@@ -124,15 +124,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("class") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Class,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("class") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Class,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -149,15 +153,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("interface") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Interface,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("interface") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Interface,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -175,15 +183,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("type") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::TypeParameter,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("type") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::TypeParameter,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -200,15 +212,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("enum") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Enum,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("enum") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Enum,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -223,19 +239,23 @@ fn ExtractTypeScriptSymbolsFromLine(
 			if !name.is_empty() {
 				// Check for arrow functions: const name = () => {}
 				if !name.contains("=") {
-					if let Some(col) = line.find("function") {
-						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Function,
-							line:line_num,
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-								file_path.display(),
-								name
-							),
-						});
-					}
+					match line.find("function") {
+	Some(col) => {
+							symbols.push(SymbolInfo {
+								name:name.to_string(),
+								kind:SymbolKind::Function,
+								line:line_num,
+								column:col as u32,
+								full_path:format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+							});
+					
+	},
+
+	None => {}}
 				}
 			}
 		},
@@ -313,19 +333,23 @@ fn ExtractTypeScriptSymbolsFromLine(
 						SymbolKind::Variable
 					};
 
-					if let Some(col) = line.find(kw) {
-						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind,
-							line:line_num,
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-								file_path.display(),
-								name
-							),
-						});
-					}
+					match line.find(kw) {
+	Some(col) => {
+							symbols.push(SymbolInfo {
+								name:name.to_string(),
+								kind,
+								line:line_num,
+								column:col as u32,
+								full_path:format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+							});
+					
+	},
+
+	None => {}}
 				}
 			},
 
@@ -343,15 +367,19 @@ fn ExtractTypeScriptSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("namespace") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Namespace,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("namespace") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Namespace,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -451,18 +479,22 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 
 	match line.find('<') {
 		Some(start) => {
-			if let Some(end) = line.rfind('>') {
-				let content = &line[start + 1..end];
+			match line.rfind('>') {
+	Some(end) => {
+					let content = &line[start + 1..end];
 
-				// Split by comma and trim
-				for part in content.split(',') {
-					let trimmed = part.trim();
+					// Split by comma and trim
+					for part in content.split(',') {
+						let trimmed = part.trim();
 
-					if !trimmed.is_empty() {
-						generics.push(trimmed.to_string());
+						if !trimmed.is_empty() {
+							generics.push(trimmed.to_string());
+						}
 					}
-				}
-			}
+			
+	},
+
+	None => {}}
 		},
 
 		None => {},

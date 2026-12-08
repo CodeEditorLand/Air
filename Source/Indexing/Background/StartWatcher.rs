@@ -177,20 +177,23 @@ pub async fn StartFileWatcher(
 					tokio::spawn(async move {
 						// Convert event to change type and add to debounced
 						// handler
-						if let Some(change_type) =
-							crate::Indexing::Watch::WatchFile::EventKindToChangeType(
+						match crate::Indexing::Watch::WatchFile::EventKindToChangeType(
 								event.kind,
 							) {
-							for path in &event.paths {
-								if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
-									path,
+	Some(change_type) => {
+								for path in &event.paths {
+									if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
+										path,
 
-									&crate::Indexing::Watch::WatchFile::GetDefaultIgnoredPatterns(),
-								) {
-									debounced_handler.AddChange(path.clone(), change_type).await;
+										&crate::Indexing::Watch::WatchFile::GetDefaultIgnoredPatterns(),
+									) {
+										debounced_handler.AddChange(path.clone(), change_type).await;
+									}
 								}
-							}
-						}
+						
+	},
+
+	None => {}}
 					});
 				},
 

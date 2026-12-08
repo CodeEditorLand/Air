@@ -120,15 +120,19 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("struct") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Struct,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("struct") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Struct,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -145,19 +149,23 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("impl") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Method,
-						line:line_num,
-						column:col as u32,
-						full_path:format!(
-							"{}::{}::",
-							file_path.display(),
-							name
-						),
-					});
-				}
+				match line.find("impl") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Method,
+							line:line_num,
+							column:col as u32,
+							full_path:format!(
+								"{}::{}::",
+								file_path.display(),
+								name
+							),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -174,15 +182,19 @@ fn ExtractRustSymbolsFromLine(
 				.trim();
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("fn") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Function,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("fn") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Function,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -199,19 +211,23 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("mod") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Module,
-						line:line_num,
-						column:col as u32,
-						full_path:format!(
-							"{}::{}::",
-							file_path.display(),
-							name
-						),
-					});
-				}
+				match line.find("mod") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Module,
+							line:line_num,
+							column:col as u32,
+							full_path:format!(
+								"{}::{}::",
+								file_path.display(),
+								name
+							),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -228,15 +244,19 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("enum") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Enum,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("enum") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Enum,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -253,15 +273,19 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches('{');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("trait") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::Interface,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("trait") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::Interface,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -279,15 +303,19 @@ fn ExtractRustSymbolsFromLine(
 				.trim_end_matches(';');
 
 			if !name.is_empty() {
-				if let Some(col) = line.find("type") {
-					symbols.push(SymbolInfo {
-						name:name.to_string(),
-						kind:SymbolKind::TypeParameter,
-						line:line_num,
-						column:col as u32,
-						full_path:format!("{}::{}", file_path.display(), name),
-					});
-				}
+				match line.find("type") {
+	Some(col) => {
+						symbols.push(SymbolInfo {
+							name:name.to_string(),
+							kind:SymbolKind::TypeParameter,
+							line:line_num,
+							column:col as u32,
+							full_path:format!("{}::{}", file_path.display(), name),
+						});
+				
+	},
+
+	None => {}}
 			}
 		},
 
@@ -305,19 +333,23 @@ fn ExtractRustSymbolsFromLine(
 					.trim();
 
 				if !name.is_empty() {
-					if let Some(col) = line.find("const") {
-						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Constant,
-							line:line_num,
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-								file_path.display(),
-								name
-							),
-						});
-					}
+					match line.find("const") {
+	Some(col) => {
+							symbols.push(SymbolInfo {
+								name:name.to_string(),
+								kind:SymbolKind::Constant,
+								line:line_num,
+								column:col as u32,
+								full_path:format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+							});
+					
+	},
+
+	None => {}}
 				}
 			},
 
@@ -336,19 +368,23 @@ fn ExtractRustSymbolsFromLine(
 					.trim();
 
 				if !name.is_empty() {
-					if let Some(col) = line.find("static") {
-						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Variable,
-							line:line_num,
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-								file_path.display(),
-								name
-							),
-						});
-					}
+					match line.find("static") {
+	Some(col) => {
+							symbols.push(SymbolInfo {
+								name:name.to_string(),
+								kind:SymbolKind::Variable,
+								line:line_num,
+								column:col as u32,
+								full_path:format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+							});
+					
+	},
+
+	None => {}}
 				}
 			},
 

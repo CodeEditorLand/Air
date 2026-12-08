@@ -56,19 +56,23 @@ fn DetectAppDataPrefix() -> Option<String> {
 		Ok(Home) => {
 			let Base = format!("{}/Library/Application Support", Home);
 
-			if let Ok(Entries) = std::fs::read_dir(&Base) {
-				for Entry in Entries.flatten() {
-					let Name = Entry.file_name();
+			match std::fs::read_dir(&Base) {
+	Ok(Entries) => {
+					for Entry in Entries.flatten() {
+						let Name = Entry.file_name();
 
-					let Name = Name.to_string_lossy();
+						let Name = Name.to_string_lossy();
 
-					if Name.starts_with("land.editor.")
-						&& Name.contains("mountain")
-					{
-						return Some(format!("{}/{}", Base, Name));
+						if Name.starts_with("land.editor.")
+							&& Name.contains("mountain")
+						{
+							return Some(format!("{}/{}", Base, Name));
+						}
 					}
-				}
-			}
+			
+	},
+
+	Err(_) => {}}
 		},
 
 		Err(_) => {},

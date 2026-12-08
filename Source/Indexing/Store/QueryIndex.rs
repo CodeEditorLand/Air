@@ -264,16 +264,20 @@ pub async fn QueryIndexSearch(
 
 				None => {
 					// Try to compile regex from query
-					if let Ok(regex) = Regex::new(&sanitized_query) {
-						QueryIndexRegex(
-							&regex,
-							path_filter.as_deref(),
-							language_filter.as_deref(),
-							index,
-							&mut all_results,
-						)
-						.await;
-					}
+					match Regex::new(&sanitized_query) {
+	Ok(regex) => {
+							QueryIndexRegex(
+								&regex,
+								path_filter.as_deref(),
+								language_filter.as_deref(),
+								index,
+								&mut all_results,
+							)
+							.await;
+					
+	},
+
+	Err(_) => {}}
 				},
 			}
 		},
@@ -378,28 +382,35 @@ async fn QueryIndexLiteral(
 	match index.content_index.get(&search_query.to_lowercase()) {
 		Some(file_paths) => {
 			for file_path in file_paths {
-				if let Some(metadata) = index.files.get(file_path) {
-					if MatchesFilters(
-						file_path,
-						metadata,
-						path_filter,
-						language_filter,
-					) {
-						if let Ok(search_result) = FindMatchesInFile(
+				match index.files.get(file_path) {
+	Some(metadata) => {
+						if MatchesFilters(
 							file_path,
-							&search_query,
-							case_sensitive,
-							whole_word,
-							index,
-						)
-						.await
-						{
-							if !search_result.matches.is_empty() {
-								results.push(search_result);
-							}
+							metadata,
+							path_filter,
+							language_filter,
+						) {
+							match FindMatchesInFile(
+								file_path,
+								&search_query,
+								case_sensitive,
+								whole_word,
+								index,
+							)
+							.await {
+	Ok(search_result) => {
+									if !search_result.matches.is_empty() {
+										results.push(search_result);
+									}
+							
+	},
+
+	Err(_) => {}}
 						}
-					}
-				}
+				
+	},
+
+	None => {}}
 			}
 		},
 

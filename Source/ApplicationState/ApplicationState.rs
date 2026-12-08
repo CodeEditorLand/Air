@@ -676,16 +676,21 @@ impl Struct {
 			Ok(CPU) => {
 				tokio::time::sleep(std::time::Duration::from_secs(1)).await;
 
-				if let Ok(CPU) = CPU.done() {
-					(CPU.user + CPU.nice + CPU.system) as f64 * 100.0
-				} else {
-					dev_log!(
-						"lifecycle",
-						"warn: Failed to get CPU usage after sampling"
-					);
+				match CPU.done() {
+	Ok(CPU) => {
+						(CPU.user + CPU.nice + CPU.system) as f64 * 100.0
+				
+	},
 
-					0.0
-				}
+	Err(_) => {
+						dev_log!(
+							"lifecycle",
+							"warn: Failed to get CPU usage after sampling"
+						);
+
+						0.0
+				
+	}}
 			},
 
 			Err(_) => {
