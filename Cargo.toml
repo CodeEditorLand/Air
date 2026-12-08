@@ -1,4 +1,5 @@
 [package]
+build = "Build.rs"
 authors = ["Source 🖋️ Open 👐🏻 <Source/Open@Editor.Land>"]
 autobenches = false
 autobins = false
