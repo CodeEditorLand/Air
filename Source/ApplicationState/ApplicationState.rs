@@ -1,3 +1,21 @@
+//! # ApplicationState::ApplicationState: Air's shared state
+//!
+//! ## What this is
+//!
+//! Everything the daemon keeps live across handlers: service statuses, active
+//! requests, performance metrics, resource usage, the connection table, and the
+//! background tasks it has spawned - each behind an `Arc` so a handler can
+//! share it without owning it.
+//!
+//! ## What it refuses
+//!
+//! - A torn read: each map and record sits behind one lock, so a reader sees a
+//!   consistent view of that collection rather than a half-applied update.
+//! - An unowned task: spawned handles are held in `BackgroundTask`, so a
+//!   long-running loop is not dropped - and therefore cancelled - by accident.
+//! - A fabricated metric: the counters start at zero and are only advanced by
+//!   the paths that observed the event.
+
 use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::{Mutex, RwLock};

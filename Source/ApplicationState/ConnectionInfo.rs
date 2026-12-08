@@ -1,3 +1,17 @@
+//! # ApplicationState::ConnectionInfo: one live connection
+//!
+//! ## What this is
+//!
+//! What Air knows about a connected client: its identifiers, the protocol
+//! version it speaks, when it last proved it was alive, and which kind of peer
+//! it is.
+//!
+//! ## What it refuses
+//!
+//! - A liveness claim without evidence: `LastHeartbeat` and `IsActive` travel
+//!   with the record, so a connection cannot be called live without the
+//!   timestamp that justifies it.
+
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::ConnectionType::ConnectionType;
