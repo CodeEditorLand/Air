@@ -1877,14 +1877,18 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[Boot] Validating environment...");
 
-	if let Err(e) = validate_environment().await {
-		dev_log!(
-			"lifecycle",
-			"error: [Boot] Environment validation failed: {}",
-			e
-		);
+	match validate_environment().await {
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] Environment validation failed: {}",
+				e
+			);
 
-		return Err(format!("Environment validation failed: {}", e).into());
+			return Err(format!("Environment validation failed: {}", e).into());
+		},
+
+		Ok(_) => {},
 	}
 
 	dev_log!("lifecycle", "[Boot] Environment validation passed");
@@ -1895,35 +1899,43 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Trace!("[Boot] [Observability] Initializing observability systems...");
 
 	// Initialize metrics with error handling
-	if let Err(e) = Metrics::GetMetrics::InitializeMetrics() {
-		dev_log!(
-			"lifecycle",
-			"error: [Boot] Failed to initialize metrics: {}",
-			e
-		);
+	match Metrics::GetMetrics::InitializeMetrics() {
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] Failed to initialize metrics: {}",
+				e
+			);
 
-		// Non-fatal: continue without metrics
-	} else {
-		dev_log!(
-			"lifecycle",
-			"[Boot] [Observability] Metrics system initialized"
-		);
+			// Non-fatal: continue without metrics
+		},
+
+		Ok(_) => {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Observability] Metrics system initialized"
+			);
+		},
 	}
 
 	// Initialize tracing with error handling
-	if let Err(e) = Tracing::TraceGenerator::initialize_tracing(None) {
-		dev_log!(
-			"lifecycle",
-			"error: [Boot] Failed to initialize tracing: {}",
-			e
-		);
+	match Tracing::TraceGenerator::initialize_tracing(None) {
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] Failed to initialize tracing: {}",
+				e
+			);
 
-		// Non-fatal: continue without tracing
-	} else {
-		dev_log!(
-			"lifecycle",
-			"[Boot] [Observability] Tracing system initialized"
-		);
+			// Non-fatal: continue without tracing
+		},
+
+		Ok(_) => {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Observability] Tracing system initialized"
+			);
+		},
 	}
 
 	dev_log!(
