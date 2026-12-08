@@ -196,8 +196,7 @@ pub async fn StartMonitoring(
 						);
 
 						// Record metrics for failed health check
-						let MetricsCollector =
-							Metrics::GetMetrics::Fn();
+						let MetricsCollector = Metrics::GetMetrics::Fn();
 
 						MetricsCollector
 							.RecordRequestFailure("health_check_failed", 0.0);

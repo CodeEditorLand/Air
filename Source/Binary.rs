@@ -2672,8 +2672,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 						);
 
 						// Record metrics for failed health check
-						let metrics_collector =
-							Metrics::GetMetrics::Fn();
+						let metrics_collector = Metrics::GetMetrics::Fn();
 
 						metrics_collector
 							.RecordRequestFailure("health_check_failed", 0.0);
