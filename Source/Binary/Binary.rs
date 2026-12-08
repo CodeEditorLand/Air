@@ -413,9 +413,13 @@ impl Binary {
 	///
 	/// ```no_run
 	/// use AirLibrary::Configuration::AirConfiguration::Struct;
-	/// # use Source::Binary::Binary;
+	/// # use AirLibrary::Binary::Binary::Binary;
+	/// # use AirLibrary::Binary::Binary::BinaryConfig;
+	/// # fn example() -> anyhow::Result<()> {
 	/// # let config = BinaryConfig::default();
 	/// let binary = Binary::new(config)?;
+	/// # Ok(())
+	/// # }
 	/// ```
 	pub fn new(config:BinaryConfig) -> Result<Self, Error> {
 		// Validate configuration before proceeding
@@ -768,7 +772,8 @@ impl BinaryConfig {
 	/// # Example
 	///
 	/// ```no_run
-	/// # use Source::Binary::BinaryConfig;
+	/// # use AirLibrary::Binary::Binary::BinaryConfig;
+	/// # fn example() -> anyhow::Result<()> {
 	/// let args = vec![
 	/// 	"Air".to_string(),
 	/// 	"--bind".to_string(),
@@ -776,6 +781,8 @@ impl BinaryConfig {
 	/// 	"--foreground".to_string(),
 	/// ];
 	/// let config = BinaryConfig::from_args(args)?;
+	/// # Ok(())
+	/// # }
 	/// ```
 	pub fn from_args(args:Vec<String>) -> Result<Self, Error> {
 		let mut config = Self::default();
@@ -2000,7 +2007,7 @@ fn check_file_permissions(path:&PathBuf) -> Result<(), Error> {
 /// # Example
 ///
 /// ```no_run
-/// # use Source::Binary::Binary;
+/// # use AirLibrary::Binary::Binary::Binary;
 /// let version = Binary::get_version();
 /// println!("Air version: {}", version);
 /// ```

@@ -111,6 +111,12 @@ mod tests {
 
 		assert_eq!(breaker.GetState().await, CircuitState::Open);
 
+		// The breaker deliberately refuses recovery until `TimeoutSecs` has
+		// elapsed since the last failure. Wait out that real 1 s gate rather
+		// than assuming an immediate transition; this is a bounded wait on the
+		// production timeout, not a substitute for a missing termination.
+		tokio::time::sleep(Duration::from_millis(1100)).await;
+
 		assert!(breaker.AttemptRecovery().await);
 
 		assert_eq!(breaker.GetState().await, CircuitState::HalfOpen);

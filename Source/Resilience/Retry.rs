@@ -246,10 +246,13 @@ impl RetryManager {
 	}
 
 	pub fn ClassifyError(&self, ErrorMessage:&str) -> ErrorClass {
-		let Lower = ErrorMessage.to_lowercase();
+		// Normalize separators so human-readable messages ("rate limit
+		// exceeded") and identifier-style keys ("rate_limit_exceeded") match
+		// the same classification pattern.
+		let Lower = ErrorMessage.to_lowercase().replace('_', " ");
 
 		for (pattern, class) in &self.Policy.ErrorClassification {
-			if Lower.contains(pattern) {
+			if Lower.contains(&pattern.to_lowercase().replace('_', " ")) {
 				return *class;
 			}
 		}

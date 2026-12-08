@@ -230,7 +230,15 @@ impl CircuitBreaker {
 
 				*SuccessCount += 1;
 
-				if *SuccessCount >= self.Config.SuccessThreshold {
+				let Count = *SuccessCount;
+
+				// Release the write guard before transitioning: TransitionState
+				// calls ValidateState, which reads this same lock. A tokio RwLock
+				// is not reentrant, so holding the write guard across that await
+				// deadlocks the task.
+				drop(SuccessCount);
+
+				if Count >= self.Config.SuccessThreshold {
 					// Close the circuit
 					let _ = self
 						.TransitionState(
@@ -262,7 +270,15 @@ impl CircuitBreaker {
 
 				*FailureCount += 1;
 
-				if *FailureCount >= self.Config.FailureThreshold {
+				let Count = *FailureCount;
+
+				// Release the write guard before transitioning: TransitionState
+				// calls ValidateState, which reads this same lock. A tokio RwLock
+				// is not reentrant, so holding the write guard across that await
+				// deadlocks the task.
+				drop(FailureCount);
+
+				if Count >= self.Config.FailureThreshold {
 					// Open the circuit
 					let _ = self
 						.TransitionState(

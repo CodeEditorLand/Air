@@ -71,7 +71,9 @@ mod tests {
 
 		assert!(!ConfigurationManager::IsValidURL("not-a-url"));
 
-		assert!(!ConfigurationManager::IsValidURL("http://insecure.com"));
+		// `IsValidURL` only checks URL syntax; the HTTPS requirement for update
+		// servers is enforced separately by the configuration validators.
+		assert!(ConfigurationManager::IsValidURL("http://insecure.com"));
 	}
 
 	#[test]

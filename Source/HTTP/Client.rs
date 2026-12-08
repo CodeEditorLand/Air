@@ -31,12 +31,12 @@ pub use Mist::Resolver::{LandResolver, TokioResolver};
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::secured_client_builder;
+/// use AirLibrary::HTTP::Client::secured_client_builder;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = mist::dns_port();
+/// 	let dns_port = Mist::dns_port();
 /// 	let client = secured_client_builder(dns_port)?
 /// 		.timeout(Duration::from_secs(30))
 /// 		.build()?;
@@ -70,12 +70,12 @@ pub fn secured_client_builder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Example
 ///
 /// ```rust,no_run
-/// use AirLibrary::HTTP::secured_client;
+/// use AirLibrary::HTTP::Client::secured_client;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = mist::dns_port();
+/// 	let dns_port = Mist::dns_port();
 /// 	let client = secured_client(dns_port)?;
 ///
 /// 	// All HTTP requests will use the local DNS server
@@ -117,12 +117,12 @@ pub fn secured_client(dns_port:u16) -> Result<reqwest::Client> {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::secured_client_with_timeout;
+/// use AirLibrary::HTTP::Client::secured_client_with_timeout;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = mist::dns_port();
+/// 	let dns_port = Mist::dns_port();
 /// 	let client =
 /// 		secured_client_with_timeout(dns_port, Duration::from_secs(30))?;
 ///

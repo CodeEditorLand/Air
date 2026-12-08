@@ -1289,7 +1289,46 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Get configuration value by path
+	/// Convert a serde field name to the dotted configuration-path segment used
+	/// by `GetValue`/`SetConfigValue` (e.g. `gRPC` -> `grpc`, `BindAddress` ->
+	/// `bind_address`).
+	fn ToPathSegment(name:&str) -> String {
+		// `gRPC` is an acronym word: its whole segment is lower-cased.
+		if name == "gRPC" {
+			return "grpc".to_string();
+		}
+
+		let chars:Vec<char> = name.chars().collect();
+
+		let mut out = String::with_capacity(name.len() + 4);
+
+		for (i, &c) in chars.iter().enumerate() {
+			if c.is_uppercase() {
+				let prev = if i > 0 { Some(chars[i - 1]) } else { None };
+
+				let next = chars.get(i + 1).copied();
+
+				let boundary = i > 0
+					&& (prev.is_some_and(|p| {
+						p.is_lowercase() || p.is_ascii_digit()
+					}) || next.is_some_and(|n| n.is_lowercase()));
+
+				if boundary && !out.ends_with('_') {
+					out.push('_');
+				}
+
+				for lower in c.to_lowercase() {
+					out.push(lower);
+				}
+			} else {
+				out.push(c);
+			}
+		}
+
+		out
+	}
+
+	/// Get a nested configuration value by its dotted path
 	pub async fn GetValue(&self, path:&str) -> Result<serde_json::Value> {
 		let config = self.active_config.read().await;
 
@@ -1300,12 +1339,22 @@ impl ConfigHotReload {
 		let mut current = config_json;
 
 		for key in path.split('.') {
-			current = current
-				.get(key)
+			let object = current.as_object().ok_or_else(|| {
+				AirError::Configuration(format!("Key not found: {}", path))
+			})?;
+
+			// Accept the canonical snake_case path even though serde keeps the
+			// Rust field names (`gRPC`, `BindAddress`).
+			let actual = object
+				.keys()
+				.find(|candidate| Self::ToPathSegment(candidate) == key)
 				.ok_or_else(|| {
 					AirError::Configuration(format!("Key not found: {}", path))
-				})?
-				.clone();
+				})?;
+
+			current = object.get(actual).cloned().ok_or_else(|| {
+				AirError::Configuration(format!("Key not found: {}", path))
+			})?;
 		}
 
 		Ok(current)
@@ -1434,10 +1483,12 @@ impl ConfigHotReload {
 				serde_json::Value::Object(new_map),
 			) => {
 				for (key, new_val) in new_map {
+					let segment = Self::ToPathSegment(key);
+
 					let new_prefix = if prefix.is_empty() {
-						key.clone()
+						segment
 					} else {
-						format!("{}.{}", prefix, key)
+						format!("{}.{}", prefix, segment)
 					};
 
 					if let Some(old_val) = old_map.get(key) {

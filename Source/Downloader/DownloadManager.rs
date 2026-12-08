@@ -1905,7 +1905,10 @@ impl Struct {
 	///
 	/// # Example
 	/// ```rust
+	/// # use AirLibrary::Downloader::DownloadManager::Struct as DownloadManager;
+	/// # async fn example(downloader: &mut DownloadManager) {
 	/// downloader.SetBandwidthLimit(10).await; // Limit to 10 MB/s
+	/// # }
 	/// ```
 	pub async fn SetBandwidthLimit(&mut self, mb_per_sec:usize) {
 		let bytes_per_sec = (mb_per_sec.max(1).min(1000) * 1024 * 1024) as u64;
@@ -2035,10 +2038,19 @@ struct ParallelDownloadResult {
 ///
 /// Example Cocoon workflow:
 /// ```rust
+/// # use std::path::PathBuf;
+/// # use AirLibrary::Downloader::DownloadManager::Struct as DownloadManager;
+/// # use AirLibrary::Downloader::Types::{DownloadConfig, DownloadPriority};
+/// # async fn example(
+/// # 	downloader: &DownloadManager,
+/// # 	marketplace_vsix_url: String,
+/// # 	extension_path: String,
+/// # 	expected_sha256: String,
+/// # ) -> anyhow::Result<()> {
 /// let download_config = DownloadConfig {
 /// 	url:marketplace_vsix_url,
 /// 	destination:extension_path,
-/// 	checksum:expected_sha256,
+/// 	checksum:expected_sha256.clone(),
 /// 	priority:DownloadPriority::High,
 /// 	..Default::default()
 /// };
@@ -2046,6 +2058,8 @@ struct ParallelDownloadResult {
 /// downloader
 /// 	.VerifyChecksum(&PathBuf::from(result.path), &expected_sha256)
 /// 	.await?;
+/// # Ok(())
+/// # }
 /// ```
 ///
 /// Package downloads for Mountain (Tauri bundling):
