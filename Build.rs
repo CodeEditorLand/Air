@@ -2,19 +2,21 @@
 //!
 //! ## What this is
 //!
-//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own version,
-//! and runs `tonic_prost_build` over `Proto/Air.proto` into
+//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
+//! version, and runs `tonic_prost_build` over `Proto/Air.proto` into
 //! `Source/Vine/Generated`, server and client both.
 //!
 //! ## What it refuses
 //!
-//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with the
-//!   reason, because a binary carrying no version is worse than a failed build.
+//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with
+//!   the reason, because a binary carrying no version is worse than a failed
+//!   build.
 //! - A stale generated surface: the rerun trigger names the proto, so a changed
 //!   service definition regenerates rather than compiling against the old one.
 //!
-//! Implementation detail: `Manifest` and `Package` are the deserialisation shapes
-//! `main` alone reads, so they live here rather than at their own addresses.
+//! Implementation detail: `Manifest` and `Package` are the deserialisation
+//! shapes `main` alone reads, so they live here rather than at their own
+//! addresses.
 
 #![allow(
 	non_snake_case,

@@ -6,8 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unbounded session: `ExpiresAt` is part of the record, so a session always
-//!   carries the moment it stops being valid.
+//! - An unbounded session: `ExpiresAt` is part of the record, so a session
+//!   always carries the moment it stops being valid.
 //! - A guessed validity: `IsValid` is stored, not inferred from the clock here.
 
 use chrono::{DateTime, Utc};

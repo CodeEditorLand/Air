@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The one trace generator for the process, set once by `Initialize::Fn` and read
-//! by `Get::Fn`.
+//! The one trace generator for the process, set once by `Initialize::Fn` and
+//! read by `Get::Fn`.
 //!
 //! ## What it refuses
 //!

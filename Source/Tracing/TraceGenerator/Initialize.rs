@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - A silent start: the initialisation is logged, so a missing `[Tracing]` line
-//!   means the call never ran.
+//! - A silent start: the initialisation is logged, so a missing `[Tracing]`
+//!   line means the call never ran.
 //! - A half-built generator: a sampling error returns before anything is
 //!   installed.
 
