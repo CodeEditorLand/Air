@@ -1,3 +1,23 @@
+//! # Metrics::MetricsCollector: the process's counters
+//!
+//! ## What this is
+//!
+//! Everything Air counts about itself: request successes and failures with their
+//! latency, memory and CPU usage, and per-subsystem operations - authentication,
+//! downloads, indexing, update checks. It can export the lot as text or hand back
+//! a structured snapshot.
+//!
+//! ## What it refuses
+//!
+//! - A silent export failure: `ExportMetrics` returns a `Result`, so a
+//!   serialisation problem is reported rather than yielding an empty string that
+//!   looks like "no metrics".
+//! - An unvalidated sample: `ValidateAggregation` returns a `Result` and the
+//!   validator rejects anything inside the window, so one observation cannot be
+//!   counted twice.
+//! - A wrapping counter: the recording paths go through `MetricGuard`, so a counter
+//!   at its ceiling stops rather than wrapping to a tiny value.
+
 use std::sync::{
 	Arc,
 	atomic::{AtomicI64, AtomicU64, Ordering},

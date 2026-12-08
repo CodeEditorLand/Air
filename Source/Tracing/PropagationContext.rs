@@ -1,3 +1,14 @@
+//! # Tracing::PropagationContext: the context carried between services
+//!
+//! ## What this is
+//!
+//! The trace id, span id, correlation id and optional parent span that travel with a request across service boundaries.
+//!
+//! ## What it refuses
+//!
+//! - A context without a correlation id: the id is minted here, so a request can be followed across services even when its trace was sampled out.
+//! - A lost parent: `ParentSpanID` is optional and explicit, so a root span is distinguishable from one whose parent was dropped.
+
 use serde::{Deserialize, Serialize};
 
 use crate::{Result, Tracing::TraceGenerator::TraceGenerator};
