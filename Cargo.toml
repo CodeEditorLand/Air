@@ -115,3 +115,4 @@ rpm = []
 tokio-test = "0.4.6"
 # Test utilities
 futures = { workspace = true }
+tempfile = { workspace = true }
