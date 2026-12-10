@@ -214,6 +214,7 @@ pub async fn HandleFileEvent(
 				for indexed_path in paths_to_remove {
 					let Removed = crate::Indexing::State::UpdateState::RemoveFileFromIndex(
 						&mut index,
+
 						&indexed_path,
 					);
 
