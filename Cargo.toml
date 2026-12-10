@@ -37,7 +37,6 @@ tonic = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
-env_logger = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 reqwest = { workspace = true }
@@ -64,7 +63,6 @@ bytes = { workspace = true, features = ["serde"] }
 config = { workspace = true }
 dirs = { workspace = true }
 toml = { workspace = true }
-sysinfo = { workspace = true }
 notify = { workspace = true }
 systemstat = { workspace = true }
 tracing = { workspace = true }
@@ -79,18 +77,13 @@ tracing-appender = { workspace = true }
 tonic-prost = { workspace = true }
 prost = { workspace = true }
 flate2 = { workspace = true }
-hostname = { workspace = true }
 hex = { workspace = true }
 json5 = { workspace = true }
 portpicker = { workspace = true }
-prun = { workspace = true }
 regex = { workspace = true }
-tempfile = { workspace = true }
 tokio-tungstenite = { workspace = true }
 url = { workspace = true }
-zip = { workspace = true }
 rustls = { workspace = true }
-rustls-pemfile = { workspace = true }
 tokio-rustls = { workspace = true }
 rustls-native-certs = "0.8.5"
 
