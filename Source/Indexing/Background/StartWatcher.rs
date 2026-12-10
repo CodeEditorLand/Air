@@ -73,7 +73,7 @@ use tokio::{
 use crate::{
 	AirError,
 	ApplicationState::ApplicationState::Struct,
-	Indexing::State::CreateState::FileIndex,
+	Indexing::{State::CreateState::FileIndex, Watch::WatchFile},
 	Result,
 	dev_log,
 };
@@ -99,8 +99,7 @@ pub struct BackgroundIndexerContext {
 	pub indexing_semaphore:Arc<Semaphore>,
 
 	/// Debounced event handler
-	pub debounced_handler:
-		Arc<crate::Indexing::Watch::WatchFile::DebouncedEventHandler>,
+	pub debounced_handler:Arc<WatchFile::DebouncedEventHandler>,
 }
 
 impl BackgroundIndexerContext {
@@ -120,9 +119,7 @@ impl BackgroundIndexerContext {
 
 			indexing_semaphore:Arc::new(Semaphore::new(MAX_WATCH_PROCESSORS)),
 
-			debounced_handler:Arc::new(
-				crate::Indexing::Watch::WatchFile::DebouncedEventHandler::new(),
-			),
+			debounced_handler:Arc::new(WatchFile::DebouncedEventHandler::new()),
 		}
 	}
 }
@@ -150,68 +147,65 @@ pub async fn StartFileWatcher(
 	let debounced_handler = context.debounced_handler.clone();
 
 	// Create and start the watcher
-	let mut watcher:notify::RecommendedWatcher = Watcher::new(
-		move |res:std::result::Result<notify::Event, notify::Error>| {
-			match res {
-				Ok(event) => {
-					// Check corruption flag before processing events
-					if *corruption_flag.blocking_lock() {
-						dev_log!(
-							"indexing",
-							"warn: [StartWatcher] Skipping file event - index \
-							 marked as corrupted"
-						);
+	let mut watcher:notify::RecommendedWatcher =
+		Watcher::new(
+			move |res:std::result::Result<notify::Event, notify::Error>| {
+				match res {
+					Ok(event) => {
+						// Check corruption flag before processing events
+						if *corruption_flag.blocking_lock() {
+							dev_log!(
+								"indexing",
+								"warn: [StartWatcher] Skipping file event - \
+								 index marked as corrupted"
+							);
 
-						return;
-					}
+							return;
+						}
 
-					let index = index.clone();
+						let index = index.clone();
 
-					// Variables cloned for use in async task
-					let _index = index.clone();
+						// Variables cloned for use in async task
+						let _index = index.clone();
 
-					let debounced_handler = debounced_handler.clone();
+						let debounced_handler = debounced_handler.clone();
 
-					let _config_clone = config.clone();
+						let _config_clone = config.clone();
 
-					tokio::spawn(async move {
-						// Convert event to change type and add to debounced
-						// handler
-						match crate::Indexing::Watch::WatchFile::EventKindToChangeType(
-								event.kind,
-							) {
-	Some(change_type) => {
-
-
-								for path in &event.paths {
-									if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
+						tokio::spawn(async move {
+							// Convert event to change type and add to debounced
+							// handler
+							match WatchFile::EventKindToChangeType(event.kind) {
+								Some(change_type) => {
+									for path in &event.paths {
+										if WatchFile::ShouldWatchPath(
 										path,
 
-										&crate::Indexing::Watch::WatchFile::GetDefaultIgnoredPatterns(),
+										&WatchFile::GetDefaultIgnoredPatterns(),
 									) {
 										debounced_handler.AddChange(path.clone(), change_type).await;
 									}
-								}
+									}
+								},
 
-	},
+								None => {},
+							}
+						});
+					},
 
-	None => {}}
-					});
-				},
-
-				Err(_) => {},
-			}
-		},
-		notify::Config::default(),
-	)
-	.map_err(|e| {
-		AirError::Internal(format!("Failed to create file watcher: {}", e))
-	})?;
+					Err(_) => {},
+				}
+			},
+			notify::Config::default(),
+		)
+		.map_err(|e| {
+			AirError::Internal(format!("Failed to create file watcher: {}", e))
+		})?;
 
 	// Watch all specified paths
 	for path in &paths {
 		if path.exists() {
-			match crate::Indexing::Watch::WatchFile::ValidateWatchPath(path) {
+			match WatchFile::ValidateWatchPath(path) {
 				Ok(()) => {
 					watcher
 						.watch(path, notify::RecursiveMode::Recursive)
