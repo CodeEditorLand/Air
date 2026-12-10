@@ -750,17 +750,17 @@ WantedBy=multi-user.target
 <dict>
     <key>Label</key>
     <string>{}</string>
-    
+
     <key>ProgramArguments</key>
     <array>
         <string>{}</string>
         <string>--daemon</string>
         <string>--mode=launchd</string>
     </array>
-    
+
     <key>RunAtLoad</key>
     <true/>
-    
+
     <key>KeepAlive</key>
     <dict>
         <key>SuccessfulExit</key>
@@ -768,40 +768,40 @@ WantedBy=multi-user.target
         <key>Crashed</key>
         <true/>
     </dict>
-    
+
     <key>ThrottleInterval</key>
     <integer>5</integer>
-    
+
     <key>UserName</key>
     <string>{}</string>
-    
+
     <key>StandardOutPath</key>
     <string>/var/log/Air/daemon.log</string>
-    
+
     <key>StandardErrorPath</key>
     <string>/var/log/Air/daemon.err</string>
-    
+
     <key>WorkingDirectory</key>
     <string>/var/lib/Air</string>
-    
+
     <key>ProcessType</key>
     <string>Background</string>
-    
+
     <key>Nice</key>
     <integer>-5</integer>
-    
+
     <key>SoftResourceLimits</key>
     <dict>
         <key>NumberOfFiles</key>
         <integer>65536</integer>
     </dict>
-    
+
     <key>HardResourceLimits</key>
     <dict>
         <key>NumberOfFiles</key>
         <integer>65536</integer>
     </dict>
-    
+
     <key>EnvironmentVariables</key>
     <dict>
         <key>RUST_LOG</key>
@@ -842,35 +842,35 @@ WantedBy=multi-user.target
 		  <name>{}</name>
 		  <description>{}</description>
 		  <executable>{}</executable>
-    
+
     <arguments>--daemon --mode=windows</arguments>
-    
+
     <startmode>Automatic</startmode>
     <delayedAutoStart>true</delayedAutoStart>
-    
+
     <log mode="roll">
         <sizeThreshold>10240</sizeThreshold>
         <keepFiles>8</keepFiles>
     </log>
-    
+
     <onfailure action="restart" delay="10 sec"/>
     <onfailure action="restart" delay="20 sec"/>
     <onfailure action="restart" delay="60 sec"/>
-    
+
     <resetfailure>1 hour</resetfailure>
-    
+
     <depend>EventLog</depend>
     <depend>TcpIp</depend>
-    
+
     <serviceaccount>
         <domain>.</domain>
         <user>LocalSystem</user>
         <password></password>
         <allowservicelogon>true</allowservicelogon>
     </serviceaccount>
-    
+
     <workingdirectory>C:\Program Files\Air</workingdirectory>
-    
+
     <env name="RUST_LOG" value="info"/>
     <env name="DAEMON_MODE" value="windows"/>
 </service>

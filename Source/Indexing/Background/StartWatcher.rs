@@ -181,6 +181,8 @@ pub async fn StartFileWatcher(
 								event.kind,
 							) {
 	Some(change_type) => {
+
+
 								for path in &event.paths {
 									if crate::Indexing::Watch::WatchFile::ShouldWatchPath(
 										path,
@@ -190,7 +192,7 @@ pub async fn StartFileWatcher(
 										debounced_handler.AddChange(path.clone(), change_type).await;
 									}
 								}
-						
+
 	},
 
 	None => {}}

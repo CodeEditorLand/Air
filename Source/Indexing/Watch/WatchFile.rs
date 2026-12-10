@@ -227,7 +227,7 @@ pub async fn HandleFileEvent(
 
 								e
 							);
-					
+
 	},
 
 	Ok(_) => {}}
