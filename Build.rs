@@ -55,16 +55,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	println!("cargo:rerun-if-changed=Proto/Air.proto");
 
-	// The generated bindings live in the source tree, so a copy that goes
-	// missing is invisible to Cargo's fingerprint: without this trigger the
-	// script is considered up to date and the crate fails on a module that
-	// nothing regenerates. Naming the output makes deletion self-healing.
-	println!("cargo:rerun-if-changed=Source/Vine/Generated/air.rs");
-
+	// The bindings go to `OUT_DIR`, not into `Source/`. Generating into the
+	// source tree was self-healing for Cargo and hostile to everything else: the
+	// tree held derived output, `cargo fmt` failed because `Source/Vine/
+	// Generated.rs` declared a module whose file only exists after a build, and
+	// every build left the working tree dirty. `rerun-if-changed=Proto/Air.proto`
+	// already covers regeneration, so no trigger on the output is needed.
 	tonic_prost_build::configure()
 		.build_server(true)
 		.build_client(true)
-		.out_dir("Source/Vine/Generated")
 		.compile_well_known_types(true)
 		.compile_protos(&["Proto/Air.proto"], &["Proto"])?;
 
