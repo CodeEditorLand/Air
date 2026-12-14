@@ -4,7 +4,11 @@
 //!
 //! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
 //! version, and runs `tonic_prost_build` over `Proto/Air.proto` into
-//! `Source/Vine/Generated`, server and client both.
+//! `OUT_DIR`, server and client both.
+//!
+//! `OUT_DIR`, not `Source/`: generated code kept in the source tree is derived
+//! output that every non-Cargo tool reads as source, and a `mod` declaration
+//! naming it makes the crate unparseable until a build has run.
 //!
 //! ## What it refuses
 //!
