@@ -1,12 +1,11 @@
 //! Generated gRPC code for the Air service
 //!
-//! The bindings are generated from `Proto/Air.proto` by this crate's `build.rs`
-//! into `OUT_DIR`, so they are derived on every build rather than checked in.
-//! Consumers reach them as `Vine::Generated::air::...`.
+//! `Build.rs` generates the bindings from `Proto/Air.proto` into this directory
+//! on every build, so `air.rs` is derived output - not a source file to check
+//! in, and not something a missing copy can permanently break. Consumers reach
+//! them as `Vine::Generated::air::...`.
 //!
 //! Schema index: this module declares its one child and holds no definition of
 //! its own.
 
-pub mod air {
-	include!(concat!(env!("OUT_DIR"), "/air.rs"));
-}
+pub mod air;
