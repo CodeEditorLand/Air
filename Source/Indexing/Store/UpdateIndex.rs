@@ -69,6 +69,7 @@
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
+use futures::StreamExt;
 use tokio::{
 	sync::{RwLock, Semaphore},
 	time::Instant,
@@ -461,8 +462,22 @@ pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
 
-	for path in all_paths {
-		if !path.exists() {
+	// One async existence check per indexed file, bounded by the blocking
+	// pool, then the removals apply in the collected order.
+	let Checked:Vec<(PathBuf, bool)> = futures::stream::iter(all_paths)
+		.map(|path:PathBuf| {
+			async move {
+				let Exists = tokio::fs::try_exists(&path).await.unwrap_or(true);
+
+				(path, Exists)
+			}
+		})
+		.buffer_unordered(64)
+		.collect()
+		.await;
+
+	for (path, Exists) in Checked {
+		if !Exists {
 			paths_to_remove.push(path);
 		}
 	}

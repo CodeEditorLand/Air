@@ -65,7 +65,14 @@
 //! Scan operations are designed to be called from async tasks and
 //! return collectable results for parallel processing.
 
-use std::{path::Path, sync::Arc};
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
 
 use futures::StreamExt;
 use tokio::sync::Semaphore;
@@ -150,12 +157,72 @@ pub async fn ScanDirectory(
 	let include_patterns =
 		if patterns.is_empty() { config.FileTypes.clone() } else { patterns };
 
-	// Walk directory with .gitignore support
-	let walker = ignore::WalkBuilder::new(&directory_path)
-		.max_depth(Some(10)) // Prevent infinite recursion
-		.hidden(false)
-		.follow_links(false) // Don't follow symlinks by default
-		.build();
+	// Walk directory with .gitignore support on the ignore walker's own
+	// worker threads; the candidate list and the two walk counters are the
+	// only shared state.
+	let mut Builder = ignore::WalkBuilder::new(&directory_path);
+
+	Builder.max_depth(Some(10)).hidden(false).follow_links(false);
+
+	let Walk = Builder.build_parallel();
+
+	let MutexCandidates =
+		Arc::new(Mutex::new(Vec::<std::path::PathBuf>::new()));
+
+	let WalkSkipped = Arc::new(AtomicU32::new(0));
+
+	let WalkErrors = Arc::new(AtomicU32::new(0));
+
+	Walk.run(|| {
+		let Candidates = Arc::clone(&MutexCandidates);
+
+		let Skipped = Arc::clone(&WalkSkipped);
+
+		let Errors = Arc::clone(&WalkErrors);
+
+		Box::new(move |Result| {
+			match Result {
+				Ok(entry) => {
+					// Only index regular files (not directories or symlinks)
+					if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false)
+					{
+						let file_path = entry.path().to_path_buf();
+
+						// Check if file is a symbolic link
+						if entry.path_is_symlink() {
+							dev_log!(
+								"indexing",
+								"[ScanDirectory] Skipping symlink: {}",
+								file_path.display()
+							);
+
+							Skipped.fetch_add(1, Ordering::Relaxed);
+						} else {
+							match Candidates.lock() {
+								Ok(mut Guard) => Guard.push(file_path),
+
+								Err(Cause) => {
+									Cause.into_inner().push(file_path)
+								},
+							}
+						}
+					}
+				},
+
+				Err(e) => {
+					dev_log!(
+						"indexing",
+						"warn: [ScanDirectory] Error walking directory: {}",
+						e
+					);
+
+					Errors.fetch_add(1, Ordering::Relaxed);
+				},
+			}
+
+			ignore::WalkState::Continue
+		})
+	});
 
 	let mut files_to_scan:Vec<std::path::PathBuf> = Vec::new();
 
@@ -167,47 +234,15 @@ pub async fn ScanDirectory(
 
 	let mut total_size = 0u64;
 
-	// Collect the candidate file paths from the walk first; the metadata,
-	// pattern and access checks are per file and run on the blocking pool
-	// with bounded concurrency, then the verdicts are folded in walk order so
-	// the counts and the returned list are identical to a sequential scan.
-	let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
+	files_skipped += WalkSkipped.load(Ordering::Relaxed);
 
-	for result in walker {
-		match result {
-			Ok(entry) => {
-				// Only index regular files (not directories or symlinks)
-				if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false) {
-					let file_path = entry.path().to_path_buf();
+	errors += WalkErrors.load(Ordering::Relaxed);
 
-					// Check if file is a symbolic link
-					if entry.path_is_symlink() {
-						dev_log!(
-							"indexing",
-							"[ScanDirectory] Skipping symlink: {}",
-							file_path.display()
-						);
+	let Candidates:Vec<std::path::PathBuf> = match MutexCandidates.lock() {
+		Ok(Guard) => Guard.clone(),
 
-						files_skipped += 1;
-
-						continue;
-					}
-
-					Candidates.push(file_path);
-				}
-			},
-
-			Err(e) => {
-				dev_log!(
-					"indexing",
-					"warn: [ScanDirectory] Error walking directory: {}",
-					e
-				);
-
-				errors += 1;
-			},
-		}
-	}
+		Err(Cause) => Cause.into_inner().clone(),
+	};
 
 	let Parallel = match _max_parallel {
 		0 => 10,
@@ -324,9 +359,25 @@ pub async fn ScanAndRemoveDeleted(
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
 
-	for path in all_paths {
-		if !path.exists() && path.starts_with(directory_path) {
-			paths_to_remove.push(path.clone());
+	// One async existence check per indexed file, bounded by the blocking
+	// pool, then the removals apply in the collected order.
+	let Checked:Vec<(std::path::PathBuf, bool)> =
+		futures::stream::iter(all_paths)
+			.map(|path:std::path::PathBuf| {
+				async move {
+					let Exists =
+						tokio::fs::try_exists(&path).await.unwrap_or(true);
+
+					(path, Exists)
+				}
+			})
+			.buffer_unordered(64)
+			.collect()
+			.await;
+
+	for (path, Exists) in Checked {
+		if !Exists && path.starts_with(directory_path) {
+			paths_to_remove.push(path);
 		}
 	}
 
