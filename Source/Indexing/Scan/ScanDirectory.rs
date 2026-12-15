@@ -67,15 +67,13 @@
 
 use std::{path::Path, sync::Arc};
 
+use futures::StreamExt;
 use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::IndexingConfig,
-	Indexing::{
-		Scan::ScanFile::ValidateFileAccess,
-		State::CreateState::FileIndex,
-	},
+	Indexing::State::CreateState::FileIndex,
 	Result,
 	dev_log,
 };
@@ -94,6 +92,19 @@ pub struct ScanDirectoryResult {
 
 	/// Total size of discovered files in bytes
 	pub total_size:u64,
+}
+
+/// What one candidate file's blocking validation decided.
+enum Verdict {
+	Indexed(std::path::PathBuf, u64),
+
+	Oversized(std::path::PathBuf, u64),
+
+	Denied(std::path::PathBuf),
+
+	Skipped,
+
+	Error,
 }
 
 /// Scan a directory recursively and collect matching files
@@ -156,7 +167,12 @@ pub async fn ScanDirectory(
 
 	let mut total_size = 0u64;
 
-	// Collect all files first
+	// Collect the candidate file paths from the walk first; the metadata,
+	// pattern and access checks are per file and run on the blocking pool
+	// with bounded concurrency, then the verdicts are folded in walk order so
+	// the counts and the returned list are identical to a sequential scan.
+	let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
+
 	for result in walker {
 		match result {
 			Ok(entry) => {
@@ -177,56 +193,7 @@ pub async fn ScanDirectory(
 						continue;
 					}
 
-					// Check file size limit
-					match entry.metadata() {
-						Ok(metadata) => {
-							let file_size = metadata.len();
-
-							if file_size
-								> config.MaxFileSizeMb as u64 * 1024 * 1024
-							{
-								dev_log!(
-									"indexing",
-									"warn: [ScanDirectory] Skipping oversized \
-									 file: {} ({} bytes)",
-									file_path.display(),
-									file_size
-								);
-
-								files_skipped += 1;
-
-								continue;
-							}
-
-							// Check file pattern
-							if MatchesPatterns(&file_path, &include_patterns) {
-								// Try to get file access to validate
-								// permissions
-								if ValidateFileAccess(&file_path).await {
-									files_to_scan.push(file_path);
-
-									files_found += 1;
-
-									total_size += file_size;
-								} else {
-									dev_log!(
-										"indexing",
-										"warn: [ScanDirectory] Cannot access \
-										 file (permission denied): {}",
-										file_path.display()
-									);
-
-									errors += 1;
-								}
-							} else {
-								files_skipped += 1;
-							}
-						},
-
-						Err(_) => {
-							errors += 1;
-						},
-					}
+					Candidates.push(file_path);
 				}
 			},
 
@@ -237,6 +204,93 @@ pub async fn ScanDirectory(
 					e
 				);
 
+				errors += 1;
+			},
+		}
+	}
+
+	let Parallel = match _max_parallel {
+		0 => 10,
+
+		Count => Count,
+	};
+
+	let Limit = config.MaxFileSizeMb as u64 * 1024 * 1024;
+
+	let Verdicts:Vec<Verdict> = futures::stream::iter(Candidates)
+		.map(|file_path:std::path::PathBuf| {
+			let patterns = include_patterns.clone();
+
+			async move {
+				tokio::task::spawn_blocking(move || -> Verdict {
+					let metadata = match std::fs::metadata(&file_path) {
+						Ok(metadata) => metadata,
+
+						Err(_) => return Verdict::Error,
+					};
+
+					let file_size = metadata.len();
+
+					if file_size > Limit {
+						return Verdict::Oversized(file_path, file_size);
+					}
+
+					if !MatchesPatterns(&file_path, &patterns) {
+						return Verdict::Skipped;
+					}
+
+					// The access check is the metadata stat above plus one
+					// open: a file that opens is readable.
+					match std::fs::File::open(&file_path) {
+						Ok(_) => Verdict::Indexed(file_path, file_size),
+
+						Err(_) => Verdict::Denied(file_path),
+					}
+				})
+				.await
+				.unwrap_or(Verdict::Error)
+			}
+		})
+		.buffered(Parallel.max(1))
+		.collect()
+		.await;
+
+	for Each in Verdicts {
+		match Each {
+			Verdict::Indexed(Path, Size) => {
+				files_to_scan.push(Path);
+
+				files_found += 1;
+
+				total_size += Size;
+			},
+
+			Verdict::Oversized(Path, Size) => {
+				dev_log!(
+					"indexing",
+					"warn: [ScanDirectory] Skipping oversized file: {} ({} bytes)",
+					Path.display(),
+					Size
+				);
+
+				files_skipped += 1;
+			},
+
+			Verdict::Denied(Path) => {
+				dev_log!(
+					"indexing",
+					"warn: [ScanDirectory] Cannot access file (permission denied): {}",
+					Path.display()
+				);
+
+				errors += 1;
+			},
+
+			Verdict::Skipped => {
+				files_skipped += 1;
+			},
+
+			Verdict::Error => {
 				errors += 1;
 			},
 		}
