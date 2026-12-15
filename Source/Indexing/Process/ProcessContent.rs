@@ -100,7 +100,7 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 }
 
 /// Detect MIME type with comprehensive file type detection
-pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
+pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
 		Some(extension) => {
 			match extension.to_string_lossy().to_lowercase().as_str() {
@@ -224,20 +224,20 @@ pub fn DetectMimeType(file_path:&PathBuf, content:&[u8]) -> String {
 
 				_ => {
 					// Use content-based detection
-					DetectMimeTypeFromContent(content)
+					DetectMIMETypeFromContent(content)
 				},
 			}
 		},
 
 		None => {
 			// No extension, try content-based detection
-			DetectMimeTypeFromContent(content)
+			DetectMIMETypeFromContent(content)
 		},
 	}
 }
 
 /// Detect MIME type from content (magic numbers)
-fn DetectMimeTypeFromContent(content:&[u8]) -> String {
+fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 	if content.is_empty() {
 		return "application/octet-stream".to_string();
 	}

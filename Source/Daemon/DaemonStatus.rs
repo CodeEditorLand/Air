@@ -7,7 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A pid claim without evidence: `Pid` is optional and `PidFileExists` is a
+//! - A pid claim without evidence: `Pid` is optional and `PIDFileExists` is a
 //!   separate field, so "a pid file exists" is never read as "the process is
 //!   alive".
 
@@ -18,7 +18,7 @@ use crate::Daemon::Platform::Enum as Platform;
 pub struct DaemonStatus {
 	pub IsRunning:bool,
 
-	pub PidFileExists:bool,
+	pub PIDFileExists:bool,
 
 	pub Pid:Option<u32>,
 
@@ -34,7 +34,7 @@ impl DaemonStatus {
 	pub fn status_description(&self) -> String {
 		if self.IsRunning {
 			format!("Running (PID: {})", self.Pid.unwrap_or(0))
-		} else if self.PidFileExists {
+		} else if self.PIDFileExists {
 			"Stale PID file exists".to_string()
 		} else {
 			"Not running".to_string()

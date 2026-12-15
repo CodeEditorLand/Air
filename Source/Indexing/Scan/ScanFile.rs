@@ -82,7 +82,7 @@ use crate::{
 	Indexing::{
 		Process::{
 			ExtractSymbols::ExtractSymbols,
-			ProcessContent::{DetectEncoding, DetectLanguage, DetectMimeType},
+			ProcessContent::{DetectEncoding, DetectLanguage, DetectMIMEType},
 		},
 		State::CreateState::{FileMetadata, SymbolInfo},
 	},
@@ -157,7 +157,7 @@ pub async fn IndexFileInternal(
 	let encoding = DetectEncoding(&content);
 
 	// Detect MIME type
-	let mime_type = DetectMimeType(file_path, &content);
+	let mime_type = DetectMIMEType(file_path, &content);
 
 	// Detect programming language
 	let language = DetectLanguage(file_path);

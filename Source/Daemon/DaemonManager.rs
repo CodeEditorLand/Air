@@ -120,7 +120,7 @@ pub struct DaemonManager {
 	PidLock:Arc<Mutex<()>>,
 
 	/// Checksum for PID file integrity verification
-	PidChecksum:Arc<Mutex<Option<String>>>,
+	PIDChecksum:Arc<Mutex<Option<String>>>,
 
 	/// Graceful shutdown flag
 	ShutdownRequested:Arc<RwLock<bool>>,
@@ -139,7 +139,7 @@ impl DaemonManager {
 			IsRunning:Arc::new(RwLock::new(false)),
 			PlatformInfo,
 			PidLock:Arc::new(Mutex::new(())),
-			PidChecksum:Arc::new(Mutex::new(None)),
+			PIDChecksum:Arc::new(Mutex::new(None)),
 			ShutdownRequested:Arc::new(RwLock::new(false)),
 		})
 	}
@@ -274,12 +274,12 @@ impl DaemonManager {
 			.unwrap()
 			.as_secs();
 
-		let PidContent = format!("{}|{}", pid, timestamp);
+		let PIDContent = format!("{}|{}", pid, timestamp);
 
 		// Calculate checksum for integrity verification
 		let mut hasher = Sha256::new();
 
-		hasher.update(PidContent.as_bytes());
+		hasher.update(PIDContent.as_bytes());
 
 		// sha2 0.11: `Digest::finalize()` output dropped its `LowerHex` impl
 		// (moved onto `hybrid_array::Array`). `hex::encode` produces the same
@@ -288,7 +288,7 @@ impl DaemonManager {
 		let checksum = hex::encode(hasher.finalize());
 
 		// Write to temporary file first (atomic operation)
-		let TempFileContent = format!("{}|CHECKSUM:{}", PidContent, checksum);
+		let TempFileContent = format!("{}|CHECKSUM:{}", PIDContent, checksum);
 
 		fs::write(&TempDir, &TempFileContent).map_err(|e| {
 			AirError::FileSystem(format!(
@@ -314,7 +314,7 @@ impl DaemonManager {
 		})?;
 
 		// Store checksum for later validation
-		*self.PidChecksum.lock().await = Some(checksum);
+		*self.PIDChecksum.lock().await = Some(checksum);
 
 		// Set running state
 		*self.IsRunning.write().await = true;
@@ -358,13 +358,13 @@ impl DaemonManager {
 		}
 
 		// Read PID from file
-		let PidContent =
+		let PIDContent =
 			fs::read_to_string(&self.PIDFilePath).map_err(|e| {
 				AirError::FileSystem(format!("Failed to read PID file: {}", e))
 			})?;
 
 		// Parse PID content with checksum
-		let parts:Vec<&str> = PidContent.split('|').collect();
+		let parts:Vec<&str> = PIDContent.split('|').collect();
 
 		if parts.len() < 2 {
 			dev_log!(
@@ -372,7 +372,7 @@ impl DaemonManager {
 				"warn: [Daemon] Invalid PID file format, treating as stale"
 			);
 
-			self.CleanupStalePidFile().await?;
+			self.CleanupStalePIDFile().await?;
 
 			return Ok(false);
 		}
@@ -387,7 +387,7 @@ impl DaemonManager {
 		if parts.len() >= 3 && parts[1].starts_with("CHECKSUM:") {
 			let StoredChecksum = &parts[1][9..]; // Remove "CHECKSUM:" prefix
 
-			let CurrentChecksum = self.PidChecksum.lock().await;
+			let CurrentChecksum = self.PIDChecksum.lock().await;
 
 			match *CurrentChecksum {
 				Some(ref cksum) => {
@@ -417,7 +417,7 @@ impl DaemonManager {
 				pid
 			);
 
-			self.CleanupStalePidFile().await?;
+			self.CleanupStalePIDFile().await?;
 		}
 
 		Ok(IsRunning)
@@ -499,7 +499,7 @@ impl DaemonManager {
 	}
 
 	/// Cleanup stale PID file with validation and error handling
-	async fn CleanupStalePidFile(&self) -> Result<()> {
+	async fn CleanupStalePIDFile(&self) -> Result<()> {
 		if !self.PIDFilePath.exists() {
 			return Ok(());
 		}
@@ -561,7 +561,7 @@ impl DaemonManager {
 		*self.IsRunning.write().await = false;
 
 		// Clear checksum
-		*self.PidChecksum.lock().await = None;
+		*self.PIDChecksum.lock().await = None;
 
 		// Remove PID file with validation
 		if self.PIDFilePath.exists() {
@@ -629,9 +629,9 @@ impl DaemonManager {
 	pub async fn GetStatus(&self) -> Result<DaemonStatus> {
 		let IsRunning = self.IsRunning().await;
 
-		let PidFileExists = self.PIDFilePath.exists();
+		let PIDFileExists = self.PIDFilePath.exists();
 
-		let pid = if PidFileExists {
+		let pid = if PIDFileExists {
 			fs::read_to_string(&self.PIDFilePath).ok().and_then(|content| {
 				content.split('|').next().and_then(|s| s.trim().parse().ok())
 			})
@@ -641,7 +641,7 @@ impl DaemonManager {
 
 		Ok(DaemonStatus {
 			IsRunning,
-			PidFileExists,
+			PIDFileExists,
 			Pid:pid,
 			Platform:self.PlatformInfo.Platform.clone(),
 			ServiceName:self.PlatformInfo.ServiceName.clone(),
