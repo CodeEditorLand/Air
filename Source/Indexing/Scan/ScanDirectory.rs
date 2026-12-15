@@ -540,10 +540,9 @@ pub async fn GetDirectoryStatistics(
 
 	let HiddenCount = Arc::new(std::sync::atomic::AtomicU64::new(0));
 
-	let Builder = ignore::WalkBuilder::new(&directory_path)
-		.max_depth(max_depth)
-		.hidden(true)
-		.follow_links(false);
+	let mut Builder = ignore::WalkBuilder::new(&directory_path);
+
+	Builder.max_depth(max_depth).hidden(true).follow_links(false);
 
 	let Walk = Builder.build_parallel();
 
