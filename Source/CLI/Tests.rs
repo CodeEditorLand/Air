@@ -13,7 +13,7 @@
 mod Test {
 
 	use super::super::{
-		CliParser::CliParser,
+		CLIParser::CLIParser,
 		CommandTypes::{
 			Command::Enum as Command,
 			ConfigCommand::Enum as ConfigCommand,
@@ -28,7 +28,7 @@ mod Test {
 			"--verbose".to_string(),
 		];
 
-		let cmd = CliParser::parse(args).unwrap();
+		let cmd = CLIParser::parse(args).unwrap();
 
 		match cmd {
 			Command::Status { service, verbose, json } => {
@@ -55,7 +55,7 @@ mod Test {
 			"[::1]:50053".to_string(),
 		];
 
-		let cmd = CliParser::parse(args).unwrap();
+		let cmd = CLIParser::parse(args).unwrap();
 
 		match cmd {
 			Command::Config(ConfigCommand::Set { key, value }) => {

@@ -351,8 +351,8 @@ Element/Air/
 │   │       └── WaitForShutdownSignal.rs
 │   ├── CLI/
 │   │   ├── mod.rs
-│   │   ├── CliHandler.rs
-│   │   ├── CliParser.rs
+│   │   ├── CLIHandler.rs
+│   │   ├── CLIParser.rs
 │   │   ├── CommandTypes.rs
 │   │   ├── DaemonClient.rs
 │   │   ├── OutputFormat.rs

@@ -71,9 +71,9 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod CliHandler;
+pub mod CLIHandler;
 
-pub mod CliParser;
+pub mod CLIParser;
 
 pub mod CommandTypes;
 

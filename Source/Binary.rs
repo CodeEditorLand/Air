@@ -180,7 +180,7 @@ use tokio::{signal, time::interval};
 use AirLibrary::{
 	ApplicationState::ApplicationState::Struct as AppState,
 	Authentication::AuthenticationService::AuthenticationService,
-	CLI::CliParser::CliParser,
+	CLI::CLIParser::CLIParser,
 	CLI::CommandTypes::Command::Enum as Command,
 	CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand,
 	CLI::CommandTypes::DebugCommand::Enum as DebugCommand,
@@ -431,7 +431,7 @@ fn ParseArguments() -> (Option<String>, Option<String>, Option<Command>) {
 			"status" | "restart" | "config" | "metrics" | "logs" | "debug"
 			| "help" | "version" | "-h" | "--help" | "-v" | "--version" => {
 				// Parse CLI command with error handling
-				match CliParser::parse(args.clone()) {
+				match CLIParser::parse(args.clone()) {
 					Ok(cmd) => {
 						dev_log!(
 							"lifecycle",

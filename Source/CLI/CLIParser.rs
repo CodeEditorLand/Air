@@ -1,6 +1,6 @@
 //! CLI argument parser with full validation.
 //!
-//! `CliParser` converts raw `Vec<String>` args into a typed `Command`,
+//! `CLIParser` converts raw `Vec<String>` args into a typed `Command`,
 //! validating each sub-command's flags and values inline.
 
 use super::CommandTypes::{
@@ -11,11 +11,11 @@ use super::CommandTypes::{
 };
 
 /// CLI arguments parser with validation
-pub struct CliParser {
+pub struct CLIParser {
 	TimeoutSecs:u64,
 }
 
-impl CliParser {
+impl CLIParser {
 	/// Create a new CLI parser with default timeout
 	pub fn new() -> Self { Self { TimeoutSecs:30 } }
 

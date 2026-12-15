@@ -1,6 +1,6 @@
 //! Main CLI command handler.
 //!
-//! `CliHandler` validates permissions, dispatches to `DaemonClient`, and
+//! `CLIHandler` validates permissions, dispatches to `DaemonClient`, and
 //! returns formatted output strings.
 
 use crate::dev_log;
@@ -17,13 +17,13 @@ use super::{
 };
 
 /// Main CLI command handler
-pub struct CliHandler {
+pub struct CLIHandler {
 	client:DaemonClient,
 
 	output_format:OutputFormat,
 }
 
-impl CliHandler {
+impl CLIHandler {
 	/// Create a new CLI handler
 	pub fn new() -> Self {
 		Self {
