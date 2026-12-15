@@ -108,7 +108,7 @@ use crate::{
 #[derive(Debug)]
 pub struct DaemonManager {
 	/// PID file path
-	PidFilePath:PathBuf,
+	PIDFilePath:PathBuf,
 
 	/// Whether daemon is running
 	IsRunning:Arc<RwLock<bool>>,
@@ -128,14 +128,14 @@ pub struct DaemonManager {
 
 impl DaemonManager {
 	/// Create a new DaemonManager instance
-	pub fn New(PidFilePath:Option<PathBuf>) -> Result<Self> {
-		let PidFilePath =
-			PidFilePath.unwrap_or_else(|| Self::DefaultPidFilePath());
+	pub fn New(PIDFilePath:Option<PathBuf>) -> Result<Self> {
+		let PIDFilePath =
+			PIDFilePath.unwrap_or_else(|| Self::DefaultPIDFilePath());
 
 		let PlatformInfo = Self::DetectPlatformInfo();
 
 		Ok(Self {
-			PidFilePath,
+			PIDFilePath,
 			IsRunning:Arc::new(RwLock::new(false)),
 			PlatformInfo,
 			PidLock:Arc::new(Mutex::new(())),
@@ -145,7 +145,7 @@ impl DaemonManager {
 	}
 
 	/// Get default PID file path based on platform
-	fn DefaultPidFilePath() -> PathBuf {
+	fn DefaultPIDFilePath() -> PathBuf {
 		let platform = Self::DetectPlatform();
 
 		match platform {
@@ -236,9 +236,9 @@ impl DaemonManager {
 
 		// Create PID directory with secure permissions if it doesn't exist
 		let TempDir =
-			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
+			PathBuf::from(format!("{}.tmp", self.PIDFilePath.display()));
 
-		match self.PidFilePath.parent() {
+		match self.PIDFilePath.parent() {
 			Some(parent) => {
 				fs::create_dir_all(parent).map_err(|e| {
 					AirError::FileSystem(format!(
@@ -299,7 +299,7 @@ impl DaemonManager {
 
 		// Atomic rename to avoid partial writes
 		#[cfg(unix)]
-		fs::rename(&TempDir, &self.PidFilePath).map_err(|e| {
+		fs::rename(&TempDir, &self.PIDFilePath).map_err(|e| {
 			// Rollback: clean up temp file on failure
 			let _ = fs::remove_file(&TempDir);
 
@@ -307,7 +307,7 @@ impl DaemonManager {
 		})?;
 
 		#[cfg(not(unix))]
-		fs::rename(&TempDir, &self.PidFilePath).map_err(|e| {
+		fs::rename(&TempDir, &self.PIDFilePath).map_err(|e| {
 			let _ = fs::remove_file(&TempDir);
 
 			AirError::FileSystem(format!("Failed to rename PID file: {}", e))
@@ -326,7 +326,7 @@ impl DaemonManager {
 
 			let perms = fs::Permissions::from_mode(0o600);
 
-			match fs::set_permissions(&self.PidFilePath, perms) {
+			match fs::set_permissions(&self.PIDFilePath, perms) {
 				Err(e) => {
 					dev_log!(
 						"daemon",
@@ -351,7 +351,7 @@ impl DaemonManager {
 	/// - Process existence validation
 	/// - Stale PID file cleanup
 	pub async fn IsAlreadyRunning(&self) -> Result<bool> {
-		if !self.PidFilePath.exists() {
+		if !self.PIDFilePath.exists() {
 			dev_log!("daemon", "[Daemon] PID file does not exist");
 
 			return Ok(false);
@@ -359,7 +359,7 @@ impl DaemonManager {
 
 		// Read PID from file
 		let PidContent =
-			fs::read_to_string(&self.PidFilePath).map_err(|e| {
+			fs::read_to_string(&self.PIDFilePath).map_err(|e| {
 				AirError::FileSystem(format!("Failed to read PID file: {}", e))
 			})?;
 
@@ -500,12 +500,12 @@ impl DaemonManager {
 
 	/// Cleanup stale PID file with validation and error handling
 	async fn CleanupStalePidFile(&self) -> Result<()> {
-		if !self.PidFilePath.exists() {
+		if !self.PIDFilePath.exists() {
 			return Ok(());
 		}
 
 		// Verify the file is actually stale before deleting
-		let content = fs::read_to_string(&self.PidFilePath)
+		let content = fs::read_to_string(&self.PIDFilePath)
 			.map_err(|e| {
 				dev_log!(
 					"daemon",
@@ -521,7 +521,7 @@ impl DaemonManager {
 			Some(content) => {
 				if content.starts_with(|c:char| c.is_numeric()) {
 					// Clean up the stale PID file
-					match fs::remove_file(&self.PidFilePath) {
+					match fs::remove_file(&self.PIDFilePath) {
 						Err(e) => {
 							dev_log!(
 								"daemon",
@@ -564,8 +564,8 @@ impl DaemonManager {
 		*self.PidChecksum.lock().await = None;
 
 		// Remove PID file with validation
-		if self.PidFilePath.exists() {
-			match fs::remove_file(&self.PidFilePath) {
+		if self.PIDFilePath.exists() {
+			match fs::remove_file(&self.PIDFilePath) {
 				Ok(_) => {
 					dev_log!(
 						"daemon",
@@ -590,7 +590,7 @@ impl DaemonManager {
 
 		// Try to clean up any temporary files
 		let TempDir =
-			PathBuf::from(format!("{}.tmp", self.PidFilePath.display()));
+			PathBuf::from(format!("{}.tmp", self.PIDFilePath.display()));
 
 		if TempDir.exists() {
 			let _ = fs::remove_file(&TempDir);
@@ -629,10 +629,10 @@ impl DaemonManager {
 	pub async fn GetStatus(&self) -> Result<DaemonStatus> {
 		let IsRunning = self.IsRunning().await;
 
-		let PidFileExists = self.PidFilePath.exists();
+		let PidFileExists = self.PIDFilePath.exists();
 
 		let pid = if PidFileExists {
-			fs::read_to_string(&self.PidFilePath).ok().and_then(|content| {
+			fs::read_to_string(&self.PIDFilePath).ok().and_then(|content| {
 				content.split('|').next().and_then(|s| s.trim().parse().ok())
 			})
 		} else {
