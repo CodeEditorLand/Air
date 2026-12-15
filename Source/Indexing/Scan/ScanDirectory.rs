@@ -530,46 +530,84 @@ pub async fn GetDirectoryStatistics(
 		)));
 	}
 
-	let mut file_count = 0u64;
+	// The walker fans entries out across its own worker threads; each count is
+	// one relaxed atomic increment and the totals are read after the walk.
+	let FileCount = Arc::new(std::sync::atomic::AtomicU64::new(0));
 
-	let mut total_size = 0u64;
+	let TotalSize = Arc::new(std::sync::atomic::AtomicU64::new(0));
 
-	let mut directory_count = 0u64;
+	let DirectoryCount = Arc::new(std::sync::atomic::AtomicU64::new(0));
 
-	let mut hidden_count = 0u64;
+	let HiddenCount = Arc::new(std::sync::atomic::AtomicU64::new(0));
 
-	let walker = ignore::WalkBuilder::new(&directory_path)
+	let Builder = ignore::WalkBuilder::new(&directory_path)
 		.max_depth(max_depth)
 		.hidden(true)
-		.follow_links(false)
-		.build();
+		.follow_links(false);
 
-	for entry in walker.flatten() {
-		let file_type = entry.file_type().expect("Failed to get file type");
+	let Walk = Builder.build_parallel();
 
-		if file_type.is_file() {
-			file_count += 1;
+	Walk.run(|| {
+		let FileCount = Arc::clone(&FileCount);
 
-			match entry.metadata() {
-				Ok(metadata) => {
-					total_size += metadata.len();
-				},
+		let TotalSize = Arc::clone(&TotalSize);
 
-				Err(_) => {},
+		let DirectoryCount = Arc::clone(&DirectoryCount);
+
+		let HiddenCount = Arc::clone(&HiddenCount);
+
+		Box::new(move |Result| {
+			let entry = match Result {
+				Ok(entry) => entry,
+
+				Err(_) => return ignore::WalkState::Continue,
+			};
+
+			let file_type = match entry.file_type() {
+				Some(file_type) => file_type,
+
+				None => panic!("Failed to get file type"),
+			};
+
+			if file_type.is_file() {
+				FileCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+
+				match entry.metadata() {
+					Ok(metadata) => {
+						TotalSize.fetch_add(
+							metadata.len(),
+							std::sync::atomic::Ordering::Relaxed,
+						);
+					},
+
+					Err(_) => {},
+				}
+			} else if file_type.is_dir() {
+				DirectoryCount
+					.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 			}
-		} else if file_type.is_dir() {
-			directory_count += 1;
-		}
 
-		if entry.depth() > 0
-			&& entry
-				.path()
-				.components()
-				.any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-		{
-			hidden_count += 1;
-		}
-	}
+			if entry.depth() > 0
+				&& entry
+					.path()
+					.components()
+					.any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+			{
+				HiddenCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+			}
+
+			ignore::WalkState::Continue
+		})
+	});
+
+	let file_count = FileCount.load(std::sync::atomic::Ordering::Relaxed);
+
+	let total_size = TotalSize.load(std::sync::atomic::Ordering::Relaxed);
+
+	let directory_count =
+		DirectoryCount.load(std::sync::atomic::Ordering::Relaxed);
+
+	let hidden_count = HiddenCount.load(std::sync::atomic::Ordering::Relaxed);
 
 	Ok(DirectoryStatistics {
 		file_count,
