@@ -268,7 +268,8 @@ pub async fn ScanDirectory(
 			Verdict::Oversized(Path, Size) => {
 				dev_log!(
 					"indexing",
-					"warn: [ScanDirectory] Skipping oversized file: {} ({} bytes)",
+					"warn: [ScanDirectory] Skipping oversized file: {} ({} \
+					 bytes)",
 					Path.display(),
 					Size
 				);
@@ -279,7 +280,8 @@ pub async fn ScanDirectory(
 			Verdict::Denied(Path) => {
 				dev_log!(
 					"indexing",
-					"warn: [ScanDirectory] Cannot access file (permission denied): {}",
+					"warn: [ScanDirectory] Cannot access file (permission \
+					 denied): {}",
 					Path.display()
 				);
 
