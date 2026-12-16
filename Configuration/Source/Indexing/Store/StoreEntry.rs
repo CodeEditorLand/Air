@@ -62,7 +62,6 @@
 //! Storage operations use async file I/O and return results that can be
 //! safely merged into shared Ar c<RwLock<>> state.
 
-use crate::Template::A;
 use std::path::{Path, PathBuf};
 
 use FactoryMacro::T;

@@ -20,7 +20,6 @@
 //!   configuration, so two configurations can be compared without writing
 //!   either one to disk.
 
-use crate::Template::A;
 use std::{
 	collections::HashMap,
 	env,

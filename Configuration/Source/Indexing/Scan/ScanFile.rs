@@ -69,7 +69,6 @@
 //! ## Thread Safety
 //!
 //! File scanning operations are designed for parallel execution and
-use crate::Template::A;
 use std::{
 	path::PathBuf,
 	time::{Duration, Instant},

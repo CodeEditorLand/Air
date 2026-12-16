@@ -170,6 +170,9 @@
 //! - **DefaultBindAddress**: gRPC bind address (`[::1]`:50053)
 //! - **ProtocolVersion**: Vine protocol version (1)
 
+#[macro_use]
+pub mod Template;
+
 pub mod ApplicationState;
 
 pub mod Authentication;
@@ -198,7 +201,6 @@ pub mod Metrics;
 
 pub mod Resilience;
 
-pub mod Template;
 
 pub mod Security;
 

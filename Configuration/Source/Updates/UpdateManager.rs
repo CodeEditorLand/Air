@@ -3,7 +3,6 @@
 //! Coordinates update checking, downloading, verification,
 //! staged installation, automatic rollback, and telemetry.
 
-use crate::Template::A;
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},

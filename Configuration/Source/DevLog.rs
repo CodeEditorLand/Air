@@ -40,7 +40,6 @@
 //! | `resilience`  | Retry policies, circuit breakers, timeouts           |
 //! | `bootstrap`   | Effect-TS bootstrap stages                           |
 
-use crate::Template::A;
 use std::sync::{Mutex, OnceLock};
 
 use FactoryMacro::T;
