@@ -18,7 +18,6 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use tokio::sync::RwLock;
 
 use crate::{AirError, Result, Utility, dev_log};
@@ -58,7 +57,7 @@ impl HealthCheckManager {
 
 			RecoveryActions:Arc::new(RwLock::new(HashMap::new())),
 
-			config:T!(config |> Default),
+			config:A!(config |> Default),
 		}
 	}
 

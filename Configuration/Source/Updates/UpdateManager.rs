@@ -10,7 +10,6 @@ use std::{
 	time::Duration,
 };
 
-use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	sync::{Mutex, RwLock},
@@ -1631,7 +1630,7 @@ impl UpdateManager {
 		})?;
 
 		// Copy executable to backup
-		let backup_exe = backup_path.join(T!(exe_path.file_name() |> Default));
+		let backup_exe = backup_path.join(A!(exe_path.file_name() |> Default));
 
 		tokio::fs::copy(&exe_path, &backup_exe).await.map_err(|e| {
 			AirError::FileSystem(format!("Failed to backup executable: {}", e))
@@ -1640,8 +1639,8 @@ impl UpdateManager {
 		// Backup additional components
 		// Configuration files
 		let config_dirs = vec![
-			T!(dirs::config_dir() |> Default).join("FIDDEE"),
-			T!(dirs::home_dir() |> Default).join(".config/land"),
+			A!(dirs::config_dir() |> Default).join("FIDDEE"),
+			A!(dirs::home_dir() |> Default).join(".config/land"),
 		];
 
 		for config_dir in config_dirs {
@@ -1664,8 +1663,8 @@ impl UpdateManager {
 
 		// Data directories
 		let data_dirs = vec![
-			T!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-			T!(dirs::home_dir() |> Default).join(".local/share/land"),
+			A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+			A!(dirs::home_dir() |> Default).join(".local/share/land"),
 		];
 
 		for data_dir in data_dirs {
@@ -1746,7 +1745,7 @@ impl UpdateManager {
 		})?;
 
 		let backup_exe =
-			backup_info.backup_path.join(T!(exe_path.file_name() |> Default));
+			backup_info.backup_path.join(A!(exe_path.file_name() |> Default));
 
 		if !backup_exe.exists() {
 			return Err(AirError::FileSystem(
@@ -1786,8 +1785,8 @@ impl UpdateManager {
 
 		if backup_config.exists() {
 			let config_dirs = vec![
-				T!(dirs::config_dir() |> Default).join("FIDDEE"),
-				T!(dirs::home_dir() |> Default).join(".config/land"),
+				A!(dirs::config_dir() |> Default).join("FIDDEE"),
+				A!(dirs::home_dir() |> Default).join(".config/land"),
 			];
 
 			for config_dir in config_dirs {
@@ -1813,8 +1812,8 @@ impl UpdateManager {
 
 		if backup_data.exists() {
 			let data_dirs = vec![
-				T!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-				T!(dirs::home_dir() |> Default).join(".local/share/land"),
+				A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+				A!(dirs::home_dir() |> Default).join(".local/share/land"),
 			];
 
 			for data_dir in data_dirs {
@@ -2169,7 +2168,7 @@ impl UpdateManager {
 			},
 		};
 
-		let MountPoint = T!(MountOutput
+		let MountPoint = A!(MountOutput
 			.lines()
 			.filter_map(|Line| Line.split(char::from(9)).last())
 			.find(|Entry| Entry.starts_with("/Volumes/"))

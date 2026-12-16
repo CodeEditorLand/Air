@@ -19,7 +19,6 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
@@ -190,7 +189,7 @@ impl TraceGenerator {
 
 			status:SpanStatus::Started,
 
-			attributes:T!(attributes |> Default),
+			attributes:A!(attributes |> Default),
 
 			events:Vec::new(),
 

@@ -74,7 +74,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use FactoryMacro::T;
 
 /// produce results that can be safely merged into shared state.
 use crate::dev_log;

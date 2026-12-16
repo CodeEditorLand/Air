@@ -3,7 +3,6 @@
 //! `CLIHandler` validates permissions, dispatches to `DaemonClient`, and
 //! returns formatted output strings.
 
-use FactoryMacro::T;
 
 use crate::dev_log;
 use super::{
@@ -106,7 +105,7 @@ impl CLIHandler {
 				Ok(OutputFormatter::format_help(command.as_deref(), "0.1.0"))
 			},
 
-			Command::Version => Ok("Air 🪁 v0.1.0".to_string()),
+			Command::Version => Ok("Air 🪁 v0.1.0".to_string()),
 		}
 	}
 
@@ -146,7 +145,7 @@ impl CLIHandler {
 
 				Ok(format!(
 					"{} = {}",
-					T!(response.key |> Default),
+					A!(response.key |> Default),
 					response.value
 				))
 			},

@@ -388,8 +388,7 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// and common operations with proper error handling.
 pub mod Utility {
 
-	use FactoryMacro::T;
-
+	
 	use super::*;
 
 	/// Generate a unique request ID
@@ -424,7 +423,7 @@ pub mod Utility {
 	/// Returns the number of milliseconds since January 1, 1970 00:00:00 UTC.
 	/// Returns 0 if the system time is not available or is before the epoch.
 	pub fn CurrentTimestamp() -> u64 {
-		T!(std::time::SystemTime::now()
+		A!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_millis() as u64)
 			|> Default)
@@ -432,7 +431,7 @@ pub mod Utility {
 
 	/// Get current timestamp in seconds since UNIX epoch
 	pub fn CurrentTimestampSeconds() -> u64 {
-		T!(std::time::SystemTime::now()
+		A!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			|> Map(|Each| Each.as_secs())
 			|> Default)
@@ -647,7 +646,7 @@ pub mod Utility {
 
 		// Remove or escape sensitive patterns
 		let Sanitized =
-			Truncated.replace('\n', " ").replace('\r', " ").replace('\t', " ");
+			Truncated.replace('\n', " ").replace('\r', " ").replace('	', " ");
 
 		// If we truncated, add indicator
 		if Value.len() > MaxLength {
@@ -686,7 +685,7 @@ pub mod Utility {
 		// Add jitter (±25%)
 		use std::time::SystemTime;
 
-		let Seed = T!(SystemTime::now()
+		let Seed = A!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.subsec_nanos() as u64)
 			|> Default);

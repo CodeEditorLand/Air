@@ -74,7 +74,6 @@ use std::{
 	},
 };
 
-use FactoryMacro::T;
 use futures::StreamExt;
 use tokio::sync::Semaphore;
 
@@ -430,7 +429,7 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 	}
 
 	let file_name =
-		T!(file_path.file_name() |> Default).to_string_lossy().to_string();
+		A!(file_path.file_name() |> Default).to_string_lossy().to_string();
 
 	for pattern in patterns {
 		if MatchesPattern(&file_name, pattern) {

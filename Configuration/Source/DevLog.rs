@@ -42,7 +42,6 @@
 
 use std::sync::{Mutex, OnceLock};
 
-use FactoryMacro::T;
 
 static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
 
@@ -251,7 +250,7 @@ fn GetTraceID() -> &'static str {
 
 		std::process::id().hash(&mut H);
 
-		T!(SystemTime::now()
+		A!(SystemTime::now()
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_nanos())
 			|> Default)

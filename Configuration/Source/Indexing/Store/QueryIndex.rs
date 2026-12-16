@@ -65,7 +65,6 @@
 
 use std::path::PathBuf;
 
-use FactoryMacro::T;
 use regex::Regex;
 
 use crate::{AirError, Result, dev_log};
@@ -425,7 +424,7 @@ async fn QueryIndexLiteral(
 			break;
 		}
 
-		let file_name = T!(file_path
+		let file_name = A!(file_path
 			.file_name()
 			|> Default)
 		.to_string_lossy()
@@ -483,7 +482,7 @@ async fn QueryIndexRegex(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:T!(file_path
+						file_name:A!(file_path
 							.file_name()
 							|> Default)
 						.to_string_lossy()
@@ -542,7 +541,7 @@ async fn QueryIndexFuzzy(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:T!(file_path
+						file_name:A!(file_path
 							.file_name()
 							|> Default)
 						.to_string_lossy()
@@ -592,7 +591,7 @@ async fn QueryIndexExact(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:T!(file_path
+						file_name:A!(file_path
 							.file_name()
 							|> Default)
 						.to_string_lossy()
@@ -636,7 +635,7 @@ async fn FindMatchesInFile(
 
 	Ok(SearchResult {
 		path:file_path.to_string_lossy().to_string(),
-		file_name:T!(file_path
+		file_name:A!(file_path
 			.file_name()
 			|> Default)
 		.to_string_lossy()

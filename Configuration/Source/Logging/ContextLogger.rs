@@ -5,7 +5,6 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use FactoryMacro::T;
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
 use tracing_appender::rolling::Rotation;
 
@@ -83,7 +82,7 @@ impl ContextLogger {
 	/// Initialize the logging system with tracing
 	pub fn Initialize(&self) -> Result<()> {
 		// Check if already initialized
-		let mut initialized = T!(Locked(self.initialized));
+		let mut initialized = A!(Locked(self.initialized));
 
 		if *initialized {
 			return Ok(());

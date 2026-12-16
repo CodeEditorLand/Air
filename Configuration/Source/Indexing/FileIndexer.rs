@@ -15,7 +15,6 @@
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
-use FactoryMacro::T;
 use tokio::sync::{Mutex, RwLock};
 
 use crate::{
@@ -413,7 +412,7 @@ impl FileIndexer {
 	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
-		Ok(T!(index.file_symbols.get(file_path).cloned() |> Default))
+		Ok(A!(index.file_symbols.get(file_path).cloned() |> Default))
 	}
 
 	/// Get file information

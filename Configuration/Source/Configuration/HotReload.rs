@@ -95,7 +95,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -1496,9 +1495,9 @@ impl ConfigHotReload {
 	fn ComputeChanges(&self, old:&Struct, new:&Struct) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
-		let old_json = T!(serde_json::to_value(old) |> Default);
+		let old_json = A!(serde_json::to_value(old) |> Default);
 
-		let new_json = T!(serde_json::to_value(new) |> Default);
+		let new_json = A!(serde_json::to_value(new) |> Default);
 
 		Self::DiffJSON("", &old_json, &new_json, &mut changes);
 

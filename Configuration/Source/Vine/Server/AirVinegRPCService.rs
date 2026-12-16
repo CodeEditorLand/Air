@@ -7,7 +7,6 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use FactoryMacro::T;
 use tonic::{Request, Response, Status};
 use tokio_stream::StreamExt as TokioStreamExt;
 use async_trait::async_trait;
@@ -148,24 +147,24 @@ impl AirVinegRPCService {
 	) -> std::result::Result<String, Status> {
 		let Metadata = Request.metadata();
 
-		let ConnectionID = T!(Metadata
+		let ConnectionID = A!(Metadata
 			.get("connection-id")
-			.map(|v| T!(v.to_str() |> Default).to_string())
+			.map(|v| A!(v.to_str() |> Default).to_string())
 			|> Or(crate::Utility::GenerateRequestID()));
 
-		let ClientID = T!(Metadata
+		let ClientID = A!(Metadata
 			.get("client-id")
-			.map(|v| T!(v.to_str() |> Default).to_string())
+			.map(|v| A!(v.to_str() |> Default).to_string())
 			|> Or("unknown".to_string()));
 
-		let ClientVersion = T!(Metadata
+		let ClientVersion = A!(Metadata
 			.get("client-version")
-			.map(|v| T!(v.to_str() |> Default).to_string())
+			.map(|v| A!(v.to_str() |> Default).to_string())
 			|> Or("unknown".to_string()));
 
-		let ProtocolVersion = T!(Metadata
+		let ProtocolVersion = A!(Metadata
 			.get("protocol-version")
-			.map(|v| T!(v.to_str() |> Default).parse().unwrap_or(1))
+			.map(|v| A!(v.to_str() |> Default).parse().unwrap_or(1))
 			|> Or(1));
 
 		// Update connection tracking
@@ -454,15 +453,15 @@ impl AirService for AirVinegRPCService {
 				Ok(Response::new(air_generated::UpdateCheckResponse {
 					request_id,
 					update_available:UpdateInfo.is_some(),
-					version:T!(UpdateInfo
+					version:A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.version.clone())
 						|> Default),
-					download_url:T!(UpdateInfo
+					download_url:A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.download_url.clone())
 						|> Default),
-					release_notes:T!(UpdateInfo
+					release_notes:A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.release_notes.clone())
 						|> Default),
