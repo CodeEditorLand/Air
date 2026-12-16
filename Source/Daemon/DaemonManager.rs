@@ -642,7 +642,7 @@ impl DaemonManager {
 		Ok(DaemonStatus {
 			IsRunning,
 			PIDFileExists,
-			Pid:pid,
+			PID:pid,
 			Platform:self.PlatformInfo.Platform.clone(),
 			ServiceName:self.PlatformInfo.ServiceName.clone(),
 			ShutdownRequested:self.IsShutdownRequested().await,

@@ -7,7 +7,7 @@
 //!
 //! ## What it refuses
 //!
-//! - A pid claim without evidence: `Pid` is optional and `PIDFileExists` is a
+//! - A pid claim without evidence: `PID` is optional and `PIDFileExists` is a
 //!   separate field, so "a pid file exists" is never read as "the process is
 //!   alive".
 
@@ -20,7 +20,7 @@ pub struct DaemonStatus {
 
 	pub PIDFileExists:bool,
 
-	pub Pid:Option<u32>,
+	pub PID:Option<u32>,
 
 	pub Platform:Platform,
 
@@ -33,7 +33,7 @@ impl DaemonStatus {
 	/// Get human-readable status description
 	pub fn status_description(&self) -> String {
 		if self.IsRunning {
-			format!("Running (PID: {})", self.Pid.unwrap_or(0))
+			format!("Running (PID: {})", self.PID.unwrap_or(0))
 		} else if self.PIDFileExists {
 			"Stale PID file exists".to_string()
 		} else {
