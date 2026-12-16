@@ -1,11 +1,11 @@
 //! Context-aware logger for structured logging.
 
-use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{Arc, Mutex},
 };
 
+use FactoryMacro::T;
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
 use tracing_appender::rolling::Rotation;
 

@@ -5,9 +5,9 @@
 //! services (authentication, updates, downloads, indexing), and returns
 //! the results.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use tonic::{Request, Response, Status};
 use tokio_stream::StreamExt as TokioStreamExt;
 use async_trait::async_trait;

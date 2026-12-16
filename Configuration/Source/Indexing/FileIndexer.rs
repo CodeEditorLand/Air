@@ -13,9 +13,9 @@
 //! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is
 //!   not indexed is an error rather than a defaulted entry.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
+use FactoryMacro::T;
 use tokio::sync::{Mutex, RwLock};
 
 use crate::{

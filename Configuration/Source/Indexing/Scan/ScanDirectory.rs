@@ -65,7 +65,6 @@
 //! Scan operations are designed to be called from async tasks and
 //! return collectable results for parallel processing.
 
-use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{
@@ -75,6 +74,7 @@ use std::{
 	},
 };
 
+use FactoryMacro::T;
 use futures::StreamExt;
 use tokio::sync::Semaphore;
 

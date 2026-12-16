@@ -255,7 +255,7 @@ fn GetTraceID() -> &'static str {
 			.duration_since(UNIX_EPOCH)
 			|> Map(|Each| Each.as_nanos())
 			|> Default)
-			.hash(&mut H);
+		.hash(&mut H);
 
 		format!("{:032x}", H.finish() as u128)
 	})

@@ -16,9 +16,9 @@
 //!   are acted on, so the manager never invents a remedy for a service no rule
 //!   covers.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use tokio::sync::RwLock;
 
 use crate::{AirError, Result, Utility, dev_log};

@@ -63,9 +63,9 @@
 //! Query operations read from shared Arc<RwLock<>> state and
 //! return safe-ownership results for the caller.
 
-use FactoryMacro::T;
 use std::path::PathBuf;
 
+use FactoryMacro::T;
 use regex::Regex;
 
 use crate::{AirError, Result, dev_log};
@@ -428,8 +428,8 @@ async fn QueryIndexLiteral(
 		let file_name = T!(file_path
 			.file_name()
 			|> Default)
-			.to_string_lossy()
-			.to_string();
+		.to_string_lossy()
+		.to_string();
 
 		let name_to_search = if case_sensitive {
 			file_name.clone()
@@ -486,8 +486,8 @@ async fn QueryIndexRegex(
 						file_name:T!(file_path
 							.file_name()
 							|> Default)
-							.to_string_lossy()
-							.to_string(),
+						.to_string_lossy()
+						.to_string(),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -545,8 +545,8 @@ async fn QueryIndexFuzzy(
 						file_name:T!(file_path
 							.file_name()
 							|> Default)
-							.to_string_lossy()
-							.to_string(),
+						.to_string_lossy()
+						.to_string(),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -595,8 +595,8 @@ async fn QueryIndexExact(
 						file_name:T!(file_path
 							.file_name()
 							|> Default)
-							.to_string_lossy()
-							.to_string(),
+						.to_string_lossy()
+						.to_string(),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -639,8 +639,8 @@ async fn FindMatchesInFile(
 		file_name:T!(file_path
 			.file_name()
 			|> Default)
-			.to_string_lossy()
-			.to_string(),
+		.to_string_lossy()
+		.to_string(),
 		matches,
 		relevance,
 		language:metadata.language.clone(),

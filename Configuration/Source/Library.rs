@@ -201,7 +201,6 @@ pub mod Metrics;
 
 pub mod Resilience;
 
-
 pub mod Security;
 
 pub mod Tracing;
@@ -389,9 +388,9 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// and common operations with proper error handling.
 pub mod Utility {
 
-	use super::*;
-
 	use FactoryMacro::T;
+
+	use super::*;
 
 	/// Generate a unique request ID
 	///

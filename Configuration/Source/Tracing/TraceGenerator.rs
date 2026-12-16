@@ -17,9 +17,9 @@
 //!   is critical, so the caller states what it is sampling for instead of the
 //!   rate being applied blindly.
 
-use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 

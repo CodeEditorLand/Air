@@ -89,13 +89,13 @@
 //! These features require additional infrastructure and are not required for
 //! basic hot reload functionality.
 
-use FactoryMacro::T;
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
 	time::{Duration, Instant},
 };
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,

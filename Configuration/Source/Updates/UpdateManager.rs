@@ -1631,8 +1631,7 @@ impl UpdateManager {
 		})?;
 
 		// Copy executable to backup
-		let backup_exe =
-			backup_path.join(T!(exe_path.file_name() |> Default));
+		let backup_exe = backup_path.join(T!(exe_path.file_name() |> Default));
 
 		tokio::fs::copy(&exe_path, &backup_exe).await.map_err(|e| {
 			AirError::FileSystem(format!("Failed to backup executable: {}", e))
@@ -1746,9 +1745,8 @@ impl UpdateManager {
 			))
 		})?;
 
-		let backup_exe = backup_info
-			.backup_path
-			.join(T!(exe_path.file_name() |> Default));
+		let backup_exe =
+			backup_info.backup_path.join(T!(exe_path.file_name() |> Default));
 
 		if !backup_exe.exists() {
 			return Err(AirError::FileSystem(
@@ -2176,8 +2174,8 @@ impl UpdateManager {
 			.filter_map(|Line| Line.split(char::from(9)).last())
 			.find(|Entry| Entry.starts_with("/Volumes/"))
 			|> Default)
-			.trim()
-			.to_string();
+		.trim()
+		.to_string();
 
 		if MountPoint.is_empty() {
 			dev_log!(
