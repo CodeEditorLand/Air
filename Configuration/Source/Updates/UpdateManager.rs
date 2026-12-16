@@ -3,6 +3,7 @@
 //! Coordinates update checking, downloading, verification,
 //! staged installation, automatic rollback, and telemetry.
 
+use crate::Template::A;
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -87,7 +88,7 @@ impl UpdateManager {
 		)?;
 
 		// Create cache directory if it doesn't exist
-		T!(Configuration(
+		A!(Configuration(
 			tokio::fs::create_dir_all(&cache_directory).await,
 			"Failed to create cache directory"
 		))?;
@@ -95,7 +96,7 @@ impl UpdateManager {
 		// Create staging directory for pre-installation verification
 		let staging_directory = cache_directory.join("staging");
 
-		T!(Configuration(
+		A!(Configuration(
 			tokio::fs::create_dir_all(&staging_directory).await,
 			"Failed to create staging directory"
 		))?;
@@ -103,7 +104,7 @@ impl UpdateManager {
 		// Create backup directory for rollback
 		let backup_directory = cache_directory.join("backups");
 
-		T!(Configuration(
+		A!(Configuration(
 			tokio::fs::create_dir_all(&backup_directory).await,
 			"Failed to create backup directory"
 		))?;
@@ -2173,7 +2174,7 @@ impl UpdateManager {
 
 		let MountPoint = T!(MountOutput
 			.lines()
-			.filter_map(|Line| Line.split('	').last())
+			.filter_map(|Line| Line.split(char::from(9)).last())
 			.find(|Entry| Entry.starts_with("/Volumes/"))
 			|> Default)
 			.trim()

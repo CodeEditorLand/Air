@@ -40,6 +40,7 @@
 //! | `resilience`  | Retry policies, circuit breakers, timeouts           |
 //! | `bootstrap`   | Effect-TS bootstrap stages                           |
 
+use crate::Template::A;
 use std::sync::{Mutex, OnceLock};
 
 use FactoryMacro::T;
@@ -261,7 +262,7 @@ fn GetTraceID() -> &'static str {
 	})
 }
 
-pub fn NowNano() -> u64 { T!(Nanoseconds(SystemTime::now())) as u64 }
+pub fn NowNano() -> u64 { A!(Nanoseconds(SystemTime::now())) as u64 }
 
 /// Emit an OTLP span to the local collector (Jaeger at 127.0.0.1:4318).
 /// Fire-and-forget on a background thread. Stops trying after first failure.

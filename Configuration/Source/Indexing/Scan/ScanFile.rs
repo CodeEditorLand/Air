@@ -69,6 +69,7 @@
 //! ## Thread Safety
 //!
 //! File scanning operations are designed for parallel execution and
+use crate::Template::A;
 use std::{
 	path::PathBuf,
 	time::{Duration, Instant},
@@ -112,14 +113,14 @@ pub async fn IndexFileInternal(
 	let start_time = Instant::now();
 
 	// Get file metadata with error handling
-	let metadata = T!(FileSystem(
+	let metadata = A!(FileSystem(
 		std::fs::metadata(file_path),
 		"Failed to get file metadata"
 	))?;
 
 	// Get modified time
 	let modified =
-		T!(FileSystem(metadata.modified(), "Failed to get modification time"))?;
+		A!(FileSystem(metadata.modified(), "Failed to get modification time"))?;
 
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 

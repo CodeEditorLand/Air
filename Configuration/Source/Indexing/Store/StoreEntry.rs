@@ -62,6 +62,7 @@
 //! Storage operations use async file I/O and return results that can be
 //! safely merged into shared Ar c<RwLock<>> state.
 
+use crate::Template::A;
 use std::path::{Path, PathBuf};
 
 use FactoryMacro::T;
@@ -79,19 +80,19 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 
 	let temp_file = index_directory.join("file_index.json.tmp");
 
-	let content = T!(Serialization(
+	let content = A!(Serialization(
 		serde_json::to_string_pretty(index),
 		"Failed to serialize index"
 	))?;
 
 	// Write to temp file first
-	T!(FileSystem(
+	A!(FileSystem(
 		tokio::fs::write(&temp_file, content).await,
 		"Failed to write temp index file"
 	))?;
 
 	// Atomic rename
-	T!(FileSystem(
+	A!(FileSystem(
 		tokio::fs::rename(&temp_file, &index_file).await,
 		"Failed to rename index file"
 	))?;

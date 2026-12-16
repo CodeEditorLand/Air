@@ -127,7 +127,7 @@ pub async fn UpdateSingleFile(
 		Some(old_metadata) => {
 			// Update if checksums don't match (content changed)
 			let checksum = crate::Indexing::Scan::ScanFile::CalculateChecksum(
-				T!(tokio::fs::read(file_path).await |> Default),
+				&T!(tokio::fs::read(file_path).await |> Default),
 			);
 
 			old_metadata.checksum != checksum

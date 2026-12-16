@@ -20,6 +20,7 @@
 //!   configuration, so two configurations can be compared without writing
 //!   either one to disk.
 
+use crate::Template::A;
 use std::{
 	collections::HashMap,
 	env,
@@ -218,7 +219,7 @@ impl Struct {
 		// Create parent directory if it doesn't exist
 		match ConfigPath.parent() {
 			Some(parent) => {
-				T!(Configuration_Formatted(
+				A!(Configuration_Formatted(
 					tokio::fs::create_dir_all(parent).await,
 					"Failed to create config directory '{}': {}",
 					parent.display()
@@ -231,19 +232,19 @@ impl Struct {
 		// Atomic write: write to temp file, then rename
 		let TempPath = ConfigPath.with_extension("tmp");
 
-		let content = T!(Configuration(
+		let content = A!(Configuration(
 			toml::to_string_pretty(config),
 			"Failed to serialize config"
 		))?;
 
-		T!(Configuration_Formatted(
+		A!(Configuration_Formatted(
 			tokio::fs::write(&TempPath, content).await,
 			"Failed to write temp config file '{}': {}",
 			TempPath.display()
 		))?;
 
 		// Atomic rename
-		T!(Configuration_Formatted(
+		A!(Configuration_Formatted(
 			tokio::fs::rename(&TempPath, &ConfigPath).await,
 			"Failed to rename temp config to '{}': {}",
 			ConfigPath.display()

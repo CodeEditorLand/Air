@@ -15,6 +15,7 @@
 //! - A half-updated session map: it sits behind an `RwLock`, so a reader never
 //!   observes a map that is part-way through a write.
 
+use crate::Template::A;
 use std::{collections::HashMap, sync::Arc};
 
 use FactoryMacro::T;
@@ -88,7 +89,7 @@ impl AuthenticationService {
 		};
 
 		// Initialize service status
-		T!(Authentication(
+		A!(Authentication(
 			Service
 				.AppState
 				.UpdateServiceStatus(
