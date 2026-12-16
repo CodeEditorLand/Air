@@ -16,7 +16,7 @@ pub struct LogContext {
 	#[serde(rename = "TraceId")]
 	pub TraceID:String,
 
-	#[serde(rename = "SpanId")]
+	#[serde(rename = "SpanID")]
 	pub SpanID:String,
 
 	#[serde(rename = "UserId")]

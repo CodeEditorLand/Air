@@ -21,7 +21,7 @@ pub struct StructuredLogEntry {
 	#[serde(rename = "TraceId")]
 	pub TraceID:Option<String>,
 
-	#[serde(rename = "SpanId")]
+	#[serde(rename = "SpanID")]
 	pub SpanID:Option<String>,
 
 	pub Operation:Option<String>,
