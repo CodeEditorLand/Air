@@ -1,8 +1,9 @@
 //! Main plugin manager: registration, validation, lifecycle management,
 //! messaging, dependency resolution, and load-order resolution.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
+use bbtree::BBTreeMap;
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
@@ -26,7 +27,7 @@ use crate::{
 
 /// Main plugin manager
 pub struct PluginManager {
-	plugins:Arc<RwLock<HashMap<String, PluginRegistry>>>,
+	plugins:Arc<BBTreeMap<String, PluginRegistry>>,
 
 	MessageQueue:Arc<RwLock<Vec<PluginMessage>>>,
 
@@ -43,7 +44,7 @@ impl PluginManager {
 	/// Create a new plugin manager
 	pub fn new(AirVersion:String) -> Self {
 		Self {
-			plugins:Arc::new(RwLock::new(HashMap::new())),
+			plugins:Arc::new(BBTreeMap::new()),
 
 			MessageQueue:Arc::new(RwLock::new(Vec::new())),
 
@@ -68,7 +69,7 @@ impl PluginManager {
 		OperationTimeoutSecs:u64,
 	) -> Self {
 		Self {
-			plugins:Arc::new(RwLock::new(HashMap::new())),
+			plugins:Arc::new(BBTreeMap::new()),
 
 			MessageQueue:Arc::new(RwLock::new(Vec::new())),
 
@@ -175,9 +176,7 @@ impl PluginManager {
 			})?;
 
 		// Register in map
-		let mut plugins = self.plugins.write().await;
-
-		plugins.insert(
+		let _ = self.plugins.insert(
 			metadata.id.clone(),
 			PluginRegistry {
 				plugin:plugin.clone(),
@@ -330,19 +329,24 @@ impl PluginManager {
 
 		metadata:&PluginMetadata,
 	) -> Result<()> {
-		let plugins = self.plugins.read().await;
-
 		for dep in &metadata.dependencies {
 			if !dep.optional {
-				let DepPlugin =
-					plugins.get(&dep.PluginID).ok_or_else(|| {
+				let DepPlugin = self
+					.plugins
+					.read(&dep.PluginID, |_, registry| {
+						(
+							registry.plugin.metadata().version.clone(),
+							registry.state,
+						)
+					})
+					.ok_or_else(|| {
 						AirError::Plugin(format!(
 							"Required dependency not found: {}",
 							dep.PluginID
 						))
 					})?;
 
-				let DepVersion = &DepPlugin.plugin.metadata().version;
+				let DepVersion = &DepPlugin.0;
 
 				if !self.version_satisfies(DepVersion, &dep.MinVersion) {
 					return Err(AirError::Plugin(format!(
@@ -352,12 +356,12 @@ impl PluginManager {
 					)));
 				}
 
-				if DepPlugin.state != PluginState::Running
-					&& DepPlugin.state != PluginState::Loaded
+				if DepPlugin.1 != PluginState::Running
+					&& DepPlugin.1 != PluginState::Loaded
 				{
 					return Err(AirError::Plugin(format!(
 						"Dependency {} is not ready (state: {:?})",
-						dep.PluginID, DepPlugin.state
+						dep.PluginID, DepPlugin.1
 					)));
 				}
 			}
@@ -368,13 +372,22 @@ impl PluginManager {
 
 	/// Start a plugin
 	pub async fn start(&self, PluginID:&str) -> Result<()> {
-		let mut plugins = self.plugins.write().await;
+		let Current = self
+			.plugins
+			.read(PluginID, |_, registry| {
+				(
+					registry.state,
+					registry.sandbox.enabled,
+					registry.plugin.clone(),
+				)
+			})
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", PluginID))
+			})?;
 
-		let registry = plugins.get_mut(PluginID).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", PluginID))
-		})?;
+		let (CurrentState, SandboxEnabled, plugin) = Current;
 
-		if registry.state == PluginState::Running {
+		if CurrentState == PluginState::Running {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Plugin {} already running",
@@ -384,10 +397,12 @@ impl PluginManager {
 			return Ok(());
 		}
 
-		registry.state = PluginState::Starting;
+		self.plugins.update(PluginID, |_, registry| {
+			registry.state = PluginState::Starting;
+		});
 
 		// Check sandbox configuration
-		if self.EnableSandbox && registry.sandbox.enabled {
+		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Starting plugin {} in sandbox mode",
@@ -395,28 +410,18 @@ impl PluginManager {
 			);
 		}
 
-		let plugin = registry.plugin.clone();
-
-		drop(plugins);
-
 		let StartResult =
 			tokio::time::timeout(self.StartupTimeout, plugin.on_start()).await;
 
 		match StartResult {
 			Ok(Ok(())) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Running;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Running;
+					registry.StartedAt = Some(Utc::now());
 
-						registry.StartedAt = Some(Utc::now());
-
-						registry.error = None;
-					},
-
-					None => {},
-				}
+					registry.error = None;
+				});
 
 				dev_log!(
 					"extensions",
@@ -428,17 +433,11 @@ impl PluginManager {
 			},
 
 			Ok(Err(e)) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(e.to_string());
-					},
-
-					None => {},
-				}
+					registry.error = Some(e.to_string());
+				});
 
 				dev_log!(
 					"extensions",
@@ -451,20 +450,14 @@ impl PluginManager {
 			},
 
 			Err(_) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(format!(
-							"Startup timeout after {:?}",
-							self.StartupTimeout
-						));
-					},
-
-					None => {},
-				}
+					registry.error = Some(format!(
+						"Startup timeout after {:?}",
+						self.StartupTimeout
+					));
+				});
 
 				dev_log!(
 					"extensions",
@@ -482,13 +475,18 @@ impl PluginManager {
 
 	/// Stop a plugin
 	pub async fn stop(&self, PluginID:&str) -> Result<()> {
-		let mut plugins = self.plugins.write().await;
+		let Current = self
+			.plugins
+			.read(PluginID, |_, registry| {
+				(registry.state, registry.plugin.clone())
+			})
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", PluginID))
+			})?;
 
-		let registry = plugins.get_mut(PluginID).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", PluginID))
-		})?;
+		let (CurrentState, plugin) = Current;
 
-		if registry.state != PluginState::Running {
+		if CurrentState != PluginState::Running {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Plugin {} not running",
@@ -498,28 +496,20 @@ impl PluginManager {
 			return Ok(());
 		}
 
-		registry.state = PluginState::Stopping;
-
-		let plugin = registry.plugin.clone();
-
-		drop(plugins);
+		self.plugins.update(PluginID, |_, registry| {
+			registry.state = PluginState::Stopping;
+		});
 
 		let StopResult =
 			tokio::time::timeout(self.OperationTimeout, plugin.on_stop()).await;
 
 		match StopResult {
 			Ok(Ok(())) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Loaded;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Loaded;
-
-						registry.StartedAt = None;
-					},
-
-					None => {},
-				}
+					registry.StartedAt = None;
+				});
 
 				dev_log!(
 					"extensions",
@@ -531,17 +521,11 @@ impl PluginManager {
 			},
 
 			Ok(Err(e)) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(e.to_string());
-					},
-
-					None => {},
-				}
+					registry.error = Some(e.to_string());
+				});
 
 				dev_log!(
 					"extensions",
@@ -554,20 +538,14 @@ impl PluginManager {
 			},
 
 			Err(_) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(PluginID, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(PluginID) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(format!(
-							"Stop timeout after {:?}",
-							self.OperationTimeout
-						));
-					},
-
-					None => {},
-				}
+					registry.error = Some(format!(
+						"Stop timeout after {:?}",
+						self.OperationTimeout
+					));
+				});
 
 				dev_log!(
 					"extensions",
@@ -585,8 +563,11 @@ impl PluginManager {
 
 	/// Start all registered plugins
 	pub async fn start_all(&self) -> Result<()> {
-		let PluginIDs:Vec<String> =
-			self.plugins.read().await.keys().cloned().collect();
+		let PluginIDs:Vec<String> = self
+			.plugins
+			.range_cloned::<String, _>(..)
+			.map(|(Id, _)| Id)
+			.collect();
 
 		dev_log!(
 			"extensions",
@@ -614,8 +595,11 @@ impl PluginManager {
 
 	/// Stop all running plugins
 	pub async fn stop_all(&self) -> Result<()> {
-		let PluginIDs:Vec<String> =
-			self.plugins.read().await.keys().cloned().collect();
+		let PluginIDs:Vec<String> = self
+			.plugins
+			.range_cloned::<String, _>(..)
+			.map(|(Id, _)| Id)
+			.collect();
 
 		dev_log!(
 			"extensions",
@@ -644,13 +628,18 @@ impl PluginManager {
 
 	/// Load a plugin
 	pub async fn load(&self, plugin_id:&str) -> Result<()> {
-		let mut plugins = self.plugins.write().await;
+		let Current = self
+			.plugins
+			.read(plugin_id, |_, registry| {
+				(registry.state, registry.plugin.clone())
+			})
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
+			})?;
 
-		let registry = plugins.get_mut(plugin_id).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", plugin_id))
-		})?;
+		let (CurrentState, plugin) = Current;
 
-		if registry.state != PluginState::Unloaded {
+		if CurrentState != PluginState::Unloaded {
 			dev_log!(
 				"extensions",
 				"[PluginManager] Plugin {} already loaded",
@@ -660,28 +649,18 @@ impl PluginManager {
 			return Ok(());
 		}
 
-		let plugin = registry.plugin.clone();
-
-		drop(plugins);
-
 		let LoadResult =
 			tokio::time::timeout(self.StartupTimeout, plugin.on_load()).await;
 
 		match LoadResult {
 			Ok(Ok(())) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(plugin_id, |_, registry| {
+					registry.state = PluginState::Loaded;
 
-				match plugins.get_mut(plugin_id) {
-					Some(registry) => {
-						registry.state = PluginState::Loaded;
+					registry.LoadedAt = Some(Utc::now());
 
-						registry.LoadedAt = Some(Utc::now());
-
-						registry.error = None;
-					},
-
-					None => {},
-				}
+					registry.error = None;
+				});
 
 				dev_log!(
 					"extensions",
@@ -693,17 +672,11 @@ impl PluginManager {
 			},
 
 			Ok(Err(e)) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(plugin_id, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(plugin_id) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(e.to_string());
-					},
-
-					None => {},
-				}
+					registry.error = Some(e.to_string());
+				});
 
 				dev_log!(
 					"extensions",
@@ -716,20 +689,14 @@ impl PluginManager {
 			},
 
 			Err(_) => {
-				let mut plugins = self.plugins.write().await;
+				self.plugins.update(plugin_id, |_, registry| {
+					registry.state = PluginState::Error;
 
-				match plugins.get_mut(plugin_id) {
-					Some(registry) => {
-						registry.state = PluginState::Error;
-
-						registry.error = Some(format!(
-							"Load timeout after {:?}",
-							self.StartupTimeout
-						));
-					},
-
-					None => {},
-				}
+					registry.error = Some(format!(
+						"Load timeout after {:?}",
+						self.StartupTimeout
+					));
+				});
 
 				dev_log!(
 					"extensions",
@@ -750,15 +717,14 @@ impl PluginManager {
 		// First stop the plugin
 		self.stop(plugin_id).await?;
 
-		let mut plugins = self.plugins.write().await;
+		let plugin = self
+			.plugins
+			.read(plugin_id, |_, registry| registry.plugin.clone())
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
+			})?;
 
-		let registry = plugins.get(plugin_id).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", plugin_id))
-		})?;
-
-		let plugin = registry.plugin.clone();
-
-		plugins.remove(plugin_id);
+		self.plugins.remove(plugin_id);
 
 		let UnloadResult =
 			tokio::time::timeout(self.OperationTimeout, plugin.on_unload())
@@ -812,38 +778,54 @@ impl PluginManager {
 		// Validate message
 		message.validate()?;
 
-		let plugins = self.plugins.read().await;
+		let Target = self
+			.plugins
+			.read(&message.to, |_, registry| {
+				(
+					registry.state,
+					registry.plugin.clone(),
+					registry.plugin.metadata().clone(),
+				)
+			})
+			.ok_or_else(|| {
+				AirError::Plugin(format!(
+					"Target plugin not found: {}",
+					message.to
+				))
+			})?;
 
-		let target = plugins.get(&message.to).ok_or_else(|| {
-			AirError::Plugin(format!("Target plugin not found: {}", message.to))
-		})?;
+		let (TargetState, plugin, TargetMetadata) = Target;
 
-		if target.state != PluginState::Running {
+		if TargetState != PluginState::Running {
 			return Err(AirError::Plugin(format!(
 				"Target plugin not running: {} (state: {:?})",
-				message.to, target.state
+				message.to, TargetState
 			)));
 		}
 
 		// Check if sender has permission to send to receiver
-		let SenderMetadata = plugins.get(&message.from).ok_or_else(|| {
-			AirError::Plugin(format!(
-				"Sender plugin not found: {}",
-				message.from
-			))
-		})?;
+		let SenderMetadata = self
+			.plugins
+			.read(&message.from, |_, registry| {
+				registry.plugin.metadata().clone()
+			})
+			.ok_or_else(|| {
+				AirError::Plugin(format!(
+					"Sender plugin not found: {}",
+					message.from
+				))
+			})?;
 
-		if !self.check_inter_plugin_permission(SenderMetadata, target, &message)
-		{
+		if !self.check_inter_plugin_permission(
+			&SenderMetadata,
+			&TargetMetadata,
+			&message,
+		) {
 			return Err(AirError::Plugin(format!(
 				"Permission denied: {} cannot send to {}",
 				message.from, message.to
 			)));
 		}
-
-		let plugin = target.plugin.clone();
-
-		drop(plugins);
 
 		// Send message with timeout
 		let SendResult = tokio::time::timeout(
@@ -864,9 +846,9 @@ impl PluginManager {
 	fn check_inter_plugin_permission(
 		&self,
 
-		_sender:&PluginRegistry,
+		_sender:&PluginMetadata,
 
-		_target:&PluginRegistry,
+		_target:&PluginMetadata,
 
 		_message:&PluginMessage,
 	) -> bool {
@@ -877,11 +859,9 @@ impl PluginManager {
 
 	/// Get plugin list with details
 	pub async fn list_plugins(&self) -> Result<Vec<PluginInfo>> {
-		let plugins = self.plugins.read().await;
-
 		let mut result = Vec::new();
 
-		for (id, registry) in plugins.iter() {
+		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
 			let metadata = registry.plugin.metadata().clone();
 
 			result.push(PluginInfo {
@@ -894,7 +874,9 @@ impl PluginManager {
 					.unwrap_or(0),
 				error:registry.error.clone(),
 			});
-		}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		Ok(result)
 	}
@@ -905,13 +887,14 @@ impl PluginManager {
 
 		plugin_id:&str,
 	) -> Result<serde_json::Value> {
-		let plugins = self.plugins.read().await;
+		let plugin = self
+			.plugins
+			.read(plugin_id, |_, registry| registry.plugin.clone())
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
+			})?;
 
-		let registry = plugins.get(plugin_id).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", plugin_id))
-		})?;
-
-		registry.plugin.get_state().await
+		plugin.get_state().await
 	}
 
 	/// Get plugin permissions
@@ -920,28 +903,31 @@ impl PluginManager {
 
 		plugin_id:&str,
 	) -> Result<Vec<PluginPermission>> {
-		let plugins = self.plugins.read().await;
-
-		let registry = plugins.get(plugin_id).ok_or_else(|| {
-			AirError::Plugin(format!("Plugin not found: {}", plugin_id))
-		})?;
-
-		Ok(registry.plugin.permissions())
+		self.plugins
+			.read(plugin_id, |_, registry| registry.plugin.permissions())
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
+			})
 	}
 
 	/// Validate all plugins
 	pub async fn validate_all_plugins(
 		&self,
 	) -> Vec<(String, PluginValidationResult)> {
-		let plugins = self.plugins.read().await;
+		let mut Entries:Vec<(String, Arc<Box<dyn Plugin>>)> = Vec::new();
+
+		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
+			Entries.push((id.clone(), registry.plugin.clone()));
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		let mut results = vec![];
 
-		for (id, registry) in plugins.iter() {
-			let result =
-				self.validate_plugin(registry.plugin.as_ref().as_ref());
+		for (id, plugin) in Entries {
+			let result = self.validate_plugin(plugin.as_ref().as_ref());
 
-			results.push((id.clone(), result));
+			results.push((id, result));
 		}
 
 		results
@@ -981,11 +967,9 @@ impl PluginManager {
 
 	/// Get dependency graph
 	pub async fn get_dependency_graph(&self) -> Result<serde_json::Value> {
-		let plugins = self.plugins.read().await;
-
 		let mut graph = serde_json::Map::new();
 
-		for (id, registry) in plugins.iter() {
+		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
 			let metadata = registry.plugin.metadata();
 
 			let dependencies:Vec<String> = metadata
@@ -995,26 +979,32 @@ impl PluginManager {
 				.collect();
 
 			graph.insert(id.clone(), serde_json::json!(dependencies));
-		}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		Ok(serde_json::Value::Object(graph))
 	}
 
 	/// Resolve plugin load order based on dependencies
 	pub async fn resolve_load_order(&self) -> Result<Vec<String>> {
-		let plugins = self.plugins.read().await;
-
 		// Topological sort based on dependencies
 		let mut visited = std::collections::HashSet::new();
 
 		let mut order = vec![];
 
-		for plugin_id in plugins.keys() {
+		let PluginIDs:Vec<String> = self
+			.plugins
+			.range_cloned::<String, _>(..)
+			.map(|(Id, _)| Id)
+			.collect();
+
+		for plugin_id in &PluginIDs {
 			self.VisitPluginForLoadOrder(
 				plugin_id,
 				&mut visited,
 				&mut order,
-				&plugins,
+				&self.plugins,
 			)?;
 		}
 
@@ -1031,7 +1021,7 @@ impl PluginManager {
 
 		order:&mut Vec<String>,
 
-		plugins:&HashMap<String, PluginRegistry>,
+		plugins:&BBTreeMap<String, PluginRegistry>,
 	) -> Result<()> {
 		if visited.contains(plugin_id) {
 			return Ok(());
@@ -1039,23 +1029,26 @@ impl PluginManager {
 
 		visited.insert(plugin_id.to_string());
 
-		match plugins.get(plugin_id) {
-			Some(registry) => {
-				let metadata = registry.plugin.metadata();
+		let Dependencies:Vec<String> = plugins
+			.read(plugin_id, |_, registry| {
+				registry
+					.plugin
+					.metadata()
+					.dependencies
+					.iter()
+					.filter(|dep| !dep.optional)
+					.map(|dep| dep.PluginID.clone())
+					.collect()
+			})
+			.unwrap_or_default();
 
-				for dep in &metadata.dependencies {
-					if !dep.optional {
-						self.VisitPluginForLoadOrder(
-							&dep.PluginID,
-							visited,
-							order,
-							plugins,
-						)?;
-					}
-				}
-			},
-
-			None => {},
+		for dep in Dependencies {
+			self.VisitPluginForLoadOrder(
+				&dep,
+				visited,
+				order,
+				plugins,
+			)?;
 		}
 
 		order.push(plugin_id.to_string());
