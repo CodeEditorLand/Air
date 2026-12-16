@@ -8,7 +8,7 @@ autobins = false
 autoexamples = false
 autotests = false
 default-run = "Air"
-description = "Air 🪁 - The Native Background Daemon for Land"
+description = "Air 🪁 - The Native Background Daemon for Land"
 edition = "2024"
 license-file = "LICENSE"
 name = "Air"
@@ -34,7 +34,7 @@ name = "Air"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
-FactoryMacro = { path = "../../Shared/Factory/Macro" }
+FactoryMacro = { workspace = true }
 
 tokio = { workspace = true }
 tonic = { workspace = true }
@@ -90,7 +90,7 @@ rustls = { workspace = true }
 tokio-rustls = { workspace = true }
 
 [target."cfg(unix)".dependencies]
-libc = "0.2.191"
+libc = { workspace = true }
 
 [target."cfg(windows)".dependencies]
 windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
@@ -115,7 +115,7 @@ rpm = []
 
 [dev-dependencies]
 # Async testing utilities
-tokio-test = "0.4.6"
+tokio-test = { workspace = true }
 # Test utilities
 futures = { workspace = true }
 tempfile = { workspace = true }

@@ -15,8 +15,9 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
-use tokio::sync::{Mutex, broadcast};
+use tokio::sync::broadcast;
 
 use crate::dev_log;
 
@@ -170,7 +171,7 @@ pub struct RetryEvent {
 pub struct RetryManager {
 	Policy:RetryPolicy,
 
-	Budgets:Arc<Mutex<HashMap<String, RetryBudget>>>,
+	Budgets:Arc<BBTreeMap<String, RetryBudget>>,
 
 	EventTx:Arc<broadcast::Sender<RetryEvent>>,
 }
@@ -182,7 +183,7 @@ impl RetryManager {
 		Self {
 			Policy:policy,
 
-			Budgets:Arc::new(Mutex::new(HashMap::new())),
+			Budgets:Arc::new(BBTreeMap::new()),
 
 			EventTx:Arc::new(EventTx),
 		}
@@ -261,13 +262,17 @@ impl RetryManager {
 	}
 
 	pub async fn CanRetry(&self, service:&str) -> bool {
-		let mut budgets = self.Budgets.lock().await;
+		let mut Allowed = false;
 
-		let budget = budgets
-			.entry(service.to_string())
-			.or_insert_with(|| RetryBudget::new(self.Policy.BudgetPerMinute));
+		let _ = self.Budgets.update_or_insert(
+			service.to_string(),
+			RetryBudget::new(self.Policy.BudgetPerMinute),
+			|_, Budget, _| {
+				Allowed = Budget.can_retry();
+			},
+		);
 
-		budget.can_retry()
+		Allowed
 	}
 
 	pub fn PublishRetryEvent(&self, event:RetryEvent) {

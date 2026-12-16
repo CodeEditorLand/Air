@@ -13,9 +13,9 @@
 //!   long-running daemon does not accumulate one entry per address it has ever
 //!   seen.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
-use tokio::sync::RwLock;
+use bbtree::BBTreeMap;
 
 use crate::Result;
 use super::{
@@ -28,9 +28,9 @@ use super::{
 pub struct Struct {
 	config:RateLimitConfig,
 
-	ip_buckets:Arc<RwLock<HashMap<String, TokenBucket>>>,
+	ip_buckets:Arc<BBTreeMap<String, TokenBucket>>,
 
-	client_buckets:Arc<RwLock<HashMap<String, TokenBucket>>>,
+	client_buckets:Arc<BBTreeMap<String, TokenBucket>>,
 
 	cleanup_interval:Duration,
 }
@@ -43,9 +43,9 @@ impl Struct {
 		Self {
 			config,
 
-			ip_buckets:Arc::new(RwLock::new(HashMap::new())),
+			ip_buckets:Arc::new(BBTreeMap::new()),
 
-			client_buckets:Arc::new(RwLock::new(HashMap::new())),
+			client_buckets:Arc::new(BBTreeMap::new()),
 
 			cleanup_interval,
 		}
@@ -53,29 +53,42 @@ impl Struct {
 
 	/// Check if request from IP is allowed
 	pub async fn CheckIpRateLimit(&self, ip:&str) -> Result<bool> {
-		let mut buckets = self.ip_buckets.write().await;
-
 		let refill_rate = self.config.requests_per_second_ip as f64;
 
-		let bucket = buckets.entry(ip.to_string()).or_insert_with(|| {
-			TokenBucket::new(self.config.burst_capacity as f64, refill_rate)
-		});
+		let mut Allowed = false;
 
-		Ok(bucket.try_consume(1.0))
+		let _ = self.ip_buckets.update_or_insert(
+			ip.to_string(),
+			TokenBucket::new(
+				self.config.burst_capacity as f64,
+				refill_rate,
+			),
+			|_, Bucket, _| {
+				Allowed = Bucket.try_consume(1.0);
+			},
+		);
+
+		Ok(Allowed)
 	}
 
 	/// Check if request from client is allowed
 	pub async fn CheckClientRateLimit(&self, client_id:&str) -> Result<bool> {
-		let mut buckets = self.client_buckets.write().await;
-
 		let refill_rate = self.config.requests_per_second_client as f64;
 
-		let bucket =
-			buckets.entry(client_id.to_string()).or_insert_with(|| {
-				TokenBucket::new(self.config.burst_capacity as f64, refill_rate)
-			});
+		let mut Allowed = false;
 
-		Ok(bucket.try_consume(1.0))
+		let _ = self.client_buckets.update_or_insert(
+			client_id.to_string(),
+			TokenBucket::new(
+				self.config.burst_capacity as f64,
+				refill_rate,
+			),
+			|_, Bucket, _| {
+				Allowed = Bucket.try_consume(1.0);
+			},
+		);
+
+		Ok(Allowed)
 	}
 
 	/// Check both IP and client rate limits
@@ -95,18 +108,16 @@ impl Struct {
 
 	/// Get current rate limit status for IP
 	pub async fn GetIpStatus(&self, ip:&str) -> RateLimitStatus {
-		let buckets = self.ip_buckets.read().await;
+		match self.ip_buckets.read(ip, |_, bucket| {
+			RateLimitStatus {
+				remaining_tokens:bucket.tokens as u32,
 
-		match buckets.get(ip) {
-			Some(bucket) => {
-				RateLimitStatus {
-					remaining_tokens:bucket.tokens as u32,
+				capacity:bucket.capacity as u32,
 
-					capacity:bucket.capacity as u32,
-
-					refill_rate:bucket.refill_rate as u32,
-				}
-			},
+				refill_rate:bucket.refill_rate as u32,
+			}
+		}) {
+			Some(Status) => Status,
 
 			None => {
 				RateLimitStatus {
@@ -122,18 +133,16 @@ impl Struct {
 
 	/// Get current rate limit status for client
 	pub async fn GetClientStatus(&self, client_id:&str) -> RateLimitStatus {
-		let buckets = self.client_buckets.read().await;
+		match self.client_buckets.read(client_id, |_, bucket| {
+			RateLimitStatus {
+				remaining_tokens:bucket.tokens as u32,
 
-		match buckets.get(client_id) {
-			Some(bucket) => {
-				RateLimitStatus {
-					remaining_tokens:bucket.tokens as u32,
+				capacity:bucket.capacity as u32,
 
-					capacity:bucket.capacity as u32,
-
-					refill_rate:bucket.refill_rate as u32,
-				}
-			},
+				refill_rate:bucket.refill_rate as u32,
+			}
+		}) {
+			Some(Status) => Status,
 
 			None => {
 				RateLimitStatus {
@@ -151,17 +160,9 @@ impl Struct {
 	pub async fn CleanupStaleBuckets(&self) {
 		let now = std::time::Instant::now();
 
-		let mut ip_buckets = self.ip_buckets.write().await;
+		PruneStale(&self.ip_buckets, now, self.cleanup_interval);
 
-		ip_buckets.retain(|_, bucket| {
-			now.duration_since(bucket.last_refill) < self.cleanup_interval
-		});
-
-		let mut client_buckets = self.client_buckets.write().await;
-
-		client_buckets.retain(|_, bucket| {
-			now.duration_since(bucket.last_refill) < self.cleanup_interval
-		});
+		PruneStale(&self.client_buckets, now, self.cleanup_interval);
 
 		// Cleanup completed - stale buckets removed
 	}
@@ -182,19 +183,32 @@ impl Struct {
 
 				let now = std::time::Instant::now();
 
-				let mut buckets = ip_buckets.write().await;
+				PruneStale(&ip_buckets, now, cleanup_interval);
 
-				buckets.retain(|_, bucket| {
-					now.duration_since(bucket.last_refill) < cleanup_interval
-				});
-
-				let mut buckets = client_buckets.write().await;
-
-				buckets.retain(|_, bucket| {
-					now.duration_since(bucket.last_refill) < cleanup_interval
-				});
+				PruneStale(&client_buckets, now, cleanup_interval);
 			}
 		})
+	}
+}
+
+/// Drop every bucket whose last refill is older than `interval`.
+fn PruneStale(
+	Buckets:&BBTreeMap<String, TokenBucket>,
+	Now:std::time::Instant,
+	Interval:Duration,
+) {
+	let mut Stale:Vec<String> = Vec::new();
+
+	let _ = Buckets.scan::<String, ()>(.., |Key, Bucket| {
+		if Now.duration_since(Bucket.last_refill) >= Interval {
+			Stale.push(Key.clone());
+		}
+
+		std::ops::ControlFlow::Continue(())
+	});
+
+	for Key in Stale {
+		Buckets.remove(&Key);
 	}
 }
 
