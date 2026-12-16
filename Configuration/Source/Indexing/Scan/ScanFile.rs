@@ -74,7 +74,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-
 /// produce results that can be safely merged into shared state.
 use crate::dev_log;
 use crate::{

@@ -64,7 +64,6 @@
 
 use std::path::{Path, PathBuf};
 
-
 use crate::{
 	AirError,
 	Indexing::State::CreateState::FileIndex,

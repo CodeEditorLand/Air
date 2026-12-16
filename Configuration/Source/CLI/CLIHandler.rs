@@ -3,7 +3,6 @@
 //! `CLIHandler` validates permissions, dispatches to `DaemonClient`, and
 //! returns formatted output strings.
 
-
 use crate::dev_log;
 use super::{
 	CommandTypes::{

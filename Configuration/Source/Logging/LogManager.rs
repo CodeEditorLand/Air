@@ -6,7 +6,6 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
-
 use crate::{Logging::LogRotationConfig::LogRotationConfig, Result, dev_log};
 
 /// Log file manager for rotation and cleanup

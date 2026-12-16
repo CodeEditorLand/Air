@@ -388,7 +388,6 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// and common operations with proper error handling.
 pub mod Utility {
 
-	
 	use super::*;
 
 	/// Generate a unique request ID
@@ -645,8 +644,10 @@ pub mod Utility {
 			if Value.len() > MaxLength { &Value[..MaxLength] } else { Value };
 
 		// Remove or escape sensitive patterns
-		let Sanitized =
-			Truncated.replace('\n', " ").replace('\r', " ").replace('	', " ");
+		let Sanitized = Truncated
+			.replace('\n', " ")
+			.replace('\r', " ")
+			.replace(char::from(9), " ");
 
 		// If we truncated, add indicator
 		if Value.len() > MaxLength {
