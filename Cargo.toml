@@ -1,3 +1,6 @@
+[lints]
+workspace = true
+
 [package]
 build = "Configuration/Build.rs"
 autobenches = false
