@@ -11,7 +11,7 @@ use crate::{
 
 impl AirServiceProvider {
 	/// Authenticates a user against the named provider (`"github"`,
-	/// `"gitlab"`, `"microsoft"`, …) and returns the session token on
+	/// `"gitlab"`, `"microsoft"`, ...) and returns the session token on
 	/// success.
 	pub async fn Authenticate(
 		&self,

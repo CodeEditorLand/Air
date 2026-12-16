@@ -14,7 +14,7 @@
 //! ## Layout
 //!
 //! Per-domain methods live one-per-file under this module; each declares
-//! a single `impl AirServiceProvider { … }` block:
+//! a single `impl AirServiceProvider { ... }` block:
 //!
 //! - Authentication: [`Authenticate`]
 //! - Updates: [`CheckForUpdates`], [`DownloadUpdate`], [`ApplyUpdate`]

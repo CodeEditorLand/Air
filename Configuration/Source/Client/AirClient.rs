@@ -23,7 +23,7 @@
 //!
 //! ## Client core
 //!
-//! - [`AirClient`] struct - thread-safe gRPC client over `Arc<Mutex<…>>`
+//! - [`AirClient`] struct - thread-safe gRPC client over `Arc<Mutex<...>>`
 //! - [`AirClient::new`] - async connect with parsed tonic `Endpoint`
 //! - [`AirClient::is_connected`] / [`AirClient::address`] accessors
 //! - [`Debug`] impl
@@ -118,7 +118,7 @@ pub const DEFAULT_AIR_SERVER_ADDRESS:&str = "[::1]:50053";
 
 /// Air gRPC client wrapper.
 ///
-/// Thread-safe via `Arc<Mutex<…>>`. Clones share the same underlying
+/// Thread-safe via `Arc<Mutex<...>>`. Clones share the same underlying
 /// channel - clone is cheap (Arc ref-count bump). The `address` field is
 /// kept as the string the caller passed in so logs / `Debug` see the
 /// original form (`http://[::1]:50053`, etc.).

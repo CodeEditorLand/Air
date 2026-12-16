@@ -151,7 +151,7 @@ impl DaemonManager {
 		match platform {
 			Platform::Linux => PathBuf::from("/var/run/Air.pid"),
 
-			// Dedicated subdir of the per-user temp dir (/var/folders/…)
+			// Dedicated subdir of the per-user temp dir (/var/folders/...)
 			// so AcquireLock's `chmod 0o700` on the parent succeeds - the
 			// old `/tmp/Air.pid` made it chmod root-owned /tmp itself
 			// (EPERM on every boot).
@@ -283,7 +283,7 @@ impl DaemonManager {
 
 		// sha2 0.11: `Digest::finalize()` output dropped its `LowerHex` impl
 		// (moved onto `hybrid_array::Array`). `hex::encode` produces the same
-		// lowercase-hex string as the former `format!("{:x}", …)` and keeps
+		// lowercase-hex string as the former `format!("{:x}", ...)` and keeps
 		// the PID-file checksum payload byte-identical.
 		let checksum = hex::encode(hasher.finalize());
 
