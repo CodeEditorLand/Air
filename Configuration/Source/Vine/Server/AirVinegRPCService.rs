@@ -7,6 +7,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
 use tokio_stream::StreamExt as TokioStreamExt;
 use async_trait::async_trait;
@@ -85,8 +86,7 @@ pub struct AirVinegRPCService {
 	FileIndexer:Arc<FileIndexer>,
 
 	/// Connection tracking
-	ActiveConnections:
-		Arc<tokio::sync::RwLock<HashMap<String, ConnectionMetadata>>>,
+	ActiveConnections:Arc<BBTreeMap<String, ConnectionMetadata>>,
 }
 
 /// Connection metadata for tracking client state
@@ -131,9 +131,7 @@ impl AirVinegRPCService {
 
 			FileIndexer,
 
-			ActiveConnections:Arc::new(
-				tokio::sync::RwLock::new(HashMap::new()),
-			),
+			ActiveConnections:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -168,23 +166,24 @@ impl AirVinegRPCService {
 			|> Or(1));
 
 		// Update connection tracking
-		let mut Connections = self.ActiveConnections.write().await;
-
-		let ConnectionMetadata =
-			Connections.entry(ConnectionID.clone()).or_insert_with(|| {
-				ConnectionMetadata {
+		let _ = self.ActiveConnections.update_or_insert(
+			ConnectionID.clone(),
+			ConnectionMetadata {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
 				ProtocolVersion,
 				LastRequestTime:crate::Utility::CurrentTimestamp(),
 				RequestCount:0,
-				ConnectionType:crate::ApplicationState::ConnectionType::Enum::MountainMain,
-			}
-			});
+				ConnectionType:
+					crate::ApplicationState::ConnectionType::Enum::MountainMain,
+			},
+			|_, ConnectionMetadata, _| {
+				ConnectionMetadata.LastRequestTime =
+					crate::Utility::CurrentTimestamp();
 
-		ConnectionMetadata.LastRequestTime = crate::Utility::CurrentTimestamp();
-
-		ConnectionMetadata.RequestCount += 1;
+				ConnectionMetadata.RequestCount += 1;
+			},
+		);
 
 		// Register connection with application state
 		self.AppState

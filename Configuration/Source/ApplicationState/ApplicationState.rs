@@ -180,8 +180,7 @@ impl Struct {
 						c.ConnectionType,
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
-					)
-				{
+					) {
 					ClientConnCount += 1;
 				}
 
@@ -241,9 +240,7 @@ impl Struct {
 			ClientID = Connection.ClientID.clone();
 
 			// Validate heartbeat timing
-			if CurrentTime - Connection.LastHeartbeat
-				> MAX_HEARTBEAT_INTERVAL
-			{
+			if CurrentTime - Connection.LastHeartbeat > MAX_HEARTBEAT_INTERVAL {
 				dev_log!(
 					"lifecycle",
 					"warn: Long heartbeat interval for connection {}: {}ms",

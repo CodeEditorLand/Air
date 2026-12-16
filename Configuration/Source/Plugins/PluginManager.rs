@@ -563,11 +563,13 @@ impl PluginManager {
 
 	/// Start all registered plugins
 	pub async fn start_all(&self) -> Result<()> {
-		let PluginIDs:Vec<String> = self
-			.plugins
-			.range_cloned::<String, _>(..)
-			.map(|(Id, _)| Id)
-			.collect();
+		let mut PluginIDs:Vec<String> = Vec::new();
+
+		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
+			PluginIDs.push(Id.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		dev_log!(
 			"extensions",
@@ -595,11 +597,13 @@ impl PluginManager {
 
 	/// Stop all running plugins
 	pub async fn stop_all(&self) -> Result<()> {
-		let PluginIDs:Vec<String> = self
-			.plugins
-			.range_cloned::<String, _>(..)
-			.map(|(Id, _)| Id)
-			.collect();
+		let mut PluginIDs:Vec<String> = Vec::new();
+
+		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
+			PluginIDs.push(Id.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		dev_log!(
 			"extensions",
@@ -993,11 +997,13 @@ impl PluginManager {
 
 		let mut order = vec![];
 
-		let PluginIDs:Vec<String> = self
-			.plugins
-			.range_cloned::<String, _>(..)
-			.map(|(Id, _)| Id)
-			.collect();
+		let mut PluginIDs:Vec<String> = Vec::new();
+
+		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
+			PluginIDs.push(Id.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		for plugin_id in &PluginIDs {
 			self.VisitPluginForLoadOrder(
@@ -1043,12 +1049,7 @@ impl PluginManager {
 			.unwrap_or_default();
 
 		for dep in Dependencies {
-			self.VisitPluginForLoadOrder(
-				&dep,
-				visited,
-				order,
-				plugins,
-			)?;
+			self.VisitPluginForLoadOrder(&dep, visited, order, plugins)?;
 		}
 
 		order.push(plugin_id.to_string());

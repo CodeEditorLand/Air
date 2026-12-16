@@ -50,7 +50,8 @@ impl ResilienceOrchestrator {
 
 		config:CircuitBreakerConfig,
 	) -> Arc<CircuitBreaker> {
-		let Candidate = Arc::new(CircuitBreaker::new(service.to_string(), config));
+		let Candidate =
+			Arc::new(CircuitBreaker::new(service.to_string(), config));
 
 		let mut Chosen = Candidate.clone();
 
@@ -73,7 +74,8 @@ impl ResilienceOrchestrator {
 
 		config:BulkheadConfig,
 	) -> Arc<BulkheadExecutor> {
-		let Candidate = Arc::new(BulkheadExecutor::new(service.to_string(), config));
+		let Candidate =
+			Arc::new(BulkheadExecutor::new(service.to_string(), config));
 
 		let mut Chosen = Candidate.clone();
 

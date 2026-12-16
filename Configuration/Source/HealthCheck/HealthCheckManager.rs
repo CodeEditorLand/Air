@@ -413,35 +413,36 @@ impl HealthCheckManager {
 
 		ResponseTime:u64,
 	) -> Result<()> {
-		let Updated = self.ServiceHealth.update(ServiceName, |_, ServiceHealth| {
-			ServiceHealth.Status = status.clone();
+		let Updated =
+			self.ServiceHealth.update(ServiceName, |_, ServiceHealth| {
+				ServiceHealth.Status = status.clone();
 
-			ServiceHealth.LastCheck = Utility::CurrentTimestamp();
+				ServiceHealth.LastCheck = Utility::CurrentTimestamp();
 
-			ServiceHealth.ResponseTimeMs = Some(ResponseTime);
+				ServiceHealth.ResponseTimeMs = Some(ResponseTime);
 
-			match status {
-				HealthStatus::Healthy => {
-					ServiceHealth.LastSuccess =
-						Some(Utility::CurrentTimestamp());
+				match status {
+					HealthStatus::Healthy => {
+						ServiceHealth.LastSuccess =
+							Some(Utility::CurrentTimestamp());
 
-					ServiceHealth.FailureCount = 0;
+						ServiceHealth.FailureCount = 0;
 
-					ServiceHealth.ErrorMessage = None;
-				},
+						ServiceHealth.ErrorMessage = None;
+					},
 
-				HealthStatus::Degraded | HealthStatus::Unhealthy => {
-					ServiceHealth.FailureCount += 1;
+					HealthStatus::Degraded | HealthStatus::Unhealthy => {
+						ServiceHealth.FailureCount += 1;
 
-					ServiceHealth.ErrorMessage = ErrorMessage.clone();
-				},
+						ServiceHealth.ErrorMessage = ErrorMessage.clone();
+					},
 
-				HealthStatus::Unknown => {
+					HealthStatus::Unknown => {
 
-					// Keep existing state
-				},
-			}
-		});
+						// Keep existing state
+					},
+				}
+			});
 
 		if Updated.is_none() {
 			return Err(AirError::Internal(format!(
@@ -497,9 +498,10 @@ impl HealthCheckManager {
 
 	/// Trigger recovery actions if needed
 	async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
-		let Snapshot = self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
-			(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)
-		});
+		let Snapshot =
+			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
+				(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)
+			});
 
 		let Some((FailureCount, ResponseTimeMs)) = Snapshot else {
 			return;
@@ -509,8 +511,8 @@ impl HealthCheckManager {
 		if FailureCount >= self.config.ConsecutiveFailuresThreshold {
 			dev_log!(
 				"lifecycle",
-				"warn: [HealthCheck] Service {} has {} consecutive \
-				 failures, triggering recovery",
+				"warn: [HealthCheck] Service {} has {} consecutive failures, \
+				 triggering recovery",
 				ServiceName,
 				FailureCount
 			);
@@ -523,14 +525,15 @@ impl HealthCheckManager {
 			if ResponseTime > self.config.ResponseTimeThresholdMs {
 				dev_log!(
 					"lifecycle",
-					"warn: [HealthCheck] Service {} response time \
-					 {}ms exceeds threshold {}ms",
+					"warn: [HealthCheck] Service {} response time {}ms \
+					 exceeds threshold {}ms",
 					ServiceName,
 					ResponseTime,
 					self.config.ResponseTimeThresholdMs
 				);
 
-				self.HandleResponseTimeRecovery(ServiceName, ResponseTime).await;
+				self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
+					.await;
 			}
 		}
 	}
@@ -744,19 +747,20 @@ impl HealthCheckManager {
 
 		let mut UnhealthyCount = 0;
 
-		let _ = self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
-			match ServiceHealth.Status {
-				HealthStatus::Healthy => HealthyCount += 1,
+		let _ =
+			self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
+				match ServiceHealth.Status {
+					HealthStatus::Healthy => HealthyCount += 1,
 
-				HealthStatus::Degraded => DegradedCount += 1,
+					HealthStatus::Degraded => DegradedCount += 1,
 
-				HealthStatus::Unhealthy => UnhealthyCount += 1,
+					HealthStatus::Unhealthy => UnhealthyCount += 1,
 
-				HealthStatus::Unknown => {},
-			}
+					HealthStatus::Unknown => {},
+				}
 
-			std::ops::ControlFlow::Continue(())
-		});
+				std::ops::ControlFlow::Continue(())
+			});
 
 		if UnhealthyCount > 0 {
 			HealthStatus::Unhealthy
@@ -839,21 +843,22 @@ impl HealthCheckManager {
 
 		let mut TotalServices = 0usize;
 
-		let _ = self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
-			TotalServices += 1;
+		let _ =
+			self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
+				TotalServices += 1;
 
-			match ServiceHealth.Status {
-				HealthStatus::Healthy => HealthyServices += 1,
+				match ServiceHealth.Status {
+					HealthStatus::Healthy => HealthyServices += 1,
 
-				HealthStatus::Degraded => DegradedServices += 1,
+					HealthStatus::Degraded => DegradedServices += 1,
 
-				HealthStatus::Unhealthy => UnhealthyServices += 1,
+					HealthStatus::Unhealthy => UnhealthyServices += 1,
 
-				HealthStatus::Unknown => {},
-			}
+					HealthStatus::Unknown => {},
+				}
 
-			std::ops::ControlFlow::Continue(())
-		});
+				std::ops::ControlFlow::Continue(())
+			});
 
 		// Get health statistics
 		let mut Statistics = HealthStatistics {

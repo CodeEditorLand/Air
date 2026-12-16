@@ -14,9 +14,7 @@ pub struct PluginSandboxManager {
 
 impl PluginSandboxManager {
 	/// Create a new sandbox manager
-	pub fn new() -> Self {
-		Self { sandboxes:Arc::new(BBTreeMap::new()) }
-	}
+	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
 
 	/// Create a sandbox for a plugin
 	pub async fn create_sandbox(
@@ -47,9 +45,7 @@ impl PluginSandboxManager {
 
 	/// Check if a plugin is running in a sandbox
 	pub async fn is_sandboxed(&self, plugin_id:&str) -> bool {
-		self.sandboxes
-			.read(plugin_id, |_, s| s.enabled)
-			.unwrap_or(false)
+		self.sandboxes.read(plugin_id, |_, s| s.enabled).unwrap_or(false)
 	}
 }
 

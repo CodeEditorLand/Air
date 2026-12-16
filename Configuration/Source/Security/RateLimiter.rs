@@ -59,10 +59,7 @@ impl Struct {
 
 		let _ = self.ip_buckets.update_or_insert(
 			ip.to_string(),
-			TokenBucket::new(
-				self.config.burst_capacity as f64,
-				refill_rate,
-			),
+			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
 				Allowed = Bucket.try_consume(1.0);
 			},
@@ -79,10 +76,7 @@ impl Struct {
 
 		let _ = self.client_buckets.update_or_insert(
 			client_id.to_string(),
-			TokenBucket::new(
-				self.config.burst_capacity as f64,
-				refill_rate,
-			),
+			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
 				Allowed = Bucket.try_consume(1.0);
 			},
@@ -194,7 +188,9 @@ impl Struct {
 /// Drop every bucket whose last refill is older than `interval`.
 fn PruneStale(
 	Buckets:&BBTreeMap<String, TokenBucket>,
+
 	Now:std::time::Instant,
+
 	Interval:Duration,
 ) {
 	let mut Stale:Vec<String> = Vec::new();

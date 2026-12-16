@@ -1900,9 +1900,8 @@ impl Struct {
 				let IsActive = {
 					let mut Active = false;
 
-					let _ = self.ActiveDownloads.scan::<String, ()>(
-						..,
-						|_, d| {
+					let _ =
+						self.ActiveDownloads.scan::<String, ()>(.., |_, d| {
 							if d.destination == path {
 								Active = true;
 
@@ -1910,8 +1909,7 @@ impl Struct {
 							} else {
 								std::ops::ControlFlow::Continue(())
 							}
-						},
-					);
+						});
 
 					Active
 				};

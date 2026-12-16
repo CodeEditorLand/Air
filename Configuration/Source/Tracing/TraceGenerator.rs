@@ -348,11 +348,9 @@ impl TraceGenerator {
 
 	/// Get a span by ID
 	pub async fn get_span(&self, span_id:&str) -> Result<TraceSpan> {
-		self.trace_spans
-			.read(span_id, |_, span| span.clone())
-			.ok_or_else(|| {
-				AirError::Internal(format!("Span not found: {}", span_id))
-			})
+		self.trace_spans.read(span_id, |_, span| span.clone()).ok_or_else(
+			|| AirError::Internal(format!("Span not found: {}", span_id)),
+		)
 	}
 
 	/// Get all spans for a trace
@@ -500,7 +498,9 @@ impl TraceGenerator {
 
 				SpanStatus::Failed => failed_spans += 1,
 
-				SpanStatus::Started | SpanStatus::Active => in_progress_spans += 1,
+				SpanStatus::Started | SpanStatus::Active => {
+					in_progress_spans += 1
+				},
 
 				SpanStatus::Cancelled => {},
 			}

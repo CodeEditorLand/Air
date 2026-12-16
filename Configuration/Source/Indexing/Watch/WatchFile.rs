@@ -253,9 +253,7 @@ pub struct DebouncedEventHandler {
 }
 
 impl DebouncedEventHandler {
-	pub fn new() -> Self {
-		Self { pending_changes:BBTreeMap::new() }
-	}
+	pub fn new() -> Self { Self { pending_changes:BBTreeMap::new() } }
 
 	/// Add a file change event
 	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
