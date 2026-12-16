@@ -1,5 +1,5 @@
 [package]
-build = "Build.rs"
+build = "Configuration/Build.rs"
 autobenches = false
 autobins = false
 autoexamples = false
@@ -24,11 +24,11 @@ targets = [
 
 [lib]
 name = "AirLibrary"
-path = "Source/Library.rs"
+path = "Configuration/Source/Library.rs"
 
 [[bin]]
 name = "Air"
-path = "Source/Binary.rs"
+path = "Configuration/Source/Binary.rs"
 
 [dependencies]
 tokio = { workspace = true }
