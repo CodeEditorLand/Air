@@ -42,25 +42,26 @@ impl AirClient {
 	) -> Result<FileInfo::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading file from: {}", url);
 
-		let RequestPayload = DownloadRequest {
-			request_id,
-
-			url,
-
-			destination_path,
-
-			checksum,
-
-			headers,
-		};
-
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.download_file(Request::new(RequestPayload)).await {
+		match ClientGuard
+			.download_file(Request::new(DownloadRequest {
+				request_id,
+
+				url,
+
+				destination_path,
+
+				checksum,
+
+				headers,
+			}))
+			.await
+		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
 

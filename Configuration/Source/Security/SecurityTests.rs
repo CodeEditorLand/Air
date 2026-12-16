@@ -58,9 +58,7 @@ mod Test {
 	async fn test_checksum_verification() {
 		let verifier = ChecksumVerifier::New();
 
-		let data = b"test data";
-
-		let checksum = verifier.CalculateSha256Bytes(data);
+		let checksum = verifier.CalculateSha256Bytes(b"test data");
 
 		assert_eq!(checksum.len(), 64); // SHA-256 hex is 64 chars
 

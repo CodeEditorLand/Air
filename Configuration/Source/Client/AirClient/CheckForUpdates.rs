@@ -36,16 +36,19 @@ impl AirClient {
 			current_version
 		);
 
-		let RequestPayload =
-			UpdateCheckRequest { request_id, current_version, channel };
-
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.check_for_updates(Request::new(RequestPayload)).await
+		match ClientGuard
+			.check_for_updates(Request::new(UpdateCheckRequest {
+				request_id,
+				current_version,
+				channel,
+			}))
+			.await
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();

@@ -316,9 +316,7 @@ pub fn StartDebounceProcessor(
 pub async fn StartBackgroundTasks(
 	context:Arc<BackgroundIndexerContext>,
 ) -> Result<tokio::task::JoinHandle<()>> {
-	let config = &context.app_state.Configuration.Indexing;
-
-	if !config.Enabled {
+	if !&context.app_state.Configuration.Indexing.Enabled {
 		dev_log!(
 			"indexing",
 			"[StartWatcher] Background indexing disabled in configuration"

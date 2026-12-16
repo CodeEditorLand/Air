@@ -80,8 +80,6 @@ pub fn ExtractTypeScriptSymbols(
 	for (line_idx, line) in lines.iter().enumerate() {
 		let line_content = line.trim();
 
-		let line_num = line_idx as u32 + 1;
-
 		// Skip comments
 		if line_content.starts_with("//")
 			|| line_content.starts_with("/*")
@@ -93,7 +91,7 @@ pub fn ExtractTypeScriptSymbols(
 		// Extract symbols from this line
 		symbols.extend(ExtractTypeScriptSymbolsFromLine(
 			line_content,
-			line_num,
+			line_idx as u32 + 1,
 			line,
 			file_path,
 		));

@@ -739,8 +739,6 @@ WantedBy=multi-user.target
 			.map(|p| p.display().to_string())
 			.unwrap_or_else(|_| "/usr/local/bin/Air".to_string());
 
-		let ServiceName = &self.PlatformInfo.ServiceName;
-
 		let user = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
 		let ServiceContent = format!(
@@ -812,7 +810,7 @@ WantedBy=multi-user.target
 </dict>
 </plist>
 "#,
-			ServiceName, ExePath, user
+			&self.PlatformInfo.ServiceName, ExePath, user
 		);
 
 		Ok(ServiceContent)
@@ -828,12 +826,6 @@ WantedBy=multi-user.target
 		let ExePath = std::env::current_exe()
 			.map(|p| p.display().to_string())
 			.unwrap_or_else(|_| "C:\\Program Files\\Air\\Air.exe".to_string());
-
-		let ServiceName = &self.PlatformInfo.ServiceName;
-
-		let DisplayName = "Air Daemon Service";
-
-		let Description = "Background service for Land code editor";
 
 		// Generate winsvc-compatible XML configuration
 		let ServiceContent = format!(
@@ -875,7 +867,10 @@ WantedBy=multi-user.target
     <env name="DAEMON_MODE" value="windows"/>
 </service>
 "#,
-			ServiceName, DisplayName, Description, ExePath
+			&self.PlatformInfo.ServiceName,
+			"Air Daemon Service",
+			"Background service for Land code editor",
+			ExePath
 		);
 
 		Ok(ServiceContent)

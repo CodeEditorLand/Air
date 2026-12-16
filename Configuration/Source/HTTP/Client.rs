@@ -145,9 +145,7 @@ mod Test {
 
 	#[test]
 	fn test_secured_client_creation() {
-		let port = 15353;
-
-		let result = secured_client(port);
+		let result = secured_client(15353);
 
 		// Should succeed even if DNS server isn't running (client creation
 		// doesn't require DNS)
@@ -156,9 +154,7 @@ mod Test {
 
 	#[test]
 	fn test_secured_client_builder_creation() {
-		let port = 15354;
-
-		let result = secured_client_builder(port);
+		let result = secured_client_builder(15354);
 
 		assert!(result.is_ok(), "ClientBuilder creation should succeed");
 	}
