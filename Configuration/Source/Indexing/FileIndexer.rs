@@ -99,11 +99,10 @@ impl FileIndexer {
 	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
-		let config = &AppState.Configuration.Indexing;
-
 		// Expand index directory path with validation
-		let index_directory =
-			Self::ValidateAndExpandPath(&config.IndexDirectory)?;
+		let index_directory = Self::ValidateAndExpandPath(
+			&(&AppState.Configuration.Indexing).IndexDirectory,
+		)?;
 
 		// Create index directory if it doesn't exist with error handling
 		EnsureIndexDirectory(&index_directory).await?;

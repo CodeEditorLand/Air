@@ -365,8 +365,6 @@ impl Struct {
 	) -> Result<KeyRotationResult> {
 		let old_key_version = self.key_version;
 
-		let credentials_rotated = 0;
-
 		// Get all current credentials
 		let credentials_to_rotate:Vec<(String, EncryptedCredential)> =
 			self.credentials.range_cloned::<String, _>(..).collect();
@@ -437,7 +435,7 @@ impl Struct {
 		Ok(KeyRotationResult {
 			old_key_version,
 			new_key_version:old_key_version + 1,
-			credentials_rotated,
+			credentials_rotated:0,
 			timestamp:crate::Utility::CurrentTimestamp(),
 		})
 	}

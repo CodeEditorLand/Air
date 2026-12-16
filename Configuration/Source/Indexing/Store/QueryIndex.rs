@@ -319,11 +319,10 @@ pub async fn QueryIndexSearch(
 	let page = query.page.min(total_pages.saturating_sub(1));
 
 	// Extract current page
-	let start = (page * max_results) as usize;
 
 	let end = ((page + 1) * max_results).min(total_count) as usize;
 
-	let page_results = all_results[start..end].to_vec();
+	let page_results = all_results[(page * max_results) as usize..end].to_vec();
 
 	dev_log!(
 		"indexing",
@@ -680,8 +679,6 @@ fn FindMatchesWithContext(
 	};
 
 	for (line_idx, line) in lines.iter().enumerate() {
-		let line_number = line_idx as u32 + 1;
-
 		match search_in(line) {
 			Some((match_start, match_end)) => {
 				// Get context lines (2 before, 2 after)
@@ -700,7 +697,7 @@ fn FindMatchesWithContext(
 					.collect();
 
 				matches.push(SearchMatch {
-					line_number,
+					line_number:line_idx as u32 + 1,
 					line_content:line.to_string(),
 					match_start,
 					match_end,
@@ -788,8 +785,6 @@ fn FindFuzzyMatches(
 	let lines:Vec<&str> = content.lines().collect();
 
 	for (line_idx, line) in lines.iter().enumerate() {
-		let line_number = line_idx as u32 + 1;
-
 		let line_to_search =
 			if case_sensitive { line.to_string() } else { line.to_lowercase() };
 
@@ -804,7 +799,7 @@ fn FindFuzzyMatches(
 
 				if distance <= max_distance {
 					matches.push(SearchMatch {
-						line_number,
+						line_number:line_idx as u32 + 1,
 						line_content:line.to_string(),
 						match_start:pos,
 						match_end:pos + query.len(),
@@ -855,8 +850,8 @@ fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
 				dp[i][j] = dp[i - 1][j - 1];
 			} else {
 				dp[i][j] = 1 + [
-					dp[i - 1][j],     // deletion
-					dp[i][j - 1],     // insertion
+					dp[i - 1][j], // deletion
+					dp[i][j - 1], // insertion
 					dp[i - 1][j - 1], // substitution
 				]
 				.into_iter()

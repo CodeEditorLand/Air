@@ -60,11 +60,10 @@ impl AuthenticationService {
 	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
-		let config = &AppState.Configuration.Authentication;
-
 		// Expand credentials path
-		let CredentialsPath =
-			ConfigurationManager::Struct::ExpandPath(&config.CredentialsPath)?;
+		let CredentialsPath = ConfigurationManager::Struct::ExpandPath(
+			&(&AppState.Configuration.Authentication).CredentialsPath,
+		)?;
 
 		// Load or create credentials store
 		let CredentialsStore =
@@ -72,8 +71,6 @@ impl AuthenticationService {
 
 		// Generate cryptographic keys
 		let CryptoKeys = Self::GenerateCryptoKeys()?;
-
-		let AeadAlgo = &aead::AES_256_GCM;
 
 		let Service = Self {
 			AppState,
@@ -84,7 +81,7 @@ impl AuthenticationService {
 
 			CryptoKeys:Arc::new(Mutex::new(CryptoKeys)),
 
-			AeadAlgo,
+			AeadAlgo:&aead::AES_256_GCM,
 		};
 
 		// Initialize service status

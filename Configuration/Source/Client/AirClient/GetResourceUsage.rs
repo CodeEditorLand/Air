@@ -23,15 +23,17 @@ impl AirClient {
 	) -> Result<ResourceUsage::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Getting resource usage");
 
-		let RequestPayload = ResourceUsageRequest { request_id };
-
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.get_resource_usage(Request::new(RequestPayload)).await
+		match ClientGuard
+			.get_resource_usage(Request::new(ResourceUsageRequest {
+				request_id,
+			}))
+			.await
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();

@@ -454,9 +454,9 @@ impl UpdateManager {
 		);
 
 		// Check prerequisites: disk space
-		let required_space = update_info.size * 2; // Need space for download + staging
+		// Need space for download + staging
 
-		self.ValidateDiskSpace(required_space).await?;
+		self.ValidateDiskSpace(update_info.size * 2).await?;
 
 		// Update status
 		{
@@ -646,21 +646,17 @@ impl UpdateManager {
 
 						if last_update_guard.elapsed() >= Duration::from_secs(1)
 						{
-							let bytes_this_second =
-								downloaded - *last_bytes_guard;
-
-							let download_speed = bytes_this_second as f64;
+							let download_speed =
+								(downloaded - *last_bytes_guard) as f64;
 
 							let progress = ((downloaded as f32
 								/ total_size as f32)
 								* 100.0)
 								.min(100.0);
 
-							let remaining_bytes = total_size - downloaded;
-
 							let eta_seconds = if download_speed > 0.0 {
 								Some(
-									remaining_bytes as u64
+									(total_size - downloaded) as u64
 										/ (download_speed as u64).max(1),
 								)
 							} else {

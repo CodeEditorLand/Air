@@ -37,25 +37,26 @@ impl AirClient {
 	) -> Result<IndexInfo::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Indexing files in: {}", path);
 
-		let RequestPayload = IndexRequest {
-			request_id,
-
-			path,
-
-			patterns,
-
-			exclude_patterns,
-
-			max_depth,
-		};
-
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard.index_files(Request::new(RequestPayload)).await {
+		match ClientGuard
+			.index_files(Request::new(IndexRequest {
+				request_id,
+
+				path,
+
+				patterns,
+
+				exclude_patterns,
+
+				max_depth,
+			}))
+			.await
+		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
 
