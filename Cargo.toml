@@ -8,7 +8,7 @@ autobins = false
 autoexamples = false
 autotests = false
 default-run = "Air"
-description = "Air 🪁 - The Native Background Daemon for Land"
+description = "Air 🪁 - The Native Background Daemon for Land"
 edition = "2024"
 license-file = "LICENSE"
 name = "Air"
@@ -36,6 +36,7 @@ path = "Configuration/Source/Binary.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+bbtree = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true }
 serde = { workspace = true }

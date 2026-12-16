@@ -1,12 +1,13 @@
 //! Download manager implementation with full resilience and capabilities.
 
 use std::{
-	collections::{HashMap, VecDeque},
+	collections::VecDeque,
 	path::{Path, PathBuf},
 	sync::Arc,
 	time::{Duration, Instant},
 };
 
+use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{RwLock, Semaphore};
 
@@ -39,7 +40,7 @@ pub struct Struct {
 	AppState:Arc<AppState>,
 
 	/// Active downloads tracking
-	ActiveDownloads:Arc<RwLock<HashMap<String, DownloadStatus>>>,
+	ActiveDownloads:Arc<BBTreeMap<String, DownloadStatus>>,
 
 	/// Download queue with priority ordering
 	DownloadQueue:Arc<RwLock<VecDeque<QueuedDownload>>>,
@@ -123,7 +124,7 @@ impl Struct {
 		let manager = Self {
 			AppState,
 
-			ActiveDownloads:Arc::new(RwLock::new(HashMap::new())),
+			ActiveDownloads:Arc::new(BBTreeMap::new()),
 
 			DownloadQueue:Arc::new(RwLock::new(VecDeque::new())),
 
@@ -1339,13 +1340,13 @@ impl Struct {
 
 		ExpectedChecksum:Option<String>,
 	) -> Result<()> {
-		let mut downloads = self.ActiveDownloads.write().await;
-
 		let mut stats = self.statistics.write().await;
 
 		stats.ActiveDownloads += 1;
 
-		downloads.insert(
+		drop(stats);
+
+		let _ = self.ActiveDownloads.insert(
 			DownloadID.to_string(),
 			DownloadStatus {
 				DownloadID:DownloadID.to_string(),
@@ -1381,59 +1382,41 @@ impl Struct {
 
 		error:Option<String>,
 	) -> Result<()> {
-		let mut downloads = self.ActiveDownloads.write().await;
+		self.ActiveDownloads.update(DownloadID, |_, download| {
+			if status == DownloadState::Completed
+				|| status == DownloadState::Failed
+			{
+				download.CompletedAt = Some(chrono::Utc::now());
+			}
 
-		match downloads.get_mut(DownloadID) {
-			Some(download) => {
-				if status == DownloadState::Completed
-					|| status == DownloadState::Failed
-				{
-					download.CompletedAt = Some(chrono::Utc::now());
-				}
+			download.status = status;
 
-				download.status = status;
+			match progress {
+				Some(progress) => {
+					download.progress = progress;
+				},
 
-				match progress {
-					Some(progress) => {
-						download.progress = progress;
-					},
+				None => {},
+			}
 
-					None => {},
-				}
-
-				download.error = error;
-			},
-
-			None => {},
-		}
+			download.error = error;
+		});
 
 		Ok(())
 	}
 
 	/// Update download rate tracking
 	async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
-		let mut downloads = self.ActiveDownloads.write().await;
-
-		match downloads.get_mut(DownloadID) {
-			Some(download) => {
-				download.DownloadRateBytesPerSec = rate;
-			},
-
-			None => {},
-		}
+		self.ActiveDownloads.update(DownloadID, |_, download| {
+			download.DownloadRateBytesPerSec = rate;
+		});
 	}
 
 	/// Update actual checksum after calculation
 	async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
-		let mut downloads = self.ActiveDownloads.write().await;
-
-		match downloads.get_mut(DownloadID) {
-			Some(download) => {
-				download.ActualChecksum = Some(checksum.to_string());
-			},
-
-			None => {},
-		}
+		self.ActiveDownloads.update(DownloadID, |_, download| {
+			download.ActualChecksum = Some(checksum.to_string());
+		});
 	}
 
 	/// Calculate download rate based on progress
@@ -1444,30 +1427,22 @@ impl Struct {
 
 		CurrentBytes:u64,
 	) -> u64 {
-		let downloads = self.ActiveDownloads.read().await;
+		let mut Rate = 0u64;
 
-		match downloads.get(DownloadID) {
-			Some(download) => {
-				match download.StartedAt {
-					Some(StartedAt) => {
-						let elapsed =
-							chrono::Utc::now().signed_duration_since(StartedAt);
+		let _ = self.ActiveDownloads.read(DownloadID, |_, download| {
+			if let Some(StartedAt) = download.StartedAt {
+				let elapsed =
+					chrono::Utc::now().signed_duration_since(StartedAt);
 
-						let ElapsedSecs = elapsed.num_seconds() as u64;
+				let ElapsedSecs = elapsed.num_seconds() as u64;
 
-						if ElapsedSecs > 0 {
-							return CurrentBytes / ElapsedSecs;
-						}
-					},
-
-					None => {},
+				if ElapsedSecs > 0 {
+					Rate = CurrentBytes / ElapsedSecs;
 				}
-			},
+			}
+		});
 
-			None => {},
-		}
-
-		0
+		Rate
 	}
 
 	/// Update download statistics
@@ -1519,16 +1494,15 @@ impl Struct {
 
 		DownloadID:&str,
 	) -> Option<DownloadStatus> {
-		let downloads = self.ActiveDownloads.read().await;
-
-		downloads.get(DownloadID).cloned()
+		self.ActiveDownloads.get_cloned(DownloadID)
 	}
 
 	/// Get all active downloads
 	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
-		let downloads = self.ActiveDownloads.read().await;
-
-		downloads.values().cloned().collect()
+		self.ActiveDownloads
+			.range_cloned::<String, _>(..)
+			.map(|(_, Download)| Download)
+			.collect()
 	}
 
 	/// Cancel a download with proper cleanup
@@ -1637,19 +1611,22 @@ impl Struct {
 
 	/// Get active download count
 	pub async fn GetActiveDownloadCount(&self) -> usize {
-		let downloads = self.ActiveDownloads.read().await;
+		let mut Count = 0usize;
 
-		downloads
-			.iter()
-			.filter(|(_, s)| {
-				matches!(
-					s.status,
-					DownloadState::Downloading
-						| DownloadState::Verifying
-						| DownloadState::Resuming
-				)
-			})
-			.count()
+		let _ = self.ActiveDownloads.scan::<String, ()>(.., |_, s| {
+			if matches!(
+				s.status,
+				DownloadState::Downloading
+					| DownloadState::Verifying
+					| DownloadState::Resuming
+			) {
+				Count += 1;
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// Get download statistics
@@ -1857,11 +1834,9 @@ impl Struct {
 
 	/// Clean up completed downloads from active tracking
 	async fn CleanupCompletedDownloads(&self) {
-		let mut downloads = self.ActiveDownloads.write().await;
+		let mut Stale:Vec<String> = Vec::new();
 
-		let mut cleaned_count = 0;
-
-		downloads.retain(|_, download| {
+		let _ = self.ActiveDownloads.scan::<String, ()>(.., |Key, download| {
 			let is_final = matches!(
 				download.status,
 				DownloadState::Completed
@@ -1870,11 +1845,17 @@ impl Struct {
 			);
 
 			if is_final {
-				cleaned_count += 1;
+				Stale.push(Key.clone());
 			}
 
-			!is_final
+			std::ops::ControlFlow::Continue(())
 		});
+
+		let cleaned_count = Stale.len();
+
+		for Key in Stale {
+			self.ActiveDownloads.remove(&Key);
+		}
 
 		if cleaned_count > 0 {
 			dev_log!(
@@ -1917,9 +1898,22 @@ impl Struct {
 				// Skip if file is being actively used (check for active
 				// downloads)
 				let IsActive = {
-					let downloads = self.ActiveDownloads.read().await;
+					let mut Active = false;
 
-					downloads.values().any(|d| d.destination == path)
+					let _ = self.ActiveDownloads.scan::<String, ()>(
+						..,
+						|_, d| {
+							if d.destination == path {
+								Active = true;
+
+								std::ops::ControlFlow::Break(())
+							} else {
+								std::ops::ControlFlow::Continue(())
+							}
+						},
+					);
+
+					Active
 				};
 
 				if IsActive {
@@ -1981,13 +1975,17 @@ impl Struct {
 
 		// Cancel all active downloads - collect IDs first
 		let ids_to_cancel:Vec<String> = {
-			let downloads = self.ActiveDownloads.read().await;
+			let mut Ids = Vec::new();
 
-			downloads
-				.iter()
-				.filter(|(_, s)| matches!(s.status, DownloadState::Downloading))
-				.map(|(id, _)| id.clone())
-				.collect()
+			let _ = self.ActiveDownloads.scan::<String, ()>(.., |id, s| {
+				if matches!(s.status, DownloadState::Downloading) {
+					Ids.push(id.clone());
+				}
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+			Ids
 		};
 
 		// Now cancel downloads without holding the read lock

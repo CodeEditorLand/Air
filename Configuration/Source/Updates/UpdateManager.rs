@@ -4,12 +4,12 @@
 //! staged installation, automatic rollback, and telemetry.
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
 	sync::Arc,
 	time::Duration,
 };
 
+use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	sync::{Mutex, RwLock},
@@ -58,7 +58,7 @@ pub struct UpdateManager {
 	backup_directory:PathBuf,
 
 	/// Active download sessions with resume capability
-	download_sessions:Arc<RwLock<HashMap<String, DownloadSession>>>,
+	download_sessions:Arc<BBTreeMap<String, DownloadSession>>,
 
 	/// Rollback history (max 5 versions)
 	rollback_history:Arc<Mutex<RollbackHistory>>,
@@ -167,7 +167,7 @@ impl UpdateManager {
 
 			backup_directory,
 
-			download_sessions:Arc::new(RwLock::new(HashMap::new())),
+			download_sessions:Arc::new(BBTreeMap::new()),
 
 			rollback_history:Arc::new(Mutex::new(rollback_history)),
 
@@ -501,9 +501,7 @@ impl UpdateManager {
 
 		// Create or open download session
 		{
-			let mut sessions = self.download_sessions.write().await;
-
-			sessions.insert(
+			let _ = self.download_sessions.insert(
 				session_id.clone(),
 				DownloadSession {
 					session_id:session_id.clone(),
@@ -696,15 +694,12 @@ impl UpdateManager {
 
 					// Update session
 					{
-						let mut sessions = self.download_sessions.write().await;
-
-						match sessions.get_mut(&session_id) {
-							Some(session) => {
+						self.download_sessions.update(
+							&session_id,
+							|_, session| {
 								session.downloaded_bytes = downloaded;
 							},
-
-							None => {},
-						}
+						);
 					}
 				},
 
@@ -803,15 +798,9 @@ impl UpdateManager {
 
 		// Update session
 		{
-			let mut sessions = self.download_sessions.write().await;
-
-			match sessions.get_mut(&session_id) {
-				Some(session) => {
-					session.complete = true;
-				},
-
-				None => {},
-			}
+			self.download_sessions.update(&session_id, |_, session| {
+				session.complete = true;
+			});
 		}
 
 		// Update status to completed
@@ -2719,19 +2708,33 @@ impl UpdateManager {
 
 		// Set cancellation flag in all active sessions
 		{
-			let mut sessions = self.download_sessions.write().await;
+			let mut Keys:Vec<String> = Vec::new();
 
-			for session in sessions.values_mut() {
-				session.cancelled = true;
+			let _ = self.download_sessions.scan::<String, ()>(.., |K, _| {
+				Keys.push(K.clone());
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+			for Key in Keys {
+				self.download_sessions.update(&Key, |_, session| {
+					session.cancelled = true;
+				});
 			}
 		}
 
 		// Clean up partial download files
-		let sessions = self.download_sessions.read().await;
+		let mut Paths:Vec<std::path::PathBuf> = Vec::new();
 
-		for session in sessions.values() {
-			if session.temp_path.exists() {
-				match tokio::fs::remove_file(&session.temp_path).await {
+		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
+			Paths.push(session.temp_path.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for temp_path in Paths {
+			if temp_path.exists() {
+				match tokio::fs::remove_file(&temp_path).await {
 					Err(e) => {
 						dev_log!(
 							"update",
@@ -2747,18 +2750,24 @@ impl UpdateManager {
 				dev_log!(
 					"update",
 					"[UpdateManager] Removed partial file: {:?}",
-					session.temp_path
+					temp_path
 				);
 			}
 		}
 
-		drop(sessions);
-
 		// Clear all download sessions
 		{
-			let mut sessions = self.download_sessions.write().await;
+			let mut Keys:Vec<String> = Vec::new();
 
-			sessions.clear();
+			let _ = self.download_sessions.scan::<String, ()>(.., |K, _| {
+				Keys.push(K.clone());
+
+				std::ops::ControlFlow::Continue(())
+			});
+
+			for Key in Keys {
+				self.download_sessions.remove(&Key);
+			}
 		}
 
 		dev_log!("update", "[UpdateManager] Download cancelled and cleaned up");

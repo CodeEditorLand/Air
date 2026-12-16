@@ -9,8 +9,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A torn read: each map and record sits behind one lock, so a reader sees a
-//!   consistent view of that collection rather than a half-applied update.
+//! - A torn read: each map is a concurrent `BBTreeMap` and each record sits
+//!   behind one lock, so a reader sees a consistent view of that collection
+//!   rather than a half-applied update.
 //! - An unowned task: spawned handles are held in `BackgroundTask`, so a
 //!   long-running loop is not dropped - and therefore cancelled - by accident.
 //! - A fabricated metric: the counters start at zero and are only advanced by
@@ -18,6 +19,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, RwLock};
 use systemstat::{Platform, System};
 
@@ -46,10 +48,10 @@ pub struct Struct {
 	pub Configuration:Arc<AirConfig>,
 
 	/// Service status tracking
-	pub ServiceStatus:Arc<RwLock<HashMap<String, ServiceStatus>>>,
+	pub ServiceStatus:Arc<BBTreeMap<String, ServiceStatus>>,
 
 	/// Active request tracking
-	pub ActiveRequest:Arc<Mutex<HashMap<String, RequestStatus>>>,
+	pub ActiveRequest:Arc<BBTreeMap<String, RequestStatus>>,
 
 	/// Performance metrics
 	pub Metrics:Arc<RwLock<PerformanceMetrics>>,
@@ -58,7 +60,7 @@ pub struct Struct {
 	pub Resources:Arc<RwLock<ResourceUsage>>,
 
 	/// Connection tracking for Mountain clients
-	pub Connection:Arc<RwLock<HashMap<String, ConnectionInfo>>>,
+	pub Connection:Arc<BBTreeMap<String, ConnectionInfo>>,
 
 	/// Background task management
 	pub BackgroundTask:Arc<Mutex<Vec<tokio::task::JoinHandle<()>>>>,
@@ -70,9 +72,9 @@ impl Struct {
 		let State = Self {
 			Configuration,
 
-			ServiceStatus:Arc::new(RwLock::new(HashMap::new())),
+			ServiceStatus:Arc::new(BBTreeMap::new()),
 
-			ActiveRequest:Arc::new(Mutex::new(HashMap::new())),
+			ActiveRequest:Arc::new(BBTreeMap::new()),
 
 			Metrics:Arc::new(RwLock::new(PerformanceMetrics {
 				TotalRequest:0,
@@ -91,7 +93,7 @@ impl Struct {
 				LastUpdated:Utility::CurrentTimestamp(),
 			})),
 
-			Connection:Arc::new(RwLock::new(HashMap::new())),
+			Connection:Arc::new(BBTreeMap::new()),
 
 			BackgroundTask:Arc::new(Mutex::new(Vec::new())),
 		};
@@ -104,19 +106,18 @@ impl Struct {
 
 	/// Initialize service status tracking
 	async fn InitializeServiceStatus(&self) -> Result<()> {
-		let mut Status = self.ServiceStatus.write().await;
-
-		Status.insert("authentication".to_string(), ServiceStatus::Starting);
-
-		Status.insert("updates".to_string(), ServiceStatus::Starting);
-
-		Status.insert("downloader".to_string(), ServiceStatus::Starting);
-
-		Status.insert("indexing".to_string(), ServiceStatus::Starting);
-
-		Status.insert("grpc".to_string(), ServiceStatus::Starting);
-
-		Status.insert("connections".to_string(), ServiceStatus::Starting);
+		for Name in [
+			"authentication",
+			"updates",
+			"downloader",
+			"indexing",
+			"grpc",
+			"connections",
+		] {
+			let _ = self
+				.ServiceStatus
+				.insert(Name.to_string(), ServiceStatus::Starting);
+		}
 
 		Ok(())
 	}
@@ -157,10 +158,8 @@ impl Struct {
 			));
 		}
 
-		let mut Connection = self.Connection.write().await;
-
 		// Check for duplicate connections
-		if Connection.contains_key(&ConnectionID) {
+		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
 				ConnectionID
@@ -173,17 +172,21 @@ impl Struct {
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
-			let ClientConnCount = Connection
-				.values()
-				.filter(|c| {
-					c.ClientID == ClientID
-						&& matches!(
-							c.ConnectionType,
-							ConnectionType::MountainMain
-								| ConnectionType::MountainWorker
-						)
-				})
-				.count();
+			let mut ClientConnCount = 0usize;
+
+			let _ = self.Connection.scan::<String, ()>(.., |_, c| {
+				if c.ClientID == ClientID
+					&& matches!(
+						c.ConnectionType,
+						ConnectionType::MountainMain
+							| ConnectionType::MountainWorker
+					)
+				{
+					ClientConnCount += 1;
+				}
+
+				std::ops::ControlFlow::Continue(())
+			});
 
 			const MAX_CONN_PER_CLIENT:usize = 10;
 
@@ -195,7 +198,7 @@ impl Struct {
 			}
 		}
 
-		Connection.insert(
+		let _ = self.Connection.insert(
 			ConnectionID.clone(),
 			ConnectionInfo {
 				ConnectionID:ConnectionID.clone(),
@@ -228,45 +231,45 @@ impl Struct {
 			));
 		}
 
-		let mut Connection = self.Connection.write().await;
+		let CurrentTime = Utility::CurrentTimestamp();
 
-		match Connection.get_mut(ConnectionID) {
-			Some(Connection) => {
-				let CurrentTime = Utility::CurrentTimestamp();
+		const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
 
-				const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
+		let mut ClientID = String::new();
 
-				// Validate heartbeat timing
-				if CurrentTime - Connection.LastHeartbeat
-					> MAX_HEARTBEAT_INTERVAL
-				{
-					dev_log!(
-						"lifecycle",
-						"warn: Long heartbeat interval for connection {}: {}ms",
-						ConnectionID,
-						CurrentTime - Connection.LastHeartbeat
-					);
-				}
+		let Updated = self.Connection.update(ConnectionID, |_, Connection| {
+			ClientID = Connection.ClientID.clone();
 
-				Connection.LastHeartbeat = CurrentTime;
-
-				Connection.IsActive = true;
-
+			// Validate heartbeat timing
+			if CurrentTime - Connection.LastHeartbeat
+				> MAX_HEARTBEAT_INTERVAL
+			{
 				dev_log!(
 					"lifecycle",
-					"Heartbeat updated for connection: {} (client: {})",
+					"warn: Long heartbeat interval for connection {}: {}ms",
 					ConnectionID,
-					Connection.ClientID
+					CurrentTime - Connection.LastHeartbeat
 				);
-			},
+			}
 
-			None => {
-				return Err(AirError::Internal(format!(
-					"Connection {} not found",
-					ConnectionID
-				)));
-			},
+			Connection.LastHeartbeat = CurrentTime;
+
+			Connection.IsActive = true;
+		});
+
+		if Updated.is_none() {
+			return Err(AirError::Internal(format!(
+				"Connection {} not found",
+				ConnectionID
+			)));
 		}
+
+		dev_log!(
+			"lifecycle",
+			"Heartbeat updated for connection: {} (client: {})",
+			ConnectionID,
+			ClientID
+		);
 
 		Ok(())
 	}
@@ -280,9 +283,7 @@ impl Struct {
 			));
 		}
 
-		let mut Connection = self.Connection.write().await;
-
-		match Connection.remove(ConnectionID) {
+		match self.Connection.remove(ConnectionID) {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
@@ -297,7 +298,6 @@ impl Struct {
 				// resources that need cleanup such as file handles, pending
 				// requests, etc. These would be released via Drop trait
 				// implementation or explicit cleanup methods as needed.
-				drop(Connection); // Explicit drop to trigger any cleanup logic
 			},
 
 			None => {
@@ -314,9 +314,17 @@ impl Struct {
 
 	/// Get active connection count with optional filtering by type
 	pub async fn GetActiveConnectionCount(&self) -> usize {
-		let Connection = self.Connection.read().await;
+		let mut Count = 0usize;
 
-		Connection.values().filter(|c| c.IsActive).count()
+		let _ = self.Connection.scan::<String, ()>(.., |_, c| {
+			if c.IsActive {
+				Count += 1;
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// Get connection count by type
@@ -325,12 +333,17 @@ impl Struct {
 
 		ConnectionType:ConnectionType,
 	) -> usize {
-		let Connection = self.Connection.read().await;
+		let mut Count = 0usize;
 
-		Connection
-			.values()
-			.filter(|c| c.ConnectionType == ConnectionType && c.IsActive)
-			.count()
+		let _ = self.Connection.scan::<String, ()>(.., |_, c| {
+			if c.ConnectionType == ConnectionType && c.IsActive {
+				Count += 1;
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// Get connections by type
@@ -339,22 +352,20 @@ impl Struct {
 
 		ConnectionType:ConnectionType,
 	) -> Vec<ConnectionInfo> {
-		let Connection = self.Connection.read().await;
-
-		Connection
-			.values()
+		self.Connection
+			.range_cloned::<String, _>(..)
+			.map(|(_, c)| c)
 			.filter(|c| c.ConnectionType == ConnectionType)
-			.cloned()
 			.collect()
 	}
 
 	/// Get connection for load balancing from Mountain pool
 	/// Implements simple round-robin selection for connection pooling
 	pub async fn GetNextMountainConnection(&self) -> Result<ConnectionInfo> {
-		let Connection = self.Connection.read().await;
-
-		let MountainConnection:Vec<_> = Connection
-			.values()
+		let MountainConnection:Vec<ConnectionInfo> = self
+			.Connection
+			.range_cloned::<String, _>(..)
+			.map(|(_, c)| c)
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
@@ -388,8 +399,6 @@ impl Struct {
 
 		TimeoutSeconds:u64,
 	) -> Result<usize> {
-		let mut Connection = self.Connection.write().await;
-
 		let CurrentTime = Utility::CurrentTimestamp();
 
 		let TimeoutMs = TimeoutSeconds * 1000;
@@ -398,7 +407,9 @@ impl Struct {
 
 		let mut RemovedByType:HashMap<String, usize> = HashMap::new();
 
-		Connection.retain(|ID, Connection| {
+		let mut Stale:Vec<String> = Vec::new();
+
+		let _ = self.Connection.scan::<String, ()>(.., |ID, Connection| {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
@@ -416,11 +427,15 @@ impl Struct {
 
 				RemovedCount += 1;
 
-				false
-			} else {
-				true
+				Stale.push(ID.clone());
 			}
+
+			std::ops::ControlFlow::Continue(())
 		});
+
+		for ID in Stale {
+			self.Connection.remove(&ID);
+		}
 
 		if RemovedCount > 0 {
 			dev_log!(
@@ -493,11 +508,9 @@ impl Struct {
 			));
 		}
 
-		let mut ServiceStatus = self.ServiceStatus.write().await;
-
 		let StatusClone = Status.clone();
 
-		ServiceStatus.insert(Service.to_string(), Status);
+		let _ = self.ServiceStatus.insert(Service.to_string(), Status);
 
 		dev_log!(
 			"lifecycle",
@@ -515,18 +528,14 @@ impl Struct {
 
 		Service:&str,
 	) -> Option<ServiceStatus> {
-		let ServiceStatus = self.ServiceStatus.read().await;
-
-		ServiceStatus.get(Service).cloned()
+		self.ServiceStatus.get_cloned(Service)
 	}
 
 	/// Get all service statuses
 	pub async fn GetAllServiceStatuses(
 		&self,
 	) -> HashMap<String, ServiceStatus> {
-		let ServiceStatus = self.ServiceStatus.read().await;
-
-		ServiceStatus.clone()
+		self.ServiceStatus.range_cloned::<String, _>(..).collect()
 	}
 
 	/// Register a new request with validation
@@ -549,17 +558,15 @@ impl Struct {
 			));
 		}
 
-		let mut Request = self.ActiveRequest.lock().await;
-
 		// Check for duplicate request IDs
-		if Request.contains_key(&RequestID) {
+		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
 				RequestID
 			)));
 		}
 
-		Request.insert(
+		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
 			RequestStatus {
 				RequestID:RequestID.clone(),
@@ -604,21 +611,17 @@ impl Struct {
 			None => {},
 		}
 
-		let mut Request = self.ActiveRequest.lock().await;
+		let Updated = self.ActiveRequest.update(RequestID, |_, Request| {
+			Request.Status = Status;
 
-		match Request.get_mut(RequestID) {
-			Some(Request) => {
-				Request.Status = Status;
+			Request.Progress = Progress;
+		});
 
-				Request.Progress = Progress;
-			},
-
-			None => {
-				return Err(AirError::Internal(format!(
-					"Request {} not found",
-					RequestID
-				)));
-			},
+		if Updated.is_none() {
+			return Err(AirError::Internal(format!(
+				"Request {} not found",
+				RequestID
+			)));
 		}
 
 		Ok(())
@@ -632,9 +635,7 @@ impl Struct {
 			));
 		}
 
-		let mut request = self.ActiveRequest.lock().await;
-
-		if request.remove(RequestID).is_some() {
+		if self.ActiveRequest.remove(RequestID).is_some() {
 			dev_log!("lifecycle", "Request removed: {}", RequestID);
 		}
 
@@ -748,22 +749,24 @@ impl Struct {
 
 	/// Get active request count
 	pub async fn GetActiveRequestCount(&self) -> usize {
-		let Request = self.ActiveRequest.lock().await;
+		let mut Count = 0usize;
 
-		Request.len()
+		let _ = self.ActiveRequest.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// Check if a request is cancelled
 	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
-		let Request = self.ActiveRequest.lock().await;
-
-		match Request.get(RequestID) {
-			Some(Request) => {
+		self.ActiveRequest
+			.read(RequestID, |_, Request| {
 				matches!(Request.Status, RequestState::Cancelled)
-			},
-
-			None => false,
-		}
+			})
+			.unwrap_or(false)
 	}
 
 	/// Get current configuration
@@ -964,8 +967,6 @@ impl Struct {
 
 	/// Get connection health report
 	pub async fn GetConnectionHealthReport(&self) -> ConnectionHealthReport {
-		let Connection = self.Connection.read().await;
-
 		let CurrentTime = Utility::CurrentTimestamp();
 
 		let mut Healthy = 0;
@@ -974,7 +975,11 @@ impl Struct {
 
 		let mut ByType:HashMap<String, usize> = HashMap::new();
 
-		for ConnectionItem in Connection.values() {
+		let mut Total = 0usize;
+
+		let _ = self.Connection.scan::<String, ()>(.., |_, ConnectionItem| {
+			Total += 1;
+
 			let IsStale = CurrentTime - ConnectionItem.LastHeartbeat > 120000; // 2 minutes
 
 			if IsStale {
@@ -986,10 +991,12 @@ impl Struct {
 			*ByType
 				.entry(format!("{:?}", ConnectionItem.ConnectionType))
 				.or_insert(0) += 1;
-		}
+
+			std::ops::ControlFlow::Continue(())
+		});
 
 		ConnectionHealthReport {
-			TotalConnection:Connection.len(),
+			TotalConnection:Total,
 
 			HealthyConnection:Healthy,
 

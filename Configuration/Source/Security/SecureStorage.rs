@@ -14,7 +14,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use tokio::sync::RwLock;
+use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use ring::pbkdf2;
 use rand::{Rng, rng};
@@ -33,7 +33,7 @@ use super::{
 /// Secure credential storage with AES-GCM encryption
 pub struct Struct {
 	/// Encrypted credentials storage
-	credentials:Arc<RwLock<HashMap<String, EncryptedCredential>>>,
+	credentials:Arc<BBTreeMap<String, EncryptedCredential>>,
 
 	/// Master key for encryption/decryption (zeroized on drop)
 	master_key:SecureBytesType,
@@ -106,7 +106,7 @@ impl Struct {
 		});
 
 		Self {
-			credentials:Arc::new(RwLock::new(HashMap::new())),
+			credentials:Arc::new(BBTreeMap::new()),
 
 			master_key:key,
 
@@ -190,9 +190,7 @@ impl Struct {
 			created_at:crate::Utility::CurrentTimestamp(),
 		};
 
-		let mut storage = self.credentials.write().await;
-
-		storage.insert(key.to_string(), encrypted);
+		let _ = self.credentials.insert(key.to_string(), encrypted);
 
 		// Log credential storage event
 		let event = SecurityEvent {
@@ -218,9 +216,7 @@ impl Struct {
 
 	/// Retrieve and decrypt a credential
 	pub async fn Retrieve(&self, key:&str) -> Result<Option<String>> {
-		let storage = self.credentials.read().await;
-
-		match storage.get(key) {
+		match self.credentials.read(key, |_, Encrypted| Encrypted.clone()) {
 			Some(encrypted) => {
 				let nonce = STANDARD.decode(&encrypted.nonce).map_err(|e| {
 					AirError::Internal(format!("Failed to decode nonce: {}", e))
@@ -253,9 +249,6 @@ impl Struct {
 
 					Metadata:HashMap::new(),
 				};
-
-				// Drop read lock before logging
-				drop(storage);
 
 				self.auditor.LogEvent(event).await;
 
@@ -375,9 +368,12 @@ impl Struct {
 		let credentials_rotated = 0;
 
 		// Get all current credentials
-		let mut credentials = self.credentials.write().await;
+		let credentials_to_rotate:Vec<(String, EncryptedCredential)> =
+			self.credentials.range_cloned::<String, _>(..).collect();
 
-		let credentials_to_rotate:Vec<(_, _)> = credentials.drain().collect();
+		for (Key, _) in &credentials_to_rotate {
+			self.credentials.remove(Key);
+		}
 
 		// Rotate the master key
 		let mut new_key = SecureBytesType::new(new_master_key);
@@ -432,8 +428,6 @@ impl Struct {
 			},
 		};
 
-		drop(credentials);
-
 		self.auditor.LogEvent(event).await;
 
 		// Zeroize the new key since we can't actually use it in this simple
@@ -450,11 +444,21 @@ impl Struct {
 
 	/// Clear all stored credentials
 	pub async fn ClearAll(&self) -> Result<()> {
-		let mut storage = self.credentials.write().await;
+		let mut count = 0usize;
 
-		let count = storage.len();
+		let mut Keys:Vec<String> = Vec::new();
 
-		storage.clear();
+		let _ = self.credentials.scan::<String, ()>(.., |Key, _| {
+			count += 1;
+
+			Keys.push(Key.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Keys {
+			self.credentials.remove(&Key);
+		}
 
 		// Log clear event
 		let event = SecurityEvent {
@@ -479,8 +483,6 @@ impl Struct {
 			},
 		};
 
-		drop(storage);
-
 		self.auditor.LogEvent(event).await;
 
 		Ok(())
@@ -488,16 +490,23 @@ impl Struct {
 
 	/// Get the number of stored credentials
 	pub async fn CredentialCount(&self) -> usize {
-		let storage = self.credentials.read().await;
+		let mut Count = 0usize;
 
-		storage.len()
+		let _ = self.credentials.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
 	}
 
 	/// List all credential keys (without exposing credentials)
 	pub async fn ListCredentials(&self) -> Vec<String> {
-		let storage = self.credentials.read().await;
-
-		storage.keys().cloned().collect()
+		self.credentials
+			.range_cloned::<String, _>(..)
+			.map(|(Key, _)| Key)
+			.collect()
 	}
 }
 

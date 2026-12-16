@@ -66,7 +66,8 @@
 
 use std::path::PathBuf;
 
-use tokio::sync::{Mutex, RwLock};
+use bbtree::BBTreeMap;
+use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
@@ -248,22 +249,29 @@ pub async fn HandleFileEvent(
 ///
 /// Prevents rapid successive changes from causing excessive re-indexing
 pub struct DebouncedEventHandler {
-	pending_changes:Mutex<std::collections::HashMap<PathBuf, FileChangeInfo>>,
+	pending_changes:BBTreeMap<PathBuf, FileChangeInfo>,
 }
 
 impl DebouncedEventHandler {
 	pub fn new() -> Self {
-		Self { pending_changes:Mutex::new(std::collections::HashMap::new()) }
+		Self { pending_changes:BBTreeMap::new() }
 	}
 
 	/// Add a file change event
 	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
-		let mut pending = self.pending_changes.lock().await;
-
 		let now = std::time::Instant::now();
 
-		match pending.get_mut(&path) {
-			Some(change_info) => {
+		let Path = path.clone();
+
+		let _ = self.pending_changes.update_or_insert(
+			path,
+			FileChangeInfo {
+				path:Path,
+				change_type,
+				last_seen:now,
+				suppressed_count:0,
+			},
+			|_, change_info, _| {
 				change_info.last_seen = now;
 
 				change_info.change_type =
@@ -271,19 +279,7 @@ impl DebouncedEventHandler {
 
 				change_info.suppressed_count += 1;
 			},
-
-			None => {
-				pending.insert(
-					path.clone(),
-					FileChangeInfo {
-						path:path.clone(),
-						change_type,
-						last_seen:now,
-						suppressed_count:0,
-					},
-				);
-			},
-		}
+		);
 	}
 
 	/// Process pending changes older than the specified duration
@@ -299,19 +295,22 @@ impl DebouncedEventHandler {
 		let mut processed = Vec::new();
 
 		let expired_paths = {
-			let mut pending = self.pending_changes.lock().await;
-
 			let mut expired = Vec::new();
 
-			for (path, change_info) in pending.iter() {
-				if change_info.last_seen.elapsed() >= age_cutoff {
-					expired.push((path.clone(), change_info.clone()));
-				}
-			}
+			let _ = self.pending_changes.scan::<PathBuf, ()>(
+				..,
+				|path, change_info| {
+					if change_info.last_seen.elapsed() >= age_cutoff {
+						expired.push((path.clone(), change_info.clone()));
+					}
+
+					std::ops::ControlFlow::Continue(())
+				},
+			);
 
 			// Remove expired entries
 			for (path, _) in &expired {
-				pending.remove(path);
+				self.pending_changes.remove(path);
 			}
 
 			expired
@@ -373,20 +372,36 @@ impl DebouncedEventHandler {
 
 	/// Clear all pending changes
 	pub async fn ClearPending(&self) -> usize {
-		let mut pending = self.pending_changes.lock().await;
+		let mut count = 0usize;
 
-		let count = pending.len();
+		let mut keys = Vec::new();
 
-		pending.clear();
+		let _ = self.pending_changes.scan::<PathBuf, ()>(.., |path, _| {
+			count += 1;
+
+			keys.push(path.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for key in keys {
+			self.pending_changes.remove(&key);
+		}
 
 		count
 	}
 
 	/// Get the number of pending changes
 	pub async fn PendingCount(&self) -> usize {
-		let pending = self.pending_changes.lock().await;
+		let mut count = 0usize;
 
-		pending.len()
+		let _ = self.pending_changes.scan::<PathBuf, ()>(.., |_, _| {
+			count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		count
 	}
 }
 

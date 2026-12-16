@@ -5,9 +5,9 @@
 //! is the main entry point — it validates configuration, checks the
 //! circuit, acquires a bulkhead permit, and retries with adaptive delay.
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
-use tokio::sync::RwLock;
+use bbtree::BBTreeMap;
 
 use crate::dev_log;
 use super::{
@@ -25,9 +25,9 @@ use super::{
 pub struct ResilienceOrchestrator {
 	retry_manager:Arc<RetryManager>,
 
-	circuit_breakers:Arc<RwLock<HashMap<String, CircuitBreaker>>>,
+	circuit_breakers:Arc<BBTreeMap<String, Arc<CircuitBreaker>>>,
 
-	bulkheads:Arc<RwLock<HashMap<String, BulkheadExecutor>>>,
+	bulkheads:Arc<BBTreeMap<String, Arc<BulkheadExecutor>>>,
 }
 
 impl ResilienceOrchestrator {
@@ -36,9 +36,9 @@ impl ResilienceOrchestrator {
 		Self {
 			retry_manager:Arc::new(RetryManager::new(retry_policy)),
 
-			circuit_breakers:Arc::new(RwLock::new(HashMap::new())),
+			circuit_breakers:Arc::new(BBTreeMap::new()),
 
-			bulkheads:Arc::new(RwLock::new(HashMap::new())),
+			bulkheads:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -50,16 +50,19 @@ impl ResilienceOrchestrator {
 
 		config:CircuitBreakerConfig,
 	) -> Arc<CircuitBreaker> {
-		let mut breakers = self.circuit_breakers.write().await;
+		let Candidate = Arc::new(CircuitBreaker::new(service.to_string(), config));
 
-		Arc::new(
-			breakers
-				.entry(service.to_string())
-				.or_insert_with(|| {
-					CircuitBreaker::new(service.to_string(), config)
-				})
-				.clone(),
-		)
+		let mut Chosen = Candidate.clone();
+
+		let _ = self.circuit_breakers.update_or_insert(
+			service.to_string(),
+			Candidate,
+			|_, Existing, _| {
+				Chosen = Existing.clone();
+			},
+		);
+
+		Chosen
 	}
 
 	/// Get or create bulkhead with configuration validation
@@ -70,27 +73,34 @@ impl ResilienceOrchestrator {
 
 		config:BulkheadConfig,
 	) -> Arc<BulkheadExecutor> {
-		let mut bulkheads = self.bulkheads.write().await;
+		let Candidate = Arc::new(BulkheadExecutor::new(service.to_string(), config));
 
-		Arc::new(
-			bulkheads
-				.entry(service.to_string())
-				.or_insert_with(|| {
-					BulkheadExecutor::new(service.to_string(), config)
-				})
-				.clone(),
-		)
+		let mut Chosen = Candidate.clone();
+
+		let _ = self.bulkheads.update_or_insert(
+			service.to_string(),
+			Candidate,
+			|_, Existing, _| {
+				Chosen = Existing.clone();
+			},
+		);
+
+		Chosen
 	}
 
 	/// Get all circuit breaker statistics
 	pub async fn GetAllCircuitBreakerStatistics(
 		&self,
 	) -> Vec<CircuitStatistics> {
-		let breakers = self.circuit_breakers.read().await;
+		let Breakers:Vec<Arc<CircuitBreaker>> = self
+			.circuit_breakers
+			.range_cloned::<String, _>(..)
+			.map(|(_, Breaker)| Breaker)
+			.collect();
 
 		let mut stats = Vec::new();
 
-		for breaker in breakers.values() {
+		for breaker in Breakers {
 			stats.push(breaker.GetStatistics().await);
 		}
 
@@ -99,11 +109,15 @@ impl ResilienceOrchestrator {
 
 	/// Get all bulkhead statistics
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {
-		let bulkheads = self.bulkheads.read().await;
+		let Bulkheads:Vec<Arc<BulkheadExecutor>> = self
+			.bulkheads
+			.range_cloned::<String, _>(..)
+			.map(|(_, Bulkhead)| Bulkhead)
+			.collect();
 
 		let mut stats = Vec::new();
 
-		for bulkhead in bulkheads.values() {
+		for bulkhead in Bulkheads {
 			stats.push(bulkhead.GetStatistics().await);
 		}
 

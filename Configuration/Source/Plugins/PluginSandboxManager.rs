@@ -1,21 +1,21 @@
 //! Plugin sandbox manager: creates, retrieves, and removes sandboxes, and
 //! checks sandbox state.
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use tokio::sync::RwLock;
+use bbtree::BBTreeMap;
 
 use crate::{Plugins::PluginSandboxConfig::PluginSandboxConfig, Result};
 
 /// Plugin sandbox manager
 pub struct PluginSandboxManager {
-	sandboxes:Arc<RwLock<HashMap<String, PluginSandboxConfig>>>,
+	sandboxes:Arc<BBTreeMap<String, PluginSandboxConfig>>,
 }
 
 impl PluginSandboxManager {
 	/// Create a new sandbox manager
 	pub fn new() -> Self {
-		Self { sandboxes:Arc::new(RwLock::new(HashMap::new())) }
+		Self { sandboxes:Arc::new(BBTreeMap::new()) }
 	}
 
 	/// Create a sandbox for a plugin
@@ -26,9 +26,7 @@ impl PluginSandboxManager {
 
 		config:PluginSandboxConfig,
 	) -> Result<()> {
-		let mut sandboxes = self.sandboxes.write().await;
-
-		sandboxes.insert(plugin_id, config);
+		let _ = self.sandboxes.insert(plugin_id, config);
 
 		Ok(())
 	}
@@ -39,23 +37,19 @@ impl PluginSandboxManager {
 
 		plugin_id:&str,
 	) -> Option<PluginSandboxConfig> {
-		let sandboxes = self.sandboxes.read().await;
-
-		sandboxes.get(plugin_id).cloned()
+		self.sandboxes.get_cloned(plugin_id)
 	}
 
 	/// Remove a sandbox
 	pub async fn remove_sandbox(&self, plugin_id:&str) {
-		let mut sandboxes = self.sandboxes.write().await;
-
-		sandboxes.remove(plugin_id);
+		self.sandboxes.remove(plugin_id);
 	}
 
 	/// Check if a plugin is running in a sandbox
 	pub async fn is_sandboxed(&self, plugin_id:&str) -> bool {
-		let sandboxes = self.sandboxes.read().await;
-
-		sandboxes.get(plugin_id).map_or(false, |s| s.enabled)
+		self.sandboxes
+			.read(plugin_id, |_, s| s.enabled)
+			.unwrap_or(false)
 	}
 }
 

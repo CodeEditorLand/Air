@@ -12,13 +12,14 @@
 //! - A background task that outlives the service: `StopBackgroundTasks` is the
 //!   explicit counterpart to `StartBackgroundTasks`, so the tasks can be
 //!   stopped instead of being left to the runtime.
-//! - A half-updated session map: it sits behind an `RwLock`, so a reader never
-//!   observes a map that is part-way through a write.
+//! - A half-updated session map: it is a concurrent `BBTreeMap`, so a reader
+//!   never observes a map that is part-way through a write.
 
 use std::{collections::HashMap, sync::Arc};
 
+use bbtree::BBTreeMap;
 use chrono::Utc;
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use ring::{aead, rand::SecureRandom};
 
@@ -42,7 +43,7 @@ pub struct AuthenticationService {
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
 	/// Active sessions
-	pub Sessions:Arc<RwLock<HashMap<String, AuthSession::Struct>>>,
+	pub Sessions:Arc<BBTreeMap<String, AuthSession::Struct>>,
 
 	/// Credentials storage
 	pub Credentials:Arc<Mutex<CredentialsStore>>,
@@ -77,7 +78,7 @@ impl AuthenticationService {
 		let Service = Self {
 			AppState,
 
-			Sessions:Arc::new(RwLock::new(HashMap::new())),
+			Sessions:Arc::new(BBTreeMap::new()),
 
 			Credentials:Arc::new(Mutex::new(CredentialsStore)),
 
@@ -151,9 +152,7 @@ impl AuthenticationService {
 
 		// Store session
 		{
-			let mut Sessions = self.Sessions.write().await;
-
-			Sessions.insert(Session.SessionID.clone(), Session);
+			let _ = self.Sessions.insert(Session.SessionID.clone(), Session);
 		}
 
 		// Update credentials usage
@@ -531,10 +530,19 @@ impl AuthenticationService {
 	async fn CleanupExpiredSessions(&self) {
 		let Now = Utc::now();
 
-		let mut Sessions = self.Sessions.write().await;
+		let mut Expired:Vec<String> = Vec::new();
 
-		Sessions
-			.retain(|_, Session| Session.ExpiresAt > Now && Session.IsValid);
+		let _ = self.Sessions.scan::<String, ()>(.., |Key, Session| {
+			if !(Session.ExpiresAt > Now && Session.IsValid) {
+				Expired.push(Key.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Key in Expired {
+			self.Sessions.remove(&Key);
+		}
 
 		dev_log!("lifecycle", "[Authentication] Cleaned up expired sessions");
 	}
