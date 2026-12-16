@@ -65,6 +65,7 @@
 //! Scan operations are designed to be called from async tasks and
 //! return collectable results for parallel processing.
 
+use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{
@@ -429,7 +430,7 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 	}
 
 	let file_name =
-		file_path.file_name().unwrap_or_default().to_string_lossy().to_string();
+		T!(file_path.file_name() |> Default).to_string_lossy().to_string();
 
 	for pattern in patterns {
 		if MatchesPattern(&file_name, pattern) {

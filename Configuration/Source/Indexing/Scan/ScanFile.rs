@@ -74,6 +74,8 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use FactoryMacro::T;
+
 /// produce results that can be safely merged into shared state.
 use crate::dev_log;
 use crate::{
@@ -110,14 +112,14 @@ pub async fn IndexFileInternal(
 	let start_time = Instant::now();
 
 	// Get file metadata with error handling
-	let metadata = std::fs::metadata(file_path).map_err(|e| {
-		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
-	})?;
+	let metadata = T!(FileSystem(
+		std::fs::metadata(file_path),
+		"Failed to get file metadata"
+	))?;
 
 	// Get modified time
-	let modified = metadata.modified().map_err(|e| {
-		AirError::FileSystem(format!("Failed to get modification time: {}", e))
-	})?;
+	let modified =
+		T!(FileSystem(metadata.modified(), "Failed to get modification time"))?;
 
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 

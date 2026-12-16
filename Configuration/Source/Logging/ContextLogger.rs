@@ -1,5 +1,6 @@
 //! Context-aware logger for structured logging.
 
+use FactoryMacro::T;
 use std::{
 	path::Path,
 	sync::{Arc, Mutex},
@@ -82,8 +83,7 @@ impl ContextLogger {
 	/// Initialize the logging system with tracing
 	pub fn Initialize(&self) -> Result<()> {
 		// Check if already initialized
-		let mut initialized =
-			self.initialized.lock().unwrap_or_else(|e| e.into_inner());
+		let mut initialized = T!(Locked(self.initialized));
 
 		if *initialized {
 			return Ok(());

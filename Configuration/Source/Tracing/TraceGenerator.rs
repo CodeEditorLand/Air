@@ -17,6 +17,7 @@
 //!   is critical, so the caller states what it is sampling for instead of the
 //!   rate being applied blindly.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use serde::{Deserialize, Serialize};
@@ -189,7 +190,7 @@ impl TraceGenerator {
 
 			status:SpanStatus::Started,
 
-			attributes:attributes.unwrap_or_default(),
+			attributes:T!(attributes |> Default),
 
 			events:Vec::new(),
 

@@ -16,6 +16,7 @@
 //!   are acted on, so the manager never invents a remedy for a service no rule
 //!   covers.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use tokio::sync::RwLock;
@@ -57,7 +58,7 @@ impl HealthCheckManager {
 
 			RecoveryActions:Arc::new(RwLock::new(HashMap::new())),
 
-			config:config.unwrap_or_default(),
+			config:T!(config |> Default),
 		}
 	}
 

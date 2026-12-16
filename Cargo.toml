@@ -31,6 +31,7 @@ name = "Air"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+FactoryMacro = { path = "../../Shared/Factory/Macro" }
 tokio = { workspace = true }
 tonic = { workspace = true }
 serde = { workspace = true }

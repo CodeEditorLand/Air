@@ -63,6 +63,7 @@
 //! Query operations read from shared Arc<RwLock<>> state and
 //! return safe-ownership results for the caller.
 
+use FactoryMacro::T;
 use std::path::PathBuf;
 
 use regex::Regex;
@@ -424,9 +425,9 @@ async fn QueryIndexLiteral(
 			break;
 		}
 
-		let file_name = file_path
+		let file_name = T!(file_path
 			.file_name()
-			.unwrap_or_default()
+			|> Default)
 			.to_string_lossy()
 			.to_string();
 
@@ -482,9 +483,9 @@ async fn QueryIndexRegex(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:file_path
+						file_name:T!(file_path
 							.file_name()
-							.unwrap_or_default()
+							|> Default)
 							.to_string_lossy()
 							.to_string(),
 						matches,
@@ -541,9 +542,9 @@ async fn QueryIndexFuzzy(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:file_path
+						file_name:T!(file_path
 							.file_name()
-							.unwrap_or_default()
+							|> Default)
 							.to_string_lossy()
 							.to_string(),
 						matches,
@@ -591,9 +592,9 @@ async fn QueryIndexExact(
 
 					results.push(SearchResult {
 						path:file_path.to_string_lossy().to_string(),
-						file_name:file_path
+						file_name:T!(file_path
 							.file_name()
-							.unwrap_or_default()
+							|> Default)
 							.to_string_lossy()
 							.to_string(),
 						matches,
@@ -635,9 +636,9 @@ async fn FindMatchesInFile(
 
 	Ok(SearchResult {
 		path:file_path.to_string_lossy().to_string(),
-		file_name:file_path
+		file_name:T!(file_path
 			.file_name()
-			.unwrap_or_default()
+			|> Default)
 			.to_string_lossy()
 			.to_string(),
 		matches,

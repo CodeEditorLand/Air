@@ -89,6 +89,7 @@
 //! These features require additional infrastructure and are not required for
 //! basic hot reload functionality.
 
+use FactoryMacro::T;
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -1495,9 +1496,9 @@ impl ConfigHotReload {
 	fn ComputeChanges(&self, old:&Struct, new:&Struct) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
-		let old_json = serde_json::to_value(old).unwrap_or_default();
+		let old_json = T!(serde_json::to_value(old) |> Default);
 
-		let new_json = serde_json::to_value(new).unwrap_or_default();
+		let new_json = T!(serde_json::to_value(new) |> Default);
 
 		Self::DiffJSON("", &old_json, &new_json, &mut changes);
 

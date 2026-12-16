@@ -5,6 +5,7 @@
 //! services (authentication, updates, downloads, indexing), and returns
 //! the results.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, sync::Arc};
 
 use tonic::{Request, Response, Status};
@@ -147,25 +148,25 @@ impl AirVinegRPCService {
 	) -> std::result::Result<String, Status> {
 		let Metadata = Request.metadata();
 
-		let ConnectionID = Metadata
+		let ConnectionID = T!(Metadata
 			.get("connection-id")
-			.map(|v| v.to_str().unwrap_or_default().to_string())
-			.unwrap_or_else(|| crate::Utility::GenerateRequestID());
+			.map(|v| T!(v.to_str() |> Default).to_string())
+			|> Or(crate::Utility::GenerateRequestID()));
 
-		let ClientID = Metadata
+		let ClientID = T!(Metadata
 			.get("client-id")
-			.map(|v| v.to_str().unwrap_or_default().to_string())
-			.unwrap_or_else(|| "unknown".to_string());
+			.map(|v| T!(v.to_str() |> Default).to_string())
+			|> Or("unknown".to_string()));
 
-		let ClientVersion = Metadata
+		let ClientVersion = T!(Metadata
 			.get("client-version")
-			.map(|v| v.to_str().unwrap_or_default().to_string())
-			.unwrap_or_else(|| "unknown".to_string());
+			.map(|v| T!(v.to_str() |> Default).to_string())
+			|> Or("unknown".to_string()));
 
-		let ProtocolVersion = Metadata
+		let ProtocolVersion = T!(Metadata
 			.get("protocol-version")
-			.map(|v| v.to_str().unwrap_or_default().parse().unwrap_or(1))
-			.unwrap_or(1);
+			.map(|v| T!(v.to_str() |> Default).parse().unwrap_or(1))
+			|> Or(1));
 
 		// Update connection tracking
 		let mut Connections = self.ActiveConnections.write().await;
@@ -453,18 +454,18 @@ impl AirService for AirVinegRPCService {
 				Ok(Response::new(air_generated::UpdateCheckResponse {
 					request_id,
 					update_available:UpdateInfo.is_some(),
-					version:UpdateInfo
+					version:T!(UpdateInfo
 						.as_ref()
 						.map(|info| info.version.clone())
-						.unwrap_or_default(),
-					download_url:UpdateInfo
+						|> Default),
+					download_url:T!(UpdateInfo
 						.as_ref()
 						.map(|info| info.download_url.clone())
-						.unwrap_or_default(),
-					release_notes:UpdateInfo
+						|> Default),
+					release_notes:T!(UpdateInfo
 						.as_ref()
 						.map(|info| info.release_notes.clone())
-						.unwrap_or_default(),
+						|> Default),
 					error:String::new(),
 				}))
 			},

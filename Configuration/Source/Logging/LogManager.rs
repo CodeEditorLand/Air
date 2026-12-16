@@ -6,6 +6,8 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
+use FactoryMacro::T;
+
 use crate::{Logging::LogRotationConfig::LogRotationConfig, Result, dev_log};
 
 /// Log file manager for rotation and cleanup
@@ -33,15 +35,14 @@ impl LogManager {
 
 	/// Check if log rotation is needed
 	fn ShouldRotate(&self) -> bool {
-		let size = *self.CurrentSize.lock().unwrap_or_else(|e| e.into_inner());
+		let size = *T!(Locked(self.CurrentSize));
 
 		size >= self.Config.MaxFileSizeBytes
 	}
 
 	/// Perform log rotation
 	fn Rotate(&self) -> Result<()> {
-		let CurrentFile =
-			self.CurrentFile.lock().unwrap_or_else(|e| e.into_inner());
+		let CurrentFile = T!(Locked(self.CurrentFile));
 
 		match *CurrentFile {
 			Some(ref FilePath) => {
@@ -68,7 +69,7 @@ impl LogManager {
 			None => {},
 		}
 
-		*self.CurrentSize.lock().unwrap_or_else(|e| e.into_inner()) = 0;
+		*T!(Locked(self.CurrentSize)) = 0;
 
 		Ok(())
 	}

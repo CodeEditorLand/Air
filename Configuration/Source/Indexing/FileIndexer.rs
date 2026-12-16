@@ -13,6 +13,7 @@
 //! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is
 //!   not indexed is an error rather than a defaulted entry.
 
+use FactoryMacro::T;
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
 use tokio::sync::{Mutex, RwLock};
@@ -412,7 +413,7 @@ impl FileIndexer {
 	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
-		Ok(index.file_symbols.get(file_path).cloned().unwrap_or_default())
+		Ok(T!(index.file_symbols.get(file_path).cloned() |> Default))
 	}
 
 	/// Get file information

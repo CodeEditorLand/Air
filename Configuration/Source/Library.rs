@@ -198,6 +198,8 @@ pub mod Metrics;
 
 pub mod Resilience;
 
+pub mod Template;
+
 pub mod Security;
 
 pub mod Tracing;
@@ -387,6 +389,8 @@ pub mod Utility {
 
 	use super::*;
 
+	use FactoryMacro::T;
+
 	/// Generate a unique request ID
 	///
 	/// Creates a UUID v4 for tracing and correlation of requests.
@@ -419,18 +423,18 @@ pub mod Utility {
 	/// Returns the number of milliseconds since January 1, 1970 00:00:00 UTC.
 	/// Returns 0 if the system time is not available or is before the epoch.
 	pub fn CurrentTimestamp() -> u64 {
-		std::time::SystemTime::now()
+		T!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_millis() as u64
+			|> Map(|Each| Each.as_millis() as u64)
+			|> Default)
 	}
 
 	/// Get current timestamp in seconds since UNIX epoch
 	pub fn CurrentTimestampSeconds() -> u64 {
-		std::time::SystemTime::now()
+		T!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs()
+			|> Map(|Each| Each.as_secs())
+			|> Default)
 	}
 
 	/// Convert timestamp millis to ISO 8601 string
@@ -681,10 +685,10 @@ pub mod Utility {
 		// Add jitter (±25%)
 		use std::time::SystemTime;
 
-		let Seed = SystemTime::now()
+		let Seed = T!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
-			.unwrap_or_default()
-			.subsec_nanos() as u64;
+			|> Map(|Each| Each.subsec_nanos() as u64)
+			|> Default);
 
 		let JitterRange = (CappedDelay / 4).max(1); // 25% of delay, at least 1ms
 

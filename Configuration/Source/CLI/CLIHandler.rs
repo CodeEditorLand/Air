@@ -3,6 +3,7 @@
 //! `CLIHandler` validates permissions, dispatches to `DaemonClient`, and
 //! returns formatted output strings.
 
+use FactoryMacro::T;
 use crate::dev_log;
 use super::{
 	CommandTypes::{
@@ -144,7 +145,7 @@ impl CLIHandler {
 
 				Ok(format!(
 					"{} = {}",
-					response.key.unwrap_or_default(),
+					T!(response.key |> Default),
 					response.value
 				))
 			},

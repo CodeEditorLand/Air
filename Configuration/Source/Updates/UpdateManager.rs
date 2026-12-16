@@ -10,6 +10,7 @@ use std::{
 	time::Duration,
 };
 
+use FactoryMacro::T;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	sync::{Mutex, RwLock},
@@ -86,32 +87,26 @@ impl UpdateManager {
 		)?;
 
 		// Create cache directory if it doesn't exist
-		tokio::fs::create_dir_all(&cache_directory).await.map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to create cache directory: {}",
-				e
-			))
-		})?;
+		T!(Configuration(
+			tokio::fs::create_dir_all(&cache_directory).await,
+			"Failed to create cache directory"
+		))?;
 
 		// Create staging directory for pre-installation verification
 		let staging_directory = cache_directory.join("staging");
 
-		tokio::fs::create_dir_all(&staging_directory).await.map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to create staging directory: {}",
-				e
-			))
-		})?;
+		T!(Configuration(
+			tokio::fs::create_dir_all(&staging_directory).await,
+			"Failed to create staging directory"
+		))?;
 
 		// Create backup directory for rollback
 		let backup_directory = cache_directory.join("backups");
 
-		tokio::fs::create_dir_all(&backup_directory).await.map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to create backup directory: {}",
-				e
-			))
-		})?;
+		T!(Configuration(
+			tokio::fs::create_dir_all(&backup_directory).await,
+			"Failed to create backup directory"
+		))?;
 
 		// Determine platform-specific configuration
 		let PlatformConfig = Self::detect_platform();
@@ -1637,7 +1632,7 @@ impl UpdateManager {
 
 		// Copy executable to backup
 		let backup_exe =
-			backup_path.join(exe_path.file_name().unwrap_or_default());
+			backup_path.join(T!(exe_path.file_name() |> Default));
 
 		tokio::fs::copy(&exe_path, &backup_exe).await.map_err(|e| {
 			AirError::FileSystem(format!("Failed to backup executable: {}", e))
@@ -1646,8 +1641,8 @@ impl UpdateManager {
 		// Backup additional components
 		// Configuration files
 		let config_dirs = vec![
-			dirs::config_dir().unwrap_or_default().join("FIDDEE"),
-			dirs::home_dir().unwrap_or_default().join(".config/land"),
+			T!(dirs::config_dir() |> Default).join("FIDDEE"),
+			T!(dirs::home_dir() |> Default).join(".config/land"),
 		];
 
 		for config_dir in config_dirs {
@@ -1670,8 +1665,8 @@ impl UpdateManager {
 
 		// Data directories
 		let data_dirs = vec![
-			dirs::data_local_dir().unwrap_or_default().join("FIDDEE"),
-			dirs::home_dir().unwrap_or_default().join(".local/share/land"),
+			T!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+			T!(dirs::home_dir() |> Default).join(".local/share/land"),
 		];
 
 		for data_dir in data_dirs {
@@ -1753,7 +1748,7 @@ impl UpdateManager {
 
 		let backup_exe = backup_info
 			.backup_path
-			.join(exe_path.file_name().unwrap_or_default());
+			.join(T!(exe_path.file_name() |> Default));
 
 		if !backup_exe.exists() {
 			return Err(AirError::FileSystem(
@@ -1793,8 +1788,8 @@ impl UpdateManager {
 
 		if backup_config.exists() {
 			let config_dirs = vec![
-				dirs::config_dir().unwrap_or_default().join("FIDDEE"),
-				dirs::home_dir().unwrap_or_default().join(".config/land"),
+				T!(dirs::config_dir() |> Default).join("FIDDEE"),
+				T!(dirs::home_dir() |> Default).join(".config/land"),
 			];
 
 			for config_dir in config_dirs {
@@ -1820,8 +1815,8 @@ impl UpdateManager {
 
 		if backup_data.exists() {
 			let data_dirs = vec![
-				dirs::data_local_dir().unwrap_or_default().join("FIDDEE"),
-				dirs::home_dir().unwrap_or_default().join(".local/share/land"),
+				T!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+				T!(dirs::home_dir() |> Default).join(".local/share/land"),
 			];
 
 			for data_dir in data_dirs {
@@ -2176,11 +2171,11 @@ impl UpdateManager {
 			},
 		};
 
-		let MountPoint = MountOutput
+		let MountPoint = T!(MountOutput
 			.lines()
-			.filter_map(|Line| Line.split('\t').last())
+			.filter_map(|Line| Line.split('	').last())
 			.find(|Entry| Entry.starts_with("/Volumes/"))
-			.unwrap_or_default()
+			|> Default)
 			.trim()
 			.to_string();
 

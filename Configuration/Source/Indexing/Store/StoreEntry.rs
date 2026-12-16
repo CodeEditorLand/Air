@@ -64,6 +64,8 @@
 
 use std::path::{Path, PathBuf};
 
+use FactoryMacro::T;
+
 use crate::{
 	AirError,
 	Indexing::State::CreateState::FileIndex,
@@ -77,19 +79,22 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 
 	let temp_file = index_directory.join("file_index.json.tmp");
 
-	let content = serde_json::to_string_pretty(index).map_err(|e| {
-		AirError::Serialization(format!("Failed to serialize index: {}", e))
-	})?;
+	let content = T!(Serialization(
+		serde_json::to_string_pretty(index),
+		"Failed to serialize index"
+	))?;
 
 	// Write to temp file first
-	tokio::fs::write(&temp_file, content).await.map_err(|e| {
-		AirError::FileSystem(format!("Failed to write temp index file: {}", e))
-	})?;
+	T!(FileSystem(
+		tokio::fs::write(&temp_file, content).await,
+		"Failed to write temp index file"
+	))?;
 
 	// Atomic rename
-	tokio::fs::rename(&temp_file, &index_file).await.map_err(|e| {
-		AirError::FileSystem(format!("Failed to rename index file: {}", e))
-	})?;
+	T!(FileSystem(
+		tokio::fs::rename(&temp_file, &index_file).await,
+		"Failed to rename index file"
+	))?;
 
 	dev_log!(
 		"indexing",

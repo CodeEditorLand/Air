@@ -26,6 +26,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
+use FactoryMacro::T;
 use sha2::Digest;
 use serde::{Deserialize, Serialize};
 
@@ -217,13 +218,11 @@ impl Struct {
 		// Create parent directory if it doesn't exist
 		match ConfigPath.parent() {
 			Some(parent) => {
-				tokio::fs::create_dir_all(parent).await.map_err(|e| {
-					AirError::Configuration(format!(
-						"Failed to create config directory '{}': {}",
-						parent.display(),
-						e
-					))
-				})?;
+				T!(Configuration_Formatted(
+					tokio::fs::create_dir_all(parent).await,
+					"Failed to create config directory '{}': {}",
+					parent.display()
+				))?;
 			},
 
 			None => {},
@@ -232,29 +231,23 @@ impl Struct {
 		// Atomic write: write to temp file, then rename
 		let TempPath = ConfigPath.with_extension("tmp");
 
-		let content = toml::to_string_pretty(config).map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to serialize config: {}",
-				e
-			))
-		})?;
+		let content = T!(Configuration(
+			toml::to_string_pretty(config),
+			"Failed to serialize config"
+		))?;
 
-		tokio::fs::write(&TempPath, content).await.map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to write temp config file '{}': {}",
-				TempPath.display(),
-				e
-			))
-		})?;
+		T!(Configuration_Formatted(
+			tokio::fs::write(&TempPath, content).await,
+			"Failed to write temp config file '{}': {}",
+			TempPath.display()
+		))?;
 
 		// Atomic rename
-		tokio::fs::rename(&TempPath, &ConfigPath).await.map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to rename temp config to '{}': {}",
-				ConfigPath.display(),
-				e
-			))
-		})?;
+		T!(Configuration_Formatted(
+			tokio::fs::rename(&TempPath, &ConfigPath).await,
+			"Failed to rename temp config to '{}': {}",
+			ConfigPath.display()
+		))?;
 
 		dev_log!("config", "Configuration saved to: {}", ConfigPath.display());
 

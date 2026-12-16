@@ -17,6 +17,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use FactoryMacro::T;
 use chrono::Utc;
 use tokio::sync::{Mutex, RwLock};
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
@@ -87,14 +88,15 @@ impl AuthenticationService {
 		};
 
 		// Initialize service status
-		Service
-			.AppState
-			.UpdateServiceStatus(
-				"authentication",
-				crate::ApplicationState::ServiceStatus::Enum::Running,
-			)
-			.await
-			.map_err(|e| AirError::Authentication(e.to_string()))?;
+		T!(Authentication(
+			Service
+				.AppState
+				.UpdateServiceStatus(
+					"authentication",
+					crate::ApplicationState::ServiceStatus::Enum::Running,
+				)
+				.await
+		))?;
 
 		Ok(Service)
 	}

@@ -67,6 +67,7 @@
 //! Update operations acquire write locks on shared state and return
 //! results for persistence.
 
+use FactoryMacro::T;
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
@@ -126,7 +127,7 @@ pub async fn UpdateSingleFile(
 		Some(old_metadata) => {
 			// Update if checksums don't match (content changed)
 			let checksum = crate::Indexing::Scan::ScanFile::CalculateChecksum(
-				&tokio::fs::read(file_path).await.unwrap_or_default(),
+				T!(tokio::fs::read(file_path).await |> Default),
 			);
 
 			old_metadata.checksum != checksum

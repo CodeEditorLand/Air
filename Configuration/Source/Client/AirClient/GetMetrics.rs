@@ -4,6 +4,7 @@
 //! fields ([`AirMetrics::Struct`]) by name and parses each as `f64`,
 //! defaulting to `0.0` on missing / unparseable entries.
 
+use FactoryMacro::T;
 use tonic::Request;
 
 use crate::{
@@ -37,7 +38,7 @@ impl AirClient {
 		let RequestPayload = MetricsRequest {
 			request_id,
 
-			metric_type:metric_type.unwrap_or_default(),
+			metric_type:T!(metric_type |> Default),
 		};
 
 		let Client = self.Client().ok_or_else(|| {
