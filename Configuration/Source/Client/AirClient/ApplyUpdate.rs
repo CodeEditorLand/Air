@@ -33,20 +33,16 @@ impl AirClient {
 	) -> Result<(), AirError> {
 		dev_log!("grpc", "[AirClient] Applying update version: {}", version);
 
+		let RequestPayload =
+			ApplyUpdateRequest { request_id, version, update_path };
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard
-			.apply_update(Request::new(ApplyUpdateRequest {
-				request_id,
-				version,
-				update_path,
-			}))
-			.await
-		{
+		match ClientGuard.apply_update(Request::new(RequestPayload)).await {
 			Ok(Response) => {
 				let Response = Response.into_inner();
 

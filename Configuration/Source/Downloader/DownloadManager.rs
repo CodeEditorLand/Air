@@ -1181,13 +1181,13 @@ impl Struct {
 						LastProgressUpdate = Instant::now();
 
 						if TotalSize > 0 {
+							let progress =
+								(downloaded as f32 / TotalSize as f32) * 100.0;
+
 							self.UpdateDownloadStatus(
 								DownloadID,
 								DownloadState::Downloading,
-								Some(
-									((downloaded as f32 / TotalSize as f32)
-										* 100.0),
-								),
+								Some(progress),
 								None,
 							)
 							.await?;
@@ -1868,6 +1868,8 @@ impl Struct {
 
 	/// Clean up old cache files with safety checks
 	async fn CleanupCache(&self) -> Result<()> {
+		let max_age_days = 7;
+
 		let now = chrono::Utc::now();
 
 		let mut entries =
@@ -1928,7 +1930,7 @@ impl Struct {
 
 				let age = now.signed_duration_since(modified_time);
 
-				if age.num_days() > 7 {
+				if age.num_days() > max_age_days {
 					match tokio::fs::remove_file(&path).await {
 						Ok(_) => {
 							dev_log!(
@@ -2221,9 +2223,9 @@ impl Struct {
 		);
 
 		// For small files, use normal download
-		// 50MB
+		let chunk_threshold = 50 * 1024 * 1024; // 50MB
 
-		if total_size < (50 * 1024 * 1024) {
+		if total_size < chunk_threshold {
 			dev_log!(
 				"update",
 				"[DownloadManager] File too small for chunked download, using \
@@ -2317,13 +2319,16 @@ impl Struct {
 					*downloaded += chunk_clone.end - chunk_clone.start + 1;
 					*completed += 1;
 
+					let progress =
+						(*downloaded as f32 / total_size as f32) * 100.0;
+
 					dev_log!(
 						"update",
 						"Chunk {} completed ({}/{}) - Progress: {:.1}%",
 						i + 1,
 						*completed,
 						num_chunks,
-						(*downloaded as f32 / total_size as f32) * 100.0
+						progress
 					);
 				}
 

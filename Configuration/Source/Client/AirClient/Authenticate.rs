@@ -56,21 +56,16 @@ impl AirClient {
 
 		let UsernameDisplay = username.clone();
 
+		let RequestPayload =
+			AuthenticationRequest { request_id, username, password, provider };
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard
-			.authenticate(Request::new(AuthenticationRequest {
-				request_id,
-				username,
-				password,
-				provider,
-			}))
-			.await
-		{
+		match ClientGuard.authenticate(Request::new(RequestPayload)).await {
 			Ok(Response) => {
 				let Response = Response.into_inner();
 

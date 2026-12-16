@@ -605,8 +605,9 @@ impl AirService for AirVinegRPCService {
 		// Validate or use cache directory
 		let DestinationPath = if RequestData.destination_path.is_empty() {
 			// Use cache directory from configuration
+			let config = &self.AppState.Configuration.Downloader;
 
-			&self.AppState.Configuration.Downloader.CacheDirectory.clone()
+			config.CacheDirectory.clone()
 		} else {
 			RequestData.destination_path.clone()
 		};
@@ -2726,11 +2727,11 @@ impl AirVinegRPCService {
 						match progress_callback {
 							Some(ref callback) => {
 								// Notify retry attempts
+								let progress = (retries as f32
+									/ config.MaxRetries as f32)
+									* 10.0;
 
-								callback(
-									(retries as f32 / config.MaxRetries as f32)
-										* 10.0,
-								);
+								callback(progress);
 							},
 
 							None => {},

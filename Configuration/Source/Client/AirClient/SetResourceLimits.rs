@@ -40,6 +40,16 @@ impl AirClient {
 			disk_limit_mb
 		);
 
+		let RequestPayload = ResourceLimitsRequest {
+			request_id,
+
+			memory_limit_mb,
+
+			cpu_limit_percent,
+
+			disk_limit_mb,
+		};
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
@@ -47,15 +57,7 @@ impl AirClient {
 		let mut ClientGuard = Client.lock().await;
 
 		match ClientGuard
-			.set_resource_limits(Request::new(ResourceLimitsRequest {
-				request_id,
-
-				memory_limit_mb,
-
-				cpu_limit_percent,
-
-				disk_limit_mb,
-			}))
+			.set_resource_limits(Request::new(RequestPayload))
 			.await
 		{
 			Ok(Response) => {

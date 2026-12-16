@@ -33,18 +33,15 @@ impl AirClient {
 			section
 		);
 
+		let RequestPayload = ConfigurationRequest { request_id, section };
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard
-			.get_configuration(Request::new(ConfigurationRequest {
-				request_id,
-				section,
-			}))
-			.await
+		match ClientGuard.get_configuration(Request::new(RequestPayload)).await
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();

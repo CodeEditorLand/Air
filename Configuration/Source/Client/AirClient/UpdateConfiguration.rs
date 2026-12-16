@@ -33,6 +33,9 @@ impl AirClient {
 			updates.len()
 		);
 
+		let RequestPayload =
+			UpdateConfigurationRequest { request_id, section, updates };
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
@@ -40,11 +43,7 @@ impl AirClient {
 		let mut ClientGuard = Client.lock().await;
 
 		match ClientGuard
-			.update_configuration(Request::new(UpdateConfigurationRequest {
-				request_id,
-				section,
-				updates,
-			}))
+			.update_configuration(Request::new(RequestPayload))
 			.await
 		{
 			Ok(Response) => {

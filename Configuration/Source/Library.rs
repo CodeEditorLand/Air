@@ -693,10 +693,10 @@ pub mod Utility {
 
 		let JitterRange = (CappedDelay / 4).max(1); // 25% of delay, at least 1ms
 
+		let Jitter = (Seed % (2 * JitterRange)) as i64 - JitterRange as i64;
+
 		// Apply jitter (ensure non-negative)
-		((CappedDelay as i64)
-			+ ((Seed % (2 * JitterRange)) as i64 - JitterRange as i64))
-			.max(0) as u64
+		((CappedDelay as i64) + Jitter).max(0) as u64
 	}
 
 	/// Format bytes as human-readable size
@@ -823,8 +823,9 @@ pub mod Utility {
 				},
 			};
 
-			total_millis =
-				total_millis.saturating_add((num_value * multiplier) as u64);
+			let component_millis = (num_value * multiplier) as u64;
+
+			total_millis = total_millis.saturating_add(component_millis);
 		}
 
 		Ok(total_millis)

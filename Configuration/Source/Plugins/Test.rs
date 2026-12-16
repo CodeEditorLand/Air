@@ -128,19 +128,13 @@ mod Test {
 	async fn test_api_version_compatibility() {
 		let v1 = APIVersion { major:1, minor:0, patch:0, PreRelease:None };
 
-		assert!(v1.IsCompatible(&APIVersion {
-			major:1,
-			minor:1,
-			patch:0,
-			PreRelease:None
-		}));
+		let v2 = APIVersion { major:1, minor:1, patch:0, PreRelease:None };
 
-		assert!(!v1.IsCompatible(&APIVersion {
-			major:2,
-			minor:0,
-			patch:0,
-			PreRelease:None
-		}));
+		let v3 = APIVersion { major:2, minor:0, patch:0, PreRelease:None };
+
+		assert!(v1.IsCompatible(&v2));
+
+		assert!(!v1.IsCompatible(&v3));
 	}
 
 	#[tokio::test]

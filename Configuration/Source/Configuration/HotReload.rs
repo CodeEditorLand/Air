@@ -1082,6 +1082,8 @@ impl ConfigHotReload {
 		// Atomically swap configurations
 		let old_config = self.active_config.read().await.clone();
 
+		let old_hash = current_hash;
+
 		*self.active_config.write().await = new_config.clone();
 		*self.previous_config.write().await = Some(old_config.clone());
 		*self.last_config_hash.write().await = Some(new_hash.clone());
@@ -1119,7 +1121,7 @@ impl ConfigHotReload {
 		let event = ConfigChangeEvent {
 			timestamp:Utc::now(),
 
-			old_config_hash:current_hash,
+			old_config_hash:old_hash,
 
 			new_config_hash:new_hash,
 
@@ -1674,11 +1676,15 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_validator_priority() {
+		let grpc = gRPCConfigValidator;
+
 		let auth = AuthConfigValidator;
 
-		assert!(gRPCConfigValidator.priority() > auth.priority());
+		let perf = PerformanceConfigValidator;
 
-		assert!(auth.priority() > PerformanceConfigValidator.priority());
+		assert!(grpc.priority() > auth.priority());
+
+		assert!(auth.priority() > perf.priority());
 	}
 
 	#[tokio::test]

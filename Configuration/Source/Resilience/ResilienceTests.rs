@@ -91,16 +91,15 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_circuit_breaker_state_transitions() {
-		let breaker = CircuitBreaker::new(
-			"test".to_string(),
-			CircuitBreakerConfig {
-				FailureThreshold:2,
+		let config = CircuitBreakerConfig {
+			FailureThreshold:2,
 
-				SuccessThreshold:1,
+			SuccessThreshold:1,
 
-				TimeoutSecs:1,
-			},
-		);
+			TimeoutSecs:1,
+		};
+
+		let breaker = CircuitBreaker::new("test".to_string(), config);
 
 		assert_eq!(breaker.GetState().await, CircuitState::Closed);
 
@@ -129,16 +128,15 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_circuit_breaker_validation() {
-		let breaker = CircuitBreaker::new(
-			"test".to_string(),
-			CircuitBreakerConfig {
-				FailureThreshold:2,
+		let config = CircuitBreakerConfig {
+			FailureThreshold:2,
 
-				SuccessThreshold:1,
+			SuccessThreshold:1,
 
-				TimeoutSecs:1,
-			},
-		);
+			TimeoutSecs:1,
+		};
+
+		let breaker = CircuitBreaker::new("test".to_string(), config);
 
 		// Validate initial state
 		assert!(breaker.ValidateState().await.is_ok());
@@ -168,10 +166,10 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_bulkhead_resource_isolation() {
-		let bulkhead = BulkheadExecutor::new(
-			"test".to_string(),
-			BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 },
-		);
+		let config =
+			BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 };
+
+		let bulkhead = BulkheadExecutor::new("test".to_string(), config);
 
 		let (_current, _queue) = bulkhead.GetLoad().await;
 
@@ -192,16 +190,15 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_bulkhead_utilization() {
-		let bulkhead = BulkheadExecutor::new(
-			"test".to_string(),
-			BulkheadConfig {
-				max_concurrent:10,
+		let config = BulkheadConfig {
+			max_concurrent:10,
 
-				max_queue:100,
+			max_queue:100,
 
-				timeout_secs:30,
-			},
-		);
+			timeout_secs:30,
+		};
+
+		let bulkhead = BulkheadExecutor::new("test".to_string(), config);
 
 		let utilization = bulkhead.GetUtilization().await;
 

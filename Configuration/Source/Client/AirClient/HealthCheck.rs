@@ -16,16 +16,15 @@ impl AirClient {
 	pub async fn HealthCheck(&self) -> Result<bool, AirError> {
 		dev_log!("grpc", "[AirClient] Performing health check");
 
+		let RequestPayload = HealthCheckRequest {};
+
 		let Client = self.Client().ok_or_else(|| {
 			AirError::Network("Air client not initialized".to_string())
 		})?;
 
 		let mut ClientGuard = Client.lock().await;
 
-		match ClientGuard
-			.health_check(Request::new(HealthCheckRequest {}))
-			.await
-		{
+		match ClientGuard.health_check(Request::new(RequestPayload)).await {
 			Ok(Response) => {
 				let Response = Response.into_inner();
 
