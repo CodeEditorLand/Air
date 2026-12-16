@@ -55,8 +55,7 @@ pub struct MetricsCollector {
 	// Error metrics
 	pub(crate) errors_total:Arc<AtomicU64>,
 
-	pub(crate) errors_by_type:
-		Arc<std::sync::Mutex<std::collections::HashMap<String, u64>>>,
+	pub(crate) errors_by_type:Arc<bbtree::BBTreeMap<String, u64>>,
 
 	// Resource metrics
 	pub(crate) memory_usage_bytes:Arc<AtomicI64>,
@@ -109,9 +108,7 @@ impl MetricsCollector {
 			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
 			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
 			errors_total:Arc::new(AtomicU64::new(0)),
-			errors_by_type:Arc::new(std::sync::Mutex::new(
-				std::collections::HashMap::new(),
-			)),
+			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
 			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
 			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
 			active_connections:Arc::new(AtomicU64::new(0)),
@@ -213,13 +210,11 @@ impl MetricsCollector {
 
 		let RedactedErrorClone = RedactedError.clone();
 
-		match self.errors_by_type.lock() {
-			Ok(mut error_map) => {
-				*error_map.entry(RedactedError).or_insert(0) += 1;
-			},
-
-			Err(_) => {},
-		}
+		let _ = self.errors_by_type.update_or_insert(
+			RedactedError,
+			1,
+			|_, Count, Delta| *Count += Delta,
+		);
 
 		dev_log!(
 			"metrics",
