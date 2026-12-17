@@ -14,7 +14,7 @@
 //! - [`Server`] - Air's gRPC server implementation
 //!   (`Server::AirVinegRPCService`), wiring Air's `ApplicationState` into the
 //!   generated service traits.
-//! - [`Error`] - re-exports the canonical [`VineError`] from the `Vine` crate
+//! - [`Error`] - uses the canonical [`VineError`] from the `Vine` crate
 //!   and exposes [`Error::AirCompat`] alias constructors.
 //!
 //! ## Re-exports from the `Vine` crate

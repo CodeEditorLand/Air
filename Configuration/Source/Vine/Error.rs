@@ -35,13 +35,7 @@
 //! constructors directly when adding new code; the aliases exist so
 //! older call sites continue to compile.
 
-/// Canonical Vine error type, re-exported from the `Vine` crate.
-///
-/// New code should construct this directly. The [`AirCompat`] helpers
-/// below remain available for callers that prefer Air's prior variant
-/// names.
-/// Canonical Vine error enum, surfaced through Air's `Vine::Error` path.
-pub type VineError = ::Vine::Error::VineError;
+use ::Vine::Error::VineError;
 
 /// `Result<T, VineError>` convenience alias.
 pub type Result<T> = ::Vine::Error::Result<T>;
