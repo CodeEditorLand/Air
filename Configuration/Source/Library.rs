@@ -173,6 +173,8 @@
 #[macro_use]
 pub mod Template;
 
+pub mod Assembly;
+
 pub mod ApplicationState;
 
 pub mod Authentication;

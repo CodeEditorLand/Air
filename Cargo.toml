@@ -36,6 +36,9 @@ path = "Configuration/Source/Binary.rs"
 [dependencies]
 FactoryMacro = { workspace = true }
 
+Backplane = { workspace = true }
+Materia = { workspace = true }
+
 bbtree = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true }
@@ -121,3 +124,7 @@ tokio-test = { workspace = true }
 # Test utilities
 futures = { workspace = true }
 tempfile = { workspace = true }
+
+[[test]]
+name = "Assembly"
+path = "Test/Assembly.rs"
