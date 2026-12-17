@@ -457,7 +457,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			println!(
 				"{}",
-				OutputFormatter::format_help(command.as_deref(), Version)
+				OutputFormatter::FormatHelp(command.as_deref(), Version)
 			);
 
 			Ok(())

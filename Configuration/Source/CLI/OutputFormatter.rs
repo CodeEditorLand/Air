@@ -4,7 +4,7 @@
 //!
 //! `OutputFormatter` renders typed response structs (`MetricsResponse`,
 //! `StatusResponse`, `ServiceHealth`) as human-readable or JSON text; the
-//! `HELP_*` constants supply help screens dispatched by `format_help`.
+//! `HELP_*` constants supply help screens dispatched by `FormatHelp`.
 //!
 //! ## What it refuses
 //!
@@ -178,7 +178,7 @@ pub struct OutputFormatter;
 
 impl OutputFormatter {
 	/// Format status output
-	pub fn format_status(
+	pub fn FormatStatus(
 		response:&StatusResponse,
 
 		verbose:bool,
@@ -189,13 +189,13 @@ impl OutputFormatter {
 			serde_json::to_string_pretty(response)
 				.unwrap_or_else(|_| "{}".to_string())
 		} else if verbose {
-			Self::format_status_verbose(response)
+			Self::FormatStatusVerbose(response)
 		} else {
-			Self::format_status_compact(response)
+			Self::FormatStatusCompact(response)
 		}
 	}
 
-	fn format_status_compact(response:&StatusResponse) -> String {
+	fn FormatStatusCompact(response:&StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {
 			"🟢 Running"
 		} else {
@@ -230,7 +230,7 @@ impl OutputFormatter {
 		output
 	}
 
-	fn format_status_verbose(response:&StatusResponse) -> String {
+	fn FormatStatusVerbose(response:&StatusResponse) -> String {
 		let mut output = format!(
 			"╔════════════════════════════════════════╗\n║ Air Daemon \
 			 Status\n╠════════════════════════════════════════╣\n║ Status:   \
@@ -280,16 +280,16 @@ impl OutputFormatter {
 	}
 
 	/// Format metrics output
-	pub fn format_metrics(response:&MetricsResponse, json:bool) -> String {
+	pub fn FormatMetrics(response:&MetricsResponse, json:bool) -> String {
 		if json {
 			serde_json::to_string_pretty(response)
 				.unwrap_or_else(|_| "{}".to_string())
 		} else {
-			Self::format_metrics_human(response)
+			Self::FormatMetricsHuman(response)
 		}
 	}
 
-	fn format_metrics_human(response:&MetricsResponse) -> String {
+	fn FormatMetricsHuman(response:&MetricsResponse) -> String {
 		format!(
 			"╔════════════════════════════════════════╗\n║ Air Daemon \
 			 Metrics\n╠════════════════════════════════════════╣\n║ Memory:     \
@@ -308,7 +308,7 @@ impl OutputFormatter {
 	}
 
 	/// Format help message
-	pub fn format_help(topic:Option<&str>, version:&str) -> String {
+	pub fn FormatHelp(topic:Option<&str>, version:&str) -> String {
 		match topic {
 			None => HelpMain.replace("{version}", version),
 

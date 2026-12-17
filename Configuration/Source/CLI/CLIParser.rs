@@ -26,15 +26,15 @@ impl CLIParser {
 	pub fn new() -> Self { Self { TimeoutSecs:30 } }
 
 	/// Create a new CLI parser with custom timeout
-	pub fn with_timeout(TimeoutSecs:u64) -> Self { Self { TimeoutSecs } }
+	pub fn WithTimeout(TimeoutSecs:u64) -> Self { Self { TimeoutSecs } }
 
 	/// Parse command line arguments into Command
 	pub fn parse(args:Vec<String>) -> Result<Command, String> {
-		Self::new().parse_args(args)
+		Self::new().ParseArgs(args)
 	}
 
 	/// Parse command line arguments into Command with timeout setting
-	pub fn parse_args(&self, args:Vec<String>) -> Result<Command, String> {
+	pub fn ParseArgs(&self, args:Vec<String>) -> Result<Command, String> {
 		// Remove program name
 		let args = if args.is_empty() { vec![] } else { args[1..].to_vec() };
 
@@ -45,19 +45,19 @@ impl CLIParser {
 		let command = &args[0];
 
 		match command.as_str() {
-			"status" => self.parse_status(&args[1..]),
+			"status" => self.ParseStatus(&args[1..]),
 
-			"restart" => self.parse_restart(&args[1..]),
+			"restart" => self.ParseRestart(&args[1..]),
 
-			"config" => self.parse_config(&args[1..]),
+			"config" => self.ParseConfig(&args[1..]),
 
-			"metrics" => self.parse_metrics(&args[1..]),
+			"metrics" => self.ParseMetrics(&args[1..]),
 
-			"logs" => self.parse_logs(&args[1..]),
+			"logs" => self.ParseLogs(&args[1..]),
 
-			"debug" => self.parse_debug(&args[1..]),
+			"debug" => self.ParseDebug(&args[1..]),
 
-			"help" | "-h" | "--help" => self.parse_help(&args[1..]),
+			"help" | "-h" | "--help" => self.ParseHelp(&args[1..]),
 
 			"version" | "-v" | "--version" => Ok(Command::Version),
 
@@ -72,7 +72,7 @@ impl CLIParser {
 	}
 
 	/// Parse status command with validation
-	fn parse_status(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseStatus(&self, args:&[String]) -> Result<Command, String> {
 		let mut service = None;
 
 		let mut verbose = false;
@@ -87,7 +87,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						service = Some(args[i + 1].clone());
 
-						Self::validate_service_name(&service)?;
+						Self::ValidateServiceName(&service)?;
 
 						i += 2;
 					} else {
@@ -99,7 +99,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						service = Some(args[i + 1].clone());
 
-						Self::validate_service_name(&service)?;
+						Self::ValidateServiceName(&service)?;
 
 						i += 2;
 					} else {
@@ -133,7 +133,7 @@ impl CLIParser {
 	}
 
 	/// Parse restart command with validation
-	fn parse_restart(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseRestart(&self, args:&[String]) -> Result<Command, String> {
 		let mut service = None;
 
 		let mut force = false;
@@ -146,7 +146,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						service = Some(args[i + 1].clone());
 
-						Self::validate_service_name(&service)?;
+						Self::ValidateServiceName(&service)?;
 
 						i += 2;
 					} else {
@@ -174,7 +174,7 @@ impl CLIParser {
 	}
 
 	/// Parse config subcommand with validation
-	fn parse_config(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseConfig(&self, args:&[String]) -> Result<Command, String> {
 		if args.is_empty() {
 			return Err("config requires a subcommand: get, set, reload, \
 			            show, validate\n\nUse 'Air help config' for more \
@@ -194,7 +194,7 @@ impl CLIParser {
 
 				let key = args[1].clone();
 
-				Self::validate_config_key(&key)?;
+				Self::ValidateConfigKey(&key)?;
 
 				Ok(Command::Config(ConfigCommand::Get { key }))
 			},
@@ -211,9 +211,9 @@ impl CLIParser {
 
 				let value = args[2].clone();
 
-				Self::validate_config_key(&key)?;
+				Self::ValidateConfigKey(&key)?;
 
-				Self::validate_config_value(&key, &value)?;
+				Self::ValidateConfigValue(&key, &value)?;
 
 				Ok(Command::Config(ConfigCommand::Set { key, value }))
 			},
@@ -235,7 +235,7 @@ impl CLIParser {
 
 				match &path {
 					Some(p) => {
-						Self::validate_config_path(p)?;
+						Self::ValidateConfigPath(p)?;
 					},
 
 					None => {},
@@ -255,7 +255,7 @@ impl CLIParser {
 	}
 
 	/// Parse metrics command with validation
-	fn parse_metrics(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseMetrics(&self, args:&[String]) -> Result<Command, String> {
 		let mut json = false;
 
 		let mut service = None;
@@ -274,7 +274,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						service = Some(args[i + 1].clone());
 
-						Self::validate_service_name(&service)?;
+						Self::ValidateServiceName(&service)?;
 
 						i += 2;
 					} else {
@@ -296,7 +296,7 @@ impl CLIParser {
 	}
 
 	/// Parse logs command with validation
-	fn parse_logs(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseLogs(&self, args:&[String]) -> Result<Command, String> {
 		let mut service = None;
 
 		let mut tail = None;
@@ -313,7 +313,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						service = Some(args[i + 1].clone());
 
-						Self::validate_service_name(&service)?;
+						Self::ValidateServiceName(&service)?;
 
 						i += 2;
 					} else {
@@ -349,7 +349,7 @@ impl CLIParser {
 					if i + 1 < args.len() {
 						filter = Some(args[i + 1].clone());
 
-						Self::validate_filter_pattern(&filter)?;
+						Self::ValidateFilterPattern(&filter)?;
 
 						i += 2;
 					} else {
@@ -377,7 +377,7 @@ impl CLIParser {
 	}
 
 	/// Parse debug subcommand with validation
-	fn parse_debug(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseDebug(&self, args:&[String]) -> Result<Command, String> {
 		if args.is_empty() {
 			return Err("debug requires a subcommand: dump-state, \
 			            dump-connections, health-check, diagnostics\n\nUse \
@@ -401,7 +401,7 @@ impl CLIParser {
 							if i + 1 < args.len() {
 								service = Some(args[i + 1].clone());
 
-								Self::validate_service_name(&service)?;
+								Self::ValidateServiceName(&service)?;
 
 								i += 2;
 							} else {
@@ -441,7 +441,7 @@ impl CLIParser {
 							if i + 1 < args.len() {
 								format = Some(args[i + 1].clone());
 
-								Self::validate_output_format(&format)?;
+								Self::ValidateOutputFormat(&format)?;
 
 								i += 2;
 							} else {
@@ -477,7 +477,7 @@ impl CLIParser {
 							if i + 1 < args.len() {
 								service = Some(args[i + 1].clone());
 
-								Self::validate_service_name(&service)?;
+								Self::ValidateServiceName(&service)?;
 
 								i += 2;
 							} else {
@@ -557,7 +557,7 @@ impl CLIParser {
 	}
 
 	/// Parse help command
-	fn parse_help(&self, args:&[String]) -> Result<Command, String> {
+	fn ParseHelp(&self, args:&[String]) -> Result<Command, String> {
 		let command = args.get(0).map(|s| s.clone());
 
 		Ok(Command::Help { command })
@@ -568,7 +568,7 @@ impl CLIParser {
 	// =============================================================================
 
 	/// Validate service name format
-	fn validate_service_name(service:&Option<String>) -> Result<(), String> {
+	fn ValidateServiceName(service:&Option<String>) -> Result<(), String> {
 		match service {
 			Some(s) => {
 				if s.is_empty() {
@@ -597,7 +597,7 @@ impl CLIParser {
 	}
 
 	/// Validate configuration key format
-	fn validate_config_key(key:&str) -> Result<(), String> {
+	fn ValidateConfigKey(key:&str) -> Result<(), String> {
 		if key.is_empty() {
 			return Err("Configuration key cannot be empty".to_string());
 		}
@@ -639,7 +639,7 @@ impl CLIParser {
 	}
 
 	/// Validate configuration value
-	fn validate_config_value(key:&str, value:&str) -> Result<(), String> {
+	fn ValidateConfigValue(key:&str, value:&str) -> Result<(), String> {
 		if value.is_empty() {
 			return Err("Configuration value cannot be empty".to_string());
 		}
@@ -651,14 +651,14 @@ impl CLIParser {
 
 		// Validate specific keys
 		if key.contains("bind_address") || key.contains("listen") {
-			Self::validate_bind_address(value)?;
+			Self::ValidateBindAddress(value)?;
 		}
 
 		Ok(())
 	}
 
 	/// Validate bind address format
-	fn validate_bind_address(address:&str) -> Result<(), String> {
+	fn ValidateBindAddress(address:&str) -> Result<(), String> {
 		if address.is_empty() {
 			return Err("Bind address cannot be empty".to_string());
 		}
@@ -675,7 +675,7 @@ impl CLIParser {
 	}
 
 	/// Validate configuration file path
-	fn validate_config_path(path:&str) -> Result<(), String> {
+	fn ValidateConfigPath(path:&str) -> Result<(), String> {
 		if path.is_empty() {
 			return Err("Configuration path cannot be empty".to_string());
 		}
@@ -694,7 +694,7 @@ impl CLIParser {
 	}
 
 	/// Validate log filter pattern
-	fn validate_filter_pattern(filter:&Option<String>) -> Result<(), String> {
+	fn ValidateFilterPattern(filter:&Option<String>) -> Result<(), String> {
 		match filter {
 			Some(f) => {
 				if f.is_empty() {
@@ -715,7 +715,7 @@ impl CLIParser {
 	}
 
 	/// Validate output format
-	fn validate_output_format(format:&Option<String>) -> Result<(), String> {
+	fn ValidateOutputFormat(format:&Option<String>) -> Result<(), String> {
 		match format {
 			Some(f) => {
 				match f.as_str() {

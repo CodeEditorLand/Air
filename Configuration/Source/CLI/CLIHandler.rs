@@ -41,18 +41,18 @@ impl CLIHandler {
 	}
 
 	/// Create a new CLI handler with custom client
-	pub fn with_client(client:DaemonClient) -> Self {
+	pub fn WithClient(client:DaemonClient) -> Self {
 		Self { client, output_format:OutputFormat::Plain }
 	}
 
 	/// Set output format
-	pub fn set_output_format(&mut self, format:OutputFormat) {
+	pub fn SetOutputFormat(&mut self, format:OutputFormat) {
 		self.output_format = format;
 	}
 
 	/// Check and enforce permission requirements
-	fn check_permission(&self, command:&Command) -> Result<(), String> {
-		let required = Self::get_permission_level(command);
+	fn CheckPermission(&self, command:&Command) -> Result<(), String> {
+		let required = Self::GetPermissionLevel(command);
 
 		if required == PermissionLevel::Admin {
 			// In production, check for elevated privileges
@@ -67,7 +67,7 @@ impl CLIHandler {
 	}
 
 	/// Get permission level required for a command
-	fn get_permission_level(command:&Command) -> PermissionLevel {
+	fn GetPermissionLevel(command:&Command) -> PermissionLevel {
 		match command {
 			Command::Config(ConfigCommand::Set { .. }) => {
 				PermissionLevel::Admin
@@ -88,7 +88,7 @@ impl CLIHandler {
 	/// Execute a command and return formatted output
 	pub fn execute(&mut self, command:Command) -> Result<String, String> {
 		// Check permissions
-		self.check_permission(&command)?;
+		self.CheckPermission(&command)?;
 
 		match command {
 			Command::Status { service, verbose, json } => {
@@ -108,7 +108,7 @@ impl CLIHandler {
 			Command::Debug(debug_cmd) => self.Debug(debug_cmd),
 
 			Command::Help { command } => {
-				Ok(OutputFormatter::format_help(command.as_deref(), "0.1.0"))
+				Ok(OutputFormatter::FormatHelp(command.as_deref(), "0.1.0"))
 			},
 
 			Command::Version => Ok("Air 🪁 v0.1.0".to_string()),
@@ -125,9 +125,9 @@ impl CLIHandler {
 
 		json:bool,
 	) -> Result<String, String> {
-		let response = self.client.execute_status(service)?;
+		let response = self.client.ExecuteStatus(service)?;
 
-		Ok(OutputFormatter::format_status(&response, verbose, json))
+		Ok(OutputFormatter::FormatStatus(&response, verbose, json))
 	}
 
 	/// Handle restart command
@@ -138,7 +138,7 @@ impl CLIHandler {
 
 		force:bool,
 	) -> Result<String, String> {
-		let result = self.client.execute_restart(service, force)?;
+		let result = self.client.ExecuteRestart(service, force)?;
 
 		Ok(result)
 	}
@@ -147,7 +147,7 @@ impl CLIHandler {
 	fn Config(&self, cmd:ConfigCommand) -> Result<String, String> {
 		match cmd {
 			ConfigCommand::Get { key } => {
-				let response = self.client.execute_config_get(&key)?;
+				let response = self.client.ExecuteConfigGet(&key)?;
 
 				Ok(format!(
 					"{} = {}",
@@ -157,19 +157,19 @@ impl CLIHandler {
 			},
 
 			ConfigCommand::Set { key, value } => {
-				let result = self.client.execute_config_set(&key, &value)?;
+				let result = self.client.ExecuteConfigSet(&key, &value)?;
 
 				Ok(result)
 			},
 
 			ConfigCommand::Reload { validate } => {
-				let result = self.client.execute_config_reload(validate)?;
+				let result = self.client.ExecuteConfigReload(validate)?;
 
 				Ok(result)
 			},
 
 			ConfigCommand::Show { json } => {
-				let config = self.client.execute_config_show()?;
+				let config = self.client.ExecuteConfigShow()?;
 
 				if json {
 					Ok(serde_json::to_string_pretty(&config)
@@ -181,7 +181,7 @@ impl CLIHandler {
 			},
 
 			ConfigCommand::Validate { path } => {
-				let valid = self.client.execute_config_validate(path)?;
+				let valid = self.client.ExecuteConfigValidate(path)?;
 
 				if valid {
 					Ok("Configuration is valid".to_string())
@@ -200,9 +200,9 @@ impl CLIHandler {
 
 		service:Option<String>,
 	) -> Result<String, String> {
-		let response = self.client.execute_metrics(service)?;
+		let response = self.client.ExecuteMetrics(service)?;
 
-		Ok(OutputFormatter::format_metrics(&response, json))
+		Ok(OutputFormatter::FormatMetrics(&response, json))
 	}
 
 	/// Handle logs command
@@ -217,7 +217,7 @@ impl CLIHandler {
 
 		follow:bool,
 	) -> Result<String, String> {
-		let logs = self.client.execute_logs(service, tail, filter)?;
+		let logs = self.client.ExecuteLogs(service, tail, filter)?;
 
 		let mut output = String::new();
 
@@ -241,7 +241,7 @@ impl CLIHandler {
 	fn Debug(&self, cmd:DebugCommand) -> Result<String, String> {
 		match cmd {
 			DebugCommand::DumpState { service, json } => {
-				let state = self.client.execute_debug_dump_state(service)?;
+				let state = self.client.ExecuteDebugDumpState(service)?;
 
 				if json {
 					Ok(serde_json::to_string_pretty(&state)
@@ -256,13 +256,13 @@ impl CLIHandler {
 
 			DebugCommand::DumpConnections { format: _ } => {
 				let connections =
-					self.client.execute_debug_dump_connections()?;
+					self.client.ExecuteDebugDumpConnections()?;
 
 				Ok(format!("Active connections: {}", connections.len()))
 			},
 
 			DebugCommand::HealthCheck { verbose: _, service } => {
-				let health = self.client.execute_debug_health_check(service)?;
+				let health = self.client.ExecuteDebugHealthCheck(service)?;
 
 				Ok(format!(
 					"Overall Health: {} ({}%)\n",
@@ -277,7 +277,7 @@ impl CLIHandler {
 
 			DebugCommand::Diagnostics { level } => {
 				let diagnostics =
-					self.client.execute_debug_diagnostics(level)?;
+					self.client.ExecuteDebugDiagnostics(level)?;
 
 				Ok(serde_json::to_string_pretty(&diagnostics)
 					.unwrap_or_else(|_| "{}".to_string()))

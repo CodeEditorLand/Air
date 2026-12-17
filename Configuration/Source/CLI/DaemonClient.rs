@@ -45,12 +45,12 @@ impl DaemonClient {
 	}
 
 	/// Create a new daemon client with custom timeout
-	pub fn with_timeout(address:String, timeout_secs:u64) -> Self {
+	pub fn WithTimeout(address:String, timeout_secs:u64) -> Self {
 		Self { address, timeout:Duration::from_secs(timeout_secs) }
 	}
 
 	/// Connect to daemon and execute status command
-	pub fn execute_status(
+	pub fn ExecuteStatus(
 		&self,
 
 		_service:Option<String>,
@@ -61,13 +61,13 @@ impl DaemonClient {
 			daemon_running:true,
 			uptime_secs:3600,
 			version:"0.1.0".to_string(),
-			services:self.get_mock_services(),
+			services:self.GetMockServices(),
 			timestamp:Utc::now().to_rfc3339(),
 		})
 	}
 
 	/// Connect to daemon and execute restart command
-	pub fn execute_restart(
+	pub fn ExecuteRestart(
 		&self,
 
 		service:Option<String>,
@@ -86,7 +86,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config get command
-	pub fn execute_config_get(
+	pub fn ExecuteConfigGet(
 		&self,
 
 		key:&str,
@@ -100,7 +100,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config set command
-	pub fn execute_config_set(
+	pub fn ExecuteConfigSet(
 		&self,
 
 		key:&str,
@@ -111,7 +111,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config reload command
-	pub fn execute_config_reload(
+	pub fn ExecuteConfigReload(
 		&self,
 
 		validate:bool,
@@ -120,7 +120,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config show command
-	pub fn execute_config_show(&self) -> Result<serde_json::Value, String> {
+	pub fn ExecuteConfigShow(&self) -> Result<serde_json::Value, String> {
 		Ok(serde_json::json!({
 			"grpc": {
 				"bind_address": "[::1]:50053",
@@ -134,7 +134,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config validate command
-	pub fn execute_config_validate(
+	pub fn ExecuteConfigValidate(
 		&self,
 
 		_path:Option<String>,
@@ -143,7 +143,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute metrics command
-	pub fn execute_metrics(
+	pub fn ExecuteMetrics(
 		&self,
 
 		_service:Option<String>,
@@ -158,12 +158,12 @@ impl DaemonClient {
 			active_connections:5,
 			processed_requests:1000,
 			failed_requests:2,
-			service_metrics:self.get_mock_service_metrics(),
+			service_metrics:self.GetMockServiceMetrics(),
 		})
 	}
 
 	/// Connect to daemon and execute logs command
-	pub fn execute_logs(
+	pub fn ExecuteLogs(
 		&self,
 
 		service:Option<String>,
@@ -183,7 +183,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute debug dump-state command
-	pub fn execute_debug_dump_state(
+	pub fn ExecuteDebugDumpState(
 		&self,
 
 		_service:Option<String>,
@@ -199,14 +199,14 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute debug dump-connections command
-	pub fn execute_debug_dump_connections(
+	pub fn ExecuteDebugDumpConnections(
 		&self,
 	) -> Result<Vec<ConnectionInfo>, String> {
 		Ok(vec![])
 	}
 
 	/// Connect to daemon and execute debug health-check command
-	pub fn execute_debug_health_check(
+	pub fn ExecuteDebugHealthCheck(
 		&self,
 
 		_service:Option<String>,
@@ -220,7 +220,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute debug diagnostics command
-	pub fn execute_debug_diagnostics(
+	pub fn ExecuteDebugDiagnostics(
 		&self,
 
 		level:DiagnosticLevel,
@@ -237,13 +237,13 @@ impl DaemonClient {
 	}
 
 	/// Check if daemon is running
-	pub fn is_daemon_running(&self) -> bool {
+	pub fn IsDaemonRunning(&self) -> bool {
 		// In production, check via socket connection or process check
 		true
 	}
 
 	/// Get mock services for testing
-	fn get_mock_services(&self) -> HashMap<String, ServiceStatus> {
+	fn GetMockServices(&self) -> HashMap<String, ServiceStatus> {
 		let mut services = HashMap::new();
 
 		services.insert(
@@ -283,7 +283,7 @@ impl DaemonClient {
 	}
 
 	/// Get mock service metrics for testing
-	fn get_mock_service_metrics(&self) -> HashMap<String, ServiceMetrics> {
+	fn GetMockServiceMetrics(&self) -> HashMap<String, ServiceMetrics> {
 		let mut metrics = HashMap::new();
 
 		metrics.insert(
