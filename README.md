@@ -141,13 +141,13 @@ isolation in `Resilience/BulkheadExecutor.rs`, and configurable timeouts via
 
 ## Core Architecture Principles 🏗️
 
-| Principle                      | Description                                                                                                                          | Key Components                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.       | `Daemon/`, `Binary/`, PID locking                                  |
+| Principle                      | Description                                                                                                                         | Key Components                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.      | `Daemon/`, `Binary/`, PID locking                                  |
 | **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Vine/`, `Proto/Air.proto`, `prost` bindings emitted by `build.rs` |
-| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.         | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/`          |
-| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.   | `Resilience/`, `HealthCheck/`                                      |
-| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.               | `Security/`, `Authentication/`, `zeroize`                          |
+| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.        | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/`          |
+| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.  | `Resilience/`, `HealthCheck/`                                      |
+| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.              | `Security/`, `Authentication/`, `zeroize`                          |
 
 ---
 
@@ -204,8 +204,8 @@ graph LR
 
 **Connection paths:**
 
-| Path                                             | Protocol                             | Use Case                                    |
-| ------------------------------------------------ | ------------------------------------ | ------------------------------------------- |
+| Path                                            | Protocol                             | Use Case                                    |
+| ----------------------------------------------- | ------------------------------------ | ------------------------------------------- |
 | **Mountain** ⛰️ → **Air** 🪁 via `gRPC`          | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
 | **Air** 🪁 → **Mountain** ⛰️ via `gRPC` callback | `protobuf` over `gRPC`               | Progress events, health status, metrics     |
 | **Air** 🪁 → External via `HTTP`                 | `HTTPS` with `Mist` 🌫️ DNS isolation | Update servers, extension registries        |
@@ -654,10 +654,10 @@ and uses **Mist** 🌫️ for DNS isolation on its HTTP client.
 
 ### Port Allocation 🌐
 
-| Process       | Port    | Protocol                                 | Purpose                                        |
-| ------------- | ------- | ---------------------------------------- | ---------------------------------------------- |
+| Process      | Port    | Protocol                                | Purpose                                        |
+| ------------ | ------- | --------------------------------------- | ---------------------------------------------- |
 | **Air** 🪁    | `50053` | **Vine** 🌿 / `Proto/Air.proto` (`gRPC`) | Daemon services - updates, downloads, indexing |
-| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)              | VS Code extension hosting                      |
+| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)             | VS Code extension hosting                      |
 
 `Proto/Air.proto` is this repository's own contract and generates the daemon's
 service surface. `Proto/Vine.proto` is **not** a file in this repository - it
@@ -674,15 +674,15 @@ The remaining Elements sit outside the daemon's runtime path. **Air** neither
 imports them nor opens a socket to them, and they are listed here so the
 boundary is explicit rather than merely unmentioned:
 
-| Element         | Responsibility                                                 | Relationship to **Air** 🪁                                      |
+| Element         | Responsibility                                                 | Relationship to **Air** 🪁                                       |
 | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-| **Cache** 📦    | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
+| **Cache** 📦     | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
 | **Maintain** 💪🏻 | Build system, dead-code eliminator and development runner      | Build-time only - never linked into the daemon binary           |
-| **Output** ⚫   | Build output and artifact management                           | Produces the artifacts **Air** later downloads and verifies     |
+| **Output** ⚫    | Build output and artifact management                           | Produces the artifacts **Air** later downloads and verifies     |
 | **Rest** ⛱️     | `JS` bundler configuration                                     | Build-time only - no runtime surface                            |
-| **Sky** 🌌      | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
-| **Wind** 🍃     | `TypeScript`/`Effect-TS` service layer                         | Peer service layer on the `TypeScript` side                     |
-| **Worker** 🍩   | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
+| **Sky** 🌌       | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
+| **Wind** 🍃      | `TypeScript`/`Effect-TS` service layer                         | Peer service layer on the `TypeScript` side                     |
+| **Worker** 🍩    | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
 
 > [!NOTE]
 >
@@ -760,8 +760,8 @@ cargo build --release --all-features
 | Crate / Package          | Purpose                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------- |
 | `tonic` / `prost`        | `gRPC` server and Protocol Buffer code generation                                |
-| **Vine** 🌿              | Local path dependency - `Proto/Air.proto` `gRPC` contracts emitted by `build.rs` |
-| **Common** 🧑🏻‍🏭            | Local path dependency - shared types and abstractions                            |
+| **Vine** 🌿               | Local path dependency - `Proto/Air.proto` `gRPC` contracts emitted by `build.rs` |
+| **Common** 🧑🏻‍🏭          | Local path dependency - shared types and abstractions                            |
 | **Mist** 🌫️              | Local path dependency - DNS isolation for HTTP client                            |
 | `reqwest` / `rustls`     | `HTTPS` downloads with `TLS` certificate verification                            |
 | `tokio`                  | Async runtime for concurrent I/O and task scheduling                             |
@@ -798,10 +798,10 @@ from the main application process:
 | Target          | Integration                                                                          |
 | --------------- | ------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth |
-| **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
+| **Vine** 🌿      | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
 | **Mist** 🌫️     | Uses DNS isolation for all outbound HTTP requests                                    |
-| **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053    |
-| **Echo** 📣     | StartEcho service initializes Echo task scheduling within the daemon process         |
+| **Cocoon** 🦋    | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053    |
+| **Echo** 📣      | StartEcho service initializes Echo task scheduling within the daemon process         |
 
 ---
 
