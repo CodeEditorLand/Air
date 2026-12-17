@@ -279,7 +279,7 @@ impl Struct {
 		let mut result = Vec::with_capacity(data.len());
 
 		for (i, byte) in data.bytes().enumerate() {
-			let key_byte = subkey.as_slice()[i % subkey.len()];
+			let key_byte = subkey.AsSlice()[i % subkey.len()];
 
 			let nonce_byte = nonce[i % nonce.len()];
 
@@ -318,7 +318,7 @@ impl Struct {
 		let mut result = Vec::with_capacity(encrypted_bytes.len());
 
 		for (i, byte) in encrypted_bytes.iter().enumerate() {
-			let key_byte = subkey.as_slice()[i % subkey.len()];
+			let key_byte = subkey.AsSlice()[i % subkey.len()];
 
 			let nonce_byte = nonce[i % nonce.len()];
 
@@ -352,7 +352,7 @@ impl Struct {
 			std::num::NonZeroU32::new(Iterations.max(1))
 				.unwrap_or(std::num::NonZeroU32::MIN),
 			salt,
-			self.master_key.as_slice(),
+			self.master_key.AsSlice(),
 			&mut subkey,
 		);
 

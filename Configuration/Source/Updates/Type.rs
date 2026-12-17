@@ -26,7 +26,7 @@ pub enum UpdateChannel {
 }
 
 impl UpdateChannel {
-	pub fn as_str(&self) -> &'static str {
+	pub fn AsStr(&self) -> &'static str {
 		match self {
 			UpdateChannel::Stable => "stable",
 

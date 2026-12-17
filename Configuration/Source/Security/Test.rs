@@ -126,11 +126,11 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_secure_bytes() {
-		let bytes1 = SecureBytes::from_str("secret_password");
+		let bytes1 = SecureBytes::FromStr("secret_password");
 
-		let bytes2 = SecureBytes::from_str("secret_password");
+		let bytes2 = SecureBytes::FromStr("secret_password");
 
-		let bytes3 = SecureBytes::from_str("different_password");
+		let bytes3 = SecureBytes::FromStr("different_password");
 
 		assert!(bytes1.ConstantTimeEqual(&bytes2));
 

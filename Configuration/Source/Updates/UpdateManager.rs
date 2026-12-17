@@ -272,7 +272,7 @@ impl UpdateManager {
 		dev_log!(
 			"update",
 			"[UpdateManager] Checking for updates on {} channel",
-			self.update_channel.as_str()
+			self.update_channel.AsStr()
 		);
 
 		// Update status
@@ -1219,7 +1219,7 @@ impl UpdateManager {
 				current_version,
 				self.platform_config.platform,
 				self.platform_config.arch,
-				self.update_channel.as_str()
+				self.update_channel.AsStr()
 			);
 
 			let dns_port = Mist::dns_port();
@@ -2535,7 +2535,7 @@ impl UpdateManager {
 				.clone()
 				.unwrap_or_else(|| "unknown".to_string()),
 
-			channel:self.update_channel.as_str().to_string(),
+			channel:self.update_channel.AsStr().to_string(),
 
 			platform:format!(
 				"{}/{}",

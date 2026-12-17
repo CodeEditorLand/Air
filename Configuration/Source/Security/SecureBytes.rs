@@ -28,16 +28,16 @@ impl Struct {
 	pub fn new(Data:Vec<u8>) -> Self { Self { Data } }
 
 	/// Create from a string
-	pub fn from_str(S:&str) -> Self { Self { Data:S.as_bytes().to_vec() } }
+	pub fn FromStr(S:&str) -> Self { Self { Data:S.as_bytes().to_vec() } }
 
 	/// Get the data as a slice (constant-time)
-	pub fn as_slice(&self) -> &[u8] { &self.Data }
+	pub fn AsSlice(&self) -> &[u8] { &self.Data }
 
 	/// Get the length
 	pub fn len(&self) -> usize { self.Data.len() }
 
 	/// Check if empty
-	pub fn is_empty(&self) -> bool { self.Data.is_empty() }
+	pub fn IsEmpty(&self) -> bool { self.Data.is_empty() }
 
 	/// Constant-time comparison
 	pub fn ConstantTimeEqual(&self, Other:&Self) -> bool {
