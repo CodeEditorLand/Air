@@ -1,18 +1,15 @@
-//! `AirClient::authenticate` - authenticates a user against the Air
-//! daemon's `AuthenticationService` and returns a session token on
-//! success.
+//! # Air::Client::AirClient::Authenticate: authenticate a user
 //!
-//! Translates the wire-level response:
+//! ## What this is
 //!
-//! - `response.success == true` → `Ok(response.token)`
-//! - `response.success == false` → [`AirError::Authentication`] carrying
-//!   `response.error`
-//! - tonic transport / status failure → [`AirError::Network`]
+//! Authenticates against `AuthenticationService`: `success` → `Ok(token)`,
+//! `failure` → `AirError::Authentication` carrying `response.error`; the
+//! caller-supplied `request_id` correlates daemon logs and traces.
 //!
-//! The caller passes a `request_id`; this lets log lines + traces from
-//! the daemon side be cross-referenced. Use
-//! [`crate::Client::AirServiceProvider::GenerateRequestID::Fn`] to mint
-//! one.
+//! ## What it refuses
+//!
+//! - Failed authentication: returns `AirError::Authentication`; tonic
+//!   transport/status failures return `AirError::Network`.
 
 use tonic::Request;
 

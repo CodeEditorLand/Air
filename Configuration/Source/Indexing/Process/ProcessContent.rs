@@ -266,48 +266,45 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	}
 
 	// Try to detect from shebang
-	match std::fs::read_to_string(file_path) {
-		Ok(content) => {
-			match content.lines().next() {
-				Some(first_line) => {
-					if first_line.starts_with("#!") {
-						let shebang_path =
-							first_line.split_whitespace().nth(1).unwrap_or("");
+	Backplane::Ladder! {
+		Miss: return None,
+		Steps: {
+			content = Result: std::fs::read_to_string(file_path),
+			first_line = Option: content.lines().next(),
+		},
+		Then: {
+			if first_line.starts_with("#!") {
+				let shebang_path =
+					first_line.split_whitespace().nth(1).unwrap_or("");
 
-						let lang = Backplane::Lookup! {
-							Match: shebang_path.rsplit('/').next().unwrap_or(""),
-							Rows: {
-								"bash" => "shellscript",
-								"sh" => "shellscript",
-								"zsh" => "shellscript",
-								"fish" => "fish",
-								"python" | "python2" | "python3" => "python",
-								"node" => "javascript",
-								"ruby" => "ruby",
-								"perl" => "perl",
-								"php" => "php",
-								"lua" => "lua",
-								"r" | "Rscript" => "r",
-								"julia" => "julia",
-								"rust" | "rustc" => "rust",
-								"go" => "go",
-								"java" => "java",
-								"scala" | "scalac" => "scala",
-								"kotlin" | "kotlinc" => "kotlin",
-								"swift" => "swift",
-							},
-							Fallback: return None,
-						};
+				let lang = Backplane::Lookup! {
+					Match: shebang_path.rsplit('/').next().unwrap_or(""),
+					Rows: {
+						"bash" => "shellscript",
+						"sh" => "shellscript",
+						"zsh" => "shellscript",
+						"fish" => "fish",
+						"python" | "python2" | "python3" => "python",
+						"node" => "javascript",
+						"ruby" => "ruby",
+						"perl" => "perl",
+						"php" => "php",
+						"lua" => "lua",
+						"r" | "Rscript" => "r",
+						"julia" => "julia",
+						"rust" | "rustc" => "rust",
+						"go" => "go",
+						"java" => "java",
+						"scala" | "scalac" => "scala",
+						"kotlin" | "kotlinc" => "kotlin",
+						"swift" => "swift",
+					},
+					Fallback: return None,
+				};
 
-						return Some(lang.to_string());
-					}
-				},
-
-				None => {},
+				return Some(lang.to_string());
 			}
 		},
-
-		Err(_) => {},
 	}
 
 	None

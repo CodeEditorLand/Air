@@ -1,4 +1,15 @@
-//! Log file manager for rotation and cleanup.
+//! # Air::Logging::LogManager: log file rotation and cleanup
+//!
+//! ## What this is
+//!
+//! Owns the current log file path and size behind shared mutexes, validates
+//! the rotation configuration, creates the log directory and rotates or
+//! cleans up files according to `LogRotationConfig`.
+//!
+//! ## What it refuses
+//!
+//! - An invalid configuration or directory failure: construction returns a
+//!   `Result` error instead of proceeding.
 
 use std::{
 	path::{Path, PathBuf},

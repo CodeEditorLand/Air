@@ -1,10 +1,17 @@
-//! Token-bucket rate limiter for per-download bandwidth throttling.
+//! # Air::Downloader::RateLimit: token-bucket bandwidth throttling
 //!
-//! Tokens represent bytes that can be consumed. They refill at `refill_rate`
-//! bytes/second up to `capacity`. Downloads call `consume(bytes).await` which
-//! parks the task until enough tokens are available, keeping the observed
-//! throughput at or below the configured limit while still allowing short
-//! bursts up to `capacity_factor` seconds' worth of data.
+//! ## What this is
+//!
+//! The token-bucket rate limiter for per-download throttling: tokens are
+//! bytes refilled at `refill_rate` up to `capacity`; `consume(bytes).await`
+//! parks the task until enough tokens exist, capping observed throughput
+//! while allowing bursts up to `capacity_factor` seconds of data. Wrap the
+//! bucket in `Arc<RwLock<_>>` to share across tasks.
+//!
+//! ## What it refuses
+//!
+//! - Over-limit throughput: requests beyond the bucket wait rather than being
+//!   dropped.
 
 use std::time::{Duration, Instant};
 

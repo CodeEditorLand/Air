@@ -1,7 +1,15 @@
-//! Circuit breaker statistics for metrics export.
+//! # Air::Resilience::CircuitStatistics: breaker counters
 //!
-//! Snapshot of `CircuitBreaker` state and counters. `LastFailureTime` is
-//! skipped during serialization since `Instant` is not serializable.
+//! ## What this is
+//!
+//! The serializable snapshot of breaker state and counters (name, state,
+//! failures, successes, transitions); `LastFailureTime` is skipped during
+//! serialization because `Instant` is not serializable.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a statistics struct; the breaker owns
+//!   updating it.
 
 use std::time::Instant;
 

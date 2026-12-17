@@ -1,10 +1,16 @@
-//! `AirClient::DownloadFile` - downloads a single file via the Air
-//! daemon's `DownloaderService` and writes it to a local filesystem path.
+//! # Air::Client::AirClient::DownloadFile: download a file to disk
 //!
-//! Server-side handles HTTP-layer retries, redirects, and resume; the
-//! gRPC call returns only after the local file is fully written (or the
-//! download fails). For incremental delivery see
-//! [`AirClient::DownloadStream`].
+//! ## What this is
+//!
+//! Downloads one file through `DownloaderService` and writes it to a local
+//! path; the server handles HTTP retries, redirects and resume, and the call
+//! returns only after the file is fully written (use `DownloadStream` for
+//! incremental delivery).
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use std::collections::HashMap;
 

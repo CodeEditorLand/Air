@@ -1,6 +1,15 @@
-//! Log rotation configuration and strategies.
-//! Controls automatic log file rotation with size-based and time-based
-//! policies.
+//! # Air::Logging::LogRotationConfig: log rotation policy
+//!
+//! ## What this is
+//!
+//! The serializable rotation configuration (max file size, retained files,
+//! daily/hourly/never rotation, directory, compression) with `Validate` and
+//! rotation strategies.
+//!
+//! ## What it refuses
+//!
+//! - An invalid configuration: `Validate` returns a `Result` error before any
+//!   file is touched.
 
 use std::{
 	collections::HashMap,
