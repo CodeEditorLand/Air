@@ -17,16 +17,26 @@
 
 Backplane::Element_Assembly! {
 	Name: "Air",
+
 	Materials: [
 		("Daemon", Motion, "Invoke", "command", "status"),
+
 		("HealthCheck", Evidence, "Verify", "probe", "verdict"),
+
 		("Metrics", Evidence, "Measure", "sample", "series"),
+
 		("Tracing", Evidence, "Explain", "span", "trace"),
+
 		("Updates", Survey, "Acquire", "channel", "artifact"),
+
 		("Authentication", Evidence, "Verify", "credential", "identity"),
+
 		("Indexing", Archive, "Index", "tree", "index"),
+
 		("Plugins", Formation, "Bind", "parts", "plugin")
 	],
+
 	Requires: ["clock", "socket"],
+
 	Provides: ["daemon"],
 }

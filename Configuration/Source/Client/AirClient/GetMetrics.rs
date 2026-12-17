@@ -53,11 +53,20 @@ impl AirClient {
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
 				let Metrics = AirMetrics::Struct {
-					memory_usage_mb:A!(Metric(Response.metrics, "memory_usage_mb")),
+					memory_usage_mb:A!(Metric(
+						Response.metrics,
+						"memory_usage_mb"
+					)),
 
-					cpu_usage_percent:A!(Metric(Response.metrics, "cpu_usage_percent")),
+					cpu_usage_percent:A!(Metric(
+						Response.metrics,
+						"cpu_usage_percent"
+					)),
 
-					network_usage_mbps:A!(Metric(Response.metrics, "network_usage_mbps")),
+					network_usage_mbps:A!(Metric(
+						Response.metrics,
+						"network_usage_mbps"
+					)),
 
 					disk_usage_mb:A!(Metric(Response.metrics, "disk_usage_mb")),
 
