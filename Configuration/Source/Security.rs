@@ -127,4 +127,4 @@ pub mod ChecksumVerifier;
 pub mod SecureStorage;
 
 #[cfg(test)]
-mod SecurityTests;
+mod Test;

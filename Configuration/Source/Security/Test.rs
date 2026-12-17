@@ -1,4 +1,4 @@
-//! # Security::SecurityTests: the security tests
+//! # Security::Test: the security tests
 //!
 //! ## What this is
 //!

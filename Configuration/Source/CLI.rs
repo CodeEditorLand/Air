@@ -86,4 +86,4 @@ pub mod OutputFormatter;
 pub mod ResponseTypes;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

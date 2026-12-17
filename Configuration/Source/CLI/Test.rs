@@ -1,4 +1,4 @@
-//! # CLI::Tests: the command-line parsing tests
+//! # CLI::Test: the command-line parsing tests
 //!
 //! ## What this is
 //!

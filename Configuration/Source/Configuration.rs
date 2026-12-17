@@ -98,4 +98,4 @@ pub mod HotReload;
 pub mod Schema;
 
 #[cfg(test)]
-mod Tests;
+mod Test;

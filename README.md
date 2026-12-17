@@ -358,7 +358,7 @@ Element/Air/
 │   │   ├── OutputFormat.rs
 │   │   ├── OutputFormatter.rs
 │   │   ├── ResponseTypes.rs
-│   │   └── Tests.rs
+│   │   └── Test.rs
 │   ├── Client/
 │   │   ├── mod.rs
 │   │   ├── AirClient/            # Typed gRPC client methods
@@ -414,7 +414,7 @@ Element/Air/
 │   │   ├── ConfigurationManager.rs
 │   │   ├── HotReload.rs
 │   │   ├── Schema.rs
-│   │   └── Tests.rs
+│   │   └── Test.rs
 │   ├── Daemon/
 │   │   ├── mod.rs
 │   │   ├── DaemonManager.rs
@@ -572,7 +572,7 @@ Element/Air/
 │   │   ├── CircuitState.rs
 │   │   ├── CircuitStatistics.rs
 │   │   ├── ResilienceOrchestrator.rs
-│   │   ├── ResilienceTests.rs
+│   │   ├── Test.rs
 │   │   ├── Retry.rs
 │   │   └── Timeout.rs
 │   ├── Security/
@@ -587,7 +587,7 @@ Element/Air/
 │   │   ├── SecurityEvent.rs
 │   │   ├── SecurityEventType.rs
 │   │   ├── SecuritySeverity.rs
-│   │   ├── SecurityTests.rs
+│   │   ├── Test.rs
 │   │   └── TokenBucket.rs
 │   ├── Tracing/
 │   │   ├── mod.rs

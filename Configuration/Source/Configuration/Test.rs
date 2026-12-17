@@ -1,4 +1,4 @@
-//! # Configuration::Tests: the configuration tests
+//! # Configuration::Test: the configuration tests
 //!
 //! ## What this is
 //!

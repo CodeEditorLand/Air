@@ -93,4 +93,4 @@ pub mod BulkheadExecutor;
 pub mod ResilienceOrchestrator;
 
 #[cfg(test)]
-mod ResilienceTests;
+mod Test;
