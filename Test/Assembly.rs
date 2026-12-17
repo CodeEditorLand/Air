@@ -40,7 +40,7 @@ fn Assembly_Graph_Validates() {
 		assert!(
 			Closed
 				.iter()
-				.any(|One| *One == Backplane::Node::Material(Each.clone())),
+				.any(|One| One == &Backplane::Node::Material(Each.clone())),
 			"material `{Each}` is in the closure"
 		);
 	}
@@ -49,7 +49,7 @@ fn Assembly_Graph_Validates() {
 		assert!(
 			Closed
 				.iter()
-				.any(|One| *One == Backplane::Node::Provider(Each.clone())),
+				.any(|One| One == &Backplane::Node::Provider(Each.clone())),
 			"provider `{Each}` is in the closure"
 		);
 	}
