@@ -18,9 +18,8 @@
 //! - A stale generated surface: the rerun trigger names the proto, so a changed
 //!   service definition regenerates rather than compiling against the old one.
 //!
-//! Implementation detail: `Manifest` and `Package` are the deserialisation
-//! shapes `main` alone reads, so they live here rather than at their own
-//! addresses.
+//! The manifest read is `Backplane::Environment::Package_Boilerplate`, shared
+//! by every Element build script.
 
 #![allow(
 	non_snake_case,
@@ -33,35 +32,15 @@
 )]
 
 use Backplane::Build::Build;
-use serde::Deserialize;
-
-#[derive(Deserialize)]
-struct Manifest {
-	package:Package,
-}
-
-#[derive(Deserialize)]
-struct Package {
-	version:String,
-}
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Directives.Watch("Cargo.toml");
+	Backplane::Environment::Package_Boilerplate(&mut Directives)?;
+
 	Directives.Watch("Proto/Air.proto");
 
-	let Text = std::fs::read_to_string("Cargo.toml")?;
-
-	let Manifest = toml::from_str::<Manifest>(&Text)?;
-
-	Directives.Set("CARGO_PKG_VERSION", &Manifest.package.version);
-
-	Directives.Validate()?;
-
-	for Line in Directives.Lines() {
-		println!("{Line}");
-	}
+	Directives.Emit()?;
 
 	// The bindings go to `OUT_DIR`, not into `Source/`. Generating into the
 	// source tree was self-healing for Cargo and hostile to everything else:
