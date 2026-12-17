@@ -849,9 +849,8 @@ fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
 			if s1_chars[i - 1] == s2_chars[j - 1] {
 				dp[i][j] = dp[i - 1][j - 1];
 			} else {
-				dp[i][j] = 1 + dp[i - 1][j]
-					.min(dp[i][j - 1])
-					.min(dp[i - 1][j - 1]);
+				dp[i][j] =
+					1 + dp[i - 1][j].min(dp[i][j - 1]).min(dp[i - 1][j - 1]);
 			}
 		}
 	}
