@@ -32,7 +32,7 @@
 	unused_assignments
 )]
 
-use Backplane::Build;
+use Backplane::Build::Build;
 use serde::Deserialize;
 
 #[derive(Deserialize)]
