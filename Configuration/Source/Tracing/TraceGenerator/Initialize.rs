@@ -16,7 +16,7 @@ use super::{Instance, SamplingConfig, TraceGenerator};
 
 pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
 	let generator = match sampling_config {
-		Some(config) => TraceGenerator::with_sampling(config)?,
+		Some(config) => TraceGenerator::WithSampling(config)?,
 
 		None => TraceGenerator::new(),
 	};

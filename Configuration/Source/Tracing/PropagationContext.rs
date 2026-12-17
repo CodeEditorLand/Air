@@ -38,24 +38,24 @@ thread_local! {
 }
 
 /// Set the propagation context for the current thread
-pub fn set_propagation_context(context:PropagationContext) {
+pub fn SetPropagationContext(context:PropagationContext) {
 	Current.with(|ctx| {
 		*ctx.borrow_mut() = Some(context);
 	});
 }
 
 /// Get the current propagation context
-pub fn get_propagation_context() -> Option<PropagationContext> {
+pub fn GetPropagationContext() -> Option<PropagationContext> {
 	Current.with(|ctx| ctx.borrow().clone())
 }
 
 /// Create a propagation context from a trace span
-pub async fn create_propagation_context(
+pub async fn CreatePropagationContext(
 	TraceID:String,
 
 	ParentSpanID:Option<String>,
 ) -> PropagationContext {
-	let SpanID = TraceGenerator::generate_span_id();
+	let SpanID = TraceGenerator::GenerateSpanID();
 
 	let CorrelationID = crate::Utility::GenerateRequestID();
 
@@ -63,6 +63,6 @@ pub async fn create_propagation_context(
 }
 
 /// Create a W3C trace context header from propagation context
-pub fn create_trace_context_header(context:&PropagationContext) -> String {
+pub fn CreateTraceContextHeader(context:&PropagationContext) -> String {
 	format!("traceparent=00-{}-{}-01", context.TraceID, context.SpanID)
 }
