@@ -9,6 +9,8 @@
 //!
 //! - A definition at the index: each one has its own address, so this file
 //!   cannot become a second home for any of them.
+//!
+//! Schema index: `ResponseTypes` declares its child modules.
 
 pub mod StatusResponse;
 
