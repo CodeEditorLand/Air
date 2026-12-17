@@ -90,7 +90,7 @@ pub mod RollbackHistory;
 
 pub mod RollbackState;
 
-pub mod Types;
+pub mod Type;
 
 pub mod UpdateChannel;
 

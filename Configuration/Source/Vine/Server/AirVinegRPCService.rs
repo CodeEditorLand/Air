@@ -2659,7 +2659,7 @@ impl AirVinegRPCService {
 		checksum:String,
 
 		progress_callback:Option<Box<dyn Fn(f32) + Send>>,
-	) -> Result<crate::Downloader::Types::DownloadResult> {
+	) -> Result<crate::Downloader::Type::DownloadResult> {
 		let config = &self.AppState.Configuration.Downloader;
 
 		let mut retries = 0;

@@ -426,7 +426,7 @@ Element/Air/
 │   │   ├── mod.rs
 │   │   ├── DownloadManager.rs
 │   │   ├── RateLimit.rs
-│   │   └── Types.rs
+│   │   └── Type.rs
 │   ├── HealthCheck/
 │   │   ├── mod.rs
 │   │   ├── DegradationLevel.rs
@@ -610,7 +610,7 @@ Element/Air/
 │   │   ├── PlatformMetadata.rs
 │   │   ├── RollbackHistory.rs
 │   │   ├── RollbackState.rs
-│   │   ├── Types.rs
+│   │   ├── Type.rs
 │   │   ├── UpdateChannel.rs
 │   │   ├── UpdateInfo.rs
 │   │   ├── UpdateManager.rs

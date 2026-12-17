@@ -12,4 +12,4 @@ pub mod DownloadManager;
 
 pub mod RateLimit;
 
-pub mod Types;
+pub mod Type;
