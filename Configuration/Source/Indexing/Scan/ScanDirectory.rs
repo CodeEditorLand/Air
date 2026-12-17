@@ -205,10 +205,9 @@ pub async fn ScanDirectory(
 
 			async move {
 				tokio::task::spawn_blocking(move || -> Verdict {
-					let metadata = match std::fs::metadata(&file_path) {
-						Ok(metadata) => metadata,
-
-						Err(_) => return Verdict::Error,
+					let metadata = Backplane::Recover! {
+						Result: std::fs::metadata(&file_path),
+						Miss: return Verdict::Error,
 					};
 
 					let file_size = metadata.len();
@@ -556,10 +555,9 @@ pub async fn GetDirectoryStatistics(
 		let HiddenCount = Arc::clone(&HiddenCount);
 
 		Box::new(move |Result| {
-			let entry = match Result {
-				Ok(entry) => entry,
-
-				Err(_) => return ignore::WalkState::Continue,
+			let entry = Backplane::Recover! {
+				Result: Result,
+				Miss: return ignore::WalkState::Continue,
 			};
 
 			let Some(file_type) = entry.file_type() else {
