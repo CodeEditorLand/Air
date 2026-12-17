@@ -61,7 +61,7 @@ impl Struct {
 			ip.to_string(),
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
-				Allowed = Bucket.try_consume(1.0);
+				Allowed = Bucket.TryConsume(1.0);
 			},
 		);
 
@@ -78,7 +78,7 @@ impl Struct {
 			client_id.to_string(),
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
-				Allowed = Bucket.try_consume(1.0);
+				Allowed = Bucket.TryConsume(1.0);
 			},
 		);
 

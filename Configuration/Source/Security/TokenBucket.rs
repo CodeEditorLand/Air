@@ -47,7 +47,7 @@ impl TokenBucket {
 		self.last_refill = now;
 	}
 
-	pub(crate) fn try_consume(&mut self, tokens:f64) -> bool {
+	pub(crate) fn TryConsume(&mut self, tokens:f64) -> bool {
 		self.refill();
 
 		if self.tokens >= tokens {
