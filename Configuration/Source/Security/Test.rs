@@ -132,9 +132,9 @@ mod Test {
 
 		let bytes3 = SecureBytes::from_str("different_password");
 
-		assert!(bytes1.ct_eq(&bytes2));
+		assert!(bytes1.ConstantTimeEqual(&bytes2));
 
-		assert!(!bytes1.ct_eq(&bytes3));
+		assert!(!bytes1.ConstantTimeEqual(&bytes3));
 	}
 
 	#[tokio::test]

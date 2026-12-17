@@ -65,7 +65,7 @@ impl HealthCheckResponse {
 	}
 
 	/// Create with performance indicators
-	pub fn with_performance_indicators(
+	pub fn WithPerformanceIndicators(
 		mut self,
 
 		indicators:PerformanceIndicators,
@@ -76,7 +76,7 @@ impl HealthCheckResponse {
 	}
 
 	/// Create with resource warnings
-	pub fn with_resource_warnings(
+	pub fn WithResourceWarnings(
 		mut self,
 
 		warnings:Vec<ResourceWarning>,

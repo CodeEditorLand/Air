@@ -31,7 +31,7 @@ impl TimeoutManager {
 	}
 
 	/// Create with both a global deadline and an operation timeout.
-	pub fn with_deadline(
+	pub fn WithDeadline(
 		global_deadline:Instant,
 
 		operation_timeout:Duration,
@@ -88,7 +88,7 @@ impl TimeoutManager {
 	}
 
 	/// Minimum of `operation_timeout` and remaining deadline time.
-	pub fn effective_timeout(&self) -> Duration {
+	pub fn EffectiveTimeout(&self) -> Duration {
 		match self.remaining() {
 			Some(remaining) => self.operation_timeout.min(remaining),
 
@@ -118,7 +118,7 @@ impl TimeoutManager {
 	}
 
 	/// `true` when the global deadline has passed.
-	pub fn is_exceeded(&self) -> bool {
+	pub fn IsExceeded(&self) -> bool {
 		self.global_deadline
 			.map_or(false, |deadline| Instant::now() >= deadline)
 	}

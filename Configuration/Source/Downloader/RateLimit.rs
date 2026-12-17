@@ -68,7 +68,7 @@ impl TokenBucket {
 	/// Consume up to `bytes` tokens immediately. Returns how many were
 	/// consumed. Does not block - the caller decides what to do with remaining
 	/// deficit.
-	pub fn try_consume(&mut self, bytes:u64) -> u64 {
+	pub fn TryConsume(&mut self, bytes:u64) -> u64 {
 		self.refill();
 
 		let bytes = bytes as f64;
@@ -108,7 +108,7 @@ impl TokenBucket {
 	}
 
 	/// Adjust the sustained rate. Burst capacity is reset to 5× the new rate.
-	pub fn set_rate(&mut self, bytes_per_sec:u64) {
+	pub fn SetRate(&mut self, bytes_per_sec:u64) {
 		self.refill_rate = bytes_per_sec as f64;
 
 		self.capacity = self.refill_rate * 5.0;

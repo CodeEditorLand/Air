@@ -248,7 +248,7 @@ mod Test {
 		let deadline = Instant::now() + Duration::from_secs(60);
 
 		let manager =
-			TimeoutManager::with_deadline(deadline, Duration::from_secs(30));
+			TimeoutManager::WithDeadline(deadline, Duration::from_secs(30));
 
 		let remaining = manager.Remaining();
 

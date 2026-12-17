@@ -2036,7 +2036,7 @@ impl Struct {
 		{
 			let mut bucket = self.TokenBucket.write().await;
 
-			bucket.set_rate(bytes_per_sec);
+			bucket.SetRate(bytes_per_sec);
 		}
 
 		// Also update semaphore for global limit (1 permit = 1MB)
