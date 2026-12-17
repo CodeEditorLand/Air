@@ -1596,7 +1596,7 @@ impl AirService for AirVinegRPCService {
 			}
 
 			// Create HTTP client with connection pooling hints
-			let dns_port = Mist::dns_port();
+			let dns_port = Mist::Port();
 
 			let client_builder_result =
 				crate::HTTP::SecuredClientBuilder(dns_port);
@@ -2746,7 +2746,7 @@ impl AirVinegRPCService {
 
 	/// Validate URL supports range headers for streaming
 	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
-		let dns_port = Mist::dns_port();
+		let dns_port = Mist::Port();
 
 		let client = crate::HTTP::SecuredClientBuilder(dns_port)
 			.map_err(|e| {

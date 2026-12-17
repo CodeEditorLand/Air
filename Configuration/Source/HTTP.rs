@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! Builds secured `reqwest` clients whose resolver points at the local Hickory
-//! DNS server (`mist::dns_port()`), so every `*.editor.land` query resolves to
+//! DNS server (`mist::Port()`), so every `*.editor.land` query resolves to
 //! `127.x.x.x` as defense-in-depth: `SecuredClientBuilder`,
 //! `SecuredClient`, `SecuredClientWithTimeout`.
 //!
@@ -24,7 +24,7 @@ use anyhow::Result;
 /// # Parameters
 ///
 /// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::dns_port()`)
+///   `mist::Port()`)
 ///
 /// # Returns
 ///
@@ -40,7 +40,7 @@ use anyhow::Result;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::dns_port();
+/// 	let dns_port = Mist::Port();
 /// 	let client = SecuredClientBuilder(dns_port)?
 /// 		.timeout(Duration::from_secs(30))
 /// 		.build()?;
@@ -65,7 +65,7 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Parameters
 ///
 /// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::dns_port()`)
+///   `mist::Port()`)
 ///
 /// # Returns
 ///
@@ -79,7 +79,7 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::dns_port();
+/// 	let dns_port = Mist::Port();
 /// 	let client = SecuredClient(dns_port)?;
 ///
 /// 	// All HTTP requests will use the local DNS server
@@ -109,7 +109,7 @@ pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 /// # Parameters
 ///
 /// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::dns_port()`)
+///   `mist::Port()`)
 /// * `timeout` - The timeout duration for requests
 ///
 /// # Returns
@@ -126,7 +126,7 @@ pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::dns_port();
+/// 	let dns_port = Mist::Port();
 /// 	let client =
 /// 		SecuredClientWithTimeout(dns_port, Duration::from_secs(30))?;
 ///
