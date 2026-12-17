@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the executor
-//!   owns updating it.
+//! - Nothing at this level: it is a serializable data struct; the executor owns
+//!   updating it.
 
 use serde::{Deserialize, Serialize};
 

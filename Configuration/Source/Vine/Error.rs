@@ -11,8 +11,7 @@
 //! ## What it refuses
 //!
 //! - Nothing at this level: new code should use canonical `VineError`
-//!   constructors directly; the aliases exist only so older call sites
-//!   compile.
+//!   constructors directly; the aliases exist only so older call sites compile.
 
 use ::Vine::Error::VineError;
 

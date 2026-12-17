@@ -6,8 +6,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a data struct; the downloader owns
-//!   populating and verifying it.
+//! - Nothing at this level: it is a data struct; the downloader owns populating
+//!   and verifying it.
 
 #[derive(Debug, Clone)]
 pub struct Struct {

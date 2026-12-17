@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Excess concurrency: requests beyond the limit are rejected or time out
-//!   per `BulkheadConfig` rather than running unbounded.
+//! - Excess concurrency: requests beyond the limit are rejected or time out per
+//!   `BulkheadConfig` rather than running unbounded.
 
 use std::{sync::Arc, time::Duration};
 

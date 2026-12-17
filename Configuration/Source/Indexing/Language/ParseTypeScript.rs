@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Parse errors: returns an empty vector rather than failing; pure
-//!   line-based parsing, no code execution or `eval`.
+//! - Parse errors: returns an empty vector rather than failing; pure line-based
+//!   parsing, no code execution or `eval`.
 
 use std::path::PathBuf;
 

@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures
-//!   return `AirError`.
+//! - An uninitialised client: returns `AirError::Network`; RPC failures return
+//!   `AirError`.
 
 use tonic::Request;
 

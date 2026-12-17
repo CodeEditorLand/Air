@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Unreadable, oversized or symlinked files: returned as `Result` errors
-//!   with the reason; one failure does not halt a batch.
+//! - Unreadable, oversized or symlinked files: returned as `Result` errors with
+//!   the reason; one failure does not halt a batch.
 use std::{
 	path::PathBuf,
 	time::{Duration, Instant},

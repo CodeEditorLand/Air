@@ -12,8 +12,8 @@
 //! ## What it refuses
 //!
 //! - Unsandboxed or incompatible plugins: permission checks, API version
-//!   compatibility and resource limits refuse them, and hooks propagate
-//!   their errors to the host.
+//!   compatibility and resource limits refuse them, and hooks propagate their
+//!   errors to the host.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

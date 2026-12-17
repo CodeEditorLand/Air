@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Verification failures and invalid URLs: downloads fail with `AirError`
-//!   and are not reported as completed.
+//! - Verification failures and invalid URLs: downloads fail with `AirError` and
+//!   are not reported as completed.
 
 use std::{
 	collections::VecDeque,

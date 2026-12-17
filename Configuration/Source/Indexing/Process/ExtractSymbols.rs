@@ -10,8 +10,7 @@
 //! ## What it refuses
 //!
 //! - Parse errors: returns an empty vector rather than failing so indexing
-//!   continues for other languages; no code is executed and no `eval` is
-//!   used.
+//!   continues for other languages; no code is executed and no `eval` is used.
 
 use std::path::PathBuf;
 

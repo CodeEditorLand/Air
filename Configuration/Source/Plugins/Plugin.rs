@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - An unimplemented message handler: the default returns
-//!   `AirError::Plugin`; hooks propagate their own `Result` errors.
+//! - An unimplemented message handler: the default returns `AirError::Plugin`;
+//!   hooks propagate their own `Result` errors.
 
 use async_trait::async_trait;
 

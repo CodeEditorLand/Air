@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the bulkhead
-//!   owns enforcement.
+//! - Nothing at this level: it is a serializable data struct; the bulkhead owns
+//!   enforcement.
 
 use serde::{Deserialize, Serialize};
 

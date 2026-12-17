@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Unvalidated or unpermitted watch paths: path validation, watch-path
-//!   limits and permission checks apply before watching.
+//! - Unvalidated or unpermitted watch paths: path validation, watch-path limits
+//!   and permission checks apply before watching.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 

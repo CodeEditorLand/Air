@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the resolver
-//!   owns version checks.
+//! - Nothing at this level: it is a serializable data struct; the resolver owns
+//!   version checks.
 
 use serde::{Deserialize, Serialize};
 

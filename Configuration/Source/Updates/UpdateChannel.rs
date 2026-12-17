@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a plain enum; the update manager owns
-//!   channel selection.
+//! - Nothing at this level: it is a plain enum; the update manager owns channel
+//!   selection.
 
 use serde::{Deserialize, Serialize};
 

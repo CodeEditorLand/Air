@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Open circuits, exhausted bulkheads and invalid configurations: the
-//!   call is rejected or timed out rather than executed unbounded.
+//! - Open circuits, exhausted bulkheads and invalid configurations: the call is
+//!   rejected or timed out rather than executed unbounded.
 
 use std::{sync::Arc, time::Duration};
 

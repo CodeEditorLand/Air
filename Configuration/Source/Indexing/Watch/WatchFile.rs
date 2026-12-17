@@ -9,8 +9,8 @@
 //! ## What it refuses
 //!
 //! - Unvalidated paths and symlinks: path validation and permission checks
-//!   apply and symlink following is disabled; a single event failure is
-//!   logged and does not stop the watcher.
+//!   apply and symlink following is disabled; a single event failure is logged
+//!   and does not stop the watcher.
 
 use std::path::PathBuf;
 

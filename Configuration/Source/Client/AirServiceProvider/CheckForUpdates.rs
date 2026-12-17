@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing locally: returns the client's `AirError` on failure; no update
-//!   is `Ok(None)`, not an error.
+//! - Nothing locally: returns the client's `AirError` on failure; no update is
+//!   `Ok(None)`, not an error.
 
 use crate::{
 	AirError,

@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater
-//!   owns applying the package.
+//! - Nothing at this level: it is a serializable data struct; the updater owns
+//!   applying the package.
 
 use std::collections::HashMap;
 

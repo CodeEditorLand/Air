@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater
-//!   owns emitting events.
+//! - Nothing at this level: it is a serializable data struct; the updater owns
+//!   emitting events.
 
 use serde::{Deserialize, Serialize};
 

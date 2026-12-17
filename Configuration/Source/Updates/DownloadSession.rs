@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a state struct; the downloader owns
-//!   resuming and cancellation.
+//! - Nothing at this level: it is a state struct; the downloader owns resuming
+//!   and cancellation.
 
 use std::path::PathBuf;
 

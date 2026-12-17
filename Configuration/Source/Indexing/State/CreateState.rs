@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Corrupt or tampered indexes: checksums and version tracking detect
-//!   them; creation errors propagate as `Result` with a clear message.
+//! - Corrupt or tampered indexes: checksums and version tracking detect them;
+//!   creation errors propagate as `Result` with a clear message.
 
 use std::{collections::HashMap, path::PathBuf};
 #[cfg(unix)]

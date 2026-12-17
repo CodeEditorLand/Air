@@ -10,8 +10,8 @@
 //! ## What it refuses
 //!
 //! - Invalid or unsafe values: schema and range checks reject them, path
-//!   validation blocks directory traversal, and atomic updates prevent
-//!   partial or corrupted state.
+//!   validation blocks directory traversal, and atomic updates prevent partial
+//!   or corrupted state.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

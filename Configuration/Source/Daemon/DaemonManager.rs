@@ -9,10 +9,9 @@
 //!
 //! ## What it refuses
 //!
-//! - A second daemon instance: lock acquisition with atomic operations
-//!   refuses duplicates; tampered PID files, missing privileges and I/O
-//!   failures return `Result` errors (`ServiceUnavailable`, `FileSystem`,
-//!   `PermissionDenied`).
+//! - A second daemon instance: lock acquisition with atomic operations refuses
+//!   duplicates; tampered PID files, missing privileges and I/O failures return
+//!   `Result` errors (`ServiceUnavailable`, `FileSystem`, `PermissionDenied`).
 
 use std::{fs, path::PathBuf, sync::Arc, time::Duration};
 

@@ -10,8 +10,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Unsanitized output: passwords, tokens, secrets and API keys are
-//!   redacted; malformed or oversized entries are rejected by validation.
+//! - Unsanitized output: passwords, tokens, secrets and API keys are redacted;
+//!   malformed or oversized entries are rejected by validation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

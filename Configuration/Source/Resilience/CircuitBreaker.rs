@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Calls while open: rejected until the recovery timeout allows a
-//!   half-open probe.
+//! - Calls while open: rejected until the recovery timeout allows a half-open
+//!   probe.
 
 use std::{
 	sync::Arc,

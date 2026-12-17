@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater
-//!   owns transitions.
+//! - Nothing at this level: it is a serializable data struct; the updater owns
+//!   transitions.
 
 use serde::{Deserialize, Serialize};
 

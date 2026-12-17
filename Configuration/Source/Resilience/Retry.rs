@@ -9,8 +9,7 @@
 //!
 //! ## What it refuses
 //!
-//! - Non-retryable errors and exhausted budgets: no further retry is
-//!   scheduled.
+//! - Non-retryable errors and exhausted budgets: no further retry is scheduled.
 
 use std::{
 	collections::HashMap,

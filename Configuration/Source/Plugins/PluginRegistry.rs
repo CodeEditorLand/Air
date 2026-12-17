@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a registry entry; the registry owns
-//!   lifecycle transitions.
+//! - Nothing at this level: it is a registry entry; the registry owns lifecycle
+//!   transitions.
 
 use std::sync::Arc;
 

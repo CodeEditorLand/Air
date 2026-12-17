@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Partial or corrupted index files: atomic writes prevent them, and a
-//!   failed load backs up the corrupt file and returns a `Result` error.
+//! - Partial or corrupted index files: atomic writes prevent them, and a failed
+//!   load backs up the corrupt file and returns a `Result` error.
 
 use std::path::{Path, PathBuf};
 

@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a data struct; the updater owns checking
-//!   and verification.
+//! - Nothing at this level: it is a data struct; the updater owns checking and
+//!   verification.
 
 #[derive(Debug, Clone)]
 pub struct Struct {

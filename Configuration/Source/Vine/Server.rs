@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; `AirVinegRPCService`
-//!   owns the RPC handlers.
+//! - Nothing at this level: it is a declaration file; `AirVinegRPCService` owns
+//!   the RPC handlers.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -7,8 +7,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a data struct; the client owns populating
-//!   it from the daemon.
+//! - Nothing at this level: it is a data struct; the client owns populating it
+//!   from the daemon.
 
 #[derive(Debug, Clone)]
 pub struct Struct {

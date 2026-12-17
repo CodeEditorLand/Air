@@ -8,8 +8,8 @@
 //!
 //! ## What it refuses
 //!
-//! - Nothing locally: an invalid custom regex is skipped at construction
-//!   rather than panicking.
+//! - Nothing locally: an invalid custom regex is skipped at construction rather
+//!   than panicking.
 
 use std::sync::Arc;
 
