@@ -34,19 +34,19 @@ pub struct PropagationContext {
 
 thread_local! {
 
-	static PROPAGATION_CONTEXT: std::cell::RefCell<Option<PropagationContext>> = std::cell::RefCell::new(None);
+	static Current: std::cell::RefCell<Option<PropagationContext>> = std::cell::RefCell::new(None);
 }
 
 /// Set the propagation context for the current thread
 pub fn set_propagation_context(context:PropagationContext) {
-	PROPAGATION_CONTEXT.with(|ctx| {
+	Current.with(|ctx| {
 		*ctx.borrow_mut() = Some(context);
 	});
 }
 
 /// Get the current propagation context
 pub fn get_propagation_context() -> Option<PropagationContext> {
-	PROPAGATION_CONTEXT.with(|ctx| ctx.borrow().clone())
+	Current.with(|ctx| ctx.borrow().clone())
 }
 
 /// Create a propagation context from a trace span

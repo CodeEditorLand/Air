@@ -436,15 +436,15 @@ pub fn ContentToString(content:&[u8]) -> Result<String> {
 /// Check if content is likely binary (contains null bytes or high ratio of
 /// non-text)
 pub fn IsBinaryContent(content:&[u8]) -> bool {
-	const MAX_NULL_BYTES:usize = 10;
+	const MaxNullBytes:usize = 10;
 
-	const BINARY_SCAN_LIMIT:usize = 8000;
+	const BinaryScanLimit:usize = 8000;
 
-	let scan_length = content.len().min(BINARY_SCAN_LIMIT);
+	let scan_length = content.len().min(BinaryScanLimit);
 
 	let null_count = content[..scan_length].iter().filter(|&&b| b == 0).count();
 
-	if null_count > MAX_NULL_BYTES {
+	if null_count > MaxNullBytes {
 		return true;
 	}
 

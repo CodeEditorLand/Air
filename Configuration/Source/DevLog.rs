@@ -15,13 +15,13 @@
 
 use std::sync::{Mutex, OnceLock};
 
-static ENABLED_TAGS:OnceLock<Vec<String>> = OnceLock::new();
+static TagCache:OnceLock<Vec<String>> = OnceLock::new();
 
-static SHORT_MODE:OnceLock<bool> = OnceLock::new();
+static ShortMode:OnceLock<bool> = OnceLock::new();
 
 // ── Path alias ──────────────────────────────────────────────────────────
 // The app-data directory name is absurdly long. In short mode, alias it.
-static APP_DATA_PREFIX:OnceLock<Option<String>> = OnceLock::new();
+static PrefixCache:OnceLock<Option<String>> = OnceLock::new();
 
 fn DetectAppDataPrefix() -> Option<String> {
 	// Match the bundle identifier pattern used by Air/Mountain
@@ -56,7 +56,7 @@ fn DetectAppDataPrefix() -> Option<String> {
 
 /// Get the app-data path prefix for aliasing (cached).
 pub fn AppDataPrefix() -> &'static Option<String> {
-	APP_DATA_PREFIX.get_or_init(DetectAppDataPrefix)
+	PrefixCache.get_or_init(DetectAppDataPrefix)
 }
 
 /// Replace the long app-data path with `$APP` in a string.
@@ -76,12 +76,12 @@ pub struct DedupState {
 	pub Count:u64,
 }
 
-pub static DEDUP:Mutex<DedupState> =
+pub static Dedup:Mutex<DedupState> =
 	Mutex::new(DedupState { LastKey:String::new(), Count:0 });
 
 /// Flush the dedup buffer - prints the pending count if > 1.
 pub fn FlushDedup() {
-	match DEDUP.lock() {
+	match Dedup.lock() {
 		Ok(mut State) => {
 			if State.Count > 1 {
 				eprintln!("  (x{})", State.Count);
@@ -99,7 +99,7 @@ pub fn FlushDedup() {
 // ── Tag resolution ──────────────────────────────────────────────────────
 
 fn EnabledTags() -> &'static Vec<String> {
-	ENABLED_TAGS.get_or_init(|| {
+	TagCache.get_or_init(|| {
 		match std::env::var("Trace") {
 			Ok(Val) => {
 				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
@@ -111,7 +111,7 @@ fn EnabledTags() -> &'static Vec<String> {
 
 /// Whether `Trace=short` is active.
 pub fn IsShort() -> bool {
-	*SHORT_MODE.get_or_init(|| EnabledTags().iter().any(|T| T == "short"))
+	*ShortMode.get_or_init(|| EnabledTags().iter().any(|T| T == "short"))
 }
 
 /// Check if a tag is enabled.
@@ -151,7 +151,7 @@ macro_rules! dev_log {
 
 				let ShouldPrint = {
 
-					match $crate::DevLog::DEDUP.lock() {
+					match $crate::DevLog::Dedup.lock() {
 	Ok(mut State) => {
 
 							if State.LastKey == Key {
@@ -207,12 +207,12 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
-static OTLP_AVAILABLE:AtomicBool = AtomicBool::new(true);
+static OTLPAvailable:AtomicBool = AtomicBool::new(true);
 
-static OTLP_TRACE_ID:OnceLock<String> = OnceLock::new();
+static OTLPTraceID:OnceLock<String> = OnceLock::new();
 
 fn GetTraceID() -> &'static str {
-	OTLP_TRACE_ID.get_or_init(|| {
+	OTLPTraceID.get_or_init(|| {
 		use std::{
 			collections::hash_map::DefaultHasher,
 			hash::{Hash, Hasher},
@@ -249,7 +249,7 @@ pub fn EmitOTLPSpan(
 		return;
 	}
 
-	if !OTLP_AVAILABLE.load(Ordering::Relaxed) {
+	if !OTLPAvailable.load(Ordering::Relaxed) {
 		return;
 	}
 
@@ -305,7 +305,7 @@ pub fn EmitOTLPSpan(
 			&std::net::SocketAddr::from(([127, 0, 0, 1], 4318)),
 			Duration::from_millis(200),
 		) else {
-			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
+			OTLPAvailable.store(false, Ordering::Relaxed);
 
 			return;
 		};
@@ -337,7 +337,7 @@ pub fn EmitOTLPSpan(
 		if !(Buffer.starts_with(b"HTTP/1.1 2")
 			|| Buffer.starts_with(b"HTTP/1.0 2"))
 		{
-			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
+			OTLPAvailable.store(false, Ordering::Relaxed);
 		}
 	});
 }

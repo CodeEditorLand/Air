@@ -52,7 +52,7 @@ use AirLibrary::{
 	ProtocolVersion,
 	Tracing,
 	Updates::UpdateManager::UpdateManager,
-	VERSION,
+	Version,
 	Vine::Generated::air::air_service_server::AirServiceServer,
 	Vine::Server::AirVinegRPCService,
 };
@@ -457,14 +457,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			println!(
 				"{}",
-				OutputFormatter::format_help(command.as_deref(), VERSION)
+				OutputFormatter::format_help(command.as_deref(), Version)
 			);
 
 			Ok(())
 		},
 
 		Command::Version => {
-			println!("Air {} ({})", VERSION, env!("CARGO_PKG_NAME"));
+			println!("Air {} ({})", Version, env!("CARGO_PKG_NAME"));
 
 			println!("Protocol: Version {} (gRPC)", ProtocolVersion);
 
@@ -1511,7 +1511,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("    Arch: {}", std::env::consts::ARCH);
 
-					println!("    Air Version: {}", VERSION);
+					println!("    Air Version: {}", Version);
 
 					println!("");
 

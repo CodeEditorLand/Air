@@ -115,7 +115,7 @@ impl LogContext {
 
 thread_local! {
 
-	static LOG_CONTEXT: std::cell::RefCell<Option<LogContext>> = std::cell::RefCell::new(None);
+	static Current: std::cell::RefCell<Option<LogContext>> = std::cell::RefCell::new(None);
 }
 
 pub fn SetLogContext(Context:LogContext) {
@@ -133,19 +133,19 @@ pub fn SetLogContext(Context:LogContext) {
 		Ok(_) => {},
 	}
 
-	LOG_CONTEXT.with(|ctx| {
+	Current.with(|ctx| {
 		*ctx.borrow_mut() = Some(Context);
 	});
 }
 
 /// Get the current log context
 pub fn GetLogContext() -> Option<LogContext> {
-	LOG_CONTEXT.with(|Context| Context.borrow().clone())
+	Current.with(|Context| Context.borrow().clone())
 }
 
 /// Clear the log context for the current thread
 pub fn ClearLogContext() {
-	LOG_CONTEXT.with(|Context| {
+	Current.with(|Context| {
 		*Context.borrow_mut() = None;
 	});
 }

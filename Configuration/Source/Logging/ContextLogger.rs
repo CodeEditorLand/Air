@@ -310,11 +310,11 @@ impl ContextLogger {
 	}
 }
 
-static LOGGER_INSTANCE:std::sync::OnceLock<ContextLogger> =
+static LoggerInstance:std::sync::OnceLock<ContextLogger> =
 	std::sync::OnceLock::new();
 
 pub fn GetLogger() -> &'static ContextLogger {
-	LOGGER_INSTANCE.get_or_init(|| ContextLogger::New(false, None))
+	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
 }
 
 /// Initialize the global context logger
@@ -327,7 +327,7 @@ pub fn InitializeLogger(
 
 	logger.Initialize()?;
 
-	let _old = LOGGER_INSTANCE.set(logger);
+	let _old = LoggerInstance.set(logger);
 
 	Ok(())
 }
@@ -358,7 +358,7 @@ pub fn InitializeLoggerWithRotation(
 
 	logger.Initialize()?;
 
-	let _old = LOGGER_INSTANCE.set(logger);
+	let _old = LoggerInstance.set(logger);
 
 	Ok(())
 }

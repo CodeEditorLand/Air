@@ -21,7 +21,7 @@ use sha2::{Digest, Sha256};
 use crate::{AirError, Result};
 
 /// Maximum file size allowed for indexing (100MB)
-pub const MAX_FILE_SIZE_BYTES:u64 = 100 * 1024 * 1024;
+pub const MaxFileSizeBytes:u64 = 100 * 1024 * 1024;
 
 /// Symbol information extracted from files for VSCode Outline View
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -339,10 +339,10 @@ pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
 
 /// Validate file size against maximum allowed
 pub fn ValidateFileSize(size:u64) -> Result<()> {
-	if size > MAX_FILE_SIZE_BYTES {
+	if size > MaxFileSizeBytes {
 		return Err(AirError::FileSystem(format!(
 			"File size {} exceeds maximum allowed size of {} bytes",
-			size, MAX_FILE_SIZE_BYTES
+			size, MaxFileSizeBytes
 		)));
 	}
 
@@ -351,25 +351,25 @@ pub fn ValidateFileSize(size:u64) -> Result<()> {
 
 /// Check if index size is within sane limits
 pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
-	const MAX_INDEXED_FILES:usize = 1_000_000;
+	const MaxIndexedFiles:usize = 1_000_000;
 
-	const MAX_SYMBOLS:usize = 10_000_000;
+	const MaxSymbols:usize = 10_000_000;
 
-	if index.files.len() > MAX_INDEXED_FILES {
+	if index.files.len() > MaxIndexedFiles {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum file count: {} > {}",
 			index.files.len(),
-			MAX_INDEXED_FILES
+			MaxIndexedFiles
 		)));
 	}
 
 	let total_symbols:usize =
 		index.file_symbols.values().map(|v| v.len()).sum();
 
-	if total_symbols > MAX_SYMBOLS {
+	if total_symbols > MaxSymbols {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum symbol count: {} > {}",
-			total_symbols, MAX_SYMBOLS
+			total_symbols, MaxSymbols
 		)));
 	}
 

@@ -4,7 +4,7 @@
 //!
 //! The low-level gRPC client over `Arc<Mutex<...>>`: `AirClient` with
 //! `new`, `is_connected` and `address`, a `Debug` impl, `IntoRequestExt` and
-//! `DEFAULT_AIR_SERVER_ADDRESS` (`[::1]:50053`). Per-message DTOs live
+//! `DefaultAirServerAddress` (`[::1]:50053`). Per-message DTOs live
 //! one-per-file (`AirMetrics`, `AirStatus`, `DownloadStream`,
 //! `DownloadStreamChunk`, `ExtendedFileInfo`, `FileInfo`, `FileResult`,
 //! `IndexInfo`, `ResourceUsage`, `UpdateInfo`), as do per-domain method impl
@@ -100,7 +100,7 @@ use crate::{
 /// - `50051` - Mountain Vine server
 /// - `50052` - Cocoon Vine server
 /// - `50053` - Air Vine server (this constant)
-pub const DEFAULT_AIR_SERVER_ADDRESS:&str = "[::1]:50053";
+pub const DefaultAirServerAddress:&str = "[::1]:50053";
 
 /// Air gRPC client wrapper.
 ///

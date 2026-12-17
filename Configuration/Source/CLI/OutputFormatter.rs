@@ -21,7 +21,7 @@ use super::ResponseTypes::{
 // Help Messages
 // =============================================================================
 
-pub const HELP_MAIN:&str = r#"
+pub const HelpMain:&str = r#"
 Air 🪁 - Background Daemon for Land Code Editor
 Version: {version}
 
@@ -52,7 +52,7 @@ EXAMPLES:
 Use 'Air help <command>' for more information about a command.
 "#;
 
-pub const HELP_STATUS:&str = r#"
+pub const HelpStatus:&str = r#"
 Show daemon and service status
 
 USAGE:
@@ -69,7 +69,7 @@ EXAMPLES:
     Air status --json
 "#;
 
-pub const HELP_RESTART:&str = r#"
+pub const HelpRestart:&str = r#"
 Restart services
 
 USAGE:
@@ -85,7 +85,7 @@ EXAMPLES:
     Air restart --force
 "#;
 
-pub const HELP_CONFIG:&str = r#"
+pub const HelpConfig:&str = r#"
 Manage configuration
 
 USAGE:
@@ -109,7 +109,7 @@ EXAMPLES:
     Air config show --json
 "#;
 
-pub const HELP_METRICS:&str = r#"
+pub const HelpMetrics:&str = r#"
 View performance metrics
 
 USAGE:
@@ -125,7 +125,7 @@ EXAMPLES:
     Air metrics --json
 "#;
 
-pub const HELP_LOGS:&str = r#"
+pub const HelpLogs:&str = r#"
 View daemon logs
 
 USAGE:
@@ -144,7 +144,7 @@ EXAMPLES:
     Air logs --filter "ERROR" --follow
 "#;
 
-pub const HELP_DEBUG:&str = r#"
+pub const HelpDebug:&str = r#"
 Debug and diagnostics
 
 USAGE:
@@ -310,19 +310,19 @@ impl OutputFormatter {
 	/// Format help message
 	pub fn format_help(topic:Option<&str>, version:&str) -> String {
 		match topic {
-			None => HELP_MAIN.replace("{version}", version),
+			None => HelpMain.replace("{version}", version),
 
-			Some("status") => HELP_STATUS.to_string(),
+			Some("status") => HelpStatus.to_string(),
 
-			Some("restart") => HELP_RESTART.to_string(),
+			Some("restart") => HelpRestart.to_string(),
 
-			Some("config") => HELP_CONFIG.to_string(),
+			Some("config") => HelpConfig.to_string(),
 
-			Some("metrics") => HELP_METRICS.to_string(),
+			Some("metrics") => HelpMetrics.to_string(),
 
-			Some("logs") => HELP_LOGS.to_string(),
+			Some("logs") => HelpLogs.to_string(),
 
-			Some("debug") => HELP_DEBUG.to_string(),
+			Some("debug") => HelpDebug.to_string(),
 
 			_ => {
 				format!(

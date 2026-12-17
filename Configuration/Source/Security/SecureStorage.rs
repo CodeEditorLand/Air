@@ -122,9 +122,9 @@ impl Struct {
 
 		salt:Option<&[u8]>,
 	) -> (Vec<u8>, [u8; 16]) {
-		const N_ITERATIONS:u32 = 100_000;
+		const Iterations:u32 = 100_000;
 
-		const CREDENTIAL_LEN:usize = 32;
+		const CredentialLength:usize = 32;
 
 		let mut key_salt = [0u8; 16];
 
@@ -145,11 +145,11 @@ impl Struct {
 			},
 		}
 
-		let mut key = vec![0u8; CREDENTIAL_LEN];
+		let mut key = vec![0u8; CredentialLength];
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(N_ITERATIONS.max(1))
+			std::num::NonZeroU32::new(Iterations.max(1))
 				.unwrap_or(std::num::NonZeroU32::MIN),
 			&key_salt,
 			password.as_bytes(),
@@ -341,15 +341,15 @@ impl Struct {
 
 	/// Derive a subkey from the master key using PBKDF2
 	fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
-		const N_ITERATIONS:u32 = 10_000;
+		const Iterations:u32 = 10_000;
 
-		const KEY_LEN:usize = 32;
+		const KeyLength:usize = 32;
 
-		let mut subkey = vec![0u8; KEY_LEN];
+		let mut subkey = vec![0u8; KeyLength];
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(N_ITERATIONS.max(1))
+			std::num::NonZeroU32::new(Iterations.max(1))
 				.unwrap_or(std::num::NonZeroU32::MIN),
 			salt,
 			self.master_key.as_slice(),

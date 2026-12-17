@@ -57,7 +57,7 @@ use crate::{
 };
 
 /// Maximum number of parallel indexing operations
-const MAX_PARALLEL_INDEXING:usize = 10;
+const MaxParallelIndexing:usize = 10;
 
 /// File indexer implementation with comprehensive search capabilities
 ///
@@ -120,7 +120,7 @@ impl FileIndexer {
 			file_watcher:Arc::new(Mutex::new(None)),
 
 			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(
-				MAX_PARALLEL_INDEXING,
+				MaxParallelIndexing,
 			)),
 
 			corruption_detected:Arc::new(Mutex::new(false)),
@@ -219,7 +219,7 @@ impl FileIndexer {
 			vec![path.clone()],
 			patterns.clone(),
 			config,
-			MAX_PARALLEL_INDEXING,
+			MaxParallelIndexing,
 		)
 		.await?;
 

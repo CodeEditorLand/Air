@@ -70,7 +70,7 @@ use std::sync::Arc;
 
 use crate::{
 	AirError,
-	Client::AirClient::{AirClient, DEFAULT_AIR_SERVER_ADDRESS},
+	Client::AirClient::{AirClient, DefaultAirServerAddress},
 	dev_log,
 };
 
@@ -106,9 +106,9 @@ impl AirServiceProvider {
 		Ok(Self { client:Arc::new(Client) })
 	}
 
-	/// Connects using [`DEFAULT_AIR_SERVER_ADDRESS`].
+	/// Connects using [`DefaultAirServerAddress`].
 	pub async fn NewDefault() -> Result<Self, AirError> {
-		Self::new(DEFAULT_AIR_SERVER_ADDRESS.to_string()).await
+		Self::new(DefaultAirServerAddress.to_string()).await
 	}
 
 	/// Wraps an existing [`AirClient`] handle. Useful when the gRPC

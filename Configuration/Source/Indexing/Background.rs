@@ -27,7 +27,7 @@ use crate::{
 };
 
 /// Maximum number of parallel watch event processors
-const MAX_WATCH_PROCESSORS:usize = 5;
+const MaxWatchProcessors:usize = 5;
 
 /// Background indexer context containing shared state
 pub struct BackgroundIndexerContext {
@@ -65,7 +65,7 @@ impl BackgroundIndexerContext {
 
 			file_watcher:Arc::new(Mutex::new(None)),
 
-			indexing_semaphore:Arc::new(Semaphore::new(MAX_WATCH_PROCESSORS)),
+			indexing_semaphore:Arc::new(Semaphore::new(MaxWatchProcessors)),
 
 			debounced_handler:Arc::new(Watch::DebouncedEventHandler::new()),
 		}

@@ -20,7 +20,7 @@ use crate::{AirError, Result, dev_log};
 use crate::Indexing::State::CreateState::{FileIndex, FileMetadata};
 
 /// Maximum search results per query (pagination default)
-pub const MAX_SEARCH_RESULTS_DEFAULT:u32 = 100;
+pub const MaxSearchResultsDefault:u32 = 100;
 
 /// Search query with multiple modes
 #[derive(Debug, Clone)]
@@ -175,7 +175,7 @@ pub async fn QueryIndexSearch(
 	let whole_word = query.whole_word;
 
 	let max_results = if query.max_results == 0 {
-		MAX_SEARCH_RESULTS_DEFAULT
+		MaxSearchResultsDefault
 	} else {
 		query.max_results.min(1000) // Cap at 1000 results
 	};
@@ -473,13 +473,13 @@ async fn QueryIndexFuzzy(
 
 		match tokio::fs::read_to_string(file_path).await {
 			Ok(content) => {
-				const MAX_FUZZY_DISTANCE:usize = 2;
+				const MaxFuzzyDistance:usize = 2;
 
 				let matches = FindFuzzyMatches(
 					&content,
 					&query_lower,
 					case_sensitive,
-					MAX_FUZZY_DISTANCE,
+					MaxFuzzyDistance,
 				);
 
 				if !matches.is_empty() {

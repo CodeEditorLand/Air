@@ -8,7 +8,7 @@
 //! `ApplicationState`, `Configuration`, `Daemon`, `Logging`, `Metrics`,
 //! `Tracing`, `Authentication`, `Updates`, `Downloader`, `Indexing`, `Vine`,
 //! `Resilience` (retry, circuit breaker, bulkhead, timeouts), `Security`,
-//! `HealthCheck`, `Plugins`, `CLI`, `Template`, `Assembly`; constants `VERSION`,
+//! `HealthCheck`, `Plugins`, `CLI`, `Template`, `Assembly`; constants `Version`,
 //! `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`, `ProtocolVersion`.
 //!
 //! ## What it refuses
@@ -76,7 +76,7 @@ pub mod Vine;
 /// Air Daemon version information
 ///
 /// Automatically populated from Cargo.toml at build time.
-pub const VERSION:&str = env!("CARGO_PKG_VERSION");
+pub const Version:&str = env!("CARGO_PKG_VERSION");
 
 /// Default configuration file name
 ///

@@ -187,12 +187,12 @@ impl Struct {
 				std::ops::ControlFlow::Continue(())
 			});
 
-			const MAX_CONN_PER_CLIENT:usize = 10;
+			const MaxConnPerClient:usize = 10;
 
-			if ClientConnCount >= MAX_CONN_PER_CLIENT {
+			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
-					ClientID, MAX_CONN_PER_CLIENT
+					ClientID, MaxConnPerClient
 				)));
 			}
 		}
@@ -232,7 +232,7 @@ impl Struct {
 
 		let CurrentTime = Utility::CurrentTimestamp();
 
-		const MAX_HEARTBEAT_INTERVAL:u64 = 120000; // 2 minutes
+		const MaxHeartbeatInterval:u64 = 120000; // 2 minutes
 
 		let mut ClientID = String::new();
 
@@ -240,7 +240,7 @@ impl Struct {
 			ClientID = Connection.ClientID.clone();
 
 			// Validate heartbeat timing
-			if CurrentTime - Connection.LastHeartbeat > MAX_HEARTBEAT_INTERVAL {
+			if CurrentTime - Connection.LastHeartbeat > MaxHeartbeatInterval {
 				dev_log!(
 					"lifecycle",
 					"warn: Long heartbeat interval for connection {}: {}ms",
