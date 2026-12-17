@@ -41,7 +41,7 @@ use super::{
 		UpdateConfig,
 		gRPCConfig,
 	},
-	Schema::generate_schema,
+	Schema::GenerateSchema,
 };
 
 pub struct Struct {
@@ -821,7 +821,7 @@ impl Struct {
 
 	/// Perform schema-based validation
 	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
-		let _schema = generate_schema();
+		let _schema = GenerateSchema();
 
 		// Convert config to JSON for validation
 		let ConfigJSON = serde_json::to_value(config).map_err(|e| {

@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! The low-level gRPC client over `Arc<Mutex<...>>`: `AirClient` with
-//! `new`, `is_connected` and `address`, a `Debug` impl, `IntoRequestExt` and
+//! `new`, `IsConnected` and `address`, a `Debug` impl, `IntoRequestExt` and
 //! `DefaultAirServerAddress` (`[::1]:50053`). Per-message DTOs live
 //! one-per-file (`AirMetrics`, `AirStatus`, `DownloadStream`,
 //! `DownloadStreamChunk`, `ExtendedFileInfo`, `FileInfo`, `FileResult`,
@@ -175,7 +175,7 @@ impl AirClient {
 	}
 
 	/// Whether the client is connected to the Air daemon.
-	pub fn is_connected(&self) -> bool { self.client.is_some() }
+	pub fn IsConnected(&self) -> bool { self.client.is_some() }
 
 	/// Address of the Air daemon.
 	pub fn address(&self) -> &str { &self.address }

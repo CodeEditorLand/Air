@@ -52,7 +52,7 @@ pub struct PluginEventBus {
 impl PluginEventBus {
 	pub fn new() -> Self { Self { handlers:Arc::new(RwLock::new(vec![])) } }
 
-	pub async fn register_handler(&self, handler:Box<dyn PluginEventHandler>) {
+	pub async fn RegisterHandler(&self, handler:Box<dyn PluginEventHandler>) {
 		self.handlers.write().await.push(handler);
 	}
 

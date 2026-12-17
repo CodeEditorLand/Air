@@ -92,7 +92,7 @@ pub enum InstallationStatus {
 }
 
 impl InstallationStatus {
-	pub fn is_cancellable(&self) -> bool {
+	pub fn IsCancellable(&self) -> bool {
 		matches!(
 			self,
 			InstallationStatus::Downloading
@@ -102,11 +102,11 @@ impl InstallationStatus {
 		)
 	}
 
-	pub fn is_error(&self) -> bool {
+	pub fn IsError(&self) -> bool {
 		matches!(self, InstallationStatus::Failed(_))
 	}
 
-	pub fn is_in_progress(&self) -> bool {
+	pub fn IsInProgress(&self) -> bool {
 		matches!(
 			self,
 			InstallationStatus::CheckingPrerequisites

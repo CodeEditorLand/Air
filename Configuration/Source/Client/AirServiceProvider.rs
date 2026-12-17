@@ -128,7 +128,7 @@ impl AirServiceProvider {
 	pub fn Client(&self) -> &Arc<AirClient> { &self.client }
 
 	/// Whether the underlying client is connected.
-	pub fn IsConnected(&self) -> bool { self.client.is_connected() }
+	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }
 
 	/// Address of the Air daemon.
 	pub fn Address(&self) -> &str { self.client.address() }

@@ -88,7 +88,7 @@ impl APIVersionManager {
 	}
 
 	/// Register `version` as compatible if it passes the compatibility check.
-	pub fn register_compatible(&mut self, version:APIVersion) {
+	pub fn RegisterCompatible(&mut self, version:APIVersion) {
 		if self.IsCompatible(&version)
 			&& !self.CompatibleVersions.contains(&version)
 		{

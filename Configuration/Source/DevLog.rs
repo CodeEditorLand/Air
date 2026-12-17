@@ -253,7 +253,7 @@ pub fn EmitOTLPSpan(
 		return;
 	}
 
-	let SpanID = format!("{:016x}", rand_u64());
+	let SpanID = format!("{:016x}", RandomU64());
 
 	let TraceID = GetTraceID().to_string();
 
@@ -342,7 +342,7 @@ pub fn EmitOTLPSpan(
 	});
 }
 
-fn rand_u64() -> u64 {
+fn RandomU64() -> u64 {
 	use std::{
 		collections::hash_map::DefaultHasher,
 		hash::{Hash, Hasher},

@@ -304,7 +304,7 @@ impl Struct {
 		// Derive the subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
 
-		let encrypted_bytes = match standard_decode(cipher_text) {
+		let encrypted_bytes = match StandardDecode(cipher_text) {
 			Ok(bytes) => bytes,
 
 			Err(e) => {
@@ -525,7 +525,7 @@ impl Clone for Struct {
 }
 
 /// Helper function for base64 decoding
-fn standard_decode(input:&str) -> Result<Vec<u8>> {
+fn StandardDecode(input:&str) -> Result<Vec<u8>> {
 	STANDARD
 		.decode(input)
 		.map_err(|e| AirError::Internal(format!("Base64 decode error: {}", e)))

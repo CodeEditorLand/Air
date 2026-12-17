@@ -52,7 +52,7 @@ impl PackageFormat {
 }
 
 /// Detect the current compile-target platform and preferred package format.
-pub fn detect_platform() -> PlatformInfo {
+pub fn DetectPlatform() -> PlatformInfo {
 	let platform = if cfg!(target_os = "windows") {
 		"windows"
 	} else if cfg!(target_os = "macos") {

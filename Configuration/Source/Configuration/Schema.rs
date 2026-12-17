@@ -2,7 +2,7 @@
 //!
 //! ## What this is
 //!
-//! `generate_schema()` returns a Draft-07 JSON Schema describing every field
+//! `GenerateSchema()` returns a Draft-07 JSON Schema describing every field
 //! of `AirConfiguration` (grpc, authentication, updates, downloader, indexing,
 //! logging, performance) with types, enums, ranges and formats; used by
 //! `ConfigurationManager::SchemaValidate` and exportable for editors or CI.
@@ -18,7 +18,7 @@ use serde_json::{Value as JSONValue, json};
 /// The returned object describes every sub-configuration section
 /// (grpc, authentication, updates, downloader, indexing, logging,
 /// performance) with their types, enums, ranges, and formats.
-pub fn generate_schema() -> JSONValue {
+pub fn GenerateSchema() -> JSONValue {
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",
 		"title": "Air Configuration Schema",

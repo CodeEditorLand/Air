@@ -148,7 +148,7 @@ mod Test {
 
 	#[test]
 	fn test_generate_schema() {
-		let schema = Schema::generate_schema();
+		let schema = Schema::GenerateSchema();
 
 		assert!(schema.is_object());
 

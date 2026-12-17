@@ -231,7 +231,7 @@ impl ResilienceOrchestrator {
 
 						Success:false,
 
-						ErrorMessage:Some(self.redact_sensitive_data(&E)),
+						ErrorMessage:Some(self.RedactSensitiveData(&E)),
 					};
 
 					self.retry_manager.PublishRetryEvent(Event);
@@ -252,7 +252,7 @@ impl ResilienceOrchestrator {
 							Attempt + 1,
 							retry_policy.MaxRetries,
 							Delay,
-							self.redact_sensitive_data(&E)
+							self.RedactSensitiveData(&E)
 						);
 
 						tokio::time::sleep(Delay).await;
@@ -268,7 +268,7 @@ impl ResilienceOrchestrator {
 
 	/// Redact sensitive data from error messages before logging/event
 	/// publishing
-	fn redact_sensitive_data(&self, message:&str) -> String {
+	fn RedactSensitiveData(&self, message:&str) -> String {
 		let mut redacted = message.to_string();
 
 		// Redact common patterns - simplified to avoid escaping issues

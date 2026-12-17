@@ -31,7 +31,7 @@ pub struct DaemonStatus {
 
 impl DaemonStatus {
 	/// Get human-readable status description
-	pub fn status_description(&self) -> String {
+	pub fn StatusDescription(&self) -> String {
 		if self.IsRunning {
 			format!("Running (PID: {})", self.PID.unwrap_or(0))
 		} else if self.PIDFileExists {

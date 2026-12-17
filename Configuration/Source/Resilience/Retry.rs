@@ -134,7 +134,7 @@ impl RetryBudget {
 		Self { Attempts:Vec::new(), MaxPerMinute }
 	}
 
-	fn can_retry(&mut self) -> bool {
+	fn CanRetry(&mut self) -> bool {
 		let Now = Instant::now();
 
 		let OneMinuteAgo = Now - Duration::from_secs(60);
@@ -270,7 +270,7 @@ impl RetryManager {
 			service.to_string(),
 			RetryBudget::new(self.Policy.BudgetPerMinute),
 			|_, Budget, _| {
-				Allowed = Budget.can_retry();
+				Allowed = Budget.CanRetry();
 			},
 		);
 

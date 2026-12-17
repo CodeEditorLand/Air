@@ -54,7 +54,7 @@ pub enum InstallationStatus {
 
 impl InstallationStatus {
 	/// Check if the current status allows cancellation
-	pub fn is_cancellable(&self) -> bool {
+	pub fn IsCancellable(&self) -> bool {
 		matches!(
 			self,
 			InstallationStatus::Downloading
@@ -65,12 +65,12 @@ impl InstallationStatus {
 	}
 
 	/// Check if the current status represents an error
-	pub fn is_error(&self) -> bool {
+	pub fn IsError(&self) -> bool {
 		matches!(self, InstallationStatus::Failed(_))
 	}
 
 	/// Check if the current status represents progress
-	pub fn is_in_progress(&self) -> bool {
+	pub fn IsInProgress(&self) -> bool {
 		matches!(
 			self,
 			InstallationStatus::CheckingPrerequisites

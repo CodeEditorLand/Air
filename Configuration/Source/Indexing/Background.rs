@@ -389,7 +389,7 @@ pub async fn StartAll(
 
 	watch_paths:Vec<PathBuf>,
 ) -> Result<(Option<JoinHandle<()>>, Option<JoinHandle<()>>)> {
-	let watcher_handle = if config_watch_enabled(&context) {
+	let watcher_handle = if ConfigWatchEnabled(&context) {
 		match StartFileWatcher(&context, watch_paths).await {
 			Ok(()) => {
 				// Start debounce processor
@@ -435,6 +435,6 @@ pub async fn StopAll(context:&BackgroundIndexerContext) {
 }
 
 /// Check if watching is enabled in configuration
-fn config_watch_enabled(context:&BackgroundIndexerContext) -> bool {
+fn ConfigWatchEnabled(context:&BackgroundIndexerContext) -> bool {
 	context.app_state.Configuration.Indexing.Enabled
 }

@@ -116,7 +116,7 @@ impl UpdateManager {
 		))?;
 
 		// Determine platform-specific configuration
-		let PlatformConfig = Self::detect_platform();
+		let PlatformConfig = Self::DetectPlatform();
 
 		let PlatformConfigClone = PlatformConfig.clone();
 
@@ -207,7 +207,7 @@ impl UpdateManager {
 	}
 
 	/// Detect the current platform and configure platform-specific settings
-	fn detect_platform() -> PlatformConfig {
+	fn DetectPlatform() -> PlatformConfig {
 		let platform = if cfg!(target_os = "windows") {
 			"windows"
 		} else if cfg!(target_os = "macos") {
