@@ -1,4 +1,14 @@
-//! Inter-plugin message: sender, receiver, action, data, and timestamp.
+//! # Air::Plugins::PluginMessage: an inter-plugin message
+//!
+//! ## What this is
+//!
+//! The serializable message exchanged between plugins: id, sender, receiver,
+//! action, JSON data and UTC timestamp, with a `new` constructor.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the event bus
+//!   owns delivery.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};

@@ -1,8 +1,15 @@
-//! `AirClient::CheckForUpdates` - queries the Air daemon's
-//! `UpdateService` for available updates on the given channel.
+//! # Air::Client::AirClient::CheckForUpdates: query for updates
 //!
-//! Maps the wire response into [`UpdateInfo::Struct`]. tonic transport /
-//! status failures surface as [`AirError::Network`].
+//! ## What this is
+//!
+//! Queries `UpdateService` for available updates on a channel
+//! (`stable`/`beta`/`nightly`) and maps the wire response into
+//! `UpdateInfo::Struct`.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; tonic transport or
+//!   status failures return `AirError::Network`.
 
 use tonic::Request;
 

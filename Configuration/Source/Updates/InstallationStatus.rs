@@ -1,7 +1,14 @@
-//! Installation status with detailed state tracking.
+//! # Air::Updates::InstallationStatus: update lifecycle state
 //!
-//! Models the complete lifecycle of an update operation from initial
-//! check through download, verification, installation, and rollback.
+//! ## What this is
+//!
+//! The serializable installation status enum modelling the complete update
+//! lifecycle from check through download, signature/checksum verification,
+//! staging, backup, install and rollback.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a status enum; the updater owns transitions.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,9 +1,15 @@
-//! Compile-time platform/architecture detection for update packaging.
+//! # Air::Updates::PlatformDetect: compile-time platform detection
 //!
-//! `detect_platform()` returns a `PlatformInfo` describing the current OS,
-//! CPU architecture, and the appropriate package format for update binaries.
-//! All values are resolved with `cfg!` at compile time so there is no runtime
-//! overhead and the logic is testable per target triple.
+//! ## What this is
+//!
+//! `PlatformInfo` and `PackageFormat` resolved with `cfg!` at compile time
+//! (OS, CPU arch, package format and extension) for choosing an update
+//! package format with no runtime overhead.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is compile-time detection; unsupported targets
+//!   map to the format the cfg arms name.
 
 /// Resolved platform description used to choose an update package format.
 #[derive(Debug, Clone)]

@@ -1,4 +1,15 @@
-//! Sensitive data filter for log sanitization.
+//! # Air::Logging::SensitiveDataFilter: log sanitization
+//!
+//! ## What this is
+//!
+//! The regex-based redaction filter for log output: default patterns for
+//! password/token/secret/api-key/Bearer/credential values, plus custom
+//! patterns from `SensitiveDataConfig`, with an enabled switch.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: an invalid custom regex is skipped at construction
+//!   rather than panicking.
 
 use std::sync::Arc;
 

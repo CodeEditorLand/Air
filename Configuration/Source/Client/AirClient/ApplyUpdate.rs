@@ -1,9 +1,14 @@
-//! `AirClient::ApplyUpdate` - applies a previously-downloaded update
-//! package via the Air daemon's `UpdateService`.
+//! # Air::Client::AirClient::ApplyUpdate: apply a downloaded update
 //!
-//! `response.success == true` → `Ok(())`. `response.success == false` →
-//! [`AirError::Internal`] carrying the server-side error string. tonic
-//! transport / status failures surface as [`AirError::Network`].
+//! ## What this is
+//!
+//! Applies a previously downloaded update package through `UpdateService`;
+//! `response.success` maps to `Ok(())`.
+//!
+//! ## What it refuses
+//!
+//! - A server-side failure: `success == false` returns `AirError::Internal`
+//!   carrying the error string; tonic failures return `AirError::Network`.
 
 use tonic::Request;
 

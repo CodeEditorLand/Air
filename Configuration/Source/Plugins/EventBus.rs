@@ -1,8 +1,16 @@
-//! Plugin event bus: publish/subscribe channel for plugin lifecycle events.
+//! # Air::Plugins::EventBus: plugin lifecycle pub/sub
 //!
-//! Handlers register via `register_handler` and receive every subsequent
-//! `emit` call. Errors from individual handlers are logged but do not abort
-//! delivery to other handlers.
+//! ## What this is
+//!
+//! The plugin event bus: `PluginEvent` variants (`Loaded`, `Started`,
+//! `Stopped`, `Unloaded`, `Error`, `Message`, `ConfigChanged`), the async
+//! `PluginEventHandler` trait and registration/emit; handlers receive every
+//! subsequent emit.
+//!
+//! ## What it refuses
+//!
+//! - A failing handler: its error is logged but does not abort delivery to
+//!   other handlers.
 
 use std::sync::Arc;
 

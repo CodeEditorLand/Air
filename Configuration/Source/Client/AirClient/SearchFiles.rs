@@ -1,11 +1,15 @@
-//! `AirClient::SearchFiles` - issues a content / path search against the
-//! Air daemon's `IndexingService` index.
+//! # Air::Client::AirClient::SearchFiles: search the index
 //!
-//! Returns an empty vector on success: the underlying
-//! `SearchFilesResponse` does not yet carry per-hit detail in the live
-//! proto, so the response is structural-only and downstream callers that
-//! need hits should consume `IndexInfo::Struct` or wait for the schema to
-//! grow per-hit fields.
+//! ## What this is
+//!
+//! Issues a content/path search against `IndexingService`; currently returns
+//! an empty vector on success because `SearchFilesResponse` carries no
+//! per-hit detail in the live proto.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

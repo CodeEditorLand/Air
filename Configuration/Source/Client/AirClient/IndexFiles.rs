@@ -1,7 +1,15 @@
-//! `AirClient::IndexFiles` - drives the Air daemon's `IndexingService`
-//! over a directory tree. Filters by include / exclude glob patterns and
-//! bounds recursion depth so a stray request can't walk the entire
-//! filesystem.
+//! # Air::Client::AirClient::IndexFiles: index a directory tree
+//!
+//! ## What this is
+//!
+//! Drives `IndexingService` over a directory tree with include/exclude glob
+//! filters and a recursion bound (`max_depth` 0 indexes only the root path),
+//! so a stray request cannot walk the whole filesystem.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

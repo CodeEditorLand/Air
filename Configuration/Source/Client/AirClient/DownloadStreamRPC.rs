@@ -1,13 +1,16 @@
-//! `AirClient::DownloadStream` - initiates a streaming download from the
-//! Air daemon's `DownloaderService` and returns a [`DownloadStream::Struct`]
-//! that yields chunks via `.next().await`.
+//! # Air::Client::AirClient::DownloadStreamRPC: start a streaming download
 //!
-//! Unlike [`AirClient::DownloadFile`], the gRPC call returns immediately
-//! after the server accepts the request; bytes flow as
-//! [`DownloadStreamChunk::Struct`] items the caller pumps until
-//! `chunk.completed == true`. Suitable for large files where the caller
-//! wants to surface progress or stream into a sink without an intermediate
-//! `Vec<u8>` buffer.
+//! ## What this is
+//!
+//! Initiates a streaming download through `DownloaderService` and returns a
+//! `DownloadStream::Struct` yielding chunks via `.next().await` until
+//! `chunk.completed == true`; the call returns as soon as the server accepts
+//! it, suitable for large files without an intermediate buffer.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use std::collections::HashMap;
 

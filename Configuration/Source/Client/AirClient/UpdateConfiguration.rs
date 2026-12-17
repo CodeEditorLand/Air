@@ -1,6 +1,15 @@
-//! `AirClient::UpdateConfiguration` - applies a partial configuration
-//! patch to the named section. Sends only the keys the caller wants to
-//! change; the daemon merges over the existing section.
+//! # Air::Client::AirClient::UpdateConfiguration: patch a section
+//!
+//! ## What this is
+//!
+//! Applies a partial configuration patch to a named section: only the keys
+//! the caller wants to change are sent and the daemon merges over the
+//! existing section.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use std::collections::HashMap;
 

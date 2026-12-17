@@ -1,9 +1,15 @@
-//! `AirClient::GetConfiguration` - reads back the daemon's current
-//! configuration for a named section.
+//! # Air::Client::AirClient::GetConfiguration: read a section
 //!
-//! Sections are daemon-defined; canonical names include `"grpc"`,
-//! `"authentication"`, `"updates"`. Returns the raw key → value map; the
-//! caller parses individual entries.
+//! ## What this is
+//!
+//! Reads back the daemon's current configuration for a named section
+//! (canonical names `"grpc"`, `"authentication"`, `"updates"`) as a raw
+//! key → value map; the caller parses entries.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use std::collections::HashMap;
 
