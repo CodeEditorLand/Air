@@ -53,35 +53,18 @@ impl AirClient {
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
 				let Metrics = AirMetrics::Struct {
-					memory_usage_mb:Response
-						.metrics
-						.get("memory_usage_mb")
-						.and_then(|S| S.parse::<f64>().ok())
-						.unwrap_or(0.0),
+					memory_usage_mb:A!(Metric(Response.metrics, "memory_usage_mb")),
 
-					cpu_usage_percent:Response
-						.metrics
-						.get("cpu_usage_percent")
-						.and_then(|S| S.parse::<f64>().ok())
-						.unwrap_or(0.0),
+					cpu_usage_percent:A!(Metric(Response.metrics, "cpu_usage_percent")),
 
-					network_usage_mbps:Response
-						.metrics
-						.get("network_usage_mbps")
-						.and_then(|S| S.parse::<f64>().ok())
-						.unwrap_or(0.0),
+					network_usage_mbps:A!(Metric(Response.metrics, "network_usage_mbps")),
 
-					disk_usage_mb:Response
-						.metrics
-						.get("disk_usage_mb")
-						.and_then(|S| S.parse::<f64>().ok())
-						.unwrap_or(0.0),
+					disk_usage_mb:A!(Metric(Response.metrics, "disk_usage_mb")),
 
-					average_response_time:Response
-						.metrics
-						.get("average_response_time")
-						.and_then(|S| S.parse::<f64>().ok())
-						.unwrap_or(0.0),
+					average_response_time:A!(Metric(
+						Response.metrics,
+						"average_response_time"
+					)),
 				};
 
 				Ok(Metrics)

@@ -2,15 +2,20 @@
 //!
 //! ## What this is
 //!
-//! The local `A!` lexicon for Air's typed error conversions and nanosecond
-//! clock. Air's `AirError` variants take a formatted message, not a bare
-//! `String`, so the shared `Try`/`Context` String policy cannot name them.
+//! The local `A!` lexicon for Air's typed error conversions, nanosecond clock
+//! and wire-metric parsing. Air's `AirError` variants take a formatted
+//! message, not a bare `String`, so the shared `Try`/`Context` String policy
+//! cannot name them; the metrics map is `HashMap<String, String>`, not
+//! `serde_json::Value`, so the shared `Texted`/`Numbered` atoms cannot name
+//! it either.
 //!
 //! ## Why it exists
 //!
 //! Air wraps `std::io`/`serde`/`tokio` errors into `AirError::{Internal,
 //! Configuration, FileSystem, Network, Authentication}` at hundreds of call
-//! sites; each variant's shape is declared once here.
+//! sites; each variant's shape is declared once here. The daemon ships its
+//! metrics as string-valued pairs, so one `Metric` shape owns the
+//! parse-or-zero rule.
 //!
 //! ## What it refuses
 //!
@@ -52,5 +57,9 @@ L! {
 
 	shape Nanoseconds(Value) = quote {
 		(#Value).duration_since(::std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()
+	};
+
+	shape Metric(Value, Key) = quote {
+		(#Value).get(#Key).and_then(|Each| Each.parse::<f64>().ok()).unwrap_or(0.0)
 	};
 }
