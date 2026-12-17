@@ -1,66 +1,15 @@
-//! # StoreEntry
+//! # Air::Indexing::Store::StoreEntry: persist the file index
 //!
-//! ## File: Indexing/Store/StoreEntry.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Saves and loads the `FileIndex` as `file_index.json` with atomic
+//! temp-file writes, integrity validation, automatic backup of corrupted
+//! indexes and path-traversal protection.
 //!
-//! Provides index storage functionality for the File Indexer service,
-//! handling serialization and persistence of the file index to disk.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Store the file index to disk with atomic writes and corruption recovery
-//! mechanisms.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Load index from disk with validation
-//! - Backup corrupted indexes automatically
-//! - Atomic writes using temp files
-//! - Index integrity verification
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `serde_json` - JSON serialization/deserialization
-//! - `tokio` - Async file I/O operations
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `super::super::FileIndex` - Index structure definitions
-//! - `super::super::State::CreateState` - State creation utilities
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's index storage in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Atomic writes prevent partial index corruption
-//! - Permission checking on index directory
-//! - Path traversal protection
-//!
-//! ## Performance Considerations
-//!
-//! - Temp file pattern for atomic writes
-//! - Lazy loading of in-memory index
-//! - Efficient serialization with serde
-//!
-//! ## Error Handling Strategy
-//!
-//! Storage operations return detailed error messages for failures and
-//! automatically backup corrupted indexes when loading fails.
-//!
-//! ## Thread Safety
-//!
-//! Storage operations use async file I/O and return results that can be
-//! safely merged into shared Ar c<RwLock<>> state.
+//! - Partial or corrupted index files: atomic writes prevent them, and a
+//!   failed load backs up the corrupt file and returns a `Result` error.
 
 use std::path::{Path, PathBuf};
 

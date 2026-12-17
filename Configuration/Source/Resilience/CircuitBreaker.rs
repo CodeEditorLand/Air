@@ -1,9 +1,15 @@
-//! Circuit breaker for fault isolation with state consistency
-//! validation and event publishing.
+//! # Air::Resilience::CircuitBreaker: fault isolation
 //!
-//! Tracks failures/successes, transitions between `Closed` → `Open` →
-//! `HalfOpen` → `Closed`, and publishes `CircuitEvent` on every
-//! transition for telemetry subscribers.
+//! ## What this is
+//!
+//! Tracks failures and successes, transitions `Closed` → `Open` → `HalfOpen`
+//! → `Closed`, validates state consistency and publishes `CircuitEvent` on
+//! every transition for telemetry subscribers.
+//!
+//! ## What it refuses
+//!
+//! - Calls while open: rejected until the recovery timeout allows a
+//!   half-open probe.
 
 use std::{
 	sync::Arc,

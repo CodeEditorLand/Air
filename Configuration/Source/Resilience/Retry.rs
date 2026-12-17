@@ -1,13 +1,16 @@
-//! Exponential-backoff retry logic with jitter and budget management.
+//! # Air::Resilience::Retry: backoff retry with jitter and budgets
 //!
-//! Three cooperating types:
-//! - `ErrorClass` - classifies errors so `RetryManager` can pick the right
-//!   delay strategy (transient, rate-limited, server error, non-retryable).
-//! - `RetryPolicy` - configurable max-attempts, intervals, backoff multiplier,
-//!   jitter factor, and a per-service call budget.
-//! - `RetryManager` - applies the policy: computes delays, tracks per-service
-//!   budgets, classifies errors, and publishes `RetryEvent` to a broadcast
-//!   channel for telemetry subscribers.
+//! ## What this is
+//!
+//! Three cooperating types: `ErrorClass` (transient, rate-limited, server
+//! error, non-retryable), `RetryPolicy` (attempts, intervals, multiplier,
+//! jitter, per-service budget) and `RetryManager` (computes delays, tracks
+//! budgets, classifies errors and publishes `RetryEvent` for telemetry).
+//!
+//! ## What it refuses
+//!
+//! - Non-retryable errors and exhausted budgets: no further retry is
+//!   scheduled.
 
 use std::{
 	collections::HashMap,

@@ -1,68 +1,15 @@
-//! # UpdateState
+//! # Air::Indexing::State::UpdateState: update index state
 //!
-//! ## File: Indexing/State/UpdateState.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Adds, removes and updates files, symbols and content entries in the file
+//! index and keeps version and checksum current; designed to run inside
+//! `RwLock` write guards.
 //!
-//! Provides state update operations for the File Indexer service, handling
-//! modification of index structures including adding, removing, and updating
-//! entries in the file index.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Update file index state by adding/removing files, symbols, and content
-//! entries in a thread-safe manner.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Remove deleted files from all indexes
-//! - Update symbol index with new symbol locations
-//! - Update content index with new file paths
-//! - Maintain index version and checksum on updates
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `tokio` - Async runtime for update operations
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `super::CreateState` - State structure definitions
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Scan::ScanDirectory` - Updates index after directory scan
-//! - `Indexing::Scan::ScanFile` - Updates index after file scan
-//! - `Indexing::Store::UpdateIndex` - Incremental index updates
-//! - `Indexing::Watch::WatchFile` - Updates index on file changes
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's index update operations in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Thread-safe updates prevent race conditions
-//! - Path validation before state updates
-//! - Size limits enforced on all update operations
-//!
-//! ## Performance Considerations
-//!
-//! - Incremental updates minimize reindexing
-//! - Batch updates for multiple files
-//! - Efficient hash lookups for O(1) updates
-//!
-//! ## Error Handling Strategy
-//!
-//! Update operations silently fail on missing keys (idempotent) and
-//! propagate errors for I/O failures or invalid state transitions.
-//!
-//! ## Thread Safety
-//!
-//! All update operations are designed to work within RwLock write
-//! guards and should be called while holding appropriate locks.
+//! - Missing keys are ignored idempotently; I/O failures and invalid state
+//!   transitions return `Result` errors.
 
 use std::path::PathBuf;
 

@@ -1,4 +1,15 @@
-//! Context-aware logger for structured logging.
+//! # Air::Logging::ContextLogger: context-aware structured logger
+//!
+//! ## What this is
+//!
+//! Configures the tracing subscriber with JSON output, rolling files from
+//! `LogRotationConfig`, request/trace context from `LogContext` and
+//! redaction via `SensitiveDataFilter`/`SensitiveDataConfig`.
+//!
+//! ## What it refuses
+//!
+//! - Unsanitized output: messages pass through the sensitive-data filter;
+//!   invalid rotation configuration returns a `Result` error.
 
 use std::{
 	path::Path,

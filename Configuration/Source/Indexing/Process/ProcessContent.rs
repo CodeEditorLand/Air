@@ -1,63 +1,15 @@
-//! # ProcessContent
+//! # Air::Indexing::Process::ProcessContent: encoding, MIME and tokens
 //!
-//! ## File: Indexing/Process/ProcessContent.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Content processing for indexing: BOM-based encoding detection (UTF-8/16/32,
+//! ASCII), MIME type and language detection, and tokenization for search.
 //!
-//! Provides content processing functionality for the File Indexer service,
-//! handling encoding detection, MIME type detection, and content tokenization.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Process file content for indexing by detecting encoding, mime types, and
-//! tokenizing text for search operations.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - File encoding detection (UTF-8, UTF-16, ASCII)
-//! - MIME type detection from extensions and content
-//! - Content tokenization for search indexing
-//! - Language detection for code analysis
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - None (uses std library)
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Scan::ScanFile` - Content processing during file scan
-//! - `Indexing::Store::StoreEntry` - Index storage operations
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's content processing in
-//! `src/vs/base/node/encoding/`
-//!
-//! ## Security Considerations
-//!
-//! - Safe BOM marker detection
-//! - Null byte filtering
-//! - Length limits on processed content
-//!
-//! ## Performance Considerations
-//!
-//! - Efficient tokenization with minimal allocations
-//! - Early termination for binary files
-//! - Lazy content evaluation
-//!
-//! ## Error Handling Strategy
-//!
-//! Content processing functions return Option or safe defaults when
-//! detection fails, rather than errors, to allow indexing to continue.
-//!
-//! ## Thread Safety
-//!
-//! Content processing functions are pure and safe to call from
-//! parallel indexing tasks.
+//! - Detection failures: return `Option` or safe defaults rather than errors
+//!   so indexing continues; binary content is terminated early and length
+//!   limits apply.
 
 use std::path::PathBuf;
 

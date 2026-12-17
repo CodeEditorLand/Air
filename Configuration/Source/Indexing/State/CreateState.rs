@@ -1,68 +1,15 @@
-//! # CreateState
+//! # Air::Indexing::State::CreateState: construct index state
 //!
-//! ## File: Indexing/State/CreateState.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Creates and initialises index structures (`FileIndex`, `FileMetadata`,
+//! `SymbolInfo`), index version strings and checksums, empty indexes and
+//! backup of corrupted ones.
 //!
-//! Provides state creation functions for the File Indexer service, including
-//! the construction of index entries, symbols, and related data structures
-//! used throughout the indexing system.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Create and initialize index state structures including FileIndex,
-//! FileMetadata, SymbolInfo, and related types.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Generate index version strings
-//! - Calculate index checksums for integrity verification
-//! - Create new empty indexes
-//! - Backup corrupted indexes
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `chrono` - Timestamp generation for index metadata
-//! - `sha2` - Checksum calculation for index integrity
-//! - `serde` - Serialization/deserialization of index structures
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Store::StoreEntry` - Creates entries for index storage
-//! - `Indexing::Store::UpdateIndex` - Updates index state
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's indexer state creation in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Checksums prevent tampering with index data
-//! - Version tracking enables corruption detection
-//! - Path traversal protection applied during validation
-//!
-//! ## Performance Considerations
-//!
-//! - Lightweight state creation operations
-//! - Hash calculations are amortized across index operations
-//! - Memory-efficient data structures for large indexes
-//!
-//! ## Error Handling Strategy
-//!
-//! State creation operations use result types and propagate errors up
-//! with clear messages about what failed during creation or validation.
-//!
-//! ## Thread Safety
-//!
-//! State structures are designed to be moved into Arc<RwLock<>> for
-//! thread-safe shared access across indexing and search operations.
+//! - Corrupt or tampered indexes: checksums and version tracking detect
+//!   them; creation errors propagate as `Result` with a clear message.
 
 use std::{collections::HashMap, path::PathBuf};
 #[cfg(unix)]

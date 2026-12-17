@@ -1,9 +1,15 @@
-//! Resilience orchestrator combining all resilience patterns.
+//! # Air::Resilience::ResilienceOrchestrator: combined resilience
 //!
-//! Owns a `RetryManager`, a set of `CircuitBreaker`s, and a set of
-//! `BulkheadExecutor`s, all keyed by service name. `ExecuteResilient`
-//! is the main entry point — it validates configuration, checks the
-//! circuit, acquires a bulkhead permit, and retries with adaptive delay.
+//! ## What this is
+//!
+//! Owns a `RetryManager`, `CircuitBreaker`s and `BulkheadExecutor`s keyed by
+//! service name; `ExecuteResilient` validates configuration, checks the
+//! circuit, acquires a bulkhead permit and retries with adaptive delay.
+//!
+//! ## What it refuses
+//!
+//! - Open circuits, exhausted bulkheads and invalid configurations: the
+//!   call is rejected or timed out rather than executed unbounded.
 
 use std::{sync::Arc, time::Duration};
 

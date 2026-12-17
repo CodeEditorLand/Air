@@ -1,67 +1,15 @@
-//! # StartWatcher
+//! # Air::Indexing::Background::StartWatcher: watcher and re-index tasks
 //!
-//! ## File: Indexing/Background/StartWatcher.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Starts and manages the file watcher and periodic background re-indexing
+//! tasks, with event debouncing and task cleanup; tasks log errors and keep
+//! running, using `Arc` and async/await for shared state.
 //!
-//! Provides background task management for the File Indexer service,
-//! handling file watching startup and periodic indexing tasks.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Start and manage background file watcher and periodic indexing tasks
-//! for the indexing service.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - File watcher initialization and lifecycle management
-//! - Periodic background re-indexing
-//! - Watcher event debouncing
-//! - Background task cleanup
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `notify` - File system watching
-//! - `tokio` - Async runtime for background tasks
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `crate::ApplicationState::ApplicationState` - Application state
-//! - `super::super::FileIndexer` - Main file indexer
-//! - `super::WatchFile` - File watching operations
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's background services in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Path validation before watching
-//! - Watch path limits enforcement
-//! - Permission checking on watch paths
-//!
-//! ## Performance Considerations
-//!
-//! - Event debouncing prevents excessive re-indexing
-//! - Parallel processing of file changes
-//! - Efficient background task scheduling
-//!
-//! ## Error Handling Strategy
-//!
-//! Background tasks log errors and continue running, ensuring
-//! temporary failures don't stop the indexing service.
-//!
-//! ## Thread Safety
-//!
-//! Background tasks use Arc for shared state and async/await
-//! for safe concurrent operations.
+//! - Unvalidated or unpermitted watch paths: path validation, watch-path
+//!   limits and permission checks apply before watching.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 

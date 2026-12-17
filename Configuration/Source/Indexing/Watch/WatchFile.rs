@@ -1,68 +1,16 @@
-//! # WatchFile
+//! # Air::Indexing::Watch::WatchFile: incremental watch events
 //!
-//! ## File: Indexing/Watch/WatchFile.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Handles file system create, modify, delete and directory-change events for
+//! incremental index updates, with debouncing and async handling under write
+//! locks on shared state.
 //!
-//! Provides file watching functionality for the File Indexer service,
-//! handling file system events for incremental index updates.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Handle file system change events and trigger index updates for
-//! created, modified, and deleted files.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - File creation event handling
-//! - File modification event handling
-//! - File deletion event handling
-//! - Directory change event handling
-//! - Event debouncing for rapid changes
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `notify` - File system watching
-//! - `tokio` - Async runtime for event handling
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `super::super::FileIndex` - Index structure definitions
-//! - `super::super::Store::UpdateIndex` - Index update operations
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Background::StartWatcher` - Watcher setup and management
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's file watching in
-//! `src/vs/base/node/watcher/`
-//!
-//! ## Security Considerations
-//!
-//! - Path validation before watching
-//! - Symbolic link following disabled
-//! - Permission checking on watch paths
-//!
-//! ## Performance Considerations
-//!
-//! - Event debouncing prevents excessive updates
-//! - Batch processing of multiple events
-//! - Efficient event filtering
-//!
-//! ## Error Handling Strategy
-//!
-//! Event operations log warnings for individual errors and continue,
-//! ensuring a single event failure doesn't stop the watcher.
-//!
-//! ## Thread Safety
-//!
-//! Event handlers acquire write locks on shared state and process
-//! events asynchronously to avoid blocking the watcher loop.
+//! - Unvalidated paths and symlinks: path validation and permission checks
+//!   apply and symlink following is disabled; a single event failure is
+//!   logged and does not stop the watcher.
 
 use std::path::PathBuf;
 

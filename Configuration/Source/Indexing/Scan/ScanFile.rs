@@ -1,74 +1,15 @@
-//! # ScanFile
+//! # Air::Indexing::Scan::ScanFile: scan one file for indexing
 //!
-//! ## File: Indexing/Scan/ScanFile.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Reads one file, validates access and size, detects encoding, language and
+//! MIME type, extracts symbols and returns a `FileMetadata` result suitable
+//! for merging into shared state from parallel scans.
 //!
-//! Provides individual file scanning functionality for the File Indexer
-//! service, handling reading, metadata extraction, and categorization of files
-//! for indexing.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Scan individual files to extract metadata, content, and prepare them for
-//! indexing operations.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - File access validation and permission checking
-//! - Encoding detection for text files
-//! - Language detection for code files
-//! - File size validation
-//! - Symbolic link detection
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `tokio` - Async file I/O operations
-//! - `sha2` - Checksum calculation for file integrity
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `crate::Configuration::AirConfiguration::IndexingConfig` - Indexing
-//!   configuration
-//! - `super::super::State::CreateState` - State structure definitions
-//! - `super::Process::ProcessContent` - Content processing operations
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Scan::ScanDirectory` - Batch file processing
-//! - `Indexing::Watch::WatchFile` - Individual file change handling
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's file scanning in
-//! `src/vs/workbench/services/files/`
-//!
-//! ## Security Considerations
-//!
-//! - Path canonicalization before access
-//! - File size limits enforced
-//! - Timeout protection for I/O operations
-//! - Permission checking before reads
-//!
-//! ## Performance Considerations
-//!
-//! - Asynchronous file reading
-//! - Batch processing operations
-//! - Memory-efficient streaming for large files
-//! - Cached metadata when available
-//!
-//! ## Error Handling Strategy
-//!
-//! File scanning returns Results with detailed error messages about
-//! why a file cannot be scanned or accessed. Errors are logged and
-//! individual file failures don't halt batch operations.
-//!
-//! ## Thread Safety
-//!
-//! File scanning operations are designed for parallel execution and
+//! - Unreadable, oversized or symlinked files: returned as `Result` errors
+//!   with the reason; one failure does not halt a batch.
 use std::{
 	path::PathBuf,
 	time::{Duration, Instant},

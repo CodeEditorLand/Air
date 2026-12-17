@@ -1,67 +1,15 @@
-//! # ParseTypeScript
+//! # Air::Indexing::Language::ParseTypeScript: TS/JS symbol extraction
 //!
-//! ## File: Indexing/Language/ParseTypeScript.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Extracts TypeScript/JavaScript symbols from source for Outline View and
+//! Go to Symbol: classes, interfaces, functions, arrow functions, `const`/
+//! `let`/`var`, types and enums, with line/column and kind.
 //!
-//! Provides TypeScript/JavaScript-specific symbol extraction functionality for
-//! the File Indexer service, identifying TS/JS language constructs like
-//! classes, interfaces, functions, constants, and types.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Extract TypeScript/JavaScript code symbols from source files for VSCode
-//! Outline View and Go to Symbol features.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Extract class definitions
-//! - Extract interface definitions
-//! - Extract function declarations
-//! - Extract arrow functions
-//! - Extract variable declarations (const, let, var)
-//! - Extract type definitions
-//! - Extract enum definitions
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - None (uses std library)
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `super::super::SymbolInfo` - Symbol structure definitions
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Process::ExtractSymbols` - Language routing
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's TypeScript symbol extraction in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Line-by-line parsing without eval
-//! - No code execution during extraction
-//! - Safe string handling
-//!
-//! ## Performance Considerations
-//!
-//! - Efficient line-based parsing
-//! - Minimal allocations per file
-//! - Early termination for non-TS/JS files
-//!
-//! ## Error Handling Strategy
-//!
-//! Symbol extraction returns empty vectors on parse errors rather than
-//! failures, allowing indexing to continue for other files.
-//!
-//! ## Thread Safety
-//!
-//! Symbol extraction functions are pure and safe to call from
-//! parallel indexing tasks.
+//! - Parse errors: returns an empty vector rather than failing; pure
+//!   line-based parsing, no code execution or `eval`.
 
 use std::path::PathBuf;
 

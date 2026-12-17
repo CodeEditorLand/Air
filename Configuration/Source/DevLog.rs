@@ -1,44 +1,17 @@
-//! # DevLog - Tag-filtered development logging
+//! # Air::DevLog: tag-filtered development logging
 //!
-//! Controlled by `Trace` environment variable.
-//! The same tags work in Mountain (Rust), Air (Rust), Wind/Sky (TypeScript).
+//! ## What this is
 //!
-//! ## Usage
-//! ```bash
-//! Trace=lifecycle,grpc ./Air          # only lifecycle + gRPC
-//! Trace=all ./Air                     # everything
-//! Trace=short ./Air                   # everything, compressed + deduped
-//! Trace=indexing,http ./Air           # indexing + HTTP
-//! ./Air                                      # nothing (silent daemon)
-//! ```
+//! `dev_log!` logging controlled by the `Trace` environment variable
+//! (`Trace=lifecycle,grpc`, `all`, `short` compressed/deduped, or per-tag);
+//! the same tags work in Mountain, Air and Wind/Sky. Tags cover `vfs`, `ipc`,
+//! `config`, `lifecycle`, `storage`, `extensions`, `update`, `grpc`,
+//! `indexing`, `http`, `daemon`, `security`, `metrics`, `air`, `resilience`
+//! and `bootstrap`.
 //!
-//! ## Short Mode
+//! ## What it refuses
 //!
-//! `Trace=short` enables all tags but compresses output:
-//! - Long app-data paths aliased to `$APP`
-//! - Consecutive duplicate messages counted (`(x14)` suffix)
-//! - Rust log targets compressed (`D::Binary::Main::Entry` → `Entry`)
-//!
-//! ## Tags (Air daemon tags)
-//!
-//! | Tag           | Scope                                               |
-//! |---------------|-----------------------------------------------------|
-//! | `vfs`         | File stat, read, write, readdir, mkdir, delete, copy|
-//! | `ipc`         | IPC routing: invoke dispatch, channel calls          |
-//! | `config`      | Configuration get/set, env paths, workbench config   |
-//! | `lifecycle`   | Startup, shutdown, phases, window events             |
-//! | `storage`     | Storage get/set/delete, items, optimize              |
-//! | `extensions`  | Extension scanning, activation, management           |
-//! | `update`      | Update service: check, download, apply               |
-//! | `grpc`        | gRPC/Vine: server, client, connections               |
-//! | `indexing`    | File system indexing, symbol extraction, watching    |
-//! | `http`        | HTTP client requests, responses, retries             |
-//! | `daemon`      | Daemon lifecycle, lock management, signals           |
-//! | `security`    | Rate limiting, checksums, secure storage             |
-//! | `metrics`     | Prometheus-style metrics collection                  |
-//! | `air`         | Air tracing, telemetry, OTLP emission                |
-//! | `resilience`  | Retry policies, circuit breakers, timeouts           |
-//! | `bootstrap`   | Effect-TS bootstrap stages                           |
+//! - Output when `Trace` is unset: the daemon stays silent.
 
 use std::sync::{Mutex, OnceLock};
 

@@ -1,71 +1,15 @@
-//! # UpdateIndex
+//! # Air::Indexing::Store::UpdateIndex: incremental index updates
 //!
-//! ## File: Indexing/Store/UpdateIndex.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Updates the file index in response to watch events and manual triggers:
+//! incremental file updates, deletions, content re-indexing, symbol index
+//! updates and automatic persistence under write locks.
 //!
-//! Provides index update functionality for the File Indexer service,
-//! handling incremental updates to the index from file watching and
-//! manual trigger events.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Update the file index in response to file system changes, maintaining
-//! consistency between the in-memory index and the disk storage.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Incremental file updates
-//! - File deletion handling
-//! - Index content re-indexing
-//! - Symbol index updates
-//! - Automatic index persistence
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `tokio` - Async file I/O operations
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `super::super::FileIndex` - Index structure definitions
-//! - `super::StoreEntry` - Index storage operations
-//! - `super::ScanFile` - File scanning operations
-//! - `super::UpdateState` - State update functions
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Watch::WatchFile` - File watcher event handlers
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's incremental indexing in
-//! `src/vs/workbench/services/search/common/`
-//!
-//! ## Security Considerations
-//!
-//! - Path validation before updates
-//! - File size limits enforced
-//! - Symbolic link handling
-//!
-//! ## Performance Considerations
-//!
-//! - Incremental updates minimize reindexing
-//! - Debouncing rapid file changes
-//! - Batch updates for multiple changes
-//! - Efficient symbol index updates
-//!
-//! ## Error Handling Strategy
-//!
-//! Update operations log warnings for individual failures and continue,
-//! ensuring a single file error doesn't halt the entire update process.
-//!
-//! ## Thread Safety
-//!
-//! Update operations acquire write locks on shared state and return
-//! results for persistence.
+//! - Unvalidated paths and oversized files: validation and size limits apply;
+//!   individual update failures are logged and do not halt the batch.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 

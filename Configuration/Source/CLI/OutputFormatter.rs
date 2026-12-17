@@ -1,8 +1,15 @@
-//! CLI output format helpers.
+//! # Air::CLI::OutputFormatter: render responses and help text
 //!
-//! `OutputFormatter` renders typed response structs as human-readable or
-//! JSON text. The `HELP_*` constants supply the help screens dispatched
-//! by `format_help`.
+//! ## What this is
+//!
+//! `OutputFormatter` renders typed response structs (`MetricsResponse`,
+//! `StatusResponse`, `ServiceHealth`) as human-readable or JSON text; the
+//! `HELP_*` constants supply help screens dispatched by `format_help`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown formats fall back to the configured
+//!   format's rendering.
 
 use super::ResponseTypes::{
 	MetricsResponse::Struct as MetricsResponse,
