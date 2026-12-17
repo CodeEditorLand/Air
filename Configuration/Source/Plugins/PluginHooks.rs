@@ -1,5 +1,14 @@
-//! Plugin lifecycle hooks: on_load, on_start, on_stop, on_unload,
-//! on_config_changed.
+//! # Air::Plugins::PluginHooks: plugin lifecycle hooks
+//!
+//! ## What this is
+//!
+//! The `Trait` of plugin lifecycle hooks (`on_load`, `on_start`, `on_stop`,
+//! `on_unload`, `on_config_changed`), each defaulting to `Ok(())`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: a hook that fails returns `Result` error to the
+//!   plugin host.
 
 use async_trait::async_trait;
 

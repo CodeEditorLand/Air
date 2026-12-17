@@ -1,6 +1,14 @@
-//! `AirServiceProvider::UpdateConfiguration` - patch a configuration
-//! section on the daemon. Wraps
-//! [`crate::Client::AirClient::AirClient::UpdateConfiguration`].
+//! # Air::Client::AirServiceProvider::UpdateConfiguration: patch a section
+//!
+//! ## What this is
+//!
+//! Writes the given key/value pairs to a configuration section, leaving keys
+//! not in `updates` untouched, with a generated request id and a dev-log
+//! line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use std::collections::HashMap;
 

@@ -1,8 +1,15 @@
-//! `AirServiceProvider::CheckForUpdates` - probe the Air daemon for an
-//! available update. Wraps
-//! [`crate::Client::AirClient::AirClient::CheckForUpdates`] and collapses
-//! `update_available == false` into `Ok(None)` so callers can pattern-
-//! match `Some(info)` for the live-update case.
+//! # Air::Client::AirServiceProvider::CheckForUpdates: probe for an update
+//!
+//! ## What this is
+//!
+//! Checks for an available update on a channel (`stable`/`beta`/`nightly`)
+//! and collapses `update_available == false` into `Ok(None)` so callers can
+//! match `Some(info)`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure; no update
+//!   is `Ok(None)`, not an error.
 
 use crate::{
 	AirError,

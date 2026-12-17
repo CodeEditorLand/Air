@@ -1,4 +1,15 @@
-//! Plugin sandbox configuration: resource limits and access controls.
+//! # Air::Plugins::PluginSandboxConfig: sandbox limits and access
+//!
+//! ## What this is
+//!
+//! The serializable sandbox configuration of a plugin: enabled flag, memory
+//! and CPU caps, network/filesystem flags, allowed paths and timeout
+//! (defaults enabled, 128 MB, 10% CPU, no network/filesystem, 30 s).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a config struct; the plugin host owns
+//!   enforcement.
 
 use serde::{Deserialize, Serialize};
 

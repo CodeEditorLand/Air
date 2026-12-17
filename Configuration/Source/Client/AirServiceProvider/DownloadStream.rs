@@ -1,7 +1,14 @@
-//! `AirServiceProvider::DownloadStream` - initiate a streaming download.
-//! Wraps [`crate::Client::AirClient::AirClient::DownloadStream`] and
-//! returns the stream wrapper so callers can pump chunks via
-//! `.next().await`.
+//! # Air::Client::AirServiceProvider::DownloadStream: streaming download
+//!
+//! ## What this is
+//!
+//! Starts a streaming download from `url` with headers and returns the stream
+//! wrapper whose items end when `chunk.completed == true`, with a generated
+//! request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use std::collections::HashMap;
 

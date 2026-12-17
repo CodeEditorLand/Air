@@ -1,6 +1,13 @@
-//! `AirServiceProvider::IndexFiles` - kick off a directory index pass on
-//! the Air daemon. Wraps
-//! [`crate::Client::AirClient::AirClient::IndexFiles`].
+//! # Air::Client::AirServiceProvider::IndexFiles: start an index pass
+//!
+//! ## What this is
+//!
+//! Starts an index pass under `path` with include/exclude globs (`max_depth`
+//! of 0 is unlimited), using a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,

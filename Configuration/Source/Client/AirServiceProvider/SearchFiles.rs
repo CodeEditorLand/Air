@@ -1,5 +1,13 @@
-//! `AirServiceProvider::SearchFiles` - query Air's full-text index.
-//! Wraps [`crate::Client::AirClient::AirClient::SearchFiles`].
+//! # Air::Client::AirServiceProvider::SearchFiles: full-text search
+//!
+//! ## What this is
+//!
+//! Queries Air's full-text index for a query under a path (`max_results` of 0
+//! is unlimited) with a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,
