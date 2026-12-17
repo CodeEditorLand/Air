@@ -1430,15 +1430,19 @@ impl Struct {
 		let mut Rate = 0u64;
 
 		let _ = self.ActiveDownloads.read(DownloadID, |_, download| {
-			if let Some(StartedAt) = download.StartedAt {
-				let elapsed =
-					chrono::Utc::now().signed_duration_since(StartedAt);
+			match download.StartedAt {
+				Some(StartedAt) => {
+					let elapsed =
+						chrono::Utc::now().signed_duration_since(StartedAt);
 
-				let ElapsedSecs = elapsed.num_seconds() as u64;
+					let ElapsedSecs = elapsed.num_seconds() as u64;
 
-				if ElapsedSecs > 0 {
-					Rate = CurrentBytes / ElapsedSecs;
-				}
+					if ElapsedSecs > 0 {
+						Rate = CurrentBytes / ElapsedSecs;
+					}
+				},
+
+				None => {},
 			}
 		});
 
