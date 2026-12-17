@@ -1,11 +1,15 @@
-//! # Process Module
+//! # Air::Indexing::Process: content processing and symbol extraction
 //!
-//! Provides content processing and symbol extraction functionality.
+//! ## What this is
 //!
-//! ## Modules
-//! - `ProcessContent` - Content processing (encoding, mime, tokenization)
-//! - `ExtractSymbols` - Symbol extraction from parsed AST
+//! The module interface for indexing content processing; it declares
+//! `ProcessContent` (encoding, MIME, tokenization) and `ExtractSymbols`
+//! (symbols from a parsed AST) and holds no definition of its own.
 //!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   processing rules.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

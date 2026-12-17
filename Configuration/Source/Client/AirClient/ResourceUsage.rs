@@ -1,4 +1,13 @@
-//! Resource usage information from the Air daemon.
+//! # Air::Client::AirClient::ResourceUsage: daemon resource usage
+//!
+//! ## What this is
+//!
+//! A plain record of Air daemon resource usage: memory MB, CPU percent, disk
+//! MB, network Mbps, thread count and open file handles.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a data struct; the daemon owns sampling.
 
 #[derive(Debug, Clone)]
 pub struct Struct {

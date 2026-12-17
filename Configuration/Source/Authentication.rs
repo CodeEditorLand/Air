@@ -1,9 +1,16 @@
-//! # Authentication Service
+//! # Air::Authentication: the authentication service
 //!
-//! Handles user authentication, token management, and cryptographic operations
-//! for the Air daemon. This service manages secure storage of credentials
-//! and provides authentication services to Mountain with resilient patterns.
+//! ## What this is
 //!
+//! The module interface for Air's authentication service (sessions,
+//! credential storage, crypto keys and the service itself); it declares
+//! `AuthSession`, `CredentialsStore`, `CryptoKeys` and `AuthenticationService`
+//! and holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the service owns
+//!   credential and crypto failures.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

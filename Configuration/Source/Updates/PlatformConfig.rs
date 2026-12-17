@@ -1,7 +1,14 @@
-//! Platform-specific update configuration.
+//! # Air::Updates::PlatformConfig: platform-specific update configuration
 //!
-//! Stores the current platform, architecture, and preferred package
-//! format for update delivery.
+//! ## What this is
+//!
+//! The current platform, architecture and preferred package format for update
+//! delivery.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain data struct; the updater owns
+//!   choosing the package format.
 
 use super::PackageFormat::PackageFormat;
 

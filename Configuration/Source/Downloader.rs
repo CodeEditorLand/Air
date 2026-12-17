@@ -1,10 +1,16 @@
-//! # Download Manager Service
+//! # Air::Downloader: the download manager service
 //!
-//! Central download authority across the Land ecosystem: extension VSIX
-//! downloads, package fetching, runtime updates, and asset management.
-//! Based on VSCode's download service patterns with resilience, streaming,
-//! verification, and priority queuing.
+//! ## What this is
 //!
+//! The module interface for the central download authority (extension VSIX,
+//! package fetching, runtime updates, asset management) with resilience,
+//! streaming, verification and priority queuing; it declares `DownloadManager`,
+//! `RateLimit` and `Type` and holds no definition of its own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; `DownloadManager` owns
+//!   download errors and verification.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
