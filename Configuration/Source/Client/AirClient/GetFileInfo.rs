@@ -1,7 +1,15 @@
-//! `AirClient::GetFileInfo` - fetches extended metadata for a single
-//! filesystem path from the Air daemon. Returns size, MIME type, SHA-256
-//! checksum, modification time, and an `exists` flag (false when the path
-//! is missing on the daemon side).
+//! # Air::Client::AirClient::GetFileInfo: extended file metadata
+//!
+//! ## What this is
+//!
+//! Fetches extended metadata for one path from the daemon: size, MIME type,
+//! SHA-256 checksum, modification time and an `exists` flag (false when
+//! missing on the daemon side).
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

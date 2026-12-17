@@ -1,7 +1,15 @@
-//! Update status with comprehensive state tracking.
+//! # Air::Updates::UpdateStatus: update lifecycle snapshot
 //!
-//! Provides a complete snapshot of the current update lifecycle including
-//! progress, ETA, download speed, and any error messages.
+//! ## What this is
+//!
+//! The serializable snapshot of the update lifecycle: last check time,
+//! availability, current/available versions, download progress, installation
+//! status, channel, size and release notes.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater
+//!   owns transitions.
 
 use serde::{Deserialize, Serialize};
 

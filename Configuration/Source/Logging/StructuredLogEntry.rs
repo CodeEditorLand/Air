@@ -1,4 +1,13 @@
-//! Structured log entry for validation.
+//! # Air::Logging::StructuredLogEntry: a validated log record
+//!
+//! ## What this is
+//!
+//! The serializable structured log entry: timestamp, level, message, optional
+//! request/trace/span/user ids, operation and metadata map, with `Validate`.
+//!
+//! ## What it refuses
+//!
+//! - An empty level or message: `Validate` returns a `Result` error.
 
 use std::collections::HashMap;
 

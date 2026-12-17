@@ -1,7 +1,15 @@
-//! Update telemetry data for analytics.
+//! # Air::Updates::UpdateTelemetry: update operation telemetry
 //!
-//! Records metadata about each update operation (check, download, install,
-//! rollback) including success/failure, duration, and optional error messages.
+//! ## What this is
+//!
+//! The serializable record of one update operation (check, download, install,
+//! rollback): event id, current/target versions, channel, platform, success,
+//! duration, download size and optional error.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater
+//!   owns emitting events.
 
 use serde::{Deserialize, Serialize};
 

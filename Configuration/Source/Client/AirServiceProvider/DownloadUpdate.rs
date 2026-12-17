@@ -1,7 +1,14 @@
-//! `AirServiceProvider::DownloadUpdate` - fetch an update package via the
-//! Air daemon's `DownloaderService`. Wraps
-//! [`crate::Client::AirClient::AirClient::DownloadUpdate`] and supplies
-//! an empty header map by default.
+//! # Air::Client::AirServiceProvider::DownloadUpdate: fetch an update package
+//!
+//! ## What this is
+//!
+//! Downloads an update package to a destination path through Air's
+//! `DownloaderService` with an empty header map and a generated request id;
+//! an optional checksum is forwarded as-is (empty skips verification).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use std::collections::HashMap;
 

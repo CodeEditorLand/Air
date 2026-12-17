@@ -1,7 +1,14 @@
-//! `AirServiceProvider::DownloadFile` - generic URL download routed
-//! through Air. Wraps
-//! [`crate::Client::AirClient::AirClient::DownloadFile`] with an empty
-//! header map.
+//! # Air::Client::AirServiceProvider::DownloadFile: generic URL download
+//!
+//! ## What this is
+//!
+//! Downloads a URL to a destination path through Air with an empty header map
+//! and a generated request id; an optional checksum is forwarded for
+//! server-side verification (empty skips it).
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use std::collections::HashMap;
 

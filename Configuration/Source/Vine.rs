@@ -1,35 +1,16 @@
-//! # Vine Protocol Implementation (Air)
+//! # Air::Vine: Air's Vine protocol surface
 //!
-//! Air's Vine surface. Implements the gRPC protocol that runs on Air's
-//! side of the bus - Air hosts `AirVinegRPCService` on `[::1]:50053` so
-//! callers (Mountain, external clients, integration tests) can reach
-//! Air's background services (indexing, downloads, updates,
-//! authentication).
+//! ## What this is
 //!
-//! ## Layout
+//! Air's side of the Vine gRPC bus (`AirVinegRPCService` on `[::1]:50053`):
+//! the `Generated`, `Server` and `Error` children, plus convenience
+//! re-exports from the `Vine` crate (`VineHost`, `ApplicationStateAccess`,
+//! `IPCProvider` and the canonical protocol constants).
 //!
-//! - [`Generated`] - Air-local prost output for `Air.proto`. Air's own service
-//!   definitions (`UpdateService`, `IndexingService`, `DownloaderService`,
-//!   `AuthenticationService`) live here.
-//! - [`Server`] - Air's gRPC server implementation
-//!   (`Server::AirVinegRPCService`), wiring Air's `ApplicationState` into the
-//!   generated service traits.
-//! - [`Error`] - uses the canonical [`VineError`] from the `Vine` crate
-//!   and exposes [`Error::AirCompat`] alias constructors.
+//! ## What it refuses
 //!
-//! ## Re-exports from the `Vine` crate
-//!
-//! For convenience, the most-used `Vine` crate items are re-exported at
-//! this module's root so Air code can write `use crate::Vine::{VineHost,
-//! IPCProvider};` without spelling out the workspace crate path:
-//!
-//! - [`VineHost`] / [`ApplicationStateAccess`] / [`IPCProvider`] - embedder
-//!   seam (Air's `ApplicationState` implements these to host the `Vine`
-//!   notification handler tree against Air's runtime).
-//! - [`ProtocolVersion`] / [`DefaultRequestTimeoutMs`] /
-//!   [`DefaultMaxMessageSize`] / [`DefaultAirAddress`] - canonical protocol
-//!   constants.
-//!
+//! - Nothing at this level: it is a declaration file; the server and error
+//!   children own their behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

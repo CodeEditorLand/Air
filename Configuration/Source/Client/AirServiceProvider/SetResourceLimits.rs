@@ -1,6 +1,13 @@
-//! `AirServiceProvider::SetResourceLimits` - constrain the daemon's
-//! resource budget. Wraps
-//! [`crate::Client::AirClient::AirClient::SetResourceLimits`].
+//! # Air::Client::AirServiceProvider::SetResourceLimits: constrain the daemon
+//!
+//! ## What this is
+//!
+//! Sets memory (MB), CPU (0–100%) and disk (MB) caps on the daemon through
+//! the client with a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,

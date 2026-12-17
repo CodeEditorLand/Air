@@ -1,6 +1,14 @@
-//! `AirClient::HealthCheck` - pings the Air daemon and returns whether it
-//! reports itself healthy. Lightweight liveness probe; for runtime detail
-//! use [`AirClient::GetStatus`].
+//! # Air::Client::AirClient::HealthCheck: liveness probe
+//!
+//! ## What this is
+//!
+//! Pings the Air daemon and returns whether it reports itself healthy; a
+//! lightweight liveness probe (use `GetStatus` for runtime detail).
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network("Air client not
+//!   initialized")`; RPC failures return `AirError`.
 
 use tonic::Request;
 

@@ -1,9 +1,15 @@
-//! `AirClient::GetResourceUsage` - fetches a structured resource snapshot
-//! from the Air daemon (memory, CPU, disk, network).
+//! # Air::Client::AirClient::GetResourceUsage: resource snapshot
 //!
-//! `thread_count` and `open_file_handles` default to `0` because the
-//! daemon's `ResourceUsageResponse` proto does not yet carry those
-//! fields; populate them on the daemon side when needed.
+//! ## What this is
+//!
+//! Fetches a structured resource snapshot from the daemon (memory, CPU, disk,
+//! network); `thread_count` and `open_file_handles` default to 0 until the
+//! proto carries them.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

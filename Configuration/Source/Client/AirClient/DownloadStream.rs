@@ -1,8 +1,14 @@
-//! Wrapper for an asynchronous Air download stream.
+//! # Air::Client::AirClient::DownloadStream: async download stream wrapper
 //!
-//! Adapts the tonic streaming API into a `next().await` iterator that
-//! yields [`DownloadStreamChunk::Struct`] items. Stream failures (HTTP/2
-//! frame errors, mid-stream disconnect) surface as [`AirError::Network`].
+//! ## What this is
+//!
+//! Adapts tonic's streaming API into a `next().await` iterator yielding
+//! `DownloadStreamChunk::Struct` items, ending with `None`.
+//!
+//! ## What it refuses
+//!
+//! - Stream failures (HTTP/2 frame errors, mid-stream disconnect): surface as
+//!   `AirError::Network` rather than being swallowed.
 
 use crate::{
 	AirError,

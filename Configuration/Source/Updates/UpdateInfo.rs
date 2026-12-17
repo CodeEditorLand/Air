@@ -1,8 +1,15 @@
-//! Update information with comprehensive metadata.
+//! # Air::Updates::UpdateInfo: an available release manifest
 //!
-//! Full manifest returned by the update server describing an available
-//! release including download URLs, checksums, signatures, and delta
-//! update information.
+//! ## What this is
+//!
+//! The serializable manifest returned by the update server: version, download
+//! URL, release notes, checksum(s), size, publication time, mandatory and
+//! restart flags, plus platform metadata.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater
+//!   owns verification and installation.
 
 use std::collections::HashMap;
 

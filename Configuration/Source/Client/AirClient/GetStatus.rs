@@ -1,8 +1,15 @@
-//! `AirClient::GetStatus` - fetches a wide snapshot of the Air daemon's
-//! runtime status: version string, uptime, request counters,
-//! response-time average, memory + CPU usage, in-flight request count.
-//! Intended for status dashboards / health checks that need richer detail
-//! than [`AirClient::HealthCheck`] returns.
+//! # Air::Client::AirClient::GetStatus: daemon status snapshot
+//!
+//! ## What this is
+//!
+//! Fetches a wide snapshot of the daemon's runtime status: version, uptime,
+//! request counters, response-time average, memory/CPU usage and in-flight
+//! requests, for dashboards and richer health checks.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

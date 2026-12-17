@@ -1,5 +1,15 @@
-//! Trait interface trait: extends PluginHooks with metadata, sandbox,
-//! permissions, message handling, state, and capability checks.
+//! # Air::Plugins::Plugin: the plugin trait
+//!
+//! ## What this is
+//!
+//! The plugin trait extending `PluginHooks` with metadata, sandbox
+//! configuration, permissions, inter-plugin message handling, state and
+//! capability checks.
+//!
+//! ## What it refuses
+//!
+//! - An unimplemented message handler: the default returns
+//!   `AirError::Plugin`; hooks propagate their own `Result` errors.
 
 use async_trait::async_trait;
 

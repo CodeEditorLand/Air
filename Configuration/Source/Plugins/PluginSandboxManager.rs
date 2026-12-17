@@ -1,5 +1,14 @@
-//! Plugin sandbox manager: creates, retrieves, and removes sandboxes, and
+//! # Air::Plugins::PluginSandboxManager: sandbox registry
+//!
+//! ## What this is
+//!
+//! Creates, retrieves and removes per-plugin sandboxes in a shared map, and
 //! checks sandbox state.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: operations return `Result`; an unknown plugin id yields
+//!   `None` from `get_sandbox`.
 
 use std::sync::Arc;
 

@@ -1,9 +1,15 @@
-//! Standalone checksum calculation helpers for update integrity verification.
+//! # Air::Updates::ChecksumUtil: standalone checksum helpers
 //!
-//! These free functions mirror the private methods on `UpdateManager` so the
-//! same hashing logic can be unit-tested without constructing a full manager
-//! and can be reused by other modules (e.g. Downloader) without cross-crate
-//! duplication.
+//! ## What this is
+//!
+//! Free checksum functions (`sha256_hex`, `sha512_hex`, `md5_hex`,
+//! `crc32_hex`) mirroring `UpdateManager`'s private hashing so they can be
+//! unit-tested and reused by the downloader.
+//!
+//! ## What it refuses
+//!
+//! - Nothing: they are pure digest functions; comparison against expected
+//!   values belongs to the caller.
 
 use sha2::{Digest, Sha256, Sha512};
 
