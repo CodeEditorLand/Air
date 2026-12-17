@@ -38,11 +38,11 @@ pub fn Materials() -> Vec<Material> {
 		Material::New(
 			"Metrics",
 			Division::Evidence,
-			"Report",
+			"Measure",
 			"sample",
 			"series",
 		),
-		Material::New("Tracing", Division::Evidence, "Report", "span", "trace"),
+		Material::New("Tracing", Division::Evidence, "Explain", "span", "trace"),
 		Material::New(
 			"Updates",
 			Division::Survey,
@@ -52,7 +52,7 @@ pub fn Materials() -> Vec<Material> {
 		),
 		Material::New(
 			"Authentication",
-			Division::Custody,
+			Division::Evidence,
 			"Verify",
 			"credential",
 			"identity",
@@ -61,7 +61,7 @@ pub fn Materials() -> Vec<Material> {
 		Material::New(
 			"Plugins",
 			Division::Formation,
-			"Compose",
+			"Bind",
 			"parts",
 			"plugin",
 		),
@@ -93,6 +93,8 @@ pub fn Graph() -> Result<Graph_Type, String> {
 	let mut Connections = Vec::new();
 
 	for Each in Materials() {
+		Each.Check()?;
+
 		Nodes.push(Node::Material(Each.Name.clone()));
 
 		Connections.push(Connection::New(
@@ -102,8 +104,30 @@ pub fn Graph() -> Result<Graph_Type, String> {
 		));
 	}
 
+	let Declaration = Declaration();
+
+	for Key in &Declaration.Requires {
+		Nodes.push(Node::Provider(Key.clone()));
+
+		Connections.push(Connection::New(
+			Node::Assembly("Air".to_string()),
+			Edge::Requires,
+			Node::Provider(Key.clone()),
+		));
+	}
+
+	for Key in &Declaration.Provides {
+		Nodes.push(Node::Provider(Key.clone()));
+
+		Connections.push(Connection::New(
+			Node::Assembly("Air".to_string()),
+			Edge::Provides,
+			Node::Provider(Key.clone()),
+		));
+	}
+
 	let Out = Graph_Type::Fold(Nodes, Connections)
-		.map_err(|Why| format!("{Why:?}"))?;
+		.map_err(|Why| Why.Text())?;
 
 	Out.Validate()?;
 
