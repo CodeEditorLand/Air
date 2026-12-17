@@ -1,5 +1,13 @@
-//! `AirServiceProvider::GetResourceUsage` - process resource counts.
-//! Wraps [`crate::Client::AirClient::AirClient::GetResourceUsage`].
+//! # Air::Client::AirServiceProvider::GetResourceUsage: resource snapshot
+//!
+//! ## What this is
+//!
+//! Returns the daemon's current resource-usage snapshot through the client
+//! with a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,

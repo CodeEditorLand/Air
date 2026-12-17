@@ -1,4 +1,14 @@
-//! Plugin state tracking: Unloaded, Loaded, Starting, Running, Stopping, Error.
+//! # Air::Plugins::PluginState: plugin lifecycle state
+//!
+//! ## What this is
+//!
+//! The serializable plugin state enum with lowercase wire spellings:
+//! `Unloaded`, `Loaded`, `Starting`, `Running`, `Stopping`, `Error`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable enum; the plugin host owns
+//!   transitions.
 
 use serde::{Deserialize, Serialize};
 

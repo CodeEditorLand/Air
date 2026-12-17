@@ -1,7 +1,14 @@
-//! Bulkhead configuration.
+//! # Air::Resilience::BulkheadConfig: bulkhead limits
 //!
-//! Controls how many concurrent requests a bulkhead allows, its queue
-//! depth, and the timeout for acquiring a permit.
+//! ## What this is
+//!
+//! The serializable bulkhead configuration: maximum concurrent requests,
+//! maximum queue size and permit timeout (defaults 10 / 100 / 30 s).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the bulkhead
+//!   owns enforcement.
 
 use serde::{Deserialize, Serialize};
 

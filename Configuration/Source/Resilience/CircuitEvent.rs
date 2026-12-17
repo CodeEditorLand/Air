@@ -1,7 +1,15 @@
-//! Circuit breaker event type for telemetry and metrics integration.
+//! # Air::Resilience::CircuitEvent: circuit transition event
 //!
-//! Published on every state transition so subscribers (e.g. Mountain
-//! telemetry) can react to circuit changes.
+//! ## What this is
+//!
+//! The serializable event published on every circuit-breaker state transition
+//! (name, from/to state, timestamp, reason) so subscribers such as Mountain
+//! telemetry can react.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the breaker owns
+//!   publishing transitions.
 
 use serde::{Deserialize, Serialize};
 

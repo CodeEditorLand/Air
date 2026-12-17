@@ -1,4 +1,14 @@
-//! Configuration for sensitive data redaction in log output.
+//! # Air::Logging::SensitiveDataConfig: log redaction settings
+//!
+//! ## What this is
+//!
+//! The serializable redaction configuration: enabled flag (default true),
+//! custom regex patterns and whether to include standard patterns (default
+//! true).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a config struct; the logger owns redaction.
 
 use serde::{Deserialize, Serialize};
 

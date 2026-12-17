@@ -1,8 +1,15 @@
-//! Platform-specific update metadata.
+//! # Air::Updates::PlatformMetadata: platform-specific update metadata
 //!
-//! Contains platform-dependent fields for an update package including
-//! the package format, installation instructions, disk requirements,
-//! and privilege needs.
+//! ## What this is
+//!
+//! The serializable platform-specific update metadata: package format,
+//! installation instructions, required disk space, admin-privilege flag and
+//! additional parameters.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater
+//!   owns applying the package.
 
 use std::collections::HashMap;
 

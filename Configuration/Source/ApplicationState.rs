@@ -1,9 +1,18 @@
-//! # Application State Management
+//! # Air::ApplicationState: daemon state management
 //!
-//! This module provides comprehensive application state management for the Air
-//! daemon, including configuration, service status, resource tracking, and
-//! connection management.
+//! ## What this is
 //!
+//! The module interface for Air's application state: configuration, service
+//! status, resource tracking and connection management; it declares the
+//! `ApplicationState`, `ConnectionHealthReport`, `ConnectionInfo`,
+//! `ConnectionType`, `PerformanceMetrics`, `RequestState`, `RequestStatus`,
+//! `ResourceUsage` and `ServiceStatus` children and holds no definition of its
+//! own.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a declaration file; the state children own
+//!   their behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

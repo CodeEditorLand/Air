@@ -1,5 +1,14 @@
-//! Plugin metadata: id, name, version, description, author, version
-//! compatibility, dependencies, and capabilities.
+//! # Air::Plugins::PluginMetadata: a plugin's identity and requirements
+//!
+//! ## What this is
+//!
+//! The serializable plugin metadata: id, name, version, description, author,
+//! min/max Air version compatibility, dependencies and capabilities.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the plugin host
+//!   owns compatibility checks.
 
 use serde::{Deserialize, Serialize};
 

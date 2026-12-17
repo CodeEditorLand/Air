@@ -1,6 +1,14 @@
-//! Bulkhead statistics for metrics export.
+//! # Air::Resilience::BulkheadStatistics: bulkhead counters
 //!
-//! Snapshot of `BulkheadExecutor` load and counters.
+//! ## What this is
+//!
+//! The serializable snapshot of `BulkheadExecutor` load and counters:
+//! concurrent/queued counts, limits, and rejected/completed/timed-out totals.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the executor
+//!   owns updating it.
 
 use serde::{Deserialize, Serialize};
 

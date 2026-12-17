@@ -1,5 +1,14 @@
-//! Plugin registry entry: wraps a Plugin with state, timestamps, and sandbox
-//! config.
+//! # Air::Plugins::PluginRegistry: one registered plugin
+//!
+//! ## What this is
+//!
+//! The registry entry wrapping a plugin: shared plugin trait object, state,
+//! start/load timestamps, optional error and sandbox configuration.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a registry entry; the registry owns
+//!   lifecycle transitions.
 
 use std::sync::Arc;
 

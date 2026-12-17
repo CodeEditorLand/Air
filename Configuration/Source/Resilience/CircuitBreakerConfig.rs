@@ -1,7 +1,15 @@
-//! Circuit breaker configuration.
+//! # Air::Resilience::CircuitBreakerConfig: breaker thresholds
 //!
-//! Holds the thresholds and timeout that control when the circuit trips,
-//! when recovery is attempted, and when it can close again.
+//! ## What this is
+//!
+//! The serializable breaker configuration: failure threshold before tripping
+//! (default 5), success threshold before closing (default 2) and recovery
+//! timeout (default 60 s).
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a config struct; the breaker owns
+//!   enforcement.
 
 use serde::{Deserialize, Serialize};
 

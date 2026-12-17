@@ -1,5 +1,14 @@
-//! Plugin permission variants: Filesystem, Network, System, InterPlugin, and
-//! Custom.
+//! # Air::Plugins::PluginPermission: plugin permission variants
+//!
+//! ## What this is
+//!
+//! The serializable permission enum: `Filesystem`, `Network`, `System`,
+//! `InterPlugin` and `Custom`, each carrying its scoped flags and allowlists.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable enum; the plugin host owns
+//!   enforcement.
 
 use serde::{Deserialize, Serialize};
 

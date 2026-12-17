@@ -1,4 +1,13 @@
-//! Status of the Air daemon.
+//! # Air::Client::AirClient::AirStatus: daemon status snapshot
+//!
+//! ## What this is
+//!
+//! A plain snapshot of the Air daemon: version, uptime, request counters,
+//! average response time, memory/CPU usage and active requests.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a data struct; the daemon owns sampling.
 
 #[derive(Debug, Clone)]
 pub struct Struct {
