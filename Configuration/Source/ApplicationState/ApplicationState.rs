@@ -925,16 +925,28 @@ impl Struct {
 		// 4. Alert on limit violations
 		// 5. Implement graceful degradation
 
-		if let Some(MemoryLimitMb) = MemoryLimitMb {
-			dev_log!("lifecycle", "Memory limit set: {} MB", MemoryLimitMb);
+		match MemoryLimitMb {
+			Some(MemoryLimitMb) => {
+				dev_log!("lifecycle", "Memory limit set: {} MB", MemoryLimitMb);
+			},
+
+			None => {},
 		}
 
-		if let Some(CPULimitPercent) = CPULimitPercent {
-			dev_log!("lifecycle", "CPU limit set: {}%", CPULimitPercent);
+		match CPULimitPercent {
+			Some(CPULimitPercent) => {
+				dev_log!("lifecycle", "CPU limit set: {}%", CPULimitPercent);
+			},
+
+			None => {},
 		}
 
-		if let Some(DiskLimitMb) = DiskLimitMb {
-			dev_log!("lifecycle", "Disk limit set: {} MB", DiskLimitMb);
+		match DiskLimitMb {
+			Some(DiskLimitMb) => {
+				dev_log!("lifecycle", "Disk limit set: {} MB", DiskLimitMb);
+			},
+
+			None => {},
 		}
 
 		Ok(())
