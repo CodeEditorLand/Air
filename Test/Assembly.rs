@@ -13,7 +13,7 @@
 	unused_variables
 )]
 
-use Air::Assembly;
+use AirLibrary::Assembly;
 
 #[test]
 fn Assembly_Graph_Validates() {
