@@ -1,5 +1,14 @@
-//! Plugin discovery result: plugin_id, manifest path, metadata, and enabled
-//! flag.
+//! # Air::Plugins::PluginDiscoveryResult: one discovered plugin
+//!
+//! ## What this is
+//!
+//! The serializable result of plugin discovery: plugin id, manifest path,
+//! metadata and enabled flag.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; discovery owns
+//!   finding plugins.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,17 +1,15 @@
-//! # State Module
+//! # Air::Indexing::State: file indexer state management
 //!
-//! ## File: Indexing/State/mod.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! The module interface for the File Indexer's state; it declares
+//! `CreateState` (creation/initialization) and `UpdateState` (modification)
+//! and holds no definition of its own.
 //!
-//! Provides state management for the File Indexer service, including
-//! creation and update operations for index structures.
+//! ## What it refuses
 //!
-//! ## Modules
-//!
-//! - `CreateState` - State structure creation and initialization
-//! - `UpdateState` - State modification and update operations
-//!
+//! - Nothing at this level: it is a declaration file; the children own their
+//!   operations.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

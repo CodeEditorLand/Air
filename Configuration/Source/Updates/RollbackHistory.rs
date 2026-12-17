@@ -1,7 +1,15 @@
-//! Rollback history for automatic and manual rollback.
+//! # Air::Updates::RollbackHistory: bounded rollback list
 //!
-//! Maintains a bounded list of previous version backups with automatic
-//! cleanup of old entries.
+//! ## What this is
+//!
+//! The serializable rollback history for automatic and manual rollback:
+//! previous-version backups with a maximum version cap and cleanup of old
+//! entries.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater owns
+//!   trimming and restoration.
 
 use serde::{Deserialize, Serialize};
 

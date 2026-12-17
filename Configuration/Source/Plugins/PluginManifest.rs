@@ -1,5 +1,14 @@
-//! Plugin manifest: plugin metadata, main entry point, and optional sandbox
-//! config.
+//! # Air::Plugins::PluginManifest: a plugin manifest
+//!
+//! ## What this is
+//!
+//! The serializable plugin manifest: metadata, main entry point and optional
+//! sandbox configuration.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the plugin host
+//!   owns manifest validation.
 
 use serde::{Deserialize, Serialize};
 

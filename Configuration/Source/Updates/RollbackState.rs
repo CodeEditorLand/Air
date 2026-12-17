@@ -1,7 +1,14 @@
-//! Rollback state for a single version backup.
+//! # Air::Updates::RollbackState: one version backup
 //!
-//! Captures the metadata needed to restore a previous version:
-//! version string, backup path, timestamp, and integrity checksum.
+//! ## What this is
+//!
+//! The serializable metadata needed to restore one previous version: version,
+//! backup path, UTC timestamp and integrity checksum.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the updater owns
+//!   verification and restoration.
 
 use std::path::PathBuf;
 

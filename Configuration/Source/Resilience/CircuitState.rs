@@ -1,7 +1,13 @@
-//! Circuit breaker states.
+//! # Air::Resilience::CircuitState: circuit breaker states
 //!
-//! Three-state model (`Closed`, `Open`, `HalfOpen`) used by `CircuitBreaker`
-//! to isolate failing services and test recovery.
+//! ## What this is
+//!
+//! The three-state circuit model (`Closed`, `Open`, `HalfOpen`) used to
+//! isolate failing services and test recovery.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain enum; the breaker owns transitions.
 
 use serde::{Deserialize, Serialize};
 

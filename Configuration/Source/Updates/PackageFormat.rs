@@ -1,7 +1,14 @@
-//! Supported package formats by platform.
+//! # Air::Updates::PackageFormat: platform-native package formats
 //!
-//! Each variant corresponds to a platform-native packaging format
-//! used for update delivery.
+//! ## What this is
+//!
+//! The enum of update delivery formats: `WindowsExe`, `MacOSDmg`,
+//! `LinuxAppImage`, `LinuxDeb`, `LinuxRpm`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain enum; the updater owns format
+//!   selection.
 
 /// Supported package formats by platform
 #[derive(Debug, Clone, Copy)]
