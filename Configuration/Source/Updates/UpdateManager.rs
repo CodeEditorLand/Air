@@ -1,7 +1,15 @@
-//! Update manager implementation with full lifecycle support.
+//! # Air::Updates::UpdateManager: update lifecycle authority
 //!
-//! Coordinates update checking, downloading, verification,
-//! staged installation, automatic rollback, and telemetry.
+//! ## What this is
+//!
+//! Coordinates the full update lifecycle: checking servers, downloading,
+//! checksum and signature verification, staged installation, automatic
+//! rollback and telemetry under async locks.
+//!
+//! ## What it refuses
+//!
+//! - Unverified or failed installs: verification mismatches and installation
+//!   errors return `AirError` and trigger rollback to the previous version.
 
 use std::{
 	path::{Path, PathBuf},
