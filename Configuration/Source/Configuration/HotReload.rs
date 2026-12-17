@@ -1014,9 +1014,9 @@ impl ConfigHotReload {
 	/// Attempt to reload configuration (single attempt)
 	async fn AttemptReload(&self) -> Result<()> {
 		// Load new configuration
-		let content = fs::read_to_string(&self.config_path).await;
+		let content = match fs::read_to_string(&self.config_path).await {
+			Ok(Content) => Content,
 
-		match content {
 			Err(e) => {
 				let mut stats = self.stats.write().await;
 
@@ -1027,16 +1027,11 @@ impl ConfigHotReload {
 					e
 				)));
 			},
+		};
 
-			Ok(_) => {},
-		}
+		let new_config:Struct = match toml::from_str(&content) {
+			Ok(Config) => Config,
 
-		let content = content.unwrap();
-
-		let new_config:std::result::Result<Struct, toml::de::Error> =
-			toml::from_str(&content);
-
-		match new_config {
 			Err(e) => {
 				let mut stats = self.stats.write().await;
 
@@ -1047,11 +1042,7 @@ impl ConfigHotReload {
 					e
 				)));
 			},
-
-			Ok(_) => {},
-		}
-
-		let new_config = new_config.unwrap();
+		};
 
 		// Validate new configuration
 		self.ValidateConfig(&new_config).await?;
