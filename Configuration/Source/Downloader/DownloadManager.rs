@@ -1,4 +1,15 @@
-//! Download manager implementation with full resilience and capabilities.
+//! # Air::Downloader::DownloadManager: download queue authority
+//!
+//! ## What this is
+//!
+//! Central download manager: priority queue, concurrency limits, rate
+//! limiting, streaming with resume, checksum verification, progress events
+//! and per-download statistics under `RwLock`/`Semaphore`.
+//!
+//! ## What it refuses
+//!
+//! - Verification failures and invalid URLs: downloads fail with `AirError`
+//!   and are not reported as completed.
 
 use std::{
 	collections::VecDeque,

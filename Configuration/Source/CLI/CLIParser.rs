@@ -1,7 +1,13 @@
-//! CLI argument parser with full validation.
+//! # Air::CLI::CLIParser: CLI argument parsing and validation
 //!
-//! `CLIParser` converts raw `Vec<String>` args into a typed `Command`,
-//! validating each sub-command's flags and values inline.
+//! ## What this is
+//!
+//! Converts raw `Vec<String>` arguments into a typed `Command`, validating
+//! each sub-command's flags and values inline; default timeout 30 s.
+//!
+//! ## What it refuses
+//!
+//! - Invalid flags or values: reported as parse errors rather than guessed.
 
 use super::CommandTypes::{
 	Command::Enum as Command,

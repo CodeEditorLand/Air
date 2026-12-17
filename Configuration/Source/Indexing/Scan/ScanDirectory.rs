@@ -1,69 +1,16 @@
-//! # ScanDirectory
+//! # Air::Indexing::Scan::ScanDirectory: recursive directory scan
 //!
-//! ## File: Indexing/Scan/ScanDirectory.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Recursively walks directories with the `ignore` crate to discover files
+//! matching include patterns while respecting exclude patterns, skipping
+//! `node_modules`/`target`/`.git`, with depth limits and permission checks.
 //!
-//! Provides directory scanning functionality for the File Indexer service,
-//! handling recursive traversal of directories to discover files for indexing.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Scan directories recursively to discover files matching include patterns
-//! while respecting exclude patterns and filesystem limits.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Validate directory permissions before scanning
-//! - Parallel file enumeration for performance
-//! - Skip directories like node_modules, target, .git
-//! - Collect files with metadata for batch processing
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `ignore` - .gitignore-aware directory walking
-//! - `tokio` - Async runtime for I/O operations
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `crate::Configuration::AirConfiguration::IndexingConfig` - Indexing
-//!   configuration
-//!
-//! ## Dependents
-//!
-//! - `Indexing::Mod::FileIndexer` - Main file indexer implementation
-//! - `Indexing::Background::StartWatcher` - Background task scanning
-//!
-//! ## VSCode Pattern Reference
-//!
-//! Inspired by VSCode's file system scanning in
-//! `src/vs/base/common/files/`
-//!
-//! ## Security Considerations
-//!
-//! - Path traversal protection through canonicalization
-//! - Symbolic link following disabled by default
-//! - Depth limits prevent infinite recursion
-//! - Permission checking before access
-//!
-//! ## Performance Considerations
-//!
-//! - Parallel directory scanning with limited concurrency
-//! - Batch collection of files for processing
-//! - Lazy evaluation with ignore crate
-//! - Early filtering by file patterns
-//!
-//! ## Error Handling Strategy
-//!
-//! Scan operations log warnings for individual errors and continue,
-//! returning a result only if the top-level operation fails.
-//!
-//! ## Thread Safety
-//!
-//! Scan operations are designed to be called from async tasks and
-//! return collectable results for parallel processing.
+//! - Symlinks and path traversal: canonicalisation applies, symlink following
+//!   is disabled and depth limits bound recursion; per-entry errors are logged
+//!   and scanning continues.
 
 use std::{
 	path::Path,

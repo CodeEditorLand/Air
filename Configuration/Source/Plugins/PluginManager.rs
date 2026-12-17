@@ -1,5 +1,15 @@
-//! Main plugin manager: registration, validation, lifecycle management,
-//! messaging, dependency resolution, and load-order resolution.
+//! # Air::Plugins::PluginManager: plugin lifecycle authority
+//!
+//! ## What this is
+//!
+//! Registers, validates, loads, starts, stops and unloads plugins; resolves
+//! dependencies and load order, enforces permissions, sandboxes plugins and
+//! routes inter-plugin messages under `RwLock`-guarded state.
+//!
+//! ## What it refuses
+//!
+//! - Incompatible, unauthorised or dependency-broken plugins: validation
+//!   returns `AirError` and the plugin is not started.
 
 use std::{sync::Arc, time::Duration};
 

@@ -1,9 +1,15 @@
-//! # Air Vine gRPC Service
+//! # Air::Vine::Server::AirVinegRPCService: Air's Vine gRPC service
 //!
-//! Defines the gRPC service implementation for Air. This struct handles
-//! incoming RPC calls from Mountain, dispatches them to the appropriate
-//! services (authentication, updates, downloads, indexing), and returns
-//! the results.
+//! ## What this is
+//!
+//! The gRPC service implementation for Air: handles incoming RPC calls from
+//! Mountain and dispatches them to authentication, updates, downloads and
+//! indexing services, returning responses or `tonic::Status`.
+//!
+//! ## What it refuses
+//!
+//! - Invalid or failing requests: returned as `tonic::Status` errors rather
+//!   than panicking the service.
 
 use std::{collections::HashMap, sync::Arc};
 
