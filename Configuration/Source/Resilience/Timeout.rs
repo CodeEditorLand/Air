@@ -3,7 +3,7 @@
 //! ## What this is
 //!
 //! `TimeoutManager` tracks a per-operation timeout and an optional global
-//! deadline; `effective_timeout()` returns the minimum of the two so nested
+//! deadline; `RemainingTimeout()` returns the minimum of the two so nested
 //! operations respect both budgets. Panic-safe variants (`Remaining`,
 //! `EffectiveTimeout`, `IsExceeded`) catch panics and return conservative
 //! fallbacks.
@@ -88,7 +88,7 @@ impl TimeoutManager {
 	}
 
 	/// Minimum of `operation_timeout` and remaining deadline time.
-	pub fn EffectiveTimeout(&self) -> Duration {
+	pub fn RemainingTimeout(&self) -> Duration {
 		match self.remaining() {
 			Some(remaining) => self.operation_timeout.min(remaining),
 
@@ -96,10 +96,10 @@ impl TimeoutManager {
 		}
 	}
 
-	/// Panic-safe `effective_timeout()`. Falls back to 30 s on invalid/panic.
+	/// Panic-safe `RemainingTimeout()`. Falls back to 30 s on invalid/panic.
 	pub fn EffectiveTimeout(&self) -> Duration {
 		std::panic::catch_unwind(|| {
-			let timeout = self.effective_timeout();
+			let timeout = self.RemainingTimeout();
 
 			match Self::ValidateTimeoutResult(timeout) {
 				Ok(valid_timeout) => valid_timeout,
@@ -118,14 +118,14 @@ impl TimeoutManager {
 	}
 
 	/// `true` when the global deadline has passed.
-	pub fn IsExceeded(&self) -> bool {
+	pub fn DeadlinePassed(&self) -> bool {
 		self.global_deadline
 			.map_or(false, |deadline| Instant::now() >= deadline)
 	}
 
-	/// Panic-safe `is_exceeded()`. Returns `true` on panic (fail-safe).
+	/// Panic-safe `DeadlinePassed()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {
-		std::panic::catch_unwind(|| self.is_exceeded()).unwrap_or_else(|e| {
+		std::panic::catch_unwind(|| self.DeadlinePassed()).unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
 				"error: [TimeoutManager] Panic in IsExceeded: {:?}",
