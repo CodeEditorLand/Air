@@ -1,35 +1,21 @@
-//! # Air::Client::AirClient
+//! # Air::Client::AirClient: gRPC client for the Air daemon
 //!
-//! gRPC client wrapper for the Air daemon service. Callers reach Air
-//! through this façade for update management, authentication, file
-//! indexing, and system monitoring.
+//! ## What this is
 //!
-//! ## Layout
+//! The low-level gRPC client over `Arc<Mutex<...>>`: `AirClient` with
+//! `new`, `is_connected` and `address`, a `Debug` impl, `IntoRequestExt` and
+//! `DEFAULT_AIR_SERVER_ADDRESS` (`[::1]:50053`). Per-message DTOs live
+//! one-per-file (`AirMetrics`, `AirStatus`, `DownloadStream`,
+//! `DownloadStreamChunk`, `ExtendedFileInfo`, `FileInfo`, `FileResult`,
+//! `IndexInfo`, `ResourceUsage`, `UpdateInfo`), as do per-domain method impl
+//! blocks.
 //!
-//! Per-message DTOs live one-per-file under this module; each declares a
-//! single `pub struct Struct` to match the file name:
+//! ## What it refuses
 //!
-//! - [`AirMetrics`] - daemon resource snapshot
-//! - [`AirStatus`] - daemon uptime / request totals
-//! - [`DownloadStreamChunk`] - one streaming download frame
-//! - [`ExtendedFileInfo`] - file metadata for index queries
-//! - [`FileInfo`] - downloaded-file metadata
-//! - [`FileResult`] - file-search hit
-//! - [`IndexInfo`] - indexing-progress snapshot
-//! - [`ResourceUsage`] - process resource counts
-//! - [`UpdateInfo`] - available-update metadata
-//! - [`DownloadStream`] - wraps `tonic::Streaming` to yield
-//!   [`DownloadStreamChunk::Struct`] items via `.next().await`.
-//!
-//! ## Client core
-//!
-//! - [`AirClient`] struct - thread-safe gRPC client over `Arc<Mutex<...>>`
-//! - [`AirClient::new`] - async connect with parsed tonic `Endpoint`
-//! - [`AirClient::is_connected`] / [`AirClient::address`] accessors
-//! - [`Debug`] impl
-//! - [`IntoRequestExt`] - blanket helper to wrap any value as
-//!   `tonic::Request<T>` with one method call
-//! - [`DEFAULT_AIR_SERVER_ADDRESS`] constant (`"[::1]:50053"`)
+//! - Nothing at this level: it is a declaration file; the method blocks own
+//!   `AirError` translation.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 // --- DTO submodules ---
 

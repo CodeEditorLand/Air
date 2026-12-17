@@ -1,8 +1,16 @@
-//! JSON Schema generation for Air configuration validation.
+//! # Air::Configuration::Schema: JSON Schema generation
 //!
-//! `generate_schema()` returns a Draft-07 JSON Schema object describing every
-//! field of `AirConfiguration`. The schema is used by `ConfigurationManager::
-//! SchemaValidate` and can be exported for editor tooling or CI validation.
+//! ## What this is
+//!
+//! `generate_schema()` returns a Draft-07 JSON Schema describing every field
+//! of `AirConfiguration` (grpc, authentication, updates, downloader, indexing,
+//! logging, performance) with types, enums, ranges and formats; used by
+//! `ConfigurationManager::SchemaValidate` and exportable for editors or CI.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a pure generator; validation belongs to the
+//!   configuration manager.
 
 use serde_json::{Value as JSONValue, json};
 

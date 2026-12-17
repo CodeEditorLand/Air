@@ -1,7 +1,14 @@
-//! Main CLI command handler.
+//! # Air::CLI::CLIHandler: command dispatch
 //!
-//! `CLIHandler` validates permissions, dispatches to `DaemonClient`, and
-//! returns formatted output strings.
+//! ## What this is
+//!
+//! `CLIHandler` validates permission level, dispatches to `DaemonClient` and
+//! returns formatted output strings in the configured `OutputFormat`.
+//!
+//! ## What it refuses
+//!
+//! - Insufficient permission: commands above the caller's level are refused;
+//!   daemon failures surface as error strings.
 
 use crate::dev_log;
 use super::{

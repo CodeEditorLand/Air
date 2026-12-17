@@ -1,7 +1,13 @@
-//! Resilience unit tests.
+//! # Air::Resilience::Test: resilience unit tests
 //!
-//! Tests for retry delay calculation, error classification, circuit
-//! breaker state transitions, bulkhead execution, and timeout management.
+//! ## What this is
+//!
+//! Tests for retry delay calculation, error classification, circuit breaker
+//! state transitions, bulkhead execution and timeout management.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: test-only module; assertions fail the test run.
 
 #[cfg(test)]
 mod Test {

@@ -1,9 +1,15 @@
-//! Bulkhead semaphore for resource isolation with metrics and panic
-//! recovery.
+//! # Air::Resilience::BulkheadExecutor: concurrency limiter
 //!
-//! Limits concurrent execution via a `tokio::sync::Semaphore`, tracks
-//! queue depth, and collects telemetry counters for rejected, completed,
-//! and timed-out requests.
+//! ## What this is
+//!
+//! Limits concurrent execution via a `tokio::sync::Semaphore`, tracks queue
+//! depth and collects telemetry counters for rejected, completed and
+//! timed-out requests, with panic recovery.
+//!
+//! ## What it refuses
+//!
+//! - Excess concurrency: requests beyond the limit are rejected or time out
+//!   per `BulkheadConfig` rather than running unbounded.
 
 use std::{sync::Arc, time::Duration};
 

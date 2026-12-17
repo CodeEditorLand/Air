@@ -1,9 +1,15 @@
-//! HTTP Client Module with DNS Override
+//! # Air::HTTP::Client: HTTP client with local DNS override
 //!
-//! This module provides a secured HTTP client that uses the local DNS server
-//! for all DNS resolution. This ensures that all `*.editor.land`
-//! queries go through the local Hickory DNS server, which resolves them to
-//! `127.x.x.x` addresses as a defense-in-depth measure.
+//! ## What this is
+//!
+//! Builds a secured `reqwest::ClientBuilder` whose resolver points at the
+//! local Hickory DNS server (`mist::dns_port()`), so every `*.editor.land`
+//! query resolves to `127.x.x.x` as defense-in-depth.
+//!
+//! ## What it refuses
+//!
+//! - System DNS for `*.editor.land`: all resolution goes through the local
+//!   server; configuration errors return `anyhow::Result` errors.
 
 use std::{sync::Arc, time::Duration};
 

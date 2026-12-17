@@ -1,8 +1,15 @@
-//! Value types for the download lifecycle: state, priority, queue entries,
-//! results, statistics, and per-download configuration.
+//! # Air::Downloader::Type: download lifecycle value types
 //!
-//! These structs are the data contract between `DownloadManager` methods,
-//! IPC callers (Cocoon VSIX installs, Mountain status queries), and tests.
+//! ## What this is
+//!
+//! The data contract shared by `DownloadManager`, IPC callers and tests:
+//! `DownloadState`, priority, queue entries, results, statistics and
+//! per-download configuration.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: these are value types; `DownloadManager` owns
+//!   transitions and verification.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 

@@ -1,13 +1,17 @@
-//! Timeout management with cascading deadlines.
+//! # Air::Resilience::Timeout: cascading deadline management
+//!
+//! ## What this is
 //!
 //! `TimeoutManager` tracks a per-operation timeout and an optional global
-//! deadline. `effective_timeout()` returns the minimum of the two so every
-//! nested operation respects both the local and cascade budgets.
+//! deadline; `effective_timeout()` returns the minimum of the two so nested
+//! operations respect both budgets. Panic-safe variants (`Remaining`,
+//! `EffectiveTimeout`, `IsExceeded`) catch panics and return conservative
+//! fallbacks.
 //!
-//! All public methods have panic-safe variants (`Remaining`,
-//! `EffectiveTimeout`, `IsExceeded`) that catch panics via `catch_unwind` and
-//! return conservative fallback values so a transient panic never propagates
-//! into the caller.
+//! ## What it refuses
+//!
+//! - A panic escaping a timeout query: caught via `catch_unwind` and replaced
+//!   by a conservative value.
 
 use std::time::{Duration, Instant};
 

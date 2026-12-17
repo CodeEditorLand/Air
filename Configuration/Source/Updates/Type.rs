@@ -1,10 +1,15 @@
-//! Value types for the update lifecycle: channels, status, installation
-//! states, update manifests, platform metadata, and telemetry records.
+//! # Air::Updates::Type: update lifecycle value types
 //!
-//! These structs are shared between `UpdateManager` methods, IPC handlers
-//! (Mountain ↔ Air), and the test suite. Keeping them in one file makes the
-//! shape of the update domain legible without reading the 2600-line
-//! implementation.
+//! ## What this is
+//!
+//! The data contract shared by `UpdateManager`, IPC handlers and tests:
+//! channels, status, installation states, update manifests, platform
+//! metadata and telemetry records.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: these are value types; `UpdateManager` owns
+//!   transitions and verification.
 
 use std::{collections::HashMap, path::PathBuf};
 

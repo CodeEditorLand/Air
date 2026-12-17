@@ -1,4 +1,15 @@
-//! Structured logging context with request ID and trace propagation.
+//! # Air::Logging::LogContext: structured log context
+//!
+//! ## What this is
+//!
+//! The serializable logging context: request id, trace id, span id, optional
+//! user and session ids and metadata map, with wire keys `RequestId`,
+//! `TraceId`, `SpanID`, `UserId`, `SessionId`.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a serializable data struct; the logger owns
+//!   propagation.
 
 use std::collections::HashMap;
 

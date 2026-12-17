@@ -1,4 +1,14 @@
-//! Unit tests for the Plugins module.
+//! # Air::Plugins::Test: plugin module unit tests
+//!
+//! ## What this is
+//!
+//! Unit tests for the Plugins module: a `TestPlugin` implementing `Plugin`
+//! and `PluginHooks` with static metadata, covering version, message, state
+//! and validation behaviour.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: test-only module; assertions fail the test run.
 
 #[cfg(test)]
 mod Test {

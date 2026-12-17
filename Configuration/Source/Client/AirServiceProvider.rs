@@ -1,34 +1,24 @@
-//! # Air::Client::AirServiceProvider
+//! # Air::Client::AirServiceProvider: high-level client façade
 //!
-//! High-level façade over [`crate::Client::AirClient::AirClient`]. Each
-//! method generates a request id via [`crate::Utility::GenerateRequestID`],
-//! issues the gRPC call, and returns [`crate::AirError`] on failure.
-//! Compared with the raw `AirClient` surface, this layer:
+//! ## What this is
 //!
-//! - hides request-id plumbing from callers,
-//! - returns ergonomic shapes (`CheckForUpdates` collapses `update_available ==
-//!   false` into `Ok(None)`),
-//! - keeps a shared `Arc<AirClient>` so all callers reuse the same gRPC
-//!   channel.
+//! The provider over `AirClient`: generates request ids via
+//! `Utility::GenerateRequestID`, issues the gRPC call and returns `AirError`
+//! on failure. Compared with raw `AirClient`, it hides request-id plumbing,
+//! returns ergonomic shapes (`CheckForUpdates` collapses no-update into
+//! `Ok(None)`) and shares one `Arc<AirClient>` channel; per-domain methods
+//! live one-per-file (`Authenticate`, `CheckForUpdates`, `DownloadUpdate`,
+//! `DownloadFile`, `DownloadStream`, `GetFileInfo`, `IndexFiles`,
+//! `SearchFiles`, `GetMetrics`, `GetStatus`, `GetResourceUsage`,
+//! `SetResourceLimits`, `GetConfiguration`, `UpdateConfiguration`,
+//! `ApplyUpdate`).
 //!
-//! ## Layout
+//! ## What it refuses
 //!
-//! Per-domain methods live one-per-file under this module; each declares
-//! a single `impl AirServiceProvider { ... }` block:
-//!
-//! - Authentication: [`Authenticate`]
-//! - Updates: [`CheckForUpdates`], [`DownloadUpdate`], [`ApplyUpdate`]
-//! - Downloads: [`DownloadFile`], [`DownloadStream`]
-//! - Indexing: [`IndexFiles`], [`SearchFiles`], [`GetFileInfo`]
-//! - Status / monitoring: [`GetStatus`], [`GetMetrics`]
-//! - Resources: [`GetResourceUsage`], [`SetResourceLimits`]
-//! - Configuration: [`GetConfiguration`], [`UpdateConfiguration`]
-//!
-//! ## Threading model
-//!
-//! Cheap to clone (Arc ref-count bump). The interior `tokio::sync::Mutex`
-//! on the underlying `AirClient` serialises concurrent RPCs on a single
-//! channel.
+//! - Nothing locally: every method forwards the client's `AirError`;
+//!   `new`/`NewDefault` return connection errors.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 // --- Authentication ---
 

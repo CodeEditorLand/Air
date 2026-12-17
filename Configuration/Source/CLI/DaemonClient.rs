@@ -1,8 +1,15 @@
-//! Daemon client for communicating with a running Air daemon.
+//! # Air::CLI::DaemonClient: CLI-to-daemon client
 //!
-//! `DaemonClient` abstracts the IPC connection and provides typed methods
-//! for every CLI sub-command. The current implementation returns mock data;
-//! production builds will connect via gRPC or Unix-domain sockets.
+//! ## What this is
+//!
+//! Abstracts the IPC connection to a running Air daemon and provides typed
+//! methods for every CLI sub-command; the current implementation returns
+//! mock data while production connects via gRPC or Unix-domain sockets.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: unknown sub-commands and failures surface as
+//!   response errors.
 
 use std::{collections::HashMap, time::Duration};
 
