@@ -104,7 +104,7 @@ impl Struct {
 		// Create HTTP client with connection pooling and timeouts
 		let dns_port = Mist::dns_port();
 
-		let client = crate::HTTP::Client::secured_client_builder(dns_port)
+		let client = crate::HTTP::secured_client_builder(dns_port)
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",

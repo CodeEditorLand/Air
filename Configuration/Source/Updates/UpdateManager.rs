@@ -526,7 +526,7 @@ impl UpdateManager {
 		// Begin download
 		let dns_port = Mist::dns_port();
 
-		let client = crate::HTTP::Client::secured_client_with_timeout(
+		let client = crate::HTTP::secured_client_with_timeout(
 			dns_port,
 			Duration::from_secs(300),
 		)
@@ -1224,7 +1224,7 @@ impl UpdateManager {
 
 			let dns_port = Mist::dns_port();
 
-			let client = crate::HTTP::Client::secured_client_with_timeout(
+			let client = crate::HTTP::secured_client_with_timeout(
 				dns_port,
 				Duration::from_secs(30),
 			)
