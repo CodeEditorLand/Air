@@ -299,7 +299,7 @@ impl UpdateManager {
 
 				status.last_error = Some(e.to_string());
 
-				self.record_telemetry(
+				self.RecordTelemetry(
 					"check",
 					false,
 					start_time.elapsed().as_millis() as u64,
@@ -351,7 +351,7 @@ impl UpdateManager {
 					"update",
 					"[UpdateManager] Update available: {} ({})",
 					info.version,
-					self.format_size(info.size as f64)
+					self.FormatSize(info.size as f64)
 				);
 
 				// Update status
@@ -377,7 +377,7 @@ impl UpdateManager {
 				);
 
 				// Record telemetry
-				self.record_telemetry(
+				self.RecordTelemetry(
 					"check",
 					true,
 					start_time.elapsed().as_millis() as u64,
@@ -420,7 +420,7 @@ impl UpdateManager {
 				}
 
 				// Record telemetry
-				self.record_telemetry(
+				self.RecordTelemetry(
 					"check",
 					true,
 					start_time.elapsed().as_millis() as u64,
@@ -526,7 +526,7 @@ impl UpdateManager {
 		// Begin download
 		let dns_port = Mist::dns_port();
 
-		let client = crate::HTTP::secured_client_with_timeout(
+		let client = crate::HTTP::SecuredClientWithTimeout(
 			dns_port,
 			Duration::from_secs(300),
 		)
@@ -566,7 +566,7 @@ impl UpdateManager {
 				response.status()
 			));
 
-			self.record_telemetry(
+			self.RecordTelemetry(
 				"download",
 				false,
 				start_time.elapsed().as_millis() as u64,
@@ -687,7 +687,7 @@ impl UpdateManager {
 								"[UpdateManager] Download progress: {:.1}% \
 								 ({}/s, ETA: {:?})",
 								progress,
-								self.format_size(download_speed),
+								self.FormatSize(download_speed),
 								eta_seconds
 							);
 
@@ -722,7 +722,7 @@ impl UpdateManager {
 
 					status.last_error = Some(format!("Network error: {}", e));
 
-					self.record_telemetry(
+					self.RecordTelemetry(
 						"download",
 						false,
 						start_time.elapsed().as_millis() as u64,
@@ -823,7 +823,7 @@ impl UpdateManager {
 		);
 
 		// Record telemetry
-		self.record_telemetry(
+		self.RecordTelemetry(
 			"download",
 			true,
 			start_time.elapsed().as_millis() as u64,
@@ -1028,7 +1028,7 @@ impl UpdateManager {
 							"Installation failed and rollback failed"
 						));
 
-						self.record_telemetry(
+						self.RecordTelemetry(
 							"install",
 							false,
 							start_time.elapsed().as_millis() as u64,
@@ -1062,7 +1062,7 @@ impl UpdateManager {
 
 						status.last_error = Some(e.to_string());
 
-						self.record_telemetry(
+						self.RecordTelemetry(
 							"install",
 							false,
 							start_time.elapsed().as_millis() as u64,
@@ -1141,7 +1141,7 @@ impl UpdateManager {
 		);
 
 		// Record telemetry
-		self.record_telemetry(
+		self.RecordTelemetry(
 			"install",
 			true,
 			start_time.elapsed().as_millis() as u64,
@@ -1224,7 +1224,7 @@ impl UpdateManager {
 
 			let dns_port = Mist::dns_port();
 
-			let client = crate::HTTP::secured_client_with_timeout(
+			let client = crate::HTTP::SecuredClientWithTimeout(
 				dns_port,
 				Duration::from_secs(30),
 			)
@@ -1643,7 +1643,7 @@ impl UpdateManager {
 				let _ = tokio::fs::create_dir_all(&backup_config).await;
 
 				let _ =
-					Self::copy_directory_recursive(&config_dir, &backup_config)
+					Self::CopyDirectoryRecursive(&config_dir, &backup_config)
 						.await;
 
 				dev_log!(
@@ -1666,7 +1666,7 @@ impl UpdateManager {
 
 				let _ = tokio::fs::create_dir_all(&backup_data).await;
 
-				let _ = Self::copy_directory_recursive(&data_dir, &backup_data)
+				let _ = Self::CopyDirectoryRecursive(&data_dir, &backup_data)
 					.await;
 
 				dev_log!(
@@ -1789,7 +1789,7 @@ impl UpdateManager {
 				}
 
 				let _ =
-					Self::copy_directory_recursive(&backup_config, &config_dir)
+					Self::CopyDirectoryRecursive(&backup_config, &config_dir)
 						.await;
 
 				dev_log!(
@@ -1815,7 +1815,7 @@ impl UpdateManager {
 					let _ = tokio::fs::remove_dir_all(&data_dir).await;
 				}
 
-				let _ = Self::copy_directory_recursive(&backup_data, &data_dir)
+				let _ = Self::CopyDirectoryRecursive(&backup_data, &data_dir)
 					.await;
 
 				dev_log!(
@@ -1956,7 +1956,7 @@ impl UpdateManager {
 			"update",
 			"[UpdateManager] Disk space validation passed for required {} \
 			 bytes",
-			self.format_size(required_bytes as f64)
+			self.FormatSize(required_bytes as f64)
 		);
 
 		Ok(())
@@ -1975,7 +1975,7 @@ impl UpdateManager {
 	///
 	/// # Returns
 	/// Result<`bool`> - true if valid, false if invalid
-	pub async fn verify_update(
+	pub async fn VerifyUpdate(
 		&self,
 
 		file_path:&str,
@@ -2509,7 +2509,7 @@ impl UpdateManager {
 	/// * `duration_ms` - Duration in milliseconds
 	/// * `download_size` - Optional download size in bytes
 	/// * `error_message` - Optional error message if failed
-	async fn record_telemetry(
+	async fn RecordTelemetry(
 		&self,
 
 		operation:&str,
@@ -2562,7 +2562,7 @@ impl UpdateManager {
 			operation,
 			if success { "succeeded" } else { "failed" },
 			duration_ms,
-			download_size.map(|s| self.format_size(s as f64)),
+			download_size.map(|s| self.FormatSize(s as f64)),
 			success
 		);
 
@@ -2833,7 +2833,7 @@ impl UpdateManager {
 	///
 	/// # Returns
 	/// Result<()> indicating success or failure
-	async fn copy_directory_recursive(src:&Path, dst:&Path) -> Result<()> {
+	async fn CopyDirectoryRecursive(src:&Path, dst:&Path) -> Result<()> {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",
@@ -2867,7 +2867,7 @@ impl UpdateManager {
 					))
 				})?;
 			} else if file_type.is_dir() {
-				Box::pin(Self::copy_directory_recursive(&src_path, &dst_path))
+				Box::pin(Self::CopyDirectoryRecursive(&src_path, &dst_path))
 					.await?;
 			}
 		}
@@ -3139,7 +3139,7 @@ impl UpdateManager {
 	///
 	/// # Returns
 	/// Formatted string (e.g., "1.5 MB", "500 KB")
-	fn format_size(&self, bytes:f64) -> String {
+	fn FormatSize(&self, bytes:f64) -> String {
 		const KB:f64 = 1024.0;
 
 		const MB:f64 = KB * 1024.0;

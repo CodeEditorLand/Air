@@ -207,7 +207,7 @@ impl AirVinegRPCService {
 	}
 
 	/// Validate protocol version compatibility
-	fn validate_protocol_version(
+	fn ValidateProtocolVersion(
 		&self,
 
 		ClientVersion:u32,
@@ -584,7 +584,7 @@ impl AirService for AirVinegRPCService {
 		}
 
 		// Validate URL format
-		if !match_url_scheme(&RequestData.url) {
+		if !MatchURLScheme(&RequestData.url) {
 			let error_msg = format!("Invalid URL scheme: {}", RequestData.url);
 
 			self.AppState
@@ -691,7 +691,7 @@ impl AirService for AirVinegRPCService {
 
 		// Perform download with retry and progress tracking
 		let result = self
-			.download_file_with_retry(
+			.DownloadFileWithRetry(
 				&download_request_id,
 				RequestData.url.clone(),
 				DestinationPath,
@@ -1263,7 +1263,7 @@ impl AirService for AirVinegRPCService {
 
 		// Prepare rollback capability before applying update
 		let rollback_backup_path =
-			self.prepare_rollback_backup(&RequestData.version).await;
+			self.PrepareRollbackBackup(&RequestData.version).await;
 
 		match rollback_backup_path {
 			Err(ref e) => {
@@ -1281,7 +1281,7 @@ impl AirService for AirVinegRPCService {
 		// Verify update file integrity (checksum check)
 		match self
 			.UpdateManager
-			.verify_update(&RequestData.update_path, None)
+			.VerifyUpdate(&RequestData.update_path, None)
 			.await
 		{
 			Ok(true) => {
@@ -1335,7 +1335,7 @@ impl AirService for AirVinegRPCService {
 								 initiated due to graceful shutdown failure"
 							);
 
-							match self_clone.perform_rollback(&version).await {
+							match self_clone.PerformRollback(&version).await {
 								Err(rollback_error) => {
 									dev_log!(
 										"grpc",
@@ -1385,7 +1385,7 @@ impl AirService for AirVinegRPCService {
 
 				// Clean up rollback backup if verification failed
 				let _ =
-					self.cleanup_rollback_backup(&RequestData.version).await;
+					self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Err(Status::failed_precondition(error_msg))
 			},
@@ -1411,7 +1411,7 @@ impl AirService for AirVinegRPCService {
 
 				// Clean up rollback backup if verification failed
 				let _ =
-					self.cleanup_rollback_backup(&RequestData.version).await;
+					self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Err(Status::internal(e))
 			},
@@ -1436,7 +1436,7 @@ impl AirService for AirVinegRPCService {
 
 				// Clean up rollback backup if verification failed
 				let _ =
-					self.cleanup_rollback_backup(&RequestData.version).await;
+					self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Ok(Response::new(ApplyUpdateResponse {
 					request_id,
@@ -1499,7 +1499,7 @@ impl AirService for AirVinegRPCService {
 		}
 
 		// Validate URL scheme
-		if !match_url_scheme(&RequestData.url) {
+		if !MatchURLScheme(&RequestData.url) {
 			let error_msg = format!("Invalid URL scheme: {}", RequestData.url);
 
 			self.AppState
@@ -1517,7 +1517,7 @@ impl AirService for AirVinegRPCService {
 		}
 
 		// Validate URL supports range headers for streaming
-		match self.validate_range_support(&RequestData.url).await {
+		match self.ValidateRangeSupport(&RequestData.url).await {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
@@ -1599,7 +1599,7 @@ impl AirService for AirVinegRPCService {
 			let dns_port = Mist::dns_port();
 
 			let client_builder_result =
-				crate::HTTP::secured_client_builder(dns_port);
+				crate::HTTP::SecuredClientBuilder(dns_port);
 
 			let client_builder = match client_builder_result {
 				Ok(builder) => builder,
@@ -1783,7 +1783,7 @@ impl AirService for AirVinegRPCService {
 								if buffer.len() >= chunk_size {
 									// Calculate checksum for verification
 									let _chunk_checksum =
-										calculate_chunk_checksum(&buffer);
+										CalculateChunkChecksum(&buffer);
 
 									// Calculate progress
 									let progress = match total_size {
@@ -1904,7 +1904,7 @@ impl AirService for AirVinegRPCService {
 
 					// Send remaining buffered data
 					if !buffer.is_empty() {
-						let _chunk_checksum = calculate_chunk_checksum(&buffer);
+						let _chunk_checksum = CalculateChunkChecksum(&buffer);
 
 						if tx
 							.send(Ok(DownloadStreamResponse {
@@ -2189,11 +2189,11 @@ impl AirService for AirVinegRPCService {
 					.unwrap_or(0);
 
 				// Detect MIME type
-				let mime_type = self.detect_mime_type(path);
+				let mime_type = self.DetectMimeType(path);
 
 				// Calculate checksum lazily or on-demand
 				let checksum =
-					calculate_file_checksum(path).await.unwrap_or_else(|e| {
+					CalculateFileChecksum(path).await.unwrap_or_else(|e| {
 						dev_log!(
 							"grpc",
 							"warn: [AirVinegRPCService] Failed to calculate \
@@ -2607,7 +2607,7 @@ impl AirService for AirVinegRPCService {
 
 impl AirVinegRPCService {
 	/// Detect MIME type based on file extension
-	fn detect_mime_type(&self, path:&std::path::Path) -> String {
+	fn DetectMimeType(&self, path:&std::path::Path) -> String {
 		match path.extension().and_then(|e| e.to_str()) {
 			Some("rs") => "text/x-rust".to_string(),
 
@@ -2653,7 +2653,7 @@ impl AirVinegRPCService {
 
 	/// Download file with exponential backoff retry
 	/// Returns file_info (path, size, checksum) from DownloadManager
-	async fn download_file_with_retry(
+	async fn DownloadFileWithRetry(
 		&self,
 
 		request_id:&str,
@@ -2745,10 +2745,10 @@ impl AirVinegRPCService {
 	}
 
 	/// Validate URL supports range headers for streaming
-	async fn validate_range_support(&self, url:&str) -> Result<bool> {
+	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
 		let dns_port = Mist::dns_port();
 
-		let client = crate::HTTP::secured_client_builder(dns_port)
+		let client = crate::HTTP::SecuredClientBuilder(dns_port)
 			.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to create HTTP client builder: {}",
@@ -2783,7 +2783,7 @@ impl AirVinegRPCService {
 	}
 
 	/// Prepare rollback backup before applying update
-	async fn prepare_rollback_backup(&self, version:&str) -> Result<()> {
+	async fn PrepareRollbackBackup(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
 		let rollback_dir = cache_dir.join("rollback");
@@ -2833,7 +2833,7 @@ impl AirVinegRPCService {
 	}
 
 	/// Cleanup rollback backup after successful update or failed verification
-	async fn cleanup_rollback_backup(&self, version:&str) -> Result<()> {
+	async fn CleanupRollbackBackup(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
 		let rollback_dir = cache_dir.join("rollback");
@@ -2865,7 +2865,7 @@ impl AirVinegRPCService {
 	}
 
 	/// Perform rollback to previous version
-	async fn perform_rollback(&self, version:&str) -> Result<()> {
+	async fn PerformRollback(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
 		let rollback_dir = cache_dir.join("rollback");
@@ -2949,13 +2949,13 @@ impl AirVinegRPCService {
 }
 
 /// Validate URL has a valid scheme
-fn match_url_scheme(url:&str) -> bool {
+fn MatchURLScheme(url:&str) -> bool {
 	url.to_lowercase().starts_with("http://")
 		|| url.to_lowercase().starts_with("https://")
 }
 
 /// Calculate chunk checksum for verification
-fn calculate_chunk_checksum(chunk:&[u8]) -> String {
+fn CalculateChunkChecksum(chunk:&[u8]) -> String {
 	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
 	// substitutes for the removed `LowerHex` impl on the digest output.
 	use sha2::{Digest, Sha256};
@@ -2968,7 +2968,7 @@ fn calculate_chunk_checksum(chunk:&[u8]) -> String {
 }
 
 /// Calculate file checksum for integrity verification
-async fn calculate_file_checksum(path:&std::path::Path) -> Result<String> {
+async fn CalculateFileChecksum(path:&std::path::Path) -> Result<String> {
 	use sha2::{Digest, Sha256};
 	use tokio::io::AsyncReadExt;
 

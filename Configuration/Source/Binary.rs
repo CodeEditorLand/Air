@@ -425,7 +425,7 @@ fn ParseArguments() -> (Option<String>, Option<String>, Option<Command>) {
 /// - Add tab-completion support
 async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	// Validate command parameters before execution
-	let validation_result = validate_command(&cmd);
+	let validation_result = ValidateCommand(&cmd);
 
 	match validation_result {
 		Err(e) => {
@@ -506,7 +506,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					println!("📊 Status for service: {}", svc);
 
 					// Attempt connection with timeout
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ⚠️  Running (basic check)");
 
@@ -542,7 +542,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					println!("");
 
 					// Attempt connection
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Overall: ⚠️  Running (basic check)");
 
@@ -723,7 +723,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ✅ Connected to daemon");
 
@@ -793,7 +793,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ✅ Connected to daemon");
 
@@ -846,7 +846,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ✅ Connected to daemon");
 
@@ -897,7 +897,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if json {
 						println!("  JSON output requested");
 
-						match attempt_daemon_connection().await {
+						match AttemptDaemonConnection().await {
 							Ok(_) => {
 								println!("  Status: ✅ Connected to daemon");
 
@@ -924,7 +924,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					} else {
 						println!("  Current Configuration:");
 
-						match attempt_daemon_connection().await {
+						match AttemptDaemonConnection().await {
 							Ok(_) => {
 								println!("  Status: ✅ Connected to daemon");
 
@@ -1044,7 +1044,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			println!("");
 
 			// Attempt to get metrics from daemon
-			match attempt_daemon_connection().await {
+			match AttemptDaemonConnection().await {
 				Ok(_) => {
 					println!("  Status: ✅ Daemon is running");
 
@@ -1342,7 +1342,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ✅ Daemon is running");
 
@@ -1423,7 +1423,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Overall: ⚠️  Basic check passed");
 
@@ -1515,7 +1515,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match attempt_daemon_connection().await {
+					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Daemon: ✅ Running");
 						},
@@ -1557,7 +1557,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 /// - Add timeout parameter validation
 /// - Add rate limit checks for commands
 /// - Implement command permission checks
-fn validate_command(cmd:&Command) -> Result<(), String> {
+fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	match cmd {
 		Command::Help { command } => {
 			match command {
@@ -1601,7 +1601,7 @@ fn validate_command(cmd:&Command) -> Result<(), String> {
 ///
 /// # Returns
 /// Result<(), String> - Ok if connection successful, Err with message if failed
-async fn attempt_daemon_connection_with_retry(
+async fn AttemptDaemonConnectionWithRetry(
 	max_retries:usize,
 
 	initial_delay_ms:u64,
@@ -1685,10 +1685,10 @@ async fn attempt_daemon_connection_with_retry(
 /// Attempt to connect to the running daemon (simple version with default retry)
 ///
 /// Main entry point that uses default retry settings.
-/// For more control, use attempt_daemon_connection_with_retry directly.
-async fn attempt_daemon_connection() -> Result<(), String> {
+/// For more control, use AttemptDaemonConnectionWithRetry directly.
+async fn AttemptDaemonConnection() -> Result<(), String> {
 	// Default: 3 retries with 500ms initial delay
-	attempt_daemon_connection_with_retry(3, 500).await
+	AttemptDaemonConnectionWithRetry(3, 500).await
 }
 
 /// Handler for /metrics endpoint - returns Prometheus format metrics
@@ -1843,7 +1843,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	dev_log!("lifecycle", "[Boot] Validating environment...");
 
-	match validate_environment().await {
+	match ValidateEnvironment().await {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
@@ -2007,7 +2007,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	};
 
 	// Validate critical configuration values
-	validate_configuration(&configuration)?;
+	ValidateConfiguration(&configuration)?;
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Daemon] Initialize daemon lifecycle management
@@ -2826,7 +2826,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 /// - Check file system permissions
 /// - Verify required executables exist
 /// - Validate system resources (CPU, RAM)
-async fn validate_environment() -> Result<(), String> {
+async fn ValidateEnvironment() -> Result<(), String> {
 	// Validate OS and architecture
 	dev_log!(
 		"lifecycle",
@@ -2866,7 +2866,7 @@ async fn validate_environment() -> Result<(), String> {
 /// - Validate timeout values
 /// - Validate file paths exist or are creatable
 /// - Validate URLs are properly formatted
-fn validate_configuration(_config:&Struct) -> Result<(), String> {
+fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
 	// Add configuration validation logic here
 	dev_log!("lifecycle", "[Config] Configuration passed basic validation");
 

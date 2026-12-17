@@ -4,8 +4,8 @@
 //!
 //! Builds secured `reqwest` clients whose resolver points at the local Hickory
 //! DNS server (`mist::dns_port()`), so every `*.editor.land` query resolves to
-//! `127.x.x.x` as defense-in-depth: `secured_client_builder`,
-//! `secured_client`, `secured_client_with_timeout`.
+//! `127.x.x.x` as defense-in-depth: `SecuredClientBuilder`,
+//! `SecuredClient`, `SecuredClientWithTimeout`.
 //!
 //! ## What it refuses
 //!
@@ -35,13 +35,13 @@ use anyhow::Result;
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::secured_client_builder;
+/// use AirLibrary::HTTP::SecuredClientBuilder;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
 /// 	let dns_port = Mist::dns_port();
-/// 	let client = secured_client_builder(dns_port)?
+/// 	let client = SecuredClientBuilder(dns_port)?
 /// 		.timeout(Duration::from_secs(30))
 /// 		.build()?;
 ///
@@ -49,7 +49,7 @@ use anyhow::Result;
 /// 	Ok(())
 /// }
 /// ```
-pub fn secured_client_builder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
+pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 	let resolver = Arc::new(Mist::Resolver::Loopback::Struct::New(dns_port));
 
 	Ok(reqwest::Client::builder().dns_resolver(resolver))
@@ -74,13 +74,13 @@ pub fn secured_client_builder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Example
 ///
 /// ```rust,no_run
-/// use AirLibrary::HTTP::secured_client;
+/// use AirLibrary::HTTP::SecuredClient;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
 /// 	let dns_port = Mist::dns_port();
-/// 	let client = secured_client(dns_port)?;
+/// 	let client = SecuredClient(dns_port)?;
 ///
 /// 	// All HTTP requests will use the local DNS server
 /// 	let response = client.get("https://code.editor.land").send().await?;
@@ -95,8 +95,8 @@ pub fn secured_client_builder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// - `*.editor.land` domains resolve only to `127.x.x.x` addresses
 /// - Protection against DNS spoofing and cache poisoning
 /// - Defense-in-depth security for the local network
-pub fn secured_client(dns_port:u16) -> Result<reqwest::Client> {
-	secured_client_builder(dns_port)?
+pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
+	SecuredClientBuilder(dns_port)?
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
 }
@@ -121,25 +121,25 @@ pub fn secured_client(dns_port:u16) -> Result<reqwest::Client> {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::secured_client_with_timeout;
+/// use AirLibrary::HTTP::SecuredClientWithTimeout;
 /// use Mist;
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
 /// 	let dns_port = Mist::dns_port();
 /// 	let client =
-/// 		secured_client_with_timeout(dns_port, Duration::from_secs(30))?;
+/// 		SecuredClientWithTimeout(dns_port, Duration::from_secs(30))?;
 ///
 /// 	// All HTTP requests will use the local DNS server with 30s timeout
 /// 	Ok(())
 /// }
 /// ```
-pub fn secured_client_with_timeout(
+pub fn SecuredClientWithTimeout(
 	dns_port:u16,
 
 	timeout:Duration,
 ) -> Result<reqwest::Client> {
-	secured_client_builder(dns_port)?
+	SecuredClientBuilder(dns_port)?
 		.timeout(timeout)
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
@@ -152,7 +152,7 @@ mod Test {
 
 	#[test]
 	fn test_secured_client_creation() {
-		let result = secured_client(15353);
+		let result = SecuredClient(15353);
 
 		// Should succeed even if DNS server isn't running (client creation
 		// doesn't require DNS)
@@ -161,7 +161,7 @@ mod Test {
 
 	#[test]
 	fn test_secured_client_builder_creation() {
-		let result = secured_client_builder(15354);
+		let result = SecuredClientBuilder(15354);
 
 		assert!(result.is_ok(), "ClientBuilder creation should succeed");
 	}
