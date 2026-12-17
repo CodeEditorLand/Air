@@ -1633,40 +1633,21 @@ impl AirService for AirVinegRPCService {
 				.timeout(std::time::Duration::from_secs(300))
 				.build();
 
-			if client_result.is_err() {
-				let error = client_result.unwrap_err().to_string();
-
-				let _ = tx
-					.send(Ok(DownloadStreamResponse {
-						request_id:download_request_id.clone(),
-						chunk:vec![].into(),
-						total_size:0,
-						downloaded:0,
-						completed:false,
-						error:error.clone(),
-					}))
-					.await;
-
-				AppState
-					.UpdateRequestStatus(
-						&download_request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
-							error,
-						),
-						None,
-					)
-					.await
-					.ok();
-
-				return;
-			}
-
 			let client:reqwest::Client = match client_result {
 				Ok(client) => client,
-				Err(e) => {
-					let error = format!("Failed to create HTTP client: {}", e);
+				Err(Error) => {
+					let error = Error.to_string();
 
-					let _ = tx.send(Err(Status::internal(error.clone())));
+					let _ = tx
+						.send(Ok(DownloadStreamResponse {
+							request_id:download_request_id.clone(),
+							chunk:vec![].into(),
+							total_size:0,
+							downloaded:0,
+							completed:false,
+							error:error.clone(),
+						}))
+						.await;
 
 					AppState
 						.UpdateRequestStatus(
