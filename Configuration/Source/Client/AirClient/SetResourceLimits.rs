@@ -1,6 +1,15 @@
-//! `AirClient::SetResourceLimits` - asks the Air daemon to enforce
-//! ceilings on its own resource usage. Daemon-side enforcement is
-//! advisory; OS-level cgroups still bound the process.
+//! # Air::Client::AirClient::SetResourceLimits: advisory daemon ceilings
+//!
+//! ## What this is
+//!
+//! Asks the daemon to enforce ceilings on its own memory, CPU and disk usage;
+//! daemon-side enforcement is advisory, OS-level cgroups still bound the
+//! process.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 

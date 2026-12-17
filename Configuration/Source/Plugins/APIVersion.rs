@@ -1,11 +1,15 @@
-//! API version compatibility management for the plugin system.
+//! # Air::Plugins::APIVersion: plugin API version compatibility
 //!
-//! `APIVersion` represents a semver triple with an optional pre-release tag.
-//! Compatibility follows the semver major-version rule: plugins with the same
-//! major version and a minor version ≥ the host's are considered compatible.
+//! ## What this is
 //!
-//! `APIVersionManager` tracks the current host version and the set of
-//! explicitly registered compatible versions.
+//! A semver triple with optional pre-release tag; compatibility follows the
+//! semver major rule (same major and minor ≥ host). `APIVersionManager`
+//! tracks the host version (1.0.0) and explicitly registered compatible
+//! versions.
+//!
+//! ## What it refuses
+//!
+//! - A plugin on a different major or older minor: reported incompatible.
 
 use serde::{Deserialize, Serialize};
 

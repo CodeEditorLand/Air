@@ -1,8 +1,16 @@
-//! `AirClient::DownloadUpdate` - downloads an update package to disk via
-//! the Air daemon's `DownloaderService`. Uses the same `DownloadRequest`
-//! wire shape as [`AirClient::DownloadFile`] but routes via the
-//! `download_update` RPC so server-side metrics can attribute the bandwidth
-//! to update operations.
+//! # Air::Client::AirClient::DownloadUpdate: download an update package
+//!
+//! ## What this is
+//!
+//! Downloads an update package to disk through the `download_update` RPC
+//! (same `DownloadRequest` shape as `DownloadFile`) so server-side metrics
+//! attribute the bandwidth to update operations; an empty checksum disables
+//! verification.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use std::collections::HashMap;
 

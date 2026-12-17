@@ -1,39 +1,18 @@
-//! # Vine Error Handling (Air)
+//! # Air::Vine::Error: Air's Vine error aliases
 //!
-//! Air's Vine errors. Re-exports the canonical [`Vine::Error::VineError`]
-//! and provides a thin compatibility layer ([`AirCompat`]) that maps Air's
-//! variant-name aliases onto the canonical variants.
+//! ## What this is
 //!
-//! ## Canonical variants
+//! Re-exports the canonical `VineError` and `Result` alias and provides
+//! `AirCompat` constructor helpers under Air's prior variant names
+//! (`Transport`, `Serialization`, `ClientNotConnected`, `Timeout`,
+//! `Authentication`, `Authorization`, `Internal`) that build the equivalent
+//! canonical `VineError` value.
 //!
-//! [`VineError`] exposes:
+//! ## What it refuses
 //!
-//! - `ClientNotConnected(String)` - sidecar absent from pool
-//! - `ConnectionFailed { SideCarIdentifier, Address, Reason }`
-//! - `ConnectionLost(String)`
-//! - `RPCError(String)` - generic gRPC failure
-//! - `RequestTimeout { SideCarIdentifier, MethodName, TimeoutMilliseconds }`
-//! - `RequestCanceled { SideCarIdentifier, MethodName }`
-//! - `SerializationError(serde_json::Error)`
-//! - `MessageTooLarge { ActualSize, MaxSize }`
-//! - `InvalidMessageFormat(String)`
-//! - `TonicTransportError(tonic::transport::Error)`
-//! - `InternalLockError(String)`
-//! - `InvalidState(String)`
-//! - `InvalidURI(http::uri::InvalidURI)`
-//! - `AddressParseError(std::net::AddrParseError)`
-//!
-//! Plus [`VineError::IsRecoverable`] / [`VineError::ToTonicStatus`] and
-//! `From` impls for every transport / serialization error in the stack.
-//!
-//! ## Air-flavour aliases
-//!
-//! [`AirCompat`] exposes constructor helpers under Air's prior variant
-//! names (`Transport` / `Serialization` / `ClientNotConnected` / `Timeout`
-//! / `Authentication` / `Authorization` / `Internal`) that build the
-//! equivalent canonical [`VineError`] value. Use the canonical
-//! constructors directly when adding new code; the aliases exist so
-//! older call sites continue to compile.
+//! - Nothing at this level: new code should use canonical `VineError`
+//!   constructors directly; the aliases exist only so older call sites
+//!   compile.
 
 use ::Vine::Error::VineError;
 

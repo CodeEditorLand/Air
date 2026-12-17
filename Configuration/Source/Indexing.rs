@@ -1,67 +1,16 @@
-//! # File Indexing and Search Service
+//! # Air::Indexing: file indexing and search service
 //!
-//! ## File: Indexing/mod.rs
+//! ## What this is
 //!
-//! ## Role in Air Architecture
+//! Air's file indexing, search and content-analysis surface (compatible with
+//! VS Code's search service): `State`, `Scan`, `Process`, `Language`, `Store`,
+//! `Watch`, `Background`, `FileIndexer` and `IndexResult` children supporting
+//! outline symbols, go-to-symbol, content/name search and workspace search.
 //!
-//! Provides comprehensive file indexing, search, and content analysis
-//! capabilities for the Land ecosystem, inspired by and compatible with
-//! Visual Studio Code's search service.
+//! ## What it refuses
 //!
-//! ## Primary Responsibility
-//!
-//! Facade module for the Indexing service, exposing the public API for
-//! file indexing, search, and symbol extraction operations.
-//!
-//! ## Secondary Responsibilities
-//!
-//! - Re-export public types from submodule
-//! - Provide unified FileIndexer API
-//! - Coordinate between indexing subsystems
-//!
-//! ## Dependencies
-//!
-//! **External Crates:**
-//! - `regex` - Regular expression search patterns
-//! - `serde` - Serialization for index storage
-//! - `tokio` - Async runtime for all operations
-//! - `notify` - File system watching
-//! - `chrono` - Timestamp management
-//!
-//! **Internal Modules:**
-//! - `crate::Result` - Error handling type
-//! - `crate::AirError` - Error types
-//! - `crate::ApplicationState::ApplicationState` - Application state
-//! - `crate::Configuration::ConfigurationManager` - Configuration management
-//!
-//! ## Dependents
-//!
-//! - `Indexing::FileIndexer` - Main indexer implementation
-//! - `Vine::Server::AirVinegRPCService` - gRPC integration
-//!
-//! ## VSCode Integration
-//!
-//! This service integrates with VSCode's search and file service architecture:
-//!
-//! - References: vs/workbench/services/search
-//! - File Service: vs/workbench/services/files
-//!
-//! The indexing system supports VSCode features:
-//! - **Outline View**: Symbol extraction for class/function navigation
-//! - **Go to Symbol**: Cross-file symbol search and lookup
-//! - **Search Integration**: File content and name search with regex support
-//! - **Workspace Search**: Multi-workspace index sharing
-//!
-//! ## FUTURE Enhancements
-//!
-//! - [ ] Implement full ripgrep integration for ultra-fast text search
-//! - [ ] Add project-level search with workspace awareness
-//! - [ ] Implement search query caching
-//! - [ ] Add fuzzy search with typos tolerance
-//! - [ ] Implement search history and recent queries
-//! - [ ] Add search result preview with context
-//! - [ ] Implement parallel indexing for large directories
-//!
+//! - Nothing at this level: it is a declaration file; `FileIndexer` and the
+//!   scan/store children own their behaviour.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

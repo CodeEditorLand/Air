@@ -1,5 +1,15 @@
-//! Plugin loader: discovers plugins from configured paths and loads them from
-//! discovery results.
+//! # Air::Plugins::PluginLoader: plugin discovery and loading
+//!
+//! ## What this is
+//!
+//! Discovers plugins from configured paths (default
+//! `/usr/local/lib/Air/plugins` and `~/.local/share/Air/plugins`) and loads
+//! them from discovery results.
+//!
+//! ## What it refuses
+//!
+//! - Load failures: surface as `AirError`/`Result` errors rather than partial
+//!   plugins.
 
 use std::sync::Arc;
 

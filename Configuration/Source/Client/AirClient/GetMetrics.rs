@@ -1,8 +1,15 @@
-//! `AirClient::GetMetrics` - fetches a metrics snapshot from the Air
-//! daemon. The wire response is a `HashMap<String, String>` so the daemon
-//! can ship arbitrary keys; this method extracts the canonical numeric
-//! fields ([`AirMetrics::Struct`]) by name and parses each as `f64`,
-//! defaulting to `0.0` on missing / unparseable entries.
+//! # Air::Client::AirClient::GetMetrics: metrics snapshot
+//!
+//! ## What this is
+//!
+//! Fetches a metrics snapshot as a string map and extracts the canonical
+//! numeric `AirMetrics` fields by name, parsing each as `f64` and defaulting
+//! missing or unparseable entries to `0.0`.
+//!
+//! ## What it refuses
+//!
+//! - An uninitialised client: returns `AirError::Network`; RPC failures
+//!   return `AirError`.
 
 use tonic::Request;
 
