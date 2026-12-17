@@ -286,7 +286,7 @@ impl DebouncedEventHandler {
 				FileChangeType::Modified => {
 					let mut index = index_arc.write().await;
 
-					super::super::Store::UpdateIndex::UpdateSingleFile(
+					crate::Indexing::Store::UpdateIndex::UpdateSingleFile(
 						&mut index, &path, config,
 					)
 					.await

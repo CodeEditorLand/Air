@@ -255,8 +255,7 @@ impl CLIHandler {
 			},
 
 			DebugCommand::DumpConnections { format: _ } => {
-				let connections =
-					self.client.ExecuteDebugDumpConnections()?;
+				let connections = self.client.ExecuteDebugDumpConnections()?;
 
 				Ok(format!("Active connections: {}", connections.len()))
 			},
@@ -276,8 +275,7 @@ impl CLIHandler {
 			},
 
 			DebugCommand::Diagnostics { level } => {
-				let diagnostics =
-					self.client.ExecuteDebugDiagnostics(level)?;
+				let diagnostics = self.client.ExecuteDebugDiagnostics(level)?;
 
 				Ok(serde_json::to_string_pretty(&diagnostics)
 					.unwrap_or_else(|_| "{}".to_string()))

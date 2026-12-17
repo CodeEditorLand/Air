@@ -114,9 +114,7 @@ pub struct AuthConfig {
 
 fn DefaultAuthEnabled() -> bool { true }
 
-fn DefaultAuthCredentialsPath() -> String {
-	"~/.Air/credentials".to_string()
-}
+fn DefaultAuthCredentialsPath() -> String { "~/.Air/credentials".to_string() }
 
 fn DefaultAuthTokenExpiration() -> u32 { 24 }
 

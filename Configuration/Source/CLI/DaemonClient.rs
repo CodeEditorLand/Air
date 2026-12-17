@@ -86,11 +86,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config get command
-	pub fn ExecuteConfigGet(
-		&self,
-
-		key:&str,
-	) -> Result<ConfigResponse, String> {
+	pub fn ExecuteConfigGet(&self, key:&str) -> Result<ConfigResponse, String> {
 		Ok(ConfigResponse {
 			key:Some(key.to_string()),
 			value:serde_json::json!("example_value"),
@@ -111,11 +107,7 @@ impl DaemonClient {
 	}
 
 	/// Connect to daemon and execute config reload command
-	pub fn ExecuteConfigReload(
-		&self,
-
-		validate:bool,
-	) -> Result<String, String> {
+	pub fn ExecuteConfigReload(&self, validate:bool) -> Result<String, String> {
 		Ok(format!("Configuration reloaded (validate: {})", validate))
 	}
 

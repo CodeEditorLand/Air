@@ -1666,8 +1666,8 @@ impl UpdateManager {
 
 				let _ = tokio::fs::create_dir_all(&backup_data).await;
 
-				let _ = Self::CopyDirectoryRecursive(&data_dir, &backup_data)
-					.await;
+				let _ =
+					Self::CopyDirectoryRecursive(&data_dir, &backup_data).await;
 
 				dev_log!(
 					"update",
@@ -1815,8 +1815,8 @@ impl UpdateManager {
 					let _ = tokio::fs::remove_dir_all(&data_dir).await;
 				}
 
-				let _ = Self::CopyDirectoryRecursive(&backup_data, &data_dir)
-					.await;
+				let _ =
+					Self::CopyDirectoryRecursive(&backup_data, &data_dir).await;
 
 				dev_log!(
 					"update",

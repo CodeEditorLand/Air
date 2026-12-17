@@ -846,7 +846,7 @@ impl AirService for AirVinegRPCService {
 		let resources = self.AppState.GetResourceUsage().await;
 
 		Ok(Response::new(air_generated::StatusResponse {
-			version:crate::VERSION.to_string(),
+			version:crate::Version.to_string(),
 			uptime_seconds:metrics.UptimeSeconds,
 			total_requests:metrics.TotalRequest,
 			successful_requests:metrics.SuccessfulRequest,
@@ -1384,8 +1384,7 @@ impl AirService for AirVinegRPCService {
 				dev_log!("grpc", "error: [AirVinegRPCService] {}", error_msg);
 
 				// Clean up rollback backup if verification failed
-				let _ =
-					self.CleanupRollbackBackup(&RequestData.version).await;
+				let _ = self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Err(Status::failed_precondition(error_msg))
 			},
@@ -1410,8 +1409,7 @@ impl AirService for AirVinegRPCService {
 				);
 
 				// Clean up rollback backup if verification failed
-				let _ =
-					self.CleanupRollbackBackup(&RequestData.version).await;
+				let _ = self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Err(Status::internal(e))
 			},
@@ -1435,8 +1433,7 @@ impl AirService for AirVinegRPCService {
 				);
 
 				// Clean up rollback backup if verification failed
-				let _ =
-					self.CleanupRollbackBackup(&RequestData.version).await;
+				let _ = self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Ok(Response::new(ApplyUpdateResponse {
 					request_id,

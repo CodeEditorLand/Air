@@ -11,12 +11,14 @@
 //!   run that half-failed cannot be mistaken for a clean one.
 
 pub mod Statistics {
+
 	//! # IndexResult::Statistics: the index's summary
 	//!
 	//! ## What this is
 	//!
-	//! Counts and totals describing an index: files, bytes, symbols, per-language
-	//! counts, when it was last updated and which version produced it.
+	//! Counts and totals describing an index: files, bytes, symbols,
+	//! per-language counts, when it was last updated and which version produced
+	//! it.
 	//!
 	//! ## What it refuses
 	//!

@@ -3,18 +3,19 @@
 //! ## What this is
 //!
 //! Air runs in the background so Land is always up to date: updates, downloads,
-//! crypto signing, authentication and file indexing without blocking the editor;
-//! hosts the Vine gRPC server on `[::1]:50053` (Cocoon 50052); declares
+//! crypto signing, authentication and file indexing without blocking the
+//! editor; hosts the Vine gRPC server on `[::1]:50053` (Cocoon 50052); declares
 //! `ApplicationState`, `Configuration`, `Daemon`, `Logging`, `Metrics`,
 //! `Tracing`, `Authentication`, `Updates`, `Downloader`, `Indexing`, `Vine`,
 //! `Resilience` (retry, circuit breaker, bulkhead, timeouts), `Security`,
-//! `HealthCheck`, `Plugins`, `CLI`, `Template`, `Assembly`; constants `Version`,
-//! `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`, `ProtocolVersion`.
+//! `HealthCheck`, `Plugins`, `CLI`, `Template`, `Assembly`; constants
+//! `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`,
+//! `ProtocolVersion`.
 //!
 //! ## What it refuses
 //!
-//! - Nothing at this level: it is a declaration file; input validation, timeouts
-//!   and circuit breakers live in the children.
+//! - Nothing at this level: it is a declaration file; input validation,
+//!   timeouts and circuit breakers live in the children.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

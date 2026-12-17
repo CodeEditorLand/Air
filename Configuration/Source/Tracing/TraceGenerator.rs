@@ -354,11 +354,7 @@ impl TraceGenerator {
 	}
 
 	/// Get all spans for a trace
-	pub async fn GetTraceSpans(
-		&self,
-
-		trace_id:&str,
-	) -> Result<Vec<TraceSpan>> {
+	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
 		let mut Spans = Vec::new();
 
 		let _ = self.trace_spans.scan::<String, ()>(.., |_, span| {

@@ -99,11 +99,7 @@ impl PluginManager {
 	}
 
 	/// Discover plugins from a directory
-	pub async fn DiscoverPlugins(
-		&self,
-
-		directory:&str,
-	) -> Result<Vec<String>> {
+	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
 		let Discovered = vec![];
 
 		// In production, this would scan the directory for plugin manifests
@@ -948,11 +944,7 @@ impl PluginManager {
 	}
 
 	/// Validate a single plugin
-	pub fn ValidatePlugin(
-		&self,
-
-		plugin:&dyn Plugin,
-	) -> PluginValidationResult {
+	pub fn ValidatePlugin(&self, plugin:&dyn Plugin) -> PluginValidationResult {
 		let metadata = plugin.metadata();
 
 		// Validate metadata
