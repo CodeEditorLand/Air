@@ -504,7 +504,9 @@ pub async fn ScanDirectoriesParallel(
 	let mut scan_tasks = Vec::new();
 
 	for directory in directories {
-		let permit = semaphore.clone().acquire_owned().await.unwrap();
+		let Ok(permit) = semaphore.clone().acquire_owned().await else {
+			continue;
+		};
 
 		let config_clone = config.clone();
 
@@ -613,10 +615,8 @@ pub async fn GetDirectoryStatistics(
 				Err(_) => return ignore::WalkState::Continue,
 			};
 
-			let file_type = match entry.file_type() {
-				Some(file_type) => file_type,
-
-				None => panic!("Failed to get file type"),
+			let Some(file_type) = entry.file_type() else {
+				return ignore::WalkState::Continue;
 			};
 
 			if file_type.is_file() {

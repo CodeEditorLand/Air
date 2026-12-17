@@ -642,6 +642,33 @@ impl MetricsCollector {
 
 impl Default for MetricsCollector {
 	fn default() -> Self {
-		Self::new().expect("Failed to create MetricsCollector")
+		Self {
+			requests_total:Arc::new(AtomicU64::new(0)),
+			requests_successful:Arc::new(AtomicU64::new(0)),
+			requests_failed:Arc::new(AtomicU64::new(0)),
+			request_latency_sum_ms:Arc::new(AtomicU64::new(0)),
+			request_latency_count:Arc::new(AtomicU64::new(0)),
+			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
+			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
+			errors_total:Arc::new(AtomicU64::new(0)),
+			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
+			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
+			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
+			active_connections:Arc::new(AtomicU64::new(0)),
+			threads_active:Arc::new(AtomicU64::new(0)),
+			authentication_operations:Arc::new(AtomicU64::new(0)),
+			authentication_failures:Arc::new(AtomicU64::new(0)),
+			downloads_total:Arc::new(AtomicU64::new(0)),
+			downloads_completed:Arc::new(AtomicU64::new(0)),
+			downloads_failed:Arc::new(AtomicU64::new(0)),
+			downloads_bytes_total:Arc::new(AtomicU64::new(0)),
+			indexing_operations:Arc::new(AtomicU64::new(0)),
+			indexing_entries:Arc::new(AtomicI64::new(0)),
+			updates_checked:Arc::new(AtomicU64::new(0)),
+			updates_applied:Arc::new(AtomicU64::new(0)),
+			aggregator:Arc::new(std::sync::Mutex::new(
+				AggregationValidator::new(3600),
+			)),
+		}
 	}
 }

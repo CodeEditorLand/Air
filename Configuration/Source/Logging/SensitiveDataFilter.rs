@@ -18,32 +18,19 @@ pub struct SensitiveDataFilter {
 
 impl Default for SensitiveDataFilter {
 	fn default() -> Self {
-		let mut patterns = Vec::new();
+		let Patterns = [
+			r"(?i)password[=[:space:]]+\S+",
+			r"(?i)token[=[:space:]]+\S+",
+			r"(?i)secret[=[:space:]]+\S+",
+			r"(?i)(api|private)[_-]?key[=[:space:]]+\S+",
+			r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+			r"(?i)credential[=[:space:]]+\S+",
+		];
 
-		// Standard sensitive patterns - simplified to avoid escaping issues
-		patterns
-			.push(regex::Regex::new(r"(?i)password[=[:space:]]+\S+").unwrap());
-
-		patterns.push(regex::Regex::new(r"(?i)token[=[:space:]]+\S+").unwrap());
-
-		patterns
-			.push(regex::Regex::new(r"(?i)secret[=[:space:]]+\S+").unwrap());
-
-		patterns.push(
-			regex::Regex::new(r"(?i)(api|private)[_-]?key[=[:space:]]+\S+")
-				.unwrap(),
-		);
-
-		patterns.push(
-			regex::Regex::new(
-				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-			)
-			.unwrap(),
-		);
-
-		patterns.push(
-			regex::Regex::new(r"(?i)credential[=[:space:]]+\S+").unwrap(),
-		);
+		let patterns = Patterns
+			.iter()
+			.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())
+			.collect();
 
 		Self { enabled:true, patterns }
 	}

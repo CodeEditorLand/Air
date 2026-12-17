@@ -761,10 +761,15 @@ pub mod Utility {
 			// Extract the numeric part
 			let start = pos;
 
-			while pos < input.len()
-				&& (input.chars().nth(pos).unwrap().is_ascii_digit()
-					|| input.chars().nth(pos).unwrap() == '.')
-			{
+			while pos < input.len() {
+				let Some(Character) = input.chars().nth(pos) else {
+					break;
+				};
+
+				if !Character.is_ascii_digit() && Character != '.' {
+					break;
+				}
+
 				pos += 1;
 			}
 

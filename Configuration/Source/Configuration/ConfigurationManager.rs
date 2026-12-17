@@ -1066,9 +1066,13 @@ impl Struct {
 
 			match metadata.modified() {
 				Ok(modified) => {
-					if most_recent.is_none()
-						|| modified > most_recent.as_ref().unwrap().1
-					{
+					let Replace = match &most_recent {
+						None => true,
+
+						Some((_, Current)) => modified > *Current,
+					};
+
+					if Replace {
 						most_recent = Some((entry, modified));
 					}
 				},

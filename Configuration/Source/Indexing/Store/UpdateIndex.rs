@@ -446,7 +446,9 @@ pub async fn RebuildIndex(
 	let mut tasks = Vec::new();
 
 	for file_path in files_to_index {
-		let permit = semaphore.clone().acquire_owned().await.unwrap();
+		let Ok(permit) = semaphore.clone().acquire_owned().await else {
+			continue;
+		};
 
 		// Variables cloned for use in async task
 		let _index_ref = index_arc.clone();

@@ -149,7 +149,8 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(N_ITERATIONS).unwrap(),
+			std::num::NonZeroU32::new(N_ITERATIONS.max(1))
+				.unwrap_or(std::num::NonZeroU32::MIN),
 			&key_salt,
 			password.as_bytes(),
 			&mut key,
@@ -348,7 +349,8 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(N_ITERATIONS).unwrap(),
+			std::num::NonZeroU32::new(N_ITERATIONS.max(1))
+				.unwrap_or(std::num::NonZeroU32::MIN),
 			salt,
 			self.master_key.as_slice(),
 			&mut subkey,

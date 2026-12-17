@@ -308,7 +308,7 @@ pub async fn QueryIndexSearch(
 	}
 
 	// Rank results by relevance
-	all_results.sort_by(|a, b| b.relevance.partial_cmp(&a.relevance).unwrap());
+	all_results.sort_by(|a, b| b.relevance.total_cmp(&a.relevance));
 
 	// Calculate pagination
 	let total_count = all_results.len() as u32;
@@ -849,14 +849,9 @@ fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
 			if s1_chars[i - 1] == s2_chars[j - 1] {
 				dp[i][j] = dp[i - 1][j - 1];
 			} else {
-				dp[i][j] = 1 + [
-					dp[i - 1][j], // deletion
-					dp[i][j - 1], // insertion
-					dp[i - 1][j - 1], // substitution
-				]
-				.into_iter()
-				.min()
-				.unwrap();
+				dp[i][j] = 1 + dp[i - 1][j]
+					.min(dp[i][j - 1])
+					.min(dp[i - 1][j - 1]);
 			}
 		}
 	}

@@ -234,7 +234,9 @@ impl FileIndexer {
 		let mut index_tasks = Vec::new();
 
 		for file_path in files_to_index {
-			let permit = semaphore.clone().acquire_owned().await.unwrap();
+			let Ok(permit) = semaphore.clone().acquire_owned().await else {
+				continue;
+			};
 
 			let config_for_task = config_clone.clone();
 

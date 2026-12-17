@@ -329,7 +329,7 @@ pub fn EmitOTLPSpan(
 		};
 
 		let Ok(mut Stream) = TcpStream::connect_timeout(
-			&"127.0.0.1:4318".parse().unwrap(),
+			&std::net::SocketAddr::from(([127, 0, 0, 1], 4318)),
 			Duration::from_millis(200),
 		) else {
 			OTLP_AVAILABLE.store(false, Ordering::Relaxed);
