@@ -5,7 +5,8 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match
 )]
 
 //! # Air Binary Entry Point

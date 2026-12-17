@@ -6,7 +6,8 @@
 	dead_code,
 	unused_imports,
 	unused_variables,
-	unused_assignments
+	unused_assignments,
+	clippy::single_match
 )]
 
 //! # Air: Background Daemon for Code Editor Land
