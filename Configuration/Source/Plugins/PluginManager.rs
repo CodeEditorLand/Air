@@ -69,7 +69,7 @@ impl PluginManager {
 	}
 
 	/// Create a new plugin manager with custom configuration
-	pub fn with_config(
+	pub fn WithConfig(
 		AirVersion:String,
 
 		EnableSandbox:bool,
@@ -94,12 +94,12 @@ impl PluginManager {
 	}
 
 	/// Enable or disable sandbox mode
-	pub fn set_sandbox_enabled(&mut self, enabled:bool) {
+	pub fn SetSandboxEnabled(&mut self, enabled:bool) {
 		self.EnableSandbox = enabled;
 	}
 
 	/// Discover plugins from a directory
-	pub async fn discover_plugins(
+	pub async fn DiscoverPlugins(
 		&self,
 
 		directory:&str,
@@ -118,7 +118,7 @@ impl PluginManager {
 	}
 
 	/// Load a plugin from a manifest file
-	pub async fn load_from_manifest(&self, path:&str) -> Result<String> {
+	pub async fn LoadFromManifest(&self, path:&str) -> Result<String> {
 		// In production, this would load and parse a plugin manifest
 		// For now, we return a mock plugin ID
 		dev_log!(
@@ -151,21 +151,21 @@ impl PluginManager {
 		self.CheckAPIVersionCompatibility(metadata)?;
 
 		// Check dependencies
-		self.check_dependencies(metadata).await?;
+		self.CheckDependencies(metadata).await?;
 
 		// Validate plugin capabilities and permissions
-		self.validate_capabilities_and_permissions(plugin.as_ref().as_ref())?;
+		self.ValidateCapabilitiesAndPermissions(plugin.as_ref().as_ref())?;
 
 		// Setup sandbox configuration
 		let sandbox = if self.EnableSandbox {
-			plugin.sandbox_config()
+			plugin.SandboxConfig()
 		} else {
 			PluginSandboxConfig { enabled:false, ..Default::default() }
 		};
 
 		// Load plugin with timeout
 		let LoadResult =
-			tokio::time::timeout(self.StartupTimeout, plugin.on_load()).await;
+			tokio::time::timeout(self.StartupTimeout, plugin.OnLoad()).await;
 
 		let _load_result = LoadResult
 			.map_err(|_| {
@@ -257,7 +257,7 @@ impl PluginManager {
 	}
 
 	/// Validate plugin capabilities and permissions
-	pub fn validate_capabilities_and_permissions(
+	pub fn ValidateCapabilitiesAndPermissions(
 		&self,
 
 		plugin:&dyn Plugin,
@@ -298,7 +298,7 @@ impl PluginManager {
 
 		metadata:&PluginMetadata,
 	) -> Result<()> {
-		if !self.version_satisfies(&self.AirVersion, &metadata.MinAirVersion) {
+		if !self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion) {
 			return Err(AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
 				metadata.MinAirVersion, self.AirVersion
@@ -307,7 +307,7 @@ impl PluginManager {
 
 		match &metadata.MaxAirVersion {
 			Some(max_version) => {
-				if !self.version_satisfies(max_version, &self.AirVersion) {
+				if !self.VersionSatisfies(max_version, &self.AirVersion) {
 					return Err(AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
 						 supported: {}",
@@ -334,7 +334,7 @@ impl PluginManager {
 	}
 
 	/// Check plugin dependencies
-	pub async fn check_dependencies(
+	pub async fn CheckDependencies(
 		&self,
 
 		metadata:&PluginMetadata,
@@ -358,7 +358,7 @@ impl PluginManager {
 
 				let DepVersion = &DepPlugin.0;
 
-				if !self.version_satisfies(DepVersion, &dep.MinVersion) {
+				if !self.VersionSatisfies(DepVersion, &dep.MinVersion) {
 					return Err(AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \
 						 requirement {}",
@@ -421,7 +421,7 @@ impl PluginManager {
 		}
 
 		let StartResult =
-			tokio::time::timeout(self.StartupTimeout, plugin.on_start()).await;
+			tokio::time::timeout(self.StartupTimeout, plugin.OnStart()).await;
 
 		match StartResult {
 			Ok(Ok(())) => {
@@ -511,7 +511,7 @@ impl PluginManager {
 		});
 
 		let StopResult =
-			tokio::time::timeout(self.OperationTimeout, plugin.on_stop()).await;
+			tokio::time::timeout(self.OperationTimeout, plugin.OnStop()).await;
 
 		match StopResult {
 			Ok(Ok(())) => {
@@ -572,7 +572,7 @@ impl PluginManager {
 	}
 
 	/// Start all registered plugins
-	pub async fn start_all(&self) -> Result<()> {
+	pub async fn StartAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
@@ -606,7 +606,7 @@ impl PluginManager {
 	}
 
 	/// Stop all running plugins
-	pub async fn stop_all(&self) -> Result<()> {
+	pub async fn StopAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
@@ -664,7 +664,7 @@ impl PluginManager {
 		}
 
 		let LoadResult =
-			tokio::time::timeout(self.StartupTimeout, plugin.on_load()).await;
+			tokio::time::timeout(self.StartupTimeout, plugin.OnLoad()).await;
 
 		match LoadResult {
 			Ok(Ok(())) => {
@@ -741,7 +741,7 @@ impl PluginManager {
 		self.plugins.remove(plugin_id);
 
 		let UnloadResult =
-			tokio::time::timeout(self.OperationTimeout, plugin.on_unload())
+			tokio::time::timeout(self.OperationTimeout, plugin.OnUnload())
 				.await;
 
 		match UnloadResult {
@@ -784,7 +784,7 @@ impl PluginManager {
 	}
 
 	/// Send message from one plugin to another
-	pub async fn send_message(
+	pub async fn SendMessage(
 		&self,
 
 		message:PluginMessage,
@@ -830,7 +830,7 @@ impl PluginManager {
 				))
 			})?;
 
-		if !self.check_inter_plugin_permission(
+		if !self.CheckInterPluginPermission(
 			&SenderMetadata,
 			&TargetMetadata,
 			&message,
@@ -857,7 +857,7 @@ impl PluginManager {
 	}
 
 	/// Check inter-plugin communication permission
-	fn check_inter_plugin_permission(
+	fn CheckInterPluginPermission(
 		&self,
 
 		_sender:&PluginMetadata,
@@ -872,7 +872,7 @@ impl PluginManager {
 	}
 
 	/// Get plugin list with details
-	pub async fn list_plugins(&self) -> Result<Vec<PluginInfo>> {
+	pub async fn ListPlugins(&self) -> Result<Vec<PluginInfo>> {
 		let mut result = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
@@ -896,7 +896,7 @@ impl PluginManager {
 	}
 
 	/// Get plugin state
-	pub async fn get_plugin_state(
+	pub async fn GetPluginState(
 		&self,
 
 		plugin_id:&str,
@@ -908,11 +908,11 @@ impl PluginManager {
 				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
 			})?;
 
-		plugin.get_state().await
+		plugin.GetState().await
 	}
 
 	/// Get plugin permissions
-	pub async fn get_plugin_permissions(
+	pub async fn GetPluginPermissions(
 		&self,
 
 		plugin_id:&str,
@@ -925,7 +925,7 @@ impl PluginManager {
 	}
 
 	/// Validate all plugins
-	pub async fn validate_all_plugins(
+	pub async fn ValidateAllPlugins(
 		&self,
 	) -> Vec<(String, PluginValidationResult)> {
 		let mut Entries:Vec<(String, Arc<Box<dyn Plugin>>)> = Vec::new();
@@ -939,7 +939,7 @@ impl PluginManager {
 		let mut results = vec![];
 
 		for (id, plugin) in Entries {
-			let result = self.validate_plugin(plugin.as_ref().as_ref());
+			let result = self.ValidatePlugin(plugin.as_ref().as_ref());
 
 			results.push((id, result));
 		}
@@ -948,7 +948,7 @@ impl PluginManager {
 	}
 
 	/// Validate a single plugin
-	pub fn validate_plugin(
+	pub fn ValidatePlugin(
 		&self,
 
 		plugin:&dyn Plugin,
@@ -980,7 +980,7 @@ impl PluginManager {
 	}
 
 	/// Get dependency graph
-	pub async fn get_dependency_graph(&self) -> Result<serde_json::Value> {
+	pub async fn GetDependencyGraph(&self) -> Result<serde_json::Value> {
 		let mut graph = serde_json::Map::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
@@ -1001,7 +1001,7 @@ impl PluginManager {
 	}
 
 	/// Resolve plugin load order based on dependencies
-	pub async fn resolve_load_order(&self) -> Result<Vec<String>> {
+	pub async fn ResolveLoadOrder(&self) -> Result<Vec<String>> {
 		// Topological sort based on dependencies
 		let mut visited = std::collections::HashSet::new();
 
@@ -1068,7 +1068,7 @@ impl PluginManager {
 	}
 
 	/// Simple version satisfaction check (X.Y.Z format)
-	pub fn version_satisfies(&self, actual:&str, required:&str) -> bool {
+	pub fn VersionSatisfies(&self, actual:&str, required:&str) -> bool {
 		let ActualParts:Vec<&str> = actual.split('.').collect();
 
 		let RequiredParts:Vec<&str> = required.split('.').collect();

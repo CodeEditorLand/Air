@@ -58,7 +58,7 @@ mod Test {
 	async fn test_plugin_manager_creation() {
 		let manager = PluginManager::new("0.1.0".to_string());
 
-		let plugins = manager.list_plugins().await.unwrap();
+		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert!(plugins.is_empty());
 	}
@@ -73,7 +73,7 @@ mod Test {
 
 		assert!(result.is_ok());
 
-		let plugins = manager.list_plugins().await.unwrap();
+		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert_eq!(plugins.len(), 1);
 
@@ -94,7 +94,7 @@ mod Test {
 		assert!(result.is_ok());
 
 		// Check state
-		let plugins = manager.list_plugins().await.unwrap();
+		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert_eq!(plugins[0].state, PluginState::Running);
 
@@ -104,7 +104,7 @@ mod Test {
 		assert!(result.is_ok());
 
 		// Check state
-		let plugins = manager.list_plugins().await.unwrap();
+		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert_eq!(plugins[0].state, PluginState::Loaded);
 	}
@@ -113,13 +113,13 @@ mod Test {
 	async fn test_version_satisfaction() {
 		let manager = PluginManager::new("1.0.0".to_string());
 
-		assert!(manager.version_satisfies("1.0.0", "0.1.0"));
+		assert!(manager.VersionSatisfies("1.0.0", "0.1.0"));
 
-		assert!(manager.version_satisfies("1.2.0", "1.0.0"));
+		assert!(manager.VersionSatisfies("1.2.0", "1.0.0"));
 
-		assert!(manager.version_satisfies("1.0.5", "1.0.0"));
+		assert!(manager.VersionSatisfies("1.0.5", "1.0.0"));
 
-		assert!(!manager.version_satisfies("0.9.0", "1.0.0"));
+		assert!(!manager.VersionSatisfies("0.9.0", "1.0.0"));
 	}
 
 	#[tokio::test]
@@ -171,7 +171,7 @@ mod Test {
 		let manager = PluginManager::new("1.0.0".to_string());
 
 		// Directly reference TestPlugin to avoid trait bound issues
-		let result = manager.validate_plugin(&TestPlugin);
+		let result = manager.ValidatePlugin(&TestPlugin);
 
 		assert!(matches!(result, PluginValidationResult::Valid));
 

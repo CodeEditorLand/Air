@@ -32,7 +32,7 @@ pub trait Trait: PluginHooks + Send + Sync {
 	fn metadata(&self) -> &PluginMetadata;
 
 	/// Get plugin sandbox configuration
-	fn sandbox_config(&self) -> PluginSandboxConfig {
+	fn SandboxConfig(&self) -> PluginSandboxConfig {
 		PluginSandboxConfig::default()
 	}
 
@@ -54,13 +54,13 @@ pub trait Trait: PluginHooks + Send + Sync {
 	}
 
 	/// Get plugin state for diagnostics
-	async fn get_state(&self) -> Result<serde_json::Value> {
+	async fn GetState(&self) -> Result<serde_json::Value> {
 		Ok(serde_json::json!({}))
 	}
 
 	/// Check if plugin has specific capability
-	fn has_capability(&self, _capability:&str) -> bool { false }
+	fn HasCapability(&self, _capability:&str) -> bool { false }
 
 	/// Check if plugin has specific permission
-	fn has_permission(&self, _permission:&PluginPermission) -> bool { false }
+	fn HasPermission(&self, _permission:&PluginPermission) -> bool { false }
 }

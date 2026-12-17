@@ -40,14 +40,14 @@ impl PluginLoader {
 	}
 
 	/// Add a plugin discovery path
-	pub fn add_path(&mut self, path:String) { self.PluginPaths.push(path); }
+	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
 
 	/// Discover plugins from all configured paths
-	pub async fn discover_all(&self) -> Result<Vec<PluginDiscoveryResult>> {
+	pub async fn DiscoverAll(&self) -> Result<Vec<PluginDiscoveryResult>> {
 		let mut results = vec![];
 
 		for path in &self.PluginPaths {
-			match self.discover_in_path(path).await {
+			match self.DiscoverInPath(path).await {
 				Ok(mut discovered) => {
 					results.append(&mut discovered);
 				},
@@ -68,7 +68,7 @@ impl PluginLoader {
 	}
 
 	/// Discover plugins in a specific path
-	pub async fn discover_in_path(
+	pub async fn DiscoverInPath(
 		&self,
 
 		path:&str,
@@ -87,7 +87,7 @@ impl PluginLoader {
 	}
 
 	/// Load a plugin from a discovery result
-	pub async fn load_from_discovery(
+	pub async fn LoadFromDiscovery(
 		&self,
 
 		discovery:&PluginDiscoveryResult,

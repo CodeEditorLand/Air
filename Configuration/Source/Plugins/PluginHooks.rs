@@ -2,8 +2,8 @@
 //!
 //! ## What this is
 //!
-//! The `Trait` of plugin lifecycle hooks (`on_load`, `on_start`, `on_stop`,
-//! `on_unload`, `on_config_changed`), each defaulting to `Ok(())`.
+//! The `Trait` of plugin lifecycle hooks (`OnLoad`, `OnStart`, `OnStop`,
+//! `OnUnload`, `OnConfigChanged`), each defaulting to `Ok(())`.
 //!
 //! ## What it refuses
 //!
@@ -18,19 +18,19 @@ use crate::Result;
 #[async_trait]
 pub trait Trait: Send + Sync {
 	/// Called when plugin is being loaded
-	async fn on_load(&self) -> Result<()> { Ok(()) }
+	async fn OnLoad(&self) -> Result<()> { Ok(()) }
 
 	/// Called when plugin is starting
-	async fn on_start(&self) -> Result<()> { Ok(()) }
+	async fn OnStart(&self) -> Result<()> { Ok(()) }
 
 	/// Called when plugin is stopping
-	async fn on_stop(&self) -> Result<()> { Ok(()) }
+	async fn OnStop(&self) -> Result<()> { Ok(()) }
 
 	/// Called when plugin is being unloaded
-	async fn on_unload(&self) -> Result<()> { Ok(()) }
+	async fn OnUnload(&self) -> Result<()> { Ok(()) }
 
 	/// Called when configuration changes
-	async fn on_config_changed(
+	async fn OnConfigChanged(
 		&self,
 
 		_old:&serde_json::Value,

@@ -8,7 +8,7 @@
 //! ## What it refuses
 //!
 //! - Nothing locally: operations return `Result`; an unknown plugin id yields
-//!   `None` from `get_sandbox`.
+//!   `None` from `GetSandbox`.
 
 use std::sync::Arc;
 
@@ -26,7 +26,7 @@ impl PluginSandboxManager {
 	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
 
 	/// Create a sandbox for a plugin
-	pub async fn create_sandbox(
+	pub async fn CreateSandbox(
 		&self,
 
 		plugin_id:String,
@@ -39,7 +39,7 @@ impl PluginSandboxManager {
 	}
 
 	/// Get sandbox configuration
-	pub async fn get_sandbox(
+	pub async fn GetSandbox(
 		&self,
 
 		plugin_id:&str,
@@ -48,12 +48,12 @@ impl PluginSandboxManager {
 	}
 
 	/// Remove a sandbox
-	pub async fn remove_sandbox(&self, plugin_id:&str) {
+	pub async fn RemoveSandbox(&self, plugin_id:&str) {
 		self.sandboxes.remove(plugin_id);
 	}
 
 	/// Check if a plugin is running in a sandbox
-	pub async fn is_sandboxed(&self, plugin_id:&str) -> bool {
+	pub async fn IsSandboxed(&self, plugin_id:&str) -> bool {
 		self.sandboxes.read(plugin_id, |_, s| s.enabled).unwrap_or(false)
 	}
 }
