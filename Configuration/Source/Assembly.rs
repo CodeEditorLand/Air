@@ -15,91 +15,18 @@
 //! - A material whose Operation is outside its Division.
 //! - An assembly with an unnamed material or a duplicate key.
 
-use Backplane::Backplane as Graph_Type;
-use Materia::{Assembly as Declaration_Type, Catalogue::Division, Material};
-
-/// The materials Air implements.
-pub fn Materials() -> Vec<Material> {
-	vec![
-		Material::New(
-			"Daemon",
-			Division::Motion,
-			"Invoke",
-			"command",
-			"status",
-		),
-		Material::New(
-			"HealthCheck",
-			Division::Evidence,
-			"Verify",
-			"probe",
-			"verdict",
-		),
-		Material::New(
-			"Metrics",
-			Division::Evidence,
-			"Measure",
-			"sample",
-			"series",
-		),
-		Material::New(
-			"Tracing",
-			Division::Evidence,
-			"Explain",
-			"span",
-			"trace",
-		),
-		Material::New(
-			"Updates",
-			Division::Survey,
-			"Acquire",
-			"channel",
-			"artifact",
-		),
-		Material::New(
-			"Authentication",
-			Division::Evidence,
-			"Verify",
-			"credential",
-			"identity",
-		),
-		Material::New("Indexing", Division::Archive, "Index", "tree", "index"),
-		Material::New(
-			"Plugins",
-			Division::Formation,
-			"Bind",
-			"parts",
-			"plugin",
-		),
-	]
-}
-
-/// The Division/Operation address of each material Air implements.
-pub fn Addresses() -> Vec<String> { Materia::Addresses(&Materials()) }
-
-/// Air's assembly over its materials.
-pub fn Declaration() -> Declaration_Type {
-	Declaration_Type::From_Materials(
-		"Air",
-		&Materials(),
-		&["clock", "socket"],
-		&["daemon"],
-	)
-}
-
-/// Fold Air's assembly into a backplane graph.
-pub fn Graph() -> Result<Graph_Type, String> {
-	let Declaration = Declaration();
-
-	let Out = Backplane::Assembly_Graph(
-		&Declaration.Name,
-		&Declaration.Materials,
-		&Declaration.Requires,
-		&Declaration.Provides,
-	)
-	.map_err(|Why| Why.Text())?;
-
-	Out.Validate()?;
-
-	Ok(Out)
+Backplane::Element_Assembly! {
+	Name: "Air",
+	Materials: [
+		("Daemon", Motion, "Invoke", "command", "status"),
+		("HealthCheck", Evidence, "Verify", "probe", "verdict"),
+		("Metrics", Evidence, "Measure", "sample", "series"),
+		("Tracing", Evidence, "Explain", "span", "trace"),
+		("Updates", Survey, "Acquire", "channel", "artifact"),
+		("Authentication", Evidence, "Verify", "credential", "identity"),
+		("Indexing", Archive, "Index", "tree", "index"),
+		("Plugins", Formation, "Bind", "parts", "plugin")
+	],
+	Requires: ["clock", "socket"],
+	Provides: ["daemon"],
 }
