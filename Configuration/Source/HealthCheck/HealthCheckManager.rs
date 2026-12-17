@@ -521,20 +521,24 @@ impl HealthCheckManager {
 		}
 
 		// Check if recovery is needed based on response time
-		if let Some(ResponseTime) = ResponseTimeMs {
-			if ResponseTime > self.config.ResponseTimeThresholdMs {
-				dev_log!(
-					"lifecycle",
-					"warn: [HealthCheck] Service {} response time {}ms \
-					 exceeds threshold {}ms",
-					ServiceName,
-					ResponseTime,
-					self.config.ResponseTimeThresholdMs
-				);
+		match ResponseTimeMs {
+			Some(ResponseTime) => {
+				if ResponseTime > self.config.ResponseTimeThresholdMs {
+					dev_log!(
+						"lifecycle",
+						"warn: [HealthCheck] Service {} response time {}ms \
+						 exceeds threshold {}ms",
+						ServiceName,
+						ResponseTime,
+						self.config.ResponseTimeThresholdMs
+					);
 
-				self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
-					.await;
-			}
+					self.HandleResponseTimeRecovery(ServiceName, ResponseTime)
+						.await;
+				}
+			},
+
+			None => {},
 		}
 	}
 
