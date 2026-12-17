@@ -1,7 +1,14 @@
-//! Download session for resumable downloads.
+//! # Air::Updates::DownloadSession: a resumable download
 //!
-//! Tracks the state of an in-progress download including bytes downloaded,
-//! total size, and cancellation status for graceful resume capability.
+//! ## What this is
+//!
+//! The state of an in-progress resumable download: session id, URL, temp
+//! path, bytes downloaded/total, completion and cancellation flags.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a state struct; the downloader owns
+//!   resuming and cancellation.
 
 use std::path::PathBuf;
 

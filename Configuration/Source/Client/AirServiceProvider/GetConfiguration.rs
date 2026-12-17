@@ -1,6 +1,14 @@
-//! `AirServiceProvider::GetConfiguration` - read a configuration section
-//! from the daemon. Wraps
-//! [`crate::Client::AirClient::AirClient::GetConfiguration`].
+//! # Air::Client::AirServiceProvider::GetConfiguration: read a section
+//!
+//! ## What this is
+//!
+//! Reads a configuration section as a key/value map (common sections
+//! `"grpc"`, `"authentication"`, `"updates"`) with a generated request id and
+//! a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use std::collections::HashMap;
 

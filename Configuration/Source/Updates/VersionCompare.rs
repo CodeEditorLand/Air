@@ -1,8 +1,13 @@
-//! Semantic version comparison utility.
+//! # Air::Updates::VersionCompare: semantic version comparison
+//!
+//! ## What this is
 //!
 //! `CompareVersions` parses two `"major.minor.patch"` strings and returns
-//! `-1`, `0`, or `1` following the same contract as C's `strcmp` so callers
-//! can use `match` on the result. Non-numeric segments are silently dropped.
+//! `-1`, `0` or `1` (strcmp contract), so callers can `match` on the result.
+//!
+//! ## What it refuses
+//!
+//! - Non-numeric segments: silently dropped rather than rejected.
 
 /// Compare two semver strings.
 /// Returns `1` if `v1 > v2`, `-1` if `v1 < v2`, `0` if equal.

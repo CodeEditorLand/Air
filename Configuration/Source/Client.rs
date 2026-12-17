@@ -1,27 +1,16 @@
-//! # Air::Client
+//! # Air::Client: client-side gRPC wrappers for Air
 //!
-//! Client-side gRPC wrappers for callers that connect to Air's
-//! `AirService` server (Mountain in the editor process, external scripts,
-//! integration tests). Air owns `Air.proto` and the matching prost / tonic
-//! types under [`crate::Vine::Generated::air`]; this module wraps those
-//! generated types in an ergonomic façade.
+//! ## What this is
 //!
-//! ## Layout
+//! The module interface for callers of Air's `AirService`: `AirClient`
+//! (low-level wrapper over the generated `Air.proto` types sharing one
+//! mutex-guarded channel) and `AirServiceProvider` (high-level surface with
+//! request-id generation and error translation).
 //!
-//! - [`AirClient`] - low-level gRPC client wrapper. Holds an
-//!   `Arc<Mutex<AirServiceClient<Channel>>>` so clones share one channel.
-//!   Per-domain methods (authentication, updates, downloads, indexing,
-//!   monitoring) live as `impl AirClient` blocks in the same module.
-//! - [`AirServiceProvider`] - high-level surface that wraps [`AirClient`] with
-//!   automatic request-id generation, structured error translation, and
-//!   ergonomic per-operation method signatures.
+//! ## What it refuses
 //!
-//! ## Threading model
-//!
-//! Cheap to clone (Arc ref-count bump). The interior `tokio::sync::Mutex`
-//! serialises concurrent RPCs on a single channel - tonic recommends this
-//! pattern for clients that are shared across many call sites.
-//!
+//! - Nothing at this level: it is a declaration file; the provider owns
+//!   `AirError` translation.
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

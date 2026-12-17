@@ -1,5 +1,13 @@
-//! `AirServiceProvider::GetFileInfo` - retrieve extended file metadata.
-//! Wraps [`crate::Client::AirClient::AirClient::GetFileInfo`].
+//! # Air::Client::AirServiceProvider::GetFileInfo: extended file metadata
+//!
+//! ## What this is
+//!
+//! Returns metadata for a path (size, MIME type, checksum, modified time)
+//! through the client with a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,

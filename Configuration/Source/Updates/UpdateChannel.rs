@@ -1,7 +1,14 @@
-//! Update channel configuration.
+//! # Air::Updates::UpdateChannel: release channel
 //!
-//! Controls which release channel the update manager queries:
-//! Stable, Insiders, or Preview.
+//! ## What this is
+//!
+//! The serializable update channel enum (`Stable`, `Insiders`, `Preview`)
+//! with lowercase `as_str` spellings.
+//!
+//! ## What it refuses
+//!
+//! - Nothing at this level: it is a plain enum; the update manager owns
+//!   channel selection.
 
 use serde::{Deserialize, Serialize};
 

@@ -1,6 +1,13 @@
-//! `AirServiceProvider::ApplyUpdate` - tell the Air daemon to install a
-//! previously downloaded update. Wraps
-//! [`crate::Client::AirClient::AirClient::ApplyUpdate`].
+//! # Air::Client::AirServiceProvider::ApplyUpdate: install an update
+//!
+//! ## What this is
+//!
+//! Tells the Air daemon to install the update package at `update_path`,
+//! tagged with `version`, using a generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,

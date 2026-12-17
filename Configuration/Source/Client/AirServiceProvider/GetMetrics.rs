@@ -1,6 +1,14 @@
-//! `AirServiceProvider::GetMetrics` - retrieve daemon-side metrics by
-//! optional type filter. Wraps
-//! [`crate::Client::AirClient::AirClient::GetMetrics`].
+//! # Air::Client::AirServiceProvider::GetMetrics: daemon metrics
+//!
+//! ## What this is
+//!
+//! Fetches daemon metrics with an optional type filter (`None` returns all;
+//! common values `"performance"`, `"resources"`, `"requests"`), using a
+//! generated request id and a dev-log line.
+//!
+//! ## What it refuses
+//!
+//! - Nothing locally: returns the client's `AirError` on failure.
 
 use crate::{
 	AirError,
