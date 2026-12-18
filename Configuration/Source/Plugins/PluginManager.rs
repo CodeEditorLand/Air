@@ -1037,18 +1037,16 @@ impl PluginManager {
 
 		visited.insert(plugin_id.to_string());
 
-		let Dependencies:Vec<String> = plugins
-			.read(plugin_id, |_, registry| {
-				registry
-					.plugin
-					.metadata()
-					.dependencies
-					.iter()
-					.filter(|dep| !dep.optional)
-					.map(|dep| dep.PluginID.clone())
-					.collect()
-			})
-			.unwrap_or_default();
+		let Dependencies:Vec<String> = A!(plugins.read(plugin_id, |_, registry| {
+			registry
+				.plugin
+				.metadata()
+				.dependencies
+				.iter()
+				.filter(|dep| !dep.optional)
+				.map(|dep| dep.PluginID.clone())
+				.collect()
+		}) |> Default);
 
 		for dep in Dependencies {
 			self.VisitPluginForLoadOrder(&dep, visited, order, plugins)?;
