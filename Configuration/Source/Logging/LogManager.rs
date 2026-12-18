@@ -13,7 +13,10 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
+	sync::{
+		Arc, Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
 	time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -25,7 +28,7 @@ pub struct LogManager {
 
 	CurrentFile:Arc<Mutex<Option<PathBuf>>>,
 
-	CurrentSize:Arc<Mutex<u64>>,
+	CurrentSize:Arc<AtomicU64>,
 }
 
 impl LogManager {
@@ -37,16 +40,16 @@ impl LogManager {
 
 		Ok(Self {
 			Config,
+
 			CurrentFile:Arc::new(Mutex::new(None)),
-			CurrentSize:Arc::new(Mutex::new(0)),
+
+			CurrentSize:Arc::new(AtomicU64::new(0)),
 		})
 	}
 
 	/// Check if log rotation is needed
 	fn ShouldRotate(&self) -> bool {
-		let size = *A!(Locked(self.CurrentSize));
-
-		size >= self.Config.MaxFileSizeBytes
+		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes
 	}
 
 	/// Perform log rotation
@@ -75,7 +78,7 @@ impl LogManager {
 			None => {},
 		}
 
-		*A!(Locked(self.CurrentSize)) = 0;
+		self.CurrentSize.store(0, Ordering::Release);
 
 		Ok(())
 	}

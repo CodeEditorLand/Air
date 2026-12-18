@@ -13,9 +13,17 @@
 //!   duplicates; tampered PID files, missing privileges and I/O failures return
 //!   `Result` errors (`ServiceUnavailable`, `FileSystem`, `PermissionDenied`).
 
-use std::{fs, path::PathBuf, sync::Arc, time::Duration};
+use std::{
+	fs,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
 
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 use sha2::{Digest, Sha256};
 
 use crate::{
@@ -36,7 +44,7 @@ pub struct DaemonManager {
 	PIDFilePath:PathBuf,
 
 	/// Whether daemon is running
-	IsRunning:Arc<RwLock<bool>>,
+	IsRunning:Arc<AtomicBool>,
 
 	/// Platform-specific daemon info
 	PlatformInfo:PlatformInfo,
@@ -48,7 +56,7 @@ pub struct DaemonManager {
 	PIDChecksum:Arc<Mutex<Option<String>>>,
 
 	/// Graceful shutdown flag
-	ShutdownRequested:Arc<RwLock<bool>>,
+	ShutdownRequested:Arc<AtomicBool>,
 }
 
 impl DaemonManager {
@@ -61,11 +69,11 @@ impl DaemonManager {
 
 		Ok(Self {
 			PIDFilePath,
-			IsRunning:Arc::new(RwLock::new(false)),
+			IsRunning:Arc::new(AtomicBool::new(false)),
 			PlatformInfo,
 			PidLock:Arc::new(Mutex::new(())),
 			PIDChecksum:Arc::new(Mutex::new(None)),
-			ShutdownRequested:Arc::new(RwLock::new(false)),
+			ShutdownRequested:Arc::new(AtomicBool::new(false)),
 		})
 	}
 
@@ -146,7 +154,7 @@ impl DaemonManager {
 		};
 
 		// Check if shutdown has been requested
-		if *self.ShutdownRequested.read().await {
+		if self.ShutdownRequested.load(Ordering::Acquire) {
 			return Err(AirError::ServiceUnavailable(
 				"Shutdown requested, cannot acquire lock".to_string(),
 			));
@@ -239,7 +247,7 @@ impl DaemonManager {
 		*self.PIDChecksum.lock().await = Some(checksum);
 
 		// Set running state
-		*self.IsRunning.write().await = true;
+		self.IsRunning.store(true, Ordering::Release);
 
 		// Set secure permissions on PID file
 		#[cfg(unix)]
@@ -480,7 +488,7 @@ impl DaemonManager {
 		let _lock = self.PidLock.lock().await;
 
 		// Set running state before cleanup
-		*self.IsRunning.write().await = false;
+		self.IsRunning.store(false, Ordering::Release);
 
 		// Clear checksum
 		*self.PIDChecksum.lock().await = None;
@@ -524,13 +532,13 @@ impl DaemonManager {
 	}
 
 	/// Check if daemon is running
-	pub async fn IsRunning(&self) -> bool { *self.IsRunning.read().await }
+	pub async fn IsRunning(&self) -> bool { self.IsRunning.load(Ordering::Acquire) }
 
 	/// Request graceful shutdown
 	pub async fn RequestShutdown(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Requesting graceful shutdown...");
 
-		*self.ShutdownRequested.write().await = true;
+		self.ShutdownRequested.store(true, Ordering::Release);
 		Ok(())
 	}
 
@@ -538,13 +546,13 @@ impl DaemonManager {
 	pub async fn ClearShutdownRequest(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Clearing shutdown request");
 
-		*self.ShutdownRequested.write().await = false;
+		self.ShutdownRequested.store(false, Ordering::Release);
 		Ok(())
 	}
 
 	/// Check if shutdown has been requested
 	pub async fn IsShutdownRequested(&self) -> bool {
-		*self.ShutdownRequested.read().await
+		self.ShutdownRequested.load(Ordering::Acquire)
 	}
 
 	/// Get daemon status with comprehensive health information
