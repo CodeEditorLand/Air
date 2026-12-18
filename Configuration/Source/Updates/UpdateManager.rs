@@ -2189,25 +2189,21 @@ impl UpdateManager {
 			})
 			.map(|Entry| Entry.path());
 
-		let Bundle = match Bundle {
-			Some(Path) => Path,
+		let Bundle = A!(Take_Some_Or(Bundle, Path, {
+			dev_log!(
+				"update",
+				"warn: [UpdateManager] no .app bundle found at {:?}",
+				MountPoint
+			);
 
-			None => {
-				dev_log!(
-					"update",
-					"warn: [UpdateManager] no .app bundle found at {:?}",
-					MountPoint
-				);
+			let _ = tokio::process::Command::new("hdiutil")
+				.arg("detach")
+				.arg(&MountPoint)
+				.output()
+				.await;
 
-				let _ = tokio::process::Command::new("hdiutil")
-					.arg("detach")
-					.arg(&MountPoint)
-					.output()
-					.await;
-
-				return Ok(());
-			},
-		};
+			return Ok(());
+		}));
 
 		match tokio::process::Command::new("cp")
 			.arg("-R")
