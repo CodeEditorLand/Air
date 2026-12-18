@@ -15,6 +15,5 @@
 //! its own.
 
 pub mod air {
-
 	include!(concat!(env!("OUT_DIR"), "/air.rs"));
 }

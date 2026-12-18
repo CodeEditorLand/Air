@@ -14,7 +14,6 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 pub mod Credentials {
-
 	//! # AuthSession::Credentials: stored user credentials
 	//!
 	//! ## What this is

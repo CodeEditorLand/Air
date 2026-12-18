@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	use std::time::{Duration, Instant};
 
 	use super::super::{

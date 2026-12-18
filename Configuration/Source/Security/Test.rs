@@ -12,7 +12,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	use std::collections::HashMap;
 
 	use crate::Security::{

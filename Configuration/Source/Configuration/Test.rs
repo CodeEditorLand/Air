@@ -14,7 +14,6 @@ use super::*;
 
 #[cfg(test)]
 mod Test {
-
 	use std::path::PathBuf;
 
 	use super::*;

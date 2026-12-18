@@ -11,7 +11,6 @@
 //!   run that half-failed cannot be mistaken for a clean one.
 
 pub mod Statistics {
-
 	//! # IndexResult::Statistics: the index's summary
 	//!
 	//! ## What this is

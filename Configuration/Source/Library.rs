@@ -250,7 +250,6 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// the Air library for validation, ID generation, timestamp handling,
 /// and common operations with proper error handling.
 pub mod Utility {
-
 	use super::*;
 
 	/// Generate a unique request ID

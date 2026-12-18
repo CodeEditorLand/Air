@@ -11,7 +11,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	use super::super::{
 		CLIParser::CLIParser,
 		CommandTypes::{

@@ -1538,7 +1538,6 @@ impl ConfigHotReload {
 
 #[cfg(test)]
 mod Test {
-
 	use tempfile::NamedTempFile;
 
 	use crate::Configuration::AirConfiguration;
