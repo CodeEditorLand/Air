@@ -305,7 +305,7 @@ impl Struct {
 		let subkey = self.DeriveSubkey(salt)?;
 
 		let encrypted_bytes =
-			M!(Take_Ok(StandardDecode(cipher_text), bytes, e, {
+			A!(Take_Ok(StandardDecode(cipher_text), bytes, e, {
 				return Err(AirError::Internal(format!(
 					"Failed to decode cipher text: {}",
 					e

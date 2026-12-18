@@ -817,7 +817,7 @@ impl Struct {
 			if CircuitBreaker.GetState().await
 				== crate::Resilience::CircuitState::Enum::Open
 			{
-				M!(Guard(
+				A!(Guard(
 					CircuitBreaker.AttemptRecovery().await,
 					AirError::Network(
 						"Circuit breaker is open, too many recent failures"
@@ -2410,7 +2410,7 @@ impl Struct {
 				AirError::Network(format!("Failed to get file size: {}", e))
 			})?;
 
-		M!(Guard(
+		A!(Guard(
 			response.status().is_success(),
 			AirError::Network(format!(
 				"Failed to get file size: {}",

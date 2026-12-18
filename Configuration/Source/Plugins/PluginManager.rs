@@ -294,7 +294,7 @@ impl PluginManager {
 
 		metadata:&PluginMetadata,
 	) -> Result<()> {
-		M!(Guard(
+		A!(Guard(
 			self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion),
 			AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
@@ -304,7 +304,7 @@ impl PluginManager {
 
 		match &metadata.MaxAirVersion {
 			Some(max_version) => {
-				M!(Guard(
+				A!(Guard(
 					self.VersionSatisfies(max_version, &self.AirVersion),
 					AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
@@ -356,7 +356,7 @@ impl PluginManager {
 
 				let DepVersion = &DepPlugin.0;
 
-				M!(Guard(
+				A!(Guard(
 					self.VersionSatisfies(DepVersion, &dep.MinVersion),
 					AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \

@@ -83,12 +83,12 @@ pub async fn ScanDirectory(
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
-	M!(Guard(
+	A!(Guard(
 		directory_path.exists(),
 		AirError::FileSystem(format!("Directory does not exist: {}", path))
 	));
 
-	M!(Guard(
+	A!(Guard(
 		directory_path.is_dir(),
 		AirError::FileSystem(format!("Path is not a directory: {}", path))
 	));
@@ -517,7 +517,7 @@ pub async fn GetDirectoryStatistics(
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
-	M!(Guard(
+	A!(Guard(
 		directory_path.exists() && directory_path.is_dir(),
 		AirError::FileSystem(format!("Invalid directory: {}", path))
 	));

@@ -285,7 +285,7 @@ impl UpdateManager {
 		}
 
 		// Check update server with resilience patterns
-		let update_info = M!(Take_Ok(self.FetchUpdateInfo().await, info, e, {
+		let update_info = A!(Take_Ok(self.FetchUpdateInfo().await, info, e, {
 			dev_log!(
 				"update",
 				"error: [UpdateManager] Failed to fetch update info: {}",
@@ -1733,7 +1733,7 @@ impl UpdateManager {
 		let backup_exe =
 			backup_info.backup_path.join(A!(exe_path.file_name() |> Default));
 
-		M!(Guard(
+		A!(Guard(
 			backup_exe.exists(),
 			AirError::FileSystem("Backup executable not found".to_string())
 		));
@@ -2889,7 +2889,7 @@ impl UpdateManager {
 			.cache_directory
 			.join(format!("update-{}.bin", update_info.version));
 
-		M!(Guard(
+		A!(Guard(
 			file_path.exists(),
 			AirError::FileSystem(
 				"Update file not found. Download first.".to_string()

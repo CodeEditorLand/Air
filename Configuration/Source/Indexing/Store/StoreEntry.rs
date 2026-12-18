@@ -58,7 +58,7 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 pub async fn LoadIndex(index_directory:&Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
-	M!(Guard(
+	A!(Guard(
 		index_file.exists(),
 		AirError::FileSystem(format!(
 			"Index file does not exist: {}",

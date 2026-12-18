@@ -978,7 +978,7 @@ impl AirService for AirVinegRPCService {
 
 		match dest_path.parent() {
 			Some(parent) => {
-				M!(Guard(
+				A!(Guard(
 					parent.exists(),
 					Status::failed_precondition(format!(
 						"Destination directory does not exist: {}",
@@ -2867,7 +2867,7 @@ impl AirVinegRPCService {
 		let backup_file =
 			rollback_dir.join(format!("backup-{}.marker", version));
 
-		M!(Guard(
+		A!(Guard(
 			backup_file.exists(),
 			AirError::FileSystem(format!(
 				"Rollback backup not found for version {}",
@@ -2905,7 +2905,7 @@ impl AirVinegRPCService {
 			}
 		}
 
-		M!(Guard(
+		A!(Guard(
 			rollback_available,
 			AirError::Validation(
 				"Rollback not available for this version".to_string()

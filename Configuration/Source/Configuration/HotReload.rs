@@ -310,7 +310,7 @@ impl ConfigValidator for UpdateConfigValidator {
 			}
 
 			// Must be HTTPS
-			M!(Guard(
+			A!(Guard(
 				config.Updates.UpdateServerURL.starts_with("https://"),
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS: {}",
@@ -479,7 +479,7 @@ impl ConfigValidator for LoggingConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];
 
-		M!(Guard(
+		A!(Guard(
 			valid_levels.contains(&config.Logging.Level.as_str()),
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
@@ -836,7 +836,7 @@ impl ConfigHotReload {
 		);
 
 		// Check if enabled
-		M!(Guard(
+		A!(Guard(
 			*self.enabled.read().await,
 			AirError::Configuration("Hot-reload is disabled".to_string())
 		));
@@ -939,7 +939,7 @@ impl ConfigHotReload {
 	/// Attempt to reload configuration (single attempt)
 	async fn AttemptReload(&self) -> Result<()> {
 		// Load new configuration
-		let content = M!(Take_Ok(
+		let content = A!(Take_Ok(
 			fs::read_to_string(&self.config_path).await,
 			Content,
 			e,
@@ -956,7 +956,7 @@ impl ConfigHotReload {
 		));
 
 		let new_config:Struct =
-			M!(Take_Ok(toml::from_str(&content), Config, e, {
+			A!(Take_Ok(toml::from_str(&content), Config, e, {
 				let mut stats = self.stats.write().await;
 
 				stats.parse_errors += 1;

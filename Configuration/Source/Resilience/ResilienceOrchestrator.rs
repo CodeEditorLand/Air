@@ -173,7 +173,7 @@ impl ResilienceOrchestrator {
 
 		// Check circuit state
 		if breaker.GetState().await == CircuitState::Open {
-			M!(Guard(
+			A!(Guard(
 				breaker.AttemptRecovery().await,
 				"Circuit breaker is open".to_string()
 			));

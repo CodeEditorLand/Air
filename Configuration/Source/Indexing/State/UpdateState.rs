@@ -127,7 +127,7 @@ pub fn UpdateFileMetadata(
 
 	metadata:FileMetadata,
 ) -> Result<()> {
-	M!(Guard(
+	A!(Guard(
 		index.files.contains_key(file_path),
 		AirError::Internal(format!(
 			"Cannot update metadata for file not in index: {}",
@@ -148,7 +148,7 @@ pub fn UpdateFileSymbols(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
-	M!(Guard(
+	A!(Guard(
 		index.files.contains_key(file_path),
 		AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
@@ -303,7 +303,7 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	// Check that all files in content_index exist in files
 	for (_, files) in &index.content_index {
 		for file_path in files {
-			M!(Guard(
+			A!(Guard(
 				index.files.contains_key(file_path),
 				AirError::Internal(format!(
 					"Content index references non-existent file: {}",
@@ -316,7 +316,7 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	// Check that all files in symbol_index exist in files
 	for (_, locations) in &index.symbol_index {
 		for location in locations {
-			M!(Guard(
+			A!(Guard(
 				index.files.contains_key(&location.file_path),
 				AirError::Internal(format!(
 					"Symbol index references non-existent file: {}",
@@ -328,7 +328,7 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 
 	// Check that all files in file_symbols exist in files
 	for (file_path, _) in &index.file_symbols {
-		M!(Guard(
+		A!(Guard(
 			index.files.contains_key(file_path),
 			AirError::Internal(format!(
 				"File symbols references non-existent file: {}",

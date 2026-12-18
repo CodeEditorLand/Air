@@ -296,7 +296,7 @@ impl Struct {
 
 	/// Validate schema version format
 	fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
-		M!(Guard(
+		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
 			AirError::Configuration(format!(
 				"Invalid schema version '{}': must be in format X.Y.Z",
@@ -330,7 +330,7 @@ impl Struct {
 	fn ValidateProfile(&self, profile:&str) -> Result<()> {
 		let ValidProfiles = ["dev", "staging", "prod", "custom"];
 
-		M!(Guard(
+		A!(Guard(
 			ValidProfiles.contains(&profile),
 			AirError::Configuration(format!(
 				"Invalid profile '{}': must be one of: {}",
@@ -352,7 +352,7 @@ impl Struct {
 		}
 
 		// Validate address format
-		M!(Guard(
+		A!(Guard(
 			Self::IsValidAddress(&grpc.BindAddress),
 			AirError::Configuration(format!(
 				"Invalid gRPC bind address '{}': must be in format host:port \
@@ -458,7 +458,7 @@ impl Struct {
 			}
 
 			// Must be HTTPS for security
-			M!(Guard(
+			A!(Guard(
 				updates.UpdateServerURL.starts_with("https://"),
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
@@ -467,7 +467,7 @@ impl Struct {
 			));
 
 			// Validate URL format
-			M!(Guard(
+			A!(Guard(
 				Self::IsValidURL(&updates.UpdateServerURL),
 				AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
@@ -632,7 +632,7 @@ impl Struct {
 		// Validate log level
 		let ValidLevels = ["trace", "debug", "info", "warn", "error"];
 
-		M!(Guard(
+		A!(Guard(
 			ValidLevels.contains(&logging.Level.as_str()),
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
@@ -839,7 +839,7 @@ impl Struct {
 
 		// Basic schema validation (would use jsonschema crate in production)
 		// For now, we do manual validation
-		M!(Guard(
+		A!(Guard(
 			ConfigJSON.is_object(),
 			AirError::Configuration(
 				"Configuration must be an object".to_string()

@@ -1014,7 +1014,7 @@ WantedBy=multi-user.target
 		let TempPath = format!("{}.tmp", ServiceFilePath);
 
 		// Validate service content
-		M!(Guard(
+		A!(Guard(
 			ServiceFileContent.contains("<service>"),
 			AirError::Configuration(
 				"Generated service file is invalid".to_string()

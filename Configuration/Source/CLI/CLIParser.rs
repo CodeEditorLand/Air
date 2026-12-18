@@ -608,7 +608,7 @@ impl CLIParser {
 			);
 		}
 
-		M!(Guard(
+		A!(Guard(
 			key.contains('.'),
 			"Configuration key must use dot notation (e.g., \
 			 'section.subsection.key')"

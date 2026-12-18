@@ -1954,7 +1954,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Trace!("[Boot] [Configuration] Loading configuration...");
 
 	let config_manager =
-		M!(Take_Ok(ConfigurationManager::New(config_path), cm, e, {
+		A!(Take_Ok(ConfigurationManager::New(config_path), cm, e, {
 			dev_log!(
 				"lifecycle",
 				"error: [Boot] Failed to create configuration manager: {}",
@@ -2011,7 +2011,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Daemon] Initializing daemon lifecycle management...");
 
-	let daemon_manager = M!(Take_Ok(DaemonManager::New(None), dm, e, {
+	let daemon_manager = A!(Take_Ok(DaemonManager::New(None), dm, e, {
 		dev_log!(
 			"lifecycle",
 			"error: [Boot] Failed to create daemon manager: {}",
@@ -2363,7 +2363,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		},
 
 		None => {
-			M!(Take_Ok(DefaultBindAddress.parse(), parsed, e, {
+			A!(Take_Ok(DefaultBindAddress.parse(), parsed, e, {
 				dev_log!(
 					"lifecycle",
 					"error: [Boot] Invalid default bind address '{}': {}",

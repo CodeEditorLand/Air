@@ -468,7 +468,7 @@ pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 
 /// Validate that a watch path exists and is accessible
 pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
-	M!(Guard(
+	A!(Guard(
 		path.exists(),
 		AirError::FileSystem(format!(
 			"Watch path does not exist: {}",
@@ -476,7 +476,7 @@ pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
 		))
 	));
 
-	M!(Guard(
+	A!(Guard(
 		path.is_dir(),
 		AirError::FileSystem(format!(
 			"Watch path is not a directory: {}",

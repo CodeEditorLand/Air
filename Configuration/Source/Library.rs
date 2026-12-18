@@ -412,7 +412,7 @@ pub mod Utility {
 		}
 
 		// Basic scheme check
-		M!(Guard(
+		A!(Guard(
 			URL.starts_with("http://") || URL.starts_with("https://"),
 			AirError::Validation(
 				"URL must start with http:// or https://".to_string()
