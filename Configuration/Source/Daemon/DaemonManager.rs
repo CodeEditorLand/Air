@@ -532,13 +532,16 @@ impl DaemonManager {
 	}
 
 	/// Check if daemon is running
-	pub async fn IsRunning(&self) -> bool { self.IsRunning.load(Ordering::Acquire) }
+	pub async fn IsRunning(&self) -> bool {
+		self.IsRunning.load(Ordering::Acquire)
+	}
 
 	/// Request graceful shutdown
 	pub async fn RequestShutdown(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Requesting graceful shutdown...");
 
 		self.ShutdownRequested.store(true, Ordering::Release);
+
 		Ok(())
 	}
 
@@ -547,6 +550,7 @@ impl DaemonManager {
 		dev_log!("daemon", "[Daemon] Clearing shutdown request");
 
 		self.ShutdownRequested.store(false, Ordering::Release);
+
 		Ok(())
 	}
 

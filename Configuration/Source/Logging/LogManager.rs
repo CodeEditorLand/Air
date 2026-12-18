@@ -14,7 +14,8 @@
 use std::{
 	path::{Path, PathBuf},
 	sync::{
-		Arc, Mutex,
+		Arc,
+		Mutex,
 		atomic::{AtomicU64, Ordering},
 	},
 	time::{SystemTime, UNIX_EPOCH},
