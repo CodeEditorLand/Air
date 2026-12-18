@@ -1599,37 +1599,31 @@ impl AirService for AirVinegRPCService {
 			let client_builder_result =
 				crate::HTTP::SecuredClientBuilder(dns_port);
 
-			let client_builder = match client_builder_result {
-				Ok(builder) => builder,
-				Err(e) => {
-					let error =
-						format!("Failed to create HTTP client builder: {}", e);
+			let client_builder = A!(Take_Ok(client_builder_result, builder, e, {
+				let error = format!("Failed to create HTTP client builder: {}", e);
 
-					let _ = tx
-						.send(Ok(DownloadStreamResponse {
-							request_id:download_request_id.clone(),
-							chunk:vec![].into(),
-							total_size:0,
-							downloaded:0,
-							completed:false,
-							error:error.clone(),
-						}))
-						.await;
+				let _ = tx
+					.send(Ok(DownloadStreamResponse {
+						request_id:download_request_id.clone(),
+						chunk:vec![].into(),
+						total_size:0,
+						downloaded:0,
+						completed:false,
+						error:error.clone(),
+					}))
+					.await;
 
-					AppState
-						.UpdateRequestStatus(
-							&download_request_id,
-							crate::ApplicationState::RequestState::Enum::Failed(
-								error,
-							),
-							None,
-						)
-						.await
-						.ok();
+				AppState
+					.UpdateRequestStatus(
+						&download_request_id,
+						crate::ApplicationState::RequestState::Enum::Failed(error),
+						None,
+					)
+					.await
+					.ok();
 
-					return;
-				},
-			};
+				return;
+			}));
 
 			let client_result = client_builder
 				.pool_idle_timeout(std::time::Duration::from_secs(60))
@@ -1637,36 +1631,31 @@ impl AirService for AirVinegRPCService {
 				.timeout(std::time::Duration::from_secs(300))
 				.build();
 
-			let client:reqwest::Client = match client_result {
-				Ok(client) => client,
-				Err(Error) => {
-					let error = Error.to_string();
+			let client:reqwest::Client = A!(Take_Ok(client_result, client, Error, {
+				let error = Error.to_string();
 
-					let _ = tx
-						.send(Ok(DownloadStreamResponse {
-							request_id:download_request_id.clone(),
-							chunk:vec![].into(),
-							total_size:0,
-							downloaded:0,
-							completed:false,
-							error:error.clone(),
-						}))
-						.await;
+				let _ = tx
+					.send(Ok(DownloadStreamResponse {
+						request_id:download_request_id.clone(),
+						chunk:vec![].into(),
+						total_size:0,
+						downloaded:0,
+						completed:false,
+						error:error.clone(),
+					}))
+					.await;
 
-					AppState
-						.UpdateRequestStatus(
-							&download_request_id,
-							crate::ApplicationState::RequestState::Enum::Failed(
-								error,
-							),
-							None,
-						)
-						.await
-						.ok();
+				AppState
+					.UpdateRequestStatus(
+						&download_request_id,
+						crate::ApplicationState::RequestState::Enum::Failed(error),
+						None,
+					)
+					.await
+					.ok();
 
-					return;
-				},
-			};
+				return;
+			}));
 
 			// Start streaming download
 			let mut total_size:Option<u64> = None;
