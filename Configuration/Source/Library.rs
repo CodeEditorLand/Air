@@ -625,9 +625,8 @@ pub mod Utility {
 			let start = pos;
 
 			while pos < input.len() {
-				let Some(Character) = input.chars().nth(pos) else {
-					break;
-				};
+				let Character =
+					A!(Let_Some(input.chars().nth(pos), Character, break));
 
 				if !Character.is_ascii_digit() && Character != '.' {
 					break;

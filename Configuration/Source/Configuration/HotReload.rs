@@ -939,10 +939,11 @@ impl ConfigHotReload {
 	/// Attempt to reload configuration (single attempt)
 	async fn AttemptReload(&self) -> Result<()> {
 		// Load new configuration
-		let content = match fs::read_to_string(&self.config_path).await {
-			Ok(Content) => Content,
-
-			Err(e) => {
+		let content = M!(Take_Ok(
+			fs::read_to_string(&self.config_path).await,
+			Content,
+			e,
+			{
 				let mut stats = self.stats.write().await;
 
 				stats.parse_errors += 1;
@@ -951,13 +952,11 @@ impl ConfigHotReload {
 					"Failed to read config file: {}",
 					e
 				)));
-			},
-		};
+			}
+		));
 
-		let new_config:Struct = match toml::from_str(&content) {
-			Ok(Config) => Config,
-
-			Err(e) => {
+		let new_config:Struct =
+			M!(Take_Ok(toml::from_str(&content), Config, e, {
 				let mut stats = self.stats.write().await;
 
 				stats.parse_errors += 1;
@@ -966,8 +965,7 @@ impl ConfigHotReload {
 					"Failed to parse config file: {}",
 					e
 				)));
-			},
-		};
+			}));
 
 		// Validate new configuration
 		self.ValidateConfig(&new_config).await?;

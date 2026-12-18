@@ -1953,19 +1953,20 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Configuration] Loading configuration...");
 
-	let config_manager = M!(Take_Ok(ConfigurationManager::New(config_path), cm, e, {
-		dev_log!(
-			"lifecycle",
-			"error: [Boot] Failed to create configuration manager: {}",
-			e
-		);
+	let config_manager =
+		M!(Take_Ok(ConfigurationManager::New(config_path), cm, e, {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] Failed to create configuration manager: {}",
+				e
+			);
 
-		return Err(format!(
-			"Configuration manager initialization failed: {}",
-			e
-		)
-		.into());
-	}));
+			return Err(format!(
+				"Configuration manager initialization failed: {}",
+				e
+			)
+			.into());
+		}));
 
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<

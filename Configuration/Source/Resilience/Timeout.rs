@@ -101,10 +101,12 @@ impl TimeoutManager {
 		std::panic::catch_unwind(|| {
 			let timeout = self.RemainingTimeout();
 
-			match Self::ValidateTimeoutResult(timeout) {
-				Ok(valid_timeout) => valid_timeout,
-				Err(_) => Duration::from_secs(30),
-			}
+			M!(Take_Ok_Or(
+				Self::ValidateTimeoutResult(timeout),
+				valid_timeout,
+				_,
+				Duration::from_secs(30)
+			))
 		})
 		.unwrap_or_else(|e| {
 			dev_log!(

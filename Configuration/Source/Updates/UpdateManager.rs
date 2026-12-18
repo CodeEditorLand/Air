@@ -285,32 +285,28 @@ impl UpdateManager {
 		}
 
 		// Check update server with resilience patterns
-		let update_info = match self.FetchUpdateInfo().await {
-			Ok(info) => info,
+		let update_info = M!(Take_Ok(self.FetchUpdateInfo().await, info, e, {
+			dev_log!(
+				"update",
+				"error: [UpdateManager] Failed to fetch update info: {}",
+				e
+			);
 
-			Err(e) => {
-				dev_log!(
-					"update",
-					"error: [UpdateManager] Failed to fetch update info: {}",
-					e
-				);
+			let mut status = self.update_status.write().await;
 
-				let mut status = self.update_status.write().await;
+			status.last_error = Some(e.to_string());
 
-				status.last_error = Some(e.to_string());
+			self.RecordTelemetry(
+				"check",
+				false,
+				start_time.elapsed().as_millis() as u64,
+				None,
+				Some(e.to_string()),
+			)
+			.await;
 
-				self.RecordTelemetry(
-					"check",
-					false,
-					start_time.elapsed().as_millis() as u64,
-					None,
-					Some(e.to_string()),
-				)
-				.await;
-
-				return Err(e);
-			},
-		};
+			return Err(e);
+		}));
 
 		match update_info {
 			Some(ref info) => {
