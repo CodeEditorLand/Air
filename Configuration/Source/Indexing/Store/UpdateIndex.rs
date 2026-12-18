@@ -15,7 +15,7 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
 use tokio::{
-	sync::{RwLock, Semaphore},
+	sync::{Semaphore},
 	time::Instant,
 };
 
@@ -385,17 +385,12 @@ pub async fn RebuildIndex(
 	let semaphore =
 		Arc::new(Semaphore::new(config.MaxParallelIndexing as usize));
 
-	let index_arc = Arc::new(RwLock::new(index.clone()));
-
 	let mut tasks = Vec::new();
 
 	for file_path in files_to_index {
 		let Ok(permit) = semaphore.clone().acquire_owned().await else {
 			continue;
 		};
-
-		// Variables cloned for use in async task
-		let _index_ref = index_arc.clone();
 
 		let config_clone = config.clone();
 
