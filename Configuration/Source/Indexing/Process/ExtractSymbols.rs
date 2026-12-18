@@ -43,14 +43,12 @@ pub async fn ExtractSymbols(
 
 	let mut symbols = Vec::new();
 
-	match language.to_lowercase().as_str() {
-		"rust" => symbols.extend(ExtractRustSymbols(&content_str, file_path)),
-
-		"typescript" | "javascript" => {
-			symbols.extend(ExtractTypeScriptSymbols(&content_str, file_path))
-		},
-
-		_ => {},
+	if language.eq_ignore_ascii_case("rust") {
+		symbols.extend(ExtractRustSymbols(&content_str, file_path));
+	} else if language.eq_ignore_ascii_case("typescript")
+		|| language.eq_ignore_ascii_case("javascript")
+	{
+		symbols.extend(ExtractTypeScriptSymbols(&content_str, file_path));
 	}
 
 	Ok(symbols)
@@ -217,13 +215,14 @@ pub fn FindSymbolsMatching<'a>(
 
 	line_range:Option<(u32, u32)>,
 ) -> Vec<&'a SymbolInfo> {
+	let pattern_lower = name_pattern.map(|pattern| pattern.to_lowercase());
+
 	symbols
 		.iter()
 		.filter(|s| {
-			match name_pattern {
+			match &pattern_lower {
 				Some(pattern) => {
-					if !s.name.to_lowercase().contains(&pattern.to_lowercase())
-					{
+					if !s.name.to_lowercase().contains(pattern) {
 						return false;
 					}
 				},
