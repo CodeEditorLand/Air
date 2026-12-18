@@ -194,10 +194,7 @@ impl DaemonManager {
 		// Generate PID content with checksum for validation
 		let pid = std::process::id();
 
-		let timestamp = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.unwrap_or_default()
-			.as_secs();
+		let timestamp = A!(Since(std::time::SystemTime::now()));
 
 		let PIDContent = format!("{}|{}", pid, timestamp);
 

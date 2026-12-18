@@ -56,10 +56,7 @@ impl LogManager {
 		match *CurrentFile {
 			Some(ref FilePath) => {
 				// Rename current file with timestamp
-				let Timestamp = SystemTime::now()
-					.duration_since(UNIX_EPOCH)
-					.unwrap_or_default()
-					.as_secs();
+				let Timestamp = A!(Since(SystemTime::now()));
 
 				let RotatedPath =
 					format!("{}.{}.log", FilePath.display(), Timestamp);
