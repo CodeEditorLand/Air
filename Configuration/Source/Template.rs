@@ -7,7 +7,8 @@
 //! message, not a bare `String`, so the shared `Try`/`Context` String policy
 //! cannot name them; the metrics map is `HashMap<String, String>`, not
 //! `serde_json::Value`, so the shared `Texted`/`Numbered` atoms cannot name
-//! it either.
+//! it either. The gRPC boundary turns service errors into `tonic::Status`, a
+//! third error vocabulary the shared shapes do not name.
 //!
 //! ## Why it exists
 //!
@@ -29,6 +30,10 @@ L! {
 
 	shape Internal(Value) = quote {
 		(#Value).map_err(|Each| crate::AirError::Internal(Each.to_string()))
+	};
+
+	shape Internal_Status(Value) = quote {
+		(#Value).map_err(|Each| ::tonic::Status::internal(Each.to_string()))
 	};
 
 	shape Authentication(Value) = quote {

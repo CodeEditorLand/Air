@@ -174,11 +174,11 @@ impl AuthenticationService {
 
 		match CredentialsStore.Credentials.get(&Key) {
 			Some(Credentials) => {
-				if !Credentials.IsValid {
-					return Err(AirError::Authentication(
-						"Credentials are invalid".to_string(),
-					));
-				}
+				let Invalid = AirError::Authentication(
+					"Credentials are invalid".to_string(),
+				);
+
+				A!(Guard(Credentials.IsValid, Invalid));
 
 				// Verify password (in a real implementation, this would decrypt
 				// and verify) For now, we'll use a simple approach
@@ -383,15 +383,12 @@ impl AuthenticationService {
 				))
 			})?;
 
-			Ok(CredentialsStore {
-				Credentials,
-				FilePath:FilePath.to_string_lossy().to_string(),
-			})
+			Ok(CredentialsStore { Credentials, FilePath:A!(FilePath |> Lossy) })
 		} else {
 			// Create new credentials store
 			Ok(CredentialsStore {
 				Credentials:HashMap::new(),
-				FilePath:FilePath.to_string_lossy().to_string(),
+				FilePath:A!(FilePath |> Lossy),
 			})
 		}
 	}

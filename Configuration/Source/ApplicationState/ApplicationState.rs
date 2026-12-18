@@ -598,11 +598,11 @@ impl Struct {
 		// Validate progress value
 		match Progress {
 			Some(p) => {
-				if !(0.0..=1.0).contains(&p) {
-					return Err(AirError::Configuration(
-						"Progress must be between 0.0 and 1.0".to_string(),
-					));
-				}
+				let Invalid = AirError::Configuration(
+					"Progress must be between 0.0 and 1.0".to_string(),
+				);
+
+				A!(Guard((0.0..=1.0).contains(&p), Invalid));
 			},
 
 			None => {},
@@ -880,11 +880,11 @@ impl Struct {
 		// Validate CPU limit
 		match CPULimitPercent {
 			Some(CPU) => {
-				if !(0.0..=100.0).contains(&CPU) {
-					return Err(AirError::ResourceLimit(
-						"CPU limit must be between 0 and 100".to_string(),
-					));
-				}
+				let Invalid = AirError::ResourceLimit(
+					"CPU limit must be between 0 and 100".to_string(),
+				);
+
+				A!(Guard((0.0..=100.0).contains(&CPU), Invalid));
 			},
 
 			None => {},

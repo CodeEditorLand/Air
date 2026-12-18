@@ -282,7 +282,7 @@ pub async fn CleanupOldBackups(
 	while let Some(entry) = entries.next_entry().await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to read directory entry: {}", e))
 	})? {
-		let file_name = entry.file_name().to_string_lossy().to_string();
+		let file_name = A!(entry.file_name() |> Lossy);
 
 		if file_name.starts_with("file_index.corrupted.")
 			&& file_name.ends_with(".json")

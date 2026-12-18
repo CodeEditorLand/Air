@@ -371,11 +371,7 @@ async fn QueryIndexLiteral(
 			break;
 		}
 
-		let file_name = A!(file_path
-			.file_name()
-			|> Default)
-		.to_string_lossy()
-		.to_string();
+		let file_name = A!(file_path.file_name() |> Default |> Lossy);
 
 		let name_to_search = if case_sensitive {
 			file_name.clone()
@@ -388,7 +384,7 @@ async fn QueryIndexLiteral(
 			{
 				// Filename match has lower relevance than content match
 				results.push(SearchResult {
-					path:file_path.to_string_lossy().to_string(),
+					path:A!(file_path |> Lossy),
 					file_name,
 					matches:Vec::new(),
 					relevance:0.3,
@@ -428,12 +424,8 @@ async fn QueryIndexRegex(
 					let relevance = CalculateRelevance(&matches, metadata);
 
 					results.push(SearchResult {
-						path:file_path.to_string_lossy().to_string(),
-						file_name:A!(file_path
-							.file_name()
-							|> Default)
-						.to_string_lossy()
-						.to_string(),
+						path:A!(file_path |> Lossy),
+						file_name:A!(file_path.file_name() |> Default |> Lossy),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -487,12 +479,8 @@ async fn QueryIndexFuzzy(
 						CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
 					results.push(SearchResult {
-						path:file_path.to_string_lossy().to_string(),
-						file_name:A!(file_path
-							.file_name()
-							|> Default)
-						.to_string_lossy()
-						.to_string(),
+						path:A!(file_path |> Lossy),
+						file_name:A!(file_path.file_name() |> Default |> Lossy),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -537,12 +525,8 @@ async fn QueryIndexExact(
 						CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
 
 					results.push(SearchResult {
-						path:file_path.to_string_lossy().to_string(),
-						file_name:A!(file_path
-							.file_name()
-							|> Default)
-						.to_string_lossy()
-						.to_string(),
+						path:A!(file_path |> Lossy),
+						file_name:A!(file_path.file_name() |> Default |> Lossy),
 						matches,
 						relevance,
 						language:metadata.language.clone(),
@@ -581,12 +565,8 @@ async fn FindMatchesInFile(
 	let relevance = CalculateRelevance(&matches, metadata);
 
 	Ok(SearchResult {
-		path:file_path.to_string_lossy().to_string(),
-		file_name:A!(file_path
-			.file_name()
-			|> Default)
-		.to_string_lossy()
-		.to_string(),
+		path:A!(file_path |> Lossy),
+		file_name:A!(file_path.file_name() |> Default |> Lossy),
 		matches,
 		relevance,
 		language:metadata.language.clone(),

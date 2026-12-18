@@ -192,16 +192,20 @@ impl AirVinegRPCService {
 		);
 
 		// Register connection with application state
-		self.AppState
+		A!(self.AppState
 			.RegisterConnection(
 				ConnectionID.clone(),
+
 				ClientID,
+
 				ClientVersion,
+
 				ProtocolVersion,
+
 				crate::ApplicationState::ConnectionType::Enum::MountainMain,
 			)
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		Ok(ConnectionID)
 	}
@@ -257,10 +261,10 @@ impl AirService for AirVinegRPCService {
 			ConnectionID
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(request_id.clone(), "authentication".to_string())
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Additional security validation
 		if RequestData.username.is_empty()
@@ -379,10 +383,10 @@ impl AirService for AirVinegRPCService {
 			RequestData.channel
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(request_id.clone(), "updates".to_string())
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Validate CurrentVersion
 		if RequestData.current_version.is_empty() {
@@ -550,13 +554,14 @@ impl AirService for AirVinegRPCService {
 			request_id.clone()
 		};
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(
 				download_request_id.clone(),
+
 				"downloader".to_string(),
 			)
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Validate URL
 		if RequestData.url.is_empty() {
@@ -778,10 +783,10 @@ impl AirService for AirVinegRPCService {
 			RequestData.path
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(request_id.clone(), "indexing".to_string())
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		let result = self
 			.FileIndexer
@@ -893,10 +898,10 @@ impl AirService for AirVinegRPCService {
 			RequestData.destination_path
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(request_id.clone(), "download_update".to_string())
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Validate URL is not empty
 		if RequestData.url.is_empty() {
@@ -942,11 +947,10 @@ impl AirService for AirVinegRPCService {
 		// Validate destination path is writeable
 		let destination = if RequestData.destination_path.is_empty() {
 			// Default to cache directory if not specified
-			self.UpdateManager
+			A!(self.UpdateManager
 				.GetCacheDirectory()
 				.join("update-latest.bin")
-				.to_string_lossy()
-				.to_string()
+				|> Lossy)
 		} else {
 			// Use provided destination
 			let dest_path = std::path::Path::new(&RequestData.destination_path);
@@ -955,11 +959,10 @@ impl AirService for AirVinegRPCService {
 				Some(parent) => {
 					if parent.as_os_str().is_empty() {
 						// Relative path in cache directory
-						self.UpdateManager
+						A!(self.UpdateManager
 							.GetCacheDirectory()
 							.join(&RequestData.destination_path)
-							.to_string_lossy()
-							.to_string()
+							|> Lossy)
 					} else {
 						// Absolute or full path
 						RequestData.destination_path.clone()
@@ -1150,10 +1153,10 @@ impl AirService for AirVinegRPCService {
 			RequestData.update_path
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(request_id.clone(), "apply_update".to_string())
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Validate version
 		if RequestData.version.is_empty() {
@@ -1219,29 +1222,25 @@ impl AirService for AirVinegRPCService {
 		}
 
 		// Validate update file is readable and has content
-		let metadata = match std::fs::metadata(update_path) {
-			Ok(m) => m,
+		let metadata = A!(Take_Ok(std::fs::metadata(update_path), m, e, {
+			let error_msg = crate::AirError::FileSystem(format!(
+				"Failed to read update file metadata: {}",
+				e
+			));
 
-			Err(e) => {
-				let error_msg = crate::AirError::FileSystem(format!(
-					"Failed to read update file metadata: {}",
-					e
-				));
+			self.AppState
+				.UpdateRequestStatus(
+					&request_id,
+					crate::ApplicationState::RequestState::Enum::Failed(
+						error_msg.to_string(),
+					),
+					None,
+				)
+				.await
+				.ok();
 
-				self.AppState
-					.UpdateRequestStatus(
-						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
-							error_msg.to_string(),
-						),
-						None,
-					)
-					.await
-					.ok();
-
-				return Err(Status::internal(error_msg.to_string()));
-			},
-		};
+			return Err(Status::internal(error_msg.to_string()));
+		}));
 
 		if metadata.len() == 0 {
 			let error_msg =
@@ -1469,13 +1468,14 @@ impl AirService for AirVinegRPCService {
 			RequestData.url
 		);
 
-		self.AppState
+		A!(self.AppState
 			.RegisterRequest(
 				request_id.clone(),
+
 				"downloader_stream".to_string(),
 			)
 			.await
-			.map_err(|e| Status::internal(e.to_string()))?;
+			|> Internal_Status)?;
 
 		// Validate URL
 		if RequestData.url.is_empty() {

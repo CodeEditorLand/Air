@@ -374,8 +374,7 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 		return true;
 	}
 
-	let file_name =
-		A!(file_path.file_name() |> Default).to_string_lossy().to_string();
+	let file_name = A!(file_path.file_name() |> Default |> Lossy);
 
 	for pattern in patterns {
 		if MatchesPattern(&file_name, pattern) {

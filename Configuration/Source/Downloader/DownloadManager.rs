@@ -1268,7 +1268,7 @@ impl Struct {
 		self.UpdateActualChecksum(DownloadID, &checksum).await;
 
 		Ok(DownloadResult {
-			path:destination.to_string_lossy().to_string(),
+			path:A!(destination |> Lossy),
 			size:downloaded,
 			checksum,
 			duration:Duration::from_secs(0),
@@ -1285,12 +1285,12 @@ impl Struct {
 		ExpectedChecksum:&str,
 	) -> Result<()> {
 		// Defensive: Validate input file exists
-		if !FilePath.exists() {
-			return Err(AirError::FileSystem(format!(
-				"File not found for checksum verification: {}",
-				FilePath.display()
-			)));
-		}
+		let Missing = AirError::FileSystem(format!(
+			"File not found for checksum verification: {}",
+			FilePath.display()
+		));
+
+		A!(Guard(FilePath.exists(), Missing));
 
 		let ActualChecksum =
 			self.ChecksumVerifier.CalculateSha256(FilePath).await?;
@@ -1329,12 +1329,12 @@ impl Struct {
 	/// Calculate file checksum using ChecksumVerifier
 	pub async fn CalculateChecksum(&self, FilePath:&PathBuf) -> Result<String> {
 		// Defensive: Validate input file exists
-		if !FilePath.exists() {
-			return Err(AirError::FileSystem(format!(
-				"File not found for checksum calculation: {}",
-				FilePath.display()
-			)));
-		}
+		let Missing = AirError::FileSystem(format!(
+			"File not found for checksum calculation: {}",
+			FilePath.display()
+		));
+
+		A!(Guard(FilePath.exists(), Missing));
 
 		self.ChecksumVerifier.CalculateSha256(FilePath).await
 	}
@@ -1735,10 +1735,7 @@ impl Struct {
 				let config = DownloadConfig {
 					url:queued.url.clone(),
 
-					destination:queued
-						.destination
-						.to_string_lossy()
-						.to_string(),
+					destination:A!(queued.destination |> Lossy),
 
 					checksum:queued.checksum.clone(),
 
@@ -2392,7 +2389,7 @@ impl Struct {
 		);
 
 		Ok(DownloadResult {
-			path:DestinationPath.to_string_lossy().to_string(),
+			path:A!(DestinationPath |> Lossy),
 			size:total_size,
 			checksum:actual_checksum,
 			duration:Duration::from_secs(0),

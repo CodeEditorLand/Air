@@ -1529,10 +1529,8 @@ impl UpdateManager {
 		// The Ed25519 public key is deployment configuration, not source:
 		// a missing key disables verification with a visible warning, while a
 		// configured-but-invalid key or signature fails closed.
-		let EncodedKey = match std::env::var("LAND_UPDATE_PUBLIC_KEY") {
-			Ok(Key) => Key,
-
-			Err(_) => {
+		let EncodedKey =
+			A!(Take_Ok(std::env::var("LAND_UPDATE_PUBLIC_KEY"), Key, _, {
 				dev_log!(
 					"update",
 					"warn: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
@@ -1540,8 +1538,7 @@ impl UpdateManager {
 				);
 
 				return Ok(());
-			},
-		};
+			}));
 
 		let Decode = base64::engine::general_purpose::STANDARD;
 
