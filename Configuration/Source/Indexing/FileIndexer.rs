@@ -224,9 +224,6 @@ impl FileIndexer {
 		.await?;
 
 		// Index files in parallel
-		// Variables cloned for use in async task
-		let _index_arc = self.file_index.clone();
-
 		let semaphore = self.indexing_semaphore.clone();
 
 		let config_clone = config.clone();

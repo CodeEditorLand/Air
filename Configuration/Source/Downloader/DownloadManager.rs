@@ -2316,8 +2316,6 @@ impl Struct {
 
 			let completed_tracker = completed_tracker.clone();
 
-			let _Did = DownloadID.clone();
-
 			let handle = tokio::spawn(async move {
 				manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;
 

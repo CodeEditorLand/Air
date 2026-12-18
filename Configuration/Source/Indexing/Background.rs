@@ -110,14 +110,7 @@ pub async fn StartFileWatcher(
 						return;
 					}
 
-					let index = index.clone();
-
-					// Variables cloned for use in async task
-					let _index = index.clone();
-
 					let debounced_handler = debounced_handler.clone();
-
-					let _config_clone = config.clone();
 
 					tokio::spawn(async move {
 						// Convert event to change type and add to debounced

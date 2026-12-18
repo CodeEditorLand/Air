@@ -672,8 +672,6 @@ impl AirService for AirVinegRPCService {
 		}
 
 		// Set up granular progress callback mechanism
-		let _download_manager = self.DownloadManager.clone();
-
 		let AppState = self.AppState.clone();
 
 		let callback_request_id = download_request_id.clone();
@@ -1563,8 +1561,6 @@ impl AirService for AirVinegRPCService {
 		let headers = RequestData.headers;
 
 		let download_request_id = request_id.clone();
-
-		let _download_manager = self.DownloadManager.clone();
 
 		let AppState = self.AppState.clone();
 
