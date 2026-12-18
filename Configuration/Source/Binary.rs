@@ -1953,23 +1953,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Configuration] Loading configuration...");
 
-	let config_manager = match ConfigurationManager::New(config_path) {
-		Ok(cm) => cm,
+	let config_manager = M!(Take_Ok(ConfigurationManager::New(config_path), cm, e, {
+		dev_log!(
+			"lifecycle",
+			"error: [Boot] Failed to create configuration manager: {}",
+			e
+		);
 
-		Err(e) => {
-			dev_log!(
-				"lifecycle",
-				"error: [Boot] Failed to create configuration manager: {}",
-				e
-			);
-
-			return Err(format!(
-				"Configuration manager initialization failed: {}",
-				e
-			)
-			.into());
-		},
-	};
+		return Err(format!(
+			"Configuration manager initialization failed: {}",
+			e
+		)
+		.into());
+	}));
 
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
@@ -2014,21 +2010,17 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Daemon] Initializing daemon lifecycle management...");
 
-	let daemon_manager = match DaemonManager::New(None) {
-		Ok(dm) => dm,
+	let daemon_manager = M!(Take_Ok(DaemonManager::New(None), dm, e, {
+		dev_log!(
+			"lifecycle",
+			"error: [Boot] Failed to create daemon manager: {}",
+			e
+		);
 
-		Err(e) => {
-			dev_log!(
-				"lifecycle",
-				"error: [Boot] Failed to create daemon manager: {}",
-				e
-			);
-
-			return Err(
-				format!("Daemon manager initialization failed: {}", e).into()
-			);
-		},
-	};
+		return Err(
+			format!("Daemon manager initialization failed: {}", e).into()
+		);
+	}));
 
 	// Acquire daemon lock to ensure single instance with timeout
 	match tokio::time::timeout(
@@ -2370,22 +2362,18 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		},
 
 		None => {
-			match DefaultBindAddress.parse() {
-				Ok(parsed) => parsed,
+			M!(Take_Ok(DefaultBindAddress.parse(), parsed, e, {
+				dev_log!(
+					"lifecycle",
+					"error: [Boot] Invalid default bind address '{}': {}",
+					DefaultBindAddress,
+					e
+				);
 
-				Err(e) => {
-					dev_log!(
-						"lifecycle",
-						"error: [Boot] Invalid default bind address '{}': {}",
-						DefaultBindAddress,
-						e
-					);
-
-					return Err(
-						format!("Invalid default bind address: {}", e).into()
-					);
-				},
-			}
+				return Err(
+					format!("Invalid default bind address: {}", e).into()
+				);
+			}))
 		},
 	};
 

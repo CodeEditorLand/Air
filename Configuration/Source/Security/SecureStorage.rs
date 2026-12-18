@@ -304,16 +304,12 @@ impl Struct {
 		// Derive the subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
 
-		let encrypted_bytes = match StandardDecode(cipher_text) {
-			Ok(bytes) => bytes,
-
-			Err(e) => {
-				return Err(AirError::Internal(format!(
-					"Failed to decode cipher text: {}",
-					e
-				)));
-			},
-		};
+		let encrypted_bytes = M!(Take_Ok(StandardDecode(cipher_text), bytes, e, {
+			return Err(AirError::Internal(format!(
+				"Failed to decode cipher text: {}",
+				e
+			)));
+		}));
 
 		let mut result = Vec::with_capacity(encrypted_bytes.len());
 
