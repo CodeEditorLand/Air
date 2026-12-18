@@ -2884,9 +2884,9 @@ impl AirVinegRPCService {
 		);
 
 		// Read backup marker
-		let marker_content = tokio::fs::read_to_string(&backup_file)
+		let marker_content = A!(tokio::fs::read_to_string(&backup_file)
 			.await
-			.map_err(|e| format!("Failed to read backup marker: {}", e))?;
+			|> Context("Failed to read backup marker"))?;
 
 		// Parse marker content
 		let mut timestamp = None;
