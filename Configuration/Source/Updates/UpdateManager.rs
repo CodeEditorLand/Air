@@ -1737,11 +1737,10 @@ impl UpdateManager {
 		let backup_exe =
 			backup_info.backup_path.join(A!(exe_path.file_name() |> Default));
 
-		if !backup_exe.exists() {
-			return Err(AirError::FileSystem(
-				"Backup executable not found".to_string(),
-			));
-		}
+		M!(Guard(
+			backup_exe.exists(),
+			AirError::FileSystem("Backup executable not found".to_string())
+		));
 
 		// Restore executable from backup
 		// Note: This may not work on all platforms due to file locks
@@ -2894,11 +2893,12 @@ impl UpdateManager {
 			.cache_directory
 			.join(format!("update-{}.bin", update_info.version));
 
-		if !file_path.exists() {
-			return Err(AirError::FileSystem(
-				"Update file not found. Download first.".to_string(),
-			));
-		}
+		M!(Guard(
+			file_path.exists(),
+			AirError::FileSystem(
+				"Update file not found. Download first.".to_string()
+			)
+		));
 
 		// Create version-specific staging directory
 		let stage_dir = self.staging_directory.join(&update_info.version);

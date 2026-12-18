@@ -468,19 +468,21 @@ pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 
 /// Validate that a watch path exists and is accessible
 pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
-	if !path.exists() {
-		return Err(AirError::FileSystem(format!(
+	M!(Guard(
+		path.exists(),
+		AirError::FileSystem(format!(
 			"Watch path does not exist: {}",
 			path.display()
-		)));
-	}
+		))
+	));
 
-	if !path.is_dir() {
-		return Err(AirError::FileSystem(format!(
+	M!(Guard(
+		path.is_dir(),
+		AirError::FileSystem(format!(
 			"Watch path is not a directory: {}",
 			path.display()
-		)));
-	}
+		))
+	));
 
 	// Check read access
 	std::fs::read_dir(path).map_err(|e| {

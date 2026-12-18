@@ -127,12 +127,13 @@ pub fn UpdateFileMetadata(
 
 	metadata:FileMetadata,
 ) -> Result<()> {
-	if !index.files.contains_key(file_path) {
-		return Err(AirError::Internal(format!(
+	M!(Guard(
+		index.files.contains_key(file_path),
+		AirError::Internal(format!(
 			"Cannot update metadata for file not in index: {}",
 			file_path.display()
-		)));
-	}
+		))
+	));
 
 	index.files.insert(file_path.clone(), metadata);
 
@@ -147,12 +148,13 @@ pub fn UpdateFileSymbols(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
-	if !index.files.contains_key(file_path) {
-		return Err(AirError::Internal(format!(
+	M!(Guard(
+		index.files.contains_key(file_path),
+		AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
 			file_path.display()
-		)));
-	}
+		))
+	));
 
 	// Remove old symbols from symbol index
 	match index.file_symbols.get(file_path) {
@@ -301,35 +303,38 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	// Check that all files in content_index exist in files
 	for (_, files) in &index.content_index {
 		for file_path in files {
-			if !index.files.contains_key(file_path) {
-				return Err(AirError::Internal(format!(
+			M!(Guard(
+				index.files.contains_key(file_path),
+				AirError::Internal(format!(
 					"Content index references non-existent file: {}",
 					file_path.display()
-				)));
-			}
+				))
+			));
 		}
 	}
 
 	// Check that all files in symbol_index exist in files
 	for (_, locations) in &index.symbol_index {
 		for location in locations {
-			if !index.files.contains_key(&location.file_path) {
-				return Err(AirError::Internal(format!(
+			M!(Guard(
+				index.files.contains_key(&location.file_path),
+				AirError::Internal(format!(
 					"Symbol index references non-existent file: {}",
 					location.file_path.display()
-				)));
-			}
+				))
+			));
 		}
 	}
 
 	// Check that all files in file_symbols exist in files
 	for (file_path, _) in &index.file_symbols {
-		if !index.files.contains_key(file_path) {
-			return Err(AirError::Internal(format!(
+		M!(Guard(
+			index.files.contains_key(file_path),
+			AirError::Internal(format!(
 				"File symbols references non-existent file: {}",
 				file_path.display()
-			)));
-		}
+			))
+		));
 	}
 
 	Ok(())

@@ -296,12 +296,13 @@ impl Struct {
 
 	/// Validate schema version format
 	fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
-		if !version.chars().all(|c| c.is_digit(10) || c == '.') {
-			return Err(AirError::Configuration(format!(
+		M!(Guard(
+			version.chars().all(|c| c.is_digit(10) || c == '.'),
+			AirError::Configuration(format!(
 				"Invalid schema version '{}': must be in format X.Y.Z",
 				version
-			)));
-		}
+			))
+		));
 
 		let parts:Vec<&str> = version.split('.').collect();
 
@@ -329,13 +330,14 @@ impl Struct {
 	fn ValidateProfile(&self, profile:&str) -> Result<()> {
 		let ValidProfiles = ["dev", "staging", "prod", "custom"];
 
-		if !ValidProfiles.contains(&profile) {
-			return Err(AirError::Configuration(format!(
+		M!(Guard(
+			ValidProfiles.contains(&profile),
+			AirError::Configuration(format!(
 				"Invalid profile '{}': must be one of: {}",
 				profile,
 				ValidProfiles.join(", ")
-			)));
-		}
+			))
+		));
 
 		Ok(())
 	}
@@ -350,13 +352,14 @@ impl Struct {
 		}
 
 		// Validate address format
-		if !Self::IsValidAddress(&grpc.BindAddress) {
-			return Err(AirError::Configuration(format!(
+		M!(Guard(
+			Self::IsValidAddress(&grpc.BindAddress),
+			AirError::Configuration(format!(
 				"Invalid gRPC bind address '{}': must be in format host:port \
 				 or [IPv6]:port",
 				grpc.BindAddress
-			)));
-		}
+			))
+		));
 
 		// Validate MaxConnections range [10, 10000]
 		if grpc.MaxConnections < 10 {
@@ -455,20 +458,22 @@ impl Struct {
 			}
 
 			// Must be HTTPS for security
-			if !updates.UpdateServerURL.starts_with("https://") {
-				return Err(AirError::Configuration(format!(
+			M!(Guard(
+				updates.UpdateServerURL.starts_with("https://"),
+				AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
 					updates.UpdateServerURL
-				)));
-			}
+				))
+			));
 
 			// Validate URL format
-			if !Self::IsValidURL(&updates.UpdateServerURL) {
-				return Err(AirError::Configuration(format!(
+			M!(Guard(
+				Self::IsValidURL(&updates.UpdateServerURL),
+				AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
 					updates.UpdateServerURL
-				)));
-			}
+				))
+			));
 		}
 
 		// Validate CheckIntervalHours range [1, 168]
@@ -627,13 +632,14 @@ impl Struct {
 		// Validate log level
 		let ValidLevels = ["trace", "debug", "info", "warn", "error"];
 
-		if !ValidLevels.contains(&logging.Level.as_str()) {
-			return Err(AirError::Configuration(format!(
+		M!(Guard(
+			ValidLevels.contains(&logging.Level.as_str()),
+			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
 				logging.Level,
 				ValidLevels.join(", ")
-			)));
-		}
+			))
+		));
 
 		// Validate file path if provided
 		match logging.FilePath {
@@ -833,11 +839,12 @@ impl Struct {
 
 		// Basic schema validation (would use jsonschema crate in production)
 		// For now, we do manual validation
-		if !ConfigJSON.is_object() {
-			return Err(AirError::Configuration(
-				"Configuration must be an object".to_string(),
-			));
-		}
+		M!(Guard(
+			ConfigJSON.is_object(),
+			AirError::Configuration(
+				"Configuration must be an object".to_string()
+			)
+		));
 
 		dev_log!("config", "Schema validation passed");
 

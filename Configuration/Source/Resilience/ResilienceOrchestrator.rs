@@ -173,9 +173,10 @@ impl ResilienceOrchestrator {
 
 		// Check circuit state
 		if breaker.GetState().await == CircuitState::Open {
-			if !breaker.AttemptRecovery().await {
-				return Err("Circuit breaker is open".to_string());
-			}
+			M!(Guard(
+				breaker.AttemptRecovery().await,
+				"Circuit breaker is open".to_string()
+			));
 		}
 
 		// Execute with bulkhead protection and retry logic

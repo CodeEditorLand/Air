@@ -978,12 +978,13 @@ impl AirService for AirVinegRPCService {
 
 		match dest_path.parent() {
 			Some(parent) => {
-				if !parent.exists() {
-					return Err(Status::failed_precondition(format!(
+				M!(Guard(
+					parent.exists(),
+					Status::failed_precondition(format!(
 						"Destination directory does not exist: {}",
 						parent.display()
-					)));
-				}
+					))
+				));
 
 				// Test writeability
 				match std::fs::write(parent.join(".write_test"), "") {
@@ -2870,12 +2871,13 @@ impl AirVinegRPCService {
 		let backup_file =
 			rollback_dir.join(format!("backup-{}.marker", version));
 
-		if !backup_file.exists() {
-			return Err(AirError::FileSystem(format!(
+		M!(Guard(
+			backup_file.exists(),
+			AirError::FileSystem(format!(
 				"Rollback backup not found for version {}",
 				version
-			)));
-		}
+			))
+		));
 
 		dev_log!(
 			"grpc",
@@ -2907,11 +2909,12 @@ impl AirVinegRPCService {
 			}
 		}
 
-		if !rollback_available {
-			return Err(AirError::Validation(
-				"Rollback not available for this version".to_string(),
-			));
-		}
+		M!(Guard(
+			rollback_available,
+			AirError::Validation(
+				"Rollback not available for this version".to_string()
+			)
+		));
 
 		// Perform actual rollback logic
 		// This would involve:

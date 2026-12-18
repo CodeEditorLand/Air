@@ -83,19 +83,15 @@ pub async fn ScanDirectory(
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
-	if !directory_path.exists() {
-		return Err(AirError::FileSystem(format!(
-			"Directory does not exist: {}",
-			path
-		)));
-	}
+	M!(Guard(
+		directory_path.exists(),
+		AirError::FileSystem(format!("Directory does not exist: {}", path))
+	));
 
-	if !directory_path.is_dir() {
-		return Err(AirError::FileSystem(format!(
-			"Path is not a directory: {}",
-			path
-		)));
-	}
+	M!(Guard(
+		directory_path.is_dir(),
+		AirError::FileSystem(format!("Path is not a directory: {}", path))
+	));
 
 	// Check directory permissions
 	CheckDirectoryPermissions(&directory_path).await?;
@@ -521,12 +517,10 @@ pub async fn GetDirectoryStatistics(
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
-	if !directory_path.exists() || !directory_path.is_dir() {
-		return Err(AirError::FileSystem(format!(
-			"Invalid directory: {}",
-			path
-		)));
-	}
+	M!(Guard(
+		directory_path.exists() && directory_path.is_dir(),
+		AirError::FileSystem(format!("Invalid directory: {}", path))
+	));
 
 	// The walker fans entries out across its own worker threads; each count is
 	// one relaxed atomic increment and the totals are read after the walk.

@@ -817,12 +817,13 @@ impl Struct {
 			if CircuitBreaker.GetState().await
 				== crate::Resilience::CircuitState::Enum::Open
 			{
-				if !CircuitBreaker.AttemptRecovery().await {
-					return Err(AirError::Network(
+				M!(Guard(
+					CircuitBreaker.AttemptRecovery().await,
+					AirError::Network(
 						"Circuit breaker is open, too many recent failures"
-							.to_string(),
-					));
-				}
+							.to_string()
+					)
+				));
 			}
 
 			// Check for cancellation before attempting download
@@ -2409,12 +2410,13 @@ impl Struct {
 				AirError::Network(format!("Failed to get file size: {}", e))
 			})?;
 
-		if !response.status().is_success() {
-			return Err(AirError::Network(format!(
+		M!(Guard(
+			response.status().is_success(),
+			AirError::Network(format!(
 				"Failed to get file size: {}",
 				response.status()
-			)));
-		}
+			))
+		));
 
 		response.content_length().ok_or_else(|| {
 			AirError::Network("Content-Length header not found".to_string())

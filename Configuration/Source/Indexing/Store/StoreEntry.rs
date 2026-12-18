@@ -58,12 +58,13 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 pub async fn LoadIndex(index_directory:&Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
-	if !index_file.exists() {
-		return Err(AirError::FileSystem(format!(
+	M!(Guard(
+		index_file.exists(),
+		AirError::FileSystem(format!(
 			"Index file does not exist: {}",
 			index_file.display()
-		)));
-	}
+		))
+	));
 
 	let content =
 		tokio::fs::read_to_string(&index_file).await.map_err(|e| {

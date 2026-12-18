@@ -1014,11 +1014,12 @@ WantedBy=multi-user.target
 		let TempPath = format!("{}.tmp", ServiceFilePath);
 
 		// Validate service content
-		if !ServiceFileContent.contains("<service>") {
-			return Err(AirError::Configuration(
-				"Generated service file is invalid".to_string(),
-			));
-		}
+		M!(Guard(
+			ServiceFileContent.contains("<service>"),
+			AirError::Configuration(
+				"Generated service file is invalid".to_string()
+			)
+		));
 
 		// Write to temporary file first
 		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {

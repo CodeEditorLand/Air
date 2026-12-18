@@ -294,22 +294,24 @@ impl PluginManager {
 
 		metadata:&PluginMetadata,
 	) -> Result<()> {
-		if !self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion) {
-			return Err(AirError::Plugin(format!(
+		M!(Guard(
+			self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion),
+			AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
 				metadata.MinAirVersion, self.AirVersion
-			)));
-		}
+			))
+		));
 
 		match &metadata.MaxAirVersion {
 			Some(max_version) => {
-				if !self.VersionSatisfies(max_version, &self.AirVersion) {
-					return Err(AirError::Plugin(format!(
+				M!(Guard(
+					self.VersionSatisfies(max_version, &self.AirVersion),
+					AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
 						 supported: {}",
 						self.AirVersion, max_version
-					)));
-				}
+					))
+				));
 			},
 
 			None => {},
@@ -354,13 +356,14 @@ impl PluginManager {
 
 				let DepVersion = &DepPlugin.0;
 
-				if !self.VersionSatisfies(DepVersion, &dep.MinVersion) {
-					return Err(AirError::Plugin(format!(
+				M!(Guard(
+					self.VersionSatisfies(DepVersion, &dep.MinVersion),
+					AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \
 						 requirement {}",
 						dep.PluginID, DepVersion, dep.MinVersion
-					)));
-				}
+					))
+				));
 
 				if DepPlugin.1 != PluginState::Running
 					&& DepPlugin.1 != PluginState::Loaded

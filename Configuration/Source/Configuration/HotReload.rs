@@ -310,12 +310,13 @@ impl ConfigValidator for UpdateConfigValidator {
 			}
 
 			// Must be HTTPS
-			if !config.Updates.UpdateServerURL.starts_with("https://") {
-				return Err(AirError::Configuration(format!(
+			M!(Guard(
+				config.Updates.UpdateServerURL.starts_with("https://"),
+				AirError::Configuration(format!(
 					"Update server URL must use HTTPS: {}",
 					config.Updates.UpdateServerURL
-				)));
-			}
+				))
+			));
 
 			// Validate URL format
 			if !crate::Configuration::ConfigurationManager::Struct::IsValidURL(
@@ -478,13 +479,14 @@ impl ConfigValidator for LoggingConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];
 
-		if !valid_levels.contains(&config.Logging.Level.as_str()) {
-			return Err(AirError::Configuration(format!(
+		M!(Guard(
+			valid_levels.contains(&config.Logging.Level.as_str()),
+			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
 				config.Logging.Level,
 				valid_levels.join(", ")
-			)));
-		}
+			))
+		));
 
 		// Validate range [1, 1000]
 		if config.Logging.MaxFileSizeMb < 1
@@ -834,11 +836,10 @@ impl ConfigHotReload {
 		);
 
 		// Check if enabled
-		if !*self.enabled.read().await {
-			return Err(AirError::Configuration(
-				"Hot-reload is disabled".to_string(),
-			));
-		}
+		M!(Guard(
+			*self.enabled.read().await,
+			AirError::Configuration("Hot-reload is disabled".to_string())
+		));
 
 		let start_time = Instant::now();
 

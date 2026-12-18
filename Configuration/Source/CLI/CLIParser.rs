@@ -608,11 +608,12 @@ impl CLIParser {
 			);
 		}
 
-		if !key.contains('.') {
-			return Err("Configuration key must use dot notation (e.g., \
+		M!(Guard(
+			key.contains('.'),
+			"Configuration key must use dot notation (e.g., \
 			            'section.subsection.key')"
-				.to_string());
-		}
+				.to_string()
+		));
 
 		let parts:Vec<&str> = key.split('.').collect();
 
