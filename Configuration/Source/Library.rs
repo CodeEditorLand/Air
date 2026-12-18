@@ -626,7 +626,9 @@ pub mod Utility {
 
 			while pos < input.len() {
 				let Character =
-					A!(Let_Some(input.chars().nth(pos), Character, break));
+					A!(Let_Some(input.chars().nth(pos), Character, {
+						break;
+					}));
 
 				if !Character.is_ascii_digit() && Character != '.' {
 					break;

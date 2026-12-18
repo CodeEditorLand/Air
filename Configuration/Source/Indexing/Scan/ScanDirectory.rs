@@ -553,11 +553,9 @@ pub async fn GetDirectoryStatistics(
 				Miss: return ignore::WalkState::Continue,
 			};
 
-			let file_type = A!(Let_Some(
-				entry.file_type(),
-				file_type,
-				return ignore::WalkState::Continue
-			));
+			let file_type = A!(Let_Some(entry.file_type(), file_type, {
+				return ignore::WalkState::Continue;
+			}));
 
 			if file_type.is_file() {
 				FileCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
