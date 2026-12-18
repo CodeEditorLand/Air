@@ -1803,8 +1803,8 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// boot error captured from this point lands in the project. No-op in
 	// release builds and when `Capture=false`. Idempotent.
 	// -------------------------------------------------------------------------
-	CommonLibrary::Telemetry::Initialize::Fn(
-		CommonLibrary::Telemetry::Tier::Enum::Air,
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::Enum::Air,
 	)
 	.await;
 
