@@ -12,7 +12,10 @@
 //!   probe.
 
 use std::{
-	sync::Arc,
+	sync::{
+		Arc,
+		atomic::{AtomicU32, Ordering},
+	},
 	time::{Duration, Instant},
 };
 
@@ -36,15 +39,15 @@ pub struct CircuitBreaker {
 
 	Config:CircuitBreakerConfig,
 
-	FailureCount:Arc<RwLock<u32>>,
+	FailureCount:Arc<AtomicU32>,
 
-	SuccessCount:Arc<RwLock<u32>>,
+	SuccessCount:Arc<AtomicU32>,
 
 	LastFailureTime:Arc<RwLock<Option<Instant>>>,
 
 	EventTx:Arc<broadcast::Sender<CircuitEvent>>,
 
-	StateTransitionCounter:Arc<RwLock<u32>>,
+	StateTransitionCounter:Arc<AtomicU32>,
 }
 
 impl CircuitBreaker {
@@ -59,15 +62,15 @@ impl CircuitBreaker {
 
 			Config,
 
-			FailureCount:Arc::new(RwLock::new(0)),
+			FailureCount:Arc::new(AtomicU32::new(0)),
 
-			SuccessCount:Arc::new(RwLock::new(0)),
+			SuccessCount:Arc::new(AtomicU32::new(0)),
 
 			LastFailureTime:Arc::new(RwLock::new(None)),
 
 			EventTx:Arc::new(EventTx),
 
-			StateTransitionCounter:Arc::new(RwLock::new(0)),
+			StateTransitionCounter:Arc::new(AtomicU32::new(0)),
 		}
 	}
 
@@ -83,9 +86,9 @@ impl CircuitBreaker {
 	pub async fn ValidateState(&self) -> Result<(), String> {
 		let state = *self.State.read().await;
 
-		let failures = *self.FailureCount.read().await;
+		let failures = self.FailureCount.load(Ordering::Acquire);
 
-		let successes = *self.SuccessCount.read().await;
+		let successes = self.SuccessCount.load(Ordering::Acquire);
 
 		match state {
 			CircuitState::Closed => {
@@ -193,7 +196,7 @@ impl CircuitBreaker {
 		*self.State.write().await = NewState;
 
 		// Increment transition counter
-		*self.StateTransitionCounter.write().await += 1;
+		self.StateTransitionCounter.fetch_add(1, Ordering::Relaxed);
 
 		dev_log!(
 			"resilience",
@@ -227,22 +230,13 @@ impl CircuitBreaker {
 		match state {
 			CircuitState::Closed => {
 				// Reset counters
-				*self.FailureCount.write().await = 0;
+				self.FailureCount.store(0, Ordering::Release);
 			},
 
 			CircuitState::HalfOpen => {
 				// Increment success count
-				let mut SuccessCount = self.SuccessCount.write().await;
-
-				*SuccessCount += 1;
-
-				let Count = *SuccessCount;
-
-				// Release the write guard before transitioning: TransitionState
-				// calls ValidateState, which reads this same lock. A tokio
-				// RwLock is not reentrant, so holding the write guard across
-				// that await deadlocks the task.
-				drop(SuccessCount);
+				let Count =
+					self.SuccessCount.fetch_add(1, Ordering::AcqRel) + 1;
 
 				if Count >= self.Config.SuccessThreshold {
 					// Close the circuit
@@ -253,9 +247,9 @@ impl CircuitBreaker {
 						)
 						.await;
 
-					*self.FailureCount.write().await = 0;
+					self.FailureCount.store(0, Ordering::Release);
 
-					*self.SuccessCount.write().await = 0;
+					self.SuccessCount.store(0, Ordering::Release);
 				}
 			},
 
@@ -272,17 +266,8 @@ impl CircuitBreaker {
 		match State {
 			CircuitState::Closed => {
 				// Increment failure count
-				let mut FailureCount = self.FailureCount.write().await;
-
-				*FailureCount += 1;
-
-				let Count = *FailureCount;
-
-				// Release the write guard before transitioning: TransitionState
-				// calls ValidateState, which reads this same lock. A tokio
-				// RwLock is not reentrant, so holding the write guard across
-				// that await deadlocks the task.
-				drop(FailureCount);
+				let Count =
+					self.FailureCount.fetch_add(1, Ordering::AcqRel) + 1;
 
 				if Count >= self.Config.FailureThreshold {
 					// Open the circuit
@@ -293,7 +278,7 @@ impl CircuitBreaker {
 						)
 						.await;
 
-					*self.SuccessCount.write().await = 0;
+					self.SuccessCount.store(0, Ordering::Release);
 				}
 			},
 
@@ -306,7 +291,7 @@ impl CircuitBreaker {
 					)
 					.await;
 
-				*self.SuccessCount.write().await = 0;
+				self.SuccessCount.store(0, Ordering::Release);
 			},
 
 			_ => {},
@@ -334,7 +319,7 @@ impl CircuitBreaker {
 						)
 						.await;
 
-					*self.SuccessCount.write().await = 0;
+					self.SuccessCount.store(0, Ordering::Release);
 
 					return true;
 				}
@@ -353,11 +338,13 @@ impl CircuitBreaker {
 
 			State:self.GetState().await,
 
-			Failures:*self.FailureCount.read().await,
+			Failures:self.FailureCount.load(Ordering::Acquire),
 
-			Successes:*self.SuccessCount.read().await,
+			Successes:self.SuccessCount.load(Ordering::Acquire),
 
-			StateTransitions:*self.StateTransitionCounter.read().await,
+			StateTransitions:self
+				.StateTransitionCounter
+				.load(Ordering::Acquire),
 
 			LastFailureTime:*self.LastFailureTime.read().await,
 		}

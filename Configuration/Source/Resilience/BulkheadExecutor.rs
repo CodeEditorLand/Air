@@ -11,9 +11,13 @@
 //! - Excess concurrency: requests beyond the limit are rejected or time out per
 //!   `BulkheadConfig` rather than running unbounded.
 
-use std::{sync::Arc, time::Duration};
-
-use tokio::sync::RwLock;
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU32, AtomicU64, Ordering},
+	},
+	time::Duration,
+};
 
 use crate::dev_log;
 use super::{
@@ -30,15 +34,15 @@ pub struct BulkheadExecutor {
 
 	config:BulkheadConfig,
 
-	current_requests:Arc<RwLock<u32>>,
+	current_requests:Arc<AtomicU32>,
 
-	queue_size:Arc<RwLock<u32>>,
+	queue_size:Arc<AtomicU32>,
 
-	total_rejected:Arc<RwLock<u64>>,
+	total_rejected:Arc<AtomicU64>,
 
-	total_completed:Arc<RwLock<u64>>,
+	total_completed:Arc<AtomicU64>,
 
-	total_timed_out:Arc<RwLock<u64>>,
+	total_timed_out:Arc<AtomicU64>,
 }
 
 impl BulkheadExecutor {
@@ -53,15 +57,15 @@ impl BulkheadExecutor {
 
 			config,
 
-			current_requests:Arc::new(RwLock::new(0)),
+			current_requests:Arc::new(AtomicU32::new(0)),
 
-			queue_size:Arc::new(RwLock::new(0)),
+			queue_size:Arc::new(AtomicU32::new(0)),
 
-			total_rejected:Arc::new(RwLock::new(0)),
+			total_rejected:Arc::new(AtomicU64::new(0)),
 
-			total_completed:Arc::new(RwLock::new(0)),
+			total_completed:Arc::new(AtomicU64::new(0)),
 
-			total_timed_out:Arc::new(RwLock::new(0)),
+			total_timed_out:Arc::new(AtomicU64::new(0)),
 		}
 	}
 
@@ -95,10 +99,10 @@ impl BulkheadExecutor {
 			}
 
 			// Check queue size
-			let queue = *self.queue_size.read().await;
+			let queue = self.queue_size.load(Ordering::Acquire);
 
 			if queue >= self.config.max_queue as u32 {
-				*self.total_rejected.write().await += 1;
+				self.total_rejected.fetch_add(1, Ordering::Relaxed);
 
 				dev_log!(
 					"resilience",
@@ -110,7 +114,7 @@ impl BulkheadExecutor {
 			}
 
 			// Increment queue size
-			*self.queue_size.write().await += 1;
+			self.queue_size.fetch_add(1, Ordering::AcqRel);
 
 			// Acquire permit with timeout
 			let _Permit = match tokio::time::timeout(
@@ -122,19 +126,19 @@ impl BulkheadExecutor {
 				Ok(Ok(_)) => {
 					// Permit acquired, proceed with execution
 					// Decrement queue size
-					*self.queue_size.write().await -= 1;
+					self.queue_size.fetch_sub(1, Ordering::AcqRel);
 				},
 
 				Ok(Err(e)) => {
-					*self.queue_size.write().await -= 1;
+					self.queue_size.fetch_sub(1, Ordering::AcqRel);
 
 					return Err(format!("Bulkhead semaphore error: {}", e));
 				},
 
 				Err(_) => {
-					*self.queue_size.write().await -= 1;
+					self.queue_size.fetch_sub(1, Ordering::AcqRel);
 
-					*self.total_timed_out.write().await += 1;
+					self.total_timed_out.fetch_add(1, Ordering::Relaxed);
 
 					dev_log!(
 						"resilience",
@@ -149,9 +153,9 @@ impl BulkheadExecutor {
 			};
 
 			// Decrement queue size, increment current requests
-			*self.queue_size.write().await -= 1;
+			self.queue_size.fetch_sub(1, Ordering::AcqRel);
 
-			*self.current_requests.write().await += 1;
+			self.current_requests.fetch_add(1, Ordering::AcqRel);
 
 			// Execute with timeout (no catch_unwind to avoid interior
 			// mutability issues)
@@ -167,15 +171,17 @@ impl BulkheadExecutor {
 				Ok(Err(e)) => Err(e),
 
 				Err(_) => {
-					*self.total_timed_out.write().await += 1;
+					self.total_timed_out.fetch_add(1, Ordering::Relaxed);
 
 					Err("Bulkhead execution timeout".to_string())
 				},
 			};
 
 			if execution_result.is_ok() {
-				*self.total_completed.write().await += 1;
+				self.total_completed.fetch_add(1, Ordering::Relaxed);
 			}
+
+			self.current_requests.fetch_sub(1, Ordering::AcqRel);
 
 			execution_result
 		}
@@ -184,38 +190,31 @@ impl BulkheadExecutor {
 
 	/// Get current load with panic recovery
 	pub async fn GetLoad(&self) -> (u32, u32) {
-		async {
-			let current = *self.current_requests.read().await;
-
-			let queue = *self.queue_size.read().await;
-
-			(current, queue)
-		}
-		.await
+		(
+			self.current_requests.load(Ordering::Acquire),
+			self.queue_size.load(Ordering::Acquire),
+		)
 	}
 
 	/// Get bulkhead statistics for metrics
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {
-		async {
-			BulkheadStatistics {
-				name:self.name.clone(),
+		BulkheadStatistics {
+			name:self.name.clone(),
 
-				current_concurrent:*self.current_requests.read().await,
+			current_concurrent:self.current_requests.load(Ordering::Acquire),
 
-				current_queue:*self.queue_size.read().await,
+			current_queue:self.queue_size.load(Ordering::Acquire),
 
-				max_concurrent:self.config.max_concurrent,
+			max_concurrent:self.config.max_concurrent,
 
-				max_queue:self.config.max_queue,
+			max_queue:self.config.max_queue,
 
-				total_rejected:*self.total_rejected.read().await,
+			total_rejected:self.total_rejected.load(Ordering::Relaxed),
 
-				total_completed:*self.total_completed.read().await,
+			total_completed:self.total_completed.load(Ordering::Relaxed),
 
-				total_timed_out:*self.total_timed_out.read().await,
-			}
+			total_timed_out:self.total_timed_out.load(Ordering::Relaxed),
 		}
-		.await
 	}
 
 	/// Calculate utilization percentage
