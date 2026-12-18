@@ -222,7 +222,7 @@ pub fn FindSymbolsMatching<'a>(
 		.filter(|s| {
 			match &pattern_lower {
 				Some(pattern) => {
-					if !s.name.to_lowercase().contains(pattern) {
+					if !s.name.to_lowercase().contains(pattern.as_str()) {
 						return false;
 					}
 				},
