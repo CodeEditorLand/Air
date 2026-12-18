@@ -203,7 +203,7 @@ impl ContextLogger {
 		}
 
 		*initialized = true;
-		Backplane::Logged!(
+		Connective::Logged!(
 			dev_log,
 			"air",
 			"[Logging] ContextLogger initialized - JSON output: {}",
@@ -219,7 +219,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Backplane::Logged!(
+				Connective::Logged!(
 					dev_log,
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -232,7 +232,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Backplane::Logged!(dev_log, "air", "{}", msg);
+				Connective::Logged!(dev_log, "air", "{}", msg);
 			},
 		}
 	}
@@ -243,7 +243,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Backplane::Logged!(
+				Connective::Logged!(
 					dev_log,
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -256,7 +256,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Backplane::Logged!(dev_log, "air", "{}", msg);
+				Connective::Logged!(dev_log, "air", "{}", msg);
 			},
 		}
 	}
@@ -267,7 +267,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Backplane::Logged!(
+				Connective::Logged!(
 					dev_log,
 					"air",
 					"warn: [{}] req={} trace={} span={} {}",
@@ -280,7 +280,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Backplane::Logged!(dev_log, "air", "warn: {}", msg);
+				Connective::Logged!(dev_log, "air", "warn: {}", msg);
 			},
 		}
 	}
@@ -291,7 +291,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Backplane::Logged!(
+				Connective::Logged!(
 					dev_log,
 					"air",
 					"error: [{}] req={} trace={} span={} {}",
@@ -304,7 +304,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Backplane::Logged!(dev_log, "air", "error: {}", msg);
+				Connective::Logged!(dev_log, "air", "error: {}", msg);
 			},
 		}
 	}

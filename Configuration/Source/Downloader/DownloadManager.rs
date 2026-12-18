@@ -2022,7 +2022,7 @@ impl Struct {
 	///
 	/// # Example
 	/// ```rust
-	/// # use AirLibrary::Downloader::DownloadManager::Struct as DownloadManager;
+	/// # use Air::Downloader::DownloadManager::Struct as DownloadManager;
 	/// # async fn example(downloader: &mut DownloadManager) {
 	/// downloader.SetBandwidthLimit(10).await; // Limit to 10 MB/s
 	/// # }
@@ -2156,8 +2156,8 @@ struct ParallelDownloadResult {
 /// Example Cocoon workflow:
 /// ```rust
 /// # use std::path::PathBuf;
-/// # use AirLibrary::Downloader::DownloadManager::Struct as DownloadManager;
-/// # use AirLibrary::Downloader::Type::{DownloadConfig, DownloadPriority};
+/// # use Air::Downloader::DownloadManager::Struct as DownloadManager;
+/// # use Air::Downloader::Type::{DownloadConfig, DownloadPriority};
 /// # async fn example(
 /// # 	downloader: &DownloadManager,
 /// # 	marketplace_vsix_url: String,

@@ -18,7 +18,7 @@
 //! - A stale generated surface: the rerun trigger names the proto, so a changed
 //!   service definition regenerates rather than compiling against the old one.
 //!
-//! The manifest read is `Backplane::Environment::Package_Boilerplate`, shared
+//! The manifest read is `Connective::Environment::Package_Boilerplate`, shared
 //! by every Element build script.
 
 #![allow(
@@ -32,12 +32,12 @@
 	clippy::single_match
 )]
 
-use Backplane::Build::Build;
+use Connective::Build::Build;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Backplane::Environment::Package_Boilerplate(&mut Directives)?;
+	Connective::Environment::Package_Boilerplate(&mut Directives)?;
 
 	Directives.Watch("Proto/Air.proto");
 

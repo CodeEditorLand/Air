@@ -26,7 +26,7 @@ targets = [
 ]
 
 [lib]
-name = "AirLibrary"
+name = "Air"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]
@@ -34,10 +34,10 @@ name = "Air"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
-FactoryMacro = { workspace = true }
+Lexeme = { workspace = true }
 
-Backplane = { workspace = true }
-Materia = { workspace = true }
+Connective = { workspace = true }
+Composite = { workspace = true }
 
 bbtree = { workspace = true }
 tokio = { workspace = true }
@@ -100,7 +100,7 @@ libc = { workspace = true }
 windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 
 [build-dependencies]
-Backplane = { workspace = true }
+Connective = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

@@ -35,7 +35,7 @@ use anyhow::Result;
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::SecuredClientBuilder;
+/// use Air::HTTP::SecuredClientBuilder;
 /// use Mist;
 ///
 /// #[tokio::main]
@@ -74,7 +74,7 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Example
 ///
 /// ```rust,no_run
-/// use AirLibrary::HTTP::SecuredClient;
+/// use Air::HTTP::SecuredClient;
 /// use Mist;
 ///
 /// #[tokio::main]
@@ -121,7 +121,7 @@ pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use AirLibrary::HTTP::SecuredClientWithTimeout;
+/// use Air::HTTP::SecuredClientWithTimeout;
 /// use Mist;
 ///
 /// #[tokio::main]

@@ -153,7 +153,7 @@ impl ResilienceOrchestrator {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
-				Backplane::Refused!("Invalid circuit breaker config: {}", e);
+				Connective::Refused!("Invalid circuit breaker config: {}", e);
 			},
 
 			Ok(_) => {},
@@ -161,7 +161,7 @@ impl ResilienceOrchestrator {
 
 		match BulkheadExecutor::ValidateConfig(&bulkhead_config) {
 			Err(e) => {
-				Backplane::Refused!("Invalid bulkhead config: {}", e);
+				Connective::Refused!("Invalid bulkhead config: {}", e);
 			},
 
 			Ok(_) => {},

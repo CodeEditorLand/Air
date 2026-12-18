@@ -27,10 +27,10 @@
 
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 
-use AirLibrary::dev_log;
+use Air::dev_log;
 use tokio::{signal, time::interval};
-// Import types from AirLibrary (the crate root)
-use AirLibrary::{
+// Import types from Air (the crate root)
+use Air::{
 	ApplicationState::ApplicationState::Struct as AppState,
 	Authentication::AuthenticationService::AuthenticationService,
 	CLI::CLIParser::CLIParser,
@@ -1973,7 +1973,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
-		AirLibrary::Configuration::AirConfiguration::Struct,
+		Air::Configuration::AirConfiguration::Struct,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
 		config_manager.LoadConfiguration(),
@@ -2085,10 +2085,10 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Trace!("[Boot] [State] Initializing application state...");
 
 	let AppState:std::sync::Arc<
-		AirLibrary::ApplicationState::ApplicationState::Struct,
+		Air::ApplicationState::ApplicationState::Struct,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
-		AirLibrary::ApplicationState::ApplicationState::Struct::New(
+		Air::ApplicationState::ApplicationState::Struct::New(
 			configuration.clone(),
 		),
 	)
