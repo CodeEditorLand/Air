@@ -9,11 +9,12 @@
 //! `indexing`, `http`, `daemon`, `security`, `metrics`, `air`, `resilience`
 //! and `bootstrap`.
 //!
+//! `otel_span!` emits a span for this tier through the shared
+//! `Console::Telemetry` exporter (service `land-editor-air`, scope `land.air`).
+//!
 //! ## What it refuses
 //!
 //! - Output when `Trace` is unset: the daemon stays silent.
-
-use std::sync::OnceLock;
 
 /// Log a tagged dev message. Only prints if the tag is enabled via
 /// Trace.
@@ -29,45 +30,11 @@ macro_rules! dev_log {
 	};
 }
 
-// ============================================================================
-// OTLP Span Emission - sends spans directly to Jaeger/OTEL collector
-// ============================================================================
-
-use std::{
-	sync::atomic::{AtomicBool, Ordering},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-static OTLPAvailable:AtomicBool = AtomicBool::new(true);
-
-static OTLPTraceID:OnceLock<String> = OnceLock::new();
-
-fn GetTraceID() -> &'static str {
-	OTLPTraceID.get_or_init(|| {
-		use std::{
-			collections::hash_map::DefaultHasher,
-			hash::{Hash, Hasher},
-		};
-
-		let mut H = DefaultHasher::new();
-
-		std::process::id().hash(&mut H);
-
-		A!(SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			|> Map(|Each| Each.as_nanos())
-			|> Default)
-		.hash(&mut H);
-
-		format!("{:032x}", H.finish() as u128)
-	})
-}
-
 /// Wall-clock nanoseconds since the UNIX epoch (shared `Console::Telemetry`).
 pub fn NowNano() -> u64 { Console::Telemetry::Timestamp() }
 
-/// Emit an OTLP span to the local collector (Jaeger at 127.0.0.1:4318).
-/// Fire-and-forget on a background thread. Stops trying after first failure.
+/// Emit an OTLP span to the collector (Jaeger at 127.0.0.1:4318), debug
+/// builds only; the shared `Console::Telemetry` exporter does the POST.
 pub fn EmitOTLPSpan(
 	Name:&str,
 
@@ -81,100 +48,16 @@ pub fn EmitOTLPSpan(
 		return;
 	}
 
-	if !OTLPAvailable.load(Ordering::Relaxed) {
-		return;
-	}
-
-	let SpanID = format!("{:016x}", RandomU64());
-
-	let TraceID = GetTraceID().to_string();
-
-	let SpanName = Name.to_string();
-
-	let AttributesJSON:Vec<String> = Attributes
-		.iter()
-		.map(|(K, V)| {
-			format!(
-				r#"{{"key":"{}","value":{{"stringValue":"{}"}}}}"#,
-				K,
-				V.replace('\\', "\\\\").replace('"', "\\\"")
-			)
-		})
-		.collect();
-
-	let IsError = SpanName.contains("error");
-
-	let StatusCode = if IsError { 2 } else { 1 };
-
-	let Payload = format!(
-		concat!(
-			r#"{{"resourceSpans":[{{"resource":{{"attributes":["#,
-			r#"{{"key":"service.name","value":{{"stringValue":"land-editor-air"}}}},"#,
-			r#"{{"key":"service.version","value":{{"stringValue":"0.0.1"}}}}"#,
-			r#"]}},"scopeSpans":[{{"scope":{{"name":"air.daemon","version":"1.0.0"}},"#,
-			r#""spans":[{{"traceID":"{}","spanID":"{}","name":"{}","kind":1,"#,
-			r#""startTimeUnixNano":"{}","endTimeUnixNano":"{}","#,
-			r#""attributes":[{}],"status":{{"code":{}}}}}]}}]}}]}}"#,
-		),
-		TraceID,
-		SpanID,
-		SpanName,
+	Console::Telemetry::Span_Gated(
+		Name,
+		"air",
 		StartNano,
 		EndNano,
-		AttributesJSON.join(","),
-		StatusCode,
+		Attributes,
+		None,
+		true,
 	);
-
-	// Fire-and-forget on a background thread
-	std::thread::spawn(move || {
-		use std::{
-			io::{Read as IORead, Write as IOWrite},
-			net::TcpStream,
-			time::Duration,
-		};
-
-		let Ok(mut Stream) = TcpStream::connect_timeout(
-			&std::net::SocketAddr::from(([127, 0, 0, 1], 4318)),
-			Duration::from_millis(200),
-		) else {
-			OTLPAvailable.store(false, Ordering::Relaxed);
-
-			return;
-		};
-
-		let _ = Stream.set_write_timeout(Some(Duration::from_millis(200)));
-
-		let _ = Stream.set_read_timeout(Some(Duration::from_millis(200)));
-
-		let HTTPReq = format!(
-			"POST /v1/traces HTTP/1.1\r\nHost: \
-			 127.0.0.1:4318\r\nContent-Type: \
-			 application/json\r\nContent-Length: {}\r\nConnection: \
-			 close\r\n\r\n",
-			Payload.len()
-		);
-
-		if Stream.write_all(HTTPReq.as_bytes()).is_err() {
-			return;
-		}
-
-		if Stream.write_all(Payload.as_bytes()).is_err() {
-			return;
-		}
-
-		let mut Buffer = [0u8; 32];
-
-		let _ = Stream.read(&mut Buffer);
-
-		if !(Buffer.starts_with(b"HTTP/1.1 2")
-			|| Buffer.starts_with(b"HTTP/1.0 2"))
-		{
-			OTLPAvailable.store(false, Ordering::Relaxed);
-		}
-	});
 }
-
-fn RandomU64() -> u64 { Console::Telemetry::Identifier() }
 
 /// Convenience macro: emit an OTLP span for an Air daemon handler.
 /// Usage: `otel_span!("air:indexFile", StartNano, &[("path", &SomePath)]);`
