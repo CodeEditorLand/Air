@@ -13,10 +13,10 @@
 //! - Nothing at this level: new code should use canonical `VineError`
 //!   constructors directly; the aliases exist only so older call sites compile.
 
-use ::Vine::Error::VineError;
+use Vine::Error::VineError;
 
 /// `Result<T, VineError>` convenience alias.
-pub type Result<T> = ::Vine::Error::Result<T>;
+pub type Result<T> = Vine::Error::Result<T>;
 
 /// Air-flavour compatibility constructors for the canonical [`VineError`].
 ///

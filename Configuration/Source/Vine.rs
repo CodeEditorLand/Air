@@ -23,5 +23,5 @@ pub mod Server;
 // Air code that needs the canonical `Vine` items (`VineHost`,
 // `IPCProvider`, `ApplicationStateAccess`, `ProtocolVersion`,
 // `DefaultRequestTimeoutMs`, `DefaultMaxMessageSize`, `DefaultAirAddress`)
-// imports them directly from the `::Vine::` workspace crate at the call
+// imports them directly from the `Vine::` workspace crate at the call
 // site - this module does not re-export them.
