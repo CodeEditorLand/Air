@@ -1,14 +1,24 @@
 //! # Air::Plugins::Test: plugin module unit tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Unit tests for the Plugins module: a `TestPlugin` implementing `Plugin`
-//! and `PluginHooks` with static metadata, covering version, message, state
-//! and validation behaviour.
+//! - Proves: a new manager lists no plugins, `register` adds `TestPlugin` with
+//!   id `test`, `start`/`stop` move it between `Running` and `Loaded`,
+//!   `VersionSatisfies` accepts the three compatible pairs and rejects `0.9.0`
+//!   against `1.0.0`, `PluginMessage::validate` accepts a valid message,
+//!   `APIVersion` 1.0.0 is compatible with 1.1.0 and not 2.0.0,
+//!   `PluginSandboxConfig::default` enables the sandbox with a 128 MB cap and
+//!   no network or filesystem, and `ValidatePlugin` returns `Valid`.
+//! - Refuses: nothing at this level; assertions fail the test run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: test-only module; assertions fail the test run.
+//! - `TestPlugin` leaks one `PluginMetadata` per `test_metadata()` call with
+//!   `Box::leak`; the leak is bounded by the test run.
+//!
+//! Test harness: the `Test` module holds one fixture (`TestPlugin` plus
+//! `test_metadata`) shared by the cases; splitting would change fixture
+//! identity.
 
 #[cfg(test)]
 mod Test {
@@ -28,9 +38,14 @@ mod Test {
 		PluginValidationResult::Enum as PluginValidationResult,
 	};
 
+	/// Test fixture implementing `Plugin` and `PluginHooks`; its metadata comes
+	/// from the leaked `test_metadata` value.
 	struct TestPlugin;
 
-	// Use Box::leak to create static metadata
+	/// Return a leaked static `PluginMetadata` fixture with id `test` and
+	/// version `1.0.0`.
+	///
+	/// Uses `Box::leak` to create static metadata.
 	fn test_metadata() -> &'static PluginMetadata {
 		Box::leak(Box::new(PluginMetadata {
 			MaxAirVersion:None,
@@ -53,6 +68,7 @@ mod Test {
 		fn metadata(&self) -> &PluginMetadata { test_metadata() }
 	}
 
+	/// Assertion: a new manager lists no plugins.
 	#[tokio::test]
 	async fn test_plugin_manager_creation() {
 		let manager = PluginManager::new("0.1.0".to_string());
@@ -62,6 +78,8 @@ mod Test {
 		assert!(plugins.is_empty());
 	}
 
+	/// Assertion: registering `TestPlugin` succeeds and lists one plugin with
+	/// id `test`.
 	#[tokio::test]
 	async fn test_plugin_registration() {
 		let manager = PluginManager::new("0.1.0".to_string());
@@ -79,6 +97,8 @@ mod Test {
 		assert_eq!(plugins[0].id, "test");
 	}
 
+	/// Assertion: `start` moves the plugin to `Running` and `stop` returns it
+	/// to `Loaded`.
 	#[tokio::test]
 	async fn test_plugin_lifecycle() {
 		let manager = PluginManager::new("0.1.0".to_string());
@@ -87,27 +107,25 @@ mod Test {
 
 		manager.register(plugin.clone()).await.unwrap();
 
-		// Start the plugin
 		let result = manager.start("test").await;
 
 		assert!(result.is_ok());
 
-		// Check state
 		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert_eq!(plugins[0].state, PluginState::Running);
 
-		// Stop the plugin
 		let result = manager.stop("test").await;
 
 		assert!(result.is_ok());
 
-		// Check state
 		let plugins = manager.ListPlugins().await.unwrap();
 
 		assert_eq!(plugins[0].state, PluginState::Loaded);
 	}
 
+	/// Assertion: `VersionSatisfies` accepts the three compatible pairs and
+	/// rejects `0.9.0` against `1.0.0`.
 	#[tokio::test]
 	async fn test_version_satisfaction() {
 		let manager = PluginManager::new("1.0.0".to_string());
@@ -121,6 +139,8 @@ mod Test {
 		assert!(!manager.VersionSatisfies("0.9.0", "1.0.0"));
 	}
 
+	/// Assertion: `PluginMessage::validate` accepts a message with non-empty
+	/// id, sender, recipient and action.
 	#[tokio::test]
 	async fn test_plugin_message_validation() {
 		let message = PluginMessage::new(
@@ -133,6 +153,7 @@ mod Test {
 		assert!(message.validate().is_ok());
 	}
 
+	/// Assertion: `APIVersion` 1.0.0 is compatible with 1.1.0 and not 2.0.0.
 	#[tokio::test]
 	async fn test_api_version_compatibility() {
 		let v1 = APIVersion { PreRelease:None, major:1, minor:0, patch:0 };
@@ -152,6 +173,8 @@ mod Test {
 		}));
 	}
 
+	/// Assertion: default sandbox is enabled, caps memory at 128 MB, and denies
+	/// network and filesystem.
 	#[tokio::test]
 	async fn test_sandbox_config_default() {
 		let config = PluginSandboxConfig::default();
@@ -165,6 +188,8 @@ mod Test {
 		assert!(!config.FilesystemAllowed);
 	}
 
+	/// Assertion: `ValidatePlugin` returns `Valid` for the fixture and its
+	/// metadata matches the fixture values.
 	#[tokio::test]
 	async fn test_plugin_metadata_validation() {
 		let manager = PluginManager::new("1.0.0".to_string());

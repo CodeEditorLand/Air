@@ -1,17 +1,33 @@
 //! # Air::Resilience::Timeout: cascading deadline management
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `TimeoutManager` tracks a per-operation timeout and an optional global
-//! deadline; `RemainingTimeout()` returns the minimum of the two so nested
-//! operations respect both budgets. Panic-safe variants (`Remaining`,
-//! `EffectiveTimeout`, `IsExceeded`) catch panics and return conservative
-//! fallbacks.
+//! - `new(<OperationTimeout>) -> Self`: sets the operation timeout with no
+//!   global deadline.
+//! - `WithDeadline(<GlobalDeadline>, <OperationTimeout>) -> Self`: sets both.
+//! - `ValidateTimeout(<Timeout>) -> Result<(), String>` and
+//!   `ValidateTimeoutResult(<Timeout>) -> Result<Duration, String>`: refuse a
+//!   zero timeout or one over 3600 s (mechanism: `Result`).
+//! - `RemainingTimeout() -> Duration`: the minimum of `operation_timeout` and
+//!   the time left to the global deadline, or `operation_timeout` with no
+//!   deadline.
+//! - `EffectiveTimeout() -> Duration`: `RemainingTimeout` validated, falling
+//!   back to 30 s on an invalid value or panic (mechanism: `catch_unwind`).
+//! - `DeadlinePassed() -> bool`: `true` when the global deadline has passed,
+//!   `false` with no deadline.
+//! - `Remaining() -> Option<Duration>`, `EffectiveTimeout` and `IsExceeded()`
+//!   are panic-safe wrappers: `Remaining` returns `None` on panic, `IsExceeded`
+//!   returns `true` on panic.
+//! - `GetGlobalDeadline() -> Option<Instant>` and `GetOperationTimeout() ->
+//!   Duration`: return the stored fields.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A panic escaping a timeout query: caught via `catch_unwind` and replaced
-//!   by a conservative value.
+//! - `ValidateTimeout` compares whole seconds (`as_secs`), so a value such as
+//!   3600.5 s passes.
+//! - The manager computes budgets only; it does not cancel or interrupt work.
+//! - `catch_unwind` does not catch aborts (`panic = "abort"`).
+//! - `Remaining()` returns `Some(0)` once the deadline has passed.
 
 use std::time::{Duration, Instant};
 
@@ -19,8 +35,10 @@ use crate::dev_log;
 
 /// Timeout manager with optional cascading global deadline.
 pub struct TimeoutManager {
+	/// Optional global deadline.
 	global_deadline:Option<Instant>,
 
+	/// Per-operation timeout.
 	operation_timeout:Duration,
 }
 
@@ -40,6 +58,11 @@ impl TimeoutManager {
 	}
 
 	/// Return an error if `timeout` is zero or exceeds one hour.
+	///
+	/// # Errors
+	///
+	/// Returns a message when `timeout` is zero or its whole-second part is
+	/// over 3600.
 	pub fn ValidateTimeout(timeout:Duration) -> Result<(), String> {
 		if timeout.is_zero() {
 			return Err("Timeout must be greater than 0".to_string());
@@ -53,6 +76,10 @@ impl TimeoutManager {
 	}
 
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
+	///
+	/// # Errors
+	///
+	/// Returns the same errors as `ValidateTimeout`.
 	pub fn ValidateTimeoutResult(timeout:Duration) -> Result<Duration, String> {
 		if timeout.is_zero() {
 			return Err("Timeout must be greater than 0".to_string());
@@ -65,7 +92,8 @@ impl TimeoutManager {
 		Ok(timeout)
 	}
 
-	/// Time remaining until the global deadline, or `None` if none is set.
+	/// Time remaining until the global deadline, or `None` if none is set;
+	/// returns `Some(0)` once the deadline has passed.
 	pub fn remaining(&self) -> Option<Duration> {
 		self.global_deadline.map(|deadline| {
 			deadline
@@ -138,7 +166,9 @@ impl TimeoutManager {
 		})
 	}
 
+	/// Return the global deadline, or `None` when none is set.
 	pub fn GetGlobalDeadline(&self) -> Option<Instant> { self.global_deadline }
 
+	/// Return the operation timeout.
 	pub fn GetOperationTimeout(&self) -> Duration { self.operation_timeout }
 }

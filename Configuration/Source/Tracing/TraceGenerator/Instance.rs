@@ -1,17 +1,22 @@
 //! # TraceGenerator::Instance: the global generator
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one trace generator for the process, set once by `Initialize::Fn` and
-//! read by `Get::Fn`.
+//! - `Const`: the process-wide `OnceLock<TraceGenerator>`, written by
+//!   `Initialize::Fn` and read by `Get::Fn`.
+//! - `MUST NOT` replace a generator once installed; the first write wins
+//!   (mechanism: `OnceLock`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second generator: `OnceLock` accepts one write, so sampling cannot be
-//!   reconfigured silently behind a running trace.
+//! - Declares only the static; it provides no accessor and performs no
+//!   initialisation itself.
+//! - A second write is rejected by `OnceLock::set`; callers must check the
+//!   result to notice.
 
 use std::sync::OnceLock;
 
 use super::TraceGenerator;
 
+/// Process-wide trace generator slot; first `set` wins.
 pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();

@@ -1,15 +1,41 @@
 //! # Air::Resilience::CircuitBreaker: fault isolation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tracks failures and successes, transitions `Closed` → `Open` → `HalfOpen`
-//! → `Closed`, validates state consistency and publishes `CircuitEvent` on
-//! every transition for telemetry subscribers.
+//! - `new(<Name>, <Config>) -> Self`: creates a `Closed` breaker with zeroed
+//!   counters and a broadcast channel (capacity 1000) for `CircuitEvent`.
+//! - `GetEventTransmitter() -> broadcast::Sender<CircuitEvent>`: clones the
+//!   event sender.
+//! - `GetState() -> CircuitState`: current state.
+//! - `ValidateState() -> Result<(), String>`: refuses `Closed` with non-zero
+//!   successes and `HalfOpen` with successes at or above `SuccessThreshold`
+//!   (mechanism: `Result`); inconsistent `Closed`/`Open` failure counts only
+//!   log a warning.
+//! - `RecordSuccess()`: resets failures in `Closed`; in `HalfOpen` counts a
+//!   success and transitions to `Closed` at `SuccessThreshold`.
+//! - `RecordFailure()`: records the failure time; in `Closed` counts failures
+//!   and transitions to `Open` at `FailureThreshold`; in `HalfOpen` transitions
+//!   to `Open`.
+//! - `AttemptRecovery() -> bool`: in `Open`, transitions to `HalfOpen` when
+//!   `TimeoutSecs` elapsed since the last failure and returns `true`; returns
+//!   whether the state is `HalfOpen` otherwise.
+//! - `GetStatistics() -> CircuitStatistics`: snapshot of state and counters.
+//! - `ValidateConfig(&CircuitBreakerConfig) -> Result<(), String>`: refuses
+//!   zero thresholds or timeout (mechanism: `Result`).
+//! - `MUST` publish a `CircuitEvent` before every state change; transitions
+//!   other than `Closed -> Open`, `HalfOpen -> Open`, `Open -> HalfOpen` and
+//!   `HalfOpen -> Closed` are refused (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Calls while open: rejected until the recovery timeout allows a half-open
-//!   probe.
+//! - No call admission: the breaker neither executes nor rejects requests; the
+//!   caller must check `GetState`/`AttemptRecovery`.
+//! - `RecordSuccess`, `RecordFailure` and `AttemptRecovery` discard transition
+//!   errors with `let _ =`.
+//! - `ValidateState` warnings for failure-count mismatches are logged, not
+//!   returned.
+//! - Transition events are sent with `let _ = EventTx.send`, so a full channel
+//!   or missing subscriber does not fail the transition.
 
 use std::{
 	sync::{
@@ -30,28 +56,37 @@ use super::{
 };
 
 /// Circuit breaker for fault isolation with state consistency validation and
-/// event publishing
+/// event publishing.
 #[derive(Debug)]
 pub struct CircuitBreaker {
+	/// Breaker name used in events and errors.
 	Name:String,
 
+	/// Current state behind an async read/write lock.
 	State:Arc<RwLock<CircuitState>>,
 
+	/// Configured thresholds and recovery timeout.
 	Config:CircuitBreakerConfig,
 
+	/// Failure count since the last reset.
 	FailureCount:Arc<AtomicU32>,
 
+	/// Success count in the current `HalfOpen` probe.
 	SuccessCount:Arc<AtomicU32>,
 
+	/// Instant of the most recent failure.
 	LastFailureTime:Arc<RwLock<Option<Instant>>>,
 
+	/// Broadcast sender for state transition events.
 	EventTx:Arc<broadcast::Sender<CircuitEvent>>,
 
+	/// Number of completed state transitions.
 	StateTransitionCounter:Arc<AtomicU32>,
 }
 
 impl CircuitBreaker {
-	/// Create a new circuit breaker with event publishing
+	/// Create a `Closed` breaker with `name`, `Config` and a broadcast channel
+	/// of capacity 1000 for events.
 	pub fn new(name:String, Config:CircuitBreakerConfig) -> Self {
 		let (EventTx, _) = broadcast::channel(1000);
 
@@ -74,15 +109,20 @@ impl CircuitBreaker {
 		}
 	}
 
-	/// Get the circuit breaker event transmitter for subscription
+	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
 	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
 		(*self.EventTx).clone()
 	}
 
-	/// Get current state with panic recovery
+	/// Return the current state.
 	pub async fn GetState(&self) -> CircuitState { *self.State.read().await }
 
-	/// Validate state consistency across all counters
+	/// Validate state consistency across all counters.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when the state is `Closed` with non-zero successes or
+	/// `HalfOpen` with successes at or above `SuccessThreshold`.
 	pub async fn ValidateState(&self) -> Result<(), String> {
 		let state = *self.State.read().await;
 
@@ -136,7 +176,12 @@ impl CircuitBreaker {
 		Ok(())
 	}
 
-	/// Transition state with validation and event publishing
+	/// Move to `NewState` when the transition is allowed, publishing an event
+	/// and validating consistency; same-state is a no-op.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` for an invalid transition or a failed `ValidateState`.
 	async fn TransitionState(
 		&self,
 
@@ -223,7 +268,8 @@ impl CircuitBreaker {
 		Ok(())
 	}
 
-	/// Record a successful call with panic recovery
+	/// Record a successful call; resets failures in `Closed` and closes the
+	/// circuit from `HalfOpen` at `SuccessThreshold`.
 	pub async fn RecordSuccess(&self) {
 		let state = self.GetState().await;
 
@@ -257,7 +303,8 @@ impl CircuitBreaker {
 		}
 	}
 
-	/// Record a failed call with panic recovery
+	/// Record a failed call and update the last failure time; opens the circuit
+	/// at `FailureThreshold` in `Closed`, or from `HalfOpen`.
 	pub async fn RecordFailure(&self) {
 		let State = self.GetState().await;
 
@@ -298,8 +345,9 @@ impl CircuitBreaker {
 		}
 	}
 
-	/// Attempt to transition to half-open if timeout has elapsed with panic
-	/// recovery
+	/// Return `true` when the circuit is `HalfOpen`, or when `Open` and
+	/// `TimeoutSecs` have elapsed since the last failure (transitioning to
+	/// `HalfOpen`).
 	pub async fn AttemptRecovery(&self) -> bool {
 		let state = self.GetState().await;
 
@@ -331,7 +379,7 @@ impl CircuitBreaker {
 		false
 	}
 
-	/// Get circuit breaker statistics for metrics
+	/// Return a snapshot of state and counters.
 	pub async fn GetStatistics(&self) -> CircuitStatistics {
 		CircuitStatistics {
 			Failures:self.FailureCount.load(Ordering::Acquire),
@@ -350,7 +398,12 @@ impl CircuitBreaker {
 		}
 	}
 
-	/// Validate circuit breaker configuration
+	/// Validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs`
+	/// are all greater than zero.
+	///
+	/// # Errors
+	///
+	/// Returns a message naming the first zero field.
 	pub fn ValidateConfig(config:&CircuitBreakerConfig) -> Result<(), String> {
 		if config.FailureThreshold == 0 {
 			return Err("FailureThreshold must be greater than 0".to_string());
@@ -369,6 +422,7 @@ impl CircuitBreaker {
 }
 
 impl Clone for CircuitBreaker {
+	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {
 		Self {
 			Config:self.Config.clone(),

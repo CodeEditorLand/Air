@@ -1,18 +1,18 @@
 //! # Air::Resilience: resilience patterns for service calls
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Retry (exponential backoff with jitter), circuit breaker (fault isolation,
-//! transitions, telemetry events), bulkhead (concurrency and queue limits)
-//! and timeout management (cascading deadlines); it declares `Retry`,
-//! `Timeout`, `CircuitState`, `CircuitBreakerConfig`, `CircuitEvent`,
-//! `CircuitBreaker`, `CircuitStatistics`, `BulkheadConfig`,
-//! `BulkheadStatistics`, `BulkheadExecutor` and `ResilienceOrchestrator`.
+//! - `Retry`, `Timeout`, `CircuitState`, `CircuitBreakerConfig`,
+//!   `CircuitEvent`, `CircuitBreaker`, `CircuitStatistics`, `BulkheadConfig`,
+//!   `BulkheadStatistics`, `BulkheadExecutor` and `ResilienceOrchestrator`:
+//!   child modules of the resilience surface.
+//! - `Test`: unit test module, compiled only under `#[cfg(test)]`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Sensitive data in events: error messages are redacted and no request
-//!   payloads or service names are published un-sanitized.
+//! - Nothing at this level: declaration file; the child modules own their
+//!   behaviour and guarantees.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

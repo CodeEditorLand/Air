@@ -1,25 +1,31 @@
-//! # Tracing::Struct: one moment inside a span
+//! # Tracing::SpanEvent: one moment inside a span
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! When something happened within a span, what it was called, and the
-//! attributes that describe it.
+//! - `Struct`: serializable event carrying `timestamp`, `name` and
+//!   `attributes`.
+//! - `MUST` carry a `timestamp` value, so every event has a place in its
+//!   span (mechanism: non-optional `u64` field).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An undated event: `timestamp` is required, so an event cannot be recorded
-//!   out of order or without a place in the span.
+//! - Does not enforce timestamp ordering, uniqueness or unit; the caller
+//!   supplies the value.
+//! - Does not validate attribute keys or redact sensitive values here.
 
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-/// Event within a span
+/// Event within a span.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Milliseconds since the UNIX epoch when the event was recorded.
 	pub timestamp:u64,
 
+	/// Event name.
 	pub name:String,
 
+	/// Key-value attributes describing the event.
 	pub attributes:HashMap<String, String>,
 }

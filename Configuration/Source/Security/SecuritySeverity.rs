@@ -1,26 +1,28 @@
-//! # Security::Enum: how serious a security event is
+//! # Air::Security::SecuritySeverity: how serious a security event is
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Four levels - informational, warning, error, critical - for a recorded
-//! security event.
+//! - `Enum { Informational, Warning, Error, Critical }`: severity of a recorded
+//!   event, serialized with the variant names.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A single "security event" bucket: informational and critical stay
-//!   distinguishable, so an audit trail can be triaged rather than read end to
-//!   end.
+//! - Nothing at this level: declaration file; no ordering or `Display` impl.
 
 use serde::{Deserialize, Serialize};
 
-/// Security severity levels
+/// Security severity levels.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// Routine information.
 	Informational,
 
+	/// Warning that may need attention.
 	Warning,
 
+	/// Error condition.
 	Error,
 
+	/// Critical security event.
 	Critical,
 }

@@ -1,23 +1,27 @@
 //! # Air::Plugins::PluginValidationResult: plugin validation outcome
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable validation result of a plugin: `Valid`, `Invalid(String)`
-//! or `Warning(String)`.
+//! - `Enum { Valid, Invalid(String), Warning(String) }`: serializable
+//!   validation outcome; `Invalid` and `Warning` carry a message.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is the result enum; the validator owns the
-//!   checks that produce it.
+//! - Nothing at this level: declaration file; the validator owns the checks
+//!   that produce it.
+//! - No `Display` or error conversion; callers match the variant.
 
 use serde::{Deserialize, Serialize};
 
-/// Plugin validation result
+/// Plugin validation outcome.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+	/// Plugin passed validation.
 	Valid,
 
+	/// Plugin failed validation with a reason.
 	Invalid(String),
 
+	/// Plugin passed with a warning.
 	Warning(String),
 }

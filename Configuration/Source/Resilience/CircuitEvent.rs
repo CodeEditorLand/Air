@@ -1,30 +1,36 @@
 //! # Air::Resilience::CircuitEvent: circuit transition event
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable event published on every circuit-breaker state transition
-//! (name, from/to state, timestamp, reason) so subscribers such as Mountain
-//! telemetry can react.
+//! - `Struct { name, FromState, ToState, timestamp, reason }`: serializable
+//!   transition event with field names as serde keys.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the breaker owns
-//!   publishing transitions.
+//! - Nothing at this level: declaration file; `CircuitBreaker::TransitionState`
+//!   constructs and publishes it.
+//! - `timestamp` is a `u64` from `crate::Utility::CurrentTimestamp`; no value
+//!   is validated.
 
 use serde::{Deserialize, Serialize};
 
 use super::CircuitState::Enum as CircuitState;
 
-/// Circuit breaker events for metrics and telemetry integration
+/// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Circuit breaker name.
 	pub name:String,
 
+	/// State before the transition.
 	pub FromState:CircuitState,
 
+	/// State after the transition.
 	pub ToState:CircuitState,
 
+	/// Transition timestamp.
 	pub timestamp:u64,
 
+	/// Human-readable transition reason.
 	pub reason:String,
 }

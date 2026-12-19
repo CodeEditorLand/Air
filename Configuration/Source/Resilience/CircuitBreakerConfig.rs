@@ -1,32 +1,36 @@
 //! # Air::Resilience::CircuitBreakerConfig: breaker thresholds
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable breaker configuration: failure threshold before tripping
-//! (default 5), success threshold before closing (default 2) and recovery
-//! timeout (default 60 s).
+//! - `CircuitBreakerConfig { FailureThreshold, SuccessThreshold, TimeoutSecs
+//!   }`: serializable breaker thresholds with field names as serde keys.
+//! - `Default::default() -> Self`: 5 failures to open, 2 successes to close, 60
+//!   s recovery timeout.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a config struct; the breaker owns
+//! - Nothing at this level: declaration file; `CircuitBreaker` owns
 //!   enforcement.
+//! - Zero values are accepted by construction and rejected only by
+//!   `CircuitBreaker::ValidateConfig`.
 
 use serde::{Deserialize, Serialize};
 
-/// Circuit breaker configuration
+/// Circuit breaker configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct CircuitBreakerConfig {
-	/// Failure threshold before tripping
+	/// Failure threshold before tripping; default 5.
 	pub FailureThreshold:u32,
 
-	/// Success threshold before closing
+	/// Success threshold before closing; default 2.
 	pub SuccessThreshold:u32,
 
-	/// Timeout before attempting recovery (in seconds)
+	/// Timeout in seconds before attempting recovery; default 60.
 	pub TimeoutSecs:u64,
 }
 
 impl Default for CircuitBreakerConfig {
+	/// Return the default thresholds: 5 failures, 2 successes, 60 s timeout.
 	fn default() -> Self {
 		Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 }
 	}

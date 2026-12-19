@@ -1,25 +1,32 @@
-//! # Tracing::Enum: where a trace stands
+//! # Tracing::TraceStatus: where a trace stands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four states a whole trace can be in: in progress, completed, failed and
-//! cancelled.
+//! - `Enum`: serializable trace state with variants `InProgress`,
+//!   `Completed`, `Failed` and `Cancelled`.
+//! - `MUST` keep `Failed` distinct from `Completed`, so a trace that broke is
+//!   not reported as one that finished (mechanism: distinct enum variants).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A flattened outcome: a failed trace is distinguishable from a completed
-//!   one, so a trace that broke is not reported as a trace that finished.
+//! - Does not enforce legal state transitions; `TraceGenerator::GetTraceMetadata`
+//!   derives the status from span states.
+//! - `PartialEq` compares variants only; there is no ordering.
 
 use serde::{Deserialize, Serialize};
 
-/// Trace status
+/// Trace status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// At least one span is still running or uncompleted.
 	InProgress,
 
+	/// Every span completed without error.
 	Completed,
 
+	/// At least one span failed.
 	Failed,
 
+	/// The trace was cancelled.
 	Cancelled,
 }

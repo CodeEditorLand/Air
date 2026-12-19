@@ -1,15 +1,44 @@
 //! # Air::Resilience::ResilienceOrchestrator: combined resilience
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Owns a `RetryManager`, `CircuitBreaker`s and `BulkheadExecutor`s keyed by
-//! service name; `ExecuteResilient` validates configuration, checks the
-//! circuit, acquires a bulkhead permit and retries with adaptive delay.
+//! - `new(<RetryPolicy>) -> Self`: creates an orchestrator with empty breaker
+//!   and bulkhead maps and a `RetryManager` for the policy.
+//! - `GetCircuitBreaker(<Service>, <Config>) -> Arc<CircuitBreaker>`: returns
+//!   the existing breaker for the service or inserts a new one; no config
+//!   validation.
+//! - `GetBulkhead(<Service>, <Config>) -> Arc<BulkheadExecutor>`: returns the
+//!   existing bulkhead for the service or inserts a new one; no config
+//!   validation.
+//! - `GetAllCircuitBreakerStatistics() -> Vec<CircuitStatistics>` and
+//!   `GetAllBulkheadStatistics() -> Vec<BulkheadStatistics>`: snapshots for all
+//!   registered services.
+//! - `ExecuteResilient(<Service>, <RetryPolicy>, <CircuitConfig>,
+//!   <BulkheadConfig>, <Future>) -> Result<R, String>`: validates both configs,
+//!   refuses an open circuit unless `AttemptRecovery` succeeds, runs the future
+//!   through the bulkhead, records breaker outcomes, publishes `RetryEvent`s
+//!   and retries while attempts remain, the error is retryable and the budget
+//!   allows.
+//! - `ValidateConfigurations(<RetryPolicy>, <CircuitConfig>, <BulkheadConfig>)
+//!   -> Result<(), String>`: validates the orchestrator's retry policy, the
+//!   circuit config, the bulkhead config and the bulkhead timeout (mechanism:
+//!   `Result`).
+//! - Redacts password/token/API-key/secret/Authorization/credit-card/SSN
+//!   patterns in error text before it enters a `RetryEvent` or retry log.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Open circuits, exhausted bulkheads and invalid configurations: the call is
-//!   rejected or timed out rather than executed unbounded.
+//! - `GetCircuitBreaker` and `GetBulkhead` do not validate the config they are
+//!   given; validation happens only in `ExecuteResilient` and
+//!   `ValidateConfigurations`.
+//! - `ExecuteResilient` checks the circuit state once before the retry loop,
+//!   not before each retry.
+//! - `ValidateConfigurations` ignores its `_RetryPolicy` argument and validates
+//!   the orchestrator's own policy.
+//! - `RedactSensitiveData` is best-effort regex substitution; it does not
+//!   redact arbitrary secrets and skips a pattern that fails to compile.
+//! - Retry budgets: the first `CanRetry` for a service inserts a budget and
+//!   returns `false` without consuming an attempt.
 
 use std::{sync::Arc, time::Duration};
 
@@ -28,16 +57,21 @@ use super::{
 	Timeout::TimeoutManager,
 };
 
+/// Orchestrator combining retry, circuit breaking and bulkhead limits.
 pub struct ResilienceOrchestrator {
+	/// Retry policy and per-service budgets.
 	retry_manager:Arc<RetryManager>,
 
+	/// Breakers keyed by service name.
 	circuit_breakers:Arc<BBTreeMap<String, Arc<CircuitBreaker>>>,
 
+	/// Bulkheads keyed by service name.
 	bulkheads:Arc<BBTreeMap<String, Arc<BulkheadExecutor>>>,
 }
 
 impl ResilienceOrchestrator {
-	/// Create a new resilience orchestrator
+	/// Create an orchestrator with empty maps and a `RetryManager` for
+	/// `retry_policy`.
 	pub fn new(retry_policy:RetryPolicy) -> Self {
 		Self {
 			bulkheads:Arc::new(BBTreeMap::new()),
@@ -48,7 +82,8 @@ impl ResilienceOrchestrator {
 		}
 	}
 
-	/// Get or create circuit breaker with configuration validation
+	/// Return the breaker for `service`, inserting one built from `config` when
+	/// absent; the config is not validated.
 	pub async fn GetCircuitBreaker(
 		&self,
 
@@ -72,7 +107,8 @@ impl ResilienceOrchestrator {
 		Chosen
 	}
 
-	/// Get or create bulkhead with configuration validation
+	/// Return the bulkhead for `service`, inserting one built from `config`
+	/// when absent; the config is not validated.
 	pub async fn GetBulkhead(
 		&self,
 
@@ -96,7 +132,7 @@ impl ResilienceOrchestrator {
 		Chosen
 	}
 
-	/// Get all circuit breaker statistics
+	/// Return statistics for every registered circuit breaker.
 	pub async fn GetAllCircuitBreakerStatistics(
 		&self,
 	) -> Vec<CircuitStatistics> {
@@ -115,7 +151,7 @@ impl ResilienceOrchestrator {
 		stats
 	}
 
-	/// Get all bulkhead statistics
+	/// Return statistics for every registered bulkhead.
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {
 		let Bulkheads:Vec<Arc<BulkheadExecutor>> = self
 			.bulkheads
@@ -132,7 +168,13 @@ impl ResilienceOrchestrator {
 		stats
 	}
 
-	/// Execute with full resilience and event publishing
+	/// Execute `f` with circuit breaker, bulkhead, retry and event publishing.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` for an invalid circuit or bulkhead config, an open circuit
+	/// that `AttemptRecovery` refuses, or the final failed attempt after
+	/// retries are exhausted or disallowed.
 	pub async fn ExecuteResilient<F, R>(
 		&self,
 
@@ -267,8 +309,8 @@ impl ResilienceOrchestrator {
 		}
 	}
 
-	/// Redact sensitive data from error messages before logging/event
-	/// publishing
+	/// Redact password/token/API-key/secret/Authorization/credit-card/SSN
+	/// patterns in an error message.
 	fn RedactSensitiveData(&self, message:&str) -> String {
 		let mut redacted = message.to_string();
 
@@ -300,7 +342,13 @@ impl ResilienceOrchestrator {
 		redacted
 	}
 
-	/// Validate all configurations
+	/// Validate the orchestrator's retry policy, the circuit config, the
+	/// bulkhead config and the bulkhead timeout.
+	///
+	/// # Errors
+	///
+	/// Returns the first validation error as a message. The `_RetryPolicy`
+	/// argument is ignored; the orchestrator's own policy is validated.
 	pub fn ValidateConfigurations(
 		&self,
 
@@ -325,6 +373,7 @@ impl ResilienceOrchestrator {
 }
 
 impl Clone for ResilienceOrchestrator {
+	/// Clone shares the breaker and bulkhead maps and the retry manager.
 	fn clone(&self) -> Self {
 		Self {
 			bulkheads:self.bulkheads.clone(),

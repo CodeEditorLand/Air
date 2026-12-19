@@ -1,14 +1,24 @@
-//! # Security::Test: the security tests
+//! # Air::Security::Test: the security tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the rate limiter, checksum verification, secure storage,
-//! constant-time comparison and the auditor.
+//! - Proves: the rate limiter allows 50 requests then denies some of the next
+//!   200, SHA-256 hex is 64 characters, secure storage round-trips a value,
+//!   `ConstantTimeCompare` matches equal strings and rejects unequal or
+//!   different-length ones, the auditor filters by event type, `SecureBytes`
+//!   compares equal and unequal secrets, and the combined check consumes both
+//!   buckets and reports remaining tokens.
+//! - Refuses: nothing at this level; assertions fail the test run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
-//!   compiles only under test and never enters the binary.
+//! - `test_rate_limiter` expects the first check for an unseen IP to return
+//!   `true`; `RateLimiter::CheckIpRateLimit` inserts a full bucket and returns
+//!   `false` on that first call.
+//! - The whole module is behind `#[cfg(test)]`.
+//!
+//! Test harness: the cases live in one module and their names are test
+//! identities.
 
 #[cfg(test)]
 mod Test {
@@ -28,6 +38,8 @@ mod Test {
 		SecureStorage::Struct as SecureStorage,
 	};
 
+	/// Assertion: 50 IP checks are allowed and at least one of the next 200 is
+	/// denied.
 	#[tokio::test]
 	async fn test_rate_limiter() {
 		let config = RateLimitConfig::default();
@@ -53,6 +65,8 @@ mod Test {
 		assert!(denied_count > 0);
 	}
 
+	/// Assertion: `CalculateSha256Bytes` returns a non-empty 64-character hex
+	/// string.
 	#[tokio::test]
 	async fn test_checksum_verification() {
 		let verifier = ChecksumVerifier::New();
@@ -64,6 +78,7 @@ mod Test {
 		assert!(!checksum.is_empty());
 	}
 
+	/// Assertion: storing then retrieving a value returns the same string.
 	#[tokio::test]
 	async fn test_secure_storage() {
 		let master_key = vec![1u8; 32];
@@ -79,6 +94,8 @@ mod Test {
 		assert_eq!(retrieved, Some("secret_value".to_string()));
 	}
 
+	/// Assertion: equal strings compare true; unequal and different-length
+	/// strings compare false.
 	#[tokio::test]
 	async fn test_constant_time_comparison() {
 		let verifier = ChecksumVerifier::New();
@@ -93,6 +110,8 @@ mod Test {
 		assert!(!verifier.ConstantTimeCompare("abc", "abcd"));
 	}
 
+	/// Assertion: one logged `AuthSuccess` event is returned by the type
+	/// filter.
 	#[tokio::test]
 	async fn test_security_auditor() {
 		let auditor = SecurityAuditor::new(10);
@@ -123,6 +142,8 @@ mod Test {
 		assert_eq!(Events[0].EventType, SecurityEventType::AuthSuccess);
 	}
 
+	/// Assertion: equal secrets compare true and a different secret compares
+	/// false.
 	#[tokio::test]
 	async fn test_secure_bytes() {
 		let bytes1 = SecureBytes::FromStr("secret_password");
@@ -136,6 +157,8 @@ mod Test {
 		assert!(!bytes1.ConstantTimeEqual(&bytes3));
 	}
 
+	/// Assertion: the combined check allows the first request and both status
+	/// snapshots report tokens remaining.
 	#[tokio::test]
 	async fn test_rate_limit_combined() {
 		let config = RateLimitConfig::default();

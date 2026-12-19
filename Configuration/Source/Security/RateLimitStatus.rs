@@ -1,22 +1,27 @@
-//! # Security::RateLimitStatus: how much allowance is left
+//! # Air::Security::RateLimitStatus: how much allowance is left
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The remaining tokens in a bucket, its capacity and its refill rate.
+//! - `Struct { remaining_tokens, capacity, refill_rate }`: serializable bucket
+//!   snapshot with field names as serde keys.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A bare verdict: the status reports the state rather than allow-or-deny, so
-//!   a caller can explain a refusal with the numbers behind it.
+//! - Nothing at this level: declaration file; `RateLimiter::GetIpStatus` and
+//!   `RateLimiter::GetClientStatus` build it.
+//! - Values are truncated to `u32` from the bucket's `f64` fields.
 
 use serde::{Deserialize, Serialize};
 
-/// Rate limit status
+/// Rate limit status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Tokens currently available.
 	pub remaining_tokens:u32,
 
+	/// Bucket capacity.
 	pub capacity:u32,
 
+	/// Tokens added per second.
 	pub refill_rate:u32,
 }

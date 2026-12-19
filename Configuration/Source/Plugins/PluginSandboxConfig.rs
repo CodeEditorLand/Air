@@ -1,37 +1,51 @@
 //! # Air::Plugins::PluginSandboxConfig: sandbox limits and access
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable sandbox configuration of a plugin: enabled flag, memory
-//! and CPU caps, network/filesystem flags, allowed paths and timeout
-//! (defaults enabled, 128 MB, 10% CPU, no network/filesystem, 30 s).
+//! - `PluginSandboxConfig { enabled, MaxMemoryMb, MaxCPUPercent,
+//!   NetworkAllowed, FilesystemAllowed, AllowedPaths, TimeoutSecs }`:
+//!   serializable sandbox settings with field names as serde keys.
+//! - `Default::default() -> Self`: enabled, 128 MB memory cap, 10% CPU cap, 30
+//!   s timeout, network and filesystem denied, no allowed paths.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a config struct; the plugin host owns
-//!   enforcement.
+//! - Nothing at this level: declaration file; the plugin host owns enforcement.
+//! - No field is validated: zero caps, percentages above 100 and empty allowed
+//!   paths are accepted as written.
+//! - `enabled` is the only lowercase serde key; the remaining fields keep their
+//!   PascalCase names.
 
 use serde::{Deserialize, Serialize};
 
-/// Plugin sandbox configuration
+/// Sandbox configuration for a plugin; the host, not this struct, enforces it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginSandboxConfig {
+	/// Whether the sandbox is enabled for the plugin; default `true`.
 	pub enabled:bool,
 
+	/// Memory cap in megabytes; default `Some(128)`.
 	pub MaxMemoryMb:Option<u64>,
 
+	/// CPU cap as a percentage; default `Some(10.0)`.
 	pub MaxCPUPercent:Option<f64>,
 
+	/// Whether network access is allowed; default `false`.
 	pub NetworkAllowed:bool,
 
+	/// Whether filesystem access is allowed; default `false`.
 	pub FilesystemAllowed:bool,
 
+	/// Paths the sandbox may access; default empty.
 	pub AllowedPaths:Vec<String>,
 
+	/// Timeout in seconds; default `Some(30)`.
 	pub TimeoutSecs:Option<u64>,
 }
 
 impl Default for PluginSandboxConfig {
+	/// Return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network
+	/// or filesystem, no allowed paths.
 	fn default() -> Self {
 		Self {
 			AllowedPaths:vec![],

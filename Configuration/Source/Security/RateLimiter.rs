@@ -1,17 +1,34 @@
-//! # Security::RateLimiter: per-IP and per-client buckets
+//! # Air::Security::RateLimiter: per-IP and per-client buckets
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tracks allowance in separate token buckets for each IP and each client, and
-//! sweeps idle buckets on an interval.
+//! - `New(<RateLimitConfig>) -> Self`: creates empty IP and client bucket maps
+//!   with a 300 s cleanup interval.
+//! - `CheckIpRateLimit(<Ip>) -> Result<bool>` and
+//!   `CheckClientRateLimit(<ClientId>) -> Result<bool>`: insert a full bucket
+//!   when absent and return `false` for that call; when present, consume one
+//!   token and return whether it was available (mechanism: `Result`).
+//! - `CheckRateLimit(<Ip>, <ClientId>) -> Result<bool>`: checks both buckets
+//!   and returns `ip_allowed && client_allowed`; both buckets are consumed even
+//!   when the IP check denies.
+//! - `GetIpStatus(<Ip>) -> RateLimitStatus` and `GetClientStatus(<ClientId>) ->
+//!   RateLimitStatus`: bucket values, or the config defaults when the bucket is
+//!   absent.
+//! - `CleanupStaleBuckets()`: removes buckets whose `last_refill` is at least
+//!   the cleanup interval old.
+//! - `StartCleanupTask() -> JoinHandle<()>`: spawns a task that prunes both
+//!   maps every cleanup interval.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A shared budget: the IP and client maps are distinct, so one client's
-//!   burst does not consume another's allowance.
-//! - An unbounded map: idle buckets are swept every five minutes, so a
-//!   long-running daemon does not accumulate one entry per address it has ever
-//!   seen.
+//! - The IP and client maps are distinct, so their allowances are separate.
+//! - `New` does not spawn cleanup; call `StartCleanupTask` or
+//!   `CleanupStaleBuckets` to bound the maps.
+//! - `GetIpStatus` and `GetClientStatus` truncate the bucket's `f64` capacity,
+//!   refill rate and tokens to `u32`.
+//! - The first check for an unseen IP or client returns `false` and inserts a
+//!   full bucket without consuming a token (the `update_or_insert` closure runs
+//!   only for an existing entry).
 
 use std::{sync::Arc, time::Duration};
 
@@ -24,19 +41,24 @@ use super::{
 	TokenBucket::TokenBucket,
 };
 
-/// Rate limiter with per-IP and per-client tracking
+/// Rate limiter with per-IP and per-client tracking.
 pub struct Struct {
+	/// Limits and bucket sizes.
 	config:RateLimitConfig,
 
+	/// Token buckets keyed by IP address.
 	ip_buckets:Arc<BBTreeMap<String, TokenBucket>>,
 
+	/// Token buckets keyed by client id.
 	client_buckets:Arc<BBTreeMap<String, TokenBucket>>,
 
+	/// Age after which an idle bucket is pruned; 300 s.
 	cleanup_interval:Duration,
 }
 
 impl Struct {
-	/// Create a new rate limiter
+	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
+	/// interval.
 	pub fn New(config:RateLimitConfig) -> Self {
 		let cleanup_interval = Duration::from_secs(300); // 5 minutes
 
@@ -51,7 +73,13 @@ impl Struct {
 		}
 	}
 
-	/// Check if request from IP is allowed
+	/// Consume one token from the IP bucket and return whether it was
+	/// available; inserts a full bucket and returns `false` when the IP is
+	/// unseen.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	pub async fn CheckIpRateLimit(&self, ip:&str) -> Result<bool> {
 		let refill_rate = self.config.requests_per_second_ip as f64;
 
@@ -68,7 +96,13 @@ impl Struct {
 		Ok(Allowed)
 	}
 
-	/// Check if request from client is allowed
+	/// Consume one token from the client bucket and return whether it was
+	/// available; inserts a full bucket and returns `false` when the client is
+	/// unseen.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
 	pub async fn CheckClientRateLimit(&self, client_id:&str) -> Result<bool> {
 		let refill_rate = self.config.requests_per_second_client as f64;
 
@@ -85,7 +119,12 @@ impl Struct {
 		Ok(Allowed)
 	}
 
-	/// Check both IP and client rate limits
+	/// Check both buckets and return `ip_allowed && client_allowed`; both
+	/// buckets are consumed even when the IP check denies.
+	///
+	/// # Errors
+	///
+	/// Propagates errors from the two checks; currently none.
 	pub async fn CheckRateLimit(
 		&self,
 
@@ -100,7 +139,7 @@ impl Struct {
 		Ok(ip_allowed && client_allowed)
 	}
 
-	/// Get current rate limit status for IP
+	/// Return the IP bucket status, or the config defaults when absent.
 	pub async fn GetIpStatus(&self, ip:&str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {
 			RateLimitStatus {
@@ -125,7 +164,7 @@ impl Struct {
 		}
 	}
 
-	/// Get current rate limit status for client
+	/// Return the client bucket status, or the config defaults when absent.
 	pub async fn GetClientStatus(&self, client_id:&str) -> RateLimitStatus {
 		match self.client_buckets.read(client_id, |_, bucket| {
 			RateLimitStatus {
@@ -150,18 +189,17 @@ impl Struct {
 		}
 	}
 
-	/// Clean up old buckets
+	/// Remove buckets idle for at least `cleanup_interval` from both maps.
 	pub async fn CleanupStaleBuckets(&self) {
 		let now = std::time::Instant::now();
 
 		PruneStale(&self.ip_buckets, now, self.cleanup_interval);
 
 		PruneStale(&self.client_buckets, now, self.cleanup_interval);
-
-		// Cleanup completed - stale buckets removed
 	}
 
-	/// Start background cleanup task
+	/// Spawn a task that prunes stale buckets every `cleanup_interval` and
+	/// return its handle.
 	pub fn StartCleanupTask(&self) -> tokio::task::JoinHandle<()> {
 		let ip_buckets = self.ip_buckets.clone();
 
@@ -209,6 +247,7 @@ fn PruneStale(
 }
 
 impl Clone for Struct {
+	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {
 			cleanup_interval:self.cleanup_interval,

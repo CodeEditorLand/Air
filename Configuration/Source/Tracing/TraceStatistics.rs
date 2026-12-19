@@ -1,28 +1,37 @@
-//! # Tracing::Struct: the trace tally
+//! # Tracing::TraceStatistics: the trace tally
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How many traces and spans have run, and how the spans split across
-//! completed, failed and in progress.
+//! - `Struct`: serializable tally of `total_traces`, `total_spans`,
+//!   `completed_spans`, `failed_spans` and `in_progress_spans`.
+//! - `MUST` report the per-state counts beside the total they came from so a
+//!   reader can compare parts against the whole (mechanism: fields on one
+//!   record).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A count that does not add up: the per-state span counts are reported
-//!   beside the total they came from, so a reader can check the parts against
-//!   the whole.
+//! - The counts do not necessarily sum: `TraceGenerator::GetStatistics`
+//!   counts `Cancelled` spans only in `total_spans`, not in any per-state
+//!   bucket.
+//! - Does not track spans that were removed by `CleanupOldSpans`.
 
 use serde::{Deserialize, Serialize};
 
-/// Trace statistics for monitoring
+/// Trace statistics for monitoring.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Number of distinct traces observed.
 	pub total_traces:u64,
 
+	/// Total spans recorded across all traces.
 	pub total_spans:u64,
 
+	/// Spans with status `Completed`.
 	pub completed_spans:u64,
 
+	/// Spans with status `Failed`.
 	pub failed_spans:u64,
 
+	/// Spans with status `Started` or `Active`.
 	pub in_progress_spans:u64,
 }

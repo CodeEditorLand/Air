@@ -1,27 +1,35 @@
 //! # Template: Air's crate-specific lexemes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The local `A!` lexicon for Air's typed error conversions, nanosecond clock
-//! and wire-metric parsing. Air's `AirError` variants take a formatted
-//! message, not a bare `String`, so the shared `Try`/`Context` String policy
-//! cannot name them; the metrics map is `HashMap<String, String>`, not
-//! `serde_json::Value`, so the shared `Texted`/`Numbered` atoms cannot name
-//! it either. The gRPC boundary turns service errors into `tonic::Status`, a
-//! third error vocabulary the shared shapes do not name.
+//! - `A!` expands only the shapes declared here: `Internal`, `Internal_Status`,
+//!   `Authentication`, `Configuration`, `Configuration_Formatted`,
+//!   `FileSystem`, `Serialization`, `Network`, `Nanoseconds`, `Metric`.
+//! - `Internal`, `Internal_Status`, `Authentication` map a `Result` error to
+//!   `AirError::Internal`, `tonic::Status::internal` and
+//!   `AirError::Authentication` respectively, stringifying the error.
+//! - `Configuration`, `FileSystem`, `Serialization`, `Network` prefix the
+//!   stringified error with `<Message>`; `Configuration_Formatted` uses
+//!   `format!(<Format>, <Arg>, error)`.
+//! - `Nanoseconds` converts a time value with `duration_since(UNIX_EPOCH)` and
+//!   defaults to `0` when the time precedes the epoch.
+//! - `Metric` reads `<Key>` from the map, parses it as `f64` and defaults to
+//!   `0.0` when missing or unparseable.
+//! - Refuses any lexeme not declared here when the macro expands (mechanism:
+//!   `L!` macro arms only).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Air wraps `std::io`/`serde`/`tokio` errors into `AirError::{Internal,
-//! Configuration, FileSystem, Network, Authentication}` at hundreds of call
-//! sites; each variant's shape is declared once here. The daemon ships its
-//! metrics as string-valued pairs, so one `Metric` shape owns the
-//! parse-or-zero rule.
+//! - `Metric` silently maps a missing or malformed value to `0.0`; it does not
+//!   report the parse failure.
+//! - `Nanoseconds` does not reject pre-epoch times; they become `0`.
+//! - A shape's fold that fails to compile is reported at the shape's name
+//!   span by the macro, not by this file.
 //!
-//! ## What it refuses
-//!
-//! - A shape whose fold fails: refused at the shape's name span.
-//! - Anything outside the declared shapes: `A!` has only these arms.
+//! Because: `AirError` variants take a formatted message rather than a bare
+//! `String`, the metrics map is `HashMap<String, String>` rather than
+//! `serde_json::Value`, and the gRPC boundary uses `tonic::Status`, so the
+//! shared `Try`/`Context` and `Texted`/`Numbered` lexemes cannot name them.
 
 use Lexeme::L;
 

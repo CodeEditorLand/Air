@@ -1,25 +1,26 @@
 //! # Air::Resilience::CircuitState: circuit breaker states
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three-state circuit model (`Closed`, `Open`, `HalfOpen`) used to
-//! isolate failing services and test recovery.
+//! - `Enum { Closed, Open, HalfOpen }`: serializable circuit state with the
+//!   variant names as serde keys.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain enum; the breaker owns transitions.
+//! - Nothing at this level: declaration file; `CircuitBreaker` owns
+//!   transitions.
 
 use serde::{Deserialize, Serialize};
 
-/// Circuit breaker states
+/// Circuit breaker states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-	/// Circuit is closed (normal operation)
+	/// Circuit is closed (normal operation).
 	Closed,
 
-	/// Circuit is open (failing fast)
+	/// Circuit is open (failing fast).
 	Open,
 
-	/// Circuit is half-open (testing recovery)
+	/// Circuit is half-open (testing recovery).
 	HalfOpen,
 }

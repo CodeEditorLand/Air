@@ -1,15 +1,32 @@
 //! # Air::Resilience::BulkheadExecutor: concurrency limiter
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Limits concurrent execution via a `tokio::sync::Semaphore`, tracks queue
-//! depth and collects telemetry counters for rejected, completed and
-//! timed-out requests, with panic recovery.
+//! - `new(<Name>, <Config>) -> Self`: creates a semaphore with `max_concurrent`
+//!   permits and zeroed counters.
+//! - `ValidateConfig(&BulkheadConfig) -> Result<(), String>`: refuses
+//!   `max_concurrent == 0`, `max_queue == 0` or `timeout_secs == 0` (mechanism:
+//!   `Result`).
+//! - `Execute(<Future>) -> Result<R, String>`: refuses when the queue is at
+//!   `max_queue` (`Bulkhead queue full`), when `timeout_secs` is zero, when the
+//!   permit wait or the future exceeds `timeout_secs`, and propagates the
+//!   future's `Err` (mechanism: `Result`).
+//! - `GetLoad() -> (u32, u32)`: current concurrent and queued counts.
+//! - `GetStatistics() -> BulkheadStatistics`: snapshot of current load, limits
+//!   and the rejected/completed/timed-out counters.
+//! - `GetUtilization() -> f64`: current concurrent count as a percentage of
+//!   `max_concurrent`, or `0.0` when `max_concurrent == 0`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Excess concurrency: requests beyond the limit are rejected or time out per
-//!   `BulkheadConfig` rather than running unbounded.
+//! - The `SemaphorePermit` is bound to `_` inside the `match`, so it is dropped
+//!   when the arm ends; `max_concurrent` is not enforced across concurrent
+//!   calls.
+//! - On the permit-acquired path `queue_size` is decremented twice (inside the
+//!   `Ok(Ok(_))` arm and after the `match`), which can underflow the counter.
+//! - No panic recovery: `Execute` has no `catch_unwind`.
+//! - `timeout_secs` bounds both the permit wait and the future; a future that
+//!   consumes most of it leaves no separate budget.
 
 use std::{
 	sync::{
@@ -25,28 +42,37 @@ use super::{
 	BulkheadStatistics::Struct as BulkheadStatistics,
 };
 
-/// Bulkhead semaphore for resource isolation with metrics and panic recovery
+/// Bulkhead semaphore for resource isolation with metrics.
 #[derive(Debug)]
 pub struct BulkheadExecutor {
+	/// Bulkhead name used in logs and statistics.
 	name:String,
 
+	/// Semaphore bounding concurrent permits.
 	semaphore:Arc<tokio::sync::Semaphore>,
 
+	/// Configured limits.
 	config:BulkheadConfig,
 
+	/// Requests currently executing.
 	current_requests:Arc<AtomicU32>,
 
+	/// Requests waiting for a permit.
 	queue_size:Arc<AtomicU32>,
 
+	/// Requests rejected because the queue was full.
 	total_rejected:Arc<AtomicU64>,
 
+	/// Requests that finished with `Ok`.
 	total_completed:Arc<AtomicU64>,
 
+	/// Requests that timed out waiting for a permit or during execution.
 	total_timed_out:Arc<AtomicU64>,
 }
 
 impl BulkheadExecutor {
-	/// Create a new bulkhead executor with metrics tracking
+	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
+	/// zeroed counters.
 	pub fn new(name:String, config:BulkheadConfig) -> Self {
 		let Max = config.max_concurrent;
 
@@ -69,7 +95,12 @@ impl BulkheadExecutor {
 		}
 	}
 
-	/// Validate bulkhead configuration
+	/// Validate that `max_concurrent`, `max_queue` and `timeout_secs` are all
+	/// greater than zero.
+	///
+	/// # Errors
+	///
+	/// Returns a message naming the first zero field.
 	pub fn ValidateConfig(config:&BulkheadConfig) -> Result<(), String> {
 		if config.max_concurrent == 0 {
 			return Err("max_concurrent must be greater than 0".to_string());
@@ -86,7 +117,13 @@ impl BulkheadExecutor {
 		Ok(())
 	}
 
-	/// Execute with bulkhead protection and panic recovery
+	/// Run `f` under the bulkhead's queue, permit and timeout rules.
+	///
+	/// # Errors
+	///
+	/// Returns `Err` when `timeout_secs` is zero, the queue is full, the permit
+	/// wait times out, the future times out, the semaphore fails, or `f`
+	/// returns `Err`.
 	pub async fn Execute<F, R>(&self, f:F) -> Result<R, String>
 	where
 		F: std::future::Future<Output = Result<R, String>>, {
@@ -188,7 +225,7 @@ impl BulkheadExecutor {
 		.await
 	}
 
-	/// Get current load with panic recovery
+	/// Return `(current_requests, queue_size)`.
 	pub async fn GetLoad(&self) -> (u32, u32) {
 		(
 			self.current_requests.load(Ordering::Acquire),
@@ -196,7 +233,7 @@ impl BulkheadExecutor {
 		)
 	}
 
-	/// Get bulkhead statistics for metrics
+	/// Return a snapshot of current load, limits and counters.
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {
 		BulkheadStatistics {
 			current_concurrent:self.current_requests.load(Ordering::Acquire),
@@ -217,7 +254,8 @@ impl BulkheadExecutor {
 		}
 	}
 
-	/// Calculate utilization percentage
+	/// Return current concurrent requests as a percentage of `max_concurrent`,
+	/// or `0.0` when `max_concurrent` is zero.
 	pub async fn GetUtilization(&self) -> f64 {
 		let (current, _) = self.GetLoad().await;
 
@@ -230,6 +268,7 @@ impl BulkheadExecutor {
 }
 
 impl Clone for BulkheadExecutor {
+	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
 		Self {
 			config:self.config.clone(),

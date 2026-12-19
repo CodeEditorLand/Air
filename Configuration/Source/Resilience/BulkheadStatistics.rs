@@ -1,33 +1,45 @@
 //! # Air::Resilience::BulkheadStatistics: bulkhead counters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable snapshot of `BulkheadExecutor` load and counters:
-//! concurrent/queued counts, limits, and rejected/completed/timed-out totals.
+//! - `Struct { name, current_concurrent, current_queue, max_concurrent,
+//!   max_queue, total_rejected, total_completed, total_timed_out }`:
+//!   serializable snapshot of `BulkheadExecutor` load and counters with field
+//!   names as serde keys.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the executor owns
-//!   updating it.
+//! - Nothing at this level: declaration file; `BulkheadExecutor::GetStatistics`
+//!   fills it.
+//! - A snapshot is a point-in-time copy; it does not update as the executor
+//!   runs.
 
 use serde::{Deserialize, Serialize};
 
-/// Bulkhead statistics for metrics export
+/// Bulkhead statistics for metrics export.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Bulkhead name.
 	pub name:String,
 
+	/// Requests currently executing.
 	pub current_concurrent:u32,
 
+	/// Requests waiting for a permit.
 	pub current_queue:u32,
 
+	/// Configured concurrent limit.
 	pub max_concurrent:usize,
 
+	/// Configured queue limit.
 	pub max_queue:usize,
 
+	/// Requests rejected because the queue was full.
 	pub total_rejected:u64,
 
+	/// Requests that finished with `Ok`.
 	pub total_completed:u64,
 
+	/// Requests that timed out waiting for a permit or during execution.
 	pub total_timed_out:u64,
 }

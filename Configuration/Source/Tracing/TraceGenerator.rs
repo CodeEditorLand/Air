@@ -1,21 +1,50 @@
 //! # Tracing::TraceGenerator: the span store and the sampling decision
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates spans, records their events and attributes, completes them, and
-//! answers whether a given trace should be sampled at all. It also mints trace
-//! and span ids and parses an incoming W3C trace context.
+//! - `new() -> Self` / `Default`: creates an empty span store with default
+//!   sampling.
+//! - `WithSampling(SamplingConfig) -> Result<Self>`: validates the config
+//!   before installing it; an invalid config returns `Err(AirError::Internal)`.
+//! - `GenerateTraceID() -> String` / `GenerateSpanID() -> String`: mint a UUID
+//!   v4 string, falling back to a random `u64` hex string if generation panics.
+//! - `ShouldSample(is_critical) -> bool`: compares a random `f64` against
+//!   `critical_sample_rate` or `sample_rate`.
+//! - `ParseTraceContext(header) -> Result<PropagationContext>`: extracts the
+//!   `traceparent` trace id and parent span id; returns
+//!   `Err(AirError::Internal)` when no trace id is found.
+//! - `CreateSpan(trace_id, operation_name, parent_span_id, attributes) ->
+//!   Result<TraceSpan>`: inserts a new span in `Started` state; returns `Err`
+//!   when the trace already holds `max_spans_per_trace` spans.
+//! - `AddSpanEvent`, `MarkSpanActive`, `CompleteSpan`, `AddSpanAttribute`,
+//!   `AddSpanAttributes`, `GetSpan` return `Err(AirError::Internal)` when the
+//!   span id is unknown.
+//! - `GetTraceSpans(trace_id) -> Result<Vec<TraceSpan>>`: returns every span
+//!   for the trace, or an empty list; never errors.
+//! - `GetTraceMetadata(trace_id) -> Result<TraceMetadata>`: derives status,
+//!   root operation, duration and span count; errors when the trace has no
+//!   spans or no root span.
+//! - `ExportTrace(trace_id) -> Result<String>`: pretty-prints metadata and
+//!   spans as JSON.
+//! - `CleanupOldSpans(older_than_ms) -> Result<usize>`: removes completed spans
+//!   older than the given TTL (defaulting to `trace_ttl_ms`) and returns the
+//!   count removed.
+//! - `GetStatistics() -> TraceStatistics`: tallies spans by status across all
+//!   traces.
+//! - `MUST` store spans in memory only and key them by span id.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An invalid sampling configuration: `WithSampling` validates before it
-//!   installs, so a rate outside 0.0-1.0 is an error rather than a silent
-//!   clamp.
-//! - A missing span: `GetSpan` returns a `Result`, so asking for a span that
-//!   was never created is an error rather than a defaulted value.
-//! - An implicit sampling decision: `ShouldSample` takes whether the operation
-//!   is critical, so the caller states what it is sampling for instead of the
-//!   rate being applied blindly.
+//! - Nothing is persisted, exported off-process or cleaned up automatically.
+//! - `ParseTraceContext` does not validate W3C id lengths or hex; any
+//!   `traceparent` value with at least two `-`-separated fields yields a trace
+//!   id, and it ignores the trace-flags field.
+//! - `GetTraceMetadata` picks the first span with `parent_span_id == None` as
+//!   root and reports `total_duration_ms` as the maximum single-span duration,
+//!   not the sum.
+//! - `SanitizeAttributes` and `SanitizeErrorMessage` redact only the listed key
+//!   substrings and regex patterns.
+//! - `CleanupOldSpans` only removes spans that have an `end_time`.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -48,7 +77,7 @@ pub struct TraceGenerator {
 }
 
 impl TraceGenerator {
-	/// Create a new trace generator with default sampling
+	/// Create a new trace generator with default sampling.
 	pub fn new() -> Self {
 		Self {
 			sampling_config:Arc::new(RwLock::new(SamplingConfig::default())),
@@ -57,7 +86,12 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Create a new trace generator with custom sampling
+	/// Create a new trace generator with custom sampling.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<sampling_config>` fails
+	/// `validate`.
 	pub fn WithSampling(sampling_config:SamplingConfig) -> Result<Self> {
 		sampling_config.validate().map_err(|e| {
 			AirError::Internal(format!("Invalid sampling config: {}", e))
@@ -99,7 +133,7 @@ impl TraceGenerator {
 			})
 	}
 
-	/// Determine if a trace should be sampled based on configuration
+	/// Determine if a trace should be sampled based on configuration.
 	pub async fn ShouldSample(&self, is_critical:bool) -> bool {
 		let config = self.sampling_config.read().await;
 
@@ -112,7 +146,12 @@ impl TraceGenerator {
 		rand::random::<f64>() < rate
 	}
 
-	/// Parse W3C Trace Context header
+	/// Parse a W3C `traceparent` value from a trace context header.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the header contains no non-empty
+	/// `traceparent` trace id.
 	pub fn ParseTraceContext(header:&str) -> Result<PropagationContext> {
 		let parts:Vec<&str> = header.split(';').collect();
 
@@ -159,7 +198,12 @@ impl TraceGenerator {
 		})
 	}
 
-	/// Create a new trace span with optional sampling check
+	/// Create a new trace span in `Started` state.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the trace already holds
+	/// `max_spans_per_trace` spans.
 	pub async fn CreateSpan(
 		&self,
 
@@ -233,7 +277,11 @@ impl TraceGenerator {
 		Ok(span)
 	}
 
-	/// Add an event to a span
+	/// Add an event to a span.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn AddSpanEvent(
 		&self,
 
@@ -262,7 +310,11 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Mark a span as active
+	/// Mark a span as active.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn MarkSpanActive(&self, span_id:&str) -> Result<()> {
 		match self.trace_spans.update(span_id, |_, span| {
 			span.status = SpanStatus::Active;
@@ -275,7 +327,12 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Complete a span with optional error
+	/// Complete a span, recording `<error>` and marking it `Failed` when
+	/// present, and return its duration in milliseconds.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn CompleteSpan(
 		&self,
 
@@ -310,7 +367,11 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Add attribute to a span
+	/// Add one attribute to a span.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn AddSpanAttribute(
 		&self,
 
@@ -323,7 +384,11 @@ impl TraceGenerator {
 		self.AddSpanAttributes(span_id, HashMap::from([(key, value)])).await
 	}
 
-	/// Add multiple attributes to a span
+	/// Add multiple attributes to a span after sanitizing them.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn AddSpanAttributes(
 		&self,
 
@@ -346,14 +411,18 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Get a span by ID
+	/// Get a span by ID.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `<span_id>` is unknown.
 	pub async fn GetSpan(&self, span_id:&str) -> Result<TraceSpan> {
 		self.trace_spans.read(span_id, |_, span| span.clone()).ok_or_else(
 			|| AirError::Internal(format!("Span not found: {}", span_id)),
 		)
 	}
 
-	/// Get all spans for a trace
+	/// Get all spans for a trace, or an empty list when none exist.
 	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
 		let mut Spans = Vec::new();
 
@@ -368,7 +437,12 @@ impl TraceGenerator {
 		Ok(Spans)
 	}
 
-	/// Get trace metadata
+	/// Derive trace metadata from the spans recorded for `<trace_id>`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the trace has no spans or none of them
+	/// has `parent_span_id == None`.
 	pub async fn GetTraceMetadata(
 		&self,
 
@@ -419,7 +493,12 @@ impl TraceGenerator {
 		})
 	}
 
-	/// Export trace in JSON format
+	/// Export a trace as pretty-printed JSON with `metadata` and `spans`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the trace is missing and
+	/// `AirError::Serialization` when JSON serialization fails.
 	pub async fn ExportTrace(&self, trace_id:&str) -> Result<String> {
 		let spans = self.GetTraceSpans(trace_id).await?;
 
@@ -435,7 +514,14 @@ impl TraceGenerator {
 		})
 	}
 
-	/// Clean up old spans (older than specified milliseconds)
+	/// Remove completed spans whose end time is at least `<older_than_ms>`
+	/// old, defaulting to `trace_ttl_ms`, and return the count removed.
+	///
+	/// # Panics
+	///
+	/// Panics when `older_than_ms` is `None` and the current runtime is
+	/// single-threaded, because the TTL lookup uses
+	/// `tokio::task::block_in_place`.
 	pub async fn CleanupOldSpans(
 		&self,
 
@@ -472,7 +558,7 @@ impl TraceGenerator {
 		Ok(Removed)
 	}
 
-	/// Get trace statistics
+	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {
 		let mut trace_ids = std::collections::HashSet::new();
 
@@ -517,7 +603,8 @@ impl TraceGenerator {
 		}
 	}
 
-	/// Sanitize attributes to remove sensitive data
+	/// Replace attribute values whose keys contain a sensitive term with
+	/// `[REDACTED]`.
 	fn SanitizeAttributes(
 		&self,
 
@@ -552,7 +639,8 @@ impl TraceGenerator {
 		attributes
 	}
 
-	/// Sanitize error messages to remove sensitive data
+	/// Replace credential-like substrings in `<message>` with redaction
+	/// markers.
 	fn SanitizeErrorMessage(&self, message:&str) -> String {
 		let mut sanitized = message.to_string();
 
@@ -594,7 +682,6 @@ pub mod Instance;
 
 /// Initialize tracing with the default configuration.
 ///
-/// Compatibility wrapper with no callers in the tree; it exists so an external
-/// caller can initialise without naming a sampling config. Kept rather than
-/// removed because it is public API.
+/// Calls `Initialize::Fn(None)`, which installs a default generator only if
+/// none is installed yet.
 pub fn initialize() -> crate::Result<()> { Initialize::Fn(None) }

@@ -1,14 +1,17 @@
-//! # Security::SecurityEvent: one audit entry
+//! # Air::Security::SecurityEvent: one audit entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! When a security event happened, what kind it was, how severe, and the
-//! context that explains it.
+//! - `Struct { Timestamp, EventType, Severity, SourceIp, ClientID, Details,
+//!   Metadata }`: serializable audit entry with field names as serde keys;
+//!   `ClientID` serializes as `ClientId`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An undated entry: `Timestamp` is required, so the audit history cannot
-//!   contain an event that cannot be placed in time.
+//! - Nothing at this level: declaration file; `SecurityAuditor::LogEvent`
+//!   records it.
+//! - `Timestamp` is a plain `u64` and is not validated; a caller can pass any
+//!   value, including zero.
 
 use std::collections::HashMap;
 
@@ -19,28 +22,28 @@ use super::{
 	SecuritySeverity::Enum as SecuritySeverity,
 };
 
-/// Security event audit log
+/// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Event timestamp
+	/// Event timestamp.
 	pub Timestamp:u64,
 
-	/// Event type
+	/// Event type.
 	pub EventType:SecurityEventType,
 
-	/// Event severity
+	/// Event severity.
 	pub Severity:SecuritySeverity,
 
-	/// Source IP address (if applicable)
+	/// Source IP address (if applicable).
 	pub SourceIp:Option<String>,
 
-	/// Client ID (if applicable)
+	/// Client ID (if applicable); serde key `ClientId`.
 	#[serde(rename = "ClientId")]
 	pub ClientID:Option<String>,
 
-	/// Event details
+	/// Event details.
 	pub Details:String,
 
-	/// Additional metadata
+	/// Additional metadata.
 	pub Metadata:HashMap<String, String>,
 }

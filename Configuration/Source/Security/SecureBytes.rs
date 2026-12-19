@@ -1,50 +1,60 @@
-//! # Security::SecureBytes: a buffer that wipes itself
+//! # Air::Security::SecureBytes: a buffer that wipes itself
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A byte buffer holding a secret, which zeroizes its memory when dropped and
-//! compares in constant time.
+//! - `Struct { Data }`: byte buffer whose `Drop` calls `Zeroize` on `Data`.
+//! - `new(<Data>) -> Self`, `FromStr(<S>) -> Self`: wrap bytes or a string's
+//!   bytes.
+//! - `AsSlice() -> &[u8]`, `len() -> usize`, `IsEmpty() -> bool`: expose the
+//!   buffer and its length.
+//! - `ConstantTimeEqual(<Other>) -> bool`: compares the two buffers with
+//!   `subtle::ConstantTimeEq`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A lingering copy: `Zeroize` on drop wipes the buffer, so the secret does
-//!   not survive the value that held it.
-//! - A timing leak: comparison goes through `ConstantTimeEq`, so a wrong secret
-//!   does not reveal how far it matched.
+//! - `AsSlice` is a plain slice accessor, not a constant-time operation.
+//! - Comparison returns `false` without comparing content when lengths differ,
+//!   so length is not hidden.
+//! - `Clone`, `Serialize` and `Deserialize` derive plain copies: serialization
+//!   writes the secret out of the buffer, and each clone is wiped only when it
+//!   is dropped.
+//! - `Zeroize` on drop does not clear copies made through `AsSlice`.
 
 use serde::{Deserialize, Serialize};
 use zeroize::Zeroize;
 use subtle::ConstantTimeEq;
 
-/// Secure byte array that zeroizes memory on drop
+/// Secure byte array that zeroizes its bytes on drop.
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Struct {
-	/// The underlying bytes
+	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
 }
 
 impl Struct {
-	/// Create a new secure byte array
+	/// Create a secure byte array from `Data`.
 	pub fn new(Data:Vec<u8>) -> Self { Self { Data } }
 
-	/// Create from a string
+	/// Create a secure byte array from the bytes of a string.
 	pub fn FromStr(S:&str) -> Self { Self { Data:S.as_bytes().to_vec() } }
 
-	/// Get the data as a slice (constant-time)
+	/// Return the underlying bytes as a slice.
 	pub fn AsSlice(&self) -> &[u8] { &self.Data }
 
-	/// Get the length
+	/// Return the byte length.
 	pub fn len(&self) -> usize { self.Data.len() }
 
-	/// Check if empty
+	/// Return whether the buffer is empty.
 	pub fn IsEmpty(&self) -> bool { self.Data.is_empty() }
 
-	/// Constant-time comparison
+	/// Compare two buffers in constant time for equal lengths; `false` when
+	/// lengths differ.
 	pub fn ConstantTimeEqual(&self, Other:&Self) -> bool {
 		self.Data.ct_eq(&Other.Data).into()
 	}
 }
 
 impl Drop for Struct {
+	/// Zeroize the buffer.
 	fn drop(&mut self) { self.Data.zeroize(); }
 }

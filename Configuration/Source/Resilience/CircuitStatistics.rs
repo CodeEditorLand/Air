@@ -1,15 +1,21 @@
 //! # Air::Resilience::CircuitStatistics: breaker counters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable snapshot of breaker state and counters (name, state,
-//! failures, successes, transitions); `LastFailureTime` is skipped during
-//! serialization because `Instant` is not serializable.
+//! - `CircuitStatistics { Name, State, Failures, Successes, StateTransitions,
+//!   LastFailureTime }`: snapshot of breaker state and counters.
+//! - Serializes `name`, `state`, `failures`, `successes` and
+//!   `state_transitions`; `LastFailureTime` is skipped because `Instant` is not
+//!   serializable.
+//! - Deserialization requires all five serialized fields and refuses a map
+//!   missing any of them (mechanism: `de::Error::missing_field`); unknown keys
+//!   are ignored and `LastFailureTime` is set to `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a statistics struct; the breaker owns
-//!   updating it.
+//! - Nothing at this level: declaration file; `CircuitBreaker::GetStatistics`
+//!   fills it.
+//! - A deserialized value cannot recover `LastFailureTime`.
 
 use std::time::Instant;
 
@@ -17,24 +23,31 @@ use serde::{Deserialize, Serialize};
 
 use super::CircuitState::Enum as CircuitState;
 
-/// Circuit breaker statistics for metrics export
+/// Circuit breaker statistics for metrics export.
 #[derive(Debug, Clone, Serialize)]
 pub struct CircuitStatistics {
+	/// Circuit breaker name.
 	pub Name:String,
 
+	/// Current circuit state.
 	pub State:CircuitState,
 
+	/// Failure count.
 	pub Failures:u32,
 
+	/// Success count.
 	pub Successes:u32,
 
+	/// Number of state transitions.
 	pub StateTransitions:u32,
 
+	/// Instant of the last failure; skipped during serialization.
 	#[serde(skip_serializing)]
 	pub LastFailureTime:Option<Instant>,
 }
 
 impl<'de> Deserialize<'de> for CircuitStatistics {
+	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
 	where
 		D: serde::Deserializer<'de>, {

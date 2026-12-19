@@ -1,27 +1,36 @@
-//! # Tracing::Enum: where a span stands
+//! # Tracing::SpanStatus: where a span stands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five states a span moves through: started, active, completed, failed and
-//! cancelled.
+//! - `Enum`: serializable span state with variants `Started`, `Active`,
+//!   `Completed`, `Failed` and `Cancelled`.
+//! - `MUST` keep `Completed`, `Failed` and `Cancelled` distinct variants, so a
+//!   failed or cancelled span is never counted as a finished one (mechanism:
+//!   distinct enum variants).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A bare "done": completed, failed and cancelled stay distinct, so a failed
-//!   span is never counted as a finished one.
+//! - Does not enforce legal state transitions; any variant can be assigned to
+//!   a span at any time.
+//! - `PartialEq` compares variants only; there is no ordering.
 
 use serde::{Deserialize, Serialize};
 
-/// Span status
+/// Span status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// Span was created but has not started running.
 	Started,
 
+	/// Span is currently running.
 	Active,
 
+	/// Span finished without error.
 	Completed,
 
+	/// Span finished with an error.
 	Failed,
 
+	/// Span was cancelled before completion.
 	Cancelled,
 }

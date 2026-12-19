@@ -1,17 +1,17 @@
-//! # Air::Tracing: OpenTelemetry-compatible tracing
+//! # Air::Tracing: distributed tracing module interface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for distributed tracing (sampling, span management,
-//! propagation contexts, per-operation statistics); it declares the
-//! `PropagationContext`, `SamplingConfig`, `SpanEvent`, `SpanStatus`,
-//! `TraceGenerator`, `TraceMetadata`, `TraceSpan`, `TraceStatistics` and
-//! `TraceStatus` children and holds no definition of its own.
+//! - Declares the `PropagationContext`, `SamplingConfig`, `SpanEvent`,
+//!   `SpanStatus`, `TraceGenerator`, `TraceMetadata`, `TraceSpan`,
+//!   `TraceStatistics` and `TraceStatus` children.
+//! - `MUST NOT` hold any definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the trace children own
-//!   their behaviour.
+//! - Nothing at this level: declaration file; the trace children own their
+//!   behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

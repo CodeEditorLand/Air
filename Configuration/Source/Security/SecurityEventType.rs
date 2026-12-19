@@ -1,47 +1,49 @@
-//! # Security::Enum: what kind of security event happened
+//! # Air::Security::SecurityEventType: what kind of security event happened
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of events the auditor records: authentication success and
-//! failure, rate-limit violation, and their siblings.
+//! - `Enum { AuthSuccess, AuthFailure, RateLimitViolation, KeyRotation,
+//!   ConfigChange, AccessDenied, KeyGenerated, DecryptionFailure,
+//!   IntegrityCheckFailed, PolicyViolation }`: closed set of audited event
+//!   kinds, serialized with the variant names.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A free-form label: the set is closed, so a new kind of event is a variant
-//!   rather than a string every reader has to parse.
+//! - Nothing at this level: declaration file; there is no string mapping beyond
+//!   serde's variant names.
 
 use serde::{Deserialize, Serialize};
 
-/// Security event types
+/// Security event types.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-	/// Authentication attempt succeeded
+	/// Authentication attempt succeeded.
 	AuthSuccess,
 
-	/// Authentication attempt failed
+	/// Authentication attempt failed.
 	AuthFailure,
 
-	/// Rate limit violation
+	/// Rate limit violation.
 	RateLimitViolation,
 
-	/// Key rotation performed
+	/// Key rotation performed.
 	KeyRotation,
 
-	/// Configuration changed
+	/// Configuration changed.
 	ConfigChange,
 
-	/// Access denied
+	/// Access denied.
 	AccessDenied,
 
-	/// Encryption key generated
+	/// Encryption key generated.
 	KeyGenerated,
 
-	/// Decryption failure
+	/// Decryption failure.
 	DecryptionFailure,
 
-	/// File integrity check failed
+	/// File integrity check failed.
 	IntegrityCheckFailed,
 
-	/// Security policy violation
+	/// Security policy violation.
 	PolicyViolation,
 }

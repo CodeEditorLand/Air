@@ -1,13 +1,24 @@
 //! # Air::Resilience::Test: resilience unit tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tests for retry delay calculation, error classification, circuit breaker
-//! state transitions, bulkhead execution and timeout management.
+//! - Proves: retry delay grows with attempt, rate-limited adaptive delay is at
+//!   least the transient delay, message classification maps four patterns,
+//!   policy validation accepts defaults and rejects zero retries, circuit
+//!   breaker transitions `Closed -> Open -> HalfOpen -> Closed`, breaker and
+//!   bulkhead config validation reject zero thresholds, bulkhead load and
+//!   utilization start at zero, and timeout validation and deadline queries.
+//! - Refuses: nothing at this level; assertions fail the test run.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: test-only module; assertions fail the test run.
+//! - `test_circuit_breaker_state_transitions` sleeps 1100 ms to cross the
+//!   configured 1 s recovery timeout.
+//! - `test_circuit_breaker_validation` accepts either `Ok` or `Err`, so it
+//!   asserts only that `ValidateState` returns without panicking.
+//!
+//! Test harness: the cases live in one module and their names are test
+//! identities.
 
 #[cfg(test)]
 mod Test {
@@ -23,6 +34,7 @@ mod Test {
 		Timeout::TimeoutManager,
 	};
 
+	/// Assertion: a second retry delay is at least the first.
 	#[test]
 	fn test_retry_delay_calculation() {
 		let Policy = RetryPolicy::default();
@@ -33,10 +45,12 @@ mod Test {
 
 		let delay_2 = manager.CalculateRetryDelay(2);
 
-		// delay_2 should be roughly double delay_1 (with some jitter)
+		// Base delay doubles and jitter is bounded by the base, so delay_2 >=
+		// delay_1.
 		assert!(delay_2 >= delay_1);
 	}
 
+	/// Assertion: a rate-limited error gets at least the transient delay.
 	#[test]
 	fn test_adaptive_retry_delay() {
 		let Policy = RetryPolicy::default();
@@ -52,6 +66,8 @@ mod Test {
 		assert!(rate_limit_delay >= transient_delay);
 	}
 
+	/// Assertion: four message patterns classify as transient, rate-limited,
+	/// non-retryable and server error.
 	#[test]
 	fn test_error_classification() {
 		let Policy = RetryPolicy::default();
@@ -79,6 +95,8 @@ mod Test {
 		);
 	}
 
+	/// Assertion: the default policy validates and a policy with zero retries
+	/// does not.
 	#[test]
 	fn test_policy_validation() {
 		let Policy = RetryPolicy::default();
@@ -94,6 +112,8 @@ mod Test {
 		assert!(invalid_manager.ValidatePolicy().is_err());
 	}
 
+	/// Assertion: two failures open the breaker, a recovery timeout moves it to
+	/// `HalfOpen`, and one success closes it.
 	#[tokio::test]
 	async fn test_circuit_breaker_state_transitions() {
 		let breaker = CircuitBreaker::new(
@@ -132,6 +152,7 @@ mod Test {
 		assert_eq!(breaker.GetState().await, CircuitState::Closed);
 	}
 
+	/// Assertion: `ValidateState` returns without panicking after two failures.
 	#[tokio::test]
 	async fn test_circuit_breaker_validation() {
 		let breaker = CircuitBreaker::new(
@@ -155,10 +176,13 @@ mod Test {
 
 		let validate_result = breaker.ValidateState().await;
 
-		// May be valid due to timeout behavior
+		// An open circuit with failures at or above the threshold is
+		// consistent.
 		assert!(validate_result.is_ok() || validate_result.is_err());
 	}
 
+	/// Assertion: default breaker config validates and a zero failure threshold
+	/// does not.
 	#[test]
 	fn test_circuit_breaker_config_validation() {
 		let valid_config = CircuitBreakerConfig::default();
@@ -171,6 +195,7 @@ mod Test {
 		assert!(CircuitBreaker::ValidateConfig(&invalid_config).is_err());
 	}
 
+	/// Assertion: a new bulkhead reports zero load and its configured limits.
 	#[tokio::test]
 	async fn test_bulkhead_resource_isolation() {
 		let bulkhead = BulkheadExecutor::new(
@@ -195,6 +220,7 @@ mod Test {
 		assert_eq!(stats.max_queue, 5);
 	}
 
+	/// Assertion: a new bulkhead reports 0.0 utilization.
 	#[tokio::test]
 	async fn test_bulkhead_utilization() {
 		let bulkhead = BulkheadExecutor::new(
@@ -213,6 +239,8 @@ mod Test {
 		assert_eq!(utilization, 0.0);
 	}
 
+	/// Assertion: default bulkhead config validates and a zero concurrency
+	/// limit does not.
 	#[test]
 	fn test_bulkhead_config_validation() {
 		let valid_config = BulkheadConfig::default();
@@ -225,6 +253,8 @@ mod Test {
 		assert!(BulkheadExecutor::ValidateConfig(&invalid_config).is_err());
 	}
 
+	/// Assertion: a 30 s manager is not exceeded, returns 30 s as its effective
+	/// timeout, and validates 30 s but not zero.
 	#[test]
 	fn test_timeout_manager() {
 		let manager = TimeoutManager::new(Duration::from_secs(30));
@@ -242,6 +272,8 @@ mod Test {
 		);
 	}
 
+	/// Assertion: with a 60 s deadline the remaining time is present and at
+	/// most 60 s.
 	#[test]
 	fn test_timeout_manager_with_deadline() {
 		let deadline = Instant::now() + Duration::from_secs(60);
