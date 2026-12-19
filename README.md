@@ -314,7 +314,7 @@ and configuration.
 
 `Configuration/Source/Vine/Generated.rs` includes the generated file:
 
-```rs
+```rust
 pub mod air {
     include!(concat!(env!("OUT_DIR"), "/air.rs"));
 }
