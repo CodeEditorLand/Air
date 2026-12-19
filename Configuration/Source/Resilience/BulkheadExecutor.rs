@@ -48,6 +48,8 @@ pub struct BulkheadExecutor {
 impl BulkheadExecutor {
 	/// Create a new bulkhead executor with metrics tracking
 	pub fn new(name:String, config:BulkheadConfig) -> Self {
+		let Max = config.max_concurrent;
+
 		Self {
 			config,
 
@@ -57,9 +59,7 @@ impl BulkheadExecutor {
 
 			queue_size:Arc::new(AtomicU32::new(0)),
 
-			semaphore:Arc::new(tokio::sync::Semaphore::new(
-				config.max_concurrent,
-			)),
+			semaphore:Arc::new(tokio::sync::Semaphore::new(Max)),
 
 			total_completed:Arc::new(AtomicU64::new(0)),
 
