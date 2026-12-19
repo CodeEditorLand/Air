@@ -48,11 +48,12 @@ The Native Background Daemon for `Land` 🏞️
 _"The next version is already downloaded and verified before you decide to
 update. The main window never blocks waiting for a download."_
 
-[![License: CC0-1.0](https://img.shields.io/static/v1?label=License&message=CC0%201.0&color=lightgrey)](https://github.com/CodeEditorLand/Air/tree/Current/LICENSE)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Air/tree/Current/LICENSE)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
 [![Crates.io](https://img.shields.io/crates/v/Air.svg)](https://crates.io/crates/Air)
 [<img src="https://editor.land/Image/Rust.svg" width="14" alt="Rust" />](https://www.rust-lang.org/)
-[![Rust Version](https://img.shields.io/static/v1?label=Rust&message=1.95.0%2B&color=orange)](https://www.rust-lang.org/)
+[![Rust Version](https://img.shields.io/badge/Rust-1.95.0+-orange.svg)](https://www.rust-lang.org/)
+[![Edition](https://img.shields.io/badge/Edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/index.html)
 
 **[Rust API Documentation](https://rust.documentation.air.editor.land/)** 📖
 
@@ -78,18 +79,20 @@ moment you launch it.
 
 1. **Serve as the Persistent Background Daemon** - Run as a standalone process
    alongside **Mountain** ⛰️, surviving window closures and maintaining
-   background services across sessions via `Daemon/` singleton enforcement and
-   platform-native daemonization.
+   background services across sessions via `Configuration/Source/Daemon/`
+   singleton enforcement and platform-native daemonization.
 2. **Own the Update Lifecycle** - Take full ownership of downloading, verifying,
    and applying patches for **Land** without user interruption or restart
-   prompts, with staged installation and automatic rollback via `Updates/`.
+   prompts, with staged installation and automatic rollback via
+   `Configuration/Source/Updates/`.
 3. **Offload Heavy Network Operations** - Act as the traffic manager for large
    downloads (extensions, language servers, dependencies) with resilient,
-   resume-capable transfers through `Downloader/` and `Resilience/`.
+   resume-capable transfers through `Configuration/Source/Downloader/` and
+   `Configuration/Source/Resilience/`.
 4. **Isolate Security-Critical Operations** - Manage cryptographic signing,
-   secure credential storage, and authentication token lifecycle via `Security/`
-   and `Authentication/`, keeping sensitive logic isolated from the main
-   application process.
+   secure credential storage, and authentication token lifecycle via
+   `Configuration/Source/Security/` and `Configuration/Source/Authentication/`,
+   keeping sensitive logic isolated from the main application process.
 
 ---
 
@@ -97,57 +100,68 @@ moment you launch it.
 
 **`gRPC` Native Communication** - All inter-process communication with
 **Mountain** ⛰️ travels over a **Vine** 🌿 (`tonic`-based `gRPC`) channel on
-`[::1]:50053`, providing strongly-typed `protobuf` contracts, bi-directional
-streaming for progress events, and a well-defined API surface produced from
+`[::1]:50053`, providing strongly-typed `protobuf` contracts, streaming for
+progress events, and a well-defined API surface produced from
 [`Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto).
 
 **Self-Contained Daemon Lifecycle** - Runs as an independent process with
-singleton enforcement via PID locking in `Daemon/`, graceful shutdown on
-`SIGTERM` managed by `Binary/Shutdown/WaitForShutdownSignal.rs`, and
-platform-native daemonization on `macOS`, `Linux`, and `Windows`. Survives
-window closures and persists across editor sessions.
+singleton enforcement via PID locking in `Configuration/Source/Daemon/`,
+graceful shutdown on `SIGTERM`/`SIGINT` handled by `WaitForShutdownSignal` in
+`Configuration/Source/Binary.rs`, and platform-native daemonization on `macOS`,
+`Linux`, and `Windows`. Survives window closures and persists across editor
+sessions.
 
 **Resilient Update Engine** - Full ownership of the update lifecycle: version
-checking against multiple channels (stable, beta, nightly) in `Updates/`,
-concurrent chunked downloads with resume capability in `Downloader/`,
-cryptographic checksum verification via `Security/ChecksumVerifier.rs`, staged
-installation, and automatic rollback on failure via `Updates/RollbackState.rs`.
+checking against the `Stable`, `Insiders`, and `Preview` channels in
+`Configuration/Source/Updates/UpdateChannel.rs`, concurrent chunked downloads
+with resume capability in `Configuration/Source/Downloader/`, cryptographic
+checksum verification via `Configuration/Source/Security/ChecksumVerifier.rs`,
+staged installation, and automatic rollback on failure via
+`Configuration/Source/Updates/RollbackState.rs`.
 
 **Isolated Security Boundaries** - Cryptographic signing with `ring`, AEAD
-encrypted credential storage with `zeroize` in `Security/SecureStorage.rs`,
-token lifecycle management in `Authentication/`, rate limiting via token bucket
-in `Security/TokenBucket.rs`, and a comprehensive security audit subsystem in
-`Security/SecurityAuditor.rs` - all isolated from the main application process.
+encrypted credential storage with `zeroize` in
+`Configuration/Source/Security/SecureStorage.rs`, token lifecycle management in
+`Configuration/Source/Authentication/`, rate limiting via token bucket in
+`Configuration/Source/Security/TokenBucket.rs`, and a security audit subsystem
+in `Configuration/Source/Security/SecurityAuditor.rs` - all isolated from the
+main application process.
 
 **Real-Time File Indexing** - Persistent file index with `Rust` and `TypeScript`
-symbol extraction in `Indexing/Language/`, recursive directory scanning via
-`Indexing/Scan/`, `notify`-based file system watching for live updates in
-`Indexing/Watch/`, and a fast query engine with fuzzy search across the entire
-workspace in `Indexing/Store/`.
+symbol extraction in `Configuration/Source/Indexing/Language/`, recursive
+directory scanning via `Configuration/Source/Indexing/Scan/`, `notify`-based
+file system watching for live updates in
+`Configuration/Source/Indexing/Watch.rs`, background startup in
+`Configuration/Source/Indexing/Background.rs`, and a query engine with fuzzy
+search across the entire workspace in `Configuration/Source/Indexing/Store/`.
 
 **Observability by Default** - Structured `JSON` logging with trace-ID
-propagation in `Logging/`, `OpenTelemetry`-compatible distributed tracing with
-configurable sampling in `Tracing/`, and `Prometheus`-compatible metrics for
+propagation in `Configuration/Source/Logging/`, `OpenTelemetry`-compatible
+distributed tracing with configurable sampling in
+`Configuration/Source/Tracing/`, and `Prometheus`-compatible metrics for
 latency, success rates, and resource utilization across every service in
-`Metrics/`.
+`Configuration/Source/Metrics/`.
 
 **Resilience Everywhere** - All network operations are wrapped in retry-with-
-exponential-backoff via `Resilience/Retry.rs`, circuit breakers with half-open
-probing in `Resilience/CircuitBreaker.rs`, bulkhead executors for service
-isolation in `Resilience/BulkheadExecutor.rs`, and configurable timeouts via
-`Resilience/Timeout.rs`.
+exponential-backoff via `Configuration/Source/Resilience/Retry.rs`, circuit
+breakers with half-open probing in
+`Configuration/Source/Resilience/CircuitBreaker.rs`, bulkhead executors for
+service isolation in `Configuration/Source/Resilience/BulkheadExecutor.rs`, and
+configurable timeouts via `Configuration/Source/Resilience/Timeout.rs`. Counters
+are atomics (`AtomicU32`/`AtomicU64`) and concurrency is bounded by a
+`tokio::sync::Semaphore`.
 
 ---
 
 ## Core Architecture Principles 🏗️
 
-| Principle                      | Description                                                                                                                          | Key Components                                                     |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.       | `Daemon/`, `Binary/`, PID locking                                  |
-| **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Vine/`, `Proto/Air.proto`, `prost` bindings emitted by `build.rs` |
-| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.         | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/`          |
-| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.   | `Resilience/`, `HealthCheck/`                                      |
-| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.               | `Security/`, `Authentication/`, `zeroize`                          |
+| Principle                      | Description                                                                                                                          | Key Components                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.       | `Configuration/Source/Daemon/`, `Configuration/Source/Binary.rs`, PID lock |
+| **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Configuration/Source/Vine/`, `Proto/Air.proto`, `OUT_DIR/air.rs` bindings |
+| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.         | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/` under `Source/`  |
+| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.   | `Configuration/Source/Resilience/`, `Configuration/Source/HealthCheck/`    |
+| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.               | `Configuration/Source/Security/`, `Configuration/Source/Authentication/`   |
 
 ---
 
@@ -167,8 +181,7 @@ graph LR
     subgraph AIR["Air 🪁 - Persistent Background Daemon (::1:50053)"]
         direction TB
         subgraph COMM["Vine/ - gRPC Transport"]
-            VineServer["Vine/Server/ - gRPC server (Generated/ prost bindings)"]:::air
-            MountainClient["Mountain gRPC client (Air → Mountain callbacks)"]:::air
+            VineServer["Vine/Server.rs - gRPC service (Vine/Generated.rs includes OUT_DIR/air.rs)"]:::air
         end
         subgraph CORE["Core Services"]
             Updates["Updates/ - version check, download, verify, staged install, rollback"]:::air
@@ -197,76 +210,69 @@ graph LR
     end
 
     MountainIPC -- gRPC :50053 --> VineServer
-    MountainClient -- progress events --> MountainIPC
     Updates -- fetches --> UpdateSrv
     Downloader -- downloads --> UpdateSrv
 ```
 
 **Connection paths:**
 
-| Path                                             | Protocol                             | Use Case                                    |
-| ------------------------------------------------ | ------------------------------------ | ------------------------------------------- |
-| **Mountain** ⛰️ → **Air** 🪁 via `gRPC`          | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
-| **Air** 🪁 → **Mountain** ⛰️ via `gRPC` callback | `protobuf` over `gRPC`               | Progress events, health status, metrics     |
-| **Air** 🪁 → External via `HTTP`                 | `HTTPS` with `Mist` 🌫️ DNS isolation | Update servers, extension registries        |
+| Path                                    | Protocol                             | Use Case                                    |
+| --------------------------------------- | ------------------------------------ | ------------------------------------------- |
+| **Mountain** ⛰️ → **Air** 🪁 via `gRPC` | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
+| **Air** 🪁 → External via `HTTP`        | `HTTPS` with `Mist` 🌫️ DNS isolation | Update servers, extension registries        |
 
 ---
 
 ## Key Components 🧩
 
-| Component          | Path                       | Description                                                                                                   |
-| ------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Binary Entry Point | `Source/Binary.rs`         | Binary entry point for the Air daemon                                                                         |
-| Library Root       | `Source/Library.rs`        | Module declarations and crate-level exports                                                                   |
-| Daemon Lifecycle   | `Source/Binary/`           | Daemon process lifecycle (startup, shutdown, monitoring)                                                      |
-| Singleton Enforcer | `Source/Daemon/`           | Singleton enforcement, PID locking, platform-native integration                                               |
-| Initialization     | `Source/Initialize/`       | Configuration, port binding, `gRPC` server construction, per-service startup                                  |
-| CLI Interface      | `Source/CLI/`              | Command-line interface for daemon interaction and diagnostics                                                 |
-| `gRPC` Client      | `Source/Client/`           | Typed `gRPC` client (`AirClient`) and service provider (`AirServiceProvider`) for **Mountain** ⛰️ interaction |
-| `gRPC` Protocol    | `Source/Vine/`             | `gRPC` protocol implementation (`prost` bindings emitted by `build.rs`, server, errors)                       |
-| Application State  | `Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                      |
-| Configuration      | `Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                       |
-| Updates            | `Source/Updates/`          | Version checking, download, verification, staged install, rollback                                            |
-| Downloader         | `Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                         |
-| Authentication     | `Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                           |
-| Indexing Engine    | `Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                         |
-| Health Check       | `Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                              |
-| Logging            | `Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                       |
-| Metrics            | `Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                       |
-| Resilience         | `Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                 |
-| Security           | `Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                             |
-| Tracing            | `Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                           |
-| HTTP Client        | `Source/HTTP/`             | Secure HTTP client with custom DNS via `Mist` 🌫️, `TLS`, timeout management                                   |
-| Mountain Bridge    | `Source/Mountain/`         | Client for **Mountain** ⛰️ callbacks with `TLS` configuration                                                 |
-| Plugin System      | `Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                   |
+| Component          | Path                                     | Description                                                                                                          |
+| ------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Binary Entry Point | `Configuration/Source/Binary.rs`         | Entry point: argument parsing, logging init, signal handling, server startup, graceful shutdown                      |
+| Library Root       | `Configuration/Source/Library.rs`        | Module declarations, constants (`Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`), `AirError` |
+| Element Assembly   | `Configuration/Source/Assembly.rs`       | `Connective::Element_Assembly!` declaration: 8 materials, requires `clock`/`socket`, provides `daemon`               |
+| Development Log    | `Configuration/Source/DevLog.rs`         | `dev_log!`/`otel_span!` macros delegating to `Console::DevLog` and `Console::Telemetry`                              |
+| Template           | `Configuration/Source/Template.rs`       | Element index card rendered with Topcoat's `view!`                                                                   |
+| Daemon Lifecycle   | `Configuration/Source/Daemon/`           | Singleton enforcement, PID locking, service files, platform-native integration                                       |
+| CLI Interface      | `Configuration/Source/CLI/`              | Command-line parsing, output formatting and daemon client for diagnostics                                            |
+| `gRPC` Client      | `Configuration/Source/Client/`           | Typed `AirClient` methods and `AirServiceProvider` implementations for callers                                       |
+| `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Generated.rs` includes `OUT_DIR/air.rs`; `Server.rs` implements the 16 `AirService` RPCs; `Error.rs`                |
+| Application State  | `Configuration/Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                             |
+| Configuration      | `Configuration/Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                              |
+| Updates            | `Configuration/Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                   |
+| Downloader         | `Configuration/Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                                |
+| Authentication     | `Configuration/Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                                  |
+| Indexing Engine    | `Configuration/Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                                |
+| Health Check       | `Configuration/Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                                     |
+| Logging            | `Configuration/Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                              |
+| Metrics            | `Configuration/Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                              |
+| Resilience         | `Configuration/Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                        |
+| Security           | `Configuration/Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                    |
+| Tracing            | `Configuration/Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                  |
+| HTTP Client        | `Configuration/Source/HTTP.rs`           | Secure HTTP client with custom DNS via `Mist` 🌫️, `TLS`, timeout management                                          |
+| Plugin System      | `Configuration/Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                          |
 
-### Startup Configuration ⚙️
+### Startup, Arguments and Signals ⚙️
 
-[`Source/Initialize/Configure/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Initialize/Configure)
-is the pre-service step: it prepares the two things every later subsystem
-assumes are already settled - where logs go, and which address the `gRPC` server
-binds. It holds exactly two submodules, `Log/` and `Port/`.
+There is no separate `Initialize/` module: startup, argument parsing, config
+loading, logging initialization and signal handling all live in
+[`Configuration/Source/Binary.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Binary.rs).
 
-| Unit                         | Entry point                      | Responsibility                                                            |
-| ---------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
-| `Initialize/Configure/Log/`  | `ConfigureLog()`                 | Installs the `tracing` subscriber before any service emits a span         |
-| `Initialize/Configure/Port/` | `SelectPort()`, `ValidatePort()` | Parses and validates the bind address, rejecting the port **Cocoon** owns |
-
-**`Source/Initialize/Configure/Port/SelectPort.rs`**
-
-```rs
-pub fn SelectPort(bind_address:Option<String>) -> Result<SocketAddr, String> {
-pub fn ValidatePort(port:u16) -> Result<(), String> {
-```
+| Unit                             | Entry point               | Responsibility                                                                                  |
+| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Binary.rs` | `ParseArguments()`        | Parses daemon flags (`--config`/`-c`, `--bind`/`-b`) or dispatches a CLI subcommand             |
+| `Configuration/Source/Binary.rs` | `InitializeLogging()`     | Installs the structured logger from `AIR_LOG_JSON`, `AIR_LOG_LEVEL`, and `AIR_LOG_FILE`         |
+| `Configuration/Source/Binary.rs` | `WaitForShutdownSignal()` | Awaits `SIGINT`/`SIGTERM`, then drains in-flight work, stops services, releases the daemon lock |
+| `Configuration/Source/Binary.rs` | bind-address validation   | Defaults to `DefaultBindAddress` (`[::1]:50053`) and rejects the port **Cocoon** owns (`50052`) |
 
 > [!NOTE]
 >
-> `SelectPort` defaults to `[::1]:50053` and guards against the 50052/50053
-> conflict, so a misconfigured daemon fails at startup rather than mid-session.
+> The daemon binds `[::1]:50053` by default; port `50052` belongs to **Cocoon**,
+> and the startup path refuses that conflict so a misconfigured daemon fails at
+> startup rather than mid-session.
 
 ### Development Logging 🔍
 
-[`Source/DevLog.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/DevLog.rs)
+[`Configuration/Source/DevLog.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/DevLog.rs)
 is a tag-filtered development logger driven by the `Trace` environment variable.
 It is silent by default - an unset `Trace` produces no output at all, which is
 what keeps a background daemon quiet. The same tag vocabulary works across
@@ -274,9 +280,16 @@ what keeps a background daemon quiet. The same tag vocabulary works across
 additionally aliases long app-data paths to `$APP` and collapses consecutive
 duplicates with an `(x14)` suffix.
 
+The macros delegate to the shared **Console** crate: `dev_log!` checks
+`Console::DevLog::IsEnabled(Tag)` before calling
+`Console::DevLog::Fn(Tag, ...)`, and `NowNano()` calls
+`Console::Telemetry::Timestamp()`. `EmitOTLPSpan` calls
+`Console::Telemetry::Span_Gated(...)` but returns immediately outside debug
+builds, so OTLP span export is debug-only.
+
 Representative tags include `lifecycle`, `grpc`, `indexing`, `http`, `daemon`,
 `security`, `metrics`, `resilience`, `update`, `vfs`, `ipc`, `config`,
-`storage`, `extensions`, and `air`.
+`storage`, `extensions`, `air`, and `bootstrap`.
 
 **`Terminal`**
 
@@ -287,30 +300,30 @@ Trace=short ./Air              # everything, compressed + deduped
 
 > [!NOTE]
 >
-> `DevLog` also exposes `EmitOTLPSpan` plus the `dev_log!` and `otel_span!`
-> macros, which is how tracing output reaches an `OpenTelemetry` collector.
+> `DevLog` also exposes the `otel_span!` macro, which emits a span through
+> `Console::Telemetry::Span_Gated` in debug builds only.
 
 ### Protocol Bindings 🧬
 
-[`Source/Vine/Generated/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Vine/Generated)
-is not hand-written. `build.rs` runs `tonic-prost-build` over `Proto/Air.proto`
-and emits `air.rs` into this directory, producing both the client and server
-halves of `AirService` - the 16 RPCs covering authentication, updates,
-downloads, indexing, status, resources, and configuration.
+Bindings are not checked into the source tree.
+[`Configuration/Build.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Build.rs)
+runs `tonic_prost_build` over `Proto/Air.proto` and emits `air.rs` into Cargo's
+`OUT_DIR`, producing both the client and server halves of `AirService` - the 16
+RPCs covering authentication, updates, downloads, indexing, status, resources,
+and configuration.
 
-**`build.rs`**
+`Configuration/Source/Vine/Generated.rs` includes the generated file:
 
 ```rs
-tonic_prost_build::configure()
-    .build_server(true)
-    .build_client(true)
-    .out_dir("Source/Vine/Generated")
+pub mod air {
+    include!(concat!(env!("OUT_DIR"), "/air.rs"));
+}
 ```
 
 > [!WARNING]
 >
-> Edits to `Source/Vine/Generated/air.rs` are overwritten on the next build -
-> change `Proto/Air.proto` instead.
+> There is no `Source/Vine/Generated/` directory and no hand-written binding -
+> change `Proto/Air.proto` and rebuild instead.
 
 ---
 
@@ -318,320 +331,265 @@ tonic_prost_build::configure()
 
 ```text
 Element/Air/
-├── Cargo.toml                    # Package manifest with feature flags
-├── build.rs                      # Build script (tonic/prost codegen)
-├── LICENSE                       # CC0-1.0 license
+├── Cargo.toml
+├── Configuration/
+│   ├── Build.rs                          # Version + tonic-prost codegen into OUT_DIR/air.rs
+│   └── Source/
+│       ├── Library.rs                    # Crate root, constants, AirError, Utility
+│       ├── Binary.rs                     # Daemon entry: args, logging, signals, startup
+│       ├── Assembly.rs                   # Connective::Element_Assembly! declaration
+│       ├── DevLog.rs                     # dev_log! / otel_span! over Console
+│       ├── Template.rs                   # Element index card
+│       ├── HTTP.rs                       # Mist-backed HTTP client builders
+│       ├── ApplicationState.rs
+│       │   ├── ApplicationState.rs
+│       │   ├── ConnectionHealthReport.rs
+│       │   ├── ConnectionInfo.rs
+│       │   ├── ConnectionType.rs
+│       │   ├── PerformanceMetrics.rs
+│       │   ├── RequestState.rs
+│       │   ├── RequestStatus.rs
+│       │   ├── ResourceUsage.rs
+│       │   └── ServiceStatus.rs
+│       ├── Authentication.rs
+│       │   ├── AuthenticationService.rs
+│       │   ├── AuthSession.rs
+│       │   ├── CredentialsStore.rs
+│       │   └── CryptoKeys.rs
+│       ├── CLI.rs
+│       │   ├── CLIHandler.rs
+│       │   ├── CLIParser.rs
+│       │   ├── CommandTypes.rs
+│       │   │   ├── Command.rs
+│       │   │   ├── ConfigCommand.rs
+│       │   │   ├── DebugCommand.rs
+│       │   │   ├── DiagnosticLevel.rs
+│       │   │   ├── PermissionLevel.rs
+│       │   │   └── ValidationResult.rs
+│       │   ├── DaemonClient.rs
+│       │   ├── OutputFormat.rs
+│       │   ├── OutputFormatter.rs
+│       │   ├── ResponseTypes.rs
+│       │   │   ├── ConfigResponse.rs
+│       │   │   ├── ConnectionInfo.rs
+│       │   │   ├── DaemonState.rs
+│       │   │   ├── HealthCheckResponse.rs
+│       │   │   ├── LogEntry.rs
+│       │   │   ├── MetricsResponse.rs
+│       │   │   ├── ServiceHealth.rs
+│       │   │   ├── ServiceHealthDetail.rs
+│       │   │   ├── ServiceMetrics.rs
+│       │   │   ├── ServiceStatus.rs
+│       │   │   └── StatusResponse.rs
+│       │   └── Test.rs
+│       ├── Client.rs
+│       │   ├── AirClient.rs
+│       │   │   ├── AirMetrics.rs
+│       │   │   ├── AirStatus.rs
+│       │   │   ├── ApplyUpdate.rs
+│       │   │   ├── Authenticate.rs
+│       │   │   ├── CheckForUpdates.rs
+│       │   │   ├── DownloadFile.rs
+│       │   │   ├── DownloadStream.rs
+│       │   │   ├── DownloadStreamChunk.rs
+│       │   │   ├── DownloadStreamRPC.rs
+│       │   │   ├── DownloadUpdate.rs
+│       │   │   ├── ExtendedFileInfo.rs
+│       │   │   ├── FileInfo.rs
+│       │   │   ├── FileResult.rs
+│       │   │   ├── GetConfiguration.rs
+│       │   │   ├── GetFileInfo.rs
+│       │   │   ├── GetMetrics.rs
+│       │   │   ├── GetResourceUsage.rs
+│       │   │   ├── GetStatus.rs
+│       │   │   ├── HealthCheck.rs
+│       │   │   ├── IndexFiles.rs
+│       │   │   ├── IndexInfo.rs
+│       │   │   ├── ResourceUsage.rs
+│       │   │   ├── SearchFiles.rs
+│       │   │   ├── SetResourceLimits.rs
+│       │   │   ├── UpdateConfiguration.rs
+│       │   │   └── UpdateInfo.rs
+│       │   └── AirServiceProvider.rs
+│       │       ├── ApplyUpdate.rs
+│       │       ├── Authenticate.rs
+│       │       ├── CheckForUpdates.rs
+│       │       ├── DownloadFile.rs
+│       │       ├── DownloadStream.rs
+│       │       ├── DownloadUpdate.rs
+│       │       ├── GetConfiguration.rs
+│       │       ├── GetFileInfo.rs
+│       │       ├── GetMetrics.rs
+│       │       ├── GetResourceUsage.rs
+│       │       ├── GetStatus.rs
+│       │       ├── IndexFiles.rs
+│       │       ├── SearchFiles.rs
+│       │       ├── SetResourceLimits.rs
+│       │       └── UpdateConfiguration.rs
+│       ├── Configuration.rs
+│       │   ├── AirConfiguration.rs
+│       │   ├── ConfigurationManager.rs
+│       │   ├── HotReload.rs
+│       │   ├── Schema.rs
+│       │   └── Test.rs
+│       ├── Daemon.rs
+│       │   ├── DaemonManager.rs
+│       │   ├── DaemonStatus.rs
+│       │   ├── ExitCode.rs
+│       │   ├── Platform.rs
+│       │   └── PlatformInfo.rs
+│       ├── Downloader.rs
+│       │   ├── DownloadManager.rs
+│       │   ├── RateLimit.rs
+│       │   └── Type.rs
+│       ├── HealthCheck.rs
+│       │   ├── DegradationLevel.rs
+│       │   ├── HealthCheckConfig.rs
+│       │   ├── HealthCheckLevel.rs
+│       │   ├── HealthCheckManager.rs
+│       │   ├── HealthCheckRecord.rs
+│       │   ├── HealthCheckResponse.rs
+│       │   ├── HealthStatistics.rs
+│       │   ├── HealthStatus.rs
+│       │   ├── PerformanceIndicators.rs
+│       │   ├── RecoveryAction.rs
+│       │   ├── RecoveryActionType.rs
+│       │   ├── RecoveryTrigger.rs
+│       │   ├── ResourceWarning.rs
+│       │   ├── ResourceWarningType.rs
+│       │   ├── ServiceHealth.rs
+│       │   └── WarningSeverity.rs
+│       ├── Indexing.rs
+│       │   ├── Background.rs
+│       │   ├── FileIndexer.rs
+│       │   ├── IndexResult.rs
+│       │   ├── Language.rs
+│       │   │   ├── ParseRust.rs
+│       │   │   └── ParseTypeScript.rs
+│       │   ├── Process.rs
+│       │   │   ├── ExtractSymbols.rs
+│       │   │   └── ProcessContent.rs
+│       │   ├── Scan.rs
+│       │   │   ├── ScanDirectory.rs
+│       │   │   └── ScanFile.rs
+│       │   ├── State.rs
+│       │   │   ├── CreateState.rs
+│       │   │   └── UpdateState.rs
+│       │   ├── Store.rs
+│       │   │   ├── QueryIndex.rs
+│       │   │   ├── StoreEntry.rs
+│       │   │   └── UpdateIndex.rs
+│       │   └── Watch.rs
+│       ├── Logging.rs
+│       │   ├── ContextLogger.rs
+│       │   ├── LogContext.rs
+│       │   ├── LogManager.rs
+│       │   ├── LogRotationConfig.rs
+│       │   ├── SensitiveDataConfig.rs
+│       │   ├── SensitiveDataFilter.rs
+│       │   └── StructuredLogEntry.rs
+│       ├── Metrics.rs
+│       │   ├── AggregationValidator.rs
+│       │   ├── GetMetrics.rs
+│       │   │   ├── Initialize.rs
+│       │   │   └── Instance.rs
+│       │   ├── MetricGuard.rs
+│       │   ├── MetricsCollector.rs
+│       │   ├── MetricsData.rs
+│       │   └── MinMaxUpdate.rs
+│       ├── Plugins.rs
+│       │   ├── APIVersion.rs
+│       │   ├── EventBus.rs
+│       │   ├── Plugin.rs
+│       │   ├── PluginCapability.rs
+│       │   ├── PluginDependency.rs
+│       │   ├── PluginDiscoveryResult.rs
+│       │   ├── PluginHooks.rs
+│       │   ├── PluginInfo.rs
+│       │   ├── PluginLoader.rs
+│       │   ├── PluginManager.rs
+│       │   ├── PluginManifest.rs
+│       │   ├── PluginMessage.rs
+│       │   ├── PluginMetadata.rs
+│       │   ├── PluginPermission.rs
+│       │   ├── PluginRegistry.rs
+│       │   ├── PluginSandboxConfig.rs
+│       │   ├── PluginSandboxManager.rs
+│       │   ├── PluginState.rs
+│       │   ├── PluginValidationResult.rs
+│       │   └── Test.rs
+│       ├── Resilience.rs
+│       │   ├── BulkheadConfig.rs
+│       │   ├── BulkheadExecutor.rs
+│       │   ├── BulkheadStatistics.rs
+│       │   ├── CircuitBreaker.rs
+│       │   ├── CircuitBreakerConfig.rs
+│       │   ├── CircuitEvent.rs
+│       │   ├── CircuitState.rs
+│       │   ├── CircuitStatistics.rs
+│       │   ├── ResilienceOrchestrator.rs
+│       │   ├── Retry.rs
+│       │   ├── Test.rs
+│       │   └── Timeout.rs
+│       ├── Security.rs
+│       │   ├── ChecksumVerifier.rs
+│       │   ├── RateLimitConfig.rs
+│       │   ├── RateLimiter.rs
+│       │   ├── RateLimitStatus.rs
+│       │   ├── SecureBytes.rs
+│       │   ├── SecureStorage.rs
+│       │   ├── SecurityAuditor.rs
+│       │   ├── SecurityEvent.rs
+│       │   ├── SecurityEventType.rs
+│       │   ├── SecuritySeverity.rs
+│       │   ├── Test.rs
+│       │   └── TokenBucket.rs
+│       ├── Tracing.rs
+│       │   ├── PropagationContext.rs
+│       │   ├── SamplingConfig.rs
+│       │   ├── SpanEvent.rs
+│       │   ├── SpanStatus.rs
+│       │   ├── TraceGenerator.rs
+│       │   │   ├── Get.rs
+│       │   │   ├── Initialize.rs
+│       │   │   └── Instance.rs
+│       │   ├── TraceMetadata.rs
+│       │   ├── TraceSpan.rs
+│       │   ├── TraceStatistics.rs
+│       │   └── TraceStatus.rs
+│       ├── Updates.rs
+│       │   ├── ChecksumUtil.rs
+│       │   ├── DownloadSession.rs
+│       │   ├── InstallationStatus.rs
+│       │   ├── PackageFormat.rs
+│       │   ├── PlatformConfig.rs
+│       │   ├── PlatformDetect.rs
+│       │   ├── PlatformMetadata.rs
+│       │   ├── RollbackHistory.rs
+│       │   ├── RollbackState.rs
+│       │   ├── Type.rs
+│       │   ├── UpdateChannel.rs
+│       │   ├── UpdateInfo.rs
+│       │   ├── UpdateManager.rs
+│       │   ├── UpdateStatus.rs
+│       │   ├── UpdateTelemetry.rs
+│       │   └── VersionCompare.rs
+│       └── Vine.rs
+│           ├── Error.rs
+│           ├── Generated.rs              # includes OUT_DIR/air.rs
+│           └── Server.rs
+├── Proto/
+│   └── Air.proto                         # 16 RPCs of AirService
 ├── Source/
-│   ├── Binary.rs                 # Binary entry point
-│   ├── Library.rs                # Library root (rlib)
-│   ├── DevLog.rs                 # Development logging utilities
-│   ├── ApplicationState/
-│   │   ├── mod.rs
-│   │   ├── ApplicationState.rs   # Central application state
-│   │   ├── ConnectionHealthReport.rs
-│   │   ├── ConnectionInfo.rs
-│   │   ├── ConnectionType.rs
-│   │   ├── PerformanceMetrics.rs
-│   │   ├── RequestState.rs
-│   │   ├── RequestStatus.rs
-│   │   ├── ResourceUsage.rs
-│   │   └── ServiceStatus.rs
-│   ├── Authentication/
-│   │   ├── mod.rs
-│   │   ├── AuthenticationService.rs
-│   │   ├── AuthSession.rs
-│   │   ├── CredentialsStore.rs
-│   │   └── CryptoKeys.rs
-│   ├── Binary/
-│   │   ├── mod.rs
-│   │   ├── Binary.rs             # Binary initialization
-│   │   ├── Monitor/
-│   │   │   └── StartMonitoring.rs
-│   │   └── Shutdown/
-│   │       └── WaitForShutdownSignal.rs
-│   ├── CLI/
-│   │   ├── mod.rs
-│   │   ├── CLIHandler.rs
-│   │   ├── CLIParser.rs
-│   │   ├── CommandTypes.rs
-│   │   ├── DaemonClient.rs
-│   │   ├── OutputFormat.rs
-│   │   ├── OutputFormatter.rs
-│   │   ├── ResponseTypes.rs
-│   │   └── Test.rs
-│   ├── Client/
-│   │   ├── mod.rs
-│   │   ├── AirClient/            # Typed gRPC client methods
-│   │   │   ├── mod.rs
-│   │   │   ├── AirMetrics.rs
-│   │   │   ├── AirStatus.rs
-│   │   │   ├── ApplyUpdate.rs
-│   │   │   ├── Authenticate.rs
-│   │   │   ├── CheckForUpdates.rs
-│   │   │   ├── DownloadFile.rs
-│   │   │   ├── DownloadStream.rs
-│   │   │   ├── DownloadStreamChunk.rs
-│   │   │   ├── DownloadStreamRpc.rs
-│   │   │   ├── DownloadUpdate.rs
-│   │   │   ├── ExtendedFileInfo.rs
-│   │   │   ├── FileInfo.rs
-│   │   │   ├── FileResult.rs
-│   │   │   ├── GetConfiguration.rs
-│   │   │   ├── GetFileInfo.rs
-│   │   │   ├── GetMetrics.rs
-│   │   │   ├── GetResourceUsage.rs
-│   │   │   ├── GetStatus.rs
-│   │   │   ├── HealthCheck.rs
-│   │   │   ├── IndexFiles.rs
-│   │   │   ├── IndexInfo.rs
-│   │   │   ├── ResourceUsage.rs
-│   │   │   ├── SearchFiles.rs
-│   │   │   ├── SetResourceLimits.rs
-│   │   │   ├── UpdateConfiguration.rs
-│   │   │   └── UpdateInfo.rs
-│   │   └── AirServiceProvider/   # Service provider implementations
-│   │       ├── mod.rs
-│   │       ├── ApplyUpdate.rs
-│   │       ├── Authenticate.rs
-│   │       ├── CheckForUpdates.rs
-│   │       ├── DownloadFile.rs
-│   │       ├── DownloadStream.rs
-│   │       ├── DownloadUpdate.rs
-│   │       ├── GenerateRequestID.rs
-│   │       ├── GetConfiguration.rs
-│   │       ├── GetFileInfo.rs
-│   │       ├── GetMetrics.rs
-│   │       ├── GetResourceUsage.rs
-│   │       ├── GetStatus.rs
-│   │       ├── HealthCheck.rs
-│   │       ├── IndexFiles.rs
-│   │       ├── SearchFiles.rs
-│   │       ├── SetResourceLimits.rs
-│   │       └── UpdateConfiguration.rs
-│   ├── Configuration/
-│   │   ├── mod.rs
-│   │   ├── AirConfiguration.rs
-│   │   ├── ConfigurationManager.rs
-│   │   ├── HotReload.rs
-│   │   ├── Schema.rs
-│   │   └── Test.rs
-│   ├── Daemon/
-│   │   ├── mod.rs
-│   │   ├── DaemonManager.rs
-│   │   ├── DaemonStatus.rs
-│   │   ├── ExitCode.rs
-│   │   ├── Platform.rs
-│   │   └── PlatformInfo.rs
-│   ├── Downloader/
-│   │   ├── mod.rs
-│   │   ├── DownloadManager.rs
-│   │   ├── RateLimit.rs
-│   │   └── Type.rs
-│   ├── HealthCheck/
-│   │   ├── mod.rs
-│   │   ├── DegradationLevel.rs
-│   │   ├── HealthCheckConfig.rs
-│   │   ├── HealthCheckLevel.rs
-│   │   ├── HealthCheckManager.rs
-│   │   ├── HealthCheckRecord.rs
-│   │   ├── HealthCheckResponse.rs
-│   │   ├── HealthStatistics.rs
-│   │   ├── HealthStatus.rs
-│   │   ├── PerformanceIndicators.rs
-│   │   ├── RecoveryAction.rs
-│   │   ├── RecoveryActionType.rs
-│   │   ├── RecoveryTrigger.rs
-│   │   ├── ResourceWarning.rs
-│   │   ├── ResourceWarningType.rs
-│   │   ├── ServiceHealth.rs
-│   │   └── WarningSeverity.rs
-│   ├── HTTP/
-│   │   ├── mod.rs
-│   │   └── Client.rs
-│   ├── Indexing/
-│   │   ├── mod.rs
-│   │   ├── FileIndexer.rs
-│   │   ├── IndexResult.rs
-│   │   ├── Background/
-│   │   │   ├── mod.rs
-│   │   │   └── StartWatcher.rs
-│   │   ├── Language/
-│   │   │   ├── mod.rs
-│   │   │   ├── ParseRust.rs
-│   │   │   └── ParseTypeScript.rs
-│   │   ├── Process/
-│   │   │   ├── mod.rs
-│   │   │   ├── ExtractSymbols.rs
-│   │   │   └── ProcessContent.rs
-│   │   ├── Scan/
-│   │   │   ├── mod.rs
-│   │   │   ├── ScanDirectory.rs
-│   │   │   └── ScanFile.rs
-│   │   ├── State/
-│   │   │   ├── mod.rs
-│   │   │   ├── CreateState.rs
-│   │   │   └── UpdateState.rs
-│   │   ├── Store/
-│   │   │   ├── mod.rs
-│   │   │   ├── QueryIndex.rs
-│   │   │   ├── StoreEntry.rs
-│   │   │   └── UpdateIndex.rs
-│   │   └── Watch/
-│   │       ├── mod.rs
-│   │       └── WatchFile.rs
-│   ├── Initialize/
-│   │   ├── mod.rs
-│   │   ├── Build/
-│   │   │   ├── mod.rs
-│   │   │   └── BuildServer.rs
-│   │   ├── Command/
-│   │   │   ├── mod.rs
-│   │   │   ├── Connect/
-│   │   │   │   ├── mod.rs
-│   │   │   │   └── ConnectDaemon.rs
-│   │   │   ├── HandleCommand.rs
-│   │   │   ├── ParseArguments.rs
-│   │   │   └── ValidateCommand.rs
-│   │   ├── Configure/
-│   │   │   ├── mod.rs
-│   │   │   ├── Log/
-│   │   │   │   └── ConfigureLog.rs
-│   │   │   └── Port/
-│   │   │       └── SelectPort.rs
-│   │   └── Service/
-│   │       ├── mod.rs
-│   │       ├── Auth/
-│   │       │   └── StartAuth.rs
-│   │       ├── Download/
-│   │       │   └── StartDownload.rs
-│   │       ├── Echo/
-│   │       │   └── StartEcho.rs
-│   │       ├── Health/
-│   │       │   └── StartHealthCheck.rs
-│   │       ├── Index/
-│   │       │   └── StartIndex.rs
-│   │       ├── State/
-│   │       │   └── CreateState.rs
-│   │       ├── Update/
-│   │       │   └── StartUpdate.rs
-│   │       └── Vine/
-│   │           └── StartService.rs
-│   ├── Logging/
-│   │   ├── mod.rs
-│   │   ├── ContextLogger.rs
-│   │   ├── LogContext.rs
-│   │   ├── LogManager.rs
-│   │   ├── LogRotationConfig.rs
-│   │   ├── SensitiveDataConfig.rs
-│   │   ├── SensitiveDataFilter.rs
-│   │   └── StructuredLogEntry.rs
-│   ├── Metrics/
-│   │   ├── mod.rs
-│   │   ├── AggregationValidator.rs
-│   │   ├── GetMetrics.rs
-│   │   ├── MetricGuard.rs
-│   │   ├── MetricsCollector.rs
-│   │   ├── MetricsData.rs
-│   │   └── MinMaxUpdate.rs
-│   ├── Mountain/
-│   │   ├── mod.rs
-│   │   ├── Constants.rs
-│   │   ├── MountainClient.rs
-│   │   ├── MountainClientConfig.rs
-│   │   └── TlsConfig.rs
-│   ├── Plugins/
-│   │   ├── mod.rs
-│   │   ├── ApiVersion.rs
-│   │   ├── EventBus.rs
-│   │   ├── Plugin.rs
-│   │   ├── PluginCapability.rs
-│   │   ├── PluginDependency.rs
-│   │   ├── PluginDiscoveryResult.rs
-│   │   ├── PluginHooks.rs
-│   │   ├── PluginInfo.rs
-│   │   ├── PluginLoader.rs
-│   │   ├── PluginManager.rs
-│   │   ├── PluginManifest.rs
-│   │   ├── PluginMessage.rs
-│   │   ├── PluginMetadata.rs
-│   │   ├── PluginPermission.rs
-│   │   ├── PluginRegistry.rs
-│   │   ├── PluginSandboxConfig.rs
-│   │   ├── PluginSandboxManager.rs
-│   │   ├── PluginState.rs
-│   │   ├── PluginValidationResult.rs
-│   │   └── Test.rs
-│   ├── Resilience/
-│   │   ├── mod.rs
-│   │   ├── BulkheadConfig.rs
-│   │   ├── BulkheadExecutor.rs
-│   │   ├── BulkheadStatistics.rs
-│   │   ├── CircuitBreaker.rs
-│   │   ├── CircuitBreakerConfig.rs
-│   │   ├── CircuitEvent.rs
-│   │   ├── CircuitState.rs
-│   │   ├── CircuitStatistics.rs
-│   │   ├── ResilienceOrchestrator.rs
-│   │   ├── Test.rs
-│   │   ├── Retry.rs
-│   │   └── Timeout.rs
-│   ├── Security/
-│   │   ├── mod.rs
-│   │   ├── ChecksumVerifier.rs
-│   │   ├── RateLimitConfig.rs
-│   │   ├── RateLimiter.rs
-│   │   ├── RateLimitStatus.rs
-│   │   ├── SecureBytes.rs
-│   │   ├── SecureStorage.rs
-│   │   ├── SecurityAuditor.rs
-│   │   ├── SecurityEvent.rs
-│   │   ├── SecurityEventType.rs
-│   │   ├── SecuritySeverity.rs
-│   │   ├── Test.rs
-│   │   └── TokenBucket.rs
-│   ├── Tracing/
-│   │   ├── mod.rs
-│   │   ├── PropagationContext.rs
-│   │   ├── SamplingConfig.rs
-│   │   ├── SpanEvent.rs
-│   │   ├── SpanStatus.rs
-│   │   ├── TraceGenerator.rs
-│   │   ├── TraceMetadata.rs
-│   │   ├── TraceSpan.rs
-│   │   └── TraceStatistics.rs
-│   ├── Updates/
-│   │   ├── mod.rs
-│   │   ├── ChecksumUtil.rs
-│   │   ├── DownloadSession.rs
-│   │   ├── InstallationStatus.rs
-│   │   ├── PackageFormat.rs
-│   │   ├── PlatformConfig.rs
-│   │   ├── PlatformDetect.rs
-│   │   ├── PlatformMetadata.rs
-│   │   ├── RollbackHistory.rs
-│   │   ├── RollbackState.rs
-│   │   ├── Type.rs
-│   │   ├── UpdateChannel.rs
-│   │   ├── UpdateInfo.rs
-│   │   ├── UpdateManager.rs
-│   │   ├── UpdateStatus.rs
-│   │   ├── UpdateTelemetry.rs
-│   │   └── VersionCompare.rs
-│   └── Vine/
-│       ├── mod.rs
-│       ├── Error.rs
-│       ├── Generated/
-│       │   ├── mod.rs
-│       │   └── air.rs
-│       └── Server/
-│           ├── mod.rs
-│           └── AirVinegRPCService.rs
+│   └── Template.rs                       # Element index card source
+├── Test/
+│   └── Assembly.rs                       # Connective::Element_Assembly_Test!
 └── Documentation/
     ├── GitHub/
     │   ├── Architecture.md
     │   └── DeepDive.md
     └── Rust/
-        └── doc/                  # Cargo doc output
+        └── doc/                          # Cargo doc output
 ```
 
 ---
@@ -651,6 +609,18 @@ and uses **Mist** 🌫️ for DNS isolation on its HTTP client.
 | **Traffic Manager** | Proxy/downloader that keeps large network operations off the main renderer process             |
 | **File Indexer**    | Maintains a persistent file index with symbol extraction and fast search across the workspace  |
 | **Health Monitor**  | Periodically checks all service health with automatic recovery and degradation tracking        |
+
+### Integration 🔗
+
+| Consumer        | How Air Is Used                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client. |
+| **Vine** 🌿     | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                     |
+| **Mist** 🌫️     | Provides DNS isolation for the HTTP client in `Configuration/Source/HTTP.rs`.                               |
+| **Cocoon** 🦋   | Neighbouring `gRPC` service on port `50052`; Air's startup validation refuses that port.                    |
+| **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                    |
+| **Console**     | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                    |
+| **Connective**  | Build directives (`Configuration/Build.rs`) and `Connective::Element_Assembly!` in `Assembly.rs`.           |
 
 ### Port Allocation 🌐
 
@@ -698,7 +668,7 @@ Typical usage flow:
 3. **Delegate:** When a user requests an update or large download,
    **Mountain** ⛰️ sends a command to **Air** 🪁 and immediately returns control
    to the user.
-4. **Monitor:** **Air** 🪁 emits progress events back to **Mountain** ⛰️ to
+4. **Monitor:** **Air** 🪁 emits progress events over the same `gRPC` stream to
    update the UI status bars.
 
 ---
@@ -708,69 +678,145 @@ Typical usage flow:
 ### Prerequisites 📦
 
 - **`Rust`** 1.95.0 or later (edition 2024)
-- Protocol Buffer compiler (included via `tonic-build` build dependency)
+- A Protocol Buffer compiler (`protoc`) for `tonic-prost-build` in
+  `Configuration/Build.rs`
 
 ### Build 📦
 
 ```bash
 cd Element/Air
 cargo build --release
+cargo build -p Air
 ```
 
-### Run 🚀
+### Test 🧪
 
 ```bash
-# Run with default settings
-./Target/release/Air
+# Run the Air assembly declaration test
+cargo test -p Air --test Assembly
 
-# Or via cargo
-cargo run --bin Air
+# Run the in-crate unit tests
+cargo test -p Air
+
+# Run with logging
+RUST_LOG=debug cargo test -p Air
+```
+
+### CLI 📟
+
+```sh
+cd Element/Air
+
+# Start the daemon with the default bind address [::1]:50053
+cargo run -p Air
+
+# Start the daemon with an explicit config file and bind address
+cargo run -p Air -- --config ./Air.toml --bind '[::1]:50053'
+
+# Inspect the running daemon
+cargo run -p Air -- status [--service <name>] [--verbose] [--json]
+cargo run -p Air -- restart [--service <name>] [--force]
+
+# Configuration sub-commands
+cargo run -p Air -- config get <key>
+cargo run -p Air -- config set <key> <value>
+cargo run -p Air -- config reload [--validate]
+cargo run -p Air -- config show [--json]
+cargo run -p Air -- config validate [--path <file>]
+
+# Metrics and logs
+cargo run -p Air -- metrics [--json] [--service <name>]
+cargo run -p Air -- logs [--service <name>] [--tail <n>] [--filter <text>] [--follow]
+
+# Debug sub-commands
+cargo run -p Air -- debug dump-state [--service <name>] [--json]
+cargo run -p Air -- debug dump-connections [--format <fmt>]
+cargo run -p Air -- debug health-check [--verbose] [--service <name>]
+cargo run -p Air -- debug diagnostics --level <level>
+
+# Help and version
+cargo run -p Air -- help
+cargo run -p Air -- version
+```
+
+### As a Library 📦
+
+```rust
+use Air::{
+    Configuration::ConfigurationManager,
+    DefaultBindAddress,
+    Version,
+};
+
+// Load the daemon configuration through the shared manager
+let Manager = ConfigurationManager::New(None)?;
+let Config = Manager.LoadConfiguration().await?;
+
+println!("Air {} configured; bind {}", Version, DefaultBindAddress);
+```
+
+```rust
+use Air::dev_log;
+
+// Tag-filtered development logging controlled by the Trace variable
+dev_log!("lifecycle", "Air daemon starting");
 ```
 
 ### Available Features ⚙️
 
-| Feature          | Description                                                   |
-| ---------------- | ------------------------------------------------------------- |
-| `default`        | Enables `full-services` and `mtls`                            |
-| `full-services`  | Enables `authentication`, `updates`, `downloader`, `indexing` |
-| `authentication` | Token management and credential storage                       |
-| `updates`        | Update lifecycle management                                   |
-| `downloader`     | Parallel chunked downloads with resume                        |
-| `indexing`       | File indexing with symbol extraction                          |
-| `mtls`           | Mutual `TLS` for `gRPC` connections                           |
-| `appimage`       | `AppImage` package format support                             |
-| `deb`            | `Debian` package format support                               |
-| `rpm`            | `RPM` package format support                                  |
+| Feature          | Description                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `default`        | Enables `full-services` and `mtls`                                                         |
+| `full-services`  | Enables `authentication`, `updates`, `downloader`, `indexing`                              |
+| `authentication` | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
+| `updates`        | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
+| `downloader`     | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
+| `indexing`       | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
+| `mtls`           | Declared in `Cargo.toml`; no TLS/mTLS code path exists in the crate yet                    |
+| `appimage`       | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/UpdateManager.rs` |
+| `deb`            | Gates Linux `Debian` package handling in `Configuration/Source/Updates/UpdateManager.rs`   |
+| `rpm`            | Gates Linux `RPM` package handling in `Configuration/Source/Updates/UpdateManager.rs`      |
 
 ### Build with Features 📦
 
 ```bash
-# Default features (full-services + `mTLS`)
+# Default features (full-services + mtls)
 cargo build --release
 
-# Minimal daemon (no update/auth/indexing)
+# Without default features
 cargo build --release --no-default-features
 
 # All features
 cargo build --release --all-features
 ```
 
+> [!NOTE]
+>
+> Only `appimage`, `deb`, and `rpm` currently change the compiled code. The
+> `authentication`, `updates`, `downloader`, `indexing`, and `mtls` features are
+> declared for workspace compatibility but are not yet used for `cfg` gating.
+
 ### Key Dependencies 🧩
 
-| Crate / Package          | Purpose                                                                          |
-| ------------------------ | -------------------------------------------------------------------------------- |
-| `tonic` / `prost`        | `gRPC` server and Protocol Buffer code generation                                |
-| **Vine** 🌿              | Local path dependency - `Proto/Air.proto` `gRPC` contracts emitted by `build.rs` |
-| **Common** 🧑🏻‍🏭            | Local path dependency - shared types and abstractions                            |
-| **Mist** 🌫️              | Local path dependency - DNS isolation for HTTP client                            |
-| `reqwest` / `rustls`     | `HTTPS` downloads with `TLS` certificate verification                            |
-| `tokio`                  | Async runtime for concurrent I/O and task scheduling                             |
-| `notify` / `ignore`      | File system event watching for real-time index updates                           |
-| `ring` / `zeroize`       | Cryptographic signing and secure credential storage                              |
-| `tracing`                | Structured `JSON` logging with span propagation                                  |
-| `config` / `toml`        | Configuration file loading with hot-reload support                               |
-| `sysinfo` / `systemstat` | System resource monitoring and health checks                                     |
-| `walkdir` / `ignore`     | Recursive directory traversal for file indexing                                  |
+| Crate / Package                                     | Purpose                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation        |
+| **Vine** 🌿                                         | Workspace `gRPC` protocol layer and transport                   |
+| **Mist** 🌫️                                         | DNS isolation for the HTTP client                               |
+| **Common** 🧑🏻‍🏭                                       | Shared workspace types and abstractions                         |
+| `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking           |
+| **Connective**, **Composite**                       | Build directives and `Element_Assembly!` declaration            |
+| **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`) |
+| **Lexeme**                                          | Local lexeme and template helpers                               |
+| `reqwest`, `rustls`, `tokio-rustls`                 | `HTTPS` downloads with `TLS` certificate verification           |
+| `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
+| `notify`, `ignore`, `walkdir`                       | Filesystem watching and recursive directory traversal           |
+| `ring`, `zeroize`, `subtle`, `sha2`, `md5`          | Cryptographic signing, secure memory, and checksums             |
+| `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
+| `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
+| `config`, `toml`, `json5`, `dirs`                   | Configuration file loading and path discovery                   |
+| `systemstat`                                        | System resource monitoring for health checks                    |
+| `tokio-tungstenite`                                 | WebSocket transport                                             |
 
 ---
 
@@ -779,15 +825,21 @@ cargo build --release --all-features
 **Air** enforces security at multiple layers, isolating sensitive operations
 from the main application process:
 
-| Layer                     | Mechanism                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer |
-| **Network**               | `mTLS` for `gRPC` connections, `Mist` 🌫️ DNS isolation for outbound HTTP          |
-| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation              |
-| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                 |
-| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` before installation       |
-| **Audit Logging**         | Security audit subsystem with severity-classified events                          |
-| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                   |
+| Layer                     | Mechanism                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer     |
+| **Network**               | Loopback-only `gRPC` on `[::1]:50053` and `Mist` 🌫️ DNS isolation for outbound HTTP   |
+| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                  |
+| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                     |
+| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` / `CRC32` before installation |
+| **Audit Logging**         | Security audit subsystem with severity-classified events                              |
+| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                       |
+
+> [!NOTE]
+>
+> `rustls` and `tokio-rustls` are available for outbound HTTPS, but no mTLS
+> layer or `TlsConfig` is implemented in the daemon yet; the `mtls` feature is
+> declared only.
 
 ---
 
@@ -801,7 +853,7 @@ from the main application process:
 | **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
 | **Mist** 🌫️     | Uses DNS isolation for all outbound HTTP requests                                    |
 | **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053    |
-| **Echo** 📣     | StartEcho service initializes Echo task scheduling within the daemon process         |
+| **Common** 🧑🏻‍🏭   | Uses shared workspace types and abstractions                                         |
 
 ---
 
@@ -831,8 +883,6 @@ from the main application process:
   [GitHub](https://github.com/CodeEditorLand/Cocoon)
 - **Grove** 🌳 - `Rust`/`WASM` extension host -
   [GitHub](https://github.com/CodeEditorLand/Grove)
-- **Echo** 📣 - Task scheduler -
-  [GitHub](https://github.com/CodeEditorLand/Echo)
 - **Common** 🧑🏻‍🏭 - Shared types and abstractions -
   [GitHub](https://github.com/CodeEditorLand/Common)
 
