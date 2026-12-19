@@ -1,24 +1,31 @@
-//! # HealthCheck::Enum: how serious a warning is
+//! # HealthCheck::WarningSeverity: how serious a warning is
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Low, medium, high and critical, for a single health warning.
+//! - `Enum { Low, Medium, High, Critical }`: the four severity levels of one
+//!   health warning.
+//! - `MUST NOT` merge severities into a single warning bucket: each level is
+//!   a distinct variant (mechanism: enum type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A single "warning" bucket: low and critical stay distinguishable, so no
-//!   caller can treat them alike by accident.
+//! - Orders severity only; it carries no threshold and nothing here decides
+//!   which level a warning receives.
 
 use serde::{Deserialize, Serialize};
 
-/// Warning severity levels
+/// Severity level of one health warning.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// Minor pressure that needs no immediate action.
 	Low,
 
+	/// Pressure worth watching.
 	Medium,
 
+	/// Pressure that needs attention.
 	High,
 
+	/// Pressure that needs immediate action.
 	Critical,
 }

@@ -1,20 +1,42 @@
 //! # HealthCheck::HealthCheckManager: the health registry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything Air knows about service health: the current status per service,
-//! the history of checks that produced it, the recovery actions configured for
-//! those services, and the thresholds they run under.
+//! - `HealthCheckManager::new(<Config>) -> Self`: registry with an empty
+//!   status map, history and recovery-action map, and the given or default
+//!   configuration.
+//! - `RegisterService(&self, <Name>, <Level>) -> Result<()>`: inserts the
+//!   service as `Unknown` with failure count 0.
+//! - `CheckService(&self, <Name>) -> Result<HealthStatus>`: runs the named
+//!   service's probe under a 10 s timeout, updates the status, appends a
+//!   history record, triggers recovery when enabled and returns the status.
+//! - `GetOverallHealth(&self) -> HealthStatus`: `Unhealthy` if any service is,
+//!   else `Degraded` if any is, else `Healthy` if any is, else `Unknown`.
+//! - `GetHealthHistory(&self, <Service>, <Limit>) -> Vec<HealthCheckRecord>`:
+//!   newest-first records, optionally filtered and limited.
+//! - `GetHealthStatistics(&self) -> HealthStatistics`: status counts plus the
+//!   average response time and healthy-record percentage over history.
+//! - `MUST` record every check that updates a service in `HealthHistory`
+//!   (mechanism: `RecordHealthCheck` after `UpdateServiceHealth`).
+//! - `MUST NOT` grow history past `HistoryRetention`: one oldest record is
+//!   removed per append (mechanism: the trim in `RecordHealthCheck`).
+//! - Refuses a check for an unregistered service: `UpdateServiceHealth`
+//!   returns `Internal` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A status without a trail: every check appends to `HealthHistory`, so a
-//!   service's current state can be traced to the checks that produced it.
-//! - An unbounded history: `HistoryRetention` trims the record list, so a
-//!   long-running daemon does not grow its memory with every check it ever ran.
-//! - A recovery nobody configured: only services present in `RecoveryActions`
-//!   are acted on, so the manager never invents a remedy for a service no rule
-//!   covers.
+//! - The per-service probes are stubs: each sleeps 20-60 ms and compares the
+//!   elapsed time with a hard-coded threshold, so a registered service
+//!   reports `Healthy` unless the sleep is delayed. The configuration's
+//!   `ResponseTimeThresholdMs` is used only for recovery decisions.
+//! - Recovery is dispatched by hard-coded service-name match
+//!   (`authentication`, `updates`, `downloader`, `indexing`, `grpc`,
+//!   `connections`). The registered `RecoveryActions`, and the
+//!   `RecoveryTrigger` and `RecoveryActionType` values, are never consulted;
+//!   the restart functions only log.
+//! - `HandleCriticalAlerts` and `HandleResponseTimeRecovery` only log.
+//! - `GetHealthStatistics` divides by the history length, so records with no
+//!   measured response time still count toward the average denominator.
 
 use std::sync::Arc;
 
@@ -32,7 +54,7 @@ use super::{
 	ServiceHealth::Struct as ServiceHealth,
 };
 
-/// Health check manager
+/// Health check manager: status map, history, recovery rules and thresholds.
 #[derive(Debug)]
 pub struct HealthCheckManager {
 	/// Service health status
@@ -41,7 +63,7 @@ pub struct HealthCheckManager {
 	/// Health check history
 	HealthHistory:Arc<RwLock<Vec<HealthCheckRecord>>>,
 
-	/// Recovery actions
+	/// Recovery actions, keyed by action name; stored but not consulted
 	RecoveryActions:Arc<BBTreeMap<String, RecoveryAction>>,
 
 	/// Health check configuration
@@ -49,7 +71,8 @@ pub struct HealthCheckManager {
 }
 
 impl HealthCheckManager {
-	/// Create a new HealthCheckManager instance
+	/// Create a manager with empty maps and history and `config` (or
+	/// `HealthCheckConfig::default()` when `None`).
 	pub fn new(config:Option<HealthCheckConfig>) -> Self {
 		Self {
 			HealthHistory:Arc::new(RwLock::new(Vec::new())),
@@ -62,7 +85,12 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Register a service for health monitoring
+	/// Insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0
+	/// and no recorded time.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn RegisterService(
 		&self,
 
@@ -94,11 +122,21 @@ impl HealthCheckManager {
 		Ok(())
 	}
 
-	/// Perform health check for a service
+	/// Run the probe for `ServiceName` under a 10 s timeout, update the
+	/// service status, append a history record, trigger recovery when
+	/// `EnableAutoRecovery` is on and log critical alerts.
+	///
+	/// An unknown service name yields `Unhealthy` with an `Unknown service`
+	/// message and then fails in `UpdateServiceHealth` because it is not
+	/// registered.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `ServiceName` is not registered.
 	pub async fn CheckService(&self, ServiceName:&str) -> Result<HealthStatus> {
 		let StartTime = Utility::CurrentTimestamp();
 
-		// Perform service-specific health check with timeout
+		// Probe with a 10 s timeout
 		let CheckTimeout = tokio::time::Duration::from_secs(10);
 
 		let (status, ErrorMessage) =
@@ -172,7 +210,8 @@ impl HealthCheckManager {
 		Ok(status)
 	}
 
-	/// Check authentication service health
+	/// Probe the authentication service: sleeps 50 ms and reports `Degraded`
+	/// above 1000 ms elapsed, `Healthy` otherwise.
 	async fn CheckAuthenticationService(
 		&self,
 	) -> (HealthStatus, Option<String>) {
@@ -181,21 +220,9 @@ impl HealthCheckManager {
 			"[HealthCheck] Checking authentication service health"
 		);
 
-		// Check if authentication service process is running
-		// This would typically check for a process or socket
-		// For now, we simulate a check
-
 		let start = std::time::Instant::now();
 
-		// Simulate authentication service health check
-		// In production, this would:
-		// 1. Check if authentication service process is running
-		// 2. Verify authentication endpoint is responsive
-		// 3. Test authentication with a test token
-		// 4. Verify token store is accessible
-		// 5. Check authentication database connectivity
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
 
 		let elapsed = start.elapsed();
@@ -216,21 +243,14 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Check updates service health
+	/// Probe the updates service: sleeps 30 ms and reports `Degraded` above
+	/// 500 ms elapsed, `Healthy` otherwise.
 	async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking updates service health");
 
 		let start = std::time::Instant::now();
 
-		// Simulate updates service health check
-		// In production, this would:
-		// 1. Check if updates service process is running
-		// 2. Verify update endpoint connectivity
-		// 3. Check update server availability
-		// 4. Verify update cache integrity
-		// 5. Check for pending updates
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(30)).await;
 
 		let elapsed = start.elapsed();
@@ -251,7 +271,8 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Check downloader service health
+	/// Probe the downloader service: sleeps 40 ms and reports `Degraded` above
+	/// 1000 ms elapsed, `Healthy` otherwise.
 	async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
@@ -260,16 +281,7 @@ impl HealthCheckManager {
 
 		let start = std::time::Instant::now();
 
-		// Simulate downloader service health check
-		// In production, this would:
-		// 1. Check if downloader service process is running
-		// 2. Verify download queue status
-		// 3. Check active download count
-		// 4. Verify download directory accessibility
-		// 5. Check download bandwidth usage
-		// 6. Verify progress tracking
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(40)).await;
 
 		let elapsed = start.elapsed();
@@ -290,22 +302,14 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Check indexing service health
+	/// Probe the indexing service: sleeps 60 ms and reports `Degraded` above
+	/// 500 ms elapsed, `Healthy` otherwise.
 	async fn CheckIndexingService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking indexing service health");
 
 		let start = std::time::Instant::now();
 
-		// Simulate indexing service health check
-		// In production, this would:
-		// 1. Check if indexing service process is running
-		// 2. Verify index database status
-		// 3. Check active indexing jobs
-		// 4. Verify index integrity
-		// 5. Check index size and growth
-		// 6. Verify search functionality
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(60)).await;
 
 		let elapsed = start.elapsed();
@@ -326,22 +330,14 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Check gRPC service health
+	/// Probe the gRPC service: sleeps 20 ms and reports `Degraded` above
+	/// 200 ms elapsed, `Healthy` otherwise.
 	async fn CheckgRPCService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking gRPC service health");
 
 		let start = std::time::Instant::now();
 
-		// Simulate gRPC service health check
-		// In production, this would:
-		// 1. Check if gRPC server process is running
-		// 2. Verify gRPC port is listening
-		// 3. Perform a gRPC health check request
-		// 4. Check active gRPC connections
-		// 5. Verify gRPC TLS configuration (if applicable)
-		// 6. Test gRPC endpoint responsiveness
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(20)).await;
 
 		let elapsed = start.elapsed();
@@ -362,7 +358,8 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Check connections service health
+	/// Probe the connections service: sleeps 35 ms and reports `Degraded`
+	/// above 300 ms elapsed, `Healthy` otherwise.
 	async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
@@ -371,16 +368,7 @@ impl HealthCheckManager {
 
 		let start = std::time::Instant::now();
 
-		// Simulate connections service health check
-		// In production, this would:
-		// 1. Check if connections service process is running
-		// 2. Verify active connection count
-		// 3. Check connection pool status
-		// 4. Verify connection health metrics
-		// 5. Check for stuck connections
-		// 6. Verify connection timeouts
-
-		// Simulate check delay
+		// Stub probe: the delay stands in for a real check.
 		tokio::time::sleep(tokio::time::Duration::from_millis(35)).await;
 
 		let elapsed = start.elapsed();
@@ -401,7 +389,14 @@ impl HealthCheckManager {
 		(HealthStatus::Healthy, None)
 	}
 
-	/// Update service health status
+	/// Write `status`, the check time and `ResponseTime` into the service
+	/// entry. `Healthy` resets `FailureCount` and `ErrorMessage` and stamps
+	/// `LastSuccess`; `Degraded` and `Unhealthy` increment `FailureCount` and
+	/// store the error; `Unknown` keeps the previous counters.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `ServiceName` is not registered.
 	async fn UpdateServiceHealth(
 		&self,
 
@@ -462,7 +457,8 @@ impl HealthCheckManager {
 		Ok(())
 	}
 
-	/// Record health check in history
+	/// Append a record with the current timestamp and drop the oldest entry
+	/// when the list exceeds `HistoryRetention`.
 	async fn RecordHealthCheck(
 		&self,
 
@@ -496,7 +492,10 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Trigger recovery actions if needed
+	/// Read the service's failure count and last response time; start
+	/// `PerformRecoveryAction` when the count reaches
+	/// `ConsecutiveFailuresThreshold`, and `HandleResponseTimeRecovery` when
+	/// the response time exceeds `ResponseTimeThresholdMs`.
 	async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
 		let Snapshot =
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
@@ -542,7 +541,8 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Handle response time-based recovery
+	/// Log a response-time warning, with different text for `grpc`,
+	/// `connections` and other services. No recovery is performed.
 	async fn HandleResponseTimeRecovery(
 		&self,
 
@@ -565,11 +565,6 @@ impl HealthCheckManager {
 					 gRPC server for {}",
 					ServiceName
 				);
-
-				// In production, this might:
-				// - Adjust connection pool sizes
-				// - Clear connection caches
-				// - Trigger connection rebalancing
 			},
 
 			"connections" => {
@@ -579,11 +574,6 @@ impl HealthCheckManager {
 					 connections for {}",
 					ServiceName
 				);
-
-				// In production, this might:
-				// - Clear idle connections
-				// - Adjust connection timeouts
-				// - Trigger connection pool refresh
 			},
 
 			_ => {
@@ -597,7 +587,7 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Handle critical health alerts
+	/// Log a critical warning when `status` is `Unhealthy`.
 	async fn HandleCriticalAlerts(
 		&self,
 
@@ -612,16 +602,13 @@ impl HealthCheckManager {
 				 immediate attention required",
 				ServiceName
 			);
-
-			// In production, this would:
-			// - Send alerts to monitoring systems (Mountain)
-			// - Send notifications to administrators
-			// - Create incident tickets
-			// - Trigger automated escalation procedures
 		}
 	}
 
-	/// Perform recovery action for a service
+	/// Run the hard-coded recovery function for `ServiceName` under
+	/// `RecoveryTimeoutSec`, logging success, failure or timeout.
+	///
+	/// An unknown service name logs a warning and succeeds.
 	async fn PerformRecoveryAction(&self, ServiceName:&str) {
 		dev_log!(
 			"lifecycle",
@@ -683,67 +670,93 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Restart authentication service
+	/// Log that the authentication service would be restarted and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn RestartAuthenticationService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting authentication service"
-		); // In production, this would signal the authentication service to restart
+		);
 
 		Ok(())
 	}
 
-	/// Restart updates service
+	/// Log that the updates service would be restarted and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn RestartUpdatesService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting updates service"
-		); // In production, this would signal the updates service to restart
+		);
 
 		Ok(())
 	}
 
-	/// Restart downloader service
+	/// Log that the downloader service would be restarted and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn RestartDownloaderService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting downloader service"
-		); // In production, this would signal the downloader service to restart
+		);
 
 		Ok(())
 	}
 
-	/// Restart indexing service
+	/// Log that the indexing service would be restarted and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn RestartIndexingService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting indexing service"
-		); // In production, this would signal the indexing service to restart
+		);
 
 		Ok(())
 	}
 
-	/// Restart gRPC service
+	/// Log that the gRPC server would be restarted and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn RestartgRPCService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting gRPC server"
-		); // In production, this would gracefully restart the gRPC server
+		);
 
 		Ok(())
 	}
 
-	/// Reset connections service
+	/// Log that the connections service would be reset and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
 	async fn ResetConnectionsService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Resetting connections service"
-		); // In production, this would reset connection pools and re-establish connections
+		);
 
 		Ok(())
 	}
 
-	/// Get overall daemon health status
+	/// Return `Unhealthy` when any service is unhealthy, else `Degraded` when
+	/// any is degraded, else `Healthy` when any is healthy, else `Unknown`.
+	/// `Unknown` services are ignored.
 	pub async fn GetOverallHealth(&self) -> HealthStatus {
 		let mut HealthyCount = 0;
 
@@ -777,7 +790,7 @@ impl HealthCheckManager {
 		}
 	}
 
-	/// Get service health status
+	/// Clone the stored status for `service_name`, if registered.
 	pub async fn GetServiceHealth(
 		&self,
 
@@ -786,7 +799,8 @@ impl HealthCheckManager {
 		self.ServiceHealth.get_cloned(service_name)
 	}
 
-	/// Get health check history
+	/// Return history records newest first, filtered to `service_name` when
+	/// given and truncated to `limit` when given.
 	pub async fn GetHealthHistory(
 		&self,
 
@@ -823,7 +837,12 @@ impl HealthCheckManager {
 		FilteredHistory
 	}
 
-	/// Register a recovery action
+	/// Store `action` in the recovery-action map under `action.Name`. The
+	/// recovery path does not read this map.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn RegisterRecoveryAction(
 		&self,
 
@@ -834,7 +853,11 @@ impl HealthCheckManager {
 		Ok(())
 	}
 
-	/// Get health statistics
+	/// Count services by status and compute `AverageResponseTimeMs` and
+	/// `SuccessRate` from the history. `TotalChecks` is the history length;
+	/// the average divides by that length even for records with
+	/// `ResponseTimeMs` `None`, and `SuccessRate` is the percentage of
+	/// `Healthy` records.
 	pub async fn GetHealthStatistics(&self) -> HealthStatistics {
 		let history = self.HealthHistory.read().await;
 

@@ -1,17 +1,47 @@
 //! # Air::Configuration::HotReload: live configuration reload
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Watches the configuration file and handles `SIGHUP`/`SIGUSR1`/`SIGUSR2`
-//! to reload configuration with validation, atomic swap, automatic rollback
-//! on validation failure, change history, retry with backoff and subscriber
-//! notifications.
+//! - `ConfigHotReload::New(<ConfigPath>, <InitialConfig>) -> Result<Self>`:
+//!   stores the initial configuration, hashes it and starts the reload
+//!   request processor.
+//! - `Reload(&self) -> Result<()>`: re-reads the file, validates with every
+//!   registered validator (higher `priority` first), returns early when the
+//!   hash is unchanged, otherwise swaps the active configuration, records the
+//!   diff and broadcasts a `ConfigChangeEvent`; retries up to `max_retries`
+//!   with exponential backoff, then rolls back when auto-rollback is on.
+//! - `Rollback(&self) -> Result<()>`: validates the previous configuration,
+//!   makes it active again, records the rollback and broadcasts an event.
+//! - `SetValue(&self, <Path>, <Value>) -> Result<()>`: changes one known
+//!   dotted path, validates, writes the file and calls `Reload`.
+//! - `GetValue(&self, <Path>) -> Result<Value>`: reads a dotted path, matching
+//!   serde field names through `ToPathSegment`.
+//! - `SubscribeChanges(&self) -> Receiver<ConfigChangeEvent>`: broadcast
+//!   receiver for change events.
+//! - `EnableFileWatching(&mut self) -> Result<()>`: watches the configuration
+//!   directory and sends `ReloadRequest::FileChange` when the file changes.
+//! - `MUST` validate a candidate configuration before it becomes active
+//!   (mechanism: `ValidateConfig` in `AttemptReload`).
+//! - `MUST NOT` swap in an unchanged configuration: an equal hash returns
+//!   early (mechanism: `ComputeHash` comparison).
+//! - Refuses an unknown dotted path in `SetValue` (mechanism: `Result` from
+//!   `SetConfigValue`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid configuration: rolled back to the last valid state; parse errors
-//!   keep the current configuration; failed reloads degrade gracefully rather
-//!   than stopping the daemon.
+//! - No signal handler lives here: `ReloadRequest::Signal` is only a request
+//!   variant. The processor spawned by `New` debounces and logs each request
+//!   without calling `Reload`, so `TriggerReload` has no effect beyond that
+//!   log.
+//! - `SetDebounceDelay` only logs; `debounce_delay` is fixed at 500 ms.
+//! - `SetValue` writes the file before reloading, so a failed reload leaves
+//!   the file changed.
+//! - `ComputeChanges` reports only keys present in the new configuration;
+//!   removed fields are not recorded.
+//! - History is capped at 1000 records.
+//! - The validators here are narrower than `ConfigurationManager`: they check
+//!   `..` only, not empty paths or NUL bytes, and the downloader ranges are
+//!   checked only when `Enabled`.
 
 use std::{
 	path::{Path, PathBuf},
@@ -46,7 +76,7 @@ use crate::{
 // Configuration Hot-Reload Manager
 // =============================================================================
 
-/// Configuration hot-reload manager with file watching and validation
+/// Configuration hot-reload manager with file watching and validation.
 pub struct ConfigHotReload {
 	/// Current active configuration
 	active_config:Arc<RwLock<Struct>>,
@@ -103,86 +133,110 @@ pub struct ConfigHotReload {
 	auto_rollback_enabled:Arc<RwLock<bool>>,
 }
 
-/// Configuration change event for subscribers
+/// Configuration change event for subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigChangeEvent {
+	/// When the event was produced.
 	pub timestamp:DateTime<Utc>,
 
+	/// Hash of the configuration before the change, when known.
 	pub old_config_hash:Option<String>,
 
+	/// Hash of the configuration after the change.
 	pub new_config_hash:String,
 
+	/// Field-level changes; empty for a rollback.
 	pub changes:Vec<ConfigChange>,
 
+	/// Whether the change was applied.
 	pub success:bool,
 }
 
-/// Reload request from external sources
+/// Reload request from external sources.
 pub enum ReloadRequest {
-	/// Manual reload request
+	/// Manual reload request.
 	Manual,
 
-	/// Signal-based reload (SIGHUP)
+	/// Signal-triggered reload request (for example `SIGHUP`).
 	Signal,
 
-	/// File change detected
+	/// File change detected.
 	FileChange,
 
-	/// Periodic health check reload
+	/// Periodic health check reload.
 	Periodic,
 }
 
-/// Reload statistics for monitoring
+/// Reload statistics for monitoring.
 #[derive(Debug, Clone, Default)]
 pub struct ReloadStats {
+	/// Every `Reload` call, including retries inside one call.
 	total_attempts:u64,
 
+	/// Reloads that succeeded.
 	successful_reloads:u64,
 
+	/// Reloads that exhausted their retries.
 	failed_reloads:u64,
 
+	/// Validator rejections.
 	validation_errors:u64,
 
+	/// Read or parse failures.
 	parse_errors:u64,
 
+	/// Rollbacks performed.
 	rollback_attempts:u64,
 
+	/// Last error message recorded.
 	last_error:Option<String>,
 }
 
-/// Configuration change record
+/// Configuration change record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigChangeRecord {
+	/// When the change happened.
 	pub timestamp:DateTime<Utc>,
 
+	/// Field-level changes; empty for a rollback.
 	pub changes:Vec<ConfigChange>,
 
+	/// Whether the configuration was validated.
 	pub validated:bool,
 
+	/// `Reload` or `Rollback`.
 	pub reason:String,
 
+	/// Whether a rollback was performed.
 	pub rollback_performed:bool,
 }
 
-/// Individual configuration change
+/// Individual configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigChange {
+	/// Dotted snake_case path of the changed field.
 	pub path:String,
 
+	/// Value before the change; `Null` when the field is new.
 	pub old_value:serde_json::Value,
 
+	/// Value after the change.
 	pub new_value:serde_json::Value,
 }
 
-/// Configuration validation trait
+/// Configuration validation trait.
 pub trait ConfigValidator: Send + Sync {
-	/// Validate a configuration
+	/// Validate a configuration.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` describing the rejected field.
 	fn validate(&self, config:&Struct) -> Result<()>;
 
-	/// Get validator name
+	/// Validator name, used in logs and error messages.
 	fn name(&self) -> &str;
 
-	/// Get priority (higher validators run first)
+	/// Priority; higher validators run first.
 	fn priority(&self) -> u32 { 0 }
 }
 
@@ -190,7 +244,8 @@ pub trait ConfigValidator: Send + Sync {
 // Configuration Validators
 // =============================================================================
 
-/// Validator for gRPC configuration
+/// Validator for the gRPC section: bind address form, `MaxConnections` in
+/// `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`.
 pub struct gRPCConfigValidator;
 
 impl ConfigValidator for gRPCConfigValidator {
@@ -241,7 +296,9 @@ impl ConfigValidator for gRPCConfigValidator {
 	}
 }
 
-/// Validator for authentication configuration
+/// Validator for the authentication section: credentials path non-empty and
+/// free of `..` when enabled; `TokenExpirationHours` in `[1, 8760]` and
+/// `MaxSessions` in `[1, 1000]`.
 pub struct AuthConfigValidator;
 
 impl ConfigValidator for AuthConfigValidator {
@@ -295,7 +352,8 @@ impl ConfigValidator for AuthConfigValidator {
 	}
 }
 
-/// Validator for update configuration
+/// Validator for the updates section: an `https://` server URL that parses
+/// when enabled, and `CheckIntervalHours` in `[1, 168]`.
 pub struct UpdateConfigValidator;
 
 impl ConfigValidator for UpdateConfigValidator {
@@ -349,7 +407,9 @@ impl ConfigValidator for UpdateConfigValidator {
 	}
 }
 
-/// Validator for downloader configuration
+/// Validator for the downloader section when `Enabled`: cache directory
+/// non-empty and free of `..`, `MaxConcurrentDownloads` in `[1, 50]`,
+/// `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10.
 pub struct DownloadConfigValidator;
 
 impl ConfigValidator for DownloadConfigValidator {
@@ -410,7 +470,9 @@ impl ConfigValidator for DownloadConfigValidator {
 	}
 }
 
-/// Validator for indexing configuration
+/// Validator for the indexing section when `Enabled`: index directory
+/// non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
+/// `[1, 1024]` and `UpdateIntervalMinutes` in `[1, 1440]`.
 pub struct IndexingConfigValidator;
 
 impl ConfigValidator for IndexingConfigValidator {
@@ -472,7 +534,8 @@ impl ConfigValidator for IndexingConfigValidator {
 	}
 }
 
-/// Validator for logging configuration
+/// Validator for the logging section: `Level` in `trace|debug|info|warn|error`,
+/// `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`.
 pub struct LoggingConfigValidator;
 
 impl ConfigValidator for LoggingConfigValidator {
@@ -516,7 +579,9 @@ impl ConfigValidator for LoggingConfigValidator {
 	}
 }
 
-/// Validator for performance configuration
+/// Validator for the performance section: `MemoryLimitMb` in `[64, 16384]`,
+/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
+/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
 pub struct PerformanceConfigValidator;
 
 impl ConfigValidator for PerformanceConfigValidator {
@@ -576,16 +641,17 @@ impl ConfigValidator for PerformanceConfigValidator {
 // =============================================================================
 
 impl ConfigHotReload {
-	/// Create a new hot-reload manager
+	/// Create a hot-reload manager for `config_path` with `initial_config`
+	/// active, the default validator chain registered, auto-rollback on,
+	/// `max_retries` 3 and a 1 s retry delay.
 	///
-	/// # Arguments
+	/// Starts the reload request processor and records the initial
+	/// configuration hash.
 	///
-	/// * `config_path` - Path to the configuration file to monitor
-	/// * `initial_config` - Initial configuration to load
+	/// # Errors
 	///
-	/// # Returns
-	///
-	/// New ConfigHotReload instance with validation chain initialized
+	/// Returns `AirError::Configuration` when the initial configuration cannot
+	/// be hashed.
 	pub async fn New(
 		config_path:PathBuf,
 
@@ -647,7 +713,8 @@ impl ConfigHotReload {
 		Ok(manager)
 	}
 
-	/// Get the default set of validators
+	/// Return the seven built-in validators: gRPC, auth, update, downloader,
+	/// indexing, logging and performance.
 	fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
 		vec![
 			Box::new(gRPCConfigValidator),
@@ -660,7 +727,14 @@ impl ConfigHotReload {
 		]
 	}
 
-	/// Enable file watching for configuration changes
+	/// Watch the configuration file's parent directory (or the path itself
+	/// when it is not a file) and send `ReloadRequest::FileChange` for every
+	/// non-access event naming the file. Sets `enabled` to true.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the watcher cannot be created or
+	/// the path cannot be watched.
 	pub async fn EnableFileWatching(&mut self) -> Result<()> {
 		dev_log!(
 			"config",
@@ -742,7 +816,11 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Disable file watching
+	/// Set `enabled` to false and drop the watcher, if any.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn DisableFileWatching(&mut self) -> Result<()> {
 		*self.enabled.write().await = false;
 
@@ -759,7 +837,9 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Start the reload request processor
+	/// Spawn the task that drains `reload_rx`: when enabled it debounces
+	/// requests by 500 ms and logs which kind arrived. It does not call
+	/// `Reload`.
 	fn StartReloadProcessor(
 		&self,
 
@@ -827,7 +907,16 @@ impl ConfigHotReload {
 		});
 	}
 
-	/// Reload configuration from file with retry logic and rollback support
+	/// Reload the configuration from `config_path`, retrying up to
+	/// `max_retries` times with exponential backoff, then rolling back when
+	/// auto-rollback is on. On success updates `last_reload`,
+	/// `last_reload_duration` and the statistics.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when hot-reload is disabled or every
+	/// attempt fails; the last attempt's error is returned after the rollback
+	/// attempt.
 	pub async fn Reload(&self) -> Result<()> {
 		dev_log!(
 			"config",
@@ -936,7 +1025,14 @@ impl ConfigHotReload {
 		Err(error)
 	}
 
-	/// Attempt to reload configuration (single attempt)
+	/// Perform one reload attempt: read and parse the file, validate it,
+	/// compare its hash with the active one, then swap, record the change and
+	/// broadcast the event. Read and parse failures increment `parse_errors`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the file cannot be read or
+	/// parsed, validation fails, hashing fails or a status update fails.
 	async fn AttemptReload(&self) -> Result<()> {
 		// Load new configuration
 		let content = A!(Take_Ok(
@@ -1047,10 +1143,21 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Reload and validate configuration (alias for Reload)
+	/// Call `Reload`; kept as a separate name for callers that expect a
+	/// reload-and-validate entry point.
+	///
+	/// # Errors
+	///
+	/// Propagates `Reload`'s error.
 	pub async fn ReloadAndValidate(&self) -> Result<()> { self.Reload().await }
 
-	/// Trigger a manual reload
+	/// Send `ReloadRequest::Manual` to the request channel.
+	///
+	/// The request processor only logs it; this does not itself reload.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the request channel is closed.
 	pub async fn TriggerReload(&self) -> Result<()> {
 		self.reload_tx.send(ReloadRequest::Manual).await.map_err(|e| {
 			AirError::Configuration(format!("Failed to trigger reload: {}", e))
@@ -1059,7 +1166,13 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Validate configuration using all registered validators
+	/// Run every registered validator against `config` in descending
+	/// `priority` order, stopping at the first error and incrementing
+	/// `validation_errors`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` as `<validator name>: <error>`.
 	async fn ValidateConfig(&self, config:&Struct) -> Result<()> {
 		let validators = self.validators.read().await;
 
@@ -1109,7 +1222,8 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Register a custom validator
+	/// Append a validator to the chain; it runs on the next validation in
+	/// priority order.
 	pub async fn RegisterValidator(&self, validator:Box<dyn ConfigValidator>) {
 		let mut validators = self.validators.write().await;
 
@@ -1122,7 +1236,14 @@ impl ConfigHotReload {
 		);
 	}
 
-	/// Rollback to previous configuration
+	/// Re-validate `previous_config`, make it active, record a rollback entry
+	/// with empty changes and broadcast the event. Increments
+	/// `rollback_attempts`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when there is no previous
+	/// configuration, its validation fails, or hashing fails.
 	pub async fn Rollback(&self) -> Result<()> {
 		let previous = {
 			let prev = self.previous_config.read().await.clone();
@@ -1192,19 +1313,28 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Get current configuration
+	/// Clone the active configuration.
 	pub async fn GetConfig(&self) -> Struct {
 		self.active_config.read().await.clone()
 	}
 
-	/// Get current configuration (read-only, non-copying)
+	/// Borrow the active configuration through a read guard.
 	pub async fn GetConfigRef(
 		&self,
 	) -> tokio::sync::RwLockReadGuard<'_, Struct> {
 		self.active_config.read().await
 	}
 
-	/// Set configuration value by path (e.g., "grpc.bind_address")
+	/// Set the dotted path `path` to `value` in a copy of the active
+	/// configuration, validate it, write the file and call `Reload`.
+	///
+	/// Only the paths handled by `SetConfigValue` are accepted.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an unknown path, an unparseable
+	/// value, failed validation, serialisation or write failure, or a failed
+	/// reload.
 	pub async fn SetValue(&self, path:&str, value:&str) -> Result<()> {
 		let mut config = self.GetConfig().await;
 
@@ -1275,7 +1405,14 @@ impl ConfigHotReload {
 		out
 	}
 
-	/// Get a nested configuration value by its dotted path
+	/// Read the nested value at dotted `path` from the active configuration.
+	/// Each path segment is matched against serde field names through
+	/// `ToPathSegment`, so `grpc.bind_address` finds `gRPC.BindAddress`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when serialisation fails or a segment
+	/// names no key.
 	pub async fn GetValue(&self, path:&str) -> Result<serde_json::Value> {
 		let config = self.active_config.read().await;
 
@@ -1307,7 +1444,13 @@ impl ConfigHotReload {
 		Ok(current)
 	}
 
-	/// Set a nested configuration value
+	/// Set one of the known dotted paths on `config`, parsing booleans and
+	/// integers from `value`. `logging.level` is lower-cased.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an unknown path or an
+	/// unparseable value.
 	fn SetConfigValue(config:&mut Struct, path:&str, value:&str) -> Result<()> {
 		let parts:Vec<&str> = path.split('.').collect();
 
@@ -1401,7 +1544,7 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Compute configuration changes
+	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
 	fn ComputeChanges(&self, old:&Struct, new:&Struct) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
@@ -1414,7 +1557,9 @@ impl ConfigHotReload {
 		changes
 	}
 
-	/// Recursively diff JSON objects
+	/// Walk the new JSON object against the old one, recording changed or
+	/// added leaves under a dotted snake_case `prefix`. Keys present only in
+	/// `old` are not reported.
 	fn DiffJSON(
 		prefix:&str,
 
@@ -1471,7 +1616,8 @@ impl ConfigHotReload {
 		}
 	}
 
-	/// Get change history
+	/// Return the change history, newest first, limited to `limit` entries
+	/// when given.
 	pub async fn GetChangeHistory(
 		&self,
 
@@ -1486,25 +1632,25 @@ impl ConfigHotReload {
 		}
 	}
 
-	/// Get last reload timestamp
+	/// Return when the last successful reload completed, if any.
 	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {
 		*self.last_reload.read().await
 	}
 
-	/// Get last reload duration
+	/// Return how long the last successful reload took, if any.
 	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {
 		*self.last_reload_duration.read().await
 	}
 
-	/// Get reload statistics
+	/// Clone the current reload statistics.
 	pub async fn GetStats(&self) -> ReloadStats {
 		self.stats.read().await.clone()
 	}
 
-	/// Check if hot-reload is enabled
+	/// Whether hot-reload is enabled.
 	pub async fn IsEnabled(&self) -> bool { *self.enabled.read().await }
 
-	/// Set whether auto-rollback is enabled
+	/// Set whether a failed reload attempts `Rollback`.
 	pub async fn SetAutoRollback(&self, enabled:bool) {
 		*self.auto_rollback_enabled.write().await = enabled;
 		dev_log!(
@@ -1514,25 +1660,26 @@ impl ConfigHotReload {
 		);
 	}
 
-	/// Get configuration change event receiver
-	///
-	/// Subscribes to configuration change notifications
+	/// Subscribe to configuration change notifications.
 	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {
 		self.change_sender.subscribe()
 	}
 
-	/// Get configuration path
+	/// Return the path of the watched configuration file.
 	pub fn GetConfigPath(&self) -> &Path { &self.config_path }
 
-	/// Set debounce delay
+	/// Log the requested debounce delay. The field is not mutated: the
+	/// processor captured its value when it was spawned, so changing it would
+	/// need shared state.
 	pub async fn SetDebounceDelay(&self, delay:Duration) {
-		// For now, just log that debounce delay would be changed
-		// In a proper implementation, we'd make debounce_delay mutable or use
-		// Arc<RwLock<Duration>>
 		dev_log!("config", "[HotReload] Debounce delay set to {:?}", delay);
 	}
 }
 
+/// Manager creation leaves `GetLastReload` unset; `GetValue` resolves
+/// `grpc.bind_address` against the serde field names; validators run in
+/// descending priority; and `ComputeChanges` reports a changed
+/// `grpc.bind_address`.
 #[cfg(test)]
 mod Test {
 	use tempfile::NamedTempFile;
@@ -1540,6 +1687,7 @@ mod Test {
 	use crate::Configuration::AirConfiguration;
 	use super::*;
 
+	/// Assert a fresh manager has no last-reload timestamp.
 	#[tokio::test]
 	async fn test_config_hot_reload_creation() {
 		let config = AirConfiguration::Struct::default();
@@ -1560,6 +1708,8 @@ mod Test {
 		);
 	}
 
+	/// Assert `GetValue("grpc.bind_address")` returns the default bind
+	/// address from the written file.
 	#[tokio::test]
 	async fn test_get_set_value() {
 		let config = AirConfiguration::Struct::default();
@@ -1583,6 +1733,8 @@ mod Test {
 		assert_eq!(value, "[::1]:50053");
 	}
 
+	/// Assert the gRPC validator outranks the auth validator, which outranks
+	/// the performance validator.
 	#[tokio::test]
 	async fn test_validator_priority() {
 		let auth = AuthConfigValidator;
@@ -1592,6 +1744,8 @@ mod Test {
 		assert!(auth.priority() > PerformanceConfigValidator.priority());
 	}
 
+	/// Assert changing the bind address yields a `grpc.bind_address` change
+	/// entry.
 	#[tokio::test]
 	async fn test_compute_changes() {
 		let config = AirConfiguration::Struct::default();

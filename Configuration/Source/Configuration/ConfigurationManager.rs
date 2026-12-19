@@ -1,24 +1,51 @@
 //! # Configuration::ConfigurationManager: Air's configuration lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Loads, validates, saves and rolls back Air's configuration. It also supplies
-//! the supporting pieces: profile defaults, path expansion, a content hash for
-//! comparison, JSON import and export, and the environment-variable mappings a
-//! configuration implies. The free functions at the foot of the file delegate
-//! to the same methods for callers that do not hold a manager.
+//! - `Struct::New(<ConfigPath>) -> Result<Struct>`: manager with backup on
+//!   and environment prefix `AIR_`; `NewWithSettings` sets both explicitly.
+//! - `LoadConfiguration(&self) -> Result<AirConfig>`: code defaults, then the
+//!   TOML file when present, then environment overrides, then
+//!   `SchemaValidate` and `ValidateConfiguration`.
+//! - `SaveConfiguration(&self, <Config>) -> Result<()>`: validates, backs up
+//!   an existing file when backup is on, writes a `.tmp` sibling and renames
+//!   it over the config path.
+//! - `RollbackConfiguration(&self) -> Result<PathBuf>`: copies the most
+//!   recently modified file in `.ConfigBackups` over the config path and
+//!   returns that backup's path.
+//! - `ValidatePath(&self, <Path>) -> Result<()>`: rejects an empty path,
+//!   `..`, `\\` or `//` prefixes and NUL bytes.
+//! - `IsValidAddress(<Addr>) -> bool`: `host:port` with a non-zero `u16`
+//!   port, or a string starting `[` and containing `]:`.
+//! - `IsValidURL(<Url>) -> bool`: `url::Url::parse` succeeds; any scheme is
+//!   accepted.
+//! - `GetProfileDefaults(<Profile>) -> AirConfig`, `ExpandPath(<Path>) ->
+//!   Result<PathBuf>`, `ComputeHash(<Config>) -> Result<String>`,
+//!   `ExportToJSON`/`ImportFromJSON`, `GetEnvironmentMappings(&self) ->
+//!   HashMap<String, String>`: profile presets, `~` expansion, SHA-256 of the
+//!   pretty TOML, JSON round-trip and the environment-variable name table.
+//! - `MUST NOT` persist a configuration that fails `ValidateConfiguration`
+//!   (mechanism: validation before the write in `SaveConfiguration`).
+//! - Refuses `<Path>` containing `..` (mechanism: `Result` from
+//!   `ValidatePath`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A bad value reaching a file: `ValidatePath`, `IsValidAddress` and
-//!   `IsValidURL` reject a path or endpoint before anything is written, so an
-//!   invalid configuration is refused rather than persisted and discovered
-//!   later.
-//! - A save with no way back: `RollbackConfiguration` returns the path it
-//!   restored, so a save is paired with a rollback that reports what it undid.
-//! - An unverifiable change: `ComputeHash` gives a stable digest of a
-//!   configuration, so two configurations can be compared without writing
-//!   either one to disk.
+//! - `SchemaValidate` does not enforce the Draft-07 schema: it serialises the
+//!   configuration and checks only that the result is a JSON object.
+//! - `ApplyEnvironmentOverrides` reads seven variables
+//!   (`GRPC_BIND_ADDRESS`, `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`,
+//!   `AUTH_CREDENTIALS_PATH`, `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`,
+//!   `LOGGING_LEVEL`); `GetEnvironmentMappings` lists four more that nothing
+//!   reads.
+//! - `ImportFromJSON` deserialises only; it does not validate.
+//! - `New` and `NewWithSettings` never fail today; their `Result` stays.
+//! - `GetProfileDefaults` maps `custom` and any unknown name to the `dev`
+//!   preset.
+//! - `ComputeHash` hashes the pretty TOML serialisation, so a change in
+//!   serialisation changes the digest.
+//! - The free functions at the foot of the file delegate to the same methods
+//!   for callers that do not hold a manager.
 
 use std::{
 	collections::HashMap,
@@ -44,31 +71,30 @@ use super::{
 	Schema::GenerateSchema,
 };
 
+/// Air configuration manager: file, environment and validation lifecycle.
 pub struct Struct {
-	/// Path to configuration file
+	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
-	/// Backup configuration directory
+	/// Directory holding timestamped backups.
 	BackupDir:Option<PathBuf>,
 
-	/// Enable configuration backup
+	/// Whether an existing file is backed up before a save.
 	EnableBackup:bool,
 
-	/// Environment variable prefix for overrides
+	/// Prefix for environment-variable overrides.
 	EnvironmentPrefix:String,
 }
 
 impl Struct {
-	/// Create a new configuration manager
+	/// Create a manager for `ConfigPath` (or the default location when
+	/// `None`), with backups enabled and prefix `AIR_`.
 	///
-	/// # Arguments
+	/// `BackupDir` is `<parent>/.ConfigBackups` when the path has a parent.
 	///
-	/// * `ConfigPath` - Optional path to configuration file. If None, uses
-	///   default location
+	/// # Errors
 	///
-	/// # Returns
-	///
-	/// Returns a new ConfigurationManager instance
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub fn New(ConfigPath:Option<String>) -> Result<Self> {
 		let path = ConfigPath.map(PathBuf::from);
 
@@ -85,13 +111,14 @@ impl Struct {
 		})
 	}
 
-	/// Create a new configuration manager with custom settings
+	/// Create a manager with explicit backup and environment-prefix settings.
 	///
-	/// # Arguments
+	/// `BackupDir` is `<parent>/.ConfigBackups` only when `EnableBackup` is
+	/// true and the path has a parent.
 	///
-	/// * `ConfigPath` - Optional path to configuration file
-	/// * `EnableBackup` - Whether to enable automatic backups
-	/// * `EnvironmentPrefix` - Prefix for environment variable overrides
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub fn NewWithSettings(
 		ConfigPath:Option<String>,
 
@@ -112,16 +139,17 @@ impl Struct {
 		Ok(Self { BackupDir, ConfigPath:path, EnableBackup, EnvironmentPrefix })
 	}
 
-	/// Load configuration from file, environment, or create default
+	/// Load configuration from the file, environment overrides and defaults.
 	///
-	/// Implements the configuration priority chain:
-	/// 1. Defaults from code
-	/// 2. Configuration file
-	/// 3. Environment variables (with prefix)
+	/// Priority is: code defaults, then the configuration file when it exists,
+	/// then environment variables with the configured prefix. The result is
+	/// passed through `SchemaValidate` and `ValidateConfiguration`.
 	///
-	/// # Returns
+	/// # Errors
 	///
-	/// Validated and loaded configuration
+	/// Returns `AirError::Configuration` when the file cannot be read or
+	/// parsed, an override cannot be parsed, or validation fails;
+	/// `AirError::FileSystem` is not produced here.
 	pub async fn LoadConfiguration(&self) -> Result<AirConfig> {
 		// Start with default configuration
 		let mut config = AirConfig::default();
@@ -159,15 +187,12 @@ impl Struct {
 		Ok(config)
 	}
 
-	/// Load configuration from a specific file
+	/// Read and parse the TOML configuration at `path`.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `path` - Path to the configuration file
-	///
-	/// # Returns
-	///
-	/// Parsed and validated configuration
+	/// Returns `AirError::Configuration` when the file cannot be read or is
+	/// not valid TOML for `AirConfig`.
 	async fn LoadFromFile(&self, path:&Path) -> Result<AirConfig> {
 		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::Configuration(format!(
@@ -191,18 +216,15 @@ impl Struct {
 		Ok(config)
 	}
 
-	/// Save configuration to file with backup and atomic write
+	/// Validate `config`, back up the existing file when backup is on, then
+	/// write pretty TOML to a `.tmp` sibling and rename it over the config
+	/// path. Parent directories are created when missing.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `config` - Configuration to save
-	///
-	/// # Implementation Details
-	///
-	/// - Validates configuration before saving
-	/// - Creates backup if enabled
-	/// - Uses atomic write (write to temp file, then rename)
-	/// - Creates parent directories if needed
+	/// Returns `AirError::Configuration` when validation or serialisation
+	/// fails, and `AirError::FileSystem`-style `Configuration` errors when the
+	/// backup, directory creation, temp write or rename fails.
 	pub async fn SaveConfiguration(&self, config:&AirConfig) -> Result<()> {
 		// Validate before saving
 		self.ValidateConfiguration(config)?;
@@ -253,14 +275,15 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate configuration with comprehensive checks
+	/// Validate every section of `config`: schema version, profile, gRPC,
+	/// authentication, updates, downloader, indexing, logging and performance.
 	///
-	/// Performs:
-	/// - Schema validation
-	/// - Type checking with detailed errors
-	/// - Range validation for numeric values
-	/// - Path validation for security
-	/// - URL validation for network resources
+	/// Schema validation is not part of this method; `LoadConfiguration`
+	/// calls `SchemaValidate` separately.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` naming the first failing check.
 	fn ValidateConfiguration(&self, config:&AirConfig) -> Result<()> {
 		// Schema version validation
 		self.ValidateSchemaVersion(&config.SchemaVersion)?;
@@ -294,7 +317,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate schema version format
+	/// Check that `version` is three non-empty digit groups joined by `.`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when `version` contains anything
+	/// other than digits and dots, has a part count other than three, or has
+	/// an empty part.
 	fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
 		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
@@ -326,7 +355,11 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate profile name
+	/// Check that `profile` is one of `dev`, `staging`, `prod` or `custom`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for any other value.
 	fn ValidateProfile(&self, profile:&str) -> Result<()> {
 		let ValidProfiles = ["dev", "staging", "prod", "custom"];
 
@@ -342,7 +375,14 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate gRPC configuration with range checking
+	/// Check the gRPC section: a non-empty, well-formed bind address,
+	/// `MaxConnections` in `[10, 10000]` and `RequestTimeoutSecs` in
+	/// `[1, 3600]`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first out-of-range or
+	/// malformed field.
 	fn ValidategRPCConfig(&self, grpc:&gRPCConfig) -> Result<()> {
 		// Validate bind address
 		if grpc.BindAddress.is_empty() {
@@ -395,7 +435,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate authentication configuration
+	/// Check the authentication section: when enabled, a non-empty credentials
+	/// path that passes `ValidatePath`; `TokenExpirationHours` in `[1, 8760]`
+	/// and `MaxSessions` in `[1, 1000]`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first failing check.
 	fn ValidateAuthConfig(&self, auth:&AuthConfig) -> Result<()> {
 		// If authentication is enabled, validate credentials path
 		if auth.Enabled {
@@ -445,7 +491,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate update configuration
+	/// Check the updates section: when enabled, a non-empty `UpdateServerURL`
+	/// starting with `https://` and passing `IsValidURL`; `CheckIntervalHours`
+	/// in `[1, 168]`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first failing check.
 	fn ValidateUpdateConfig(&self, updates:&UpdateConfig) -> Result<()> {
 		if updates.Enabled {
 			// Validate update server URL
@@ -495,7 +547,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate download configuration
+	/// Check the downloader section: when enabled, a non-empty cache directory
+	/// that passes `ValidatePath`; `MaxConcurrentDownloads` in `[1, 50]`,
+	/// `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first failing check.
 	fn ValidateDownloadConfig(&self, downloader:&DownloadConfig) -> Result<()> {
 		if downloader.Enabled {
 			if downloader.CacheDirectory.is_empty() {
@@ -552,7 +610,16 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate indexing configuration
+	/// Check the indexing section: when enabled, a non-empty index directory
+	/// that passes `ValidatePath`, and a non-empty `FileTypes` list with no
+	/// empty pattern; `MaxFileSizeMb` in `[1, 1024]` and
+	/// `UpdateIntervalMinutes` in `[1, 1440]`.
+	///
+	/// A file-type pattern without `*` is logged as a warning, not refused.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first failing check.
 	fn ValidateIndexingConfig(&self, indexing:&IndexingConfig) -> Result<()> {
 		if indexing.Enabled {
 			if indexing.IndexDirectory.is_empty() {
@@ -627,7 +694,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate logging configuration
+	/// Check the logging section: `Level` in `trace|debug|info|warn|error`, a
+	/// non-empty `FilePath` that passes `ValidatePath`, `MaxFileSizeMb` in
+	/// `[1, 1000]` and `MaxFiles` in `[1, 50]`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first failing check.
 	fn ValidateLoggingConfig(&self, logging:&LoggingConfig) -> Result<()> {
 		// Validate log level
 		let ValidLevels = ["trace", "debug", "info", "warn", "error"];
@@ -685,7 +758,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate performance configuration
+	/// Check the performance section: `MemoryLimitMb` in `[64, 16384]`,
+	/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
+	/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for the first out-of-range field.
 	fn ValidatePerformanceConfig(
 		&self,
 
@@ -756,7 +835,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate path for security (prevent directory traversal)
+	/// Reject a path that is empty, contains `..`, starts with `\\` or `//`,
+	/// or contains a NUL byte.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` naming the rejected form. Does not
+	/// expand `~`, check existence or require an absolute path.
 	pub fn ValidatePath(&self, path:&str) -> Result<()> {
 		if path.is_empty() {
 			return Err(AirError::Configuration(
@@ -773,7 +858,7 @@ impl Struct {
 			)));
 		}
 
-		// Check for absolute path patterns that might be problematic
+		// Reject UNC/network path prefixes.
 		if path.starts_with("\\\\") || path.starts_with("//") {
 			return Err(AirError::Configuration(format!(
 				"Path '{}' uses UNC/network path format which may not be \
@@ -792,7 +877,11 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Validate address format (IP:port or hostname:port)
+	/// Check whether `addr` looks like `host:port` or `[IPv6]:port`.
+	///
+	/// The `host:port` form requires exactly one colon and a non-zero `u16`
+	/// port; the bracketed form only checks that the string starts with `[`
+	/// and contains `]:`, so its port is not validated.
 	pub fn IsValidAddress(addr:&str) -> bool {
 		// Check for IPv6 format: [IPv6]:port
 		if addr.starts_with('[') && addr.contains("]:") {
@@ -822,10 +911,19 @@ impl Struct {
 		false
 	}
 
-	/// Validate URL format
+	/// Check that `url` parses with `url::Url`; any scheme is accepted, so
+	/// the HTTPS requirement is left to the callers that need it.
 	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
 
-	/// Perform schema-based validation
+	/// Serialise `config` to JSON and check that the result is an object.
+	///
+	/// The generated Draft-07 schema is not applied; this is the only check
+	/// the name currently performs.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when serialisation fails or the
+	/// result is not a JSON object.
 	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
 		let _schema = GenerateSchema();
 
@@ -837,8 +935,7 @@ impl Struct {
 			))
 		})?;
 
-		// Basic schema validation (would use jsonschema crate in production)
-		// For now, we do manual validation
+		// The generated schema is discarded; only the object shape is checked.
 		A!(Guard(
 			ConfigJSON.is_object(),
 			AirError::Configuration(
@@ -851,14 +948,20 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Apply environment variable overrides to configuration
+	/// Apply environment overrides to `config` for the seven variables
+	/// `ApplyEnvironmentOverrides` reads: `GRPC_BIND_ADDRESS`,
+	/// `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
+	/// `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD` and `LOGGING_LEVEL`, each
+	/// prefixed with `EnvironmentPrefix` (for example `AIR_GRPC_BIND_ADDRESS`
+	/// for `grpc.bind_address`).
 	///
-	/// Environment variables are read with the configured prefix.
-	/// For example, with prefix "AIR_", the variable "AIR_GRPC_BIND_ADDRESS"
-	/// would override grpc.bind_address.
+	/// `LOGGING_LEVEL` is lower-cased before it is stored; the other four
+	/// names in `GetEnvironmentMappings` are not read here.
 	///
-	/// Variable naming convention: {PREFIX}_{SECTION}_{FIELD} (uppercase,
-	/// underscores)
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when a boolean or integer override
+	/// fails to parse.
 	fn ApplyEnvironmentOverrides(&self, config:&mut AirConfig) -> Result<()> {
 		let mut override_count = 0;
 
@@ -977,10 +1080,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Backup current configuration file
+	/// Copy `config_path` into the backup directory as
+	/// `<stem>_config_<YYYYMMDD_HHMMSS>.toml.bak`.
 	///
-	/// Creates a timestamped backup of the current configuration file
-	/// in the configured backup directory.
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when `BackupDir` is `None` or the
+	/// directory creation or copy fails.
 	async fn BackupConfiguration(&self, config_path:&Path) -> Result<()> {
 		let backup_dir = self.BackupDir.as_ref().ok_or_else(|| {
 			AirError::Configuration(
@@ -1029,11 +1135,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Rollback configuration from the most recent backup
+	/// Copy the most recently modified entry in the backup directory over the
+	/// configuration path and return that backup's path.
 	///
-	/// # Returns
+	/// # Errors
 	///
-	/// Returns the path to the backup file that was restored
+	/// Returns `AirError::Configuration` when the backup directory is not
+	/// configured, cannot be read, contains no entries, or the copy fails.
 	pub async fn RollbackConfiguration(&self) -> Result<PathBuf> {
 		let config_path = self.GetConfigPath()?;
 
@@ -1112,9 +1220,12 @@ impl Struct {
 		Ok(backup_path)
 	}
 
-	/// Get the configuration file path
+	/// Return the configured path, or the default path when none was set.
 	///
-	/// Returns the configured path or the default path
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the default path cannot be
+	/// resolved (`GetDefaultConfigPath`).
 	fn GetConfigPath(&self) -> Result<PathBuf> {
 		match self.ConfigPath {
 			Some(ref path) => Ok(path.clone()),
@@ -1123,10 +1234,13 @@ impl Struct {
 		}
 	}
 
-	/// Get default configuration file path
+	/// Return `<config_dir>/Air/Air.toml` from `dirs::config_dir()` and
+	/// `DefaultConfigFile`.
 	///
-	/// Returns the default configuration file path in the user's config
-	/// directory
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the config directory cannot be
+	/// determined.
 	fn GetDefaultConfigPath() -> Result<PathBuf> {
 		let config_dir = dirs::config_dir().ok_or_else(|| {
 			AirError::Configuration(
@@ -1137,15 +1251,12 @@ impl Struct {
 		Ok(config_dir.join("Air").join(DefaultConfigFile))
 	}
 
-	/// Get profile-specific default configuration
+	/// Return the preset for `profile`: `prod` sets `warn` logging with
+	/// console off and 1024 MB / 80 %, `staging` sets `info` and 768 MB /
+	/// 70 %, and `dev`, `custom` or any unknown name get `debug`, console on
+	/// and 512 MB / 50 %.
 	///
-	/// # Arguments
-	///
-	/// * `profile` - Profile name (dev, staging, prod, custom)
-	///
-	/// # Returns
-	///
-	/// Configuration with profile-appropriate defaults
+	/// The profile name is stored as given and is not validated here.
 	pub fn GetProfileDefaults(profile:&str) -> AirConfig {
 		let mut config = AirConfig::default();
 
@@ -1185,15 +1296,14 @@ impl Struct {
 		config
 	}
 
-	/// Expand path with home directory (~) expansion
+	/// Expand a leading `~` against the home directory and return the path.
+	/// Any other path is returned unchanged; no environment variables or
+	/// canonicalisation are applied.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `path` - Path string to expand
-	///
-	/// # Returns
-	///
-	/// Expanded PathBuf
+	/// Returns `AirError::Configuration` when `path` is empty or the home
+	/// directory cannot be determined.
 	pub fn ExpandPath(path:&str) -> Result<PathBuf> {
 		if path.is_empty() {
 			return Err(AirError::Configuration(
@@ -1220,15 +1330,12 @@ impl Struct {
 		}
 	}
 
-	/// Generate configuration hash for change detection
+	/// Return the lowercase hex SHA-256 of the pretty TOML serialisation of
+	/// `config`.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `config` - Configuration to hash
-	///
-	/// # Returns
-	///
-	/// SHA256 hash of the configuration
+	/// Returns `AirError::Configuration` when `config` cannot be serialised.
 	pub fn ComputeHash(config:&AirConfig) -> Result<String> {
 		let config_str = toml::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!(
@@ -1246,30 +1353,24 @@ impl Struct {
 		Ok(hex::encode(hash))
 	}
 
-	/// Export configuration to JSON (for VSCode compatibility)
+	/// Serialise `config` to pretty JSON.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `config` - Configuration to export
-	///
-	/// # Returns
-	///
-	/// JSON string representation of configuration
+	/// Returns `AirError::Configuration` when serialisation fails.
 	pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
 		serde_json::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!("Failed to export to JSON: {}", e))
 		})
 	}
 
-	/// Import configuration from JSON (for VSCode compatibility)
+	/// Deserialise `json_str` into a configuration. No validation is
+	/// performed; callers validate with `ValidateConfiguration`.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// * `json_str` - JSON string to import
-	///
-	/// # Returns
-	///
-	/// Parsed and validated configuration
+	/// Returns `AirError::Configuration` when `json_str` is not valid JSON for
+	/// `AirConfig`.
 	pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
@@ -1281,9 +1382,12 @@ impl Struct {
 		Ok(config)
 	}
 
-	/// Get environment variable mappings
+	/// Return the table of dotted configuration paths and the environment
+	/// variable names that would override them, prefixed with
+	/// `EnvironmentPrefix`.
 	///
-	/// Returns a mapping of configuration paths to environment variable names
+	/// Eleven entries are returned; only seven of those names are read by
+	/// `ApplyEnvironmentOverrides`.
 	pub fn GetEnvironmentMappings(&self) -> HashMap<String, String> {
 		let prefix = &self.EnvironmentPrefix;
 
@@ -1352,27 +1456,50 @@ impl Struct {
 // Free-function wrappers
 // =============================================================================
 
-/// Get profile-specific default configuration
+/// Free-function wrapper for `Struct::GetProfileDefaults`.
 pub fn GetProfileDefaults(profile:&str) -> AirConfig {
 	Struct::GetProfileDefaults(profile)
 }
 
-/// Create a new configuration manager
+/// Free-function wrapper for `Struct::New`.
+///
+/// # Errors
+///
+/// Propagates `Struct::New`'s `Result`; never `Err` today.
 pub fn New(ConfigPath:Option<String>) -> Result<Struct> {
 	Struct::New(ConfigPath)
 }
 
-/// Export configuration to JSON string
+/// Free-function wrapper for `Struct::ExportToJSON`.
+///
+/// # Errors
+///
+/// Propagates `Struct::ExportToJSON`'s `Result`.
 pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
 	Struct::ExportToJSON(config)
 }
 
-/// Import configuration from JSON string
+/// Free-function wrapper for `Struct::ImportFromJSON`.
+///
+/// # Errors
+///
+/// Propagates `Struct::ImportFromJSON`'s `Result`.
 pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
 	Struct::ImportFromJSON(json_str)
 }
 
-/// Load configuration from a specific file path
+/// Load the configuration at `config_path` by creating a temporary manager
+/// and a temporary Tokio runtime and blocking on `LoadConfiguration`.
+///
+/// # Errors
+///
+/// Returns `AirError::Configuration` when the runtime cannot be created or
+/// loading fails.
+///
+/// # Panics
+///
+/// Panics when called from inside an existing Tokio runtime, because
+/// `Runtime::block_on` cannot start a runtime there.
 pub fn load(config_path:&std::path::Path) -> Result<AirConfig> {
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());

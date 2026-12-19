@@ -1,17 +1,42 @@
 //! # Air::Daemon::DaemonManager: daemon lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Manages the Air daemon process: singleton PID file with checksum
-//! integrity, stale-process detection, service installation (systemd, launchd,
-//! Windows Service), graceful shutdown coordinated with Mountain, resource
-//! cleanup and state persistence across restarts.
+//! - `DaemonManager::New(<PIDFilePath>) -> Result<Self>`: manager for
+//!   `<PIDFilePath>` or the platform default, with platform info detected.
+//! - `AcquireLock(&self) -> Result<()>`: refuses when a shutdown was requested
+//!   or a PID file names a live Air process; otherwise writes
+//!   `<pid>|<timestamp>|CHECKSUM:<sha256>` to a `.tmp` sibling, renames it to
+//!   the PID file and sets `IsRunning`.
+//! - `IsAlreadyRunning(&self) -> Result<bool>`: reads the PID file, treats a
+//!   malformed file as stale, cleans a stale file and reports whether the PID
+//!   names a live Air process.
+//! - `ReleaseLock(&self) -> Result<()>`: clears `IsRunning` and the checksum,
+//!   then removes the PID file and any `.tmp` sibling.
+//! - `GetStatus(&self) -> Result<DaemonStatus>`: snapshot of the running flag,
+//!   PID file existence, PID, platform, service name and shutdown flag.
+//! - `GenerateServiceFile`/`InstallService`/`UninstallService`: systemd unit,
+//!   launchd plist or Windows XML configuration for `Air-daemon`.
+//! - `MUST NOT` start a second instance when the PID file names a live Air
+//!   process (mechanism: the `IsAlreadyRunning` check in `AcquireLock`,
+//!   returning `ServiceUnavailable`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second daemon instance: lock acquisition with atomic operations refuses
-//!   duplicates; tampered PID files, missing privileges and I/O failures return
-//!   `Result` errors (`ServiceUnavailable`, `FileSystem`, `PermissionDenied`).
+//! - The duplicate check is not an OS-level lock: two processes starting at
+//!   the same moment can both pass it. The PID file's checksum is never
+//!   compared because the parser looks for `CHECKSUM:` in `parts[1]` while the
+//!   file stores it in `parts[2]`.
+//! - Process liveness is decided by `ps`/`tasklist` output containing `Air` or
+//!   `daemon`; a reused PID running another program reads as not running.
+//! - Service installation writes the file and, on systemd, runs `systemctl
+//!   daemon-reload`; it does not enable, start or register the service. The
+//!   launchd and Windows paths only write the file.
+//! - No Mountain coordination and no state persistence across restarts live
+//!   here: `RequestShutdown` and `ClearShutdownRequest` only set a flag, and
+//!   `New` never fails.
+//! - On non-Windows targets the three service methods return
+//!   `ServiceUnavailable` for `Platform::Windows`.
 
 use std::{
 	fs,
@@ -37,7 +62,7 @@ use crate::{
 	dev_log,
 };
 
-/// Daemon lifecycle manager
+/// Daemon lifecycle manager: PID file, service files and shutdown flag.
 #[derive(Debug)]
 pub struct DaemonManager {
 	/// PID file path
@@ -60,7 +85,12 @@ pub struct DaemonManager {
 }
 
 impl DaemonManager {
-	/// Create a new DaemonManager instance
+	/// Create a manager for `PIDFilePath`, or the platform default when
+	/// `None`, with platform info detected and both flags cleared.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub fn New(PIDFilePath:Option<PathBuf>) -> Result<Self> {
 		let PIDFilePath =
 			PIDFilePath.unwrap_or_else(|| Self::DefaultPIDFilePath());
@@ -77,17 +107,18 @@ impl DaemonManager {
 		})
 	}
 
-	/// Get default PID file path based on platform
+	/// Return the platform default PID path: `/var/run/Air.pid` on Linux,
+	/// `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on
+	/// Windows and `./Air.pid` otherwise.
 	fn DefaultPIDFilePath() -> PathBuf {
 		let platform = Self::DetectPlatform();
 
 		match platform {
 			Platform::Linux => PathBuf::from("/var/run/Air.pid"),
 
-			// Dedicated subdir of the per-user temp dir (/var/folders/...)
-			// so AcquireLock's `chmod 0o700` on the parent succeeds - the
-			// old `/tmp/Air.pid` made it chmod root-owned /tmp itself
-			// (EPERM on every boot).
+			// Dedicated subdir of the per-user temp dir so AcquireLock's
+			// `chmod 0o700` on the parent succeeds; chmodding a shared
+			// directory such as /tmp fails with EPERM.
 			Platform::MacOS => std::env::temp_dir().join("Air").join("Air.pid"),
 
 			Platform::Windows => PathBuf::from("C:\\ProgramData\\Air\\Air.pid"),
@@ -96,7 +127,7 @@ impl DaemonManager {
 		}
 	}
 
-	/// Detect current platform
+	/// Map `cfg!(target_os)` onto the `Platform` variants.
 	fn DetectPlatform() -> Platform {
 		if cfg!(target_os = "linux") {
 			Platform::Linux
@@ -109,7 +140,8 @@ impl DaemonManager {
 		}
 	}
 
-	/// Detect platform-specific information
+	/// Build `PlatformInfo` with the detected platform, service name
+	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
 	fn DetectPlatformInfo() -> PlatformInfo {
 		let platform = Self::DetectPlatform();
 
@@ -123,21 +155,22 @@ impl DaemonManager {
 		PlatformInfo { Platform:platform, RunAsUser, ServiceName }
 	}
 
-	/// Acquire daemon lock to ensure single instance
-	/// Performs defensive coding operations with:
-	/// - Race condition protection through mutex locking
-	/// - PID file checksum verification
-	/// - Process validation checks
-	/// - Atomic operations with rollback on failure
-	/// - Timeout handling
+	/// Take the PID lock and the single-instance slot: refuse when shutdown
+	/// was requested or `IsAlreadyRunning` is true, then write the PID file
+	/// through a `.tmp` sibling (directory `0o700`, file `0o600` on Unix),
+	/// record its checksum and set `IsRunning`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the lock is not acquired within 30 s,
+	/// `ServiceUnavailable` when shutdown was requested or the daemon is
+	/// already running, and `FileSystem` when the directory, temp file,
+	/// rename or permissions step fails.
 	pub async fn AcquireLock(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Acquiring daemon lock...");
 
-		// Single guarded acquisition held for the rest of the method. The
-		// previous `tokio::select!` matched the resolved `Ok(MutexGuard)`
-		// against `_`, which keeps the guard alive until the arm body
-		// finishes - and the body locked the SAME mutex again, deadlocking
-		// every boot until the caller's 5s timeout killed the daemon.
+		// One guard held for the rest of the method: locking the same mutex
+		// again inside the guarded region would deadlock.
 		let _lock = match tokio::time::timeout(
 			Duration::from_secs(30),
 			self.PidLock.lock(),
@@ -211,10 +244,8 @@ impl DaemonManager {
 
 		hasher.update(PIDContent.as_bytes());
 
-		// sha2 0.11: `Digest::finalize()` output dropped its `LowerHex` impl
-		// (moved onto `hybrid_array::Array`). `hex::encode` produces the same
-		// lowercase-hex string as the former `format!("{:x}", ...)` and keeps
-		// the PID-file checksum payload byte-identical.
+		// Lowercase hex digest; `hex::encode` does not rely on `LowerHex`,
+		// which sha2 0.11 dropped from `finalize()`'s output.
 		let checksum = hex::encode(hasher.finalize());
 
 		// Write to temporary file first (atomic operation)
@@ -274,12 +305,16 @@ impl DaemonManager {
 		Ok(())
 	}
 
-	/// Check if daemon is already running
-	/// Performs comprehensive validation including:
-	/// - PID file existence check
-	/// - Checksum verification
-	/// - Process existence validation
-	/// - Stale PID file cleanup
+	/// Report whether the PID file names a live Air process.
+	///
+	/// A missing file returns `Ok(false)`; a malformed file is logged, cleaned
+	/// and returns `Ok(false)`; a PID that is not running is cleaned and
+	/// returns `Ok(false)`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the PID file cannot be read, its
+	/// PID does not parse, or stale-file cleanup fails.
 	pub async fn IsAlreadyRunning(&self) -> Result<bool> {
 		if !self.PIDFilePath.exists() {
 			dev_log!("daemon", "[Daemon] PID file does not exist");
@@ -313,7 +348,9 @@ impl DaemonManager {
 			AirError::FileSystem("Invalid PID file content".to_string())
 		})?;
 
-		// Verify checksum if present
+		// The stored checksum sits in parts[2] (after the timestamp in
+		// parts[1]), so this branch never matches a file written by
+		// AcquireLock. A mismatch would report running without deleting.
 		if parts.len() >= 3 && parts[1].starts_with("CHECKSUM:") {
 			let StoredChecksum = &parts[1][9..]; // Remove "CHECKSUM:" prefix
 
@@ -353,8 +390,10 @@ impl DaemonManager {
 		Ok(IsRunning)
 	}
 
-	/// Validate that a process with the given PID is running
-	/// Performs thorough process validation and existence checks
+	/// Check whether `pid` names a live process whose command line contains
+	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.
+	///
+	/// A failed command or a failed spawn returns `false`.
 	fn ValidateProcess(pid:u32) -> bool {
 		#[cfg(unix)]
 		{
@@ -428,7 +467,13 @@ impl DaemonManager {
 		}
 	}
 
-	/// Cleanup stale PID file with validation and error handling
+	/// Delete the PID file when its content starts with a digit. A read
+	/// failure is logged and ignored.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the file exists but cannot be
+	/// removed.
 	async fn CleanupStalePIDFile(&self) -> Result<()> {
 		if !self.PIDFilePath.exists() {
 			return Ok(());
@@ -479,8 +524,13 @@ impl DaemonManager {
 		Ok(())
 	}
 
-	/// Release daemon lock with proper cleanup and rollback
-	/// Ensures all resources are properly cleaned up even on failure
+	/// Take the PID lock, clear `IsRunning` and the checksum, remove the PID
+	/// file when present and remove any `.tmp` sibling.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the PID file exists but cannot be
+	/// removed; the temp-file removal is best-effort.
 	pub async fn ReleaseLock(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Releasing daemon lock...");
 
@@ -508,7 +558,7 @@ impl DaemonManager {
 						"daemon",
 						"error: [Daemon] Failed to remove PID file: {}",
 						e
-					); // Don't fail entire operation if PID file cleanup fails
+					);
 
 					return Err(AirError::FileSystem(format!(
 						"Failed to remove PID file: {}",
@@ -531,12 +581,16 @@ impl DaemonManager {
 		Ok(())
 	}
 
-	/// Check if daemon is running
+	/// Read the `IsRunning` flag.
 	pub async fn IsRunning(&self) -> bool {
 		self.IsRunning.load(Ordering::Acquire)
 	}
 
-	/// Request graceful shutdown
+	/// Set the shutdown-requested flag so `AcquireLock` refuses.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn RequestShutdown(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Requesting graceful shutdown...");
 
@@ -545,7 +599,11 @@ impl DaemonManager {
 		Ok(())
 	}
 
-	/// Clear shutdown request (for restart scenarios)
+	/// Clear the shutdown-requested flag.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn ClearShutdownRequest(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Clearing shutdown request");
 
@@ -554,12 +612,17 @@ impl DaemonManager {
 		Ok(())
 	}
 
-	/// Check if shutdown has been requested
+	/// Read the shutdown-requested flag.
 	pub async fn IsShutdownRequested(&self) -> bool {
 		self.ShutdownRequested.load(Ordering::Acquire)
 	}
 
-	/// Get daemon status with comprehensive health information
+	/// Build a status snapshot from the flags, the PID file and the platform
+	/// info.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn GetStatus(&self) -> Result<DaemonStatus> {
 		let IsRunning = self.IsRunning().await;
 
@@ -583,7 +646,13 @@ impl DaemonManager {
 		})
 	}
 
-	/// Generate system service file for installation
+	/// Generate the service file text for the detected platform.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::ServiceUnavailable` for `Platform::Unknown` or
+	/// `Platform::Windows` on a non-Windows target, and `FileSystem` when the
+	/// current executable path cannot be read on Linux.
 	pub fn GenerateServiceFile(&self) -> Result<String> {
 		match self.PlatformInfo.Platform {
 			Platform::Linux => self.GenerateSystemdService(),
@@ -610,7 +679,13 @@ impl DaemonManager {
 		}
 	}
 
-	/// Generate systemd service file with comprehensive configuration
+	/// Build a systemd unit running the current executable as
+	/// `RunAsUser` (or `root`) with `Type=notify` and `Restart=always`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the current executable path cannot
+	/// be read.
 	fn GenerateSystemdService(&self) -> Result<String> {
 		let ExePath = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
@@ -667,7 +742,8 @@ WantedBy=multi-user.target
 		Ok(ServiceContent)
 	}
 
-	/// Generate launchd service file with comprehensive configuration
+	/// Build a launchd plist labelled with `ServiceName`, running the current
+	/// executable with `--daemon --mode=launchd` as `RunAsUser` (or `root`).
 	fn GenerateLaunchdService(&self) -> Result<String> {
 		let ExePath = std::env::current_exe()
 			.map(|p| p.display().to_string())
@@ -750,11 +826,13 @@ WantedBy=multi-user.target
 		Ok(ServiceContent)
 	}
 
-	/// Generate Windows service configuration file
+	/// Build a winsvc-compatible XML service configuration for
+	/// `ServiceName`. It is a file only: no service is registered with the
+	/// Service Control Manager.
 	///
-	/// Note: For production use with actual Windows service registration,
-	/// integrate with the winsvc crate or windows-rs API.
-	/// Generates a configuration file compatible with winsvc.
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	#[cfg(target_os = "windows")]
 	fn GenerateWindowsService(&self) -> Result<String> {
 		let ExePath = std::env::current_exe()
@@ -810,7 +888,16 @@ WantedBy=multi-user.target
 		Ok(ServiceContent)
 	}
 
-	/// Install daemon as system service with validation
+	/// Install the service file for the detected platform: writes
+	/// `/etc/systemd/system/<ServiceName>.service` or
+	/// `/Library/LaunchDaemons/<ServiceName>.plist` (or the Windows XML).
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the generated content fails the
+	/// format check, `FileSystem` when writing, renaming or setting
+	/// permissions fails, and `ServiceUnavailable` for `Unknown` or
+	/// non-Windows `Windows`.
 	pub async fn InstallService(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Installing system service...");
 
@@ -839,7 +926,14 @@ WantedBy=multi-user.target
 		}
 	}
 
-	/// Install systemd service with validation
+	/// Write the systemd unit through a `.tmp` sibling, set mode `0o644` and
+	/// run `systemctl daemon-reload`. The reload result is ignored.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the generated unit lacks
+	/// `[Unit]` or `[Service]`, and `FileSystem` when writing or renaming
+	/// fails.
 	async fn InstallSystemdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateSystemdService()?;
 
@@ -923,7 +1017,14 @@ WantedBy=multi-user.target
 		Ok(())
 	}
 
-	/// Install launchd service with validation
+	/// Write the launchd plist through a `.tmp` sibling and set mode `0o644`;
+	/// it is not loaded.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the generated plist lacks the
+	/// XML and DOCTYPE headers, and `FileSystem` when writing or renaming
+	/// fails.
 	async fn InstallLaunchdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateLaunchdService()?;
 
@@ -999,12 +1100,15 @@ WantedBy=multi-user.target
 		Ok(())
 	}
 
-	/// Install Windows service
+	/// Write the Windows service XML to
+	/// `C:\ProgramData\Air\<ServiceName>.xml` and log the `sc` commands that
+	/// would register it. No service is registered.
 	///
-	/// Note: For production use, integrate with the winsvc crate or windows-rs
-	/// API to perform actual Windows service registration via the Service
-	/// Control Manager (SCM). This method writes a configuration file that can
-	/// be used with winsvc.
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the generated XML lacks
+	/// `<service>`, and `FileSystem` when the directory, write or rename
+	/// fails.
 	#[cfg(target_os = "windows")]
 	async fn InstallWindowsService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateWindowsService()?;
@@ -1075,7 +1179,12 @@ WantedBy=multi-user.target
 		Ok(())
 	}
 
-	/// Uninstall system service with proper coordination
+	/// Remove the service file for the detected platform.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::ServiceUnavailable` for `Unknown` or non-Windows
+	/// `Windows`. A missing service file is logged, not an error.
 	pub async fn UninstallService(&self) -> Result<()> {
 		dev_log!("daemon", "[Daemon] Uninstalling system service...");
 
@@ -1104,7 +1213,12 @@ WantedBy=multi-user.target
 		}
 	}
 
-	/// Uninstall systemd service with proper coordination
+	/// Run `systemctl stop` and `systemctl disable` (failures ignored), remove
+	/// the unit file when present and run `systemctl daemon-reload`.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	async fn UninstallSystemdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/etc/systemd/system/{}.service",
@@ -1145,7 +1259,12 @@ WantedBy=multi-user.target
 		Ok(())
 	}
 
-	/// Uninstall launchd service with proper coordination
+	/// Run `launchctl unload -w` (failure ignored) and remove the plist when
+	/// present.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	async fn UninstallLaunchdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/Library/LaunchDaemons/{}.plist",
@@ -1174,11 +1293,12 @@ WantedBy=multi-user.target
 		Ok(())
 	}
 
-	/// Uninstall Windows service
+	/// Remove the Windows service XML and log the `sc stop` and `sc delete`
+	/// commands that would unregister it.
 	///
-	/// Note: For production use, integrate with the winsvc crate or windows-rs
-	/// API to properly stop and remove the Windows service via the Service
-	/// Control Manager (SCM).
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	#[cfg(target_os = "windows")]
 	async fn UninstallWindowsService(&self) -> Result<()> {
 		let ServiceFilePath = format!(

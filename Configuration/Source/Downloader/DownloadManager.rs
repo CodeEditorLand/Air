@@ -1,15 +1,59 @@
 //! # Air::Downloader::DownloadManager: download queue authority
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Central download manager: priority queue, concurrency limits, rate
-//! limiting, streaming with resume, checksum verification, progress events
-//! and per-download statistics under `RwLock`/`Semaphore`.
+//! - `Struct::new(<AppState>) -> Result<Self>`: manager using the downloader
+//!   section of `<AppState>` for the cache directory and timeout; creates the
+//!   cache directory, a secured HTTP client, a 100 MB/s token bucket and a
+//!   5-permit concurrency limiter, and marks the `downloader` service
+//!   `Running`.
+//! - `DownloadFileWithConfig(&self, <Config>) -> Result<DownloadResult>`:
+//!   validates the URL and destination, registers the download, checks disk
+//!   space when enabled, downloads with retry and circuit breaking, verifies
+//!   the checksum when configured, and marks the download `Completed` or
+//!   `Failed`.
+//! - `DownloadFile(&self, <Url>, <Destination>, <Checksum>)`: the same path
+//!   with a default `DownloadConfig`.
+//! - `VerifyChecksum(&self, <File>, <Expected>) -> Result<()>` and
+//!   `CalculateChecksum(&self, <File>) -> Result<String>`: SHA-256 comparison
+//!   (case-insensitive, optional `sha256:` prefix) and computation.
+//! - `QueueDownload(&self, <Url>, <Destination>, <Checksum>, <Priority>) ->
+//!   Result<String>`: appends an entry and sorts the queue by descending
+//!   priority then `AddedAt`; `ProcessQueue(&self) -> Result<Option<String>>`
+//!   pops one entry and spawns its download.
+//! - `CancelDownload`/`PauseDownload`/`ResumeDownload`: set the download's
+//!   state; a cancelled transfer removes its `.tmp` file.
+//! - `DownloadFileWithChunks(&self, <Url>, <Destination>, <Checksum>,
+//!   <ChunkSizeMb>) -> Result<DownloadResult>`: for files of at least 50 MiB,
+//!   fetches ranges in parallel and reassembles them; smaller files go
+//!   through `DownloadFile`.
+//! - `MUST NOT` report a failed or unverified download as `Completed`
+//!   (mechanism: `UpdateDownloadStatus(Failed)` on the error branch).
+//! - Refuses a URL whose scheme is not `http`/`https` or that has no host
+//!   (mechanism: `Result` from `ValidateAndSanitizeURL`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Verification failures and invalid URLs: downloads fail with `AirError` and
-//!   are not reported as completed.
+//! - `ValidateDiskSpace` canonicalises the destination path, so with
+//!   `ValidateDiskSpace` enabled a destination that does not exist yet fails
+//!   with `FileSystem`.
+//! - Each `DownloadWithRetry` call builds a fresh circuit breaker, so it
+//!   cannot trip across downloads.
+//! - `ProcessQueue` spawns `DownloadFileWithConfig`, which generates its own
+//!   download id, so the queued id is not the one used for status updates.
+//! - `StartBackgroundTasks` returns the loop's `JoinHandle`, but
+//!   `StopBackgroundTasks` does not stop the loop: it cancels `Downloading`
+//!   entries and marks the `downloader` service `Stopped`.
+//! - No progress callbacks are invoked; progress is stored on
+//!   `DownloadStatus`.
+//! - `SetMaxConcurrentDownloads` clamps to `[1, 20]` and `SetBandwidthLimit`
+//!   clamps to `[1, 1000]` MB/s.
+//! - Localhost and private-range hosts are rejected only in release builds;
+//!   debug builds allow them.
+//! - Implementation detail: `ExpectedChecksumFromConfig` is a private helper
+//!   used only by `DownloadWithRetry`; `ParallelDownloadResult` is unused.
+//! - `Default for DownloadStatistics` is implemented in this file rather than
+//!   beside `DownloadStatistics` in `Downloader::Type`.
 
 use std::{
 	collections::VecDeque,
@@ -44,8 +88,7 @@ use super::{
 	},
 };
 
-/// Download manager — full download lifecycle with retry, verification, and
-/// queue management.
+/// Download manager: queue, transfers, retries, verification and statistics.
 pub struct Struct {
 	/// Application state reference
 	AppState:Arc<AppState>,
@@ -79,7 +122,17 @@ pub struct Struct {
 }
 
 impl Struct {
-	/// Create a new download manager with comprehensive initialization
+	/// Create a manager for `AppState`: expand and create the cache
+	/// directory, build a secured HTTP client with the configured timeout,
+	/// and install the default token bucket (100 MB/s, 5x burst) and
+	/// concurrency limiter (5 permits). Marks the `downloader` service
+	/// `Running`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the cache path is empty or the
+	/// directory cannot be created, `Network` when the HTTP client cannot be
+	/// built, and `Internal` when the service status update fails.
 	pub async fn new(AppState:Arc<AppState>) -> Result<Self> {
 		let config = &AppState.Configuration.Downloader;
 
@@ -122,7 +175,8 @@ impl Struct {
 				AirError::Network(format!("Failed to build HTTP client: {}", e))
 			})?;
 
-		// Bandwidth limiter (permit = 1MB of transfer) - kept for global limit
+		// Global limit semaphore: not acquired by the transfer path, only
+		// replaced by SetBandwidthLimit.
 		let BandwidthLimiter = Arc::new(Semaphore::new(100));
 
 		// Token bucket for precise bandwidth throttling (default: 100 MB/s)
@@ -175,7 +229,12 @@ impl Struct {
 		Ok(manager)
 	}
 
-	/// Download a file with comprehensive validation and resilience
+	/// Download `url` to `DestinationPath`, verifying against `checksum` when
+	/// non-empty. Delegates to `DownloadFileWithConfig` with default limits.
+	///
+	/// # Errors
+	///
+	/// Propagates `DownloadFileWithConfig`'s error.
 	pub async fn DownloadFile(
 		&self,
 
@@ -194,16 +253,27 @@ impl Struct {
 		.await
 	}
 
-	/// Download a file with detailed configuration
+	/// Run the full download for `config`: sanitise the URL, resolve the
+	/// destination (cache directory when empty), validate the path, register
+	/// the download, check disk space when enabled, create parent
+	/// directories, then download with retry. Marks the download `Completed`
+	/// on success or `Failed` on error, removing the destination file on
+	/// failure, and updates the statistics.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` for an invalid URL, `Configuration` for an
+	/// empty or invalid destination, `FileSystem` for path or directory
+	/// failures, and whatever the download attempt returned.
 	pub async fn DownloadFileWithConfig(
 		&self,
 
 		config:DownloadConfig,
 	) -> Result<DownloadResult> {
-		// Defensive: Validate and sanitize URL
+		// Validate and sanitise the URL
 		let SanitizedURL = Self::ValidateAndSanitizeURL(&config.url)?;
 
-		// Defensive: Check if download is already active
+		// Assign a request id for tracking
 		let DownloadID = Utility::GenerateRequestID();
 
 		dev_log!(
@@ -213,7 +283,7 @@ impl Struct {
 			SanitizedURL
 		);
 
-		// Defensive: URL cannot be empty
+		// A sanitised URL cannot be empty; kept as a guard at the call site.
 		if SanitizedURL.is_empty() {
 			return Err(AirError::Network("URL cannot be empty".to_string()));
 		}
@@ -369,7 +439,15 @@ impl Struct {
 		}
 	}
 
-	/// Validate and sanitize URL to prevent injection attacks
+	/// Trim `url`, reject it when empty, unparseable, not `http`/`https` or
+	/// without a host, drop any password, and return the string form.
+	///
+	/// In release builds only, `localhost`, `127.0.0.1`, `::1`, `192.168.*`,
+	/// `10.*` and `172.16.*` hosts are refused.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` for each rejected form.
 	fn ValidateAndSanitizeURL(url:&str) -> Result<String> {
 		let url = url.trim();
 
@@ -438,7 +516,7 @@ impl Struct {
 			}
 		}
 
-		// Remove sensitive parameters (prevent credential leakage)
+		// Drop the password from the URL
 		let mut sanitized = parsed.clone();
 
 		// Remove password from URL
@@ -449,7 +527,16 @@ impl Struct {
 		Ok(sanitized.to_string())
 	}
 
-	/// Validate available disk space before download
+	/// Check that the mount point holding `destination` has at least
+	/// `RequiredBytes` free; a failed stat call is logged and treated as
+	/// sufficient. On platforms other than Unix and Windows the check is
+	/// logged as unavailable.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the current directory, mount point
+	/// or destination path cannot be resolved, or when free space is below
+	/// `RequiredBytes`.
 	async fn ValidateDiskSpace(
 		&self,
 
@@ -476,7 +563,7 @@ impl Struct {
 		// Find the mount point
 		let MountPoint = self.FindMountPoint(&DestPath)?;
 
-		// NOTE: Disk space checking is handled by the file system
+		// Platform-specific free-space check follows.
 		dev_log!(
 			"update",
 			"[DownloadManager] Validating disk space for URL {} (requires {} \
@@ -579,7 +666,12 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Get disk statistics using statvfs (Unix)
+	/// Call `statvfs` on `path` and return `(available_bytes, total_bytes)`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the path cannot be converted to a C
+	/// string or `statvfs` fails.
 	#[cfg(unix)]
 	fn GetDiskStatvfs(&self, path:&Path) -> Result<(u64, u64)> {
 		use std::{ffi::CString, os::unix::ffi::OsStrExt};
@@ -632,7 +724,12 @@ impl Struct {
 		Ok((available_bytes, total_bytes))
 	}
 
-	/// Get disk space on Windows
+	/// Return the free bytes available on the volume holding `path` through
+	/// `GetDiskFreeSpaceExW`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
 	#[cfg(windows)]
 	fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
 		use std::os::windows::ffi::OsStrExt;
@@ -685,7 +782,14 @@ impl Struct {
 		Ok(free_bytes_available)
 	}
 
-	/// Find mount point for a given path
+	/// Walk up from `path` until the device id changes and return that
+	/// directory; on Windows return the drive root and on other targets
+	/// return `path`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when `path` cannot be canonicalised or
+	/// its metadata cannot be read. `canonicalize` requires `path` to exist.
 	fn FindMountPoint(&self, path:&Path) -> Result<PathBuf> {
 		#[cfg(unix)]
 		{
@@ -773,7 +877,20 @@ impl Struct {
 		}
 	}
 
-	/// Download with retry logic and circuit breaker
+	/// Download with retry and a circuit breaker: build a retry policy from
+	/// `config.MaxRetries`, check the breaker and cancellation state before
+	/// each attempt, run `PerformDownload`, verify the checksum when one is
+	/// configured, and retry on failure or checksum mismatch up to
+	/// `config.MaxRetries` with `RetryManager` delays.
+	///
+	/// The breaker is created per call, so it cannot carry state across
+	/// downloads.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the breaker is open and recovery
+	/// fails, the download is cancelled, a checksum mismatch outlasts the
+	/// retries, or the last attempt fails.
 	async fn DownloadWithRetry(
 		&self,
 
@@ -946,7 +1063,21 @@ impl Struct {
 		}
 	}
 
-	/// Perform the actual download with streaming and partial resume support
+	/// Perform one streamed download: take a concurrency permit, mark
+	/// `Downloading`, resume from an existing `.tmp` file with a `Range`
+	/// header, stream chunks into the temp file (honouring `Paused` and
+	/// `Cancelled`), throttle through the token bucket, then rename to
+	/// `destination`, compute and store the SHA-256, and return the result.
+	///
+	/// The returned `DownloadResult` has `duration` zero and `AverageRate`
+	/// zero; the caller fills `duration`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when no concurrency permit is available,
+	/// `Network` for a failed request, non-success status, cancelled state or
+	/// stream error, and `FileSystem` when the temp file cannot be opened,
+	/// written, flushed or renamed.
 	async fn PerformDownload(
 		&self,
 
@@ -1008,14 +1139,16 @@ impl Struct {
 
 			req = req.header(reqwest::header::RANGE, RangeHeader);
 
-			req = req.header(reqwest::header::IF_MATCH, "*"); // Ensure server supports resume
+			// Resume only when the remote resource still exists.
+			req = req.header(reqwest::header::IF_MATCH, "*");
 		}
 
 		let response = req.send().await.map_err(|e| {
 			AirError::Network(format!("Failed to start download: {}", e))
 		})?;
 
-		// Handle redirect if needed
+		// The response already follows redirects; log the final URL when it
+		// differs from the requested one.
 		let FinalURL = response.url().clone();
 
 		let response = if FinalURL.as_str() != url {
@@ -1277,7 +1410,13 @@ impl Struct {
 		})
 	}
 
-	/// Verify file checksum using ChecksumVerifier
+	/// Compare the SHA-256 of `FilePath` with `ExpectedChecksum`, ignoring
+	/// case and a leading `sha256:` on the expected value.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the file does not exist or cannot
+	/// be hashed, and `AirError::Network` on a mismatch.
 	pub async fn VerifyChecksum(
 		&self,
 
@@ -1327,7 +1466,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Calculate file checksum using ChecksumVerifier
+	/// Return the SHA-256 hex digest of `FilePath` through the checksum
+	/// verifier.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the file does not exist or cannot
+	/// be hashed.
 	pub async fn CalculateChecksum(&self, FilePath:&PathBuf) -> Result<String> {
 		// Defensive: Validate input file exists
 		let Missing = AirError::FileSystem(format!(
@@ -1340,7 +1485,12 @@ impl Struct {
 		self.ChecksumVerifier.CalculateSha256(FilePath).await
 	}
 
-	/// Register a new download in the tracking system
+	/// Insert a `Pending` status for `DownloadID`, stamp `StartedAt` and
+	/// increment `ActiveDownloads`.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	async fn RegisterDownload(
 		&self,
 
@@ -1382,7 +1532,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update download status
+	/// Update the tracked entry for `DownloadID`: set `status`, `progress`
+	/// when given and `error`, and stamp `CompletedAt` for `Completed` or
+	/// `Failed`. An unknown id is ignored.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	async fn UpdateDownloadStatus(
 		&self,
 
@@ -1417,21 +1573,23 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update download rate tracking
+	/// Store `rate` as `DownloadRateBytesPerSec` on the tracked entry.
 	async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
 			download.DownloadRateBytesPerSec = rate;
 		});
 	}
 
-	/// Update actual checksum after calculation
+	/// Store `checksum` as `ActualChecksum` on the tracked entry.
 	async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
 			download.ActualChecksum = Some(checksum.to_string());
 		});
 	}
 
-	/// Calculate download rate based on progress
+	/// Return `CurrentBytes` divided by whole seconds since `StartedAt`, or
+	/// `0` when the entry has no start time or less than one second has
+	/// passed.
 	async fn CalculateDownloadRate(
 		&self,
 
@@ -1461,7 +1619,10 @@ impl Struct {
 		Rate
 	}
 
-	/// Update download statistics
+	/// Fold one finished download into the statistics: on success add bytes
+	/// and time, recompute `AverageDownloadRate` and raise
+	/// `PeakDownloadRate` when the rate is higher; on failure count a failed
+	/// download. Increment `TotalDownloads` and decrement `ActiveDownloads`.
 	async fn UpdateStatistics(
 		&self,
 
@@ -1504,7 +1665,7 @@ impl Struct {
 		stats.ActiveDownloads = stats.ActiveDownloads.saturating_sub(1);
 	}
 
-	/// Get download status
+	/// Clone the tracked status for `DownloadID`, if present.
 	pub async fn GetDownloadStatus(
 		&self,
 
@@ -1513,7 +1674,7 @@ impl Struct {
 		self.ActiveDownloads.get_cloned(DownloadID)
 	}
 
-	/// Get all active downloads
+	/// Clone every tracked download status, ordered by id.
 	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
 		self.ActiveDownloads
 			.range_cloned::<String, _>(..)
@@ -1521,7 +1682,12 @@ impl Struct {
 			.collect()
 	}
 
-	/// Cancel a download with proper cleanup
+	/// Mark `DownloadID` `Cancelled`, remove its `.tmp` file when present,
+	/// increment `CancelledDownloads` and decrement `ActiveDownloads`.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn CancelDownload(&self, DownloadID:&str) -> Result<()> {
 		dev_log!(
 			"update",
@@ -1562,7 +1728,12 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Pause a download (supports resume)
+	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
+	/// resumed or cancelled.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
 		self.UpdateDownloadStatus(
 			DownloadID,
@@ -1581,7 +1752,12 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Resume a paused download
+	/// Set a `Paused` download to `Resuming` and then `Downloading`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when `DownloadID` is unknown or not
+	/// `Paused`.
 	pub async fn ResumeDownload(&self, DownloadID:&str) -> Result<()> {
 		match self.GetDownloadStatus(DownloadID).await {
 			Some(status) => {
@@ -1625,7 +1801,8 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Get active download count
+	/// Count tracked entries whose state is `Downloading`, `Verifying` or
+	/// `Resuming`.
 	pub async fn GetActiveDownloadCount(&self) -> usize {
 		let mut Count = 0usize;
 
@@ -1645,14 +1822,21 @@ impl Struct {
 		Count
 	}
 
-	/// Get download statistics
+	/// Clone the aggregate statistics.
 	pub async fn GetStatistics(&self) -> DownloadStatistics {
 		let stats = self.statistics.read().await;
 
 		stats.clone()
 	}
 
-	/// Queue a download with priority
+	/// Append a `QueuedDownload` with a fresh id, sort the queue by
+	/// descending priority then ascending `AddedAt`, increment
+	/// `QueuedDownloads` and return the id.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when a non-empty destination cannot
+	/// be expanded.
 	pub async fn QueueDownload(
 		&self,
 
@@ -1723,7 +1907,14 @@ impl Struct {
 		Ok(DownloadID)
 	}
 
-	/// Process next download from queue
+	/// Pop the front entry, decrement `QueuedDownloads` and spawn a task that
+	/// runs `DownloadFileWithConfig` with the entry's URL, destination,
+	/// checksum, priority and limits. Returns the queued id, or `None` when
+	/// the queue is empty.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn ProcessQueue(&self) -> Result<Option<String>> {
 		let mut queue = self.DownloadQueue.write().await;
 
@@ -1792,7 +1983,11 @@ impl Struct {
 		}
 	}
 
-	/// Start background tasks for cleanup and queue processing
+	/// Spawn `BackgroundTaskLoop` and return its handle.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn StartBackgroundTasks(
 		&self,
 	) -> Result<tokio::task::JoinHandle<()>> {
@@ -1807,7 +2002,8 @@ impl Struct {
 		Ok(handle)
 	}
 
-	/// Background task loop for cleanup and queue processing
+	/// Every 60 s: process one queued download, remove finished entries from
+	/// tracking and delete cache files older than seven days.
 	async fn BackgroundTaskLoop(&self) {
 		let mut interval = tokio::time::interval(Duration::from_secs(60));
 
@@ -1845,7 +2041,8 @@ impl Struct {
 		}
 	}
 
-	/// Clean up completed downloads from active tracking
+	/// Remove entries whose state is `Completed`, `Failed` or `Cancelled`
+	/// from the tracking map.
 	async fn CleanupCompletedDownloads(&self) {
 		let mut Stale:Vec<String> = Vec::new();
 
@@ -1879,7 +2076,14 @@ impl Struct {
 		}
 	}
 
-	/// Clean up old cache files with safety checks
+	/// Delete files in the cache directory older than seven days, skipping
+	/// any path that is the destination of a tracked download.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the directory or an entry cannot
+	/// be read or its metadata or modification time is unavailable; a failed
+	/// removal is logged.
 	async fn CleanupCache(&self) -> Result<()> {
 		let now = chrono::Utc::now();
 
@@ -1978,7 +2182,8 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Stop background tasks and clean up resources
+	/// Cancel every `Downloading` download and mark the `downloader` service
+	/// `Stopped`. The background loop keeps running.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("update", "[DownloadManager] Stopping background tasks");
 
@@ -2012,21 +2217,10 @@ impl Struct {
 			.await;
 	}
 
-	/// Set global bandwidth limit (in MB/s)
-	///
-	/// Updates the token bucket refill rate to enforce the bandwidth limit.
-	/// The token bucket allows short bursts up to 5x the configured rate.
-	///
-	/// # Arguments
-	/// * `mb_per_sec` - Maximum download speed in megabytes per second (1-1000)
-	///
-	/// # Example
-	/// ```rust
-	/// # use Air::Downloader::DownloadManager::Struct as DownloadManager;
-	/// # async fn example(downloader: &mut DownloadManager) {
-	/// downloader.SetBandwidthLimit(10).await; // Limit to 10 MB/s
-	/// # }
-	/// ```
+	/// Set the global bandwidth limit to `mb_per_sec` clamped to
+	/// `[1, 1000]`: the token bucket rate becomes that many bytes per second
+	/// with a 5x burst, and `BandwidthLimiter` is replaced with one permit
+	/// per MB/s. The log reports the unclamped value.
 	pub async fn SetBandwidthLimit(&mut self, mb_per_sec:usize) {
 		let bytes_per_sec = (mb_per_sec.max(1).min(1000) * 1024 * 1024) as u64;
 
@@ -2050,9 +2244,8 @@ impl Struct {
 		);
 	}
 
-	/// Set maximum concurrent downloads
-	/// FUTURE: Implement per-host concurrent download limits
-	/// FUTURE: Add adaptive concurrency based on network conditions
+	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
+	/// The log reports the unclamped value.
 	pub async fn SetMaxConcurrentDownloads(&mut self, max:usize) {
 		let permits = max.max(1).min(20);
 
@@ -2118,90 +2311,57 @@ impl Default for DownloadStatistics {
 	}
 }
 
-/// Helper function to extract expected checksum from config
+/// Helper to extract the expected checksum from a download configuration.
 fn ExpectedChecksumFromConfig(config:&DownloadConfig) -> Option<&str> {
 	if config.checksum.is_empty() { None } else { Some(&config.checksum) }
 }
 
-/// Chunk information for parallel downloads
+/// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
 struct ChunkInfo {
+	/// First byte of the range, inclusive.
 	start:u64,
 
+	/// Last byte of the range, inclusive.
 	end:u64,
 
+	/// Bytes downloaded into `temp_path` so far; always 0 in the current
+	/// implementation.
 	downloaded:u64,
 
+	/// File holding this chunk's bytes.
 	temp_path:PathBuf,
 }
 
-/// Parallel download result
+/// Chunked download result; currently unused.
 #[derive(Debug)]
 struct ParallelDownloadResult {
+	/// Chunks that were downloaded.
 	chunks:Vec<ChunkInfo>,
 
+	/// Total size of the reassembled file.
 	total_size:u64,
 }
 
-/// Extension download and validation for Cocoon
-///
-/// Cocoon (Extension Host) downloads VSIX files from marketplace APIs:
-/// 1. Request VSIX download URL from marketplace
-/// 2. Validate extension manifest metadata
-/// 3. Download with progress callbacks for UI updates
-/// 4. Verify SHA-256 checksum of signed .vsix package
-/// 5. Atomic commit to extension installation directory
-/// 6. Extract contents and validate before installation
-///
-/// Example Cocoon workflow:
-/// ```rust
-/// # use std::path::PathBuf;
-/// # use Air::Downloader::DownloadManager::Struct as DownloadManager;
-/// # use Air::Downloader::Type::{DownloadConfig, DownloadPriority};
-/// # async fn example(
-/// # 	downloader: &DownloadManager,
-/// # 	marketplace_vsix_url: String,
-/// # 	extension_path: String,
-/// # 	expected_sha256: String,
-/// # ) -> anyhow::Result<()> {
-/// let download_config = DownloadConfig {
-/// 	url:marketplace_vsix_url,
-/// 	destination:extension_path,
-/// 	checksum:expected_sha256.clone(),
-/// 	priority:DownloadPriority::High,
-/// 	..Default::default()
-/// };
-/// let result = downloader.DownloadFileWithConfig(download_config).await?;
-/// downloader
-/// 	.VerifyChecksum(&PathBuf::from(result.path), &expected_sha256)
-/// 	.await?;
-/// # Ok(())
-/// # }
-/// ```
-///
-/// Package downloads for Mountain (Tauri bundling):
-/// 1. Build system initiates dependency downloads
-/// 2. DownloadManager validates package signatures
-/// 3. Parallel chunk downloads for large packages (>50MB)
-/// 4. Bandwidth throttling to prevent network saturation
-/// 5. Atomic staging with final commit to build cache
-///
-/// VSIX download and validation:
-/// - Supports marketplace API authentication tokens
-/// - Validates extension manifest before download
-/// - Verifies package signature after download
-/// - Extracts and validates contents before installation
-
+/// Second `impl Struct` block: chunked parallel download and its helpers.
 impl Struct {
-	/// Download a large file using parallel chunked downloads
+	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,
+	/// a HEAD request for the size, a fall back to `DownloadFile` below
+	/// 50 MiB, up to four concurrent `Range` fetches into a
+	/// `<destination>.chunks` directory, reassembly sorted by start byte,
+	/// removal of the chunk directory and checksum verification when
+	/// `checksum` is non-empty.
 	///
-	/// Feature in progress, to be enhanced with:
-	/// - Dynamic chunk size optimization based on bandwidth
-	/// - Adaptive chunk count based on file size
-	/// - Reassembly with integrity verification
-	/// FUTURE: Add adaptive chunk size based on network conditions
-	/// FUTURE: Implement parallel download queue management with priority
-	/// FUTURE: Add chunk verification and re-download of failed chunks
+	/// # Errors
+	///
+	/// Returns `AirError::Network` for an invalid URL, a failed HEAD request
+	/// or missing `Content-Length`, a non-206 chunk response or a checksum
+	/// mismatch; `FileSystem` when the chunk directory, a chunk file, the
+	/// destination or the reassembly fails.
+	///
+	/// # Panics
+	///
+	/// Panics on integer division by zero when `chunk_size_mb` is 0.
 	pub async fn DownloadFileWithChunks(
 		&self,
 
@@ -2396,7 +2556,13 @@ impl Struct {
 		})
 	}
 
-	/// Get remote file size using HEAD request
+	/// Issue a HEAD request for `url` (30 s timeout) and return the
+	/// `Content-Length`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the request fails, the status is not
+	/// successful, or `Content-Length` is absent.
 	async fn GetRemoteFileSize(&self, url:&str) -> Result<u64> {
 		let response = self
 			.client
@@ -2421,7 +2587,15 @@ impl Struct {
 		})
 	}
 
-	/// Download a single chunk using HTTP Range request
+	/// Fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout),
+	/// require `206 Partial Content`, and write the bytes to
+	/// `chunk.temp_path`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the request fails, the status is not
+	/// `206` or the body cannot be read, and `FileSystem` when the chunk file
+	/// cannot be written.
 	async fn DownloadChunk(
 		&self,
 
@@ -2481,7 +2655,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Reassemble downloaded chunks into final file
+	/// Create `destination`, append each chunk's file in ascending `start`
+	/// order and flush.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the destination cannot be created,
+	/// a chunk file cannot be read, or a write or flush fails.
 	async fn ReassembleChunks(
 		&self,
 

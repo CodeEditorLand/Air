@@ -1,14 +1,16 @@
-//! # HealthCheck::Struct: one service's health
+//! # HealthCheck::ServiceHealth: one service's recorded health
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A service's status, when it was last checked, when it last succeeded, and
-//! how many failures it has accumulated.
+//! - `Struct { ServiceName, Status, LastCheck, LastSuccess, FailureCount,
+//!   ErrorMessage, ResponseTimeMs, CheckLevel }`: one service's verdict
+//!   together with the check timestamps, failure count and last error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A status without evidence: `LastCheck` and `LastSuccess` travel with the
-//!   verdict, so "healthy" can be traced to a check that actually ran.
+//! - A plain record: it carries no check logic and does not verify that
+//!   `LastCheck` or `LastSuccess` is recent; `HealthCheckManager` populates
+//!   and updates it.
 
 use serde::{Deserialize, Serialize};
 
@@ -17,30 +19,31 @@ use super::{
 	HealthStatus::Enum as HealthStatus,
 };
 
-/// Service health information
+/// One service's recorded health and the evidence of its last check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Service name
+	/// Service name.
 	pub ServiceName:String,
 
-	/// Current health status
+	/// Current health status.
 	pub Status:HealthStatus,
 
-	/// Last check timestamp
+	/// Time of the last check in milliseconds since the UNIX epoch.
 	pub LastCheck:u64,
 
-	/// Last successful check timestamp
+	/// Time of the last successful check in milliseconds since the UNIX
+	/// epoch, when one has succeeded.
 	pub LastSuccess:Option<u64>,
 
-	/// Failure count
+	/// Consecutive failed checks.
 	pub FailureCount:u32,
 
-	/// Error message (if any)
+	/// Message from the last failed check, when one failed.
 	pub ErrorMessage:Option<String>,
 
-	/// Response time in milliseconds
+	/// Last measured response time in milliseconds, when measured.
 	pub ResponseTimeMs:Option<u64>,
 
-	/// Health check level
+	/// Depth of the check that produced the status.
 	pub CheckLevel:HealthCheckLevel,
 }
