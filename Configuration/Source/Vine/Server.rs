@@ -1,15 +1,35 @@
 //! # Air::Vine::Server: Air's Vine gRPC service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The gRPC service implementation for Air: handles incoming RPC calls from
-//! Mountain and dispatches them to authentication, updates, downloads and
-//! indexing services, returning responses or `tonic::Status`.
+//! - `AirVinegRPCService`: implements the generated `AirService` trait for the
+//!   16 RPCs `authenticate`, `check_for_updates`, `download_file`,
+//!   `index_files`, `get_status`, `health_check`, `download_update`,
+//!   `apply_update`, `download_stream`, `search_files`, `get_file_info`,
+//!   `get_metrics`, `get_resource_usage`, `set_resource_limits`,
+//!   `get_configuration` and `update_configuration`.
+//! - `new(AppState, AuthService, UpdateManager, DownloadManager, FileIndexer)
+//!   -> Self`: stores the five `Arc` services and starts with an empty
+//!   `ActiveConnections` map.
+//! - Refuses invalid request parameters either as a `tonic::Status`
+//!   (`invalid_argument`, `failed_precondition`, `not_found`,
+//!   `permission_denied`, `unavailable`, `internal`) or as an `Ok` response
+//!   carrying `error` (and `success: false` where the response has that field)
+//!   (mechanism: `Result` and response fields).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid or failing requests: returned as `tonic::Status` errors rather
-//!   than panicking the service.
+//! - `ValidateProtocolVersion` is defined but no RPC calls it; a newer client
+//!   protocol version is not rejected.
+//! - Only `authenticate` calls `TrackConnection`; the other RPCs neither
+//!   register nor update connection metadata.
+//! - `PerformRollback` validates and removes the rollback marker only; it does
+//!   not restore binaries or configuration.
+//! - `download_stream` flushes buffered chunks once they reach 8 MiB and
+//!   reports stream failures in the response `error` field instead of a stream
+//!   `Status`.
+//! - `get_configuration` returns only `_grpc_enabled = "true"` for an empty or
+//!   unknown section, not all sections.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -73,46 +93,55 @@ use crate::{
 	},
 };
 
-/// The concrete implementation of the Air gRPC service
+/// The concrete `AirService` implementation holding shared service handles and
+/// active connection metadata.
 #[derive(Clone)]
 pub struct AirVinegRPCService {
-	/// Application state
+	/// Shared application state.
 	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
-	/// Authentication service
+	/// Authentication service used by `authenticate`.
 	AuthService:Arc<AuthenticationService>,
 
-	/// Update manager
+	/// Update manager used by the update RPCs.
 	UpdateManager:Arc<UpdateManager>,
 
-	/// Download manager
+	/// Download manager used by `download_update`.
 	DownloadManager:Arc<DownloadManager>,
 
-	/// File indexer
+	/// File indexer used by `index_files`, `search_files` and `get_file_info`.
 	FileIndexer:Arc<FileIndexer>,
 
-	/// Connection tracking
+	/// Active connections keyed by connection id.
 	ActiveConnections:Arc<BBTreeMap<String, ConnectionMetadata>>,
 }
 
-/// Connection metadata for tracking client state
+/// Connection metadata tracked for a client connection.
 #[derive(Debug, Clone)]
 struct ConnectionMetadata {
+	/// Client identifier from the `client-id` header, or `unknown`.
 	pub ClientID:String,
 
+	/// Client version from the `client-version` header, or `unknown`.
 	pub ClientVersion:String,
 
+	/// Protocol version from the `protocol-version` header, or `1` when
+	/// missing or unparseable.
 	pub ProtocolVersion:u32,
 
+	/// Timestamp of the last request in milliseconds since the UNIX epoch.
 	pub LastRequestTime:u64,
 
+	/// Request count; inserted at `0` and incremented on each update.
 	pub RequestCount:u64,
 
+	/// Connection type; always `ConnectionType::MountainMain` in this file.
 	pub ConnectionType:ConnectionType,
 }
 
 impl AirVinegRPCService {
-	/// Creates a new instance of the Air gRPC service
+	/// Creates a new instance of the Air gRPC service with an empty connection
+	/// map.
 	pub fn new(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -141,7 +170,13 @@ impl AirVinegRPCService {
 		}
 	}
 
-	/// Track connection for a request
+	/// Reads connection metadata from the request headers, updates
+	/// `ActiveConnections` and registers the connection with `AppState`.
+	///
+	/// # Errors
+	///
+	/// Returns `tonic::Status::internal` when `AppState::RegisterConnection`
+	/// fails.
 	async fn TrackConnection<RequestType>(
 		&self,
 
@@ -210,7 +245,14 @@ impl AirVinegRPCService {
 		Ok(ConnectionID)
 	}
 
-	/// Validate protocol version compatibility
+	/// Checks a client protocol version against `crate::ProtocolVersion`; a
+	/// newer version returns `Status::failed_precondition`, an older version
+	/// only logs a warning.
+	///
+	/// # Errors
+	///
+	/// Returns `tonic::Status::failed_precondition` when `ClientVersion` is
+	/// greater than `crate::ProtocolVersion`.
 	fn ValidateProtocolVersion(
 		&self,
 
@@ -245,7 +287,7 @@ impl AirService for AirVinegRPCService {
 
 		Request:Request<AuthenticationRequest>,
 	) -> std::result::Result<Response<AuthenticationResponse>, Status> {
-		// Track connection and validate protocol (before consuming Request)
+		// Track connection before consuming Request
 		let ConnectionID =
 			self.TrackConnection(&Request, "authentication").await?;
 
@@ -613,7 +655,7 @@ impl AirService for AirVinegRPCService {
 			}));
 		}
 
-		// Validate or use cache directory
+		// Resolve the destination path
 		let DestinationPath = if RequestData.destination_path.is_empty() {
 			// Use cache directory from configuration
 
@@ -622,7 +664,7 @@ impl AirService for AirVinegRPCService {
 			RequestData.destination_path.clone()
 		};
 
-		// Validate target directory exists
+		// Create the destination parent directory when missing
 		let dest_path = std::path::Path::new(&DestinationPath);
 
 		match dest_path.parent() {
@@ -942,9 +984,9 @@ impl AirService for AirVinegRPCService {
 			return Err(Status::invalid_argument(error_msg.to_string()));
 		}
 
-		// Validate destination path is writeable
+		// Resolve the destination path (default to the cache directory)
 		let destination = if RequestData.destination_path.is_empty() {
-			// Default to cache directory if not specified
+			// Default to the cache directory if not specified
 			A!(self.UpdateManager
 				.GetCacheDirectory()
 				.join("update-latest.bin")
@@ -956,7 +998,7 @@ impl AirService for AirVinegRPCService {
 			match dest_path.parent() {
 				Some(parent) => {
 					if parent.as_os_str().is_empty() {
-						// Relative path in cache directory
+						// Bare filename: resolve under the cache directory
 						A!(self.UpdateManager
 							.GetCacheDirectory()
 							.join(&RequestData.destination_path)
@@ -1133,7 +1175,8 @@ impl AirService for AirVinegRPCService {
 		}
 	}
 
-	/// Handle apply update requests
+	/// Handle apply update requests: verify the staged file, prepare a rollback
+	/// marker and trigger graceful shutdown after returning the response.
 	async fn apply_update(
 		&self,
 
@@ -1276,7 +1319,7 @@ impl AirService for AirVinegRPCService {
 			Ok(_) => {},
 		}
 
-		// Verify update file integrity (checksum check)
+		// Verify the update file exists and is non-empty (no checksum given)
 		match self
 			.UpdateManager
 			.VerifyUpdate(&RequestData.update_path, None)
@@ -1326,7 +1369,7 @@ impl AirService for AirVinegRPCService {
 								e
 							);
 
-							// Implement rollback if update fails
+							// Attempt rollback when graceful shutdown fails
 							dev_log!(
 								"grpc",
 								"warn: [AirVinegRPCService] Rollback \
@@ -1444,12 +1487,13 @@ impl AirService for AirVinegRPCService {
 
 	// ==================== Phase 3: Download Operations ====================
 
-	/// Handle streaming download requests with bidirectional streaming and
-	/// chunk delivery
+	/// Response stream type used by `download_stream`.
 	type DownloadStreamStream = tokio_stream::wrappers::ReceiverStream<
 		std::result::Result<air_generated::DownloadStreamResponse, Status>,
 	>;
 
+	/// Streams a download to the client, flushing buffered chunks at 8 MiB and
+	/// reporting progress and errors in `DownloadStreamResponse`.
 	async fn download_stream(
 		&self,
 
@@ -1551,9 +1595,9 @@ impl AirService for AirVinegRPCService {
 		// Create a channel for streaming responses
 		let (tx, rx) = tokio::sync::mpsc::channel(100);
 
-		// Configure chunk size (8MB chunks for balance between throughput and
+		// Configure chunk size (8 MiB chunks for balance between throughput and
 		// latency)
-		let chunk_size = 8 * 1024 * 1024; // 8MB
+		let chunk_size = 8 * 1024 * 1024; // 8 MiB
 
 		// Clone necessary data for spawn task
 		let url = RequestData.url.clone();
@@ -1566,7 +1610,7 @@ impl AirService for AirVinegRPCService {
 
 		// Spawn streaming task
 		tokio::spawn(async move {
-			// Send initial status
+			// Send an initial empty response
 			if tx
 				.send(Ok(DownloadStreamResponse {
 					chunk:vec![].into(),
@@ -1771,7 +1815,8 @@ impl AirService for AirVinegRPCService {
 
 								// Send chunk when buffer reaches target size
 								if buffer.len() >= chunk_size {
-									// Calculate checksum for verification
+									// Compute the chunk checksum (discarded;
+									// not sent)
 									let _chunk_checksum =
 										CalculateChunkChecksum(&buffer);
 
@@ -2021,7 +2066,7 @@ impl AirService for AirVinegRPCService {
 			}));
 		}
 
-		// Use file indexer to search - convert to match the existing signature
+		// Build a literal, case-insensitive search query for the file indexer
 		let path = if RequestData.path.is_empty() {
 			None
 		} else {
@@ -2181,7 +2226,7 @@ impl AirService for AirVinegRPCService {
 				// Detect MIME type
 				let mime_type = self.DetectMimeType(path);
 
-				// Calculate checksum lazily or on-demand
+				// Calculate the SHA-256 file checksum for this request
 				let checksum =
 					CalculateFileChecksum(path).await.unwrap_or_else(|e| {
 						dev_log!(
@@ -2526,7 +2571,7 @@ impl AirService for AirVinegRPCService {
 			},
 
 			_ => {
-				// Return all sections (redacted for sensitive values)
+				// Unknown or empty section: return the `_grpc_enabled` marker
 				config_map
 					.insert("_grpc_enabled".to_string(), "true".to_string());
 			},
@@ -2596,7 +2641,8 @@ impl AirService for AirVinegRPCService {
 // ==================== Helper Methods ====================
 
 impl AirVinegRPCService {
-	/// Detect MIME type based on file extension
+	/// Returns the MIME type for `path`'s extension, or
+	/// `application/octet-stream` when the extension is unknown.
 	fn DetectMimeType(&self, path:&std::path::Path) -> String {
 		match path.extension().and_then(|e| e.to_str()) {
 			Some("rs") => "text/x-rust".to_string(),
@@ -2641,8 +2687,12 @@ impl AirVinegRPCService {
 		}
 	}
 
-	/// Download file with exponential backoff retry
-	/// Returns file_info (path, size, checksum) from DownloadManager
+	/// Downloads a file with exponential backoff retry (2^retry seconds),
+	/// calling `progress_callback` on success and on each retry attempt.
+	///
+	/// # Errors
+	///
+	/// Returns the last `AirError` after `MaxRetries` retries are exhausted.
 	async fn DownloadFileWithRetry(
 		&self,
 
@@ -2734,7 +2784,13 @@ impl AirVinegRPCService {
 		}
 	}
 
-	/// Validate URL supports range headers for streaming
+	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
+	/// `bytes`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the HTTP client cannot be built or the
+	/// HEAD request fails.
 	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
 		let dns_port = Mist::Port();
 
@@ -2772,7 +2828,14 @@ impl AirVinegRPCService {
 		Ok(accepts_ranges == "bytes")
 	}
 
-	/// Prepare rollback backup before applying update
+	/// Creates the `<cache>/rollback` directory and a
+	/// `backup-<version>.marker` file recording the version, timestamp and
+	/// `rollback_available=true`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the directory or marker cannot be
+	/// created.
 	async fn PrepareRollbackBackup(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
@@ -2822,7 +2885,12 @@ impl AirVinegRPCService {
 		Ok(())
 	}
 
-	/// Cleanup rollback backup after successful update or failed verification
+	/// Removes the `backup-<version>.marker` file when it exists.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the marker exists but cannot be
+	/// removed.
 	async fn CleanupRollbackBackup(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
@@ -2854,7 +2922,13 @@ impl AirVinegRPCService {
 		Ok(())
 	}
 
-	/// Perform rollback to previous version
+	/// Checks that the rollback marker exists and is marked available, then
+	/// removes it; no binaries or configuration are restored.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the marker is missing, cannot be read, or does
+	/// not contain `rollback_available=true`.
 	async fn PerformRollback(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetCacheDirectory();
 
@@ -2908,11 +2982,8 @@ impl AirVinegRPCService {
 			)
 		));
 
-		// Perform actual rollback logic
-		// This would involve:
-		// 1. Restoring previous binary/files
-		// 2. Reverting configuration changes
-		// 3. Cleaning up failed update artifacts
+		// The marker records intent only; no binary or configuration restore is
+		// performed here.
 
 		dev_log!(
 			"grpc",
@@ -2940,13 +3011,14 @@ impl AirVinegRPCService {
 	}
 }
 
-/// Validate URL has a valid scheme
+/// Returns `true` when `url` starts with `http://` or `https://`,
+/// case-insensitively.
 fn MatchURLScheme(url:&str) -> bool {
 	url.to_lowercase().starts_with("http://")
 		|| url.to_lowercase().starts_with("https://")
 }
 
-/// Calculate chunk checksum for verification
+/// Returns the hex-encoded SHA-256 of `chunk`.
 fn CalculateChunkChecksum(chunk:&[u8]) -> String {
 	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
 	// substitutes for the removed `LowerHex` impl on the digest output.
@@ -2959,7 +3031,12 @@ fn CalculateChunkChecksum(chunk:&[u8]) -> String {
 	hex::encode(hasher.finalize())
 }
 
-/// Calculate file checksum for integrity verification
+/// Returns the hex-encoded SHA-256 of the file at `path`, read in 8192-byte
+/// chunks.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file cannot be opened or read.
 async fn CalculateFileChecksum(path:&std::path::Path) -> Result<String> {
 	use sha2::{Digest, Sha256};
 	use tokio::io::AsyncReadExt;

@@ -1,22 +1,25 @@
-//! # Air::Updates::UpdateTelemetry: update operation telemetry
+//! # Air::Updates::UpdateTelemetry: update operation telemetry record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable record of one update operation (check, download, install,
-//! rollback): event id, current/target versions, channel, platform, success,
-//! duration, download size and optional error.
+//! - `Struct`: `Serialize`/`Deserialize` record of one update operation with
+//!   event id, current/target versions, channel, platform, operation, success,
+//!   duration in milliseconds, optional download size, optional error message
+//!   and timestamp.
+//! - `MUST` round-trip through `serde` using the field names as keys; every
+//!   field is public and no field carries a `serde(rename)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater owns
-//!   emitting events.
+//! - A plain data record: it validates nothing, generates no id or timestamp
+//!   itself and emits no events; `UpdateManager` owns construction and logging.
 
 use serde::{Deserialize, Serialize};
 
-/// Update telemetry data for analytics
+/// Serializable record of one update operation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Unique telemetry event ID
+	/// Identifier for this telemetry event.
 	pub event_id:String,
 
 	/// Current version
@@ -31,7 +34,7 @@ pub struct Struct {
 	/// Platform identifier
 	pub platform:String,
 
-	/// Operation type (check, download, install, rollback)
+	/// Operation name (for example check, download, install, rollback).
 	pub operation:String,
 
 	/// Success or failure

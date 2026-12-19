@@ -1,17 +1,24 @@
-//! # Air::Vine::Error: Air's Vine error aliases
+//! # Air::Vine::Error: Air's Vine error aliases and constructors
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Re-exports the canonical `VineError` and `Result` alias and provides
-//! `AirCompat` constructor helpers under Air's prior variant names
-//! (`Transport`, `Serialization`, `ClientNotConnected`, `Timeout`,
-//! `Authentication`, `Authorization`, `Internal`) that build the equivalent
-//! canonical `VineError` value.
+//! - `Result<T>`: alias for `Vine::Error::Result<T>`.
+//! - `AirCompat::Transport(Message) -> VineError` / `Serialization` /
+//!   `Authentication` / `Authorization`: build `VineError::RPCError` with a
+//!   `transport:`, `serialization:`, `auth:` or `authz:` prefix.
+//! - `AirCompat::ClientNotConnected(Identifier) -> VineError`: builds
+//!   `VineError::ClientNotConnected(Identifier)`.
+//! - `AirCompat::Timeout(Message) -> VineError`: builds
+//!   `VineError::RequestTimeout` with `MethodName = Message`,
+//!   `SideCarIdentifier = "unknown"` and `TimeoutMilliseconds = 0`.
+//! - `AirCompat::Internal(Message) -> VineError`: builds
+//!   `VineError::InvalidState(Message)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: new code should use canonical `VineError`
-//!   constructors directly; the aliases exist only so older call sites compile.
+//! - The helpers preserve Air's prior variant names for older call sites; they
+//!   add no retry, classification or status mapping.
+//! - New code should use the canonical `VineError` constructors directly.
 
 use Vine::Error::VineError;
 
@@ -39,7 +46,7 @@ impl AirCompat {
 		VineError::RPCError(format!("serialization: {}", Message.into()))
 	}
 
-	/// Same shape as the canonical variant.
+	/// Builds [`VineError::ClientNotConnected`] with `Identifier`.
 	pub fn ClientNotConnected(Identifier:impl Into<String>) -> VineError {
 		VineError::ClientNotConnected(Identifier.into())
 	}
