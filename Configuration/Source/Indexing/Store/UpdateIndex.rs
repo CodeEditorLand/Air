@@ -14,10 +14,7 @@
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-use tokio::{
-	sync::{Semaphore},
-	time::Instant,
-};
+use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
 	AirError,
