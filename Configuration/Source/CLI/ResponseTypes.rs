@@ -1,14 +1,16 @@
-//! # crate::CLI::ResponseTypes: schema index
+//! # Air::CLI::ResponseTypes: response schema index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the children of this module. Every definition lives in its own
-//! file beside this one; the index holds none of them.
+//! - `MUST` declare every CLI response type as a child module, one definition
+//!   per file; this index owns no definition.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: each one has its own address, so this file
-//!   cannot become a second home for any of them.
+//! - Nothing at this level: declaration file; each child (`StatusResponse`,
+//!   `ServiceStatus`, `ServiceHealth`, `MetricsResponse`, `ServiceMetrics`,
+//!   `HealthCheckResponse`, `ServiceHealthDetail`, `ConfigResponse`,
+//!   `LogEntry`, `ConnectionInfo`, `DaemonState`) owns its struct or enum.
 //!
 //! Schema index: `ResponseTypes` declares its child modules.
 

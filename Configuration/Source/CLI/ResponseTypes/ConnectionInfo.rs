@@ -1,27 +1,34 @@
-//! # crate::CLI::ResponseTypes::Struct: Active IPC connection metadata.
+//! # Air::CLI::ResponseTypes::ConnectionInfo: active IPC connection metadata
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Active IPC connection metadata.
+//! - `Struct`: serializable metadata for one active IPC connection: id, remote
+//!   address, connect time, optional service and active flag.
+//! - `MUST` serialize with the serde field names `id`, `remote_address`,
+//!   `connected_at`, `service` and `active`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns connection tracking.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-/// Active IPC connection metadata.
+/// One active IPC connection.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Connection identifier.
 	pub id:String,
 
+	/// Remote peer address.
 	pub remote_address:String,
 
+	/// UTC timestamp when the connection was established.
 	pub connected_at:DateTime<Utc>,
 
+	/// Service the connection belongs to, when known.
 	pub service:Option<String>,
 
+	/// Whether the connection is currently active.
 	pub active:bool,
 }

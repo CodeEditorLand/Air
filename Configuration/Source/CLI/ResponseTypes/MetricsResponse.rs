@@ -1,13 +1,17 @@
-//! # crate::CLI::ResponseTypes::Struct: Aggregated performance metrics snapshot.
+//! # Air::CLI::ResponseTypes::MetricsResponse: aggregated metrics snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Aggregated performance metrics snapshot.
+//! - `Struct`: serializable performance snapshot with memory, CPU, disk,
+//!   connection and request counters plus per-service metrics.
+//! - `MUST` serialize with the serde field names `timestamp`, `memory_used_mb`,
+//!   `memory_available_mb`, `cpu_usage_percent`, `disk_used_mb`,
+//!   `disk_available_mb`, `active_connections`, `processed_requests`,
+//!   `failed_requests` and `service_metrics`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns sampling.
 
 use std::collections::HashMap;
 
@@ -18,23 +22,33 @@ use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 
+	/// Memory in use, in megabytes.
 	pub memory_used_mb:f64,
 
+	/// Memory available, in megabytes.
 	pub memory_available_mb:f64,
 
+	/// CPU usage percentage.
 	pub cpu_usage_percent:f64,
 
+	/// Disk in use, in megabytes.
 	pub disk_used_mb:u64,
 
+	/// Disk available, in megabytes.
 	pub disk_available_mb:u64,
 
+	/// Number of active connections.
 	pub active_connections:u32,
 
+	/// Total processed requests.
 	pub processed_requests:u64,
 
+	/// Total failed requests.
 	pub failed_requests:u64,
 
+	/// Per-service metrics keyed by service name.
 	pub service_metrics:HashMap<String, ServiceMetrics>,
 }

@@ -1,13 +1,16 @@
-//! # crate::CLI::ResponseTypes::Struct: Result of a health-check sweep across all services.
+//! # Air::CLI::ResponseTypes::HealthCheckResponse: health-check sweep result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Result of a health-check sweep across all services.
+//! - `Struct`: serializable result of a health-check sweep across all services,
+//!   with overall status, percentage, per-service detail and timestamp.
+//! - `MUST` serialize with the serde field names `overall_healthy`,
+//!   `overall_health_percentage`, `services` and `timestamp`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns probing services and
+//!   computing the percentage.
 
 use std::collections::HashMap;
 
@@ -18,11 +21,15 @@ use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetai
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Whether every service passed its health check.
 	pub overall_healthy:bool,
 
+	/// Share of healthy services as a percentage.
 	pub overall_health_percentage:f64,
 
+	/// Per-service health detail keyed by service name.
 	pub services:HashMap<String, ServiceHealthDetail>,
 
+	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }

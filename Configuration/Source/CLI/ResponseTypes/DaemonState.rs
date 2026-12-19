@@ -1,13 +1,16 @@
-//! # crate::CLI::ResponseTypes::Struct: Full daemon state snapshot (debug dump).
+//! # Air::CLI::ResponseTypes::DaemonState: full daemon state snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Full daemon state snapshot (debug dump).
+//! - `Struct`: serializable debug dump of the daemon: timestamp, version,
+//!   uptime, service map, connections and plugin state.
+//! - `MUST` serialize with the serde field names `timestamp`, `version`,
+//!   `uptime_secs`, `services`, `connections` and `plugin_state`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; `services` and `plugin_state` are
+//!   opaque JSON values and the daemon owns capturing them.
 
 use std::collections::HashMap;
 
@@ -17,18 +20,24 @@ use serde_json;
 
 use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;
 
-/// Full daemon state snapshot (debug dump).
+/// Full daemon state snapshot for debug dumps.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// UTC timestamp of the snapshot.
 	pub timestamp:DateTime<Utc>,
 
+	/// Daemon version string.
 	pub version:String,
 
+	/// Daemon uptime in seconds.
 	pub uptime_secs:u64,
 
+	/// Service states keyed by service name.
 	pub services:HashMap<String, serde_json::Value>,
 
+	/// Active IPC connections.
 	pub connections:Vec<ConnectionInfo>,
 
+	/// Plugin state as opaque JSON.
 	pub plugin_state:serde_json::Value,
 }

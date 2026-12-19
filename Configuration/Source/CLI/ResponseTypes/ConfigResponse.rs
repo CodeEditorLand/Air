@@ -1,25 +1,32 @@
-//! # crate::CLI::ResponseTypes::Struct: Configuration key/value read result.
+//! # Air::CLI::ResponseTypes::ConfigResponse: configuration read result
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration key/value read result.
+//! - `Struct`: serializable read result for one configuration key with its JSON
+//!   value, source file path and modified stamp.
+//! - `MUST` serialize with the serde field names `key`, `value`, `path` and
+//!   `modified`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns reading the value and
+//!   the `modified` stamp is carried as an opaque string.
 
 use serde::{Deserialize, Serialize};
 use serde_json;
 
-/// Configuration key/value read result.
+/// One configuration key/value read result.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Configuration key, when present.
 	pub key:Option<String>,
 
+	/// Configuration value as JSON.
 	pub value:serde_json::Value,
 
+	/// Configuration file path the value came from.
 	pub path:String,
 
+	/// Last-modified stamp as supplied by the daemon.
 	pub modified:String,
 }

@@ -1,15 +1,27 @@
-//! # Air::CLI::OutputFormatter: render responses and help text
+//! # Air::CLI::OutputFormatter: render status, metrics and help text
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `OutputFormatter` renders typed response structs (`MetricsResponse`,
-//! `StatusResponse`, `ServiceHealth`) as human-readable or JSON text; the
-//! `HELP_*` constants supply help screens dispatched by `FormatHelp`.
+//! - `FormatStatus(<Response>, <Verbose>, <JSON>) -> <Text>`: renders a
+//!   `StatusResponse` as pretty JSON when `<JSON>`, a boxed detailed view when
+//!   `<Verbose>`, and a compact list otherwise; a `serde_json` failure falls
+//!   back to `{}`.
+//! - `FormatMetrics(<Response>, <JSON>) -> <Text>`: renders a `MetricsResponse`
+//!   as pretty JSON when `<JSON>`, a boxed summary otherwise; a `serde_json`
+//!   failure falls back to `{}`.
+//! - `FormatHelp(<Topic>, <Version>) -> <Text>`: selects the matching `Help*`
+//!   screen, substitutes `<Version>` into `HelpMain` when `<Topic>` is `None`,
+//!   and returns an "Unknown help topic" message for any other topic.
+//! - `MUST NOT` panic when JSON serialization fails; the fallback string is
+//!   `{}` (mechanism: `unwrap_or_else`).
+//! - Refuses an unknown help topic with a message string rather than an error
+//!   (mechanism: `match` catch-all arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unknown formats fall back to the configured
-//!   format's rendering.
+//! - Formatting is pure string construction; callers own printing and I/O.
+//! - Help text is static: only `HelpMain` substitutes `{version}`, and the
+//!   per-command screens carry no version.
 
 use super::ResponseTypes::{
 	MetricsResponse::Struct as MetricsResponse,
@@ -21,6 +33,8 @@ use super::ResponseTypes::{
 // Help Messages
 // =============================================================================
 
+/// General `Air` usage, commands and examples; `{version}` is substituted by
+/// `FormatHelp`.
 pub const HelpMain:&str = r#"
 Air 🪁 - Background Daemon for Land Code Editor
 Version: {version}
@@ -52,6 +66,7 @@ EXAMPLES:
 Use 'Air help <command>' for more information about a command.
 "#;
 
+/// Help screen for the `status` command.
 pub const HelpStatus:&str = r#"
 Show daemon and service status
 
@@ -69,6 +84,7 @@ EXAMPLES:
     Air status --json
 "#;
 
+/// Help screen for the `restart` command.
 pub const HelpRestart:&str = r#"
 Restart services
 
@@ -85,6 +101,7 @@ EXAMPLES:
     Air restart --force
 "#;
 
+/// Help screen for the `config` command.
 pub const HelpConfig:&str = r#"
 Manage configuration
 
@@ -109,6 +126,7 @@ EXAMPLES:
     Air config show --json
 "#;
 
+/// Help screen for the `metrics` command.
 pub const HelpMetrics:&str = r#"
 View performance metrics
 
@@ -125,6 +143,7 @@ EXAMPLES:
     Air metrics --json
 "#;
 
+/// Help screen for the `logs` command.
 pub const HelpLogs:&str = r#"
 View daemon logs
 
@@ -144,6 +163,7 @@ EXAMPLES:
     Air logs --filter "ERROR" --follow
 "#;
 
+/// Help screen for the `debug` command.
 pub const HelpDebug:&str = r#"
 Debug and diagnostics
 
@@ -173,11 +193,12 @@ EXAMPLES:
 // Output Formatting
 // =============================================================================
 
-/// Format output based on command options
+/// Namespace for CLI response and help formatters; holds no state.
 pub struct OutputFormatter;
 
 impl OutputFormatter {
-	/// Format status output
+	/// Renders a status response as pretty JSON, a detailed box or a compact
+	/// list.
 	pub fn FormatStatus(
 		response:&StatusResponse,
 
@@ -279,7 +300,7 @@ impl OutputFormatter {
 		output
 	}
 
-	/// Format metrics output
+	/// Renders a metrics response as pretty JSON or a boxed human summary.
 	pub fn FormatMetrics(response:&MetricsResponse, json:bool) -> String {
 		if json {
 			serde_json::to_string_pretty(response)
@@ -307,7 +328,7 @@ impl OutputFormatter {
 		)
 	}
 
-	/// Format help message
+	/// Returns the help screen for `topic`, or an unknown-topic message.
 	pub fn FormatHelp(topic:Option<&str>, version:&str) -> String {
 		match topic {
 			None => HelpMain.replace("{version}", version),
