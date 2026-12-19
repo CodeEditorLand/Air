@@ -1,15 +1,26 @@
 //! # Air::Plugins::PluginLoader: plugin discovery and loading
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Discovers plugins from configured paths (default
-//! `/usr/local/lib/Air/plugins` and `~/.local/share/Air/plugins`) and loads
-//! them from discovery results.
+//! - `PluginLoader { PluginPaths }`: discovery paths, defaulting to
+//!   `/usr/local/lib/Air/plugins` and `~/.local/share/Air/plugins`;
+//!   `AddPath(<Path>)` appends one.
+//! - `DiscoverAll(&self) -> Result<Vec<PluginDiscoveryResult>>`: calls
+//!   `DiscoverInPath` for each path, logs a warning on tag `extensions` when
+//!   one fails, and returns the collected results.
+//! - `DiscoverInPath(&self, <Path>) -> Result<Vec<PluginDiscoveryResult>>`:
+//!   logs the path and returns an empty list.
+//! - `LoadFromDiscovery(&self, <Discovery>) -> Result<Arc<Box<dyn Plugin>>>`:
+//!   refuses every discovery result with `AirError::Plugin` naming
+//!   `<Discovery>.plugin_id` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Load failures: surface as `AirError`/`Result` errors rather than partial
-//!   plugins.
+//! - Discovery is a stub: `DiscoverInPath` never scans the directory and always
+//!   returns an empty list, so `DiscoverAll` returns an empty list and never
+//!   `Err`.
+//! - Loading is a stub: `LoadFromDiscovery` always returns `Err`.
+//! - `~` in a configured path is not expanded to the home directory.
 
 use std::sync::Arc;
 
@@ -23,13 +34,15 @@ use crate::{
 	dev_log,
 };
 
-/// Plugin loader for discovering and loading plugins
+/// Plugin loader for discovering and loading plugins.
 pub struct PluginLoader {
+	/// Directories searched by `DiscoverAll`, in order.
 	PluginPaths:Vec<String>,
 }
 
 impl PluginLoader {
-	/// Create a new plugin loader
+	/// Create a loader with `/usr/local/lib/Air/plugins` and
+	/// `~/.local/share/Air/plugins` as discovery paths.
 	pub fn new() -> Self {
 		Self {
 			PluginPaths:vec![
@@ -39,10 +52,13 @@ impl PluginLoader {
 		}
 	}
 
-	/// Add a plugin discovery path
+	/// Append `path` to the discovery paths.
 	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
 
-	/// Discover plugins from all configured paths
+	/// Call `DiscoverInPath` for each configured path and collect the
+	/// results; a failing path is logged and skipped.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn DiscoverAll(&self) -> Result<Vec<PluginDiscoveryResult>> {
 		let mut results = vec![];
 
@@ -67,7 +83,9 @@ impl PluginLoader {
 		Ok(results)
 	}
 
-	/// Discover plugins in a specific path
+	/// Log `path` and return an empty list; no directory is scanned.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn DiscoverInPath(
 		&self,
 
@@ -75,8 +93,7 @@ impl PluginLoader {
 	) -> Result<Vec<PluginDiscoveryResult>> {
 		let Results = vec![];
 
-		// In production, this would scan the directory for plugin manifests
-		// For now, we return an empty list
+		// Stub: the directory is not scanned; the list is always empty.
 		dev_log!(
 			"extensions",
 			"[PluginLoader] Discovering plugins in: {}",
@@ -86,14 +103,18 @@ impl PluginLoader {
 		Ok(Results)
 	}
 
-	/// Load a plugin from a discovery result
+	/// Refuse `discovery` with `AirError::Plugin` naming its `plugin_id`;
+	/// loading is not implemented.
+	///
+	/// # Errors
+	///
+	/// Always returns `AirError::Plugin`.
 	pub async fn LoadFromDiscovery(
 		&self,
 
 		discovery:&PluginDiscoveryResult,
 	) -> Result<Arc<Box<dyn Plugin>>> {
-		// In production, this would load the plugin from the manifest
-		// For now, we return an error
+		// Stub: no plugin is loaded; every discovery result is refused.
 		Err(AirError::Plugin(format!(
 			"Plugin loading not yet implemented: {}",
 			discovery.plugin_id

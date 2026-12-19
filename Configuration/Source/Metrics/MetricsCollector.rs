@@ -6,13 +6,12 @@
 //!   resources and per-subsystem operations; `Clone` shares every counter
 //!   through `Arc`, so a clone sees the same values.
 //! - `new() -> Result<Self>` and `Default`: zero every counter, set
-//!   `request_latency_min_ms` to `u64::MAX`, and build an aggregation
-//!   validator with a 3600-second window.
+//!   `request_latency_min_ms` to `u64::MAX`, and build an aggregation validator
+//!   with a 3600-second window.
 //! - `RecordRequestSuccess(<LatencySeconds>)` and
 //!   `RecordRequestFailure(<ErrorType>, <LatencySeconds>)`: increment the
-//!   request and latency counters with `fetch_add`; a failure also
-//!   increments `errors_total` and `errors_by_type` under the redacted error
-//!   type.
+//!   request and latency counters with `fetch_add`; a failure also increments
+//!   `errors_total` and `errors_by_type` under the redacted error type.
 //! - `UpdateResourceMetrics(<MemoryBytes>, <CPUPercent>, <ActiveConns>,
 //!   <ActiveThreads>)`: stores memory, CPU in hundredths of a percent,
 //!   connections and threads.
@@ -21,24 +20,24 @@
 //!   Prometheus text lines.
 //! - `GetMetricsData(&self) -> MetricsData`: snapshots the counters with
 //!   `timestamp` from `Utility::CurrentTimestamp`.
-//! - `MUST` store CPU as hundredths of a percent (mechanism: `* 100.0` on
-//!   store and `/ 100.0` on snapshot).
+//! - `MUST` store CPU as hundredths of a percent (mechanism: `* 100.0` on store
+//!   and `/ 100.0` on snapshot).
 //! - Refuses `<ErrorType>` containing `password`, `token` or `secret` when it
-//!   is stored: `RedactErrorType` maps it to `sensitive_error` (mechanism:
-//!   the `contains` checks in `RedactErrorType`).
+//!   is stored: `RedactErrorType` maps it to `sensitive_error` (mechanism: the
+//!   `contains` checks in `RedactErrorType`).
 //!
 //! ## Limits
 //!
 //! - `ExportMetrics` always returns `Ok`; it does not use a fallible encoder
 //!   and omits `errors_by_type` and the latency min/max/average.
 //! - `ValidateAggregation` never rejects a sample: the validator returns
-//!   `Ok(())` always, and a poisoned aggregator lock is logged and treated
-//!   as `Ok(())`.
+//!   `Ok(())` always, and a poisoned aggregator lock is logged and treated as
+//!   `Ok(())`.
 //! - Recording paths use `fetch_add` directly and never go through
 //!   `MetricGuard`, so a counter can wrap on overflow.
 //! - `latency_min_ms` stays `u64::MAX` until the first request is recorded.
-//! - `Reset` exists only under `#[cfg(test)]` and leaves `errors_by_type`
-//!   and the aggregator untouched.
+//! - `Reset` exists only under `#[cfg(test)]` and leaves `errors_by_type` and
+//!   the aggregator untouched.
 
 use std::sync::{
 	Arc,
@@ -59,8 +58,6 @@ use crate::{
 /// thread safety.
 #[derive(Debug, Clone)]
 pub struct MetricsCollector {
-	// Request metrics with atomic updates
-
 	/// Total requests recorded.
 	pub(crate) requests_total:Arc<AtomicU64>,
 
@@ -83,15 +80,11 @@ pub struct MetricsCollector {
 	/// Maximum recorded latency in milliseconds.
 	pub(crate) request_latency_max_ms:Arc<AtomicU64>,
 
-	// Error metrics
-
 	/// Total errors recorded.
 	pub(crate) errors_total:Arc<AtomicU64>,
 
 	/// Error counts keyed by redacted error type; never exported.
 	pub(crate) errors_by_type:Arc<bbtree::BBTreeMap<String, u64>>,
-
-	// Resource metrics
 
 	/// Memory usage in bytes.
 	pub(crate) memory_usage_bytes:Arc<AtomicI64>,
@@ -104,8 +97,6 @@ pub struct MetricsCollector {
 
 	/// Active thread count.
 	pub(crate) threads_active:Arc<AtomicU64>,
-
-	// Service-specific metrics
 
 	/// Authentication operations recorded.
 	pub(crate) authentication_operations:Arc<AtomicU64>,
@@ -136,8 +127,6 @@ pub struct MetricsCollector {
 
 	/// Updates applied.
 	pub(crate) updates_applied:Arc<AtomicU64>,
-
-	// Aggregation validator
 
 	/// Aggregation validator behind a mutex; `ValidateAggregation` runs it.
 	pub(crate) aggregator:Arc<std::sync::Mutex<AggregationValidator>>,

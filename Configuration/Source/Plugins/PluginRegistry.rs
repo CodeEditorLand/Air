@@ -1,14 +1,17 @@
 //! # Air::Plugins::PluginRegistry: one registered plugin
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The registry entry wrapping a plugin: shared plugin trait object, state,
-//! start/load timestamps, optional error and sandbox configuration.
+//! - `Struct { plugin, state, StartedAt, LoadedAt, error, sandbox }`: registry
+//!   entry wrapping a shared plugin trait object with its state, start/load
+//!   timestamps, optional error and sandbox configuration.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a registry entry; the registry owns lifecycle
-//!   transitions.
+//! - Nothing at this level: declaration file; `PluginManager` owns lifecycle
+//!   transitions and is the only writer of `state`, `StartedAt`, `LoadedAt` and
+//!   `error`.
+//! - The `sandbox` configuration is stored but not enforced here.
 
 use std::sync::Arc;
 
@@ -20,17 +23,23 @@ use crate::Plugins::{
 	PluginState::Enum as PluginState,
 };
 
-/// Plugin registry entry
+/// Plugin registry entry.
 pub struct Struct {
+	/// Shared plugin instance.
 	pub plugin:Arc<Box<dyn Plugin>>,
 
+	/// Current lifecycle state.
 	pub state:PluginState,
 
+	/// Time the plugin was last started; `None` when stopped.
 	pub StartedAt:Option<DateTime<Utc>>,
 
+	/// Time the plugin was last loaded.
 	pub LoadedAt:Option<DateTime<Utc>>,
 
+	/// Last recorded error, if any.
 	pub error:Option<String>,
 
+	/// Sandbox configuration chosen at registration.
 	pub sandbox:PluginSandboxConfig,
 }

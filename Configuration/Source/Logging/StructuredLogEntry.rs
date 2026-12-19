@@ -15,8 +15,7 @@
 //! ## Limits
 //!
 //! - `Validate` measures `Message` in bytes, not characters.
-//! - `Validate` does not check `Timestamp`, the ids, `Operation` or
-//!   `Metadata`.
+//! - `Validate` does not check `Timestamp`, the ids, `Operation` or `Metadata`.
 
 use std::collections::HashMap;
 

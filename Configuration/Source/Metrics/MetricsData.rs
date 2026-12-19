@@ -15,8 +15,8 @@
 //! ## Limits
 //!
 //! - The rates are percentages (`0.0` to `100.0`), not fractions.
-//! - A snapshot with no recorded requests reports a `100.0` success rate and
-//!   a `0.0` error rate.
+//! - A snapshot with no recorded requests reports a `100.0` success rate and a
+//!   `0.0` error rate.
 //! - The struct carries no per-error-type breakdown and validates no field.
 
 use serde::{Deserialize, Serialize};

@@ -19,16 +19,16 @@
 //! - `MUST NOT` create the directory or rename a file when `Validate` fails
 //!   (mechanism: `?` on `Result`).
 //! - Refuses `<Config>` with `MaxFileSizeBytes` of 0 or above 10 GB, or
-//!   `MaxFiles` of 0 or above 365, when `Validate` returns
-//!   `AirError::Internal` (mechanism: `Result`).
+//!   `MaxFiles` of 0 or above 365, when `Validate` returns `AirError::Internal`
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `CompressFile` is a stub: a rotated file is never compressed.
-//! - `CurrentFile` starts as `None` and nothing sets it after construction,
-//!   so `Rotate` renames nothing and only resets `CurrentSize`.
-//! - `CurrentSize` is never advanced by this file; `ShouldRotate` stays
-//!   `false` until a caller stores a size.
+//! - `CurrentFile` starts as `None` and nothing sets it after construction, so
+//!   `Rotate` renames nothing and only resets `CurrentSize`.
+//! - `CurrentSize` is never advanced by this file; `ShouldRotate` stays `false`
+//!   until a caller stores a size.
 //! - `CleanupOldLogs` ignores per-file metadata and removal errors; only a
 //!   `read_dir` failure returns `Err`.
 //! - No public constructor: `new` is private, so the type cannot be built

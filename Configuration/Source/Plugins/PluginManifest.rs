@@ -1,14 +1,15 @@
 //! # Air::Plugins::PluginManifest: a plugin manifest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable plugin manifest: metadata, main entry point and optional
-//! sandbox configuration.
+//! - `Struct { plugin, main, sandbox }`: serializable manifest with plugin
+//!   metadata, main entry point and optional sandbox configuration.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the plugin host
-//!   owns manifest validation.
+//! - Nothing at this level: declaration file; the plugin host owns manifest
+//!   validation.
+//! - No validation: an empty `main` is accepted as written.
 
 use serde::{Deserialize, Serialize};
 
@@ -17,12 +18,15 @@ use crate::Plugins::{
 	PluginSandboxConfig::PluginSandboxConfig,
 };
 
-/// Plugin manifest
+/// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Plugin metadata.
 	pub plugin:PluginMetadata,
 
+	/// Main entry point of the plugin.
 	pub main:String,
 
+	/// Optional sandbox configuration; `None` leaves the default.
 	pub sandbox:Option<PluginSandboxConfig>,
 }

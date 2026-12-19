@@ -1,27 +1,32 @@
 //! # Air::Plugins::PluginDiscoveryResult: one discovered plugin
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable result of plugin discovery: plugin id, manifest path,
-//! metadata and enabled flag.
+//! - `Struct { plugin_id, ManifestPath, metadata, enabled }`: serializable
+//!   result of plugin discovery, with field names as serde keys.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; discovery owns
-//!   finding plugins.
+//! - Nothing at this level: declaration file; `PluginLoader` owns discovery and
+//!   `PluginManager` owns state transitions.
+//! - No validation: an empty id or manifest path is accepted as written.
 
 use serde::{Deserialize, Serialize};
 
 use crate::Plugins::PluginMetadata::Struct as PluginMetadata;
 
-/// Plugin discovery result
+/// Plugin discovery result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Discovered plugin id.
 	pub plugin_id:String,
 
+	/// Path to the plugin's manifest file.
 	pub ManifestPath:String,
 
+	/// Metadata read from the manifest.
 	pub metadata:PluginMetadata,
 
+	/// Whether the plugin is enabled.
 	pub enabled:bool,
 }

@@ -1,32 +1,36 @@
 //! # Air::Plugins::PluginPermission: plugin permission variants
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable permission enum: `Filesystem`, `Network`, `System`,
-//! `InterPlugin` and `Custom`, each carrying its scoped flags and allowlists.
+//! - `Enum`: serializable permission with variants `Filesystem { read, write,
+//!   paths }`, `Network { outbound, inbound, hosts }`, `System { cpu, memory
+//!   }`, `InterPlugin { plugins, actions }` and `Custom(String)`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable enum; the plugin host owns
-//!   enforcement.
+//! - Nothing at this level: declaration file; the plugin host owns enforcement.
+//! - No validation: empty allowlists and empty `Custom` strings are accepted as
+//!   written.
 
 use serde::{Deserialize, Serialize};
 
-/// Plugin permission
+/// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub enum Enum {
-	/// Access filesystem
+	/// Filesystem access with `read`, `write` flags and an allowed `paths`
+	/// list.
 	Filesystem { read:bool, write:bool, paths:Vec<String> },
 
-	/// Access network
+	/// Network access with `outbound`, `inbound` flags and an allowed
+	/// `hosts` list.
 	Network { outbound:bool, inbound:bool, hosts:Vec<String> },
 
-	/// Access system resources
+	/// System resource access with `cpu` and `memory` flags.
 	System { cpu:bool, memory:bool },
 
-	/// Access other plugins
+	/// Inter-plugin access to listed `plugins` for listed `actions`.
 	InterPlugin { plugins:Vec<String>, actions:Vec<String> },
 
-	/// Custom permission
+	/// Custom permission named by the wrapped string.
 	Custom(String),
 }

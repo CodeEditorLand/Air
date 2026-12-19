@@ -1,35 +1,39 @@
 //! # Air::Plugins::PluginHooks: plugin lifecycle hooks
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Trait` of plugin lifecycle hooks (`OnLoad`, `OnStart`, `OnStop`,
-//! `OnUnload`, `OnConfigChanged`), each defaulting to `Ok(())`.
+//! - `Trait: Send + Sync`: async lifecycle hooks `OnLoad`, `OnStart`, `OnStop`,
+//!   `OnUnload` and `OnConfigChanged`, each defaulting to `Ok(())`.
+//! - `MUST` default every hook to `Ok(())` (mechanism: the default bodies in
+//!   `Trait`); a plugin may override any hook to return `Err`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: a hook that fails returns `Result` error to the
-//!   plugin host.
+//! - Nothing in this file invokes a hook; `PluginManager` calls them with a
+//!   timeout.
+//! - The default `OnConfigChanged` ignores both configuration values.
 
 use async_trait::async_trait;
 
 use crate::Result;
 
-/// Plugin lifecycle hooks
+/// Plugin lifecycle hooks; each defaults to `Ok(())`.
 #[async_trait]
 pub trait Trait: Send + Sync {
-	/// Called when plugin is being loaded
+	/// Called when the plugin is being loaded; defaults to `Ok(())`.
 	async fn OnLoad(&self) -> Result<()> { Ok(()) }
 
-	/// Called when plugin is starting
+	/// Called when the plugin is starting; defaults to `Ok(())`.
 	async fn OnStart(&self) -> Result<()> { Ok(()) }
 
-	/// Called when plugin is stopping
+	/// Called when the plugin is stopping; defaults to `Ok(())`.
 	async fn OnStop(&self) -> Result<()> { Ok(()) }
 
-	/// Called when plugin is being unloaded
+	/// Called when the plugin is being unloaded; defaults to `Ok(())`.
 	async fn OnUnload(&self) -> Result<()> { Ok(()) }
 
-	/// Called when configuration changes
+	/// Called when the plugin's configuration changes; defaults to `Ok(())`
+	/// and ignores both values.
 	async fn OnConfigChanged(
 		&self,
 

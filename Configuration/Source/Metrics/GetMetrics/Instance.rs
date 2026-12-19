@@ -4,8 +4,8 @@
 //!
 //! - `Const: OnceLock<MetricsCollector>`: the one metrics collector for the
 //!   process, created on first use by `GetMetrics::Fn`.
-//! - `MUST` hold at most one collector (mechanism: `OnceLock`), so every
-//!   reader shares the same counters.
+//! - `MUST` hold at most one collector (mechanism: `OnceLock`), so every reader
+//!   shares the same counters.
 //!
 //! ## Limits
 //!

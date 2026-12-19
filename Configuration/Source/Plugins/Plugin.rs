@@ -1,15 +1,22 @@
 //! # Air::Plugins::Plugin: the plugin trait
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The plugin trait extending `PluginHooks` with metadata, sandbox
-//! configuration, permissions, inter-plugin message handling, state and
-//! capability checks.
+//! - `Trait: PluginHooks + Send + Sync`: plugin trait extending `PluginHooks`
+//!   with `metadata`, `SandboxConfig`, `permissions`, `Message`, `GetState`,
+//!   `HasCapability` and `HasPermission`.
+//! - Defaults: `SandboxConfig` returns `PluginSandboxConfig::default`,
+//!   `permissions` returns an empty vector, `GetState` returns `Ok({})`,
+//!   `HasCapability` and `HasPermission` return `false`.
+//! - Refuses any `Message` the plugin does not override: the default returns
+//!   `AirError::Plugin` naming the sender `from` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unimplemented message handler: the default returns `AirError::Plugin`;
-//!   hooks propagate their own `Result` errors.
+//! - The default `Message` ignores the message payload and names `from` as the
+//!   trait that cannot handle messages.
+//! - `HasCapability` and `HasPermission` default to `false`; nothing in this
+//!   trait enforces a permission.
 
 use async_trait::async_trait;
 
@@ -25,21 +32,25 @@ use crate::{
 	Result,
 };
 
-/// Trait interface trait
+/// Plugin trait: metadata, sandbox configuration, permissions, message
+/// handling, state and capability checks on top of `PluginHooks`.
 #[async_trait]
 pub trait Trait: PluginHooks + Send + Sync {
-	/// Get plugin metadata
+	/// Return the plugin's metadata.
 	fn metadata(&self) -> &PluginMetadata;
 
-	/// Get plugin sandbox configuration
+	/// Return the plugin's sandbox configuration; defaults to
+	/// `PluginSandboxConfig::default`.
 	fn SandboxConfig(&self) -> PluginSandboxConfig {
 		PluginSandboxConfig::default()
 	}
 
-	/// Get plugin permissions
+	/// Return the plugin's requested permissions; defaults to an empty
+	/// vector.
 	fn permissions(&self) -> Vec<PluginPermission> { vec![] }
 
-	/// Handle inter-plugin message
+	/// Handle an inter-plugin message; the default refuses every message with
+	/// `AirError::Plugin` naming `from`.
 	async fn Message(
 		&self,
 
@@ -53,14 +64,14 @@ pub trait Trait: PluginHooks + Send + Sync {
 		)))
 	}
 
-	/// Get plugin state for diagnostics
+	/// Return plugin state for diagnostics; defaults to an empty JSON object.
 	async fn GetState(&self) -> Result<serde_json::Value> {
 		Ok(serde_json::json!({}))
 	}
 
-	/// Check if plugin has specific capability
+	/// Report whether the plugin has `_capability`; defaults to `false`.
 	fn HasCapability(&self, _capability:&str) -> bool { false }
 
-	/// Check if plugin has specific permission
+	/// Report whether the plugin has `_permission`; defaults to `false`.
 	fn HasPermission(&self, _permission:&PluginPermission) -> bool { false }
 }

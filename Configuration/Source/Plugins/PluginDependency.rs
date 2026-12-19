@@ -1,26 +1,33 @@
 //! # Air::Plugins::PluginDependency: a plugin dependency
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable dependency specification of a plugin: plugin id (wire key
-//! `PluginId`), minimum and optional maximum version, and the optional flag.
+//! - `Struct { PluginID, MinVersion, MaxVersion, optional }`: serializable
+//!   dependency specification; `PluginID` serializes under the key `PluginId`
+//!   and the other fields under their own names.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the resolver owns
-//!   version checks.
+//! - Nothing at this level: declaration file;
+//!   `PluginManager::CheckDependencies` owns version and state checks.
+//! - `MaxVersion` is carried but not checked by the current resolver, and
+//!   versions are compared component-wise by `PluginManager::VersionSatisfies`.
 
 use serde::{Deserialize, Serialize};
 
-/// Plugin dependency specification
+/// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Id of the required plugin (serde key `PluginId`).
 	#[serde(rename = "PluginId")]
 	pub PluginID:String,
 
+	/// Minimum acceptable version of the dependency.
 	pub MinVersion:String,
 
+	/// Optional maximum acceptable version; not checked by the resolver.
 	pub MaxVersion:Option<String>,
 
+	/// When `true`, a missing dependency does not fail registration.
 	pub optional:bool,
 }

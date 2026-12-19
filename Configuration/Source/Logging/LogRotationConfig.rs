@@ -9,9 +9,8 @@
 //!   `Default` is `Daily`.
 //! - `LogRotationConfig::Validate(&self) -> Result<()>`: refuses
 //!   `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or above 365.
-//! - `LogRotationConfig::ToTracingRotation(&self) -> Rotation`: maps `Daily`
-//!   to `DAILY`, `Hourly` to `HOURLY`, and both `Minutely` and `Never` to
-//!   `NEVER`.
+//! - `LogRotationConfig::ToTracingRotation(&self) -> Rotation`: maps `Daily` to
+//!   `DAILY`, `Hourly` to `HOURLY`, and both `Minutely` and `Never` to `NEVER`.
 //! - Refuses `<Config>` with an out-of-range `MaxFileSizeBytes` or `MaxFiles`
 //!   when `Validate` returns `AirError::Internal` (mechanism: `Result`).
 //!

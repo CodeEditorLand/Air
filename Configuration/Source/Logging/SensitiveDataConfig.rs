@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SensitiveDataConfig { Enabled, CustomPatterns, IncludeStandardPatterns }`:
-//!   serializable redaction settings.
+//! - `SensitiveDataConfig { Enabled, CustomPatterns, IncludeStandardPatterns
+//!   }`: serializable redaction settings.
 //! - `Default` sets `Enabled` and `IncludeStandardPatterns` to `true` and
 //!   `CustomPatterns` to an empty list.
 //!

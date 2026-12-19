@@ -1,15 +1,53 @@
 //! # Air::Plugins::PluginManager: plugin lifecycle authority
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Registers, validates, loads, starts, stops and unloads plugins; resolves
-//! dependencies and load order, enforces permissions, sandboxes plugins and
-//! routes inter-plugin messages under `RwLock`-guarded state.
+//! - `PluginManager { plugins, MessageQueue, AirVersion, EnableSandbox,
+//!   StartupTimeout, OperationTimeout }`: registry of registered plugins behind
+//!   `Arc<BBTreeMap<..>>`, a message queue, the host Air version, the sandbox
+//!   flag and two timeouts (defaults: 30 s startup, 60 s operation).
+//! - `register(<Plugin>) -> Result<()>`: validates metadata, Air version, API
+//!   version and dependencies, awaits `OnLoad` under `StartupTimeout`, and
+//!   stores the plugin as `Loaded`.
+//! - `start(<Id>) -> Result<()>`, `stop(<Id>) -> Result<()>`, `load(<Id>) ->
+//!   Result<()>` and `unload(<Id>) -> Result<()>`: transition a registered
+//!   plugin and await the matching hook; `unload` removes the entry before
+//!   `OnUnload`.
+//! - `SendMessage(<Message>) -> Result<PluginMessage>`: validates the message,
+//!   requires both endpoints to exist and the target to be `Running`, consults
+//!   `CheckInterPluginPermission`, and awaits the target's `Message` under
+//!   `OperationTimeout`.
+//! - `ValidatePluginMetadata`, `CheckAirVersionCompatibility`,
+//!   `CheckDependencies` and `ValidatePlugin` report the checks they name;
+//!   `VersionSatisfies(<Actual>, <Required>) -> bool` compares dot-separated
+//!   components.
+//! - Refuses a plugin with an empty or over-long id, empty name, version or
+//!   author, an unsatisfied `MinAirVersion` or exceeded `MaxAirVersion`, a
+//!   missing non-optional dependency, a dependency below `MinVersion` or in a
+//!   state other than `Running`/`Loaded`, or an `OnLoad` error or timeout, when
+//!   `register` returns `AirError::Plugin` (mechanism: `Result`).
+//! - Refuses an unknown plugin id in `start`, `stop`, `load`, `unload`,
+//!   `SendMessage`, `GetPluginState` and `GetPluginPermissions`, and returns
+//!   hook errors and timeouts as `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Incompatible, unauthorised or dependency-broken plugins: validation
-//!   returns `AirError` and the plugin is not started.
+//! - Permissions are not enforced: `ValidateCapabilitiesAndPermissions` only
+//!   logs warnings and returns `Ok(())`, and `CheckInterPluginPermission`
+//!   always returns `true`.
+//! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
+//!   `SandboxConfig` and a log line; no isolation is applied.
+//! - `CheckAPIVersionCompatibility` is a no-op returning `Ok(())`;
+//!   `DiscoverPlugins` returns an empty list and `LoadFromManifest` returns
+//!   `"loaded_plugin"` without reading the file.
+//! - `StartAll` and `StopAll` log per-plugin failures and always return
+//!   `Ok(())`; `StopAll` reverses the map scan order, not a dependency order.
+//! - `ValidatePlugin` checks only metadata and Air version compatibility, not
+//!   API version, dependencies or capabilities.
+//! - `VersionSatisfies` skips non-numeric components and returns `true` when
+//!   every compared component is equal or unparsable.
+//! - `MaxVersion` on a dependency is carried but never checked.
+//! - `MessageQueue` is stored and never read or written.
 
 use std::{sync::Arc, time::Duration};
 
@@ -35,23 +73,31 @@ use crate::{
 	dev_log,
 };
 
-/// Main plugin manager
+/// Main plugin manager: registry, lifecycle transitions, validation and
+/// message routing.
 pub struct PluginManager {
+	/// Registered plugins keyed by plugin id.
 	plugins:Arc<BBTreeMap<String, PluginRegistry>>,
 
+	/// Message queue; stored but never read or written.
 	MessageQueue:Arc<RwLock<Vec<PluginMessage>>>,
 
+	/// Host Air version used by `CheckAirVersionCompatibility`.
 	AirVersion:String,
 
+	/// Whether `register` keeps the plugin's sandbox configuration.
 	EnableSandbox:bool,
 
+	/// Timeout for `OnLoad` and `OnStart`.
 	StartupTimeout:Duration,
 
+	/// Timeout for `OnStop`, `OnUnload` and `Message`.
 	OperationTimeout:Duration,
 }
 
 impl PluginManager {
-	/// Create a new plugin manager
+	/// Create a manager for `AirVersion` with sandbox enabled and timeouts of
+	/// 30 s startup and 60 s operation.
 	pub fn new(AirVersion:String) -> Self {
 		Self {
 			AirVersion,
@@ -68,7 +114,8 @@ impl PluginManager {
 		}
 	}
 
-	/// Create a new plugin manager with custom configuration
+	/// Create a manager for `AirVersion` with the given sandbox flag and
+	/// startup and operation timeouts in seconds.
 	pub fn WithConfig(
 		AirVersion:String,
 
@@ -98,12 +145,13 @@ impl PluginManager {
 		self.EnableSandbox = enabled;
 	}
 
-	/// Discover plugins from a directory
+	/// Log `directory` and return an empty list; no directory is scanned.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
 		let Discovered = vec![];
 
-		// In production, this would scan the directory for plugin manifests
-		// For now, we return an empty list
+		// Stub: the directory is not scanned; the list is always empty.
 		dev_log!(
 			"extensions",
 			"[PluginManager] Discovering plugins in directory: {}",
@@ -113,10 +161,11 @@ impl PluginManager {
 		Ok(Discovered)
 	}
 
-	/// Load a plugin from a manifest file
+	/// Log `path` and return `"loaded_plugin"`; no manifest is read.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn LoadFromManifest(&self, path:&str) -> Result<String> {
-		// In production, this would load and parse a plugin manifest
-		// For now, we return a mock plugin ID
+		// Stub: no manifest is read; a fixed id is returned.
 		dev_log!(
 			"extensions",
 			"[PluginManager] Loading plugin from manifest: {}",
@@ -126,7 +175,14 @@ impl PluginManager {
 		Ok("loaded_plugin".to_string())
 	}
 
-	/// Register a plugin
+	/// Register a plugin: validate metadata, Air version, API version and
+	/// dependencies, await `OnLoad` under `StartupTimeout`, and store it as
+	/// `Loaded`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` when a check fails, or the hook's own error
+	/// when `OnLoad` fails or times out.
 	pub async fn register(&self, plugin:Arc<Box<dyn Plugin>>) -> Result<()> {
 		let metadata = plugin.metadata();
 
@@ -203,7 +259,12 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Validate plugin metadata
+	/// Refuse an empty id, an id over 100 bytes or with characters outside
+	/// alphanumeric, `-` and `_`, and an empty name, version or author.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for the first failed check.
 	pub fn ValidatePluginMetadata(
 		&self,
 
@@ -252,7 +313,10 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Validate plugin capabilities and permissions
+	/// Log a warning for each write-filesystem or network permission
+	/// requested; nothing is denied.
+	///
+	/// Always returns `Ok(())`.
 	pub fn ValidateCapabilitiesAndPermissions(
 		&self,
 
@@ -260,7 +324,7 @@ impl PluginManager {
 	) -> Result<()> {
 		let permissions = plugin.permissions();
 
-		// Check for dangerous permissions
+		// Warn on write-filesystem and network requests; nothing is denied.
 		for permission in &permissions {
 			match permission {
 				PluginPermission::Filesystem { write, .. } if *write => {
@@ -288,7 +352,12 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Check Air version compatibility
+	/// Refuse when `VersionSatisfies(AirVersion, MinAirVersion)` is false, or
+	/// when `MaxAirVersion` is set and does not satisfy `AirVersion`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` naming the required and current versions.
 	pub fn CheckAirVersionCompatibility(
 		&self,
 
@@ -320,18 +389,25 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Check API version compatibility
+	/// No-op API version check; always returns `Ok(())`.
+	///
+	/// The `_Metadata` argument is unused.
 	pub fn CheckAPIVersionCompatibility(
 		&self,
 
 		_Metadata:&PluginMetadata,
 	) -> Result<()> {
-		// Check if plugin declares compatibility with current API version
-		// In production, this would check against the daemon's API version
+		// Stub: no API version check is performed.
 		Ok(())
 	}
 
-	/// Check plugin dependencies
+	/// Refuse a missing non-optional dependency, a version below
+	/// `MinVersion`, or a dependency whose state is neither `Running` nor
+	/// `Loaded`; `optional` dependencies are skipped.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for the first failing dependency.
 	pub async fn CheckDependencies(
 		&self,
 
@@ -379,7 +455,14 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Start a plugin
+	/// Start a plugin: no-op when already `Running`; otherwise set `Starting`,
+	/// await `OnStart` under `StartupTimeout`, and set `Running` with
+	/// `StartedAt` on success or `Error` with the message on failure.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
+	/// hook's own error when `OnStart` fails.
 	pub async fn start(&self, PluginID:&str) -> Result<()> {
 		let Current = self
 			.plugins
@@ -410,7 +493,7 @@ impl PluginManager {
 			registry.state = PluginState::Starting;
 		});
 
-		// Check sandbox configuration
+		// Log sandbox mode; no isolation is applied.
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
@@ -482,7 +565,14 @@ impl PluginManager {
 		}
 	}
 
-	/// Stop a plugin
+	/// Stop a plugin: no-op unless `Running`; otherwise set `Stopping`, await
+	/// `OnStop` under `OperationTimeout`, and set `Loaded` with `StartedAt`
+	/// cleared on success or `Error` with the message on failure.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
+	/// hook's own error when `OnStop` fails.
 	pub async fn stop(&self, PluginID:&str) -> Result<()> {
 		let Current = self
 			.plugins
@@ -570,7 +660,8 @@ impl PluginManager {
 		}
 	}
 
-	/// Start all registered plugins
+	/// Start every registered plugin in map scan order; per-plugin failures
+	/// are logged and `Ok(())` is always returned.
 	pub async fn StartAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
@@ -604,7 +695,8 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Stop all running plugins
+	/// Stop every registered plugin in reverse map scan order; per-plugin
+	/// failures are logged and `Ok(())` is always returned.
 	pub async fn StopAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
@@ -620,7 +712,7 @@ impl PluginManager {
 			PluginIDs.len()
 		);
 
-		// Stop in reverse order to respect dependencies
+		// Reverse scan order; this is not a dependency order.
 		for plugin_id in PluginIDs.into_iter().rev() {
 			match self.stop(&plugin_id).await {
 				Err(e) => {
@@ -639,7 +731,14 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Load a plugin
+	/// Load a plugin: no-op unless the state is `Unloaded`; otherwise await
+	/// `OnLoad` under `StartupTimeout` and set `Loaded` with `LoadedAt`, or
+	/// `Error` with the message on failure.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
+	/// hook's own error when `OnLoad` fails.
 	pub async fn load(&self, plugin_id:&str) -> Result<()> {
 		let Current = self
 			.plugins
@@ -725,7 +824,14 @@ impl PluginManager {
 		}
 	}
 
-	/// Unload a plugin
+	/// Stop the plugin, remove it from the registry, then await `OnUnload`
+	/// under `OperationTimeout`; the entry stays removed even when the hook
+	/// fails or times out.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id or a timeout, the error
+	/// from `stop`, or the hook's own error when `OnUnload` fails.
 	pub async fn unload(&self, plugin_id:&str) -> Result<()> {
 		// First stop the plugin
 		self.stop(plugin_id).await?;
@@ -782,7 +888,15 @@ impl PluginManager {
 		}
 	}
 
-	/// Send message from one plugin to another
+	/// Validate `message`, require the sender and a `Running` target to be
+	/// registered, consult `CheckInterPluginPermission`, and await the
+	/// target's `Message` under `OperationTimeout`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` when validation fails, an endpoint is
+	/// missing, the target is not `Running`, permission is denied, or the
+	/// send times out; returns the target's own error otherwise.
 	pub async fn SendMessage(
 		&self,
 
@@ -816,7 +930,7 @@ impl PluginManager {
 			)));
 		}
 
-		// Check if sender has permission to send to receiver
+		// Permission hook; currently always allows.
 		let SenderMetadata = self
 			.plugins
 			.read(&message.from, |_, registry| {
@@ -855,7 +969,7 @@ impl PluginManager {
 		})?
 	}
 
-	/// Check inter-plugin communication permission
+	/// Always returns `true`; no inter-plugin permission is checked.
 	fn CheckInterPluginPermission(
 		&self,
 
@@ -865,12 +979,14 @@ impl PluginManager {
 
 		_message:&PluginMessage,
 	) -> bool {
-		// In production, this would check if sender has permission to
-		// communicate with target For now, we allow all communication
+		// Stub: every sender may message every target.
 		true
 	}
 
-	/// Get plugin list with details
+	/// List every registered plugin with its metadata, state, uptime from
+	/// `StartedAt` (0 when unset) and last error.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn ListPlugins(&self) -> Result<Vec<PluginInfo>> {
 		let mut result = Vec::new();
 
@@ -894,7 +1010,12 @@ impl PluginManager {
 		Ok(result)
 	}
 
-	/// Get plugin state
+	/// Await the plugin's `GetState`; `AirError::Plugin` for an unknown id.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id, or the plugin's own
+	/// error from `GetState`.
 	pub async fn GetPluginState(
 		&self,
 
@@ -910,7 +1031,11 @@ impl PluginManager {
 		plugin.GetState().await
 	}
 
-	/// Get plugin permissions
+	/// Return the plugin's `permissions`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id.
 	pub async fn GetPluginPermissions(
 		&self,
 
@@ -923,7 +1048,8 @@ impl PluginManager {
 			})
 	}
 
-	/// Validate all plugins
+	/// Run `ValidatePlugin` for every registered plugin and return `(id,
+	/// result)` pairs in scan order.
 	pub async fn ValidateAllPlugins(
 		&self,
 	) -> Vec<(String, PluginValidationResult)> {
@@ -946,7 +1072,8 @@ impl PluginManager {
 		results
 	}
 
-	/// Validate a single plugin
+	/// Check metadata and Air version compatibility; returns `Invalid` with
+	/// the error text on the first failure, else `Valid`.
 	pub fn ValidatePlugin(&self, plugin:&dyn Plugin) -> PluginValidationResult {
 		let metadata = plugin.metadata();
 
@@ -974,7 +1101,10 @@ impl PluginManager {
 		PluginValidationResult::Valid
 	}
 
-	/// Get dependency graph
+	/// Return a JSON object mapping each plugin id to the list of dependency
+	/// ids.
+	///
+	/// Always returns `Ok`; the `Result` is part of the signature.
 	pub async fn GetDependencyGraph(&self) -> Result<serde_json::Value> {
 		let mut graph = serde_json::Map::new();
 
@@ -995,9 +1125,15 @@ impl PluginManager {
 		Ok(serde_json::Value::Object(graph))
 	}
 
-	/// Resolve plugin load order based on dependencies
+	/// Return plugin ids in dependency order (dependencies before dependants)
+	/// via a depth-first walk; optional dependencies are ignored.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `VisitPluginForLoadOrder` when a registry read
+	/// fails.
 	pub async fn ResolveLoadOrder(&self) -> Result<Vec<String>> {
-		// Topological sort based on dependencies
+		// Depth-first post-order over non-optional dependencies.
 		let mut visited = std::collections::HashSet::new();
 
 		let mut order = vec![];
@@ -1022,7 +1158,13 @@ impl PluginManager {
 		Ok(order)
 	}
 
-	/// Visit plugin for load order (helper function)
+	/// Depth-first visit: recurse into non-optional dependencies, then append
+	/// `plugin_id` to `order`; an already visited id returns immediately.
+	///
+	/// # Errors
+	///
+	/// Returns the error from reading the plugin's registry entry or from a
+	/// dependency visit.
 	fn VisitPluginForLoadOrder(
 		&self,
 
@@ -1060,7 +1202,10 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// Simple version satisfaction check (X.Y.Z format)
+	/// Compare dot-separated components left to right; return `true` at the
+	/// first component where `actual` is greater, `false` where it is less,
+	/// `true` when all components are equal, and skip any component that
+	/// fails to parse.
 	pub fn VersionSatisfies(&self, actual:&str, required:&str) -> bool {
 		let ActualParts:Vec<&str> = actual.split('.').collect();
 
