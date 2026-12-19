@@ -25,9 +25,9 @@ mod Test {
 
 	#[test]
 	fn test_retry_delay_calculation() {
-		let policy = RetryPolicy::default();
+		let Policy = RetryPolicy::default();
 
-		let manager = RetryManager::new(policy);
+		let manager = RetryManager::new(Policy);
 
 		let delay_1 = manager.CalculateRetryDelay(1);
 
@@ -39,9 +39,9 @@ mod Test {
 
 	#[test]
 	fn test_adaptive_retry_delay() {
-		let policy = RetryPolicy::default();
+		let Policy = RetryPolicy::default();
 
-		let manager = RetryManager::new(policy);
+		let manager = RetryManager::new(Policy);
 
 		// Rate limited errors should have longer delays
 		let rate_limit_delay =
@@ -54,9 +54,9 @@ mod Test {
 
 	#[test]
 	fn test_error_classification() {
-		let policy = RetryPolicy::default();
+		let Policy = RetryPolicy::default();
 
-		let manager = RetryManager::new(policy);
+		let manager = RetryManager::new(Policy);
 
 		assert_eq!(
 			manager.ClassifyError("connection timeout"),
@@ -81,9 +81,9 @@ mod Test {
 
 	#[test]
 	fn test_policy_validation() {
-		let policy = RetryPolicy::default();
+		let Policy = RetryPolicy::default();
 
-		let manager = RetryManager::new(policy);
+		let manager = RetryManager::new(Policy);
 
 		assert!(manager.ValidatePolicy().is_ok());
 

@@ -56,7 +56,7 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 			fn visit_map<A>(
 				self,
 
-				mut map:A,
+				mut Map:A,
 			) -> std::result::Result<CircuitStatistics, A::Error>
 			where
 				A: de::MapAccess<'de>, {
@@ -70,22 +70,22 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 
 				let mut StateTransitions = None;
 
-				while let Some(key) = map.next_key::<String>()? {
+				while let Some(key) = Map.next_key::<String>()? {
 					match key.as_str() {
-						"name" => Name = Some(map.next_value()?),
+						"name" => Name = Some(Map.next_value()?),
 
-						"state" => State = Some(map.next_value()?),
+						"state" => State = Some(Map.next_value()?),
 
-						"failures" => Failures = Some(map.next_value()?),
+						"failures" => Failures = Some(Map.next_value()?),
 
-						"successes" => Successes = Some(map.next_value()?),
+						"successes" => Successes = Some(Map.next_value()?),
 
 						"state_transitions" => {
-							StateTransitions = Some(map.next_value()?)
+							StateTransitions = Some(Map.next_value()?)
 						},
 
 						_ => {
-							map.next_value::<de::IgnoredAny>()?;
+							Map.next_value::<de::IgnoredAny>()?;
 						},
 					}
 				}

@@ -147,12 +147,12 @@ mod Test {
 
 	#[test]
 	fn test_generate_schema() {
-		let schema = Schema::GenerateSchema();
+		let Schema = Schema::GenerateSchema();
 
-		assert!(schema.is_object());
+		assert!(Schema.is_object());
 
-		assert!(schema.get("$schema").is_some());
+		assert!(Schema.get("$schema").is_some());
 
-		assert!(schema.get("properties").is_some());
+		assert!(Schema.get("properties").is_some());
 	}
 }

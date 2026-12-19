@@ -1668,7 +1668,7 @@ impl AirService for AirVinegRPCService {
 			match client
 				.get(&url)
 				.headers({
-					let mut map = reqwest::header::HeaderMap::new();
+					let mut Map = reqwest::header::HeaderMap::new();
 
 					for (key, value) in headers {
 						match (
@@ -1678,14 +1678,14 @@ impl AirService for AirVinegRPCService {
 							reqwest::header::HeaderValue::from_str(&value),
 						) {
 							(Ok(header_name), Ok(header_value)) => {
-								map.insert(header_name, header_value);
+								Map.insert(header_name, header_value);
 							},
 
 							_ => {},
 						}
 					}
 
-					map
+					Map
 				})
 				.send()
 				.await

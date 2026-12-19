@@ -184,7 +184,7 @@ impl TraceGenerator {
 
 			error:None,
 
-			events:Vec::new(),
+			Events:Vec::new(),
 
 			operation_name:operation_name.clone(),
 
@@ -252,7 +252,7 @@ impl TraceGenerator {
 		};
 
 		match self.trace_spans.update(span_id, |_, span| {
-			span.events.push(event);
+			span.Events.push(event);
 		}) {
 			Some(()) => Ok(()),
 

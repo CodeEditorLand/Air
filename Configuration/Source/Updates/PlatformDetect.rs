@@ -36,7 +36,7 @@ pub enum PackageFormat {
 }
 
 impl PackageFormat {
-	pub fn extension(&self) -> &'static str {
+	pub fn Extension(&self) -> &'static str {
 		match self {
 			PackageFormat::WindowsExe => "exe",
 

@@ -38,7 +38,8 @@ pub struct Struct {
 
 	pub attributes:HashMap<String, String>,
 
-	pub events:Vec<SpanEvent>,
+	#[serde(rename = "events")]
+	pub Events:Vec<SpanEvent>,
 
 	pub error:Option<String>,
 

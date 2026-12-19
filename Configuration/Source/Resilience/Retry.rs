@@ -179,7 +179,7 @@ pub struct RetryManager {
 }
 
 impl RetryManager {
-	pub fn new(policy:RetryPolicy) -> Self {
+	pub fn new(Policy:RetryPolicy) -> Self {
 		let (EventTx, _) = broadcast::channel(1000);
 
 		Self {
@@ -187,7 +187,7 @@ impl RetryManager {
 
 			EventTx:Arc::new(EventTx),
 
-			Policy:policy,
+			Policy,
 		}
 	}
 

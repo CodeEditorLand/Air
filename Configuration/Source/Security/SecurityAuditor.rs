@@ -24,7 +24,7 @@ use super::{
 /// Security auditor for logging security events
 pub struct Struct {
 	/// Event history
-	events:Arc<RwLock<Vec<SecurityEvent>>>,
+	Events:Arc<RwLock<Vec<SecurityEvent>>>,
 
 	/// Event retention count
 	retention:usize,
@@ -33,18 +33,18 @@ pub struct Struct {
 impl Struct {
 	/// Create a new security auditor
 	pub fn new(retention:usize) -> Self {
-		Self { events:Arc::new(RwLock::new(Vec::new())), retention }
+		Self { Events:Arc::new(RwLock::new(Vec::new())), retention }
 	}
 
 	/// Log a security event
 	pub async fn LogEvent(&self, event:SecurityEvent) {
-		let mut events = self.events.write().await;
+		let mut Events = self.Events.write().await;
 
-		events.push(event.clone());
+		Events.push(event.clone());
 
 		// Trim to retention limit
-		if events.len() > self.retention {
-			events.remove(0);
+		if Events.len() > self.retention {
+			Events.remove(0);
 		}
 
 		// Log to system logger
@@ -67,18 +67,18 @@ impl Struct {
 
 		limit:Option<usize>,
 	) -> Vec<SecurityEvent> {
-		let events = self.events.read().await;
+		let Events = self.Events.read().await;
 
 		let mut filtered:Vec<SecurityEvent> = match event_type {
 			Some(evt_type) => {
-				events
+				Events
 					.iter()
 					.filter(|e| e.EventType == evt_type)
 					.cloned()
 					.collect()
 			},
 
-			None => events.clone(),
+			None => Events.clone(),
 		};
 
 		// Reverse to get most recent first
@@ -108,6 +108,6 @@ impl Struct {
 
 impl Clone for Struct {
 	fn clone(&self) -> Self {
-		Self { events:self.events.clone(), retention:self.retention }
+		Self { Events:self.Events.clone(), retention:self.retention }
 	}
 }

@@ -44,7 +44,7 @@ pub trait PluginEventHandler: Send + Sync {
 	async fn Event(&self, event:&PluginEvent) -> Result<()>;
 }
 
-/// Fan-out event bus: each `emit` delivers to all registered handlers.
+/// Fan-out event bus: each `Emit` delivers to all registered handlers.
 pub struct PluginEventBus {
 	handlers:Arc<RwLock<Vec<Box<dyn PluginEventHandler>>>>,
 }
@@ -58,7 +58,7 @@ impl PluginEventBus {
 
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.
-	pub async fn emit(&self, event:PluginEvent) {
+	pub async fn Emit(&self, event:PluginEvent) {
 		let handlers = self.handlers.read().await;
 
 		for handler in handlers.iter() {

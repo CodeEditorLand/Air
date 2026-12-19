@@ -115,12 +115,12 @@ mod Test {
 
 		auditor.LogEvent(event).await;
 
-		let events =
+		let Events =
 			auditor.GetEvents(Some(SecurityEventType::AuthSuccess), None).await;
 
-		assert_eq!(events.len(), 1);
+		assert_eq!(Events.len(), 1);
 
-		assert_eq!(events[0].EventType, SecurityEventType::AuthSuccess);
+		assert_eq!(Events[0].EventType, SecurityEventType::AuthSuccess);
 	}
 
 	#[tokio::test]
