@@ -23,6 +23,7 @@
 /// lines.
 #[macro_export]
 macro_rules! dev_log {
+
 	($Tag:expr, $($Argument:tt)*) => {
 		if Console::DevLog::IsEnabled($Tag) {
 			Console::DevLog::Fn($Tag, &format!($($Argument)*));
@@ -49,13 +50,7 @@ pub fn EmitOTLPSpan(
 	}
 
 	Console::Telemetry::Span_Gated(
-		Name,
-		"air",
-		StartNano,
-		EndNano,
-		Attributes,
-		None,
-		true,
+		Name, "air", StartNano, EndNano, Attributes, None, true,
 	);
 }
 
