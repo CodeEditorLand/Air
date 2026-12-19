@@ -15,10 +15,6 @@
 
 use std::sync::OnceLock;
 
-pub use Console::DevLog::{
-	AliasPath, AppDataPrefix, Dedup, DedupState, Fn, FlushDedup, IsEnabled, IsShort,
-};
-
 /// Log a tagged dev message. Only prints if the tag is enabled via
 /// Trace.
 ///
@@ -27,8 +23,8 @@ pub use Console::DevLog::{
 #[macro_export]
 macro_rules! dev_log {
 	($Tag:expr, $($Argument:tt)*) => {
-		if $crate::DevLog::IsEnabled($Tag) {
-			$crate::DevLog::Fn($Tag, &format!($($Argument)*));
+		if Console::DevLog::IsEnabled($Tag) {
+			Console::DevLog::Fn($Tag, &format!($($Argument)*));
 		}
 	};
 }
