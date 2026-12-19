@@ -54,9 +54,9 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 /// Detect MIME type with comprehensive file type detection
 pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
-		Some(extension) => {
+		Some(Extension) => {
 			Connective::Lookup! {
-				Match: extension.to_string_lossy().to_lowercase().as_str(),
+				Match: Extension.to_string_lossy().to_lowercase().as_str(),
 
 				Rows: {
 					"rs" => "text/x-rust".to_string(),
@@ -208,9 +208,9 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 /// Detect programming language from file extension and shebang
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match file_path.extension() {
-		Some(extension) => {
+		Some(Extension) => {
 			let lang = Connective::Lookup! {
-				Match: extension.to_string_lossy().to_lowercase().as_str(),
+				Match: Extension.to_string_lossy().to_lowercase().as_str(),
 
 				Rows: {
 					"rs" => "rust",

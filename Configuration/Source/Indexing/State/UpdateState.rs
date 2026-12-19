@@ -255,13 +255,13 @@ pub fn CleanupOrphanedEntries(index:&mut FileIndex) -> Result<u32> {
 }
 
 /// Merge another index into this one
-pub fn MergeIndexes(target:&mut FileIndex, source:FileIndex) -> Result<u32> {
+pub fn MergeIndexes(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 	let mut merged_files = 0;
 
 	// Merge files
 	for (path, metadata) in source.files {
-		if !target.files.contains_key(&path) {
-			target.files.insert(path.clone(), metadata);
+		if !Target.files.contains_key(&path) {
+			Target.files.insert(path.clone(), metadata);
 
 			merged_files += 1;
 		}
@@ -269,7 +269,7 @@ pub fn MergeIndexes(target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 
 	// Merge content index
 	for (token, mut files) in source.content_index {
-		target
+		Target
 			.content_index
 			.entry(token)
 			.or_insert_with(Vec::new)
@@ -278,7 +278,7 @@ pub fn MergeIndexes(target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 
 	// Merge symbol index
 	for (symbol, mut locations) in source.symbol_index {
-		target
+		Target
 			.symbol_index
 			.entry(symbol)
 			.or_insert_with(Vec::new)
@@ -287,13 +287,13 @@ pub fn MergeIndexes(target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 
 	// Merge file symbols
 	for (path, symbols) in source.file_symbols {
-		if !target.file_symbols.contains_key(&path) {
-			target.file_symbols.insert(path, symbols);
+		if !Target.file_symbols.contains_key(&path) {
+			Target.file_symbols.insert(path, symbols);
 		}
 	}
 
 	// Update metadata
-	UpdateIndexMetadata(target)?;
+	UpdateIndexMetadata(Target)?;
 
 	Ok(merged_files)
 }

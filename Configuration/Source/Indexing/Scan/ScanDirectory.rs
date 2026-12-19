@@ -384,9 +384,9 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 /// Check if filename matches a single pattern
 pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 	if pattern.starts_with("*.") {
-		let extension = &pattern[2..];
+		let Extension = &pattern[2..];
 
-		filename.ends_with(extension)
+		filename.ends_with(Extension)
 	} else {
 		filename == pattern
 	}
