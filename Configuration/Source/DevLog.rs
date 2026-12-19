@@ -63,7 +63,8 @@ fn GetTraceID() -> &'static str {
 	})
 }
 
-pub fn NowNano() -> u64 { A!(Nanoseconds(SystemTime::now())) as u64 }
+/// Wall-clock nanoseconds since the UNIX epoch (shared `Console::Telemetry`).
+pub fn NowNano() -> u64 { Console::Telemetry::Timestamp() }
 
 /// Emit an OTLP span to the local collector (Jaeger at 127.0.0.1:4318).
 /// Fire-and-forget on a background thread. Stops trying after first failure.
@@ -173,20 +174,7 @@ pub fn EmitOTLPSpan(
 	});
 }
 
-fn RandomU64() -> u64 {
-	use std::{
-		collections::hash_map::DefaultHasher,
-		hash::{Hash, Hasher},
-	};
-
-	let mut H = DefaultHasher::new();
-
-	std::thread::current().id().hash(&mut H);
-
-	NowNano().hash(&mut H);
-
-	H.finish()
-}
+fn RandomU64() -> u64 { Console::Telemetry::Identifier() }
 
 /// Convenience macro: emit an OTLP span for an Air daemon handler.
 /// Usage: `otel_span!("air:indexFile", StartNano, &[("path", &SomePath)]);`
