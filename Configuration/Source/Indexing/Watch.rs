@@ -1,16 +1,37 @@
 //! # Air::Indexing::Watch: incremental watch events
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Handles file system create, modify, delete and directory-change events for
-//! incremental index updates, with debouncing and async handling under write
-//! locks on shared state.
+//! - `HandleFileEvent(<Event>, &RwLock<FileIndex>, &IndexingConfig) ->
+//!   Result<()>`: on create-file and modify-data/rename-both events indexes
+//!   each path, on remove-file removes it, on create-folder only logs and on
+//!   remove-folder removes indexed paths starting with the folder; other
+//!   kinds are logged as ignored.
+//! - `DebouncedEventHandler`: coalesces changes per path; `AddChange` records
+//!   the latest time, the maximum change type and a suppressed count;
+//!   `ProcessPendingChanges` applies entries at least `age_cutoff` old and
+//!   returns their outcomes; `ClearPending` and `PendingCount` manage the
+//!   pending map.
+//! - `FileChangeType::max`: `Removed` over `Modified` over `Created`.
+//! - `EventKindToChangeType`, `ShouldWatchPath` and
+//!   `GetDefaultIgnoredPatterns`: notify-kind mapping and ignore-pattern
+//!   helpers.
+//! - `ValidateWatchPath(&PathBuf) -> Result<()>`: refuses a missing path, a
+//!   non-directory or an unreadable directory.
+//! - Refuses a missing, non-directory or unreadable watch path:
+//!   `ValidateWatchPath` returns `AirError::FileSystem` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unvalidated paths and symlinks: path validation and permission checks
-//!   apply and symlink following is disabled; a single event failure is logged
-//!   and does not stop the watcher.
+//! - `HandleFileEvent` and `ProcessPendingChanges` never return `Err`;
+//!   per-path failures are logged and skipped, and a failed debounced change
+//!   is recorded as `ProcessedChangeResult::Failed`.
+//! - `ShouldWatchPath` matches each pattern as a plain substring of the
+//!   lossy path, not as a glob.
+//! - Symlink handling is not checked here; `ValidateWatchPath` checks only
+//!   existence, directory type and read access.
+//! - A folder-remove event removes indexed paths by `starts_with`, so a
+//!   sibling path sharing the prefix is also removed.
 
 use std::path::PathBuf;
 
@@ -25,13 +46,13 @@ use crate::{
 	dev_log,
 };
 
-/// Handle file watcher event for incremental indexing
+/// Apply one filesystem event to the index: index created or modified
+/// files, remove deleted files, remove indexed paths under a removed
+/// folder, and log folder creation and other kinds.
 ///
-/// Processes file system events and updates the index accordingly.
-/// accordingly:
-/// - File Created: Index the new file
-/// - File Modified: Re-index the modified file
-/// - File Removed: Remove from index
+/// # Errors
+///
+/// Never returns `Err`; per-path failures are logged and skipped.
 pub async fn HandleFileEvent(
 	event:notify::Event,
 
@@ -193,17 +214,20 @@ pub async fn HandleFileEvent(
 	Ok(())
 }
 
-/// Debounced file change handler
-///
-/// Prevents rapid successive changes from causing excessive re-indexing
+/// Per-path change coalescer that prevents rapid successive changes from
+/// causing excessive re-indexing.
 pub struct DebouncedEventHandler {
+	/// Pending changes keyed by path.
 	pending_changes:BBTreeMap<PathBuf, FileChangeInfo>,
 }
 
 impl DebouncedEventHandler {
+	/// Create an empty handler.
 	pub fn new() -> Self { Self { pending_changes:BBTreeMap::new() } }
 
-	/// Add a file change event
+	/// Record a change for `path`: a new entry starts with suppressed count
+	/// 0; an existing entry gets the new time, the maximum change type and an
+	/// incremented suppressed count.
 	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
 		let now = std::time::Instant::now();
 
@@ -228,7 +252,13 @@ impl DebouncedEventHandler {
 		);
 	}
 
-	/// Process pending changes older than the specified duration
+	/// Remove and apply pending changes at least `age_cutoff` old, returning
+	/// one outcome per applied change.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; apply failures become
+	/// `ProcessedChangeResult::Failed`.
 	pub async fn ProcessPendingChanges(
 		&self,
 
@@ -316,7 +346,7 @@ impl DebouncedEventHandler {
 		Ok(processed)
 	}
 
-	/// Clear all pending changes
+	/// Remove all pending changes and return how many were removed.
 	pub async fn ClearPending(&self) -> usize {
 		let mut count = 0usize;
 
@@ -337,7 +367,7 @@ impl DebouncedEventHandler {
 		count
 	}
 
-	/// Get the number of pending changes
+	/// Return the number of pending changes.
 	pub async fn PendingCount(&self) -> usize {
 		let mut count = 0usize;
 
@@ -355,17 +385,23 @@ impl Default for DebouncedEventHandler {
 	fn default() -> Self { Self::new() }
 }
 
-/// File change type for debouncing
+/// Kind of change recorded for a path, ordered `Created < Modified <
+/// Removed`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum FileChangeType {
+	/// The path was created.
 	Created,
 
+	/// The path was modified.
 	Modified,
 
+	/// The path was removed.
 	Removed,
 }
 
 impl FileChangeType {
+	/// Return the higher-precedence change type: `Removed` over `Modified`
+	/// over `Created`.
 	pub fn max(self, other:Self) -> Self {
 		// Removed takes precedence over Modified, which takes precedence over
 		// Created
@@ -379,39 +415,50 @@ impl FileChangeType {
 	}
 }
 
-/// File change information for debouncing
+/// Pending change state for one path.
 #[derive(Debug, Clone)]
 struct FileChangeInfo {
+	/// Path the change belongs to.
 	path:PathBuf,
 
+	/// Highest-precedence change type seen since the entry was created.
 	change_type:FileChangeType,
 
+	/// Time of the most recent change event.
 	last_seen:std::time::Instant,
 
+	/// Number of later events coalesced into this entry.
 	suppressed_count:usize,
 }
 
-/// Result of processing a debounced change
+/// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
 pub enum ProcessedChangeResult {
+	/// The index update succeeded.
 	Success,
 
+	/// The index update failed.
 	Failed,
 }
 
-/// Describes a processed file change
+/// One applied debounced change with its outcome.
 #[derive(Debug, Clone)]
 pub struct ProcessedChange {
+	/// Path the change belongs to.
 	pub path:PathBuf,
 
+	/// Change type that was applied.
 	pub change_type:FileChangeType,
 
+	/// Number of later events coalesced into the entry.
 	pub suppressed_count:usize,
 
+	/// Whether the index update succeeded.
 	pub result:ProcessedChangeResult,
 }
 
-/// Convert notify event kind to FileChangeType
+/// Map a notify event kind to `Created`, `Modified` or `Removed`; other
+/// kinds map to `None`.
 pub fn EventKindToChangeType(kind:notify::EventKind) -> Option<FileChangeType> {
 	match kind {
 		notify::EventKind::Create(_) => Some(FileChangeType::Created),
@@ -424,7 +471,8 @@ pub fn EventKindToChangeType(kind:notify::EventKind) -> Option<FileChangeType> {
 	}
 }
 
-/// Check if a path should be watched (not in ignored paths)
+/// Return `false` when the lossy path string contains any pattern as a
+/// substring, else `true`.
 pub fn ShouldWatchPath(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 	let path_str = path.to_string_lossy();
 
@@ -438,7 +486,7 @@ pub fn ShouldWatchPath(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 	true
 }
 
-/// Get default ignored patterns for file watching
+/// Return the default ignored-path substrings.
 pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 	vec![
 		"node_modules".to_string(),
@@ -466,7 +514,12 @@ pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 	]
 }
 
-/// Validate that a watch path exists and is accessible
+/// Verify the path exists, is a directory and can be opened for reading.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the path does not exist, is not a
+/// directory, or `read_dir` fails.
 pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
 	A!(Guard(
 		path.exists(),

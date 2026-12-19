@@ -1,15 +1,45 @@
 //! # Air::Indexing::Store::UpdateIndex: incremental index updates
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Updates the file index in response to watch events and manual triggers:
-//! incremental file updates, deletions, content re-indexing, symbol index
-//! updates and automatic persistence under write locks.
+//! - `UpdateSingleFile(&mut FileIndex, <Path>, <Config>) ->
+//!   Result<Option<FileMetadata>>`: removes a missing file and returns
+//!   `None`; otherwise compares the on-disk checksum with the indexed one,
+//!   returns the existing metadata when unchanged, or re-scans, replaces the
+//!   entry and updates index metadata.
+//! - `UpdateFileContent(&mut FileIndex, <Path>, &FileMetadata) ->
+//!   Result<()>`: for `text/` or JSON MIME types, replaces the file's
+//!   `content_index` entries with tokens longer than two characters.
+//! - `UpdateFilesBatch(&mut FileIndex, <Paths>, <Config>) ->
+//!   Result<UpdateBatchResult>`: applies `UpdateSingleFile` per path,
+//!   counting updates, removals and logged failures, then updates metadata.
+//! - `ProcessWatcherEvent(&mut FileIndex, <Event>, <Config>) ->
+//!   Result<WatcherEventResult>`: maps create, modify and remove file events
+//!   to `UpdateSingleFile` or `RemoveFileFromIndex`, counting successes.
+//! - `CleanupRemovedFiles(&mut FileIndex) -> Result<u32>`: removes indexed
+//!   paths that no longer exist and updates metadata.
+//! - `RebuildIndex(&mut FileIndex, <Directories>, <Patterns>, <Config>) ->
+//!   Result<UpdateBatchResult>`: clears the index, scans the directories and
+//!   re-indexes files under `MaxParallelIndexing` permits.
+//! - `ValidateAndRepairIndex(&mut FileIndex) -> Result<RepairResult>`: logs a
+//!   consistency error, removes empty index entries and updates metadata.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unvalidated paths and oversized files: validation and size limits apply;
-//!   individual update failures are logged and do not halt the batch.
+//! - Nothing here writes the index to disk; callers persist it separately.
+//! - `ProcessWatcherEvent` ignores `UpdateSingleFile` errors and counts a
+//!   `Create` or `Modify` that removed a missing file (`Ok(None)`) as
+//!   updated.
+//! - `RebuildIndex` logs per-file failures but reports only
+//!   `scan_result.errors` in `error_count`, and waits forever on the
+//!   semaphore when `MaxParallelIndexing` is 0.
+//! - `ValidateAndRepairIndex` does not repair dangling references: it logs a
+//!   consistency error, increments `repaired_files` once, and only drops
+//!   empty map entries.
+//! - `UpdateFileContent` pushes the file path once per occurrence of a
+//!   token, so a token repeated in one file yields duplicate paths.
+//! - A read error during `UpdateSingleFile`'s checksum comparison is
+//!   treated as empty content.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
@@ -24,7 +54,13 @@ use crate::{
 	dev_log,
 };
 
-/// Update index for a single file
+/// Remove a missing file, skip an unchanged one, or re-scan and replace a
+/// changed one.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata, modification time or file
+/// reading fails, and propagates `IndexFileInternal` errors.
 pub async fn UpdateSingleFile(
 	index:&mut FileIndex,
 
@@ -119,7 +155,12 @@ pub async fn UpdateSingleFile(
 	Ok(Some(metadata))
 }
 
-/// Update index content for a file
+/// Replace a text or JSON file's `content_index` entries with its tokens
+/// longer than two characters; return early for other MIME types.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file cannot be read as a string.
 pub async fn UpdateFileContent(
 	index:&mut FileIndex,
 
@@ -161,7 +202,13 @@ pub async fn UpdateFileContent(
 	Ok(())
 }
 
-/// Update multiple files in batch
+/// Apply `UpdateSingleFile` to each path, counting updates, removals and
+/// logged failures, then update index metadata.
+///
+/// # Errors
+///
+/// Propagates `UpdateIndexMetadata`, which never fails; per-file errors are
+/// counted in `error_count`.
 pub async fn UpdateFilesBatch(
 	index:&mut FileIndex,
 
@@ -216,21 +263,33 @@ pub async fn UpdateFilesBatch(
 	})
 }
 
-/// Batch update result
+/// Counters from a batch update or rebuild.
 #[derive(Debug, Clone)]
 pub struct UpdateBatchResult {
+	/// Files updated or added.
 	pub updated_count:u32,
 
+	/// Files removed from the index.
 	pub removed_count:u32,
 
+	/// Files whose update failed.
 	pub error_count:u32,
 
+	/// Total size in bytes of updated files.
 	pub total_size:u64,
 
+	/// Time taken in seconds.
 	pub duration_seconds:f64,
 }
 
-/// Update index for changed files from file watcher
+/// Apply one watcher event's paths: create and modify events call
+/// `UpdateSingleFile`, remove-file events call `RemoveFileFromIndex`, and
+/// other kinds are ignored.
+///
+/// # Errors
+///
+/// Propagates `UpdateIndexMetadata`, which never fails; per-path update
+/// errors are ignored.
 pub async fn ProcessWatcherEvent(
 	index:&mut FileIndex,
 
@@ -297,15 +356,23 @@ pub async fn ProcessWatcherEvent(
 	Ok(WatcherEventResult { removed, updated })
 }
 
-/// Watcher event processing result
+/// Counters from one watcher event.
 #[derive(Debug, Clone)]
 pub struct WatcherEventResult {
+	/// Paths whose update call returned `Ok`.
 	pub updated:u32,
 
+	/// Paths removed from the index.
 	pub removed:u32,
 }
 
-/// Remove files from index that no longer exist
+/// Remove every indexed path that no longer exists and update index
+/// metadata; existence-check errors are treated as still existing.
+///
+/// # Errors
+///
+/// Propagates `RemoveFileFromIndex` and `UpdateIndexMetadata`, neither of
+/// which fails.
 pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
 	let mut paths_to_remove = Vec::new();
 
@@ -347,7 +414,13 @@ pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
 	Ok(paths_to_remove.len() as u32)
 }
 
-/// Rebuild index from scratch (full reindex)
+/// Clear the four index maps, scan the directories and re-index each file
+/// under `MaxParallelIndexing` permits, then update metadata.
+///
+/// # Errors
+///
+/// Propagates scan and index-mutation errors, which the current helpers do
+/// not produce; per-file indexing failures are logged only.
 pub async fn RebuildIndex(
 	index:&mut FileIndex,
 
@@ -456,7 +529,12 @@ pub async fn RebuildIndex(
 	})
 }
 
-/// Validate index consistency and repair if needed
+/// Log a consistency error, drop empty index entries and update metadata.
+///
+/// # Errors
+///
+/// Propagates `CleanupOrphanedEntries` and `UpdateIndexMetadata`, neither
+/// of which fails.
 pub async fn ValidateAndRepairIndex(
 	index:&mut FileIndex,
 ) -> Result<RepairResult> {
@@ -495,12 +573,15 @@ pub async fn ValidateAndRepairIndex(
 	})
 }
 
-/// Index repair result
+/// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]
 pub struct RepairResult {
+	/// One when consistency validation reported an error, else zero.
 	pub repaired_files:u32,
 
+	/// Empty index entries removed.
 	pub removed_orphans:u32,
 
+	/// Time taken in seconds.
 	pub duration_seconds:f64,
 }

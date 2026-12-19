@@ -1,23 +1,43 @@
 //! # Air::Library: background daemon for Land
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air runs in the background so Land is always up to date: updates, downloads,
-//! crypto signing, authentication and file indexing without blocking the
-//! editor; hosts the Vine gRPC server on `[::1]:50053` (Cocoon 50052); declares
-//! `ApplicationState`, `Configuration`, `Daemon`, `Logging`, `Metrics`,
-//! `Tracing`, `Authentication`, `Updates`, `Downloader`, `Indexing`, `Vine`,
-//! `Resilience` (retry, circuit breaker, bulkhead, timeouts), `Security`,
-//! `HealthCheck`, `Plugins`, `CLI`, `Template`, `Assembly`; constants
-//! `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`,
-//! `ProtocolVersion`.
+//! - Module tree: declares `Template` (`macro_use`), `Assembly`,
+//!   `ApplicationState`, `Authentication`, `CLI`, `Client`, `Configuration`,
+//!   `Daemon`, `DevLog`, `Downloader`, `HealthCheck`, `HTTP`, `Indexing`,
+//!   `Logging`, `Metrics`, `Resilience`, `Security`, `Tracing`, `Plugins`,
+//!   `Updates` and `Vine`; the Vine gRPC server listens on `[::1]:50053`
+//!   (Cocoon uses 50052).
+//! - `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`
+//!   (`[::1]:50053`) and `ProtocolVersion` (`1`): build and protocol
+//!   constants.
+//! - `AirError`: the crate error enum with `thiserror` messages and `From`
+//!   conversions from `config::ConfigError`, `reqwest::Error`,
+//!   `std::io::Error`, `tonic::transport::Error`, `serde_json::Error`,
+//!   `toml::de::Error`, `uuid::Error`, `tokio::task::JoinError`, `&str`,
+//!   `String` and `(HealthStatus, Option<String>)`.
+//! - `Result<T>`: alias for `std::result::Result<T, AirError>`.
+//! - `Utility`: ID, timestamp, path, URL, string and port validation, log
+//!   sanitisation, backoff, byte formatting and duration parsing helpers.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; input validation,
-//!   timeouts and circuit breakers live in the children.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - `Utility::ValidateFilePath` rejects empty paths, paths over 4096 bytes,
+//!   `..`, NUL and (on non-Windows) backslashes; it does not canonicalise or
+//!   touch the filesystem.
+//! - `Utility::ValidateURL` checks only emptiness, 2048-byte length, the
+//!   `http://` or `https://` prefix and NUL, not full RFC 3986 syntax.
+//! - `Utility::SanitizeForLogging` does not redact secrets; it truncates by
+//!   bytes and replaces newlines, carriage returns and tabs, and panics when
+//!   `MaxLength` is not a UTF-8 char boundary.
+//! - `Utility::CalculateBackoffDelay` applies ±25% jitter after capping, so
+//!   the result can exceed `MaxDelayMs` by up to 25%.
+//! - `Utility::ParseDurationToMillis` reports malformed input as
+//!   `AirError::Internal`, not `Validation`.
+//!
+//! Crate root: this file declares the module tree and owns `Version`,
+//! `DefaultConfigFile`, `DefaultBindAddress`, `ProtocolVersion`, `AirError`,
+//! `Result` and the inline `Utility` module.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -81,97 +101,85 @@ pub mod Updates;
 
 pub mod Vine;
 
-/// Air Daemon version information
-///
-/// Automatically populated from Cargo.toml at build time.
+/// The crate version from `CARGO_PKG_VERSION`.
 pub const Version:&str = env!("CARGO_PKG_VERSION");
 
-/// Default configuration file name
-///
-/// The daemon searches for this configuration file in:
-/// 1. The path specified via --config flag
-/// 2. ~/.config/Air/Air.toml
-/// 3. /etc/Air/Air.toml
-/// 4. Working directory (Air.toml)
+/// Default configuration file name, used for the default path
+/// `<config_dir>/Air/Air.toml` when no `--config` path is given.
 pub const DefaultConfigFile:&str = "Air.toml";
 
-/// Default gRPC bind address for the Vine server
-///
-/// Note: Port 50053 is used for Air to avoid conflict with Cocoon (port 50052)
-///
-/// Addresses in order of preference:
-/// - `--bind` flag value (if provided)
-/// - DefaultBindAddress constant: `[::1]`:50053
-///
-/// FUTURE: Add support for:
-/// - IPv4-only binding (0.0.0.0:50053)
-/// - IPv6-only binding (`[::]`:50053)
-/// - Wildcard binding for all interfaces
+/// Default gRPC bind address for the Vine server (`[::1]:50053`); port 50053
+/// avoids Cocoon's port 50052.
 pub const DefaultBindAddress:&str = "[::1]:50053";
 
-/// Protocol version for Mountain-Air communication
-///
-/// Sent in all gRPC messages and checked by clients
-/// to ensure compatibility. Increment this value when breaking
-/// protocol changes are made.
-///
-/// Version history:
-/// - 1: Initial Vine protocol
+/// Protocol version for Mountain-Air communication: sent in gRPC messages
+/// and checked by clients; version 1 is the initial Vine protocol.
 pub const ProtocolVersion:u32 = 1;
 
-/// Error type for Air operations
-///
-/// Comprehensive error types for all Air operations with descriptive messages.
-/// All error variants include context to help with debugging and error
-/// recovery.
-// Error handling using thiserror for automatic derive
+/// Error type for Air operations, with one message string per failure kind.
 #[derive(Debug, thiserror::Error, Clone)]
 pub enum AirError {
+	/// Configuration loading or validation failure.
 	#[error("Configuration error: {0}")]
 	Configuration(String),
 
+	/// Authentication failure.
 	#[error("Authentication error: {0}")]
 	Authentication(String),
 
+	/// Network request failure.
 	#[error("Network error: {0}")]
 	Network(String),
 
+	/// File system operation failure.
 	#[error("File system error: {0}")]
 	FileSystem(String),
 
+	/// gRPC transport or call failure.
 	#[error("gRPC error: {0}")]
 	gRPC(String),
 
+	/// Serialization or parsing failure.
 	#[error("Serialization error: {0}")]
 	Serialization(String),
 
+	/// Internal invariant or task failure.
 	#[error("Internal error: {0}")]
 	Internal(String),
 
+	/// A configured resource limit was exceeded.
 	#[error("Resource limit exceeded: {0}")]
 	ResourceLimit(String),
 
+	/// A required service is unavailable.
 	#[error("Service unavailable: {0}")]
 	ServiceUnavailable(String),
 
+	/// Input validation failure.
 	#[error("Validation error: {0}")]
 	Validation(String),
 
+	/// Operation timed out.
 	#[error("Timeout error: {0}")]
 	Timeout(String),
 
+	/// Plugin load or execution failure.
 	#[error("Plugin error: {0}")]
 	Plugin(String),
 
+	/// Hot-reload failure.
 	#[error("Hot-reload error: {0}")]
 	HotReload(String),
 
+	/// Connection failure.
 	#[error("Connection error: {0}")]
 	Connection(String),
 
+	/// Rate limit exceeded.
 	#[error("Rate limit exceeded: {0}")]
 	RateLimit(String),
 
+	/// Circuit breaker is open.
 	#[error("Circuit breaker open: {0}")]
 	CircuitBreaker(String),
 }
@@ -246,50 +254,32 @@ impl From<(crate::HealthCheck::HealthStatus::Enum, Option<String>)>
 	}
 }
 
-/// Result type for Air operations
-///
-/// Convenience type alias for Result<T, AirError>
+/// Convenience alias for `std::result::Result<T, AirError>`.
 pub type Result<T> = std::result::Result<T, AirError>;
 
-/// Common utility functions
-///
-/// These utilities provide defensive helper functions used throughout
-/// the Air library for validation, ID generation, timestamp handling,
-/// and common operations with proper error handling.
+/// Defensive helpers for IDs, timestamps, validation, log sanitisation,
+/// backoff, byte formatting and duration parsing.
 pub mod Utility {
 	use super::*;
 
-	/// Generate a unique request ID
-	///
-	/// Creates a UUID v4 for tracing and correlation of requests.
-	/// The ID is guaranteed to be unique (with extremely high probability).
-	// Using UUID v4 for request ID generation (can be replaced with ULID if
-	// sortable IDs needed)
+	/// Generate a UUID v4 string for tracing and correlation.
 	pub fn GenerateRequestID() -> String { uuid::Uuid::new_v4().to_string() }
 
-	/// Generate a unique request ID with a prefix
+	/// Generate `{Prefix}-{uuid}`.
 	///
-	/// Format: `{prefix}-{uuid}`
-	///
-	/// # Arguments
-	///
-	/// * `prefix` - Prefix to add before the UUID (e.g., "auth", "download")
-	///
-	/// # Example
+	/// # Examples
 	///
 	/// ```
 	/// # use Air::Utility::GenerateRequestIDWithPrefix;
 	/// let id = GenerateRequestIDWithPrefix("auth");
-	/// // Returns: "auth-550e8400-e29b-41d4-a716-446655440000"
+	/// assert!(id.starts_with("auth-"));
 	/// ```
 	pub fn GenerateRequestIDWithPrefix(Prefix:&str) -> String {
 		format!("{}-{}", Prefix, uuid::Uuid::new_v4())
 	}
 
-	/// Get current timestamp in milliseconds since UNIX epoch
-	///
-	/// Returns the number of milliseconds since January 1, 1970 00:00:00 UTC.
-	/// Returns 0 if the system time is not available or is before the epoch.
+	/// Return milliseconds since the UNIX epoch, or 0 when the system time is
+	/// unavailable or before the epoch.
 	pub fn CurrentTimestamp() -> u64 {
 		A!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
@@ -297,7 +287,8 @@ pub mod Utility {
 			|> Default)
 	}
 
-	/// Get current timestamp in seconds since UNIX epoch
+	/// Return seconds since the UNIX epoch, or 0 when the system time is
+	/// unavailable or before the epoch.
 	pub fn CurrentTimestampSeconds() -> u64 {
 		A!(std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
@@ -305,15 +296,8 @@ pub mod Utility {
 			|> Default)
 	}
 
-	/// Convert timestamp millis to ISO 8601 string
-	///
-	/// # Arguments
-	///
-	/// * `millis` - Timestamp in milliseconds since UNIX epoch
-	///
-	/// # Returns
-	///
-	/// ISO 8601 formatted string or "Invalid timestamp" on error
+	/// Convert milliseconds since the UNIX epoch to an RFC 3339 string, or
+	/// `Invalid timestamp` when the value cannot be represented.
 	pub fn TimestampToISO8601(Millis:u64) -> String {
 		match std::time::UNIX_EPOCH
 			.checked_add(std::time::Duration::from_millis(Millis))
@@ -337,20 +321,12 @@ pub mod Utility {
 		}
 	}
 
-	/// Validate file path security
-	///
-	/// Checks for path traversal attempts and invalid characters.
-	/// Security measure to prevent directory traversal attacks.
-	///
-	/// # Arguments
-	///
-	/// * `path` - The file path to validate
+	/// Reject an empty path, a path over 4096 bytes, a path containing `..`
+	/// or NUL, and (on non-Windows) a path containing a backslash.
 	///
 	/// # Errors
 	///
-	/// Returns an error if the path contains suspicious patterns.
-	// Basic path validation - platform-specific validation can be added as
-	// needed
+	/// Returns `AirError::Validation` for the first failing check.
 	pub fn ValidateFilePath(Path:&str) -> Result<()> {
 		// Null check
 		if Path.is_empty() {
@@ -392,19 +368,12 @@ pub mod Utility {
 		Ok(())
 	}
 
-	/// Validate URL format
-	///
-	/// Performs basic URL validation to prevent malformed URLs from
-	/// causing issues with network operations.
-	///
-	/// # Arguments
-	///
-	/// * `url` - The URL to validate
+	/// Reject an empty URL, one over 2048 bytes, one not starting with
+	/// `http://` or `https://`, and one containing NUL.
 	///
 	/// # Errors
 	///
-	/// Returns an error if the URL is invalid.
-	// Basic URL validation using std::uri::Uri for RFC 3986 compliance
+	/// Returns `AirError::Validation` for the first failing check.
 	pub fn ValidateURL(URL:&str) -> Result<()> {
 		// Null check
 		if URL.is_empty() {
@@ -438,15 +407,12 @@ pub mod Utility {
 		Ok(())
 	}
 
-	/// Validate string length
+	/// Require `Value.len()` to be within `MinLen..=MaxLen` bytes.
 	///
-	/// Defensive utility to validate string length bounds.
+	/// # Errors
 	///
-	/// # Arguments
-	///
-	/// * `value` - The string to validate
-	/// * `min_len` - Minimum allowed length (inclusive)
-	/// * `MaxLength` - Maximum allowed length (inclusive)
+	/// Returns `AirError::Validation` when the byte length is outside the
+	/// bounds.
 	pub fn ValidateStringLength(
 		Value:&str,
 
@@ -473,17 +439,11 @@ pub mod Utility {
 		Ok(())
 	}
 
-	/// Validate port number
-	///
-	/// Ensures a port number is within the valid range.
-	///
-	/// # Arguments
-	///
-	/// * `port` - The port number to validate
+	/// Reject port 0; every other `u16` value is accepted.
 	///
 	/// # Errors
 	///
-	/// Returns an error if the port is not in the valid range (1-65535).
+	/// Returns `AirError::Validation` when `Port` is 0.
 	pub fn ValidatePort(Port:u16) -> Result<()> {
 		if Port == 0 {
 			return Err(AirError::Validation("Port cannot be 0".to_string()));
@@ -495,19 +455,12 @@ pub mod Utility {
 		Ok(())
 	}
 
-	/// Sanitize a string for logging
+	/// Truncate to `MaxLength` bytes, replace newlines, carriage returns and
+	/// tabs with spaces, and append `[...]` when truncated.
 	///
-	/// Removes or escapes potentially sensitive information from strings
-	/// before logging to prevent information leakage in logs.
+	/// # Panics
 	///
-	/// # Arguments
-	///
-	/// * `Value` - The string to sanitize
-	/// * `MaxLength` - Maximum length before truncation
-	///
-	/// # Returns
-	///
-	/// Sanitized string safe for logging.
+	/// Panics when `MaxLength` is not a UTF-8 character boundary of `Value`.
 	pub fn SanitizeForLogging(Value:&str, MaxLength:usize) -> String {
 		// Truncate if too long
 		let Truncated =
@@ -527,19 +480,8 @@ pub mod Utility {
 		}
 	}
 
-	/// Calculate exponential backoff delay
-	///
-	/// Implements exponential backoff with jitter for retry operations.
-	///
-	/// # Arguments
-	///
-	/// * `Attempt` - Current attempt number (0-indexed)
-	/// * `BaseDelayMs` - Base delay in milliseconds
-	/// * `MaxDelayMs` - Maximum delay in milliseconds
-	///
-	/// # Returns
-	///
-	/// Calculated delay in milliseconds with jitter applied.
+	/// Return `BaseDelayMs * 2^Attempt` capped at `MaxDelayMs`, then jittered
+	/// by up to ±25% (at least 1 ms), clamped at 0.
 	pub fn CalculateBackoffDelay(
 		Attempt:u32,
 
@@ -569,17 +511,8 @@ pub mod Utility {
 			.max(0) as u64
 	}
 
-	/// Format bytes as human-readable size
-	///
-	/// Converts a byte count to a human-readable format with appropriate units.
-	///
-	/// # Arguments
-	///
-	/// * `Bytes` - Number of bytes
-	///
-	/// # Returns
-	///
-	/// Formatted string (e.g., "1.5 MB", "256 B")
+	/// Format `Bytes` with binary units: `B`, or two-decimal `KB`, `MB`, `GB`
+	/// or `TB`.
 	pub fn FormatBytes(Bytes:u64) -> String {
 		const KB:u64 = 1024;
 
@@ -602,24 +535,13 @@ pub mod Utility {
 		}
 	}
 
-	/// Parse duration string to milliseconds
-	///
-	/// Parses duration strings like "100ms", "1s", "1m", "1h" to milliseconds.
-	///
-	/// # Arguments
-	///
-	/// * `DurationStr` - Duration string (e.g., "1s", "500ms", "1m30s")
+	/// Parse a duration of `ms`, `s`, `m` and `h` components (for example
+	/// `1h30m`, `1.5s`, `500ms`) into milliseconds, saturating on overflow.
 	///
 	/// # Errors
 	///
-	/// Returns an error if the duration string is invalid.
-	///
-	/// # Support
-	///
-	/// Supports:
-	/// - ms, s, m, h suffixes
-	/// - Combined durations like "1h30m" or "1m30s"
-	/// - Decimal values like "1.5s"
+	/// Returns `AirError::Internal` for a missing number, unparseable number,
+	/// missing unit or unknown unit.
 	pub fn ParseDurationToMillis(DurationStr:&str) -> Result<u64> {
 		let input = DurationStr.trim().to_lowercase();
 

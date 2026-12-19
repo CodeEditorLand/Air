@@ -1,16 +1,21 @@
 //! # Metrics::GetMetrics::Instance: the global collector
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The one metrics collector for the process, created on first use.
+//! - `Const: OnceLock<MetricsCollector>`: the one metrics collector for the
+//!   process, created on first use by `GetMetrics::Fn`.
+//! - `MUST` hold at most one collector (mechanism: `OnceLock`), so every
+//!   reader shares the same counters.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second collector: `OnceLock` is set once, so every reader shares one
-//!   instance and the counters cannot diverge.
+//! - Never cleared or replaced once initialised.
+//! - Initialised with `MetricsCollector::default`, which sets a 3600-second
+//!   aggregation window.
 
 use std::sync::OnceLock;
 
 use crate::Metrics::MetricsCollector::MetricsCollector;
 
+/// The process-wide metrics collector, initialised on first use.
 pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();

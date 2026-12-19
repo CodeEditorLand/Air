@@ -1,17 +1,43 @@
 //! # Indexing::FileIndexer: build and query the file index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Walks a directory into the index, records the symbols it finds, answers
-//! searches by file name and by symbol, and reports index statistics.
+//! - `FileIndexer::New(<AppState>) -> Result<Self>`: expands and creates the
+//!   index directory, loads the existing index or creates a new one, verifies
+//!   consistency and marks the `indexing` service `Running`.
+//! - `IndexDirectory(&self, <Path>, <Patterns>) -> Result<IndexResult>`: scans
+//!   the directory, indexes each file under a ten-permit semaphore, records
+//!   symbols, removes deleted files, updates metadata, saves the index and
+//!   returns the run counters.
+//! - `SearchFiles(&self, <Query>, <Path>, <Language>) ->
+//!   Result<PaginatedSearchResults>`: delegates to `QueryIndexSearch` under a
+//!   read lock.
+//! - `SearchSymbols(&self, <Query>, <MaxResults>) -> Result<Vec<SymbolInfo>>`:
+//!   returns symbols whose name contains the query case-insensitively.
+//! - `GetFileSymbols(&self, <FilePath>) -> Result<Vec<SymbolInfo>>`: returns
+//!   the recorded symbols for a file, or an empty list when it is absent.
+//! - `GetFileInfo(&self, <Path>) -> Result<Option<FileMetadata>>`: returns the
+//!   indexed metadata for a path, or `None` when it is not indexed.
+//! - `GetIndexStatistics(&self) -> Result<Statistics>`: counts files, size,
+//!   symbols and languages from the current index.
+//! - `RecoverFromCorruption(&self) -> Result<()>`: backs up the index file,
+//!   replaces the in-memory index with an empty one and clears the corruption
+//!   flag.
+//! - Refuses a path containing `..`: `ValidateAndExpandPath` returns
+//!   `AirError::FileSystem` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A damaged index read as an empty one: `RecoverFromCorruption` is an
-//!   explicit recovery path, so corruption is repaired rather than silently
-//!   presenting as "nothing indexed".
-//! - A guessed file record: `GetFileInfo` returns a `Result`, so a file that is
-//!   not indexed is an error rather than a defaulted entry.
+//! - `New` does not fail on a corrupt index file: `LoadOrCreateIndex` backs up
+//!   the file, logs a warning and returns a fresh empty index.
+//! - Per-file indexing failures are counted in `files_with_errors` and
+//!   logged, not returned; only scan, validation, metadata and save failures
+//!   propagate as `Err`.
+//! - `SearchSymbols` checks `max_results` only inside its per-symbol loop, so
+//!   it can return more than `max_results` entries when several symbol names
+//!   match.
+//! - `FileIndexer` never starts the file watcher it holds; `Background` owns
+//!   watching and re-index tasks.
 
 use std::{collections::HashMap, path::PathBuf, sync::Arc};
 
@@ -59,43 +85,38 @@ use crate::{
 /// Maximum number of parallel indexing operations
 const MaxParallelIndexing:usize = 10;
 
-/// File indexer implementation with comprehensive search capabilities
-///
-/// Provides:
-/// - Incremental file watching with real-time updates
-/// - Multi-mode search (literal, regex, fuzzy)
-/// - Symbol extraction for VSCode Outline View
-/// - Language detection for syntax highlighting
-/// - Index corruption detection and recovery
-/// - Parallel indexing with resource limits
+/// File indexer: walks directories into the shared index, answers file and
+/// symbol searches, reports statistics and recovers a corrupted index.
 pub struct FileIndexer {
-	/// Application state
+	/// Shared application state.
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
-	/// File index with metadata and symbols
+	/// Shared file index with metadata and symbols.
 	pub file_index:Arc<RwLock<FileIndex>>,
 
-	/// Index storage directory
+	/// Directory where `file_index.json` is stored.
 	pub index_directory:PathBuf,
 
-	/// File watcher for incremental updates
+	/// File watcher slot; not started by `FileIndexer`.
 	pub file_watcher:Arc<Mutex<Option<notify::RecommendedWatcher>>>,
 
-	/// Semaphore for limiting parallel indexing operations
+	/// Semaphore limiting parallel indexing operations.
 	pub indexing_semaphore:Arc<tokio::sync::Semaphore>,
 
-	/// Index corruption detection state
+	/// Flag recording whether the index is marked corrupted.
 	pub corruption_detected:Arc<Mutex<bool>>,
 }
 
 impl FileIndexer {
-	/// Create a new file indexer with comprehensive setup
+	/// Expand and create the index directory, load the existing index or
+	/// create a new one, verify consistency and mark the `indexing` service
+	/// `Running`.
 	///
-	/// Initializes the indexer with:
-	/// - Index directory creation
-	/// - Existing index loading or fresh creation
-	/// - Index corruption detection
-	/// - Service status initialization
+	/// # Errors
+	///
+	/// Returns an error when path expansion or traversal validation fails, the
+	/// directory cannot be created, the index cannot be backed up, consistency
+	/// validation fails, or the service status update fails.
 	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
@@ -148,7 +169,12 @@ impl FileIndexer {
 		Ok(indexer)
 	}
 
-	/// Validate and expand path with traversal protection
+	/// Expand `path` and reject any result containing `..`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ExpandPath` fails or the expanded path contains
+	/// `..` (`AirError::FileSystem`).
 	fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
 		let expanded = ConfigurationManager::Struct::ExpandPath(path)?;
 
@@ -164,7 +190,12 @@ impl FileIndexer {
 		Ok(expanded)
 	}
 
-	/// Verify index integrity and detect corruption
+	/// Validate index consistency and log the count of indexed files that no
+	/// longer exist on disk.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `ValidateIndexConsistency`.
 	async fn VerifyIndexIntegrity(&self) -> Result<()> {
 		let index = self.file_index.read().await;
 
@@ -196,7 +227,15 @@ impl FileIndexer {
 		Ok(())
 	}
 
-	/// Index a directory with comprehensive validation and parallel processing
+	/// Scan a directory, index its files in parallel, record symbols, remove
+	/// deleted files, update metadata, save the index and return the run
+	/// counters.
+	///
+	/// # Errors
+	///
+	/// Returns an error from the directory scan, path validation, deleted-file
+	/// removal, metadata update or index save; per-file indexing failures are
+	/// counted instead.
 	pub async fn IndexDirectory(
 		&self,
 
@@ -358,7 +397,12 @@ impl FileIndexer {
 		})
 	}
 
-	/// Search files with multiple modes
+	/// Search the index by delegating to `QueryIndexSearch` under a read
+	/// lock.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `QueryIndexSearch`.
 	pub async fn SearchFiles(
 		&self,
 
@@ -373,7 +417,12 @@ impl FileIndexer {
 		QueryIndexSearch(&index, query, path, language).await
 	}
 
-	/// Search symbols across all files (for VSCode Go to Symbol)
+	/// Return symbols whose name contains `query` case-insensitively, for
+	/// go-to-symbol.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` matches the service call surface.
 	pub async fn SearchSymbols(
 		&self,
 
@@ -402,7 +451,12 @@ impl FileIndexer {
 		Ok(results)
 	}
 
-	/// Get symbols for a specific file (for VSCode Outline View)
+	/// Return the recorded symbols for one file, or an empty list when the
+	/// file is absent, for the outline view.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` matches the service call surface.
 	pub async fn GetFileSymbols(
 		&self,
 
@@ -413,7 +467,12 @@ impl FileIndexer {
 		Ok(A!(index.file_symbols.get(file_path).cloned() |> Default))
 	}
 
-	/// Get file information
+	/// Return the indexed metadata for `path`, or `None` when the path is not
+	/// indexed.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ValidateAndExpandPath` rejects `path`.
 	pub async fn GetFileInfo(
 		&self,
 
@@ -426,7 +485,11 @@ impl FileIndexer {
 		Ok(index.files.get(&file_path).cloned())
 	}
 
-	/// Get index statistics
+	/// Count files, size, symbols and languages from the current index.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` matches the service call surface.
 	pub async fn GetIndexStatistics(&self) -> Result<Statistics::Struct> {
 		let index = self.file_index.read().await;
 
@@ -456,7 +519,12 @@ impl FileIndexer {
 		})
 	}
 
-	/// Recover corrupted index
+	/// Back up the index file, replace the in-memory index with an empty one
+	/// and clear the corruption flag.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `BackupCorruptedIndex` fails.
 	pub async fn RecoverFromCorruption(&self) -> Result<()> {
 		dev_log!(
 			"indexing",

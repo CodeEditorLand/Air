@@ -1,16 +1,24 @@
 //! # Air::Indexing::Process::ExtractSymbols: symbol extraction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extracts functions, classes, structs, enums, traits and modules from file
-//! content per language (Rust, TypeScript/JavaScript, Python, Go) for
-//! Outline View and Go to Symbol, with line/column and kind; pure and safe
-//! to call from parallel indexing tasks.
+//! - `ExtractSymbols(<FilePath>, <Content>, <Language>) ->
+//!   Result<Vec<SymbolInfo>>`: decodes content lossily and returns symbols
+//!   from `ParseRust` for `rust` or `ParseTypeScript` for `typescript` and
+//!   `javascript` (case-insensitive); any other language yields an empty
+//!   list.
+//! - `GroupSymbolsByKind`, `SortSymbolsByLine`, `FilterSymbolsByName`,
+//!   `GetSymbolsByKind`, `FindSymbolAtLine`, `FindSymbolsInRange`,
+//!   `GetSymbolStatistics`, `ValidateSymbol`, `DeduplicateSymbols`,
+//!   `MergeSymbolLists`, `DeduplicateLists`, `CreateSymbolIndex` and
+//!   `FindSymbolsMatching`: in-memory helpers over `SymbolInfo` lists.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Parse errors: returns an empty vector rather than failing so indexing
-//!   continues for other languages; no code is executed and no `eval` is used.
+//! - `ExtractSymbols` supports only Rust, TypeScript and JavaScript; Python
+//!   and Go return an empty list.
+//! - `ExtractSymbols` never returns `Err`; invalid UTF-8 bytes are replaced
+//!   with U+FFFD before extraction.
 
 use std::path::PathBuf;
 
@@ -25,13 +33,12 @@ use crate::{
 	Result,
 };
 
-/// Extract symbols from code for VSCode Outline View and Go to Symbol
+/// Return symbols extracted from `content` for `rust`, `typescript` or
+/// `javascript` (case-insensitive), or an empty list for any other language.
 ///
-/// Supports multiple programming languages:
-/// - Rust: struct, impl, fn, mod, enum, trait, type
-/// - TypeScript/JavaScript: class, interface, function, const, let, var
-/// - Python: class, def
-/// - Go: type, func, struct, interface
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the service call surface.
 pub async fn ExtractSymbols(
 	file_path:&PathBuf,
 
@@ -54,7 +61,7 @@ pub async fn ExtractSymbols(
 	Ok(symbols)
 }
 
-/// Group symbols by kind for organization
+/// Group symbols by kind, preserving input order within each kind.
 pub fn GroupSymbolsByKind(
 	symbols:&[SymbolInfo],
 ) -> std::collections::HashMap<SymbolKind, Vec<&SymbolInfo>> {
@@ -70,12 +77,12 @@ pub fn GroupSymbolsByKind(
 	grouped
 }
 
-/// Sort symbols by line number
+/// Sort symbols in place by ascending line number.
 pub fn SortSymbolsByLine(symbols:&mut Vec<SymbolInfo>) {
 	symbols.sort_by(|a, b| a.line.cmp(&b.line));
 }
 
-/// Filter symbols by name pattern
+/// Return symbols whose name contains `pattern` case-insensitively.
 pub fn FilterSymbolsByName<'a>(
 	symbols:&'a [SymbolInfo],
 
@@ -89,7 +96,7 @@ pub fn FilterSymbolsByName<'a>(
 		.collect()
 }
 
-/// Get symbols of a specific kind
+/// Return symbols whose kind equals `kind`.
 pub fn GetSymbolsByKind(
 	symbols:&[SymbolInfo],
 
@@ -98,7 +105,7 @@ pub fn GetSymbolsByKind(
 	symbols.iter().filter(|s| s.kind == kind).collect()
 }
 
-/// Find symbol at specific line
+/// Return the first symbol on `line`, if any.
 pub fn FindSymbolAtLine(
 	symbols:&[SymbolInfo],
 
@@ -107,7 +114,7 @@ pub fn FindSymbolAtLine(
 	symbols.iter().find(|s| s.line == line)
 }
 
-/// Find symbols in line range
+/// Return symbols whose line is within `start_line..=end_line`.
 pub fn FindSymbolsInRange(
 	symbols:&[SymbolInfo],
 
@@ -121,7 +128,7 @@ pub fn FindSymbolsInRange(
 		.collect()
 }
 
-/// Create symbol summary statistics
+/// Count the total and per-kind occurrences of `symbols`.
 pub fn GetSymbolStatistics(symbols:&[SymbolInfo]) -> SymbolStatistics {
 	let mut stats = SymbolStatistics {
 		by_kind:std::collections::HashMap::new(),
@@ -136,11 +143,13 @@ pub fn GetSymbolStatistics(symbols:&[SymbolInfo]) -> SymbolStatistics {
 	stats
 }
 
-/// Symbol statistics
+/// Total and per-kind counts of a symbol list.
 #[derive(Debug, Clone)]
 pub struct SymbolStatistics {
+	/// Total number of symbols counted.
 	pub total:usize,
 
+	/// Number of symbols per kind.
 	pub by_kind:std::collections::HashMap<SymbolKind, usize>,
 }
 
@@ -156,12 +165,13 @@ impl std::fmt::Display for SymbolStatistics {
 	}
 }
 
-/// Validate symbol information
+/// Return whether the symbol has a non-empty name and full path and a
+/// positive line number.
 pub fn ValidateSymbol(symbol:&SymbolInfo) -> bool {
 	!symbol.name.is_empty() && symbol.line > 0 && !symbol.full_path.is_empty()
 }
 
-/// Deduplicate symbols by name and line
+/// Keep the first symbol for each `(name, line)` pair, preserving order.
 pub fn DeduplicateSymbols(symbols:Vec<SymbolInfo>) -> Vec<SymbolInfo> {
 	let mut seen = std::collections::HashSet::new();
 
@@ -171,7 +181,8 @@ pub fn DeduplicateSymbols(symbols:Vec<SymbolInfo>) -> Vec<SymbolInfo> {
 		.collect()
 }
 
-/// Merge symbol lists from multiple files
+/// Concatenate symbol lists and keep the first symbol for each
+/// `(name, line)` pair.
 pub fn MergeSymbolLists(symbol_lists:Vec<Vec<SymbolInfo>>) -> Vec<SymbolInfo> {
 	let mut merged = Vec::new();
 
@@ -182,14 +193,15 @@ pub fn MergeSymbolLists(symbol_lists:Vec<Vec<SymbolInfo>>) -> Vec<SymbolInfo> {
 	DeduplicateSymbols(merged)
 }
 
-/// Deduplicate multiple symbol lists
+/// Deduplicate each symbol list independently by `(name, line)`.
 pub fn DeduplicateLists(
 	symbol_lists:Vec<Vec<SymbolInfo>>,
 ) -> Vec<Vec<SymbolInfo>> {
 	symbol_lists.into_iter().map(|list| DeduplicateSymbols(list)).collect()
 }
 
-/// Create a symbol search index (name -> symbols)
+/// Map each lowercased symbol name to the indices of symbols carrying it,
+/// in input order.
 pub fn CreateSymbolIndex(
 	symbols:&[SymbolInfo],
 ) -> std::collections::HashMap<String, Vec<usize>> {
@@ -205,7 +217,8 @@ pub fn CreateSymbolIndex(
 	index
 }
 
-/// Find symbols matching multiple criteria
+/// Return symbols matching an optional case-insensitive name substring,
+/// kind and inclusive line range.
 pub fn FindSymbolsMatching<'a>(
 	symbols:&'a [SymbolInfo],
 

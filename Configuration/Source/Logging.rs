@@ -1,19 +1,19 @@
 //! # Air::Logging: structured logging
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's structured logging surface: JSON output, request/trace id
-//! propagation, thread-local context, size/time rotation with cleanup,
-//! sensitive-data redaction and log validation; it declares `ContextLogger`,
-//! `LogContext`, `LogManager`, `LogRotationConfig`, `SensitiveDataConfig`,
-//! `SensitiveDataFilter` and `StructuredLogEntry` children.
+//! - `ContextLogger`, `LogContext`, `LogManager`, `LogRotationConfig`,
+//!   `SensitiveDataConfig`, `SensitiveDataFilter` and `StructuredLogEntry`:
+//!   child modules of Air's logging surface (JSON output, request/trace
+//!   context, rotation, redaction and log validation).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unsanitized output: passwords, tokens, secrets and API keys are redacted;
-//!   malformed or oversized entries are rejected by validation.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; the child modules own their
+//!   behaviour.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod ContextLogger;
 

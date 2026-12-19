@@ -1,15 +1,35 @@
 //! # Air::Indexing::State::CreateState: construct index state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Creates and initialises index structures (`FileIndex`, `FileMetadata`,
-//! `SymbolInfo`), index version strings and checksums, empty indexes and
-//! backup of corrupted ones.
+//! - `SymbolInfo`, `SymbolKind`, `SymbolLocation`, `FileMetadata` and
+//!   `FileIndex`: serialisable index state types; `SymbolKind` values 0-25
+//!   follow the VS Code symbol-kind numbering.
+//! - `CreateNewIndex() -> FileIndex`: empty maps, generated version,
+//!   `Utc::now()` update time and an empty checksum.
+//! - `GenerateIndexVersion() -> String`: `{CARGO_PKG_VERSION}-{unix seconds}`.
+//! - `CalculateIndexChecksum(&FileIndex) -> Result<String>`: SHA-256 hex over
+//!   the file count, content-index length, symbol-index length and
+//!   `last_updated` timestamp; never fails.
+//! - `CreateFileMetadata`, `CreateSymbolInfo` and `CreateSymbolLocation`:
+//!   fill the structs from their arguments, stamping `indexed_at` with the
+//!   current time.
+//! - `GetPermissionsString(<Metadata>) -> String`: nine `rwx` characters on
+//!   Unix, `--------` elsewhere.
+//! - Refuses a file over 100 MiB: `ValidateFileSize` returns
+//!   `AirError::FileSystem` (mechanism: `Result`).
+//! - Refuses an index over 1,000,000 files or 10,000,000 symbols:
+//!   `ValidateIndexSize` returns `AirError::Internal` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Corrupt or tampered indexes: checksums and version tracking detect them;
-//!   creation errors propagate as `Result` with a clear message.
+//! - `CalculateIndexChecksum` covers only the four values above, not file
+//!   contents, metadata or symbol names; the comparison against it happens
+//!   in `StoreEntry::LoadIndex`, not here.
+//! - `CreateSymbolInfo` and `CreateFileMetadata` validate none of their
+//!   arguments.
+//! - `ValidateIndexSize` counts symbols from `file_symbols`, not
+//!   `symbol_index`.
 
 use std::{collections::HashMap, path::PathBuf};
 #[cfg(unix)]
@@ -20,165 +40,193 @@ use sha2::{Digest, Sha256};
 
 use crate::{AirError, Result};
 
-/// Maximum file size allowed for indexing (100MB)
+/// Maximum file size allowed for indexing: 100 MiB.
 pub const MaxFileSizeBytes:u64 = 100 * 1024 * 1024;
 
-/// Symbol information extracted from files for VSCode Outline View
+/// Symbol information extracted from files for the outline view and
+/// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SymbolInfo {
-	/// Symbol name (function, class, variable, etc.)
+	/// Symbol name (function, class, variable, etc.).
 	pub name:String,
 
-	/// Symbol kind (function, class, struct, interface, etc.)
+	/// Symbol kind (function, class, struct, interface, etc.).
 	pub kind:SymbolKind,
 
-	/// Line number where symbol is defined
+	/// 1-based line number where the symbol is defined.
 	pub line:u32,
 
-	/// Column number
+	/// Column of the symbol's keyword in the source line.
 	pub column:u32,
 
-	/// Full qualified path
+	/// Fully qualified path built by the parser.
 	pub full_path:String,
 }
 
-/// Symbol kind for VSCode compatibility
+/// Symbol kind using the VS Code `SymbolKind` numbering 0-25.
 #[derive(Debug, Clone, Serialize, Deserialize, Hash, Eq, PartialEq)]
 pub enum SymbolKind {
+	/// File symbol kind (0).
 	File = 0,
 
+	/// Module symbol kind (1).
 	Module = 1,
 
+	/// Namespace symbol kind (2).
 	Namespace = 2,
 
+	/// Package symbol kind (3).
 	Package = 3,
 
+	/// Class symbol kind (4).
 	Class = 4,
 
+	/// Method symbol kind (5).
 	Method = 5,
 
+	/// Property symbol kind (6).
 	Property = 6,
 
+	/// Field symbol kind (7).
 	Field = 7,
 
+	/// Constructor symbol kind (8).
 	Constructor = 8,
 
+	/// Enum symbol kind (9).
 	Enum = 9,
 
+	/// Interface symbol kind (10).
 	Interface = 10,
 
+	/// Function symbol kind (11).
 	Function = 11,
 
+	/// Variable symbol kind (12).
 	Variable = 12,
 
+	/// Constant symbol kind (13).
 	Constant = 13,
 
+	/// String symbol kind (14).
 	String = 14,
 
+	/// Number symbol kind (15).
 	Number = 15,
 
+	/// Boolean symbol kind (16).
 	Boolean = 16,
 
+	/// Array symbol kind (17).
 	Array = 17,
 
+	/// Object symbol kind (18).
 	Object = 18,
 
+	/// Key symbol kind (19).
 	Key = 19,
 
+	/// Null symbol kind (20).
 	Null = 20,
 
+	/// Enum member symbol kind (21).
 	EnumMember = 21,
 
+	/// Struct symbol kind (22).
 	Struct = 22,
 
+	/// Event symbol kind (23).
 	Event = 23,
 
+	/// Operator symbol kind (24).
 	Operator = 24,
 
+	/// Type parameter symbol kind (25).
 	TypeParameter = 25,
 }
 
-/// Symbol location for cross-referencing
+/// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SymbolLocation {
-	/// File containing the symbol
+	/// File containing the symbol.
 	pub file_path:PathBuf,
 
-	/// Line number
+	/// Line number of the symbol.
 	pub line:u32,
 
-	/// Symbol information
+	/// Symbol information.
 	pub symbol:SymbolInfo,
 }
 
-/// File metadata with comprehensive information
+/// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileMetadata {
-	/// File path
+	/// File path.
 	pub path:PathBuf,
 
-	/// File size in bytes
+	/// File size in bytes.
 	pub size:u64,
 
-	/// Last modification timestamp
+	/// Last modification timestamp.
 	pub modified:chrono::DateTime<chrono::Utc>,
 
-	/// MIME type
+	/// MIME type.
 	pub mime_type:String,
 
-	/// Detected programming language
+	/// Detected programming language.
 	pub language:Option<String>,
 
-	/// Line count for text files
+	/// Line count for text files.
 	pub line_count:Option<u32>,
 
-	/// SHA-256 checksum for change detection
+	/// SHA-256 checksum for change detection.
 	pub checksum:String,
 
-	/// Whether file is a symbolic link
+	/// Whether the file is a symbolic link.
 	pub is_symlink:bool,
 
-	/// File permissions (format: "rwxrwxrwx")
+	/// File permissions (format: `rwxrwxrwx`).
 	pub permissions:String,
 
-	/// File encoding (UTF-8, ASCII, etc.)
+	/// File encoding (UTF-8, ASCII, etc.).
 	pub encoding:Option<String>,
 
-	/// Last indexed timestamp
+	/// Last indexed timestamp.
 	pub indexed_at:chrono::DateTime<chrono::Utc>,
 
-	/// Number of symbols extracted
+	/// Number of symbols extracted.
 	pub symbol_count:u32,
 }
 
-/// File index structure with comprehensive metadata
+/// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileIndex {
-	/// Indexed files with complete metadata
+	/// Indexed files with complete metadata.
 	pub files:HashMap<PathBuf, FileMetadata>,
 
-	/// Content index for fast text search
-	/// Maps words/tokens to file paths where they appear
+	/// Content index for fast text search: maps words/tokens to file paths
+	/// where they appear.
 	pub content_index:HashMap<String, Vec<PathBuf>>,
 
-	/// Symbol index for VSCode Outline View and Go to Symbol
-	/// Maps symbol names to their definitions
+	/// Symbol index for the outline view and go-to-symbol: maps symbol names
+	/// to their definitions.
 	pub symbol_index:HashMap<String, Vec<SymbolLocation>>,
 
-	/// Reverse symbol index for cross-referencing
+	/// Reverse symbol index: symbols recorded per file.
 	pub file_symbols:HashMap<PathBuf, Vec<SymbolInfo>>,
 
-	/// Last update timestamp for all indexes
+	/// Last update timestamp for all indexes.
 	pub last_updated:chrono::DateTime<chrono::Utc>,
 
-	/// Index version for corruption detection
+	/// Index version string.
 	pub index_version:String,
 
-	/// Index checksum for integrity verification
+	/// Index checksum for integrity verification.
 	pub index_checksum:String,
 }
 
-/// Create a new empty file index
+/// Create a new empty index with a generated version, current update time
+/// and an empty checksum.
 pub fn CreateNewIndex() -> FileIndex {
 	FileIndex {
 		content_index:HashMap::new(),
@@ -197,12 +245,17 @@ pub fn CreateNewIndex() -> FileIndex {
 	}
 }
 
-/// Generate index version string
+/// Return `{CARGO_PKG_VERSION}-{unix seconds}`.
 pub fn GenerateIndexVersion() -> String {
 	format!("{}-{}", env!("CARGO_PKG_VERSION"), chrono::Utc::now().timestamp())
 }
 
-/// Calculate index checksum for integrity verification
+/// Hash the file count, content-index length, symbol-index length and
+/// `last_updated` timestamp with SHA-256, returning lowercase hex.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the store call surface.
 pub fn CalculateIndexChecksum(index:&FileIndex) -> Result<String> {
 	let checksum_input = format!(
 		"{}:{}:{}:{}",
@@ -221,7 +274,8 @@ pub fn CalculateIndexChecksum(index:&FileIndex) -> Result<String> {
 	Ok(hex::encode(hasher.finalize()))
 }
 
-/// Create file metadata from raw information
+/// Build a `FileMetadata` from its fields, stamping `indexed_at` with the
+/// current time.
 pub fn CreateFileMetadata(
 	path:PathBuf,
 
@@ -272,7 +326,7 @@ pub fn CreateFileMetadata(
 	}
 }
 
-/// Create symbol info with validation
+/// Build a `SymbolInfo` from its fields without validation.
 pub fn CreateSymbolInfo(
 	name:String,
 
@@ -287,7 +341,7 @@ pub fn CreateSymbolInfo(
 	SymbolInfo { column, full_path, kind, line, name }
 }
 
-/// Create symbol location for cross-referencing
+/// Build a `SymbolLocation` from its fields.
 pub fn CreateSymbolLocation(
 	file_path:PathBuf,
 
@@ -298,7 +352,8 @@ pub fn CreateSymbolLocation(
 	SymbolLocation { file_path, line, symbol }
 }
 
-/// Get file permissions as string from metadata
+/// Return the nine owner/group/other `rwx` permission characters for the
+/// file on Unix.
 #[cfg(unix)]
 pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 	let mode = metadata.permissions().mode();
@@ -331,13 +386,17 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 	perms
 }
 
-/// Get file permissions as string for non-Unix systems
+/// Return `--------` on non-Unix systems.
 #[cfg(not(unix))]
 pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
 	"--------".to_string()
 }
 
-/// Validate file size against maximum allowed
+/// Refuse a size above `MaxFileSizeBytes`.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when `size` exceeds `MaxFileSizeBytes`.
 pub fn ValidateFileSize(size:u64) -> Result<()> {
 	if size > MaxFileSizeBytes {
 		return Err(AirError::FileSystem(format!(
@@ -349,7 +408,12 @@ pub fn ValidateFileSize(size:u64) -> Result<()> {
 	Ok(())
 }
 
-/// Check if index size is within sane limits
+/// Refuse an index with more than 1,000,000 files or 10,000,000 symbols
+/// counted from `file_symbols`.
+///
+/// # Errors
+///
+/// Returns `AirError::Internal` when either count exceeds its limit.
 pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
 	const MaxIndexedFiles:usize = 1_000_000;
 

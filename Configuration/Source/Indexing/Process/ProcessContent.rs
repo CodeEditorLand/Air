@@ -1,21 +1,37 @@
 //! # Air::Indexing::Process::ProcessContent: encoding, MIME and tokens
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Content processing for indexing: BOM-based encoding detection (UTF-8/16/32,
-//! ASCII), MIME type and language detection, and tokenization for search.
+//! - `DetectEncoding(<Content>) -> Option<String>`: returns a label from the
+//!   leading BOM (`UTF-8 (BOM)`, `UTF-16 (BE)`, `UTF-16 (LE)`), `ASCII` when
+//!   every byte is ASCII, or `UTF-8` otherwise; `None` for empty content.
+//! - `DetectMIMEType(<FilePath>, <Content>) -> String`: lowercased extension
+//!   lookup with content-magic fallback, or `application/octet-stream` when
+//!   unrecognized.
+//! - `DetectLanguage(<FilePath>) -> Option<String>`: extension lookup, or
+//!   shebang lookup when the path has no extension.
+//! - `TokenizeContent`, `SanitizeContent`, `ContentToString`,
+//!   `IsBinaryContent`, `GetLineCount`, `GetCharCount` and
+//!   `TruncateContent`: text helpers over content.
+//! - Refuses non-UTF-8 bytes: `ContentToString` returns `AirError::FileSystem`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Detection failures: return `Option` or safe defaults rather than errors so
-//!   indexing continues; binary content is terminated early and length limits
-//!   apply.
+//! - `DetectEncoding` checks the UTF-16 LE BOM before the UTF-32 LE BOM, so a
+//!   UTF-32 LE file is reported as `UTF-16 (LE)`; there is no BOM-free
+//!   UTF-16/32 detection.
+//! - `DetectMIMEType` matches only the final extension, so the multi-dot
+//!   table keys such as `graphqlconfig.yaml` never match.
+//! - `DetectLanguage` tries a shebang only when the path has no extension.
+//! - `IsBinaryContent` inspects at most the first 8000 bytes.
 
 use std::path::PathBuf;
 
 use crate::Result;
 
-/// Detect file encoding (simplified detection)
+/// Return an encoding label from the leading BOM, `ASCII` when all bytes are
+/// ASCII, or `UTF-8` otherwise; `None` for empty content.
 pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 	if content.is_empty() {
 		return None;
@@ -51,7 +67,8 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 	Some("UTF-8".to_string())
 }
 
-/// Detect MIME type with comprehensive file type detection
+/// Return a MIME type from the file's final extension, falling back to
+/// content magic numbers and `application/octet-stream`.
 pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
 		Some(Extension) => {
@@ -179,7 +196,7 @@ pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 	}
 }
 
-/// Detect MIME type from content (magic numbers)
+/// Guess a MIME type from the first bytes of `content`.
 fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 	if content.is_empty() {
 		return "application/octet-stream".to_string();
@@ -205,7 +222,8 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 	}
 }
 
-/// Detect programming language from file extension and shebang
+/// Return a language name from the file extension, or from the shebang when
+/// the path has no extension.
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match file_path.extension() {
 		Some(Extension) => {
@@ -390,7 +408,8 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	None
 }
 
-/// Tokenize content for indexing with improved word boundary handling
+/// Split `content` on characters other than alphanumerics and `_`,
+/// lowercasing each non-empty token.
 pub fn TokenizeContent(content:&str) -> Vec<String> {
 	let mut tokens = Vec::new();
 
@@ -421,20 +440,24 @@ pub fn TokenizeContent(content:&str) -> Vec<String> {
 	tokens
 }
 
-/// Remove null bytes and control characters from content
+/// Remove NUL and control characters from `content`.
 pub fn SanitizeContent(content:&str) -> String {
 	content.chars().filter(|c| *c != '\0' && !c.is_control()).collect()
 }
 
-/// Convert content to UTF-8 string with error handling
+/// Convert bytes to a UTF-8 string.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when `content` is not valid UTF-8.
 pub fn ContentToString(content:&[u8]) -> Result<String> {
 	String::from_utf8(content.to_vec()).map_err(|e| {
 		crate::AirError::FileSystem(format!("Invalid UTF-8 content: {}", e))
 	})
 }
 
-/// Check if content is likely binary (contains null bytes or high ratio of
-/// non-text)
+/// Return whether the first 8000 bytes contain more than ten NUL bytes or
+/// have a text-byte ratio below 0.7.
 pub fn IsBinaryContent(content:&[u8]) -> bool {
 	const MaxNullBytes:usize = 10;
 
@@ -462,7 +485,7 @@ pub fn IsBinaryContent(content:&[u8]) -> bool {
 	text_ratio < 0.7
 }
 
-/// Get line count from content
+/// Count lines with `str::lines`, returning 0 for empty content.
 pub fn GetLineCount(content:&str) -> u32 {
 	if content.is_empty() {
 		return 0;
@@ -471,10 +494,10 @@ pub fn GetLineCount(content:&str) -> u32 {
 	content.lines().count() as u32
 }
 
-/// Get char count from content
+/// Count Unicode scalar values in `content`.
 pub fn GetCharCount(content:&str) -> usize { content.chars().count() }
 
-/// Truncate content to specified maximum size in characters
+/// Keep the first `max_chars` Unicode scalar values of `content`.
 pub fn TruncateContent(content:&str, max_chars:usize) -> String {
 	let chars:Vec<char> = content.chars().take(max_chars).collect();
 

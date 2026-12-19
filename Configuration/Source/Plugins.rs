@@ -1,19 +1,20 @@
 //! # Air::Plugins: the Air plugin system
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's plugin surface: discovery from configured directories, loading,
-//! validation of metadata/dependencies/compatibility, sandboxing, lifecycle
-//! hooks, API registration, inter-plugin messaging, fine-grained permissions
-//! and API version checks; it declares `Plugin`, `PluginHooks`,
-//! `PluginManager`, `PluginLoader`, `PluginRegistry`, `EventBus`, sandbox
-//! and permission children plus `Test`.
+//! - `APIVersion`, `EventBus`, `Plugin`, `PluginCapability`,
+//!   `PluginDependency`, `PluginDiscoveryResult`, `PluginHooks`, `PluginInfo`,
+//!   `PluginLoader`, `PluginManager`, `PluginManifest`, `PluginMessage`,
+//!   `PluginMetadata`, `PluginPermission`, `PluginRegistry`,
+//!   `PluginSandboxConfig`, `PluginSandboxManager`, `PluginState`,
+//!   `PluginValidationResult` and `Test`: child modules of Air's plugin
+//!   surface.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unsandboxed or incompatible plugins: permission checks, API version
-//!   compatibility and resource limits refuse them, and hooks propagate their
-//!   errors to the host.
+//! - Nothing at this level: declaration file; the child modules own their
+//!   behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

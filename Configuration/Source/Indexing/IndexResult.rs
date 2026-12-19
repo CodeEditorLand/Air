@@ -1,61 +1,71 @@
 //! # Indexing::IndexResult: what one indexing run produced
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The per-run result: how many files were indexed, how large they were, how
-//! long it took, how many symbols came out and how many files failed.
+//! - `Struct { files_indexed, total_size, duration_seconds,
+//!   symbols_extracted, files_with_errors }`: the counters of one indexing
+//!   run, including the number of files that failed.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A hidden failure count: `files_with_errors` is part of the result, so a
-//!   run that half-failed cannot be mistaken for a clean one.
+//! - A plain record: it measures nothing itself and does not distinguish
+//!   which files failed; `FileIndexer::IndexDirectory` fills the fields.
 
 pub mod Statistics {
-	//! # IndexResult::Statistics: the index's summary
+	//! # Indexing::IndexResult::Statistics: the index's summary
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! Counts and totals describing an index: files, bytes, symbols,
-	//! per-language counts, when it was last updated and which version produced
-	//! it.
+	//! - `Struct { file_count, total_size, total_symbols, language_counts,
+	//!   last_updated, index_version }`: counts and totals describing an index,
+	//!   stamped with the update time and the version that produced it.
 	//!
-	//! ## What it refuses
+	//! ## Limits
 	//!
-	//! - A silent staleness: `last_updated` and `index_version` travel with the
-	//!   counts, so a reader can tell how old the numbers are.
+	//! - A plain record: it computes nothing and does not check that the counts
+	//!   match `last_updated` or `index_version`; `FileIndexer` fills it from
+	//!   the in-memory index.
 
 	use std::collections::HashMap;
 
+	/// Counts and totals describing an index at one update.
 	#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 	pub struct Struct {
+		/// Number of files in the index.
 		pub file_count:u32,
 
+		/// Total size of indexed files in bytes.
 		pub total_size:u64,
 
+		/// Total number of recorded symbols.
 		pub total_symbols:u32,
 
+		/// Number of indexed files per language name.
 		pub language_counts:HashMap<String, u32>,
 
+		/// Time the index was last updated.
 		pub last_updated:chrono::DateTime<chrono::Utc>,
 
+		/// Version string of the index format.
 		pub index_version:String,
 	}
 }
 
+/// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
 pub struct Struct {
-	/// Number of files successfully indexed
+	/// Number of files successfully indexed.
 	pub files_indexed:u32,
 
-	/// Total size of indexed files in bytes
+	/// Total size of indexed files in bytes.
 	pub total_size:u64,
 
-	/// Time taken in seconds
+	/// Time taken in seconds.
 	pub duration_seconds:f64,
 
-	/// Number of symbols extracted
+	/// Number of symbols extracted.
 	pub symbols_extracted:u32,
 
-	/// Number of files with errors
+	/// Number of files that failed to index.
 	pub files_with_errors:u32,
 }

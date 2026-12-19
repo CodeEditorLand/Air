@@ -1,17 +1,17 @@
 //! # Air::Indexing::State: file indexer state management
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for the File Indexer's state; it declares
-//! `CreateState` (creation/initialization) and `UpdateState` (modification)
-//! and holds no definition of its own.
+//! - `CreateState` (index types and constructors) and `UpdateState` (index
+//!   mutation): child modules of the file indexer's state.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the children own their
-//!   operations.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `CreateState` and `UpdateState`
+//!   own their operations.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod CreateState;
 

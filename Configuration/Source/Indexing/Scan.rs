@@ -1,16 +1,17 @@
 //! # Air::Indexing::Scan: scanning for file indexing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Air's directory/file scanning; it declares the
-//! `ScanDirectory` and `ScanFile` children and holds no definition of its own.
+//! - `ScanDirectory` and `ScanFile`: child modules for directory discovery
+//!   and single-file metadata extraction.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the scan children own
-//!   their filesystem behaviour.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Nothing at this level: declaration file; `ScanDirectory` and `ScanFile`
+//!   own their filesystem behaviour.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod ScanDirectory;
 

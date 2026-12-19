@@ -1,17 +1,18 @@
 //! # Air::Indexing::Store: storage for file indexing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Air's index storage; it declares the
-//! `StoreEntry`, `QueryIndex` and `UpdateIndex` children and holds no
-//! definition of its own.
+//! - `StoreEntry` (load, save and backup), `QueryIndex` (search) and
+//!   `UpdateIndex` (incremental updates): child modules of Air's index
+//!   storage.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the store children own
+//! - Nothing at this level: declaration file; the store children own
 //!   persistence and query behaviour.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
 
 pub mod StoreEntry;
 

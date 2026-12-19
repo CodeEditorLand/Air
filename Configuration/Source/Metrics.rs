@@ -1,17 +1,17 @@
 //! # Air::Metrics: metrics collection and export
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Prometheus-compatible metrics for the Air daemon: request counts and
-//! latency histograms, error rates, resource usage and service-specific
-//! counters, with thread-safe updates and aggregation validation; it declares
-//! `AggregationValidator`, `GetMetrics`, `MetricGuard`, `MetricsCollector`
-//! and `MetricsData`.
+//! - `AggregationValidator`, `GetMetrics`, `MetricGuard`, `MetricsCollector`,
+//!   `MetricsData` and `MinMaxUpdate`: child modules of Air's metrics surface
+//!   (aggregation window, process-wide collector, counter guard, request and
+//!   resource counters, snapshot data and min/max update helper).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Sensitive data in metrics: no request payloads, auth tokens, PII or
-//!   individual IP addresses are exported.
+//! - Nothing at this level: declaration file; the child modules own their
+//!   behaviour.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

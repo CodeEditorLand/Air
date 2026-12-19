@@ -1,27 +1,33 @@
 //! # Air::Logging::SensitiveDataConfig: log redaction settings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable redaction configuration: enabled flag (default true),
-//! custom regex patterns and whether to include standard patterns (default
-//! true).
+//! - `SensitiveDataConfig { Enabled, CustomPatterns, IncludeStandardPatterns }`:
+//!   serializable redaction settings.
+//! - `Default` sets `Enabled` and `IncludeStandardPatterns` to `true` and
+//!   `CustomPatterns` to an empty list.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a config struct; the logger owns redaction.
+//! - Nothing at this level: declaration file; `SensitiveDataFilter` compiles
+//!   the patterns and owns redaction.
+//! - `CustomPatterns` are regex source strings; this type does not validate
+//!   them.
 
 use serde::{Deserialize, Serialize};
 
-/// Sensitive data patterns for redaction
+/// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SensitiveDataConfig {
-	/// Enable automatic sensitive data redaction
+	/// Enable automatic sensitive data redaction.
 	pub Enabled:bool,
 
-	/// Custom patterns to redact (regex)
+	/// Custom regex patterns to redact; each is compiled by
+	/// `SensitiveDataFilter::new` and skipped when invalid.
 	pub CustomPatterns:Vec<String>,
 
-	/// Standard patterns to include (password, token, secret, etc.)
+	/// Include the built-in password, token, secret, api/private key,
+	/// Bearer and credential patterns.
 	pub IncludeStandardPatterns:bool,
 }
 

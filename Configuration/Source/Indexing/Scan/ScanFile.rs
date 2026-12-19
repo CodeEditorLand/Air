@@ -1,21 +1,39 @@
 //! # Air::Indexing::Scan::ScanFile: scan one file for indexing
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads one file, validates access and size, detects encoding, language and
-//! MIME type, extracts symbols and returns a `FileMetadata` result suitable
-//! for merging into shared state from parallel scans.
+//! - `IndexFileInternal(<FilePath>, <Config>, <Patterns>) ->
+//!   Result<(FileMetadata, Vec<SymbolInfo>)>`: reads metadata and content
+//!   (30 s timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
+//!   checksum, detects encoding, MIME type and language, extracts symbols for
+//!   detected languages, counts newlines for `text/` MIME types and returns
+//!   the metadata with the symbols.
+//! - `ValidateFileAccess(<FilePath>) -> bool`: checks metadata and open on a
+//!   blocking thread.
+//! - `CalculateChecksum(<Content>) -> String`: lowercase SHA-256 hex.
+//! - `GetPermissionsString(<Metadata>) -> String`: nine `rwx` characters on
+//!   Unix, `--------` elsewhere.
+//! - `ScanFileMetadata(<FilePath>) -> Result<FileMetadata>`: metadata only,
+//!   with empty checksum, no encoding, language or line count, and
+//!   `application/octet-stream` MIME type.
+//! - `FileModifiedSince`, `GetFileSize`, `IsTextFile` and `IsBinaryFile`:
+//!   single-file checks.
+//! - Refuses oversized, unreadable or timed-out files: `IndexFileInternal`
+//!   returns `AirError::FileSystem` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unreadable, oversized or symlinked files: returned as `Result` errors with
-//!   the reason; one failure does not halt a batch.
+//! - Symbol extraction is only attempted for languages with a registered
+//!   parser (Rust, TypeScript, JavaScript); other languages yield no symbols.
+//! - Symbolic links are read and flagged in `is_symlink`, not refused.
+//! - `IndexFileInternal` ignores its `Patterns` parameter.
+//! - `line_count` is newline count plus one for `text/` MIME types, so a file
+//!   ending in a newline counts one extra line.
 use std::{
 	path::PathBuf,
 	time::{Duration, Instant},
 };
 
-/// produce results that can be safely merged into shared state.
 use crate::dev_log;
 use crate::{
 	AirError,
@@ -30,17 +48,13 @@ use crate::{
 	Result,
 };
 
-/// Index a single file internally with comprehensive validation
+/// Read one file and return its metadata and extracted symbols.
 ///
-/// Called by parallel tasks during directory scanning
-/// and includes:
-/// - File metadata extraction
-/// - Size validation
-/// - SHA-256 checksum calculation
-/// - Encoding detection
-/// - MIME type detection
-/// - Language detection
-/// - Symbol extraction for code files
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata or modification time cannot
+/// be read, the file exceeds `MaxFileSizeMb`, the read fails or exceeds 30
+/// seconds, or symbol extraction fails.
 pub async fn IndexFileInternal(
 	file_path:&PathBuf,
 
@@ -148,7 +162,8 @@ pub async fn IndexFileInternal(
 	))
 }
 
-/// Validate file access and permissions before scanning
+/// Return whether the file's metadata can be read and the file opened for
+/// reading.
 pub async fn ValidateFileAccess(file_path:&PathBuf) -> bool {
 	tokio::task::spawn_blocking({
 		let file_path = file_path.to_path_buf();
@@ -169,7 +184,7 @@ pub async fn ValidateFileAccess(file_path:&PathBuf) -> bool {
 	.unwrap_or(false)
 }
 
-/// Calculate SHA-256 checksum for file content
+/// Return the lowercase hex SHA-256 digest of `content`.
 pub fn CalculateChecksum(content:&[u8]) -> String {
 	// sha2 0.11 moved `Digest::finalize()` to `hybrid_array::Array`, which has
 	// no `LowerHex` impl (the old `GenericArray` did). `hex::encode` over the
@@ -184,7 +199,8 @@ pub fn CalculateChecksum(content:&[u8]) -> String {
 	hex::encode(hasher.finalize())
 }
 
-/// Get file permissions as string
+/// Return the nine owner/group/other `rwx` permission characters for the
+/// file on Unix.
 #[cfg(unix)]
 pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 	use std::os::unix::fs::PermissionsExt;
@@ -219,13 +235,18 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 	perms
 }
 
-/// Get file permissions as string for non-Unix systems
+/// Return `--------` on non-Unix systems.
 #[cfg(not(unix))]
 pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
 	"--------".to_string()
 }
 
-/// Scan file and return just the metadata (without symbols)
+/// Read file metadata without reading content or extracting symbols.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata or modification time cannot
+/// be read.
 pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 	let metadata = std::fs::metadata(file_path).map_err(|e| {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
@@ -253,7 +274,12 @@ pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 	})
 }
 
-/// Check if file has been modified since last indexed
+/// Return whether the file's modification time is later than `last_indexed`.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata or modification time cannot
+/// be read.
 pub fn FileModifiedSince(
 	file_path:&PathBuf,
 
@@ -272,7 +298,12 @@ pub fn FileModifiedSince(
 	Ok(modified_time > last_indexed)
 }
 
-/// Get file size with error handling
+/// Return the file size in bytes from metadata.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata cannot be read, or the
+/// blocking task's join error.
 pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
 	tokio::task::spawn_blocking({
 		let file_path = file_path.to_path_buf();
@@ -291,7 +322,8 @@ pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
 	.await?
 }
 
-/// Check if file is text-based (likely to be code or documentation)
+/// Return whether the MIME type starts with `text/` or names JSON, XML,
+/// YAML or TOML, or a language was detected.
 pub fn IsTextFile(metadata:&FileMetadata) -> bool {
 	metadata.mime_type.starts_with("text/")
 		|| metadata.mime_type.contains("json")
@@ -301,7 +333,9 @@ pub fn IsTextFile(metadata:&FileMetadata) -> bool {
 		|| metadata.language.is_some()
 }
 
-/// Check if file is binary (not suitable for indexing)
+/// Return whether the file is not text, or its MIME type is
+/// `application/octet-stream`, `application/zip`, `application/x-tar`,
+/// `application/x-gzip` or `application/x-bzip2`.
 pub fn IsBinaryFile(metadata:&FileMetadata) -> bool {
 	!IsTextFile(metadata)
 		|| metadata.mime_type == "application/octet-stream"

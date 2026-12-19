@@ -1,21 +1,39 @@
 //! # Air::Indexing::Language::ParseTypeScript: TS/JS symbol extraction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extracts TypeScript/JavaScript symbols from source for Outline View and
-//! Go to Symbol: classes, interfaces, functions, arrow functions, `const`/
-//! `let`/`var`, types and enums, with line/column and kind.
+//! - `ExtractTypeScriptSymbols(<Content>, <FilePath>) -> Vec<SymbolInfo>`:
+//!   scans lines, skipping comment lines, and records a symbol for lines
+//!   beginning with `class `, `interface `, `type `, `enum `, `function `,
+//!   `const `, `let `, `var ` or `namespace `, and for any line containing
+//!   `=>`, with 1-based line, keyword or arrow column and kind.
+//! - `IsTypeScriptClass`, `IsTypeScriptInterface`, `IsTypeScriptFunction`:
+//!   keyword checks after stripping one `export `, `default `, `declare ` or
+//!   `async ` prefix; the class check rejects lines containing ` extends `.
+//! - `ExtractExportModifier(<Line>) -> Option<&str>`: returns `Some("export")`
+//!   when the line starts with `export `.
+//! - `ExtractTypeAnnotation(<Line>) -> Option<String>`: returns the trimmed
+//!   text after the first `:` up to the first `=`, `{`, `;` or `,`.
+//! - `ExtractGenericParameters(<Line>) -> Vec<String>`: splits the text
+//!   between the first `<` and the last `>` on commas.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Parse errors: returns an empty vector rather than failing; pure line-based
-//!   parsing, no code execution or `eval`.
+//! - Line-based: it parses no nested declarations, and extraction does not
+//!   strip `export`/`declare` prefixes, so an exported declaration is not
+//!   matched by `ExtractTypeScriptSymbols`.
+//! - The arrow branch can record a name such as `const f` and can duplicate
+//!   the symbol the `const`/`let`/`var` branch records for the same line.
+//! - `ExtractExportModifier` tests `export ` first, so every exported line
+//!   returns `Some("export")` and the `export default`/`export type`/etc.
+//!   branches are unreachable.
 
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::{SymbolInfo, SymbolKind};
 
-/// Extract TypeScript/JavaScript symbols (class, interface, function, etc.)
+/// Record one symbol per matching line of TypeScript/JavaScript source,
+/// skipping comment lines.
 pub fn ExtractTypeScriptSymbols(
 	content:&str,
 
@@ -48,7 +66,8 @@ pub fn ExtractTypeScriptSymbols(
 	symbols
 }
 
-/// Extract symbols from a single line of TypeScript/JavaScript code
+/// Extract the class, interface, type, enum, function, arrow, const/let/var
+/// and namespace symbols declared on one line.
 fn ExtractTypeScriptSymbolsFromLine(
 	line_content:&str,
 
@@ -199,7 +218,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 			let name = rest.split('(').next().unwrap_or("").trim();
 
 			if !name.is_empty() {
-				// Check for arrow functions: const name = () => {}
+				// A name containing `=` is not a plain function declaration.
 				if !name.contains("=") {
 					match line.find("function") {
 						Some(col) => {
@@ -281,7 +300,8 @@ fn ExtractTypeScriptSymbolsFromLine(
 					.unwrap_or("")
 					.trim();
 
-				// Check if it's a function assignment: const myFunc = () => {}
+				// Unused flag: its operands test for `=>` and `function` but it
+				// is never read.
 				let _is_function_assignment = !line_content.contains("=>")
 					&& !line_content.contains("function")
 					&& (line_content.contains("=>")
@@ -355,7 +375,9 @@ fn ExtractTypeScriptSymbolsFromLine(
 	symbols
 }
 
-/// Check if a line contains a TypeScript/JavaScript class definition
+/// Return whether the line, after stripping one `export `, `default ` or
+/// `declare ` prefix, begins with `class ` and does not contain
+/// ` extends `.
 pub fn IsTypeScriptClass(line:&str) -> bool {
 	let trimmed = line.trim();
 
@@ -369,7 +391,8 @@ pub fn IsTypeScriptClass(line:&str) -> bool {
 		&& !after_keywords.contains(" extends ")
 }
 
-/// Check if a line contains a TypeScript/JavaScript interface definition
+/// Return whether the line, after stripping one `export `, `default ` or
+/// `declare ` prefix, begins with `interface `.
 pub fn IsTypeScriptInterface(line:&str) -> bool {
 	let trimmed = line.trim();
 
@@ -382,7 +405,8 @@ pub fn IsTypeScriptInterface(line:&str) -> bool {
 	after_keywords.starts_with("interface ")
 }
 
-/// Check if a line contains a TypeScript/JavaScript function definition
+/// Return whether the line, after stripping one `export `, `default `,
+/// `declare ` or `async ` prefix, begins with `function `.
 pub fn IsTypeScriptFunction(line:&str) -> bool {
 	let trimmed = line.trim();
 
@@ -396,7 +420,8 @@ pub fn IsTypeScriptFunction(line:&str) -> bool {
 	after_keywords.starts_with("function ")
 }
 
-/// Extract TypeScript/JavaScript export modifier if present
+/// Return `Some("export")` when the line starts with `export `, else
+/// `None`; every more specific `export ...` branch below is unreachable.
 pub fn ExtractExportModifier(line:&str) -> Option<&str> {
 	let trimmed = line.trim();
 
@@ -419,13 +444,14 @@ pub fn ExtractExportModifier(line:&str) -> Option<&str> {
 	}
 }
 
-/// Extract TypeScript/JavaScript type annotation from a declaration
+/// Return the trimmed text after the first `:` up to the first `=`, `{`,
+/// `;` or `,`, or `None` when absent or empty.
 pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 	match line.find(':') {
 		Some(colon_idx) => {
 			let rest = &line[colon_idx + 1..];
 
-			// Find the end of the type annotation (before =, {, ;, or <)
+			// Find the end of the type annotation (before =, {, ; or ,).
 			let end_idx = rest
 				.find(|c| c == '=' || c == '{' || c == ';' || c == ',')
 				.unwrap_or(rest.len());
@@ -439,7 +465,13 @@ pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 	}
 }
 
-/// Parse TypeScript/JavaScript generic parameters
+/// Split the text between the first `<` and the last `>` on commas,
+/// returning the trimmed non-empty parts.
+///
+/// # Panics
+///
+/// Panics when the last `>` appears before the first `<`, because the slice
+/// bounds invert.
 pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 	let mut generics = Vec::new();
 

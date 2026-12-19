@@ -1,15 +1,49 @@
 //! # Air::Indexing::Background: watcher and re-index tasks
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts and manages the file watcher and periodic background re-indexing
-//! tasks, with event debouncing and task cleanup; tasks log errors and keep
-//! running, using `Arc` and async/await for shared state.
+//! - `BackgroundIndexerContext`: shared state for the watcher and re-index
+//!   tasks: application state, file index, corruption flag, watcher slot,
+//!   five-permit indexing semaphore and debounced event handler.
+//! - `BackgroundIndexerContext::new(<AppState>, <FileIndex>) -> Self`:
+//!   builds the context with a clear corruption flag, empty watcher slot,
+//!   fresh debounce handler and five semaphore permits.
+//! - `StartFileWatcher(&BackgroundIndexerContext, <Paths>) -> Result<()>`:
+//!   creates a recursive watcher over the existing paths that pass
+//!   `Watch::ValidateWatchPath`; events for paths passing
+//!   `Watch::ShouldWatchPath` are queued in the debounced handler and skipped
+//!   while the corruption flag is set.
+//! - `StartDebounceProcessor(<Context>) -> JoinHandle<()>`: spawns a task
+//!   that drains debounced changes every 100 ms with a 500 ms age cutoff,
+//!   pausing five seconds while the corruption flag is set.
+//! - `StartBackgroundTasks(<Context>) -> Result<JoinHandle<()>>`: spawns the
+//!   periodic re-index task at `UpdateIntervalMinutes`.
+//! - `StartAll(<Context>, <WatchPaths>) -> Result<(Option<JoinHandle<()>>,
+//!   Option<JoinHandle<()>>)>`: starts the watcher and debounce processor
+//!   when indexing is enabled, plus the periodic task; failures are logged
+//!   and reported as `None` handles.
+//! - `StopFileWatcher(&BackgroundIndexerContext)`: takes and drops the
+//!   stored watcher.
+//! - `StopAll(&BackgroundIndexerContext)`: logs the background-task stop and
+//!   drops the watcher.
+//! - `GetWatcherStatus(&BackgroundIndexerContext) -> WatcherStatus`: running
+//!   flag, pending debounced count and corruption flag.
+//! - Refuses background tasks when indexing is disabled: `StartBackgroundTasks`
+//!   returns `AirError::Configuration` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unvalidated or unpermitted watch paths: path validation, watch-path limits
-//!   and permission checks apply before watching.
+//! - `StopBackgroundTasks` only logs; it does not cancel the spawned tasks.
+//!   Dropping a `JoinHandle` detaches a task rather than aborting it.
+//! - `StartFileWatcher` silently skips paths that do not exist and logs and
+//!   skips paths `ValidateWatchPath` rejects; only watcher creation and watch
+//!   registration failures are returned as errors.
+//! - `StartAll` logs watcher and background-task failures and still returns
+//!   `Ok` with `None` handles.
+//! - `ConfigWatchEnabled` reads `Indexing.Enabled`; there is no separate
+//!   watcher toggle.
+//! - The corruption flag is never set to `true` anywhere in Air, so the
+//!   corruption-skip paths are dormant.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
@@ -26,31 +60,35 @@ use crate::{
 	dev_log,
 };
 
-/// Maximum number of parallel watch event processors
+/// Maximum number of parallel watch event processors.
 const MaxWatchProcessors:usize = 5;
 
-/// Background indexer context containing shared state
+/// Shared state for the watcher, debounce processor and periodic re-index
+/// tasks.
 pub struct BackgroundIndexerContext {
-	/// Application state reference
+	/// Shared application state.
 	pub app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
-	/// File index
+	/// Shared file index behind a read-write lock.
 	pub file_index:Arc<RwLock<FileIndex>>,
 
-	/// Corruption detected flag
+	/// Flag that pauses watcher and debounce work while the index is
+	/// marked corrupted.
 	pub corruption_detected:Arc<Mutex<bool>>,
 
-	/// File watcher (optional)
+	/// Active file watcher, when one is running.
 	pub file_watcher:Arc<Mutex<Option<notify::RecommendedWatcher>>>,
 
-	/// Semaphore for limiting parallel operations
+	/// Semaphore limiting parallel watch operations.
 	pub indexing_semaphore:Arc<Semaphore>,
 
-	/// Debounced event handler
+	/// Debounced handler that coalesces file change events.
 	pub debounced_handler:Arc<Watch::DebouncedEventHandler>,
 }
 
 impl BackgroundIndexerContext {
+	/// Create a context with a clear corruption flag, empty watcher slot,
+	/// fresh debounce handler and five semaphore permits.
 	pub fn new(
 		app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -72,13 +110,15 @@ impl BackgroundIndexerContext {
 	}
 }
 
-/// Start file watcher for incremental indexing
+/// Create a recursive watcher over the existing paths that pass
+/// `Watch::ValidateWatchPath` and store it on the context; matching events
+/// are queued in the debounced handler and skipped while the corruption flag
+/// is set.
 ///
-/// Monitors file system changes and updates index in real-time.
-/// Enables:
-/// - Real-time search updates
-/// - Automatic reindexing of changed files
-/// - Removal of deleted files from index
+/// # Errors
+///
+/// Returns `AirError::Internal` when the watcher cannot be created, and
+/// `AirError::FileSystem` when watching a validated path fails.
 pub async fn StartFileWatcher(
 	context:&BackgroundIndexerContext,
 
@@ -192,7 +232,8 @@ pub async fn StartFileWatcher(
 	Ok(())
 }
 
-/// Start the debounce processor task
+/// Spawn the task that drains debounced changes every 100 ms with a 500 ms
+/// age cutoff, pausing five seconds while the corruption flag is set.
 pub fn StartDebounceProcessor(
 	context:Arc<BackgroundIndexerContext>,
 ) -> JoinHandle<()> {
@@ -256,7 +297,11 @@ pub fn StartDebounceProcessor(
 	})
 }
 
-/// Start background tasks for periodic indexing
+/// Spawn the periodic background re-index task at `UpdateIntervalMinutes`.
+///
+/// # Errors
+///
+/// Returns `AirError::Configuration` when `Indexing.Enabled` is false.
 pub async fn StartBackgroundTasks(
 	context:Arc<BackgroundIndexerContext>,
 ) -> Result<tokio::task::JoinHandle<()>> {
@@ -278,12 +323,14 @@ pub async fn StartBackgroundTasks(
 	Ok(handle)
 }
 
-/// Stop background tasks
+/// Log that background tasks are stopping; it does not cancel the spawned
+/// tasks.
 pub async fn StopBackgroundTasks(_context:&BackgroundIndexerContext) {
-	dev_log!("indexing", "[StartWatcher] Stopping background tasks"); // Tasks are cancelled when the task handle is dropped
+	// Dropping a `JoinHandle` detaches a task rather than aborting it.
+	dev_log!("indexing", "[StartWatcher] Stopping background tasks");
 }
 
-/// Stop file watcher
+/// Take and drop the stored file watcher, if one is running.
 pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
 	match context.file_watcher.lock().await.take() {
 		Some(watcher) => {
@@ -296,7 +343,8 @@ pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
 	}
 }
 
-/// Background task for periodic indexing
+/// Loop forever, re-scanning the configured directories every
+/// `UpdateIntervalMinutes` and logging failures.
 async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 	let config = context.app_state.Configuration.Indexing.clone();
 
@@ -356,7 +404,8 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 	}
 }
 
-/// Get watcher status
+/// Read the running flag, pending debounced change count and corruption
+/// flag.
 pub async fn GetWatcherStatus(
 	context:&BackgroundIndexerContext,
 ) -> WatcherStatus {
@@ -369,17 +418,26 @@ pub async fn GetWatcherStatus(
 	WatcherStatus { is_corrupted, is_running, pending_count }
 }
 
-/// Watcher status information
+/// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]
 pub struct WatcherStatus {
+	/// Whether a watcher is stored on the context.
 	pub is_running:bool,
 
+	/// Number of debounced changes waiting to be processed.
 	pub pending_count:usize,
 
+	/// Value of the corruption flag.
 	pub is_corrupted:bool,
 }
 
-/// Start all background components (watcher and tasks)
+/// Start the watcher and debounce processor when indexing is enabled, plus
+/// the periodic task; failures are logged and reported as `None` handles.
+///
+/// # Errors
+///
+/// Never returns `Err`: watcher and background-task failures become `None`
+/// handles after logging.
 pub async fn StartAll(
 	context:Arc<BackgroundIndexerContext>,
 
@@ -423,14 +481,14 @@ pub async fn StartAll(
 	Ok((watcher_handle, background_handle))
 }
 
-/// Stop all background components
+/// Log the background-task stop and drop the stored watcher.
 pub async fn StopAll(context:&BackgroundIndexerContext) {
 	StopBackgroundTasks(context).await;
 
 	StopFileWatcher(context).await;
 }
 
-/// Check if watching is enabled in configuration
+/// Return `Indexing.Enabled` from the application configuration.
 fn ConfigWatchEnabled(context:&BackgroundIndexerContext) -> bool {
 	context.app_state.Configuration.Indexing.Enabled
 }

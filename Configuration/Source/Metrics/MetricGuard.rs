@@ -1,28 +1,42 @@
-//! # Metrics::MetricGuard: a counter that cannot overflow
+//! # Metrics::MetricGuard: a counter with a ceiling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A counter paired with its ceiling, which increments only while there is
-//! room.
+//! - `MetricGuard { current, max }`: a counter paired with its ceiling.
+//! - `MetricGuard::new(<Current>, <Max>) -> Self`: stores both values.
+//! - `increment(&mut self) -> bool`: adds 1 while
+//!   `current < max.saturating_sub(1)`; otherwise logs an overflow warning on
+//!   tag `metrics`, resets `current` to 0, and returns `true`.
+//! - `MUST` return `true` in both branches.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A wrapping increment: the check uses `saturating_sub`, so a counter at its
-//!   maximum stops rather than wrapping to zero and reporting a tiny value.
+//! - It wraps rather than saturates: reaching the ceiling resets `current` to
+//!   0 and the increment is lost.
+//! - The last allowed value is `max - 1`; with `max` of 0 every call resets
+//!   `current` to 0.
+//! - The return value carries no overflow signal, so a caller cannot tell an
+//!   increment from a reset.
 
 use crate::dev_log;
 
-/// Overflow-protected metric update helper
+/// Counter with a ceiling that resets to zero on overflow.
 pub(crate) struct MetricGuard {
+	/// Current counter value.
 	pub(crate) current:u64,
 
+	/// Ceiling; `increment` resets `current` to 0 when it is reached.
 	pub(crate) max:u64,
 }
 
 impl MetricGuard {
+	/// Create a guard with `current` and ceiling `max`.
 	pub(crate) fn new(current:u64, max:u64) -> Self { Self { current, max } }
 
-	/// Increment with overflow protection
+	/// Add 1 while `current < max.saturating_sub(1)`; otherwise log an
+	/// overflow warning and reset `current` to 0.
+	///
+	/// Always returns `true`.
 	pub(crate) fn increment(&mut self) -> bool {
 		if self.current < self.max.saturating_sub(1) {
 			self.current += 1;

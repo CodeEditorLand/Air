@@ -1,13 +1,22 @@
 //! # Air::Logging::StructuredLogEntry: a validated log record
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable structured log entry: timestamp, level, message, optional
-//! request/trace/span/user ids, operation and metadata map, with `Validate`.
+//! - `StructuredLogEntry`: serializable log record with `Timestamp`, `Level`,
+//!   `Message`, optional request/trace/span/user ids, `Operation` and a
+//!   `Metadata` map.
+//! - `StructuredLogEntry::Validate(&self) -> Result<()>`: refuses an empty
+//!   `Level` or `Message`, a `Level` outside `TRACE`, `DEBUG`, `INFO`, `WARN`
+//!   and `ERROR`, and a `Message` longer than 10000 bytes.
+//! - Refuses `<Entry>` with an empty or unknown `Level` or an empty or
+//!   oversized `Message` when `Validate` returns `AirError::Internal`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An empty level or message: `Validate` returns a `Result` error.
+//! - `Validate` measures `Message` in bytes, not characters.
+//! - `Validate` does not check `Timestamp`, the ids, `Operation` or
+//!   `Metadata`.
 
 use std::collections::HashMap;
 
@@ -15,34 +24,48 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Result, dev_log};
 
-/// Structured log entry for validation
+/// Structured log entry for validation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StructuredLogEntry {
+	/// Event time as a UNIX epoch value; the unit is not checked.
 	pub Timestamp:u64,
 
+	/// Log level; must be one of `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`.
 	pub Level:String,
 
+	/// Log message; must be non-empty and at most 10000 bytes.
 	pub Message:String,
 
+	/// Request correlation id (serde key `RequestId`).
 	#[serde(rename = "RequestId")]
 	pub RequestID:Option<String>,
 
+	/// Trace correlation id (serde key `TraceId`).
 	#[serde(rename = "TraceId")]
 	pub TraceID:Option<String>,
 
+	/// Span id (serde key `SpanID`).
 	#[serde(rename = "SpanID")]
 	pub SpanID:Option<String>,
 
+	/// Operation name.
 	pub Operation:Option<String>,
 
+	/// User id (serde key `UserId`).
 	#[serde(rename = "UserId")]
 	pub UserID:Option<String>,
 
+	/// Extra key-value metadata.
 	pub Metadata:HashMap<String, String>,
 }
 
 impl StructuredLogEntry {
-	/// Validate log entry structure
+	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
+	/// `Message` longer than 10000 bytes.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` for the first failed check.
 	pub fn Validate(&self) -> Result<()> {
 		if self.Level.is_empty() {
 			return Err("log level cannot be empty".into());
@@ -59,7 +82,7 @@ impl StructuredLogEntry {
 		}
 
 		if self.Message.len() > 10000 {
-			// Max 10KB message
+			// 10000 bytes
 			return Err("log message too large".into());
 		}
 

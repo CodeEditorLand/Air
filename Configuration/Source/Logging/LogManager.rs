@@ -1,15 +1,38 @@
 //! # Air::Logging::LogManager: log file rotation and cleanup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Owns the current log file path and size behind shared mutexes, validates
-//! the rotation configuration, creates the log directory and rotates or
-//! cleans up files according to `LogRotationConfig`.
+//! - `LogManager`: holds the rotation policy, the current log path behind
+//!   `Arc<Mutex<Option<PathBuf>>>` and the current size behind
+//!   `Arc<AtomicU64>`; every method is private.
+//! - `LogManager::new(<Config>) -> Result<Self>`: validates `<Config>` with
+//!   `LogRotationConfig::Validate` and creates `LogDirectory` with
+//!   `std::fs::create_dir_all`.
+//! - `ShouldRotate(&self) -> bool`: `true` when `CurrentSize` has reached
+//!   `MaxFileSizeBytes`.
+//! - `Rotate(&self) -> Result<()>`: renames the current file to
+//!   `<Path>.<Epoch>.log`, calls `CompressFile` when `Compress` is set, calls
+//!   `CleanupOldLogs`, and stores `0` in `CurrentSize`.
+//! - `CleanupOldLogs(&self) -> Result<()>`: keeps the `MaxFiles` newest `.log`
+//!   files in `LogDirectory` and removes the rest; returns `Ok(())` when the
+//!   directory does not exist.
+//! - `MUST NOT` create the directory or rename a file when `Validate` fails
+//!   (mechanism: `?` on `Result`).
+//! - Refuses `<Config>` with `MaxFileSizeBytes` of 0 or above 10 GB, or
+//!   `MaxFiles` of 0 or above 365, when `Validate` returns
+//!   `AirError::Internal` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An invalid configuration or directory failure: construction returns a
-//!   `Result` error instead of proceeding.
+//! - `CompressFile` is a stub: a rotated file is never compressed.
+//! - `CurrentFile` starts as `None` and nothing sets it after construction,
+//!   so `Rotate` renames nothing and only resets `CurrentSize`.
+//! - `CurrentSize` is never advanced by this file; `ShouldRotate` stays
+//!   `false` until a caller stores a size.
+//! - `CleanupOldLogs` ignores per-file metadata and removal errors; only a
+//!   `read_dir` failure returns `Err`.
+//! - No public constructor: `new` is private, so the type cannot be built
+//!   outside this module.
 
 use std::{
 	path::{Path, PathBuf},
@@ -23,16 +46,27 @@ use std::{
 
 use crate::{Logging::LogRotationConfig::LogRotationConfig, Result, dev_log};
 
-/// Log file manager for rotation and cleanup
+/// Log file manager holding the rotation policy and the shared current file
+/// path and size.
 pub struct LogManager {
+	/// Rotation policy and log directory.
 	Config:LogRotationConfig,
 
+	/// Path of the file currently written, shared behind a mutex; `None`
+	/// until a caller sets it.
 	CurrentFile:Arc<Mutex<Option<PathBuf>>>,
 
+	/// Bytes written to the current file, shared atomically.
 	CurrentSize:Arc<AtomicU64>,
 }
 
 impl LogManager {
+	/// Validate `Config` and create `Config.LogDirectory`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when `Config.Validate` fails and the
+	/// filesystem error when the directory cannot be created.
 	fn new(Config:LogRotationConfig) -> Result<Self> {
 		Config.Validate()?;
 
@@ -48,12 +82,18 @@ impl LogManager {
 		})
 	}
 
-	/// Check if log rotation is needed
+	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
 	fn ShouldRotate(&self) -> bool {
 		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes
 	}
 
-	/// Perform log rotation
+	/// Rename the current file to a timestamped name, compress it when
+	/// enabled, clean up old logs and reset the recorded size to `0`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the mutex cannot be locked, the rename fails, or
+	/// `CleanupOldLogs` cannot read the directory.
 	fn Rotate(&self) -> Result<()> {
 		let CurrentFile = A!(Locked(self.CurrentFile));
 
@@ -84,15 +124,22 @@ impl LogManager {
 		Ok(())
 	}
 
-	/// Compress a log file
+	/// No-op compression hook: the rotated file is left uncompressed.
+	///
+	/// Always returns `Ok(())`; `path` is ignored.
 	fn CompressFile(&self, path:&str) -> crate::Result<()> {
-		// Basic compression - in production would use actual compression
+		// Stub: no compression is performed.
 		let _ = path;
 
 		Ok(())
 	}
 
-	/// Cleanup old log files
+	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` and remove
+	/// the rest; returns `Ok(())` when the directory does not exist.
+	///
+	/// # Errors
+	///
+	/// Returns the filesystem error when `LogDirectory` cannot be read.
 	fn CleanupOldLogs(&self) -> Result<()> {
 		let log_dir = Path::new(&self.Config.LogDirectory);
 

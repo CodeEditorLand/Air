@@ -1,16 +1,46 @@
 //! # Air::Indexing::Scan::ScanDirectory: recursive directory scan
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Recursively walks directories with the `ignore` crate to discover files
-//! matching include patterns while respecting exclude patterns, skipping
-//! `node_modules`/`target`/`.git`, with depth limits and permission checks.
+//! - `ScanDirectory(<Path>, <Patterns>, <Config>, <MaxParallel>) ->
+//!   Result<(Vec<PathBuf>, ScanDirectoryResult)>`: expands and checks the
+//!   directory, walks it with `ignore::WalkBuilder` at depth 10 with hidden
+//!   entries included and symlinks not followed, skips symlink files, then
+//!   validates candidates in blocking tasks: rejects files over
+//!   `MaxFileSizeMb`, names not matching `Patterns` (or `Config.FileTypes`
+//!   when `Patterns` is empty) and unreadable files; per-file failures are
+//!   counted, not returned.
+//! - `ScanAndRemoveDeleted(&mut FileIndex, <Directory>) -> Result<u32>`:
+//!   removes indexed files under `<Directory>` that no longer exist from
+//!   `files`, `file_symbols`, `symbol_index` and `content_index`, returning
+//!   the count; an existence-check error is treated as still existing.
+//! - `ScanDirectoriesParallel(<Directories>, <Patterns>, <Config>,
+//!   <MaxParallel>) -> Result<(Vec<PathBuf>, ScanDirectoryResult)>`: runs
+//!   `ScanDirectory` per directory under a semaphore and logs each failure as
+//!   an error count.
+//! - `GetDirectoryStatistics(<Path>, <MaxDepth>) -> Result<DirectoryStatistics>`:
+//!   walks the directory with hidden entries skipped, counting files,
+//!   directories, hidden entries and total bytes.
+//! - `MatchesPatterns`, `MatchesPattern` and `GetDefaultExcludePatterns`:
+//!   filename pattern helpers.
+//! - Refuses a missing or non-directory path and an unreadable directory:
+//!   guards return `AirError::FileSystem` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Symlinks and path traversal: canonicalisation applies, symlink following
-//!   is disabled and depth limits bound recursion; per-entry errors are logged
-//!   and scanning continues.
+//! - No canonicalisation or `..` traversal check is done here; recursion is
+//!   bounded by the fixed depth 10 and `follow_links(false)`.
+//! - Include matching is against the file name only; a `*.ext` pattern tests
+//!   `ends_with(ext)` with no dot boundary, and `GetDefaultExcludePatterns` is
+//!   not consulted by `ScanDirectory` (the `ignore` walker's own ignore rules
+//!   apply).
+//! - `ScanDirectoriesParallel` with `MaxParallel` 0 creates a zero-permit
+//!   semaphore and waits forever on the first acquire.
+//! - `ScanDirectoriesParallel` and `ScanAndRemoveDeleted` never return `Err`;
+//!   per-directory failures are logged and counted.
+//! - `GetDirectoryStatistics` ignores metadata errors and sets `hidden(true)`
+//!   on the walker, so hidden entries are skipped and `hidden_count` normally
+//!   stays 0.
 
 use std::{
 	path::Path,
@@ -32,44 +62,48 @@ use crate::{
 	dev_log,
 };
 
-/// Scan directory result with statistics
+/// Counters from one directory scan.
 #[derive(Debug, Clone)]
 pub struct ScanDirectoryResult {
-	/// Number of files discovered
+	/// Number of files accepted for indexing.
 	pub files_found:u32,
 
-	/// Number of files skipped (due to patterns/size)
+	/// Number of files skipped due to patterns or size.
 	pub files_skipped:u32,
 
-	/// Number of errors encountered
+	/// Number of errors encountered.
 	pub errors:u32,
 
-	/// Total size of discovered files in bytes
+	/// Total size of accepted files in bytes.
 	pub total_size:u64,
 }
 
 /// What one candidate file's blocking validation decided.
 enum Verdict {
+	/// Readable, within size limit and matching patterns, with its size.
 	Indexed(std::path::PathBuf, u64),
 
+	/// Over the configured size limit, with its size.
 	Oversized(std::path::PathBuf, u64),
 
+	/// Present but could not be opened for reading.
 	Denied(std::path::PathBuf),
 
+	/// Did not match the include patterns.
 	Skipped,
 
+	/// Metadata failed or the blocking task failed.
 	Error,
 }
 
-/// Scan a directory recursively and collect matching files
+/// Walk a directory and return the files that pass the size, pattern and
+/// readability checks together with the scan counters.
 ///
-/// Features:
-/// - Path traversal protection
-/// - Symbolic link handling (disabled by default)
-/// - File size validation
-/// - Permission error handling
-/// - Include/exclude pattern support
-/// - Parallel scanning with semaphore limits
+/// # Errors
+///
+/// Returns an error when path expansion fails, the path is missing or not a
+/// directory, the directory cannot be read, or the permission-check blocking
+/// task fails; per-file failures are counted in the result instead.
 pub async fn ScanDirectory(
 	path:&str,
 
@@ -291,7 +325,13 @@ pub async fn ScanDirectory(
 	))
 }
 
-/// Scan a directory and remove deleted files from index
+/// Remove indexed files under `directory_path` that no longer exist from all
+/// four index maps and return the number removed; an existence-check error is
+/// treated as still existing.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the service call surface.
 pub async fn ScanAndRemoveDeleted(
 	index:&mut FileIndex,
 
@@ -344,7 +384,13 @@ pub async fn ScanAndRemoveDeleted(
 	Ok(removed_count as u32)
 }
 
-/// Check directory read permissions
+/// Verify the directory can be read by opening a `read_dir` handle on a
+/// blocking thread.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
+/// task's join error.
 async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
 	tokio::task::spawn_blocking({
 		let path = path.to_path_buf();
@@ -364,7 +410,8 @@ async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
 	.await?
 }
 
-/// Check if file path matches any of the provided patterns
+/// Return whether the file name matches any pattern, or `true` when
+/// `patterns` is empty.
 pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 	if patterns.is_empty() {
 		return true;
@@ -381,7 +428,8 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 	false
 }
 
-/// Check if filename matches a single pattern
+/// Match `filename` against `pattern`: a `*.ext` pattern checks
+/// `ends_with(ext)`, any other pattern checks equality.
 pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 	if pattern.starts_with("*.") {
 		let Extension = &pattern[2..];
@@ -392,7 +440,8 @@ pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 	}
 }
 
-/// Get default exclude patterns for directory scanning
+/// Return the default exclude-name list; `ScanDirectory` does not consult
+/// it.
 pub fn GetDefaultExcludePatterns() -> Vec<String> {
 	vec![
 		"node_modules".to_string(),
@@ -418,7 +467,12 @@ pub fn GetDefaultExcludePatterns() -> Vec<String> {
 	]
 }
 
-/// Parallel scan of multiple directories
+/// Run `ScanDirectory` for each directory under a semaphore, merging the
+/// files and counters and logging per-directory failures as errors.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the service call surface.
 pub async fn ScanDirectoriesParallel(
 	directories:Vec<String>,
 
@@ -508,7 +562,13 @@ pub async fn ScanDirectoriesParallel(
 	Ok((all_files, total_result))
 }
 
-/// Get file count statistics for a directory without full scan
+/// Walk a directory and count files, directories, hidden entries and total
+/// bytes without reading file contents.
+///
+/// # Errors
+///
+/// Returns an error when path expansion fails or the path is not an existing
+/// directory.
 pub async fn GetDirectoryStatistics(
 	path:&str,
 
@@ -605,14 +665,18 @@ pub async fn GetDirectoryStatistics(
 	})
 }
 
-/// Directory statistics
+/// Counts from one directory walk.
 #[derive(Debug, Clone)]
 pub struct DirectoryStatistics {
+	/// Number of regular files encountered.
 	pub file_count:u64,
 
+	/// Number of directories encountered.
 	pub directory_count:u64,
 
+	/// Number of entries whose path has a component starting with `.`.
 	pub hidden_count:u64,
 
+	/// Total size of regular files in bytes.
 	pub total_size:u64,
 }

@@ -1,16 +1,21 @@
 //! # Metrics::GetMetrics::Initialize: bring the collector up
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initialises the global collector and logs that it is ready.
+//! - `Fn() -> Result<()>`: touches `GetMetrics::Fn` so the collector exists,
+//!   then logs `[Metrics] Global metrics collector initialized` on tag
+//!   `metrics`; always returns `Ok(())`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent start: the initialisation is logged, so a missing metrics line in
-//!   the boot log means the call never ran.
+//! - Never returns `Err`, although its signature is `Result`.
+//! - Emits a log line only; nothing else is initialised or checked.
 
 use crate::{Result, dev_log};
 
+/// Force the process-wide collector into existence and log that it is ready.
+///
+/// Always returns `Ok(())`.
 pub fn Fn() -> Result<()> {
 	let _collector = super::Fn();
 

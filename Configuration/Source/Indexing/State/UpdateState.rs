@@ -1,15 +1,45 @@
 //! # Air::Indexing::State::UpdateState: update index state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Adds, removes and updates files, symbols and content entries in the file
-//! index and keeps version and checksum current; designed to run inside
-//! `RwLock` write guards.
+//! - `AddFileToIndex(&mut FileIndex, <Path>, <Metadata>, <Symbols>) ->
+//!   Result<()>`: inserts the metadata and replaces `file_symbols` for the
+//!   path, appending each symbol to `symbol_index`.
+//! - `RemoveFileFromIndex(&mut FileIndex, <Path>) -> Result<()>`: removes the
+//!   path from `files`, `file_symbols`, `symbol_index` locations and
+//!   `content_index`; `RemoveFilesFromIndex` repeats it for a slice.
+//! - `UpdateIndexMetadata(&mut FileIndex) -> Result<()>`: stamps the current
+//!   time and generated version and recomputes the checksum.
+//! - `UpdateFileMetadata`, `UpdateFileSymbols`: replace metadata or symbols
+//!   for an existing file; `UpdateContentIndex` replaces the file's tokens in
+//!   `content_index` (tokens longer than two characters only).
+//! - `CleanupOrphanedEntries(&mut FileIndex) -> Result<u32>`: drops empty
+//!   `content_index` and `symbol_index` entries and returns the count.
+//! - `MergeIndexes(&mut FileIndex, <Source>) -> Result<u32>`: adds files not
+//!   already present, appends content and symbol entries, and updates
+//!   metadata; returns the number of new files.
+//! - `ValidateIndexConsistency(&FileIndex) -> Result<()>`: refuses any
+//!   `content_index`, `symbol_index` or `file_symbols` entry that names a
+//!   file absent from `files`.
+//! - `GetIndexSizeEstimate` and `NeedsUpdate`: rough byte estimate and age
+//!   check.
+//! - Refuses metadata or symbol updates for a file not in `files`:
+//!   `UpdateFileMetadata` and `UpdateFileSymbols` return `AirError::Internal`
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Missing keys are ignored idempotently; I/O failures and invalid state
-//!   transitions return `Result` errors.
+//! - No file or disk I/O is performed here; the `Result` returns are
+//!   `Ok` except for the two update guards and consistency failures.
+//! - `AddFileToIndex` does not remove the path's old locations from
+//!   `symbol_index`, so re-adding a file with symbols can leave stale
+//!   locations there.
+//! - `MergeIndexes` appends `content_index` and `symbol_index` entries
+//!   unconditionally, so merging the same source twice duplicates them.
+//! - `ValidateIndexConsistency` checks only dangling references from the
+//!   three secondary maps into `files`, not the reverse.
+//! - `NeedsUpdate` uses the absolute age, so a future `last_updated` also
+//!   counts as aged.
 
 use std::path::PathBuf;
 
@@ -24,7 +54,12 @@ use crate::{
 	Result,
 };
 
-/// Add a file to the index with its metadata and symbols
+/// Insert a file's metadata, replace its `file_symbols` entry and append its
+/// symbols to `symbol_index`.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn AddFileToIndex(
 	index:&mut FileIndex,
 
@@ -65,7 +100,12 @@ pub fn AddFileToIndex(
 	Ok(())
 }
 
-/// Remove a file from all indexes (content, symbols, files)
+/// Remove a file from `files`, `file_symbols`, `symbol_index` locations and
+/// `content_index`.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn RemoveFileFromIndex(
 	index:&mut FileIndex,
 
@@ -90,7 +130,11 @@ pub fn RemoveFileFromIndex(
 	Ok(())
 }
 
-/// Remove multiple files from the index in a batch operation
+/// Call `RemoveFileFromIndex` for each path in order.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn RemoveFilesFromIndex(
 	index:&mut FileIndex,
 
@@ -103,7 +147,12 @@ pub fn RemoveFilesFromIndex(
 	Ok(())
 }
 
-/// Update index metadata (version, timestamp, checksum)
+/// Set `last_updated` to now, regenerate `index_version` and recompute
+/// `index_checksum`.
+///
+/// # Errors
+///
+/// Propagates `CalculateIndexChecksum`, which never fails.
 pub fn UpdateIndexMetadata(index:&mut FileIndex) -> Result<()> {
 	use crate::Indexing::State::CreateState::{
 		CalculateIndexChecksum,
@@ -119,7 +168,11 @@ pub fn UpdateIndexMetadata(index:&mut FileIndex) -> Result<()> {
 	Ok(())
 }
 
-/// Update file metadata for an existing file
+/// Replace the metadata for a file already present in `files`.
+///
+/// # Errors
+///
+/// Returns `AirError::Internal` when the file is not in `files`.
 pub fn UpdateFileMetadata(
 	index:&mut FileIndex,
 
@@ -140,7 +193,12 @@ pub fn UpdateFileMetadata(
 	Ok(())
 }
 
-/// Update symbols for a file
+/// Replace a file's symbols, removing its old locations from `symbol_index`
+/// by the names recorded in `file_symbols`, then appending the new ones.
+///
+/// # Errors
+///
+/// Returns `AirError::Internal` when the file is not in `files`.
 pub fn UpdateFileSymbols(
 	index:&mut FileIndex,
 
@@ -191,7 +249,12 @@ pub fn UpdateFileSymbols(
 	Ok(())
 }
 
-/// Update content index for a file
+/// Remove the file from every `content_index` entry, then add each token
+/// longer than two characters to its entry.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn UpdateContentIndex(
 	index:&mut FileIndex,
 
@@ -219,7 +282,12 @@ pub fn UpdateContentIndex(
 	Ok(())
 }
 
-/// Clean up orphaned entries (files with no matching content/symbols)
+/// Drop `content_index` and `symbol_index` entries whose value vector is
+/// empty and return how many entries were removed.
+///
+/// # Errors
+///
+/// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn CleanupOrphanedEntries(index:&mut FileIndex) -> Result<u32> {
 	let mut removed_count = 0;
 
@@ -254,7 +322,13 @@ pub fn CleanupOrphanedEntries(index:&mut FileIndex) -> Result<u32> {
 	Ok(removed_count)
 }
 
-/// Merge another index into this one
+/// Add files absent from `Target`, append `content_index` and
+/// `symbol_index` entries, fill missing `file_symbols` entries, update
+/// metadata and return the number of new files.
+///
+/// # Errors
+///
+/// Propagates `UpdateIndexMetadata`, which never fails.
 pub fn MergeIndexes(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 	let mut merged_files = 0;
 
@@ -298,7 +372,12 @@ pub fn MergeIndexes(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 	Ok(merged_files)
 }
 
-/// Validate that index is in a consistent state
+/// Verify that every file named by `content_index`, `symbol_index` and
+/// `file_symbols` exists in `files`.
+///
+/// # Errors
+///
+/// Returns `AirError::Internal` naming the first dangling reference found.
 pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	// Check that all files in content_index exist in files
 	for (_, files) in &index.content_index {
@@ -340,7 +419,8 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	Ok(())
 }
 
-/// Get index size estimate in bytes
+/// Estimate the index's in-memory size from key lengths and struct sizes,
+/// ignoring heap contents and map overhead.
 pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
 	let mut size = 0;
 
@@ -375,7 +455,8 @@ pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
 	size
 }
 
-/// Check if periodic update is needed based on age
+/// Return whether the absolute age of `last_updated` is at least
+/// `max_age_minutes`.
 pub fn NeedsUpdate(index:&FileIndex, max_age_minutes:u64) -> bool {
 	let age_minutes =
 		(chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64;

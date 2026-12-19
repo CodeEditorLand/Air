@@ -1,28 +1,54 @@
 //! # Air::Indexing::Store::QueryIndex: query the file index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Searches indexed files and symbols in literal, regex, fuzzy and exact
-//! modes with case sensitivity, whole-word matching, path/language filters,
-//! pagination and ranking; reads shared `Arc<RwLock<>>` state.
+//! - `QueryIndexSearch(&FileIndex, <Query>, <PathFilter>, <LanguageFilter>)
+//!   -> Result<PaginatedSearchResults>`: sanitizes the query, runs literal,
+//!   regex, fuzzy or exact matching, sorts by relevance descending and
+//!   returns the requested 0-indexed page (clamped) with `max_results`
+//!   defaulting to 100 and capped at 1000.
+//! - `SanitizeSearchQuery(<Query>) -> Result<String>`: strips NUL and control
+//!   characters and refuses a result longer than 1000 bytes.
+//! - `MatchesFilters(<Path>, <Metadata>, <PathFilter>, <LanguageFilter>) ->
+//!   bool`: path substring and exact language filters.
+//! - `SearchQuery`, `SearchMode`, `SearchResult`, `SearchMatch` and
+//!   `PaginatedSearchResults`: query, result and pagination records;
+//!   `PaginatedSearchResults` iterates over its `results`.
+//! - Refuses a sanitized query longer than 1000 bytes: `SanitizeSearchQuery`
+//!   returns `AirError::Validation` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid or oversized queries: sanitisation, length limits and control
-//!   character filtering reject them; per-file read errors are warnings.
+//! - It searches file names and file contents, not `symbol_index`.
+//! - Per-file read errors are silently skipped, not logged.
+//! - Literal mode looks up the whole query as one token in `content_index`
+//!   and matches substrings only in file names; its content pass is not
+//!   capped at 1000 results, while the filename pass and the regex, fuzzy
+//!   and exact modes are.
+//! - Only literal content matches fill `context_before` and `context_after`;
+//!   regex, fuzzy and exact matches leave both empty.
+//! - `SearchMode::Regex` with no precompiled `Regex` silently yields no
+//!   results when the query does not compile.
+//! - `FindFuzzyMatches` finds the exact query substring before computing the
+//!   Levenshtein distance, so the distance is always 0 and no typo tolerance
+//!   occurs.
+//! - `QueryIndexExact` ignores its `case_sensitive` argument and always
+//!   searches case-sensitively as whole words.
+//! - `FindWholeWordMatch` uses byte offsets as character indices, so
+//!   non-ASCII lines can misplace boundaries or panic on a non-char-boundary
+//!   slice.
 
 use std::path::PathBuf;
 
 use regex::Regex;
 
 use crate::{AirError, Result, dev_log};
-// Use the full paths to types in State::CreateState
 use crate::Indexing::State::CreateState::{FileIndex, FileMetadata};
 
-/// Maximum search results per query (pagination default)
+/// Default number of search results per page when `max_results` is 0.
 pub const MaxSearchResultsDefault:u32 = 100;
 
-/// Search query with multiple modes
+/// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct SearchQuery {
 	/// Search text
@@ -47,7 +73,7 @@ pub struct SearchQuery {
 	pub page:u32,
 }
 
-/// Search mode
+/// How the query text is matched against files.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SearchMode {
 	/// Literal text search
@@ -63,7 +89,7 @@ pub enum SearchMode {
 	Exact,
 }
 
-/// Search result with relevance scoring
+/// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct SearchResult {
 	/// File path
@@ -82,7 +108,7 @@ pub struct SearchResult {
 	pub language:Option<String>,
 }
 
-/// Search match with full context
+/// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
 pub struct SearchMatch {
 	/// Line number (1-indexed)
@@ -104,7 +130,7 @@ pub struct SearchMatch {
 	pub context_after:Vec<String>,
 }
 
-/// Paginated search results
+/// One page of ranked search results and the total count.
 #[derive(Debug, Clone)]
 pub struct PaginatedSearchResults {
 	/// Current page of results
@@ -139,17 +165,13 @@ impl<'a> IntoIterator for &'a PaginatedSearchResults {
 	fn into_iter(self) -> Self::IntoIter { self.results.iter() }
 }
 
-/// Search files with multiple modes and comprehensive query handling
+/// Run a search in the selected mode, rank the results by relevance and
+/// return the requested page.
 ///
-/// Features:
-/// - Sanitized search query
-/// - Multiple search modes (literal, regex, fuzzy, exact)
-/// - Case sensitivity option
-/// - Whole word matching
-/// - Path filtering
-/// - Result pagination
-/// - Relevance-based ranking
-/// - Language filtering
+/// # Errors
+///
+/// Returns `AirError::Validation` when `SanitizeSearchQuery` rejects the
+/// query; per-file read and regex-compile failures are skipped.
 pub async fn QueryIndexSearch(
 	index:&FileIndex,
 
@@ -289,7 +311,12 @@ pub async fn QueryIndexSearch(
 	})
 }
 
-/// Sanitize search query to prevent injection and invalid patterns
+/// Remove NUL and control characters from `query`.
+///
+/// # Errors
+///
+/// Returns `AirError::Validation` when the sanitized query is longer than
+/// 1000 bytes.
 pub fn SanitizeSearchQuery(query:&str) -> Result<String> {
 	// Remove null bytes and control characters
 	let sanitized:String =
@@ -306,7 +333,8 @@ pub fn SanitizeSearchQuery(query:&str) -> Result<String> {
 	Ok(sanitized)
 }
 
-/// Literal search (default mode)
+/// Literal search: look up the whole query as a token in `content_index`
+/// and match it as a filename substring.
 async fn QueryIndexLiteral(
 	query:&str,
 
@@ -438,7 +466,8 @@ async fn QueryIndexRegex(
 	}
 }
 
-/// Fuzzy search with typo tolerance using Levenshtein distance
+/// Fuzzy search: find the query substring per line, measure its Levenshtein
+/// distance (always 0 for the found substring) and scale relevance by 0.8.
 async fn QueryIndexFuzzy(
 	query:&str,
 
@@ -698,7 +727,8 @@ fn FindRegexMatches(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 	matches
 }
 
-/// Find fuzzy matches using Levenshtein distance algorithm
+/// Find the query substring on each line and keep it when its Levenshtein
+/// distance to the query is within `max_distance`.
 fn FindFuzzyMatches(
 	content:&str,
 
@@ -808,7 +838,9 @@ fn CalculateRelevance(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 	relevance.min(10.0).max(0.0)
 }
 
-/// Check if file matches filters
+/// Return whether the file path contains `path_filter` and the metadata's
+/// language equals `language_filter` (exact, case-sensitive) when either is
+/// given.
 pub fn MatchesFilters(
 	file_path:&PathBuf,
 

@@ -1,15 +1,25 @@
 //! # Air::Logging::LogRotationConfig: log rotation policy
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable rotation configuration (max file size, retained files,
-//! daily/hourly/never rotation, directory, compression) with `Validate` and
-//! rotation strategies.
+//! - `LogRotationConfig { MaxFileSizeBytes, MaxFiles, Rotation, Compress,
+//!   LogDirectory, LogFilePrefix }`: serializable rotation policy; `Default`
+//!   sets 100 MB, 30 files, `Daily`, compression on, `./Log` and prefix `Air`.
+//! - `LogRotation { Daily, Hourly, Minutely, Never }`: rotation strategy;
+//!   `Default` is `Daily`.
+//! - `LogRotationConfig::Validate(&self) -> Result<()>`: refuses
+//!   `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or above 365.
+//! - `LogRotationConfig::ToTracingRotation(&self) -> Rotation`: maps `Daily`
+//!   to `DAILY`, `Hourly` to `HOURLY`, and both `Minutely` and `Never` to
+//!   `NEVER`.
+//! - Refuses `<Config>` with an out-of-range `MaxFileSizeBytes` or `MaxFiles`
+//!   when `Validate` returns `AirError::Internal` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An invalid configuration: `Validate` returns a `Result` error before any
-//!   file is touched.
+//! - `Validate` checks only `MaxFileSizeBytes` and `MaxFiles`; it does not
+//!   check `LogDirectory`, `LogFilePrefix` or the rotation strategy.
+//! - `ToTracingRotation` has no minutely rotation: `Minutely` becomes `NEVER`.
 
 use std::{
 	collections::HashMap,
@@ -68,15 +78,15 @@ impl Default for LogRotation {
 impl Default for LogRotationConfig {
 	fn default() -> Self {
 		Self {
-			Compress:true, // 100 MB
+			Compress:true,
 
-			LogDirectory:"./Log".to_string(), // Keep 30 days of logs
+			LogDirectory:"./Log".to_string(),
 
 			LogFilePrefix:"Air".to_string(),
 
-			MaxFileSizeBytes:100 * 1024 * 1024,
+			MaxFileSizeBytes:100 * 1024 * 1024, // 100 MB
 
-			MaxFiles:30,
+			MaxFiles:30, // Keep 30 days of logs
 
 			Rotation:LogRotation::Daily,
 		}
@@ -84,7 +94,12 @@ impl Default for LogRotationConfig {
 }
 
 impl LogRotationConfig {
-	/// Validate log rotation configuration
+	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
+	/// above 365.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` for the first field out of range.
 	pub fn Validate(&self) -> Result<()> {
 		if self.MaxFileSizeBytes == 0 {
 			return Err("MaxFileSizeBytes must be greater than 0".into());
@@ -107,7 +122,8 @@ impl LogRotationConfig {
 		Ok(())
 	}
 
-	/// Convert to tracing_appender Rotation
+	/// Map `Rotation` to the `tracing_appender` rotation; `Minutely` and
+	/// `Never` both become `Rotation::NEVER`.
 	pub fn ToTracingRotation(&self) -> Rotation {
 		match self.Rotation {
 			LogRotation::Daily => Rotation::DAILY,

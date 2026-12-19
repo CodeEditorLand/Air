@@ -1,13 +1,17 @@
 //! # Metrics::GetMetrics: the global collector handle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the process-wide metrics collector, creating it on first call.
+//! - `Fn() -> &'static MetricsCollector`: returns the process-wide collector,
+//!   creating it with `MetricsCollector::default` on first call.
+//! - `MUST` return the same collector on every call (mechanism:
+//!   `OnceLock::get_or_init` in `Instance::Const`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A per-call collector: the instance is held once, so two call sites always
-//!   see the same counters.
+//! - The collector is never reset or replaced once created.
+//! - `MetricsCollector::default` is used, not `MetricsCollector::new`, so no
+//!   initialisation log line is emitted here.
 
 use crate::Metrics::MetricsCollector::MetricsCollector;
 
@@ -15,6 +19,8 @@ pub mod Initialize;
 
 pub mod Instance;
 
+/// Return the process-wide collector, creating it with
+/// `MetricsCollector::default` on first call.
 pub fn Fn() -> &'static MetricsCollector {
 	Instance::Const.get_or_init(|| MetricsCollector::default())
 }

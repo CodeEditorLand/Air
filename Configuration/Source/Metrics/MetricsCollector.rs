@@ -1,22 +1,44 @@
 //! # Metrics::MetricsCollector: the process's counters
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything Air counts about itself: request successes and failures with
-//! their latency, memory and CPU usage, and per-subsystem operations -
-//! authentication, downloads, indexing, update checks. It can export the lot as
-//! text or hand back a structured snapshot.
+//! - `MetricsCollector`: shared counters for requests, latency, errors,
+//!   resources and per-subsystem operations; `Clone` shares every counter
+//!   through `Arc`, so a clone sees the same values.
+//! - `new() -> Result<Self>` and `Default`: zero every counter, set
+//!   `request_latency_min_ms` to `u64::MAX`, and build an aggregation
+//!   validator with a 3600-second window.
+//! - `RecordRequestSuccess(<LatencySeconds>)` and
+//!   `RecordRequestFailure(<ErrorType>, <LatencySeconds>)`: increment the
+//!   request and latency counters with `fetch_add`; a failure also
+//!   increments `errors_total` and `errors_by_type` under the redacted error
+//!   type.
+//! - `UpdateResourceMetrics(<MemoryBytes>, <CPUPercent>, <ActiveConns>,
+//!   <ActiveThreads>)`: stores memory, CPU in hundredths of a percent,
+//!   connections and threads.
+//! - `ExportMetrics(&self) -> Result<String>`: renders the request, error,
+//!   resource, authentication, download, indexing and update counters as
+//!   Prometheus text lines.
+//! - `GetMetricsData(&self) -> MetricsData`: snapshots the counters with
+//!   `timestamp` from `Utility::CurrentTimestamp`.
+//! - `MUST` store CPU as hundredths of a percent (mechanism: `* 100.0` on
+//!   store and `/ 100.0` on snapshot).
+//! - Refuses `<ErrorType>` containing `password`, `token` or `secret` when it
+//!   is stored: `RedactErrorType` maps it to `sensitive_error` (mechanism:
+//!   the `contains` checks in `RedactErrorType`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent export failure: `ExportMetrics` returns a `Result`, so a
-//!   serialisation problem is reported rather than yielding an empty string
-//!   that looks like "no metrics".
-//! - An unvalidated sample: `ValidateAggregation` returns a `Result` and the
-//!   validator rejects anything inside the window, so one observation cannot be
-//!   counted twice.
-//! - A wrapping counter: the recording paths go through `MetricGuard`, so a
-//!   counter at its ceiling stops rather than wrapping to a tiny value.
+//! - `ExportMetrics` always returns `Ok`; it does not use a fallible encoder
+//!   and omits `errors_by_type` and the latency min/max/average.
+//! - `ValidateAggregation` never rejects a sample: the validator returns
+//!   `Ok(())` always, and a poisoned aggregator lock is logged and treated
+//!   as `Ok(())`.
+//! - Recording paths use `fetch_add` directly and never go through
+//!   `MetricGuard`, so a counter can wrap on overflow.
+//! - `latency_min_ms` stays `u64::MAX` until the first request is recorded.
+//! - `Reset` exists only under `#[cfg(test)]` and leaves `errors_by_type`
+//!   and the aggregator untouched.
 
 use std::sync::{
 	Arc,
@@ -33,66 +55,100 @@ use crate::{
 	dev_log,
 };
 
-/// MetricsCollector for collecting and exporting Prometheus metrics with thread
-/// safety
+/// MetricsCollector for collecting and exporting Prometheus metrics with
+/// thread safety.
 #[derive(Debug, Clone)]
 pub struct MetricsCollector {
 	// Request metrics with atomic updates
+
+	/// Total requests recorded.
 	pub(crate) requests_total:Arc<AtomicU64>,
 
+	/// Requests recorded as successful.
 	pub(crate) requests_successful:Arc<AtomicU64>,
 
+	/// Requests recorded as failed.
 	pub(crate) requests_failed:Arc<AtomicU64>,
 
+	/// Sum of recorded request latencies in milliseconds.
 	pub(crate) request_latency_sum_ms:Arc<AtomicU64>,
 
+	/// Number of recorded request latencies.
 	pub(crate) request_latency_count:Arc<AtomicU64>,
 
+	/// Minimum recorded latency in milliseconds; `u64::MAX` until the first
+	/// request.
 	pub(crate) request_latency_min_ms:Arc<AtomicU64>,
 
+	/// Maximum recorded latency in milliseconds.
 	pub(crate) request_latency_max_ms:Arc<AtomicU64>,
 
 	// Error metrics
+
+	/// Total errors recorded.
 	pub(crate) errors_total:Arc<AtomicU64>,
 
+	/// Error counts keyed by redacted error type; never exported.
 	pub(crate) errors_by_type:Arc<bbtree::BBTreeMap<String, u64>>,
 
 	// Resource metrics
+
+	/// Memory usage in bytes.
 	pub(crate) memory_usage_bytes:Arc<AtomicI64>,
 
+	/// CPU usage in hundredths of a percent.
 	pub(crate) cpu_usage_percent:Arc<AtomicU64>,
 
+	/// Active connection count.
 	pub(crate) active_connections:Arc<AtomicU64>,
 
+	/// Active thread count.
 	pub(crate) threads_active:Arc<AtomicU64>,
 
 	// Service-specific metrics
+
+	/// Authentication operations recorded.
 	pub(crate) authentication_operations:Arc<AtomicU64>,
 
+	/// Authentication failures recorded.
 	pub(crate) authentication_failures:Arc<AtomicU64>,
 
+	/// Downloads started.
 	pub(crate) downloads_total:Arc<AtomicU64>,
 
+	/// Downloads completed successfully.
 	pub(crate) downloads_completed:Arc<AtomicU64>,
 
+	/// Downloads that failed.
 	pub(crate) downloads_failed:Arc<AtomicU64>,
 
+	/// Total bytes downloaded.
 	pub(crate) downloads_bytes_total:Arc<AtomicU64>,
 
+	/// Indexing operations recorded.
 	pub(crate) indexing_operations:Arc<AtomicU64>,
 
+	/// Indexed entries in the latest indexing operation.
 	pub(crate) indexing_entries:Arc<AtomicI64>,
 
+	/// Update checks performed.
 	pub(crate) updates_checked:Arc<AtomicU64>,
 
+	/// Updates applied.
 	pub(crate) updates_applied:Arc<AtomicU64>,
 
 	// Aggregation validator
+
+	/// Aggregation validator behind a mutex; `ValidateAggregation` runs it.
 	pub(crate) aggregator:Arc<std::sync::Mutex<AggregationValidator>>,
 }
 
 impl MetricsCollector {
-	/// Create a new MetricsCollector with thread-safe initialization
+	/// Create a collector with every counter at zero, `request_latency_min_ms`
+	/// at `u64::MAX` and a 3600-second aggregation window; logs that it is
+	/// ready.
+	///
+	/// Always returns `Ok`; the `Result` is part of the constructor signature.
 	pub fn new() -> Result<Self> {
 		dev_log!(
 			"metrics",
@@ -129,7 +185,13 @@ impl MetricsCollector {
 		})
 	}
 
-	/// Validate aggregation window before metric updates
+	/// Lock the aggregator and run its validator, mapping its error to
+	/// `AirError::Internal`; a poisoned lock is logged and returns `Ok(())`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the validator returns `Err`; the
+	/// current validator never does.
 	pub fn ValidateAggregation(&self) -> Result<()> {
 		match self.aggregator.lock() {
 			Ok(mut validator) => {
@@ -148,7 +210,10 @@ impl MetricsCollector {
 		}
 	}
 
-	/// Record a successful request with thread-safe atomic updates
+	/// Record one successful request: add 1 to `requests_total` and
+	/// `requests_successful`, add the latency in milliseconds to
+	/// `request_latency_sum_ms` and `request_latency_count`, and update the
+	/// min/max latency.
 	pub fn RecordRequestSuccess(&self, LatencySeconds:f64) {
 		let _ = self.ValidateAggregation();
 
@@ -179,7 +244,10 @@ impl MetricsCollector {
 		);
 	}
 
-	/// Record a failed request with thread-safe atomic updates
+	/// Record one failed request: add 1 to `requests_total`,
+	/// `requests_failed` and `errors_total`, add the latency in milliseconds
+	/// to the latency counters, update min/max latency, and increment
+	/// `errors_by_type` under the redacted `ErrorType`.
 	pub fn RecordRequestFailure(&self, ErrorType:&str, LatencySeconds:f64) {
 		let _ = self.ValidateAggregation();
 
@@ -224,7 +292,8 @@ impl MetricsCollector {
 		);
 	}
 
-	/// Update resource usage metrics with thread-safe atomic updates
+	/// Store memory in bytes, CPU in hundredths of a percent, active
+	/// connections and active threads.
 	pub fn UpdateResourceMetrics(
 		&self,
 
@@ -256,7 +325,8 @@ impl MetricsCollector {
 		);
 	}
 
-	/// Record authentication operation
+	/// Increment `authentication_operations`, and `authentication_failures`
+	/// when `Success` is `false`.
 	pub fn RecordAuthenticationOperation(&self, Success:bool) {
 		let _ = self.authentication_operations.fetch_add(1, Ordering::Relaxed);
 
@@ -266,7 +336,8 @@ impl MetricsCollector {
 		}
 	}
 
-	/// Record download operation
+	/// Increment `downloads_total`, add `Bytes` to `downloads_bytes_total`,
+	/// and increment `downloads_completed` or `downloads_failed`.
 	pub fn RecordDownload(&self, Success:bool, Bytes:u64) {
 		let _ = self.downloads_total.fetch_add(1, Ordering::Relaxed);
 
@@ -279,14 +350,16 @@ impl MetricsCollector {
 		}
 	}
 
-	/// Record indexing operation
+	/// Increment `indexing_operations` and replace `indexing_entries` with
+	/// `EntriesIndexed`.
 	pub fn RecordIndexingOperation(&self, EntriesIndexed:u64) {
 		let _ = self.indexing_operations.fetch_add(1, Ordering::Relaxed);
 
 		self.indexing_entries.store(EntriesIndexed as i64, Ordering::Relaxed);
 	}
 
-	/// Record update check
+	/// Increment `updates_checked`, and `updates_applied` when
+	/// `UpdatesAvailable` is `true`.
 	pub fn RecordUpdateCheck(&self, UpdatesAvailable:bool) {
 		let _ = self.updates_checked.fetch_add(1, Ordering::Relaxed);
 
@@ -295,7 +368,8 @@ impl MetricsCollector {
 		}
 	}
 
-	/// Redact sensitive error types before tracking
+	/// Lowercase `ErrorType`; return `sensitive_error` when it contains
+	/// `password`, `token` or `secret`.
 	fn RedactErrorType(&self, ErrorType:&str) -> String {
 		let Redacted = ErrorType.to_lowercase();
 
@@ -310,7 +384,10 @@ impl MetricsCollector {
 		Redacted
 	}
 
-	/// Export metrics in Prometheus text format
+	/// Render the exported counters as Prometheus text lines.
+	///
+	/// Always returns `Ok`; `errors_by_type` and the latency figures are not
+	/// included.
 	pub fn ExportMetrics(&self) -> Result<String> {
 		let metrics_data = self.GetMetricsData();
 
@@ -519,7 +596,8 @@ impl MetricsCollector {
 		Ok(output)
 	}
 
-	/// Get metrics as structured data
+	/// Snapshot the counters into a `MetricsData` with `timestamp` from
+	/// `Utility::CurrentTimestamp`.
 	pub fn GetMetricsData(&self) -> crate::Metrics::MetricsData::MetricsData {
 		let latency_avg =
 			if self.request_latency_count.load(Ordering::Relaxed) > 0 {
@@ -591,7 +669,8 @@ impl MetricsCollector {
 		}
 	}
 
-	/// Reset all metrics for testing purposes
+	/// Zero every counter and restore `request_latency_min_ms` to
+	/// `u64::MAX`; `errors_by_type` and the aggregator are not cleared.
 	#[cfg(test)]
 	pub fn Reset(&self) {
 		self.requests_total.store(0, Ordering::Relaxed);

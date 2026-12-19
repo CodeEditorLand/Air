@@ -1,21 +1,30 @@
 //! # Air::Indexing::Language::ParseRust: Rust symbol extraction
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Extracts Rust symbols from source for Outline View and Go to Symbol:
-//! structs, impl blocks, functions, modules, enums, traits and type aliases,
-//! with line/column and kind.
+//! - `ExtractRustSymbols(<Content>, <FilePath>) -> Vec<SymbolInfo>`: scans
+//!   lines, skipping comment lines, and records a symbol for each line that
+//!   begins with `struct `, `impl `, `fn `, `mod `, `enum `, `trait `,
+//!   `type `, `const ` (without `=`) or `static `, with 1-based line, keyword
+//!   column and kind.
+//! - `IsRustStruct`, `IsRustFunction`, `IsRustImpl`: keyword checks after
+//!   stripping one visibility or `unsafe` prefix.
+//! - `ExtractVisibilityModifier(<Line>) -> Option<&str>`: returns the
+//!   visibility prefix when the line starts with one.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Parse errors: returns an empty vector rather than failing; pure line-based
-//!   parsing, no code execution or `eval`.
+//! - Line-based: it parses no nested items and does not match declarations
+//!   that begin with a visibility or `async` prefix (for example
+//!   `pub struct`), and it never fails: an unmatched line yields no symbol.
+//! - `const` is recorded only when the line has no `=`.
 
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::{SymbolInfo, SymbolKind};
 
-/// Extract Rust symbols (struct, impl, fn, mod, enum, trait)
+/// Record one symbol per matching line of Rust source, skipping comment
+/// lines.
 pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 	let mut symbols = Vec::new();
 
@@ -44,7 +53,8 @@ pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 	symbols
 }
 
-/// Extract symbols from a single line of Rust code
+/// Extract the struct, impl, function, module, enum, trait, type, const and
+/// static symbols declared on one line.
 fn ExtractRustSymbolsFromLine(
 	line_content:&str,
 
@@ -361,7 +371,8 @@ fn ExtractRustSymbolsFromLine(
 	symbols
 }
 
-/// Check if a line contains a Rust struct definition
+/// Return whether the line, after stripping one `pub `, `unsafe ` or
+/// `pub(crate) ` prefix, begins with `struct `.
 pub fn IsRustStruct(line:&str) -> bool {
 	let trimmed = line.trim();
 
@@ -374,7 +385,8 @@ pub fn IsRustStruct(line:&str) -> bool {
 	after_keywords.starts_with("struct ")
 }
 
-/// Check if a line contains a Rust function definition
+/// Return whether the line, after stripping one `pub `, `pub(crate) `,
+/// `unsafe ` or `async ` prefix, begins with `fn `.
 pub fn IsRustFunction(line:&str) -> bool {
 	let trimmed = line.trim();
 
@@ -388,7 +400,8 @@ pub fn IsRustFunction(line:&str) -> bool {
 	after_keywords.starts_with("fn ")
 }
 
-/// Check if a line contains a Rust impl block
+/// Return whether the line, after stripping one `pub ` or `unsafe ` prefix,
+/// begins with `impl `.
 pub fn IsRustImpl(line:&str) -> bool {
 	// Handle variations: impl, pub impl, unsafe impl
 	let trimmed = line.trim();
@@ -401,7 +414,8 @@ pub fn IsRustImpl(line:&str) -> bool {
 	after_keywords.starts_with("impl ")
 }
 
-/// Extract Rust visibility modifier if present
+/// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
+/// `pub(in <path>)`) when the line starts with one.
 pub fn ExtractVisibilityModifier(line:&str) -> Option<&str> {
 	let trimmed = line.trim();
 

@@ -1,15 +1,33 @@
 //! # Air::Indexing::Store::StoreEntry: persist the file index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Saves and loads the `FileIndex` as `file_index.json` with atomic
-//! temp-file writes, integrity validation, automatic backup of corrupted
-//! indexes and path-traversal protection.
+//! - `SaveIndex(<Directory>, &FileIndex) -> Result<()>`: serialises the index
+//!   to `file_index.json` through a temp file and rename.
+//! - `LoadIndex(<Directory>) -> Result<FileIndex>`: parses `file_index.json`
+//!   and refuses a missing version or checksum or a checksum mismatch.
+//! - `LoadOrCreateIndex(<Directory>) -> Result<FileIndex>`: loads the file,
+//!   or backs it up and returns a new empty index when loading fails or the
+//!   file is absent.
+//! - `LoadIndexWithRecovery(<Directory>, <MaxRetries>) -> Result<FileIndex>`:
+//!   retries `LoadOrCreateIndex` up to `MaxRetries` times with linear
+//!   backoff.
+//! - `EnsureIndexDirectory`, `BackupCorruptedIndex`, `CleanupOldBackups`,
+//!   `ValidateIndexFormat`, `IndexFileExists`, `GetIndexFileSize` and
+//!   `GetIndexFilePath`: directory, backup and file inspection helpers.
+//! - Refuses a corrupt or tampered index file: `LoadIndex` returns
+//!   `AirError::Serialization` when the version or checksum is missing or the
+//!   checksum does not match (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Partial or corrupted index files: atomic writes prevent them, and a failed
-//!   load backs up the corrupt file and returns a `Result` error.
+//! - `LoadOrCreateIndex` does not return the load error: it backs up the
+//!   corrupt file, logs a warning and returns an empty index, so a caller
+//!   cannot tell a fresh index from a recovered one.
+//! - `CleanupOldBackups` keeps `keep_count` newest backups by modification
+//!   time; removal failures are logged, not returned.
+//! - `ValidateIndexFormat` checks only JSON syntax, not the checksum, and
+//!   `IndexFileExists` checks only existence and metadata access.
 
 use std::path::{Path, PathBuf};
 
@@ -20,7 +38,12 @@ use crate::{
 	dev_log,
 };
 
-/// Save index to disk with atomic write
+/// Serialise `index` to `file_index.json` via a temp file and rename.
+///
+/// # Errors
+///
+/// Returns `AirError::Serialization` when serialisation fails, or
+/// `AirError::FileSystem` when the temp write or rename fails.
 pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -54,7 +77,13 @@ pub async fn SaveIndex(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	Ok(())
 }
 
-/// Load index from disk with corruption detection
+/// Load and verify `file_index.json`, requiring a non-empty version and
+/// checksum and a matching recomputed checksum.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file is missing or unreadable, or
+/// `AirError::Serialization` when parsing or checksum verification fails.
 pub async fn LoadIndex(index_directory:&Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -97,7 +126,12 @@ pub async fn LoadIndex(index_directory:&Path) -> Result<FileIndex> {
 	Ok(index)
 }
 
-/// Load or create index with corruption detection
+/// Load the index when present, or back up an unreadable one and return a
+/// new empty index; return a new empty index when no file exists.
+///
+/// # Errors
+///
+/// Returns an error only when `BackupCorruptedIndex` fails.
 pub async fn LoadOrCreateIndex(index_directory:&Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -134,14 +168,18 @@ pub async fn LoadOrCreateIndex(index_directory:&Path) -> Result<FileIndex> {
 	}
 }
 
-/// Create a new empty index
+/// Delegate to `CreateState::CreateNewIndex`.
 fn CreateNewIndex() -> FileIndex {
 	use crate::Indexing::State::CreateState::CreateNewIndex as StateCreateNewIndex;
 
 	StateCreateNewIndex()
 }
 
-/// Ensure index directory exists with proper error handling
+/// Create the index directory and any missing parents.
+///
+/// # Errors
+///
+/// Returns `AirError::Configuration` when `create_dir_all` fails.
 pub async fn EnsureIndexDirectory(index_directory:&Path) -> Result<()> {
 	tokio::fs::create_dir_all(index_directory).await.map_err(|e| {
 		AirError::Configuration(format!(
@@ -154,7 +192,12 @@ pub async fn EnsureIndexDirectory(index_directory:&Path) -> Result<()> {
 	Ok(())
 }
 
-/// Backup corrupted index before creating new one
+/// Rename `file_index.json` to `file_index.corrupted.{unix seconds}.json`
+/// when it exists.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the rename fails.
 pub async fn BackupCorruptedIndex(index_directory:&Path) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -181,7 +224,13 @@ pub async fn BackupCorruptedIndex(index_directory:&Path) -> Result<()> {
 	Ok(())
 }
 
-/// Load index with automatic recovery on corruption
+/// Retry `LoadOrCreateIndex` up to `max_retries` times, sleeping
+/// `100 * (attempt + 1)` ms between attempts.
+///
+/// # Errors
+///
+/// Returns the last load error, or `AirError::Internal` when `max_retries`
+/// is 0.
 pub async fn LoadIndexWithRecovery(
 	index_directory:&Path,
 
@@ -229,12 +278,16 @@ pub async fn LoadIndexWithRecovery(
 	}))
 }
 
-/// Get index file path
+/// Return `index_directory/file_index.json`.
 pub fn GetIndexFilePath(index_directory:&Path) -> PathBuf {
 	index_directory.join("file_index.json")
 }
 
-/// Check if index file exists and is readable
+/// Return whether `file_index.json` exists and its metadata can be read.
+///
+/// # Errors
+///
+/// Never returns `Err`; missing files and metadata errors yield `Ok(false)`.
 pub async fn IndexFileExists(index_directory:&Path) -> Result<bool> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -250,7 +303,11 @@ pub async fn IndexFileExists(index_directory:&Path) -> Result<bool> {
 	}
 }
 
-/// Get index file size in bytes
+/// Return the size of `file_index.json` in bytes.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata cannot be read.
 pub async fn GetIndexFileSize(index_directory:&Path) -> Result<u64> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -264,7 +321,13 @@ pub async fn GetIndexFileSize(index_directory:&Path) -> Result<u64> {
 	Ok(metadata.len())
 }
 
-/// Clean up old backup files
+/// Remove all but the `keep_count` newest `file_index.corrupted.*.json`
+/// backups, returning the number removed.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the directory or an entry cannot be
+/// read; individual removal failures are logged, not returned.
 pub async fn CleanupOldBackups(
 	index_directory:&Path,
 
@@ -338,7 +401,12 @@ pub async fn CleanupOldBackups(
 	Ok(removed_count)
 }
 
-/// Validate index file format before loading
+/// Check that `file_index.json` parses as JSON.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file cannot be read, or
+/// `AirError::Serialization` when it is not valid JSON.
 pub async fn ValidateIndexFormat(index_directory:&Path) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 

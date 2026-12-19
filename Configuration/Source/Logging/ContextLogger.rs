@@ -1,15 +1,40 @@
 //! # Air::Logging::ContextLogger: context-aware structured logger
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configures the tracing subscriber with JSON output, rolling files from
-//! `LogRotationConfig`, request/trace context from `LogContext` and
-//! redaction via `SensitiveDataFilter`/`SensitiveDataConfig`.
+//! - `ContextLogger::New(<JSON>, <LogFilePath>) -> Self`: logger with the
+//!   given output flags and a default sensitive-data filter.
+//! - `ContextLogger::WithRotation(<JSON>, <LogFilePath>, <RotationConfig>)
+//!   -> Result<Self>`: validates and stores the rotation configuration.
+//! - `ContextLogger::WithSensitiveFilter(Self, <Config>) -> Result<Self>`:
+//!   replaces the filter with one built from `Config`.
+//! - `ContextLogger::Initialize(&self) -> Result<()>`: installs the global
+//!   `tracing` subscriber once per logger (JSON or text to stderr, plus an
+//!   optional daily file appender at `LogFilePath`) and logs the result.
+//! - `Info`, `Debug`, `Warn` and `Error(&self, <Message>)`: filter the
+//!   message and log it through `dev_log!`, prefixed with the current
+//!   `LogContext` fields when set.
+//! - `GetLogger() -> &'static ContextLogger`: global instance, defaulting to
+//!   text output with no file.
+//! - `InitializeLogger` and `InitializeLoggerWithRotation`: build,
+//!   initialize and store the global logger.
+//! - Refuses an invalid rotation or sensitive-data configuration:
+//!   `WithRotation` and `WithSensitiveFilter` return `Result` errors
+//!   (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unsanitized output: messages pass through the sensitive-data filter;
-//!   invalid rotation configuration returns a `Result` error.
+//! - `rotation_config` is validated and stored but never read; the file
+//!   appender is always `tracing_appender::rolling::daily`.
+//! - The `non_blocking` file writer's `WorkerGuard` is dropped at the end of
+//!   `Initialize`, so the file writer's worker stops after initialization.
+//! - `Initialize` calls `registry.init()`, which panics if a global
+//!   subscriber was already installed by another path.
+//! - `Info`, `Debug`, `Warn` and `Error` do not emit `tracing` events and do
+//!   not filter by level; `Info` and `Debug` produce identical output.
+//! - `InitializeLogger` and `InitializeLoggerWithRotation` ignore the result
+//!   of storing the logger, so an already-set global instance stays.
+//! - The `initialized` flag is per `ContextLogger` instance, not global.
 
 use std::{
 	path::Path,
@@ -30,22 +55,29 @@ use crate::{
 	dev_log,
 };
 
-/// Context-aware logger for structured logging
+/// Context-aware logger holding output flags, an optional rotation
+/// configuration and the sensitive-data filter.
 #[derive(Debug, Clone)]
 pub struct ContextLogger {
+	/// Whether `Initialize` installs the JSON tracing format.
 	json_output:bool,
 
+	/// Optional log file path used for the daily appender.
 	log_file_path:Option<String>,
 
+	/// Validated rotation configuration; never read by `Initialize`.
 	rotation_config:Option<LogRotationConfig>,
 
+	/// Filter applied to every message before logging.
 	sensitive_filter:Arc<SensitiveDataFilter>,
 
+	/// Whether this logger instance has installed the subscriber.
 	initialized:Arc<Mutex<bool>>,
 }
 
 impl ContextLogger {
-	/// Create a new context logger
+	/// Create a logger with the given output flags and a default
+	/// sensitive-data filter.
 	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
 		Self {
 			initialized:Arc::new(Mutex::new(false)),
@@ -60,7 +92,11 @@ impl ContextLogger {
 		}
 	}
 
-	/// Create with log rotation configuration
+	/// Validate and store `rotation_config` alongside the output flags.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `LogRotationConfig::Validate`.
 	pub fn WithRotation(
 		json_output:bool,
 
@@ -79,7 +115,11 @@ impl ContextLogger {
 		})
 	}
 
-	/// Set sensitive data filter configuration
+	/// Replace the sensitive-data filter with one built from `Config`.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `SensitiveDataFilter::new`.
 	pub fn WithSensitiveFilter(
 		mut self,
 
@@ -90,7 +130,16 @@ impl ContextLogger {
 		Ok(self)
 	}
 
-	/// Initialize the logging system with tracing
+	/// Install the global `tracing` subscriber for this logger instance and
+	/// mark it initialized; a second call on the same instance returns `Ok`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when the `initialized` mutex is poisoned.
+	///
+	/// # Panics
+	///
+	/// Panics if a global tracing subscriber was already installed elsewhere.
 	pub fn Initialize(&self) -> Result<()> {
 		// Check if already initialized
 		let mut initialized = A!(Locked(self.initialized));
@@ -213,7 +262,8 @@ impl ContextLogger {
 		Ok(())
 	}
 
-	/// Log with context at info level
+	/// Filter the message and log it through `dev_log!` with the current
+	/// context fields when set.
 	pub fn Info(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
@@ -237,7 +287,7 @@ impl ContextLogger {
 		}
 	}
 
-	/// Log with context at debug level
+	/// Filter and log the message exactly like `Info` (no level prefix).
 	pub fn Debug(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
@@ -261,7 +311,8 @@ impl ContextLogger {
 		}
 	}
 
-	/// Log with context at warn level
+	/// Filter the message and log it through `dev_log!` with a `warn: `
+	/// prefix and the current context fields when set.
 	pub fn Warn(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
@@ -285,7 +336,8 @@ impl ContextLogger {
 		}
 	}
 
-	/// Log with context at error level
+	/// Filter the message and log it through `dev_log!` with an `error: `
+	/// prefix and the current context fields when set.
 	pub fn Error(&self, message:impl Into<String>) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
@@ -310,14 +362,27 @@ impl ContextLogger {
 	}
 }
 
+/// Global logger instance, initialized on first access.
 static LoggerInstance:std::sync::OnceLock<ContextLogger> =
 	std::sync::OnceLock::new();
 
+/// Return the global logger, initializing a text logger with no file on
+/// first access.
 pub fn GetLogger() -> &'static ContextLogger {
 	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
 }
 
-/// Initialize the global context logger
+/// Build, initialize and store the global logger with the given output
+/// flags and optional file path.
+///
+/// # Errors
+///
+/// Returns the error from `ContextLogger::Initialize`.
+///
+/// # Panics
+///
+/// Panics when `Initialize` installs a subscriber while another global
+/// subscriber is already set.
 pub fn InitializeLogger(
 	json_output:bool,
 
@@ -332,7 +397,18 @@ pub fn InitializeLogger(
 	Ok(())
 }
 
-/// Initialize the global context logger with rotation
+/// Build a logger with validated rotation and optional sensitive-data
+/// configuration, initialize it and store it globally.
+///
+/// # Errors
+///
+/// Returns an error from `WithRotation`, `WithSensitiveFilter` or
+/// `Initialize`.
+///
+/// # Panics
+///
+/// Panics when `Initialize` installs a subscriber while another global
+/// subscriber is already set.
 pub fn InitializeLoggerWithRotation(
 	json_output:bool,
 

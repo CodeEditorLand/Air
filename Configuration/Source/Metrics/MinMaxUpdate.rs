@@ -1,18 +1,27 @@
 //! # Metrics::MinMaxUpdate: update a min/max pair
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Updates a minimum and a maximum from one observation, using atomics rather
-//! than a lock.
+//! - `MinMaxUpdate(<Min>, <Max>, <Value>)`: lowers `Min` when `<Value>` is
+//!   below it, else raises `Max` when `<Value>` is above it, else leaves both
+//!   unchanged.
+//! - `MUST` write each extreme with a `compare_exchange_weak` retry loop
+//!   (mechanism: `match` on the exchange result).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unsynchronised write: both extremes are `AtomicU64`, so the helper
-//!   updates them without a lock and without a torn 64-bit read.
+//! - Only one extreme is updated per call: a value below `Min` never raises
+//!   `Max`, and a value above `Max` never lowers `Min` (`else if`).
+//! - A value equal to the current `Min` or `Max` is ignored.
+//! - `Relaxed` ordering is used on every load and exchange; no ordering is
+//!   provided to other threads.
+//! - A reader loading `Min` and `Max` separately can observe values from
+//!   different instants.
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Helper function to update min/max values atomically
+/// Lower `MinMetric` or raise `MaxMetric` to `Value` with `Relaxed` CAS
+/// retry loops; leaves both unchanged when `Value` is inside the range.
 pub(crate) fn MinMaxUpdate(
 	MinMetric:&AtomicU64,
 

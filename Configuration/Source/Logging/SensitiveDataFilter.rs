@@ -1,15 +1,25 @@
 //! # Air::Logging::SensitiveDataFilter: log sanitization
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The regex-based redaction filter for log output: default patterns for
-//! password/token/secret/api-key/Bearer/credential values, plus custom
-//! patterns from `SensitiveDataConfig`, with an enabled switch.
+//! - `SensitiveDataFilter { enabled, patterns }`: regex redaction filter with
+//!   six built-in patterns for password, token, secret, api/private key,
+//!   `Authorization: Bearer` and credential values.
+//! - `SensitiveDataFilter::new(<Config>) -> Result<Self>`: applies `Enabled`,
+//!   clears the built-in patterns when `IncludeStandardPatterns` is `false`,
+//!   and appends each custom pattern that compiles.
+//! - `Filter(&self, <Input>) -> String`: returns `<Input>` unchanged when
+//!   disabled; otherwise replaces every pattern match with `[REDACTED]`.
+//! - `MUST` return `Ok` from `new` (mechanism: `match` on `Regex::new`); an
+//!   invalid custom pattern is logged on tag `air` and skipped.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: an invalid custom regex is skipped at construction rather
-//!   than panicking.
+//! - `new` never returns `Err`, although its signature is `Result`.
+//! - Redaction is pattern-based and can miss secrets that do not match one of
+//!   the configured patterns.
+//! - Patterns are applied in order; a later pattern can match text left by an
+//!   earlier replacement.
 
 use std::sync::Arc;
 
@@ -19,11 +29,13 @@ use crate::{
 	dev_log,
 };
 
-/// Sensitive data filter for log sanitization
+/// Regex redaction filter for log sanitization.
 #[derive(Debug, Clone)]
 pub struct SensitiveDataFilter {
+	/// When `false`, `Filter` returns its input unchanged.
 	enabled:bool,
 
+	/// Compiled patterns applied in order by `Filter`.
 	patterns:Vec<regex::Regex>,
 }
 
@@ -48,6 +60,10 @@ impl Default for SensitiveDataFilter {
 }
 
 impl SensitiveDataFilter {
+	/// Build a filter from `Config`; an invalid custom pattern is logged and
+	/// skipped.
+	///
+	/// Always returns `Ok`; the `Result` is part of the constructor signature.
 	pub fn new(Config:SensitiveDataConfig) -> Result<Self> {
 		let mut filter = Self::default();
 
@@ -77,7 +93,8 @@ impl SensitiveDataFilter {
 		Ok(filter)
 	}
 
-	/// Filter sensitive data from a string
+	/// Replace every match of each pattern with `[REDACTED]`; return `input`
+	/// unchanged when the filter is disabled.
 	pub fn Filter(&self, input:&str) -> String {
 		if !self.enabled {
 			return input.to_string();
