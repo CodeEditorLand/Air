@@ -35,9 +35,9 @@ path = "Configuration/Source/Binary.rs"
 
 [dependencies]
 Lexeme = { workspace = true }
-
 Connective = { workspace = true }
 Composite = { workspace = true }
+Console = { workspace = true }
 
 bbtree = { workspace = true }
 tokio = { workspace = true }

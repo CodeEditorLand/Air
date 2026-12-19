@@ -13,119 +13,11 @@
 //!
 //! - Output when `Trace` is unset: the daemon stays silent.
 
-use std::sync::{Mutex, OnceLock};
+use std::sync::OnceLock;
 
-static TagCache:OnceLock<Vec<String>> = OnceLock::new();
-
-static ShortMode:OnceLock<bool> = OnceLock::new();
-
-// ── Path alias ──────────────────────────────────────────────────────────
-// The app-data directory name is absurdly long. In short mode, alias it.
-static PrefixCache:OnceLock<Option<String>> = OnceLock::new();
-
-fn DetectAppDataPrefix() -> Option<String> {
-	// Match the bundle identifier pattern used by Air/Mountain
-	match std::env::var("HOME") {
-		Ok(Home) => {
-			let Base = format!("{}/Library/Application Support", Home);
-
-			match std::fs::read_dir(&Base) {
-				Ok(Entries) => {
-					for Entry in Entries.flatten() {
-						let Name = Entry.file_name();
-
-						let Name = Name.to_string_lossy();
-
-						if Name.starts_with("land.editor.")
-							&& Name.contains("mountain")
-						{
-							return Some(format!("{}/{}", Base, Name));
-						}
-					}
-				},
-
-				Err(_) => {},
-			}
-		},
-
-		Err(_) => {},
-	}
-
-	None
-}
-
-/// Get the app-data path prefix for aliasing (cached).
-pub fn AppDataPrefix() -> &'static Option<String> {
-	PrefixCache.get_or_init(DetectAppDataPrefix)
-}
-
-/// Replace the long app-data path with `$APP` in a string.
-pub fn AliasPath(Input:&str) -> String {
-	match AppDataPrefix() {
-		Some(Prefix) => Input.replace(Prefix.as_str(), "$APP"),
-
-		None => Input.to_string(),
-	}
-}
-
-// ── Dedup buffer ────────────────────────────────────────────────────────
-
-pub struct DedupState {
-	pub LastKey:String,
-
-	pub Count:u64,
-}
-
-pub static Dedup:Mutex<DedupState> =
-	Mutex::new(DedupState { Count:0, LastKey:String::new() });
-
-/// Flush the dedup buffer - prints the pending count if > 1.
-pub fn FlushDedup() {
-	match Dedup.lock() {
-		Ok(mut State) => {
-			if State.Count > 1 {
-				eprintln!("  (x{})", State.Count);
-			}
-
-			State.LastKey.clear();
-
-			State.Count = 0;
-		},
-
-		Err(_) => {},
-	}
-}
-
-// ── Tag resolution ──────────────────────────────────────────────────────
-
-fn EnabledTags() -> &'static Vec<String> {
-	TagCache.get_or_init(|| {
-		match std::env::var("Trace") {
-			Ok(Val) => {
-				Val.split(',').map(|S| S.trim().to_lowercase()).collect()
-			},
-			Err(_) => vec![],
-		}
-	})
-}
-
-/// Whether `Trace=short` is active.
-pub fn IsShort() -> bool {
-	*ShortMode.get_or_init(|| EnabledTags().iter().any(|T| T == "short"))
-}
-
-/// Check if a tag is enabled.
-pub fn IsEnabled(Tag:&str) -> bool {
-	let Tags = EnabledTags();
-
-	if Tags.is_empty() {
-		return false;
-	}
-
-	let Lower = Tag.to_lowercase();
-
-	Tags.iter().any(|T| T == "all" || T == "short" || T == Lower.as_str())
-}
+pub use Console::DevLog::{
+	AliasPath, AppDataPrefix, Dedup, DedupState, Fn, FlushDedup, IsEnabled, IsShort,
+};
 
 /// Log a tagged dev message. Only prints if the tag is enabled via
 /// Trace.
@@ -134,66 +26,9 @@ pub fn IsEnabled(Tag:&str) -> bool {
 /// lines.
 #[macro_export]
 macro_rules! dev_log {
-
 	($Tag:expr, $($Argument:tt)*) => {
-
 		if $crate::DevLog::IsEnabled($Tag) {
-
-			let RawMessage = format!($($Argument)*);
-
-			let TagUpper = $Tag.to_uppercase();
-
-			if $crate::DevLog::IsShort() {
-
-				let Aliased = $crate::DevLog::AliasPath(&RawMessage);
-
-				let Key = format!("{}:{}", TagUpper, Aliased);
-
-				let ShouldPrint = {
-
-					match $crate::DevLog::Dedup.lock() {
-	Ok(mut State) => {
-
-							if State.LastKey == Key {
-
-								State.Count += 1;
-
-								false
-							} else {
-
-								let PrevCount = State.Count;
-
-								let HadPrev = !State.LastKey.is_empty();
-
-								State.LastKey = Key;
-
-								State.Count = 1;
-
-								if HadPrev && PrevCount > 1 {
-
-									eprintln!("  (x{})", PrevCount);
-								}
-
-								true
-							}
-
-	},
-
-	Err(_) => {
-
-							true
-
-	}}
-				};
-
-				if ShouldPrint {
-
-					eprintln!("[DEV:{}] {}", TagUpper, Aliased);
-				}
-			} else {
-
-				eprintln!("[DEV:{}] {}", TagUpper, RawMessage);
-			}
+			$crate::DevLog::Fn($Tag, &format!($($Argument)*));
 		}
 	};
 }
