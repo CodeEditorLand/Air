@@ -54,17 +54,17 @@ impl PluginManager {
 	/// Create a new plugin manager
 	pub fn new(AirVersion:String) -> Self {
 		Self {
-			plugins:Arc::new(BBTreeMap::new()),
-
-			MessageQueue:Arc::new(RwLock::new(Vec::new())),
-
 			AirVersion,
 
 			EnableSandbox:true,
 
-			StartupTimeout:Duration::from_secs(30),
+			MessageQueue:Arc::new(RwLock::new(Vec::new())),
 
 			OperationTimeout:Duration::from_secs(60),
+
+			StartupTimeout:Duration::from_secs(30),
+
+			plugins:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -79,17 +79,17 @@ impl PluginManager {
 		OperationTimeoutSecs:u64,
 	) -> Self {
 		Self {
-			plugins:Arc::new(BBTreeMap::new()),
-
-			MessageQueue:Arc::new(RwLock::new(Vec::new())),
-
 			AirVersion,
 
 			EnableSandbox,
 
-			StartupTimeout:Duration::from_secs(StartupTimeoutSecs),
+			MessageQueue:Arc::new(RwLock::new(Vec::new())),
 
 			OperationTimeout:Duration::from_secs(OperationTimeoutSecs),
+
+			StartupTimeout:Duration::from_secs(StartupTimeoutSecs),
+
+			plugins:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -185,12 +185,12 @@ impl PluginManager {
 		let _ = self.plugins.insert(
 			metadata.id.clone(),
 			PluginRegistry {
-				plugin:plugin.clone(),
-				state:PluginState::Loaded,
-				StartedAt:None,
 				LoadedAt:Some(Utc::now()),
+				StartedAt:None,
 				error:None,
+				plugin:plugin.clone(),
 				sandbox,
+				state:PluginState::Loaded,
 			},
 		);
 
@@ -878,14 +878,14 @@ impl PluginManager {
 			let metadata = registry.plugin.metadata().clone();
 
 			result.push(PluginInfo {
-				id:id.clone(),
-				metadata,
-				state:registry.state,
 				UptimeSecs:registry
 					.StartedAt
 					.map(|t| (Utc::now() - t).num_seconds() as u64)
 					.unwrap_or(0),
 				error:registry.error.clone(),
+				id:id.clone(),
+				metadata,
+				state:registry.state,
 			});
 
 			std::ops::ControlFlow::Continue(())

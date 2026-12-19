@@ -100,32 +100,32 @@ impl MetricsCollector {
 		);
 
 		Ok(Self {
-			requests_total:Arc::new(AtomicU64::new(0)),
-			requests_successful:Arc::new(AtomicU64::new(0)),
-			requests_failed:Arc::new(AtomicU64::new(0)),
-			request_latency_sum_ms:Arc::new(AtomicU64::new(0)),
-			request_latency_count:Arc::new(AtomicU64::new(0)),
-			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
-			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
-			errors_total:Arc::new(AtomicU64::new(0)),
-			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
-			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
-			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
 			active_connections:Arc::new(AtomicU64::new(0)),
-			threads_active:Arc::new(AtomicU64::new(0)),
-			authentication_operations:Arc::new(AtomicU64::new(0)),
-			authentication_failures:Arc::new(AtomicU64::new(0)),
-			downloads_total:Arc::new(AtomicU64::new(0)),
-			downloads_completed:Arc::new(AtomicU64::new(0)),
-			downloads_failed:Arc::new(AtomicU64::new(0)),
-			downloads_bytes_total:Arc::new(AtomicU64::new(0)),
-			indexing_operations:Arc::new(AtomicU64::new(0)),
-			indexing_entries:Arc::new(AtomicI64::new(0)),
-			updates_checked:Arc::new(AtomicU64::new(0)),
-			updates_applied:Arc::new(AtomicU64::new(0)),
 			aggregator:Arc::new(std::sync::Mutex::new(
 				AggregationValidator::new(3600),
 			)),
+			authentication_failures:Arc::new(AtomicU64::new(0)),
+			authentication_operations:Arc::new(AtomicU64::new(0)),
+			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
+			downloads_bytes_total:Arc::new(AtomicU64::new(0)),
+			downloads_completed:Arc::new(AtomicU64::new(0)),
+			downloads_failed:Arc::new(AtomicU64::new(0)),
+			downloads_total:Arc::new(AtomicU64::new(0)),
+			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
+			errors_total:Arc::new(AtomicU64::new(0)),
+			indexing_entries:Arc::new(AtomicI64::new(0)),
+			indexing_operations:Arc::new(AtomicU64::new(0)),
+			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
+			request_latency_count:Arc::new(AtomicU64::new(0)),
+			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
+			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
+			request_latency_sum_ms:Arc::new(AtomicU64::new(0)),
+			requests_failed:Arc::new(AtomicU64::new(0)),
+			requests_successful:Arc::new(AtomicU64::new(0)),
+			requests_total:Arc::new(AtomicU64::new(0)),
+			threads_active:Arc::new(AtomicU64::new(0)),
+			updates_applied:Arc::new(AtomicU64::new(0)),
+			updates_checked:Arc::new(AtomicU64::new(0)),
 		})
 	}
 
@@ -530,37 +530,22 @@ impl MetricsCollector {
 			};
 
 		crate::Metrics::MetricsData::MetricsData {
-			timestamp:crate::Utility::CurrentTimestamp(),
-
-			requests_total:self.requests_total.load(Ordering::Relaxed),
-
-			requests_successful:self
-				.requests_successful
-				.load(Ordering::Relaxed),
-
-			requests_failed:self.requests_failed.load(Ordering::Relaxed),
-
-			errors_total:self.errors_total.load(Ordering::Relaxed),
-
-			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0)
-				as u64,
-
-			cpu_percent:self.cpu_usage_percent.load(Ordering::Relaxed) as f64
-				/ 100.0,
-
 			active_connections:self.active_connections.load(Ordering::Relaxed),
 
 			active_threads:self.threads_active.load(Ordering::Relaxed),
-
-			authentication_operations:self
-				.authentication_operations
-				.load(Ordering::Relaxed),
 
 			authentication_failures:self
 				.authentication_failures
 				.load(Ordering::Relaxed),
 
-			downloads_total:self.downloads_total.load(Ordering::Relaxed),
+			authentication_operations:self
+				.authentication_operations
+				.load(Ordering::Relaxed),
+
+			cpu_percent:self.cpu_usage_percent.load(Ordering::Relaxed) as f64
+				/ 100.0,
+
+			downloads_bytes:self.downloads_bytes_total.load(Ordering::Relaxed),
 
 			downloads_completed:self
 				.downloads_completed
@@ -568,26 +553,41 @@ impl MetricsCollector {
 
 			downloads_failed:self.downloads_failed.load(Ordering::Relaxed),
 
-			downloads_bytes:self.downloads_bytes_total.load(Ordering::Relaxed),
+			downloads_total:self.downloads_total.load(Ordering::Relaxed),
 
-			indexing_operations:self
-				.indexing_operations
-				.load(Ordering::Relaxed),
+			errors_total:self.errors_total.load(Ordering::Relaxed),
 
 			indexing_entries:self
 				.indexing_entries
 				.load(Ordering::Relaxed)
 				.max(0) as u64,
 
-			updates_checked:self.updates_checked.load(Ordering::Relaxed),
-
-			updates_applied:self.updates_applied.load(Ordering::Relaxed),
+			indexing_operations:self
+				.indexing_operations
+				.load(Ordering::Relaxed),
 
 			latency_avg_ms:latency_avg,
 
+			latency_max_ms:self.request_latency_max_ms.load(Ordering::Relaxed),
+
 			latency_min_ms:self.request_latency_min_ms.load(Ordering::Relaxed),
 
-			latency_max_ms:self.request_latency_max_ms.load(Ordering::Relaxed),
+			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0)
+				as u64,
+
+			requests_failed:self.requests_failed.load(Ordering::Relaxed),
+
+			requests_successful:self
+				.requests_successful
+				.load(Ordering::Relaxed),
+
+			requests_total:self.requests_total.load(Ordering::Relaxed),
+
+			timestamp:crate::Utility::CurrentTimestamp(),
+
+			updates_applied:self.updates_applied.load(Ordering::Relaxed),
+
+			updates_checked:self.updates_checked.load(Ordering::Relaxed),
 		}
 	}
 
@@ -643,55 +643,55 @@ impl MetricsCollector {
 impl Default for MetricsCollector {
 	fn default() -> Self {
 		Self {
-			requests_total:Arc::new(AtomicU64::new(0)),
-
-			requests_successful:Arc::new(AtomicU64::new(0)),
-
-			requests_failed:Arc::new(AtomicU64::new(0)),
-
-			request_latency_sum_ms:Arc::new(AtomicU64::new(0)),
-
-			request_latency_count:Arc::new(AtomicU64::new(0)),
-
-			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
-
-			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
-
-			errors_total:Arc::new(AtomicU64::new(0)),
-
-			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
-
-			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
-
-			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
-
 			active_connections:Arc::new(AtomicU64::new(0)),
 
-			threads_active:Arc::new(AtomicU64::new(0)),
-
-			authentication_operations:Arc::new(AtomicU64::new(0)),
+			aggregator:Arc::new(std::sync::Mutex::new(
+				AggregationValidator::new(3600),
+			)),
 
 			authentication_failures:Arc::new(AtomicU64::new(0)),
 
-			downloads_total:Arc::new(AtomicU64::new(0)),
+			authentication_operations:Arc::new(AtomicU64::new(0)),
+
+			cpu_usage_percent:Arc::new(AtomicU64::new(0)),
+
+			downloads_bytes_total:Arc::new(AtomicU64::new(0)),
 
 			downloads_completed:Arc::new(AtomicU64::new(0)),
 
 			downloads_failed:Arc::new(AtomicU64::new(0)),
 
-			downloads_bytes_total:Arc::new(AtomicU64::new(0)),
+			downloads_total:Arc::new(AtomicU64::new(0)),
 
-			indexing_operations:Arc::new(AtomicU64::new(0)),
+			errors_by_type:Arc::new(bbtree::BBTreeMap::new()),
+
+			errors_total:Arc::new(AtomicU64::new(0)),
 
 			indexing_entries:Arc::new(AtomicI64::new(0)),
 
-			updates_checked:Arc::new(AtomicU64::new(0)),
+			indexing_operations:Arc::new(AtomicU64::new(0)),
+
+			memory_usage_bytes:Arc::new(AtomicI64::new(0)),
+
+			request_latency_count:Arc::new(AtomicU64::new(0)),
+
+			request_latency_max_ms:Arc::new(AtomicU64::new(0)),
+
+			request_latency_min_ms:Arc::new(AtomicU64::new(u64::MAX)),
+
+			request_latency_sum_ms:Arc::new(AtomicU64::new(0)),
+
+			requests_failed:Arc::new(AtomicU64::new(0)),
+
+			requests_successful:Arc::new(AtomicU64::new(0)),
+
+			requests_total:Arc::new(AtomicU64::new(0)),
+
+			threads_active:Arc::new(AtomicU64::new(0)),
 
 			updates_applied:Arc::new(AtomicU64::new(0)),
 
-			aggregator:Arc::new(std::sync::Mutex::new(
-				AggregationValidator::new(3600),
-			)),
+			updates_checked:Arc::new(AtomicU64::new(0)),
 		}
 	}
 }

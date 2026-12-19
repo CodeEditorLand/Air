@@ -52,13 +52,13 @@ impl HealthCheckResponse {
 		Self {
 			OverallStatus,
 
-			ServiceHealth,
-
-			Statistics,
-
 			PerformanceIndicators:PerformanceIndicators::default(),
 
 			ResourceWarnings:Vec::new(),
+
+			ServiceHealth,
+
+			Statistics,
 
 			Timestamp:Utility::CurrentTimestamp(),
 		}

@@ -56,21 +56,21 @@ impl CircuitBreaker {
 		let (EventTx, _) = broadcast::channel(1000);
 
 		Self {
+			Config,
+
+			EventTx:Arc::new(EventTx),
+
+			FailureCount:Arc::new(AtomicU32::new(0)),
+
+			LastFailureTime:Arc::new(RwLock::new(None)),
+
 			Name:name.clone(),
 
 			State:Arc::new(RwLock::new(CircuitState::Closed)),
 
-			Config,
-
-			FailureCount:Arc::new(AtomicU32::new(0)),
+			StateTransitionCounter:Arc::new(AtomicU32::new(0)),
 
 			SuccessCount:Arc::new(AtomicU32::new(0)),
-
-			LastFailureTime:Arc::new(RwLock::new(None)),
-
-			EventTx:Arc::new(EventTx),
-
-			StateTransitionCounter:Arc::new(AtomicU32::new(0)),
 		}
 	}
 
@@ -179,15 +179,15 @@ impl CircuitBreaker {
 
 		// Publish state transition event
 		let event = CircuitEvent {
-			name:self.Name.clone(),
-
 			FromState:CurrentState,
 
 			ToState:NewState,
 
-			timestamp:crate::Utility::CurrentTimestamp(),
+			name:self.Name.clone(),
 
 			reason:reason.to_string(),
+
+			timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		let _ = self.EventTx.send(event);
@@ -334,19 +334,19 @@ impl CircuitBreaker {
 	/// Get circuit breaker statistics for metrics
 	pub async fn GetStatistics(&self) -> CircuitStatistics {
 		CircuitStatistics {
+			Failures:self.FailureCount.load(Ordering::Acquire),
+
+			LastFailureTime:*self.LastFailureTime.read().await,
+
 			Name:self.Name.clone(),
 
 			State:self.GetState().await,
-
-			Failures:self.FailureCount.load(Ordering::Acquire),
-
-			Successes:self.SuccessCount.load(Ordering::Acquire),
 
 			StateTransitions:self
 				.StateTransitionCounter
 				.load(Ordering::Acquire),
 
-			LastFailureTime:*self.LastFailureTime.read().await,
+			Successes:self.SuccessCount.load(Ordering::Acquire),
 		}
 	}
 
@@ -371,21 +371,21 @@ impl CircuitBreaker {
 impl Clone for CircuitBreaker {
 	fn clone(&self) -> Self {
 		Self {
+			Config:self.Config.clone(),
+
+			EventTx:self.EventTx.clone(),
+
+			FailureCount:self.FailureCount.clone(),
+
+			LastFailureTime:self.LastFailureTime.clone(),
+
 			Name:self.Name.clone(),
 
 			State:self.State.clone(),
 
-			Config:self.Config.clone(),
-
-			FailureCount:self.FailureCount.clone(),
+			StateTransitionCounter:self.StateTransitionCounter.clone(),
 
 			SuccessCount:self.SuccessCount.clone(),
-
-			LastFailureTime:self.LastFailureTime.clone(),
-
-			EventTx:self.EventTx.clone(),
-
-			StateTransitionCounter:self.StateTransitionCounter.clone(),
 		}
 	}
 }

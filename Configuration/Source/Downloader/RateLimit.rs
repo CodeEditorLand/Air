@@ -43,13 +43,13 @@ impl TokenBucket {
 		let capacity = refill_rate * capacity_factor;
 
 		Self {
-			tokens:capacity,
-
 			capacity,
+
+			last_refill:Instant::now(),
 
 			refill_rate,
 
-			last_refill:Instant::now(),
+			tokens:capacity,
 		}
 	}
 

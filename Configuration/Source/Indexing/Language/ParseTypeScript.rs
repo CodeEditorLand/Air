@@ -73,15 +73,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 				match line.find("class") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Class,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Class,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -106,15 +106,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 				match line.find("interface") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Interface,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Interface,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -140,15 +140,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 				match line.find("type") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::TypeParameter,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::TypeParameter,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -173,15 +173,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 				match line.find("enum") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Enum,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Enum,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -204,15 +204,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 					match line.find("function") {
 						Some(col) => {
 							symbols.push(SymbolInfo {
-								name:name.to_string(),
-								kind:SymbolKind::Function,
-								line:line_num,
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
 									file_path.display(),
 									name
 								),
+								kind:SymbolKind::Function,
+								line:line_num,
+								name:name.to_string(),
 							});
 						},
 
@@ -254,15 +254,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 					&& func_name != "var"
 				{
 					symbols.push(SymbolInfo {
-						name:func_name.to_string(),
-						kind:SymbolKind::Function,
-						line:line_num,
 						column:col as u32,
 						full_path:format!(
 							"{}::{}",
 							file_path.display(),
 							func_name
 						),
+						kind:SymbolKind::Function,
+						line:line_num,
+						name:func_name.to_string(),
 					});
 				}
 			},
@@ -298,15 +298,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 					match line.find(kw) {
 						Some(col) => {
 							symbols.push(SymbolInfo {
-								name:name.to_string(),
-								kind,
-								line:line_num,
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
 									file_path.display(),
 									name
 								),
+								kind,
+								line:line_num,
+								name:name.to_string(),
 							});
 						},
 
@@ -332,15 +332,15 @@ fn ExtractTypeScriptSymbolsFromLine(
 				match line.find("namespace") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Namespace,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Namespace,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 

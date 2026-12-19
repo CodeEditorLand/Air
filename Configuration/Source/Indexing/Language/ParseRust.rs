@@ -69,15 +69,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("struct") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Struct,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Struct,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -102,15 +102,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("impl") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Method,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Method,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -135,15 +135,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("fn") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Function,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Function,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -168,15 +168,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("mod") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Module,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Module,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -201,15 +201,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("enum") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Enum,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Enum,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -234,15 +234,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("trait") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::Interface,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::Interface,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -268,15 +268,15 @@ fn ExtractRustSymbolsFromLine(
 				match line.find("type") {
 					Some(col) => {
 						symbols.push(SymbolInfo {
-							name:name.to_string(),
-							kind:SymbolKind::TypeParameter,
-							line:line_num,
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
 								file_path.display(),
 								name
 							),
+							kind:SymbolKind::TypeParameter,
+							line:line_num,
+							name:name.to_string(),
 						});
 					},
 
@@ -302,15 +302,15 @@ fn ExtractRustSymbolsFromLine(
 					match line.find("const") {
 						Some(col) => {
 							symbols.push(SymbolInfo {
-								name:name.to_string(),
-								kind:SymbolKind::Constant,
-								line:line_num,
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
 									file_path.display(),
 									name
 								),
+								kind:SymbolKind::Constant,
+								line:line_num,
+								name:name.to_string(),
 							});
 						},
 
@@ -337,15 +337,15 @@ fn ExtractRustSymbolsFromLine(
 					match line.find("static") {
 						Some(col) => {
 							symbols.push(SymbolInfo {
-								name:name.to_string(),
-								kind:SymbolKind::Variable,
-								line:line_num,
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
 									file_path.display(),
 									name
 								),
+								kind:SymbolKind::Variable,
+								line:line_num,
+								name:name.to_string(),
 							});
 						},
 

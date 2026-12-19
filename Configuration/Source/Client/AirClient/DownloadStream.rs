@@ -33,11 +33,11 @@ impl Struct {
 		match futures_util::stream::StreamExt::next(&mut self.inner).await {
 			Some(Ok(Response)) => {
 				Some(Ok(DownloadStreamChunk::Struct {
-					data:Response.chunk,
-					total_size:Response.total_size,
-					downloaded:Response.downloaded,
 					completed:Response.completed,
+					data:Response.chunk,
+					downloaded:Response.downloaded,
 					error:Response.error,
+					total_size:Response.total_size,
 				}))
 			},
 

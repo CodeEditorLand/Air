@@ -598,39 +598,39 @@ impl ConfigHotReload {
 		let manager = Self {
 			active_config:Arc::new(RwLock::new(initial_config.clone())),
 
-			previous_config:Arc::new(RwLock::new(None)),
+			auto_rollback_enabled:Arc::new(RwLock::new(true)),
 
-			last_config_hash:Arc::new(RwLock::new(None)),
-
-			config_path,
-
-			watcher:None,
+			change_history:Arc::new(RwLock::new(Vec::new())),
 
 			change_sender,
 
-			reload_tx,
+			config_path,
 
-			change_history:Arc::new(RwLock::new(Vec::new())),
+			debounce_delay:Duration::from_millis(500),
+
+			enabled:Arc::new(RwLock::new(true)),
+
+			last_change_time:Arc::new(RwLock::new(None)),
+
+			last_config_hash:Arc::new(RwLock::new(None)),
 
 			last_reload:Arc::new(RwLock::new(None)),
 
 			last_reload_duration:Arc::new(RwLock::new(None)),
 
-			enabled:Arc::new(RwLock::new(true)),
+			max_retries:3,
 
-			debounce_delay:Duration::from_millis(500),
+			previous_config:Arc::new(RwLock::new(None)),
 
-			last_change_time:Arc::new(RwLock::new(None)),
+			reload_tx,
+
+			retry_delay:Duration::from_secs(1),
 
 			stats:Arc::new(RwLock::new(ReloadStats::default())),
 
 			validators:Arc::new(RwLock::new(Self::DefaultValidators())),
 
-			max_retries:3,
-
-			retry_delay:Duration::from_secs(1),
-
-			auto_rollback_enabled:Arc::new(RwLock::new(true)),
+			watcher:None,
 		};
 
 		// Initialize last config hash
@@ -1005,15 +1005,15 @@ impl ConfigHotReload {
 		let changes = self.ComputeChanges(&old_config, &new_config);
 
 		let record = ConfigChangeRecord {
-			timestamp:Utc::now(),
-
 			changes:changes.clone(),
-
-			validated:true,
 
 			reason:"Reload".to_string(),
 
 			rollback_performed:false,
+
+			timestamp:Utc::now(),
+
+			validated:true,
 		};
 
 		let mut history = self.change_history.write().await;
@@ -1031,15 +1031,15 @@ impl ConfigHotReload {
 
 		// Send change notification
 		let event = ConfigChangeEvent {
-			timestamp:Utc::now(),
-
-			old_config_hash:current_hash,
+			changes,
 
 			new_config_hash:new_hash,
 
-			changes,
+			old_config_hash:current_hash,
 
 			success:true,
+
+			timestamp:Utc::now(),
 		};
 
 		let _ = self.change_sender.send(event);
@@ -1150,15 +1150,15 @@ impl ConfigHotReload {
 
 		// Record rollback
 		let record = ConfigChangeRecord {
-			timestamp:Utc::now(),
-
 			changes:vec![],
-
-			validated:true,
 
 			reason:"Rollback".to_string(),
 
 			rollback_performed:true,
+
+			timestamp:Utc::now(),
+
+			validated:true,
 		};
 
 		{
@@ -1171,15 +1171,15 @@ impl ConfigHotReload {
 
 		// Send change notification
 		let event = ConfigChangeEvent {
-			timestamp:Utc::now(),
-
-			old_config_hash:old_hash,
+			changes:vec![],
 
 			new_config_hash:new_hash,
 
-			changes:vec![],
+			old_config_hash:old_hash,
 
 			success:true,
+
+			timestamp:Utc::now(),
 		};
 
 		let _ = self.change_sender.send(event);
@@ -1450,9 +1450,9 @@ impl ConfigHotReload {
 
 						None => {
 							changes.push(ConfigChange {
-								path:new_prefix,
-								old_value:serde_json::Value::Null,
 								new_value:new_val.clone(),
+								old_value:serde_json::Value::Null,
+								path:new_prefix,
 							});
 						},
 					}
@@ -1461,9 +1461,9 @@ impl ConfigHotReload {
 
 			(old_val, new_val) if old_val != new_val => {
 				changes.push(ConfigChange {
-					path:prefix.to_string(),
-					old_value:old_val.clone(),
 					new_value:new_val.clone(),
+					old_value:old_val.clone(),
+					path:prefix.to_string(),
 				});
 			},
 

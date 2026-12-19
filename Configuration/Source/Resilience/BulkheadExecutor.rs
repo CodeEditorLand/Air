@@ -49,21 +49,21 @@ impl BulkheadExecutor {
 	/// Create a new bulkhead executor with metrics tracking
 	pub fn new(name:String, config:BulkheadConfig) -> Self {
 		Self {
+			config,
+
+			current_requests:Arc::new(AtomicU32::new(0)),
+
 			name:name.clone(),
+
+			queue_size:Arc::new(AtomicU32::new(0)),
 
 			semaphore:Arc::new(tokio::sync::Semaphore::new(
 				config.max_concurrent,
 			)),
 
-			config,
-
-			current_requests:Arc::new(AtomicU32::new(0)),
-
-			queue_size:Arc::new(AtomicU32::new(0)),
+			total_completed:Arc::new(AtomicU64::new(0)),
 
 			total_rejected:Arc::new(AtomicU64::new(0)),
-
-			total_completed:Arc::new(AtomicU64::new(0)),
 
 			total_timed_out:Arc::new(AtomicU64::new(0)),
 		}
@@ -199,8 +199,6 @@ impl BulkheadExecutor {
 	/// Get bulkhead statistics for metrics
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {
 		BulkheadStatistics {
-			name:self.name.clone(),
-
 			current_concurrent:self.current_requests.load(Ordering::Acquire),
 
 			current_queue:self.queue_size.load(Ordering::Acquire),
@@ -209,9 +207,11 @@ impl BulkheadExecutor {
 
 			max_queue:self.config.max_queue,
 
-			total_rejected:self.total_rejected.load(Ordering::Relaxed),
+			name:self.name.clone(),
 
 			total_completed:self.total_completed.load(Ordering::Relaxed),
+
+			total_rejected:self.total_rejected.load(Ordering::Relaxed),
 
 			total_timed_out:self.total_timed_out.load(Ordering::Relaxed),
 		}
@@ -232,19 +232,19 @@ impl BulkheadExecutor {
 impl Clone for BulkheadExecutor {
 	fn clone(&self) -> Self {
 		Self {
-			name:self.name.clone(),
-
-			semaphore:self.semaphore.clone(),
-
 			config:self.config.clone(),
 
 			current_requests:self.current_requests.clone(),
 
+			name:self.name.clone(),
+
 			queue_size:self.queue_size.clone(),
 
-			total_rejected:self.total_rejected.clone(),
+			semaphore:self.semaphore.clone(),
 
 			total_completed:self.total_completed.clone(),
+
+			total_rejected:self.total_rejected.clone(),
 
 			total_timed_out:self.total_timed_out.clone(),
 		}

@@ -49,9 +49,9 @@ impl AirCompat {
 	/// stored in `MethodName`.
 	pub fn Timeout(Message:impl Into<String>) -> VineError {
 		VineError::RequestTimeout {
-			SideCarIdentifier:"unknown".to_string(),
-
 			MethodName:Message.into(),
+
+			SideCarIdentifier:"unknown".to_string(),
 
 			TimeoutMilliseconds:0,
 		}

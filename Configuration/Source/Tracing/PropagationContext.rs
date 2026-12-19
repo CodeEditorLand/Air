@@ -59,7 +59,7 @@ pub async fn CreatePropagationContext(
 
 	let CorrelationID = crate::Utility::GenerateRequestID();
 
-	PropagationContext { TraceID, SpanID, CorrelationID, ParentSpanID }
+	PropagationContext { CorrelationID, ParentSpanID, SpanID, TraceID }
 }
 
 /// Create a W3C trace context header from propagation context

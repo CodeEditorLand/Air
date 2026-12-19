@@ -28,9 +28,9 @@ pub struct SensitiveDataConfig {
 impl Default for SensitiveDataConfig {
 	fn default() -> Self {
 		Self {
-			Enabled:true,
-
 			CustomPatterns:Vec::new(),
+
+			Enabled:true,
 
 			IncludeStandardPatterns:true,
 		}

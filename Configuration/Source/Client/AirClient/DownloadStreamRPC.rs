@@ -50,9 +50,9 @@ impl AirClient {
 
 		match ClientGuard
 			.download_stream(Request::new(DownloadStreamRequest {
+				headers,
 				request_id,
 				url,
-				headers,
 			}))
 			.await
 		{

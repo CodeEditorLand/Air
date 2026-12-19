@@ -124,9 +124,9 @@ pub fn FindSymbolsInRange(
 /// Create symbol summary statistics
 pub fn GetSymbolStatistics(symbols:&[SymbolInfo]) -> SymbolStatistics {
 	let mut stats = SymbolStatistics {
-		total:symbols.len(),
-
 		by_kind:std::collections::HashMap::new(),
+
+		total:symbols.len(),
 	};
 
 	for symbol in symbols {

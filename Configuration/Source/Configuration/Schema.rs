@@ -21,170 +21,170 @@ use serde_json::{Value as JSONValue, json};
 pub fn GenerateSchema() -> JSONValue {
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",
-		"title": "Air Configuration Schema",
 		"description": "Configuration schema for Air daemon",
-		"type": "object",
-		"required": ["SchemaVersion", "profile"],
 		"properties": {
 			"SchemaVersion": {
-				"type": "string",
 				"description": "Configuration schema version for migration tracking",
-				"pattern": "^\\d+\\.\\d+\\.\\d+$"
+				"pattern": "^\\d+\\.\\d+\\.\\d+$",
+				"type": "string"
 			},
-			"profile": {
-				"type": "string",
-				"description": "Profile name (dev, staging, prod, custom)",
-				"enum": ["dev", "staging", "prod", "custom"]
+			"authentication": {
+				"description": "Authentication configuration",
+				"properties": {
+					"CredentialsPath": {"type": "string"},
+					"MaxSessions": {
+						"maximum": 1000,
+						"minimum": 1,
+						"type": "integer"
+					},
+					"TokenExpirationHours": {
+						"maximum": 8760,
+						"minimum": 1,
+						"type": "integer"
+					},
+					"enabled": {"type": "boolean"}
+				},
+				"type": "object"
+			},
+			"downloader": {
+				"properties": {
+					"CacheDirectory": {"type": "string"},
+					"DownloadTimeoutSecs": {
+						"maximum": 3600,
+						"minimum": 10,
+						"type": "integer"
+					},
+					"MaxConcurrentDownloads": {
+						"maximum": 50,
+						"minimum": 1,
+						"type": "integer"
+					},
+					"MaxRetries": {
+						"maximum": 10,
+						"minimum": 0,
+						"type": "integer"
+					},
+					"enabled": {"type": "boolean"}
+				},
+				"type": "object"
 			},
 			"grpc": {
-				"type": "object",
 				"description": "gRPC server configuration",
 				"properties": {
 					"BindAddress": {
-						"type": "string",
 						"description": "gRPC server bind address",
-						"format": "hostname-port"
+						"format": "hostname-port",
+						"type": "string"
 					},
 					"MaxConnections": {
-						"type": "integer",
+						"maximum": 10000,
 						"minimum": 10,
-						"maximum": 10000
+						"type": "integer"
 					},
 					"RequestTimeoutSecs": {
-						"type": "integer",
+						"maximum": 3600,
 						"minimum": 1,
-						"maximum": 3600
+						"type": "integer"
 					}
-				}
-			},
-			"authentication": {
-				"type": "object",
-				"description": "Authentication configuration",
-				"properties": {
-					"enabled": {"type": "boolean"},
-					"CredentialsPath": {"type": "string"},
-					"TokenExpirationHours": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 8760
-					},
-					"MaxSessions": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 1000
-					}
-				}
-			},
-			"updates": {
-				"type": "object",
-				"properties": {
-					"enabled": {"type": "boolean"},
-					"CheckIntervalHours": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 168
-					},
-					"UpdateServerUrl": {
-						"type": "string",
-						"pattern": "^https://"
-					},
-					"AutoDownload": {"type": "boolean"},
-					"AutoInstall": {"type": "boolean"},
-					"channel": {
-						"type": "string",
-						"enum": ["stable", "insiders", "preview"]
-					}
-				}
-			},
-			"downloader": {
-				"type": "object",
-				"properties": {
-					"enabled": {"type": "boolean"},
-					"MaxConcurrentDownloads": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 50
-					},
-					"DownloadTimeoutSecs": {
-						"type": "integer",
-						"minimum": 10,
-						"maximum": 3600
-					},
-					"MaxRetries": {
-						"type": "integer",
-						"minimum": 0,
-						"maximum": 10
-					},
-					"CacheDirectory": {"type": "string"}
-				}
+				},
+				"type": "object"
 			},
 			"indexing": {
-				"type": "object",
 				"properties": {
-					"enabled": {"type": "boolean"},
-					"MaxFileSizeMb": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 1024
-					},
 					"FileTypes": {
-						"type": "array",
-						"items": {"type": "string"}
+						"items": {"type": "string"},
+						"type": "array"
+					},
+					"IndexDirectory": {"type": "string"},
+					"MaxFileSizeMb": {
+						"maximum": 1024,
+						"minimum": 1,
+						"type": "integer"
 					},
 					"UpdateIntervalMinutes": {
-						"type": "integer",
+						"maximum": 1440,
 						"minimum": 1,
-						"maximum": 1440
+						"type": "integer"
 					},
-					"IndexDirectory": {"type": "string"}
-				}
+					"enabled": {"type": "boolean"}
+				},
+				"type": "object"
 			},
 			"logging": {
-				"type": "object",
 				"properties": {
-					"level": {
-						"type": "string",
-						"enum": ["trace", "debug", "info", "warn", "error"]
-					},
-					"FilePath": {"type": ["string", "null"]},
 					"ConsoleEnabled": {"type": "boolean"},
+					"FilePath": {"type": ["string", "null"]},
 					"MaxFileSizeMb": {
-						"type": "integer",
+						"maximum": 1000,
 						"minimum": 1,
-						"maximum": 1000
+						"type": "integer"
 					},
 					"MaxFiles": {
-						"type": "integer",
+						"maximum": 50,
 						"minimum": 1,
-						"maximum": 50
+						"type": "integer"
+					},
+					"level": {
+						"enum": ["trace", "debug", "info", "warn", "error"],
+						"type": "string"
 					}
-				}
+				},
+				"type": "object"
 			},
 			"performance": {
-				"type": "object",
 				"properties": {
-					"MemoryLimitMb": {
-						"type": "integer",
-						"minimum": 64,
-						"maximum": 16384
+					"BackgroundTaskIntervalSecs": {
+						"maximum": 3600,
+						"minimum": 1,
+						"type": "integer"
 					},
 					"CPULimitPercent": {
-						"type": "integer",
+						"maximum": 100,
 						"minimum": 10,
-						"maximum": 100
+						"type": "integer"
 					},
 					"DiskLimitMb": {
-						"type": "integer",
+						"maximum": 102400,
 						"minimum": 100,
-						"maximum": 102400
+						"type": "integer"
 					},
-					"BackgroundTaskIntervalSecs": {
-						"type": "integer",
-						"minimum": 1,
-						"maximum": 3600
+					"MemoryLimitMb": {
+						"maximum": 16384,
+						"minimum": 64,
+						"type": "integer"
 					}
-				}
+				},
+				"type": "object"
+			},
+			"profile": {
+				"description": "Profile name (dev, staging, prod, custom)",
+				"enum": ["dev", "staging", "prod", "custom"],
+				"type": "string"
+			},
+			"updates": {
+				"properties": {
+					"AutoDownload": {"type": "boolean"},
+					"AutoInstall": {"type": "boolean"},
+					"CheckIntervalHours": {
+						"maximum": 168,
+						"minimum": 1,
+						"type": "integer"
+					},
+					"UpdateServerUrl": {
+						"pattern": "^https://",
+						"type": "string"
+					},
+					"channel": {
+						"enum": ["stable", "insiders", "preview"],
+						"type": "string"
+					},
+					"enabled": {"type": "boolean"}
+				},
+				"type": "object"
 			}
-		}
+		},
+		"required": ["SchemaVersion", "profile"],
+		"title": "Air Configuration Schema",
+		"type": "object"
 	})
 }

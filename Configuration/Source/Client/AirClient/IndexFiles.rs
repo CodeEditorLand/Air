@@ -53,15 +53,15 @@ impl AirClient {
 
 		match ClientGuard
 			.index_files(Request::new(IndexRequest {
-				request_id,
+				exclude_patterns,
+
+				max_depth,
 
 				path,
 
 				patterns,
 
-				exclude_patterns,
-
-				max_depth,
+				request_id,
 			}))
 			.await
 		{

@@ -51,9 +51,9 @@ impl TraceGenerator {
 	/// Create a new trace generator with default sampling
 	pub fn new() -> Self {
 		Self {
-			trace_spans:Arc::new(BBTreeMap::new()),
-
 			sampling_config:Arc::new(RwLock::new(SamplingConfig::default())),
+
+			trace_spans:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -64,8 +64,8 @@ impl TraceGenerator {
 		})?;
 
 		Ok(Self {
-			trace_spans:Arc::new(BBTreeMap::new()),
 			sampling_config:Arc::new(RwLock::new(sampling_config)),
+			trace_spans:Arc::new(BBTreeMap::new()),
 		})
 	}
 
@@ -152,10 +152,10 @@ impl TraceGenerator {
 		}
 
 		Ok(PropagationContext {
-			TraceID:trace_id,
-			SpanID:Self::GenerateSpanID(),
 			CorrelationID:crate::Utility::GenerateRequestID(),
 			ParentSpanID:parent_span_id,
+			SpanID:Self::GenerateSpanID(),
+			TraceID:trace_id,
 		})
 	}
 
@@ -176,27 +176,27 @@ impl TraceGenerator {
 		let operation_name = operation_name.into();
 
 		let span = TraceSpan {
-			span_id:span_id.clone(),
+			attributes:A!(attributes |> Default),
 
-			trace_id:trace_id.clone(),
-
-			parent_span_id:parent_span_id.clone(),
-
-			operation_name:operation_name.clone(),
-
-			start_time:crate::Utility::CurrentTimestamp(),
+			duration_ms:None,
 
 			end_time:None,
 
-			status:SpanStatus::Started,
-
-			attributes:A!(attributes |> Default),
+			error:None,
 
 			events:Vec::new(),
 
-			error:None,
+			operation_name:operation_name.clone(),
 
-			duration_ms:None,
+			parent_span_id:parent_span_id.clone(),
+
+			span_id:span_id.clone(),
+
+			start_time:crate::Utility::CurrentTimestamp(),
+
+			status:SpanStatus::Started,
+
+			trace_id:trace_id.clone(),
 		};
 
 		let mut trace_span_count = 0usize;
@@ -244,11 +244,11 @@ impl TraceGenerator {
 		attributes:HashMap<String, String>,
 	) -> Result<()> {
 		let event = SpanEvent {
-			timestamp:crate::Utility::CurrentTimestamp(),
+			attributes:self.SanitizeAttributes(attributes),
 
 			name:event_name.into(),
 
-			attributes:self.SanitizeAttributes(attributes),
+			timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		match self.trace_spans.update(span_id, |_, span| {
@@ -408,14 +408,14 @@ impl TraceGenerator {
 		let end_time = trace_spans.iter().filter_map(|s| s.end_time).max();
 
 		Ok(TraceMetadata {
-			trace_id:trace_id.to_string(),
-			root_span_id:root_span.span_id.clone(),
-			total_spans:trace_spans.len(),
-			root_operation:root_span.operation_name.clone(),
-			start_time:root_span.start_time,
 			end_time,
-			total_duration_ms,
+			root_operation:root_span.operation_name.clone(),
+			root_span_id:root_span.span_id.clone(),
+			start_time:root_span.start_time,
 			status,
+			total_duration_ms,
+			total_spans:trace_spans.len(),
+			trace_id:trace_id.to_string(),
 		})
 	}
 
@@ -505,15 +505,15 @@ impl TraceGenerator {
 		});
 
 		TraceStatistics {
-			total_traces:trace_ids.len() as u64,
-
-			total_spans,
-
 			completed_spans,
 
 			failed_spans,
 
 			in_progress_spans,
+
+			total_spans,
+
+			total_traces:trace_ids.len() as u64,
 		}
 	}
 

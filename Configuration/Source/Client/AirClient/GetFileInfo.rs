@@ -40,7 +40,7 @@ impl AirClient {
 		let mut ClientGuard = Client.lock().await;
 
 		match ClientGuard
-			.get_file_info(Request::new(FileInfoRequest { request_id, path }))
+			.get_file_info(Request::new(FileInfoRequest { path, request_id }))
 			.await
 		{
 			Ok(Response) => {
@@ -54,11 +54,11 @@ impl AirClient {
 				);
 
 				Ok(ExtendedFileInfo::Struct {
-					exists:Response.exists,
-					size:Response.size,
-					mime_type:Response.mime_type,
 					checksum:Response.checksum,
+					exists:Response.exists,
+					mime_type:Response.mime_type,
 					modified_time:Response.modified_time,
+					size:Response.size,
 				})
 			},
 

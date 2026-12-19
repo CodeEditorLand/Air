@@ -44,17 +44,17 @@ impl PluginMessage {
 		data:serde_json::Value,
 	) -> Self {
 		Self {
-			id:Uuid::new_v4().to_string(),
-
-			from,
-
-			to,
-
 			action,
 
 			data,
 
+			from,
+
+			id:Uuid::new_v4().to_string(),
+
 			timestamp:Utc::now(),
+
+			to,
 		}
 	}
 

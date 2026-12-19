@@ -287,7 +287,7 @@ pub async fn ScanDirectory(
 
 	Ok((
 		files_to_scan,
-		ScanDirectoryResult { files_found, files_skipped, errors, total_size },
+		ScanDirectoryResult { errors, files_found, files_skipped, total_size },
 	))
 }
 
@@ -433,11 +433,11 @@ pub async fn ScanDirectoriesParallel(
 	let mut all_files = Vec::new();
 
 	let mut total_result = ScanDirectoryResult {
+		errors:0,
+
 		files_found:0,
 
 		files_skipped:0,
-
-		errors:0,
 
 		total_size:0,
 	};
@@ -598,8 +598,8 @@ pub async fn GetDirectoryStatistics(
 	let hidden_count = HiddenCount.load(std::sync::atomic::Ordering::Relaxed);
 
 	Ok(DirectoryStatistics {
-		file_count,
 		directory_count,
+		file_count,
 		hidden_count,
 		total_size,
 	})

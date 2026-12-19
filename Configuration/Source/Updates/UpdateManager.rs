@@ -144,46 +144,46 @@ impl UpdateManager {
 				})?;
 
 			serde_json::from_str(&content).unwrap_or_else(|_| {
-				RollbackHistory { versions:Vec::new(), max_versions:5 }
+				RollbackHistory { max_versions:5, versions:Vec::new() }
 			})
 		} else {
-			RollbackHistory { versions:Vec::new(), max_versions:5 }
+			RollbackHistory { max_versions:5, versions:Vec::new() }
 		};
 
 		let manager = Self {
 			AppState,
 
-			update_status:Arc::new(RwLock::new(UpdateStatus {
-				last_check:None,
-				update_available:false,
-				current_version:env!("CARGO_PKG_VERSION").to_string(),
-				available_version:None,
-				download_progress:None,
-				installation_status:InstallationStatus::NotStarted,
-				update_channel,
-				update_size:None,
-				release_notes:None,
-				requires_restart:true,
-				download_speed:None,
-				eta_seconds:None,
-				last_error:None,
-			})),
-
-			cache_directory,
-
-			staging_directory,
+			background_task:Arc::new(Mutex::new(None)),
 
 			backup_directory,
 
+			cache_directory,
+
 			download_sessions:Arc::new(BBTreeMap::new()),
-
-			rollback_history:Arc::new(Mutex::new(rollback_history)),
-
-			update_channel,
 
 			platform_config:PlatformConfigClone,
 
-			background_task:Arc::new(Mutex::new(None)),
+			rollback_history:Arc::new(Mutex::new(rollback_history)),
+
+			staging_directory,
+
+			update_channel,
+
+			update_status:Arc::new(RwLock::new(UpdateStatus {
+				available_version:None,
+				current_version:env!("CARGO_PKG_VERSION").to_string(),
+				download_progress:None,
+				download_speed:None,
+				eta_seconds:None,
+				installation_status:InstallationStatus::NotStarted,
+				last_check:None,
+				last_error:None,
+				release_notes:None,
+				requires_restart:true,
+				update_available:false,
+				update_channel,
+				update_size:None,
+			})),
 		};
 
 		// Initialize service status
@@ -241,11 +241,11 @@ impl UpdateManager {
 		};
 
 		PlatformConfig {
-			platform:platform.to_string(),
-
 			arch:arch.to_string(),
 
 			package_format,
+
+			platform:platform.to_string(),
 		}
 	}
 
@@ -508,13 +508,13 @@ impl UpdateManager {
 			let _ = self.download_sessions.insert(
 				session_id.clone(),
 				DownloadSession {
-					session_id:session_id.clone(),
-					download_url:update_info.download_url.clone(),
-					temp_path:temp_path.clone(),
-					downloaded_bytes,
-					total_bytes:update_info.size,
-					complete:false,
 					cancelled:false,
+					complete:false,
+					download_url:update_info.download_url.clone(),
+					downloaded_bytes,
+					session_id:session_id.clone(),
+					temp_path:temp_path.clone(),
+					total_bytes:update_info.size,
 				},
 			);
 		}
@@ -1164,19 +1164,19 @@ impl UpdateManager {
 
 		// Setup resilience patterns
 		let retry_policy = crate::Resilience::Retry::RetryPolicy {
-			MaxRetries:3,
-
-			InitialIntervalMs:1000,
-
-			MaxIntervalMs:16000,
-
 			BackoffMultiplier:2.0,
-
-			JitterFactor:0.1,
 
 			BudgetPerMinute:50,
 
 			ErrorClassification:std::collections::HashMap::new(),
+
+			InitialIntervalMs:1000,
+
+			JitterFactor:0.1,
+
+			MaxIntervalMs:16000,
+
+			MaxRetries:3,
 		};
 
 		let _retry_manager =
@@ -1680,10 +1680,10 @@ impl UpdateManager {
 		);
 
 		Ok(RollbackState {
-			version:version.to_string(),
 			backup_path,
-			timestamp,
 			checksum,
+			timestamp,
+			version:version.to_string(),
 		})
 	}
 
@@ -2511,9 +2511,26 @@ impl UpdateManager {
 		error_message:Option<String>,
 	) {
 		let telemetry = UpdateTelemetry {
-			event_id:Uuid::new_v4().to_string(),
+			channel:self.update_channel.AsStr().to_string(),
 
 			current_version:env!("CARGO_PKG_VERSION").to_string(),
+
+			download_size,
+
+			duration_ms,
+
+			error_message,
+
+			event_id:Uuid::new_v4().to_string(),
+
+			operation:operation.to_string(),
+
+			platform:format!(
+				"{}/{}",
+				self.platform_config.platform, self.platform_config.arch
+			),
+
+			success,
 
 			target_version:self
 				.update_status
@@ -2522,23 +2539,6 @@ impl UpdateManager {
 				.available_version
 				.clone()
 				.unwrap_or_else(|| "unknown".to_string()),
-
-			channel:self.update_channel.AsStr().to_string(),
-
-			platform:format!(
-				"{}/{}",
-				self.platform_config.platform, self.platform_config.arch
-			),
-
-			operation:operation.to_string(),
-
-			success,
-
-			duration_ms,
-
-			download_size,
-
-			error_message,
 
 			timestamp:chrono::Utc::now(),
 		};
@@ -3152,23 +3152,23 @@ impl Clone for UpdateManager {
 		Self {
 			AppState:self.AppState.clone(),
 
-			update_status:self.update_status.clone(),
-
-			cache_directory:self.cache_directory.clone(),
-
-			staging_directory:self.staging_directory.clone(),
+			background_task:self.background_task.clone(),
 
 			backup_directory:self.backup_directory.clone(),
 
+			cache_directory:self.cache_directory.clone(),
+
 			download_sessions:self.download_sessions.clone(),
-
-			rollback_history:self.rollback_history.clone(),
-
-			update_channel:self.update_channel,
 
 			platform_config:self.platform_config.clone(),
 
-			background_task:self.background_task.clone(),
+			rollback_history:self.rollback_history.clone(),
+
+			staging_directory:self.staging_directory.clone(),
+
+			update_channel:self.update_channel,
+
+			update_status:self.update_status.clone(),
 		}
 	}
 }

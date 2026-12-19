@@ -52,11 +52,11 @@ impl HealthCheckManager {
 	/// Create a new HealthCheckManager instance
 	pub fn new(config:Option<HealthCheckConfig>) -> Self {
 		Self {
-			ServiceHealth:Arc::new(BBTreeMap::new()),
-
 			HealthHistory:Arc::new(RwLock::new(Vec::new())),
 
 			RecoveryActions:Arc::new(BBTreeMap::new()),
+
+			ServiceHealth:Arc::new(BBTreeMap::new()),
 
 			config:A!(config |> Default),
 		}
@@ -73,14 +73,14 @@ impl HealthCheckManager {
 		let _ = self.ServiceHealth.insert(
 			ServiceName.clone(),
 			ServiceHealth {
-				ServiceName:ServiceName.clone(),
-				Status:HealthStatus::Unknown,
+				CheckLevel:CheckLevel.clone(),
+				ErrorMessage:None,
+				FailureCount:0,
 				LastCheck:0,
 				LastSuccess:None,
-				FailureCount:0,
-				ErrorMessage:None,
 				ResponseTimeMs:None,
-				CheckLevel:CheckLevel.clone(),
+				ServiceName:ServiceName.clone(),
+				Status:HealthStatus::Unknown,
 			},
 		);
 
@@ -477,15 +477,15 @@ impl HealthCheckManager {
 		let mut history = self.HealthHistory.write().await;
 
 		let record = HealthCheckRecord {
-			Timestamp:Utility::CurrentTimestamp(),
+			ErrorMessage:ErrorMessage.clone(),
+
+			ResponseTimeMs:Some(ResponseTime),
 
 			ServiceName:ServiceName.to_string(),
 
 			Status:status,
 
-			ResponseTimeMs:Some(ResponseTime),
-
-			ErrorMessage:ErrorMessage.clone(),
+			Timestamp:Utility::CurrentTimestamp(),
 		};
 
 		history.push(record);
@@ -866,19 +866,19 @@ impl HealthCheckManager {
 
 		// Get health statistics
 		let mut Statistics = HealthStatistics {
-			TotalServices,
-
-			HealthyServices,
+			AverageResponseTimeMs:0.0,
 
 			DegradedServices,
 
-			UnhealthyServices,
+			HealthyServices,
+
+			SuccessRate:0.0,
 
 			TotalChecks:history.len(),
 
-			AverageResponseTimeMs:0.0,
+			TotalServices,
 
-			SuccessRate:0.0,
+			UnhealthyServices,
 		};
 
 		// Calculate response time and success rate

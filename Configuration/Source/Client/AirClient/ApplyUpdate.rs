@@ -47,8 +47,8 @@ impl AirClient {
 		match ClientGuard
 			.apply_update(Request::new(ApplyUpdateRequest {
 				request_id,
-				version,
 				update_path,
+				version,
 			}))
 			.await
 		{

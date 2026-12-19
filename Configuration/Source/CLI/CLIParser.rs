@@ -129,7 +129,7 @@ impl CLIParser {
 			}
 		}
 
-		Ok(Command::Status { service, verbose, json })
+		Ok(Command::Status { json, service, verbose })
 	}
 
 	/// Parse restart command with validation
@@ -170,7 +170,7 @@ impl CLIParser {
 			}
 		}
 
-		Ok(Command::Restart { service, force })
+		Ok(Command::Restart { force, service })
 	}
 
 	/// Parse config subcommand with validation
@@ -373,7 +373,7 @@ impl CLIParser {
 			}
 		}
 
-		Ok(Command::Logs { service, tail, filter, follow })
+		Ok(Command::Logs { filter, follow, service, tail })
 	}
 
 	/// Parse debug subcommand with validation
@@ -427,7 +427,7 @@ impl CLIParser {
 					}
 				}
 
-				Ok(Command::Debug(DebugCommand::DumpState { service, json }))
+				Ok(Command::Debug(DebugCommand::DumpState { json, service }))
 			},
 
 			"dump-connections" => {
@@ -502,8 +502,8 @@ impl CLIParser {
 				}
 
 				Ok(Command::Debug(DebugCommand::HealthCheck {
-					verbose,
 					service,
+					verbose,
 				}))
 			},
 

@@ -30,7 +30,7 @@ pub struct APIVersion {
 impl APIVersion {
 	/// The current host API version.
 	pub fn current() -> Self {
-		Self { major:1, minor:0, patch:0, PreRelease:None }
+		Self { PreRelease:None, major:1, minor:0, patch:0 }
 	}
 
 	/// Parse from `"major.minor.patch"` or `"major.minor.patch.pre"`.
@@ -44,6 +44,7 @@ impl APIVersion {
 		}
 
 		Ok(Self {
+			PreRelease:parts.get(3).map(|s| s.to_string()),
 			major:parts[0].parse().map_err(|_| {
 				crate::AirError::Plugin("Invalid major version".to_string())
 			})?,
@@ -53,7 +54,6 @@ impl APIVersion {
 			patch:parts[2].parse().map_err(|_| {
 				crate::AirError::Plugin("Invalid patch version".to_string())
 			})?,
-			PreRelease:parts.get(3).map(|s| s.to_string()),
 		})
 	}
 

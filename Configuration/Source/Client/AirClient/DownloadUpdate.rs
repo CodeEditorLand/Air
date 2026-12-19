@@ -56,15 +56,15 @@ impl AirClient {
 
 		match ClientGuard
 			.download_update(Request::new(DownloadRequest {
-				request_id,
-
-				url,
+				checksum,
 
 				destination_path,
 
-				checksum,
-
 				headers,
+
+				request_id,
+
+				url,
 			}))
 			.await
 		{
@@ -79,9 +79,9 @@ impl AirClient {
 					);
 
 					Ok(FileInfo::Struct {
+						checksum:Response.checksum,
 						file_path:Response.file_path,
 						file_size:Response.file_size,
-						checksum:Response.checksum,
 					})
 				} else {
 					dev_log!(

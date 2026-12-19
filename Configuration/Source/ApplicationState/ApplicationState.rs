@@ -70,32 +70,32 @@ impl Struct {
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration:Arc<AirConfig>) -> Result<Self> {
 		let State = Self {
-			Configuration,
-
-			ServiceStatus:Arc::new(BBTreeMap::new()),
-
 			ActiveRequest:Arc::new(BBTreeMap::new()),
 
-			Metrics:Arc::new(RwLock::new(PerformanceMetrics {
-				TotalRequest:0,
-				SuccessfulRequest:0,
-				FailedRequest:0,
-				AverageResponseTime:0.0,
-				UptimeSeconds:0,
-				LastUpdated:Utility::CurrentTimestamp(),
-			})),
+			BackgroundTask:Arc::new(Mutex::new(Vec::new())),
 
-			Resources:Arc::new(RwLock::new(ResourceUsage {
-				MemoryUsageMb:0.0,
-				CPUUsagePercent:0.0,
-				DiskUsageMb:0.0,
-				NetworkUsageMbps:0.0,
-				LastUpdated:Utility::CurrentTimestamp(),
-			})),
+			Configuration,
 
 			Connection:Arc::new(BBTreeMap::new()),
 
-			BackgroundTask:Arc::new(Mutex::new(Vec::new())),
+			Metrics:Arc::new(RwLock::new(PerformanceMetrics {
+				AverageResponseTime:0.0,
+				FailedRequest:0,
+				LastUpdated:Utility::CurrentTimestamp(),
+				SuccessfulRequest:0,
+				TotalRequest:0,
+				UptimeSeconds:0,
+			})),
+
+			Resources:Arc::new(RwLock::new(ResourceUsage {
+				CPUUsagePercent:0.0,
+				DiskUsageMb:0.0,
+				LastUpdated:Utility::CurrentTimestamp(),
+				MemoryUsageMb:0.0,
+				NetworkUsageMbps:0.0,
+			})),
+
+			ServiceStatus:Arc::new(BBTreeMap::new()),
 		};
 
 		// Initialize service status
@@ -200,13 +200,13 @@ impl Struct {
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
 			ConnectionInfo {
-				ConnectionID:ConnectionID.clone(),
 				ClientID:ClientID.clone(),
 				ClientVersion,
-				ProtocolVersion,
-				LastHeartbeat:Utility::CurrentTimestamp(),
-				IsActive:true,
+				ConnectionID:ConnectionID.clone(),
 				ConnectionType:ConnectionType.clone(),
+				IsActive:true,
+				LastHeartbeat:Utility::CurrentTimestamp(),
+				ProtocolVersion,
 			},
 		);
 
@@ -566,11 +566,11 @@ impl Struct {
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
 			RequestStatus {
+				Progress:None,
 				RequestID:RequestID.clone(),
 				Service,
 				StartedAt:Utility::CurrentTimestamp(),
 				Status:RequestState::Pending,
-				Progress:None,
 			},
 		);
 
@@ -993,15 +993,15 @@ impl Struct {
 		});
 
 		ConnectionHealthReport {
-			TotalConnection:Total,
+			ConnectionByType:ByType,
 
 			HealthyConnection:Healthy,
 
+			LastChecked:CurrentTime,
+
 			StaleConnection:Stale,
 
-			ConnectionByType:ByType,
-
-			LastChecked:CurrentTime,
+			TotalConnection:Total,
 		}
 	}
 }

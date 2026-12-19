@@ -68,17 +68,17 @@ impl Default for LogRotation {
 impl Default for LogRotationConfig {
 	fn default() -> Self {
 		Self {
-			MaxFileSizeBytes:100 * 1024 * 1024, // 100 MB
+			Compress:true, // 100 MB
 
-			MaxFiles:30, // Keep 30 days of logs
-
-			Rotation:LogRotation::Daily,
-
-			Compress:true,
-
-			LogDirectory:"./Log".to_string(),
+			LogDirectory:"./Log".to_string(), // Keep 30 days of logs
 
 			LogFilePrefix:"Air".to_string(),
+
+			MaxFileSizeBytes:100 * 1024 * 1024,
+
+			MaxFiles:30,
+
+			Rotation:LogRotation::Daily,
 		}
 	}
 }

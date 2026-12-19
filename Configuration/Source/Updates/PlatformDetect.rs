@@ -83,5 +83,5 @@ pub fn DetectPlatform() -> PlatformInfo {
 		_ => PackageFormat::LinuxAppImage,
 	};
 
-	PlatformInfo { platform, arch, package_format }
+	PlatformInfo { arch, package_format, platform }
 }

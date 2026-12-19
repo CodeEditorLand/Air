@@ -171,7 +171,7 @@ impl AirClient {
 
 		let Client = Arc::new(Mutex::new(AirServiceClient::new(Channel)));
 
-		Ok(Self { client:Some(Client), address:address.to_string() })
+		Ok(Self { address:address.to_string(), client:Some(Client) })
 	}
 
 	/// Whether the client is connected to the Air daemon.

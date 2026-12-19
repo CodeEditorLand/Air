@@ -51,19 +51,19 @@ impl LogContext {
 		let SpanID = uuid::Uuid::new_v4().to_string();
 
 		Self {
-			RequestID,
-
-			TraceID,
-
-			SpanID,
-
-			UserID:None,
-
-			SessionID:None,
+			Metadata:HashMap::new(),
 
 			Operation:Operation.into(),
 
-			Metadata:HashMap::new(),
+			RequestID,
+
+			SessionID:None,
+
+			SpanID,
+
+			TraceID,
+
+			UserID:None,
 		}
 	}
 

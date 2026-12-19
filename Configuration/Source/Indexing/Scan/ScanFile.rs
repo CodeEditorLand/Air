@@ -131,17 +131,17 @@ pub async fn IndexFileInternal(
 
 	Ok((
 		FileMetadata {
-			path:file_path.clone(),
-			size:file_size,
-			modified:modified_time,
-			mime_type,
-			language,
-			line_count,
 			checksum,
-			is_symlink,
-			permissions,
 			encoding,
 			indexed_at:chrono::Utc::now(),
+			is_symlink,
+			language,
+			line_count,
+			mime_type,
+			modified:modified_time,
+			path:file_path.clone(),
+			permissions,
+			size:file_size,
 			symbol_count:symbols.len() as u32,
 		},
 		symbols,
@@ -238,17 +238,17 @@ pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
 
 	Ok(FileMetadata {
-		path:file_path.clone(),
-		size:metadata.len(),
-		modified:modified_time,
-		mime_type:"application/octet-stream".to_string(),
-		language:None,
-		line_count:None,
 		checksum:String::new(),
-		is_symlink:metadata.file_type().is_symlink(),
-		permissions:GetPermissionsString(&metadata),
 		encoding:None,
 		indexed_at:chrono::Utc::now(),
+		is_symlink:metadata.file_type().is_symlink(),
+		language:None,
+		line_count:None,
+		mime_type:"application/octet-stream".to_string(),
+		modified:modified_time,
+		path:file_path.clone(),
+		permissions:GetPermissionsString(&metadata),
+		size:metadata.len(),
 		symbol_count:0,
 	})
 }

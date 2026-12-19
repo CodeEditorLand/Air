@@ -78,17 +78,11 @@ impl Struct {
 
 		// Log key generation event
 		let event = SecurityEvent {
-			Timestamp:crate::Utility::CurrentTimestamp(),
-
-			EventType:SecurityEventType::KeyGenerated,
-
-			Severity:SecuritySeverity::Warning,
-
-			SourceIp:None,
-
 			ClientID:None,
 
 			Details:"Master key generated for secure storage".to_string(),
+
+			EventType:SecurityEventType::KeyGenerated,
 
 			Metadata:{
 				let mut meta = HashMap::new();
@@ -97,6 +91,12 @@ impl Struct {
 
 				meta
 			},
+
+			Severity:SecuritySeverity::Warning,
+
+			SourceIp:None,
+
+			Timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		let auditor_clone = auditor.clone();
@@ -106,13 +106,13 @@ impl Struct {
 		});
 
 		Self {
-			credentials:Arc::new(BBTreeMap::new()),
+			auditor,
 
-			master_key:key,
+			credentials:Arc::new(BBTreeMap::new()),
 
 			key_version:1,
 
-			auditor,
+			master_key:key,
 		}
 	}
 
@@ -182,32 +182,32 @@ impl Struct {
 		let encrypted = EncryptedCredential {
 			cipher_text,
 
-			salt:salt_b64,
-
-			nonce:nonce_b64,
+			created_at:crate::Utility::CurrentTimestamp(),
 
 			key_version:self.key_version,
 
-			created_at:crate::Utility::CurrentTimestamp(),
+			nonce:nonce_b64,
+
+			salt:salt_b64,
 		};
 
 		let _ = self.credentials.insert(key.to_string(), encrypted);
 
 		// Log credential storage event
 		let event = SecurityEvent {
-			Timestamp:crate::Utility::CurrentTimestamp(),
+			ClientID:None,
+
+			Details:format!("Credential stored for key: {}", key),
 
 			EventType:SecurityEventType::ConfigChange,
+
+			Metadata:HashMap::new(),
 
 			Severity:SecuritySeverity::Informational,
 
 			SourceIp:None,
 
-			ClientID:None,
-
-			Details:format!("Credential stored for key: {}", key),
-
-			Metadata:HashMap::new(),
+			Timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -236,19 +236,19 @@ impl Struct {
 				// Log credential retrieval event (without exposing the
 				// credential)
 				let event = SecurityEvent {
-					Timestamp:crate::Utility::CurrentTimestamp(),
+					ClientID:None,
+
+					Details:format!("Credential retrieved for key: {}", key),
 
 					EventType:SecurityEventType::AuthSuccess,
+
+					Metadata:HashMap::new(),
 
 					Severity:SecuritySeverity::Informational,
 
 					SourceIp:None,
 
-					ClientID:None,
-
-					Details:format!("Credential retrieved for key: {}", key),
-
-					Metadata:HashMap::new(),
+					Timestamp:crate::Utility::CurrentTimestamp(),
 				};
 
 				self.auditor.LogEvent(event).await;
@@ -387,14 +387,6 @@ impl Struct {
 
 		// Log key rotation event
 		let event = SecurityEvent {
-			Timestamp:crate::Utility::CurrentTimestamp(),
-
-			EventType:SecurityEventType::KeyRotation,
-
-			Severity:SecuritySeverity::Warning,
-
-			SourceIp:None,
-
 			ClientID:None,
 
 			Details:format!(
@@ -402,6 +394,8 @@ impl Struct {
 				old_key_version,
 				old_key_version + 1
 			),
+
+			EventType:SecurityEventType::KeyRotation,
 
 			Metadata:{
 				let mut meta = HashMap::new();
@@ -423,6 +417,12 @@ impl Struct {
 
 				meta
 			},
+
+			Severity:SecuritySeverity::Warning,
+
+			SourceIp:None,
+
+			Timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -432,9 +432,9 @@ impl Struct {
 		zeroize(&mut new_key);
 
 		Ok(KeyRotationResult {
-			old_key_version,
-			new_key_version:old_key_version + 1,
 			credentials_rotated:0,
+			new_key_version:old_key_version + 1,
+			old_key_version,
 			timestamp:crate::Utility::CurrentTimestamp(),
 		})
 	}
@@ -459,17 +459,11 @@ impl Struct {
 
 		// Log clear event
 		let event = SecurityEvent {
-			Timestamp:crate::Utility::CurrentTimestamp(),
-
-			EventType:SecurityEventType::ConfigChange,
-
-			Severity:SecuritySeverity::Warning,
-
-			SourceIp:None,
-
 			ClientID:None,
 
 			Details:format!("All credentials cleared ({} credentials)", count),
+
+			EventType:SecurityEventType::ConfigChange,
 
 			Metadata:{
 				let mut meta = HashMap::new();
@@ -478,6 +472,12 @@ impl Struct {
 
 				meta
 			},
+
+			Severity:SecuritySeverity::Warning,
+
+			SourceIp:None,
+
+			Timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -510,13 +510,13 @@ impl Struct {
 impl Clone for Struct {
 	fn clone(&self) -> Self {
 		Self {
-			credentials:self.credentials.clone(),
+			auditor:self.auditor.clone(),
 
-			master_key:self.master_key.clone(),
+			credentials:self.credentials.clone(),
 
 			key_version:self.key_version,
 
-			auditor:self.auditor.clone(),
+			master_key:self.master_key.clone(),
 		}
 	}
 }

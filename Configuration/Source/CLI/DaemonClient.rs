@@ -59,10 +59,10 @@ impl DaemonClient {
 		// For now, simulate a response
 		Ok(StatusResponse {
 			daemon_running:true,
-			uptime_secs:3600,
-			version:"0.1.0".to_string(),
 			services:self.GetMockServices(),
 			timestamp:Utc::now().to_rfc3339(),
+			uptime_secs:3600,
+			version:"0.1.0".to_string(),
 		})
 	}
 
@@ -89,9 +89,9 @@ impl DaemonClient {
 	pub fn ExecuteConfigGet(&self, key:&str) -> Result<ConfigResponse, String> {
 		Ok(ConfigResponse {
 			key:Some(key.to_string()),
-			value:serde_json::json!("example_value"),
-			path:"/Air/config.json".to_string(),
 			modified:Utc::now().to_rfc3339(),
+			path:"/Air/config.json".to_string(),
+			value:serde_json::json!("example_value"),
 		})
 	}
 
@@ -141,16 +141,16 @@ impl DaemonClient {
 		_service:Option<String>,
 	) -> Result<MetricsResponse, String> {
 		Ok(MetricsResponse {
-			timestamp:Utc::now().to_rfc3339(),
-			memory_used_mb:512.0,
-			memory_available_mb:4096.0,
-			cpu_usage_percent:15.5,
-			disk_used_mb:1024,
-			disk_available_mb:51200,
 			active_connections:5,
-			processed_requests:1000,
+			cpu_usage_percent:15.5,
+			disk_available_mb:51200,
+			disk_used_mb:1024,
 			failed_requests:2,
+			memory_available_mb:4096.0,
+			memory_used_mb:512.0,
+			processed_requests:1000,
 			service_metrics:self.GetMockServiceMetrics(),
+			timestamp:Utc::now().to_rfc3339(),
 		})
 	}
 
@@ -181,12 +181,12 @@ impl DaemonClient {
 		_service:Option<String>,
 	) -> Result<DaemonState, String> {
 		Ok(DaemonState {
-			timestamp:Utc::now(),
-			version:"0.1.0".to_string(),
-			uptime_secs:3600,
-			services:HashMap::new(),
 			connections:vec![],
 			plugin_state:serde_json::json!({}),
+			services:HashMap::new(),
+			timestamp:Utc::now(),
+			uptime_secs:3600,
+			version:"0.1.0".to_string(),
 		})
 	}
 
@@ -204,8 +204,8 @@ impl DaemonClient {
 		_service:Option<String>,
 	) -> Result<HealthCheckResponse, String> {
 		Ok(HealthCheckResponse {
-			overall_healthy:true,
 			overall_health_percentage:100.0,
+			overall_healthy:true,
 			services:HashMap::new(),
 			timestamp:Utc::now().to_rfc3339(),
 		})
@@ -218,13 +218,13 @@ impl DaemonClient {
 		level:DiagnosticLevel,
 	) -> Result<serde_json::Value, String> {
 		Ok(serde_json::json!({
-			"level": format!("{:?}", level),
-			"timestamp": Utc::now().to_rfc3339(),
 			"checks": {
-				"memory": "ok",
 				"cpu": "ok",
-				"disk": "ok"
-			}
+				"disk": "ok",
+				"memory": "ok"
+			},
+			"level": format!("{:?}", level),
+			"timestamp": Utc::now().to_rfc3339()
 		}))
 	}
 
@@ -241,33 +241,33 @@ impl DaemonClient {
 		services.insert(
 			"authentication".to_string(),
 			ServiceStatus {
+				error:None,
+				health:ServiceHealth::Healthy,
 				name:"authentication".to_string(),
 				running:true,
-				health:ServiceHealth::Healthy,
 				uptime_secs:3600,
-				error:None,
 			},
 		);
 
 		services.insert(
 			"updates".to_string(),
 			ServiceStatus {
+				error:None,
+				health:ServiceHealth::Healthy,
 				name:"updates".to_string(),
 				running:true,
-				health:ServiceHealth::Healthy,
 				uptime_secs:3600,
-				error:None,
 			},
 		);
 
 		services.insert(
 			"plugins".to_string(),
 			ServiceStatus {
+				error:None,
+				health:ServiceHealth::Healthy,
 				name:"plugins".to_string(),
 				running:true,
-				health:ServiceHealth::Healthy,
 				uptime_secs:3600,
-				error:None,
 			},
 		);
 
@@ -281,24 +281,24 @@ impl DaemonClient {
 		metrics.insert(
 			"authentication".to_string(),
 			ServiceMetrics {
-				name:"authentication".to_string(),
-				requests_total:500,
-				requests_success:498,
-				requests_failed:2,
 				average_latency_ms:12.5,
+				name:"authentication".to_string(),
 				p99_latency_ms:45.0,
+				requests_failed:2,
+				requests_success:498,
+				requests_total:500,
 			},
 		);
 
 		metrics.insert(
 			"updates".to_string(),
 			ServiceMetrics {
-				name:"updates".to_string(),
-				requests_total:300,
-				requests_success:300,
-				requests_failed:0,
 				average_latency_ms:25.0,
+				name:"updates".to_string(),
 				p99_latency_ms:100.0,
+				requests_failed:0,
+				requests_success:300,
+				requests_total:300,
 			},
 		);
 

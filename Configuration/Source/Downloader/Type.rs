@@ -173,23 +173,23 @@ pub struct DownloadConfig {
 impl Default for DownloadConfig {
 	fn default() -> Self {
 		Self {
-			url:String::new(),
-
-			destination:String::new(),
-
-			checksum:String::new(),
+			ChunkSize:1024 * 1024,
 
 			MaxFileSize:None,
-
-			ChunkSize:1024 * 1024, // 1 MB
 
 			MaxRetries:3,
 
 			TimeoutSecs:300,
 
+			ValidateDiskSpace:true, // 1 MB
+
+			checksum:String::new(),
+
+			destination:String::new(),
+
 			priority:DownloadPriority::Normal,
 
-			ValidateDiskSpace:true,
+			url:String::new(),
 		}
 	}
 }

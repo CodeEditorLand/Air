@@ -61,10 +61,10 @@ impl AirClient {
 
 		match ClientGuard
 			.authenticate(Request::new(AuthenticationRequest {
-				request_id,
-				username,
 				password,
 				provider,
+				request_id,
+				username,
 			}))
 			.await
 		{

@@ -208,11 +208,11 @@ pub async fn UpdateFilesBatch(
 	crate::Indexing::State::UpdateState::UpdateIndexMetadata(index)?;
 
 	Ok(UpdateBatchResult {
-		updated_count,
-		removed_count,
-		error_count,
-		total_size,
 		duration_seconds:start_time.elapsed().as_secs_f64(),
+		error_count,
+		removed_count,
+		total_size,
+		updated_count,
 	})
 }
 
@@ -294,7 +294,7 @@ pub async fn ProcessWatcherEvent(
 	// Update index metadata
 	super::super::State::UpdateState::UpdateIndexMetadata(index)?;
 
-	Ok(WatcherEventResult { updated, removed })
+	Ok(WatcherEventResult { removed, updated })
 }
 
 /// Watcher event processing result
@@ -448,11 +448,11 @@ pub async fn RebuildIndex(
 	super::super::State::UpdateState::UpdateIndexMetadata(index)?;
 
 	Ok(UpdateBatchResult {
-		updated_count,
-		removed_count:0,
-		error_count:scan_result.errors,
-		total_size,
 		duration_seconds:start_time.elapsed().as_secs_f64(),
+		error_count:scan_result.errors,
+		removed_count:0,
+		total_size,
+		updated_count,
 	})
 }
 
@@ -489,9 +489,9 @@ pub async fn ValidateAndRepairIndex(
 	super::super::State::UpdateState::UpdateIndexMetadata(index)?;
 
 	Ok(RepairResult {
-		repaired_files,
-		removed_orphans,
 		duration_seconds:start_time.elapsed().as_secs_f64(),
+		removed_orphans,
+		repaired_files,
 	})
 }
 

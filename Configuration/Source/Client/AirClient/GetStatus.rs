@@ -49,15 +49,15 @@ impl AirClient {
 				);
 
 				Ok(AirStatus::Struct {
-					version:Response.version,
-					uptime_seconds:Response.uptime_seconds,
-					total_requests:Response.total_requests,
-					successful_requests:Response.successful_requests,
-					failed_requests:Response.failed_requests,
-					average_response_time:Response.average_response_time,
-					memory_usage_mb:Response.memory_usage_mb,
-					cpu_usage_percent:Response.cpu_usage_percent,
 					active_requests:Response.active_requests,
+					average_response_time:Response.average_response_time,
+					cpu_usage_percent:Response.cpu_usage_percent,
+					failed_requests:Response.failed_requests,
+					memory_usage_mb:Response.memory_usage_mb,
+					successful_requests:Response.successful_requests,
+					total_requests:Response.total_requests,
+					uptime_seconds:Response.uptime_seconds,
+					version:Response.version,
 				})
 			},
 

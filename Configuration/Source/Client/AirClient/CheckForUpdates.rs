@@ -51,9 +51,9 @@ impl AirClient {
 
 		match ClientGuard
 			.check_for_updates(Request::new(UpdateCheckRequest {
-				request_id,
-				current_version,
 				channel,
+				current_version,
+				request_id,
 			}))
 			.await
 		{
@@ -67,10 +67,10 @@ impl AirClient {
 				);
 
 				Ok(UpdateInfo::Struct {
-					update_available:Response.update_available,
-					version:Response.version,
 					download_url:Response.download_url,
 					release_notes:Response.release_notes,
+					update_available:Response.update_available,
+					version:Response.version,
 				})
 			},
 

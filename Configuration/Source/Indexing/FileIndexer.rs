@@ -113,17 +113,17 @@ impl FileIndexer {
 		let indexer = Self {
 			AppState:AppState.clone(),
 
+			corruption_detected:Arc::new(Mutex::new(false)),
+
 			file_index:Arc::new(RwLock::new(file_index)),
 
-			index_directory:index_directory.clone(),
-
 			file_watcher:Arc::new(Mutex::new(None)),
+
+			index_directory:index_directory.clone(),
 
 			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(
 				MaxParallelIndexing,
 			)),
-
-			corruption_detected:Arc::new(Mutex::new(false)),
 		};
 
 		// Verify index integrity
@@ -350,11 +350,11 @@ impl FileIndexer {
 		);
 
 		Ok(IndexResult::Struct {
-			files_indexed,
-			total_size,
 			duration_seconds:duration,
-			symbols_extracted,
+			files_indexed,
 			files_with_errors,
+			symbols_extracted,
+			total_size,
 		})
 	}
 
@@ -448,11 +448,11 @@ impl FileIndexer {
 
 		Ok(Statistics::Struct {
 			file_count:index.files.len() as u32,
-			total_size,
-			total_symbols,
+			index_version:index.index_version.clone(),
 			language_counts,
 			last_updated:index.last_updated,
-			index_version:index.index_version.clone(),
+			total_size,
+			total_symbols,
 		})
 	}
 
@@ -485,15 +485,15 @@ impl Clone for FileIndexer {
 		Self {
 			AppState:self.AppState.clone(),
 
-			file_index:self.file_index.clone(),
+			corruption_detected:self.corruption_detected.clone(),
 
-			index_directory:self.index_directory.clone(),
+			file_index:self.file_index.clone(),
 
 			file_watcher:self.file_watcher.clone(),
 
-			indexing_semaphore:self.indexing_semaphore.clone(),
+			index_directory:self.index_directory.clone(),
 
-			corruption_detected:self.corruption_detected.clone(),
+			indexing_semaphore:self.indexing_semaphore.clone(),
 		}
 	}
 }

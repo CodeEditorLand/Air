@@ -59,15 +59,15 @@ impl BackgroundIndexerContext {
 		Self {
 			app_state,
 
-			file_index,
-
 			corruption_detected:Arc::new(Mutex::new(false)),
+
+			debounced_handler:Arc::new(Watch::DebouncedEventHandler::new()),
+
+			file_index,
 
 			file_watcher:Arc::new(Mutex::new(None)),
 
 			indexing_semaphore:Arc::new(Semaphore::new(MaxWatchProcessors)),
-
-			debounced_handler:Arc::new(Watch::DebouncedEventHandler::new()),
 		}
 	}
 }
@@ -366,7 +366,7 @@ pub async fn GetWatcherStatus(
 
 	let is_corrupted = *context.corruption_detected.lock().await;
 
-	WatcherStatus { is_running, pending_count, is_corrupted }
+	WatcherStatus { is_corrupted, is_running, pending_count }
 }
 
 /// Watcher status information

@@ -55,10 +55,10 @@ impl AirClient {
 
 		match ClientGuard
 			.search_files(Request::new(SearchRequest {
-				request_id,
-				query,
-				path,
 				max_results,
+				path,
+				query,
+				request_id,
 			}))
 			.await
 		{

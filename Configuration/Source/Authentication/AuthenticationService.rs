@@ -73,15 +73,15 @@ impl AuthenticationService {
 		let CryptoKeys = Self::GenerateCryptoKeys()?;
 
 		let Service = Self {
-			AppState,
+			AeadAlgo:&aead::AES_256_GCM,
 
-			Sessions:Arc::new(BBTreeMap::new()),
+			AppState,
 
 			Credentials:Arc::new(Mutex::new(CredentialsStore)),
 
 			CryptoKeys:Arc::new(Mutex::new(CryptoKeys)),
 
-			AeadAlgo:&aead::AES_256_GCM,
+			Sessions:Arc::new(BBTreeMap::new()),
 		};
 
 		// Initialize service status
@@ -126,14 +126,6 @@ impl AuthenticationService {
 		let SessionID = Utility::GenerateRequestID();
 
 		let Session = AuthSession::Struct {
-			SessionID,
-
-			UserID:Username.clone(),
-
-			Provider:Provider.clone(),
-
-			Token:Token.clone(),
-
 			CreatedAt:chrono::Utc::now(),
 
 			ExpiresAt:chrono::Utc::now()
@@ -145,6 +137,14 @@ impl AuthenticationService {
 				),
 
 			IsValid:true,
+
+			Provider:Provider.clone(),
+
+			SessionID,
+
+			Token:Token.clone(),
+
+			UserID:Username.clone(),
 		};
 
 		// Store session
@@ -477,7 +477,7 @@ impl AuthenticationService {
 				))
 			})?;
 
-		Ok(CryptoKeys { SigningKey, EncryptionKey })
+		Ok(CryptoKeys { EncryptionKey, SigningKey })
 	}
 
 	/// Start background tasks
@@ -558,15 +558,15 @@ impl AuthenticationService {
 impl Clone for AuthenticationService {
 	fn clone(&self) -> Self {
 		Self {
-			AppState:self.AppState.clone(),
+			AeadAlgo:self.AeadAlgo,
 
-			Sessions:self.Sessions.clone(),
+			AppState:self.AppState.clone(),
 
 			Credentials:self.Credentials.clone(),
 
 			CryptoKeys:self.CryptoKeys.clone(),
 
-			AeadAlgo:self.AeadAlgo,
+			Sessions:self.Sessions.clone(),
 		}
 	}
 }

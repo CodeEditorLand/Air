@@ -41,13 +41,13 @@ impl Struct {
 		let cleanup_interval = Duration::from_secs(300); // 5 minutes
 
 		Self {
-			config,
-
-			ip_buckets:Arc::new(BBTreeMap::new()),
+			cleanup_interval,
 
 			client_buckets:Arc::new(BBTreeMap::new()),
 
-			cleanup_interval,
+			config,
+
+			ip_buckets:Arc::new(BBTreeMap::new()),
 		}
 	}
 
@@ -104,22 +104,22 @@ impl Struct {
 	pub async fn GetIpStatus(&self, ip:&str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {
 			RateLimitStatus {
-				remaining_tokens:bucket.tokens as u32,
-
 				capacity:bucket.capacity as u32,
 
 				refill_rate:bucket.refill_rate as u32,
+
+				remaining_tokens:bucket.tokens as u32,
 			}
 		}) {
 			Some(Status) => Status,
 
 			None => {
 				RateLimitStatus {
-					remaining_tokens:self.config.burst_capacity,
-
 					capacity:self.config.burst_capacity,
 
 					refill_rate:self.config.requests_per_second_ip,
+
+					remaining_tokens:self.config.burst_capacity,
 				}
 			},
 		}
@@ -129,22 +129,22 @@ impl Struct {
 	pub async fn GetClientStatus(&self, client_id:&str) -> RateLimitStatus {
 		match self.client_buckets.read(client_id, |_, bucket| {
 			RateLimitStatus {
-				remaining_tokens:bucket.tokens as u32,
-
 				capacity:bucket.capacity as u32,
 
 				refill_rate:bucket.refill_rate as u32,
+
+				remaining_tokens:bucket.tokens as u32,
 			}
 		}) {
 			Some(Status) => Status,
 
 			None => {
 				RateLimitStatus {
-					remaining_tokens:self.config.burst_capacity,
-
 					capacity:self.config.burst_capacity,
 
 					refill_rate:self.config.requests_per_second_client,
+
+					remaining_tokens:self.config.burst_capacity,
 				}
 			},
 		}
@@ -211,13 +211,13 @@ fn PruneStale(
 impl Clone for Struct {
 	fn clone(&self) -> Self {
 		Self {
-			config:self.config.clone(),
-
-			ip_buckets:self.ip_buckets.clone(),
+			cleanup_interval:self.cleanup_interval,
 
 			client_buckets:self.client_buckets.clone(),
 
-			cleanup_interval:self.cleanup_interval,
+			config:self.config.clone(),
+
+			ip_buckets:self.ip_buckets.clone(),
 		}
 	}
 }

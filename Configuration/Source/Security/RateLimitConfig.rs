@@ -31,13 +31,13 @@ pub struct Struct {
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			requests_per_second_ip:100,
-
-			requests_per_second_client:50,
-
 			burst_capacity:200,
 
 			refill_interval_ms:100,
+
+			requests_per_second_client:50,
+
+			requests_per_second_ip:100,
 		}
 	}
 }

@@ -355,74 +355,48 @@ fn DefaultPerfTaskInterval() -> u64 { 60 }
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
-			SchemaVersion:DefaultSchemaVersion(),
-
-			Profile:DefaultProfile(),
-
-			gRPC:gRPCConfig {
-				BindAddress:DefaultGRPCBindAddress(),
-
-				MaxConnections:DefaultGRPCMaxConnections(),
-
-				RequestTimeoutSecs:DefaultGRPCRequestTimeout(),
-			},
-
 			Authentication:AuthConfig {
-				Enabled:DefaultAuthEnabled(),
-
 				CredentialsPath:DefaultAuthCredentialsPath(),
 
-				TokenExpirationHours:DefaultAuthTokenExpiration(),
+				Enabled:DefaultAuthEnabled(),
 
 				MaxSessions:DefaultAuthMaxSessions(),
-			},
 
-			Updates:UpdateConfig {
-				Enabled:DefaultUpdateEnabled(),
-
-				CheckIntervalHours:DefaultUpdateCheckInterval(),
-
-				UpdateServerURL:DefaultUpdateServerURL(),
-
-				AutoDownload:DefaultUpdateAutoDownload(),
-
-				AutoInstall:DefaultUpdateAutoInstall(),
-
-				Channel:DefaultUpdateChannel(),
+				TokenExpirationHours:DefaultAuthTokenExpiration(),
 			},
 
 			Downloader:DownloadConfig {
+				CacheDirectory:DefaultDownloadCacheDir(),
+
+				DownloadTimeoutSecs:DefaultDownloadTimeout(),
+
 				Enabled:DefaultDownloadEnabled(),
 
 				MaxConcurrentDownloads:DefaultDownloadMaxConcurrent(),
 
-				DownloadTimeoutSecs:DefaultDownloadTimeout(),
-
 				MaxRetries:DefaultDownloadMaxRetries(),
-
-				CacheDirectory:DefaultDownloadCacheDir(),
 			},
 
 			Indexing:IndexingConfig {
 				Enabled:DefaultIndexingEnabled(),
 
-				MaxFileSizeMb:DefaultIndexingMaxFileSize(),
-
 				FileTypes:DefaultIndexingFileTypes(),
-
-				UpdateIntervalMinutes:DefaultIndexingUpdateInterval(),
 
 				IndexDirectory:DefaultIndexingDirectory(),
 
+				MaxFileSizeMb:DefaultIndexingMaxFileSize(),
+
 				MaxParallelIndexing:DefaultMaxParallelIndexing(),
+
+				UpdateIntervalMinutes:DefaultIndexingUpdateInterval(),
 			},
 
 			Logging:LoggingConfig {
-				Level:DefaultLoggingLevel(),
+				ConsoleEnabled:DefaultLoggingConsoleEnabled(),
 
 				FilePath:DefaultLoggingFilePath(),
 
-				ConsoleEnabled:DefaultLoggingConsoleEnabled(),
+				Level:DefaultLoggingLevel(),
 
 				MaxFileSizeMb:DefaultLoggingMaxFileSize(),
 
@@ -430,13 +404,39 @@ impl Default for Struct {
 			},
 
 			Performance:PerformanceConfig {
-				MemoryLimitMb:DefaultPerfMemoryLimit(),
+				BackgroundTaskIntervalSecs:DefaultPerfTaskInterval(),
 
 				CPULimitPercent:DefaultPerfCPULimit(),
 
 				DiskLimitMb:DefaultPerfDiskLimit(),
 
-				BackgroundTaskIntervalSecs:DefaultPerfTaskInterval(),
+				MemoryLimitMb:DefaultPerfMemoryLimit(),
+			},
+
+			Profile:DefaultProfile(),
+
+			SchemaVersion:DefaultSchemaVersion(),
+
+			Updates:UpdateConfig {
+				AutoDownload:DefaultUpdateAutoDownload(),
+
+				AutoInstall:DefaultUpdateAutoInstall(),
+
+				Channel:DefaultUpdateChannel(),
+
+				CheckIntervalHours:DefaultUpdateCheckInterval(),
+
+				Enabled:DefaultUpdateEnabled(),
+
+				UpdateServerURL:DefaultUpdateServerURL(),
+			},
+
+			gRPC:gRPCConfig {
+				BindAddress:DefaultGRPCBindAddress(),
+
+				MaxConnections:DefaultGRPCMaxConnections(),
+
+				RequestTimeoutSecs:DefaultGRPCRequestTimeout(),
 			},
 		}
 	}

@@ -98,19 +98,19 @@ mod Test {
 		let auditor = SecurityAuditor::new(10);
 
 		let event = SecurityEvent {
-			Timestamp:crate::Utility::CurrentTimestamp(),
+			ClientID:Some("test_client".to_string()),
+
+			Details:"Test event".to_string(),
 
 			EventType:SecurityEventType::AuthSuccess,
+
+			Metadata:HashMap::new(),
 
 			Severity:SecuritySeverity::Informational,
 
 			SourceIp:Some("127.0.0.1".to_string()),
 
-			ClientID:Some("test_client".to_string()),
-
-			Details:"Test event".to_string(),
-
-			Metadata:HashMap::new(),
+			Timestamp:crate::Utility::CurrentTimestamp(),
 		};
 
 		auditor.LogEvent(event).await;

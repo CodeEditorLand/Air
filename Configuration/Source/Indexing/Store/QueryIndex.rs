@@ -281,11 +281,11 @@ pub async fn QueryIndexSearch(
 	);
 
 	Ok(PaginatedSearchResults {
+		page,
+		page_size:max_results,
 		results:page_results,
 		total_count,
-		page,
 		total_pages,
-		page_size:max_results,
 	})
 }
 
@@ -384,11 +384,11 @@ async fn QueryIndexLiteral(
 			{
 				// Filename match has lower relevance than content match
 				results.push(SearchResult {
-					path:A!(file_path |> Lossy),
 					file_name,
-					matches:Vec::new(),
-					relevance:0.3,
 					language:metadata.language.clone(),
+					matches:Vec::new(),
+					path:A!(file_path |> Lossy),
+					relevance:0.3,
 				});
 			}
 		}
@@ -424,11 +424,11 @@ async fn QueryIndexRegex(
 					let relevance = CalculateRelevance(&matches, metadata);
 
 					results.push(SearchResult {
-						path:A!(file_path |> Lossy),
 						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						matches,
-						relevance,
 						language:metadata.language.clone(),
+						matches,
+						path:A!(file_path |> Lossy),
+						relevance,
 					});
 				}
 			},
@@ -479,11 +479,11 @@ async fn QueryIndexFuzzy(
 						CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
 					results.push(SearchResult {
-						path:A!(file_path |> Lossy),
 						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						matches,
-						relevance,
 						language:metadata.language.clone(),
+						matches,
+						path:A!(file_path |> Lossy),
+						relevance,
 					});
 				}
 			},
@@ -525,11 +525,11 @@ async fn QueryIndexExact(
 						CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
 
 					results.push(SearchResult {
-						path:A!(file_path |> Lossy),
 						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						matches,
-						relevance,
 						language:metadata.language.clone(),
+						matches,
+						path:A!(file_path |> Lossy),
+						relevance,
 					});
 				}
 			},
@@ -565,11 +565,11 @@ async fn FindMatchesInFile(
 	let relevance = CalculateRelevance(&matches, metadata);
 
 	Ok(SearchResult {
-		path:A!(file_path |> Lossy),
 		file_name:A!(file_path.file_name() |> Default |> Lossy),
-		matches,
-		relevance,
 		language:metadata.language.clone(),
+		matches,
+		path:A!(file_path |> Lossy),
+		relevance,
 	})
 }
 
@@ -625,12 +625,12 @@ fn FindMatchesWithContext(
 					.collect();
 
 				matches.push(SearchMatch {
-					line_number:line_idx as u32 + 1,
-					line_content:line.to_string(),
-					match_start,
-					match_end,
-					context_before,
 					context_after,
+					context_before,
+					line_content:line.to_string(),
+					line_number:line_idx as u32 + 1,
+					match_end,
+					match_start,
 				});
 			},
 
@@ -685,12 +685,12 @@ fn FindRegexMatches(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 
 		for mat in regex.find_iter(line) {
 			matches.push(SearchMatch {
-				line_number,
-				line_content:line.to_string(),
-				match_start:mat.start(),
-				match_end:mat.end(),
-				context_before:Vec::new(),
 				context_after:Vec::new(),
+				context_before:Vec::new(),
+				line_content:line.to_string(),
+				line_number,
+				match_end:mat.end(),
+				match_start:mat.start(),
 			});
 		}
 	}
@@ -727,12 +727,12 @@ fn FindFuzzyMatches(
 
 				if distance <= max_distance {
 					matches.push(SearchMatch {
-						line_number:line_idx as u32 + 1,
-						line_content:line.to_string(),
-						match_start:pos,
-						match_end:pos + query.len(),
-						context_before:Vec::new(),
 						context_after:Vec::new(),
+						context_before:Vec::new(),
+						line_content:line.to_string(),
+						line_number:line_idx as u32 + 1,
+						match_end:pos + query.len(),
+						match_start:pos,
 					});
 				}
 			},

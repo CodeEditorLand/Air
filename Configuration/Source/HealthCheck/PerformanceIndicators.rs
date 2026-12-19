@@ -36,17 +36,17 @@ pub struct PerformanceIndicators {
 impl Default for PerformanceIndicators {
 	fn default() -> Self {
 		Self {
-			ResponseTimeP99Ms:0.0,
-
-			ResponseTimeP95Ms:0.0,
-
-			RequestThroughputPerSec:0.0,
-
-			ErrorRatePercent:0.0,
+			BottleneckService:None,
 
 			DegradationLevel:DegradationLevel::Optimal,
 
-			BottleneckService:None,
+			ErrorRatePercent:0.0,
+
+			RequestThroughputPerSec:0.0,
+
+			ResponseTimeP95Ms:0.0,
+
+			ResponseTimeP99Ms:0.0,
 		}
 	}
 }

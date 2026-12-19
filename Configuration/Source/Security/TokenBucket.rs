@@ -26,13 +26,13 @@ pub(crate) struct TokenBucket {
 impl TokenBucket {
 	pub(crate) fn new(capacity:f64, refill_rate:f64) -> Self {
 		Self {
-			tokens:capacity,
-
 			capacity,
+
+			last_refill:std::time::Instant::now(),
 
 			refill_rate,
 
-			last_refill:std::time::Instant::now(),
+			tokens:capacity,
 		}
 	}
 

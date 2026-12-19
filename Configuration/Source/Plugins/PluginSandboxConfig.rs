@@ -34,19 +34,19 @@ pub struct PluginSandboxConfig {
 impl Default for PluginSandboxConfig {
 	fn default() -> Self {
 		Self {
-			enabled:true,
-
-			MaxMemoryMb:Some(128),
-
-			MaxCPUPercent:Some(10.0),
-
-			NetworkAllowed:false,
+			AllowedPaths:vec![],
 
 			FilesystemAllowed:false,
 
-			AllowedPaths:vec![],
+			MaxCPUPercent:Some(10.0),
+
+			MaxMemoryMb:Some(128),
+
+			NetworkAllowed:false,
 
 			TimeoutSecs:Some(30),
+
+			enabled:true,
 		}
 	}
 }

@@ -77,7 +77,7 @@ pub struct DedupState {
 }
 
 pub static Dedup:Mutex<DedupState> =
-	Mutex::new(DedupState { LastKey:String::new(), Count:0 });
+	Mutex::new(DedupState { Count:0, LastKey:String::new() });
 
 /// Flush the dedup buffer - prints the pending count if > 1.
 pub fn FlushDedup() {

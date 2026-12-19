@@ -68,11 +68,11 @@ impl DaemonManager {
 		let PlatformInfo = Self::DetectPlatformInfo();
 
 		Ok(Self {
-			PIDFilePath,
 			IsRunning:Arc::new(AtomicBool::new(false)),
-			PlatformInfo,
-			PidLock:Arc::new(Mutex::new(())),
 			PIDChecksum:Arc::new(Mutex::new(None)),
+			PIDFilePath,
+			PidLock:Arc::new(Mutex::new(())),
+			PlatformInfo,
 			ShutdownRequested:Arc::new(AtomicBool::new(false)),
 		})
 	}
@@ -120,7 +120,7 @@ impl DaemonManager {
 			.ok()
 			.or_else(|| std::env::var("USERNAME").ok());
 
-		PlatformInfo { Platform:platform, ServiceName, RunAsUser }
+		PlatformInfo { Platform:platform, RunAsUser, ServiceName }
 	}
 
 	/// Acquire daemon lock to ensure single instance
@@ -575,8 +575,8 @@ impl DaemonManager {
 
 		Ok(DaemonStatus {
 			IsRunning,
-			PIDFileExists,
 			PID:pid,
+			PIDFileExists,
 			Platform:self.PlatformInfo.Platform.clone(),
 			ServiceName:self.PlatformInfo.ServiceName.clone(),
 			ShutdownRequested:self.IsShutdownRequested().await,

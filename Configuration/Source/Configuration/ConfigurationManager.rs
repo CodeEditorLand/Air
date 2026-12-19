@@ -78,8 +78,8 @@ impl Struct {
 			.map(|parent| parent.join(".ConfigBackups"));
 
 		Ok(Self {
-			ConfigPath:path,
 			BackupDir,
+			ConfigPath:path,
 			EnableBackup:true,
 			EnvironmentPrefix:"AIR_".to_string(),
 		})
@@ -109,7 +109,7 @@ impl Struct {
 			None
 		};
 
-		Ok(Self { ConfigPath:path, BackupDir, EnableBackup, EnvironmentPrefix })
+		Ok(Self { BackupDir, ConfigPath:path, EnableBackup, EnvironmentPrefix })
 	}
 
 	/// Load configuration from file, environment, or create default

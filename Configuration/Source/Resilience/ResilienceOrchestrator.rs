@@ -40,11 +40,11 @@ impl ResilienceOrchestrator {
 	/// Create a new resilience orchestrator
 	pub fn new(retry_policy:RetryPolicy) -> Self {
 		Self {
-			retry_manager:Arc::new(RetryManager::new(retry_policy)),
+			bulkheads:Arc::new(BBTreeMap::new()),
 
 			circuit_breakers:Arc::new(BBTreeMap::new()),
 
-			bulkheads:Arc::new(BBTreeMap::new()),
+			retry_manager:Arc::new(RetryManager::new(retry_policy)),
 		}
 	}
 
@@ -193,17 +193,17 @@ impl ResilienceOrchestrator {
 
 					// Publish retry success event
 					let Event = RetryEvent {
-						Service:service.to_string(),
-
 						Attempt,
-
-						ErrorClass:ErrorClass::Unknown,
 
 						DelayMs:0,
 
-						Success:true,
+						ErrorClass:ErrorClass::Unknown,
 
 						ErrorMessage:None,
+
+						Service:service.to_string(),
+
+						Success:true,
 					};
 
 					self.retry_manager.PublishRetryEvent(Event);
@@ -222,17 +222,17 @@ impl ResilienceOrchestrator {
 						.CalculateAdaptiveRetryDelay(&E, Attempt);
 
 					let Event = RetryEvent {
-						Service:service.to_string(),
-
 						Attempt,
-
-						ErrorClass,
 
 						DelayMs:Delay.as_millis() as u64,
 
-						Success:false,
+						ErrorClass,
 
 						ErrorMessage:Some(self.RedactSensitiveData(&E)),
+
+						Service:service.to_string(),
+
+						Success:false,
 					};
 
 					self.retry_manager.PublishRetryEvent(Event);
@@ -327,11 +327,11 @@ impl ResilienceOrchestrator {
 impl Clone for ResilienceOrchestrator {
 	fn clone(&self) -> Self {
 		Self {
-			retry_manager:self.retry_manager.clone(),
+			bulkheads:self.bulkheads.clone(),
 
 			circuit_breakers:self.circuit_breakers.clone(),
 
-			bulkheads:self.bulkheads.clone(),
+			retry_manager:self.retry_manager.clone(),
 		}
 	}
 }

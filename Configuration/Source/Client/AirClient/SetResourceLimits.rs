@@ -57,13 +57,13 @@ impl AirClient {
 
 		match ClientGuard
 			.set_resource_limits(Request::new(ResourceLimitsRequest {
-				request_id,
-
-				memory_limit_mb,
-
 				cpu_limit_percent,
 
 				disk_limit_mb,
+
+				memory_limit_mb,
+
+				request_id,
 			}))
 			.await
 		{

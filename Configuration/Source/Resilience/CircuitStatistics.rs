@@ -91,23 +91,23 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 				}
 
 				Ok(CircuitStatistics {
+					Failures:Failures
+						.ok_or_else(|| de::Error::missing_field("failures"))?,
+
+					LastFailureTime:None,
+
 					Name:Name
 						.ok_or_else(|| de::Error::missing_field("name"))?,
 
 					State:State
 						.ok_or_else(|| de::Error::missing_field("state"))?,
 
-					Failures:Failures
-						.ok_or_else(|| de::Error::missing_field("failures"))?,
-
-					Successes:Successes
-						.ok_or_else(|| de::Error::missing_field("successes"))?,
-
 					StateTransitions:StateTransitions.ok_or_else(|| {
 						de::Error::missing_field("state_transitions")
 					})?,
 
-					LastFailureTime:None,
+					Successes:Successes
+						.ok_or_else(|| de::Error::missing_field("successes"))?,
 				})
 			}
 		}

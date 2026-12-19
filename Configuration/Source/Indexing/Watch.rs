@@ -212,9 +212,9 @@ impl DebouncedEventHandler {
 		let _ = self.pending_changes.update_or_insert(
 			path,
 			FileChangeInfo {
-				path:Path,
 				change_type,
 				last_seen:now,
+				path:Path,
 				suppressed_count:0,
 			},
 			|_, change_info, _| {
@@ -306,10 +306,10 @@ impl DebouncedEventHandler {
 			};
 
 			processed.push(ProcessedChange {
-				path,
 				change_type:change_info.change_type,
-				suppressed_count:change_info.suppressed_count,
+				path,
 				result,
+				suppressed_count:change_info.suppressed_count,
 			});
 		}
 

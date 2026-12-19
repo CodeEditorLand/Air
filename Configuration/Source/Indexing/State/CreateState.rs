@@ -181,19 +181,19 @@ pub struct FileIndex {
 /// Create a new empty file index
 pub fn CreateNewIndex() -> FileIndex {
 	FileIndex {
-		files:HashMap::new(),
-
 		content_index:HashMap::new(),
-
-		symbol_index:HashMap::new(),
 
 		file_symbols:HashMap::new(),
 
-		last_updated:chrono::Utc::now(),
+		files:HashMap::new(),
+
+		index_checksum:String::new(),
 
 		index_version:GenerateIndexVersion(),
 
-		index_checksum:String::new(),
+		last_updated:chrono::Utc::now(),
+
+		symbol_index:HashMap::new(),
 	}
 }
 
@@ -246,27 +246,27 @@ pub fn CreateFileMetadata(
 	symbol_count:u32,
 ) -> FileMetadata {
 	FileMetadata {
-		path,
+		checksum,
 
-		size,
+		encoding,
 
-		modified,
+		indexed_at:chrono::Utc::now(),
 
-		mime_type,
+		is_symlink,
 
 		language,
 
 		line_count,
 
-		checksum,
+		mime_type,
 
-		is_symlink,
+		modified,
+
+		path,
 
 		permissions,
 
-		encoding,
-
-		indexed_at:chrono::Utc::now(),
+		size,
 
 		symbol_count,
 	}
@@ -284,7 +284,7 @@ pub fn CreateSymbolInfo(
 
 	full_path:String,
 ) -> SymbolInfo {
-	SymbolInfo { name, kind, line, column, full_path }
+	SymbolInfo { column, full_path, kind, line, name }
 }
 
 /// Create symbol location for cross-referencing

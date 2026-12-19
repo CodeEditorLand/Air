@@ -42,9 +42,9 @@ impl AirClient {
 		);
 
 		let RequestPayload = MetricsRequest {
-			request_id,
-
 			metric_type:A!(metric_type |> Default),
+
+			request_id,
 		};
 
 		let Client = self.Client().ok_or_else(|| {
@@ -60,9 +60,9 @@ impl AirClient {
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
 				let Metrics = AirMetrics::Struct {
-					memory_usage_mb:A!(Metric(
+					average_response_time:A!(Metric(
 						Response.metrics,
-						"memory_usage_mb"
+						"average_response_time"
 					)),
 
 					cpu_usage_percent:A!(Metric(
@@ -70,16 +70,16 @@ impl AirClient {
 						"cpu_usage_percent"
 					)),
 
+					disk_usage_mb:A!(Metric(Response.metrics, "disk_usage_mb")),
+
+					memory_usage_mb:A!(Metric(
+						Response.metrics,
+						"memory_usage_mb"
+					)),
+
 					network_usage_mbps:A!(Metric(
 						Response.metrics,
 						"network_usage_mbps"
-					)),
-
-					disk_usage_mb:A!(Metric(Response.metrics, "disk_usage_mb")),
-
-					average_response_time:A!(Metric(
-						Response.metrics,
-						"average_response_time"
 					)),
 				};
 

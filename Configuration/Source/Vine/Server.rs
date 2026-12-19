@@ -127,17 +127,17 @@ impl AirVinegRPCService {
 		dev_log!("grpc", "[AirVinegRPCService] New instance created");
 
 		Self {
+			ActiveConnections:Arc::new(BBTreeMap::new()),
+
 			AppState,
 
 			AuthService,
-
-			UpdateManager,
 
 			DownloadManager,
 
 			FileIndexer,
 
-			ActiveConnections:Arc::new(BBTreeMap::new()),
+			UpdateManager,
 		}
 	}
 
@@ -177,11 +177,11 @@ impl AirVinegRPCService {
 			ConnectionMetadata {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
-				ProtocolVersion,
-				LastRequestTime:crate::Utility::CurrentTimestamp(),
-				RequestCount:0,
 				ConnectionType:
 					crate::ApplicationState::ConnectionType::Enum::MountainMain,
+				LastRequestTime:crate::Utility::CurrentTimestamp(),
+				ProtocolVersion,
+				RequestCount:0,
 			},
 			|_, ConnectionMetadata, _| {
 				ConnectionMetadata.LastRequestTime =
@@ -285,10 +285,10 @@ impl AirService for AirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(air_generated::AuthenticationResponse {
+				error:ErrorMessage,
 				request_id,
 				success:false,
 				token:String::new(),
-				error:ErrorMessage,
 			}));
 		}
 
@@ -325,10 +325,10 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(air_generated::AuthenticationResponse {
+					error:String::new(),
 					request_id,
 					success:true,
 					token,
-					error:String::new(),
 				}))
 			},
 
@@ -355,10 +355,10 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(air_generated::AuthenticationResponse {
+					error:e.to_string(),
 					request_id,
 					success:false,
 					token:String::new(),
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -460,21 +460,21 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
+					download_url:A!(UpdateInfo
+						.as_ref()
+						.map(|info| info.download_url.clone())
+						|> Default),
+					error:String::new(),
+					release_notes:A!(UpdateInfo
+						.as_ref()
+						.map(|info| info.release_notes.clone())
+						|> Default),
 					request_id,
 					update_available:UpdateInfo.is_some(),
 					version:A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.version.clone())
 						|> Default),
-					download_url:A!(UpdateInfo
-						.as_ref()
-						.map(|info| info.download_url.clone())
-						|> Default),
-					release_notes:A!(UpdateInfo
-						.as_ref()
-						.map(|info| info.release_notes.clone())
-						|> Default),
-					error:String::new(),
 				}))
 			},
 
@@ -519,12 +519,12 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
+					download_url:String::new(),
+					error:e.to_string(),
+					release_notes:String::new(),
 					request_id,
 					update_available:false,
 					version:String::new(),
-					download_url:String::new(),
-					release_notes:String::new(),
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -579,12 +579,12 @@ impl AirService for AirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(DownloadResponse {
-				request_id:download_request_id,
-				success:false,
-				file_path:String::new(),
-				file_size:0,
 				checksum:String::new(),
 				error:error_msg,
+				file_path:String::new(),
+				file_size:0,
+				request_id:download_request_id,
+				success:false,
 			}));
 		}
 
@@ -604,12 +604,12 @@ impl AirService for AirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(DownloadResponse {
-				request_id:download_request_id,
-				success:false,
-				file_path:String::new(),
-				file_size:0,
 				checksum:String::new(),
 				error:error_msg,
+				file_path:String::new(),
+				file_size:0,
+				request_id:download_request_id,
+				success:false,
 			}));
 		}
 
@@ -656,12 +656,12 @@ impl AirService for AirVinegRPCService {
 								.ok();
 
 							return Ok(Response::new(DownloadResponse {
-								request_id:download_request_id,
-								success:false,
-								file_path:String::new(),
-								file_size:0,
 								checksum:String::new(),
 								error:error_msg,
+								file_path:String::new(),
+								file_size:0,
+								request_id:download_request_id,
+								success:false,
 							}));
 						},
 					}
@@ -723,12 +723,12 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(DownloadResponse {
-					request_id:download_request_id,
-					success:true,
-					file_path:file_info.path,
-					file_size:file_info.size,
 					checksum:file_info.checksum,
 					error:String::new(),
+					file_path:file_info.path,
+					file_size:file_info.size,
+					request_id:download_request_id,
+					success:true,
 				}))
 			},
 
@@ -753,12 +753,12 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(DownloadResponse {
-					request_id:download_request_id,
-					success:false,
-					file_path:String::new(),
-					file_size:0,
 					checksum:String::new(),
 					error:e.to_string(),
+					file_path:String::new(),
+					file_size:0,
+					request_id:download_request_id,
+					success:false,
 				}))
 			},
 		}
@@ -803,11 +803,11 @@ impl AirService for AirVinegRPCService {
 					.ok();
 
 				Ok(Response::new(air_generated::IndexResponse {
+					error:String::new(),
+					files_indexed:index_info.files_indexed,
 					request_id,
 					success:true,
-					files_indexed:index_info.files_indexed,
 					total_size:index_info.total_size,
-					error:String::new(),
 				}))
 			},
 
@@ -824,11 +824,11 @@ impl AirService for AirVinegRPCService {
 					.ok();
 
 				Ok(Response::new(air_generated::IndexResponse {
+					error:e.to_string(),
+					files_indexed:0,
 					request_id,
 					success:false,
-					files_indexed:0,
 					total_size:0,
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -849,15 +849,15 @@ impl AirService for AirVinegRPCService {
 		let resources = self.AppState.GetResourceUsage().await;
 
 		Ok(Response::new(air_generated::StatusResponse {
-			version:crate::Version.to_string(),
-			uptime_seconds:metrics.UptimeSeconds,
-			total_requests:metrics.TotalRequest,
-			successful_requests:metrics.SuccessfulRequest,
-			failed_requests:metrics.FailedRequest,
-			average_response_time:metrics.AverageResponseTime,
-			memory_usage_mb:resources.MemoryUsageMb,
-			cpu_usage_percent:resources.CPUUsagePercent,
 			active_requests:self.AppState.GetActiveRequestCount().await as u32,
+			average_response_time:metrics.AverageResponseTime,
+			cpu_usage_percent:resources.CPUUsagePercent,
+			failed_requests:metrics.FailedRequest,
+			memory_usage_mb:resources.MemoryUsageMb,
+			successful_requests:metrics.SuccessfulRequest,
+			total_requests:metrics.TotalRequest,
+			uptime_seconds:metrics.UptimeSeconds,
+			version:crate::Version.to_string(),
 		}))
 	}
 
@@ -1050,12 +1050,12 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(DownloadResponse {
-					request_id,
-					success:true,
-					file_path:result.path,
-					file_size:result.size,
 					checksum:result.checksum,
 					error:String::new(),
+					file_path:result.path,
+					file_size:result.size,
+					request_id,
+					success:true,
 				}))
 			},
 
@@ -1122,12 +1122,12 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(DownloadResponse {
-					request_id,
-					success:false,
-					file_path:String::new(),
-					file_size:0,
 					checksum:String::new(),
 					error:e.to_string(),
+					file_path:String::new(),
+					file_size:0,
+					request_id,
+					success:false,
 				}))
 			},
 		}
@@ -1358,9 +1358,9 @@ impl AirService for AirVinegRPCService {
 				});
 
 				Ok(Response::new(ApplyUpdateResponse {
+					error:String::new(),
 					request_id,
 					success:true,
-					error:String::new(),
 				}))
 			},
 
@@ -1434,9 +1434,9 @@ impl AirService for AirVinegRPCService {
 				let _ = self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Ok(Response::new(ApplyUpdateResponse {
+					error:e.to_string(),
 					request_id,
 					success:false,
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -1569,12 +1569,12 @@ impl AirService for AirVinegRPCService {
 			// Send initial status
 			if tx
 				.send(Ok(DownloadStreamResponse {
-					request_id:download_request_id.clone(),
 					chunk:vec![].into(),
-					total_size:0,
-					downloaded:0,
 					completed:false,
+					downloaded:0,
 					error:String::new(),
+					request_id:download_request_id.clone(),
+					total_size:0,
 				}))
 				.await
 				.is_err()
@@ -1699,12 +1699,12 @@ impl AirService for AirVinegRPCService {
 
 						let _ = tx
 							.send(Ok(DownloadStreamResponse {
-								request_id:download_request_id.clone(),
 								chunk:vec![].into(),
-								total_size:0,
-								downloaded:0,
 								completed:false,
+								downloaded:0,
 								error:error.clone(),
+								request_id:download_request_id.clone(),
+								total_size:0,
 							}))
 							.await;
 
@@ -1808,12 +1808,12 @@ impl AirService for AirVinegRPCService {
 
 									if response_tx
 										.send(Ok(DownloadStreamResponse {
-											request_id:response_id.clone(),
 											chunk:buffer.clone().into(),
-											total_size:total_size.unwrap_or(0),
-											downloaded:total_downloaded,
 											completed:false,
+											downloaded:total_downloaded,
 											error:String::new(),
+											request_id:response_id.clone(),
+											total_size:total_size.unwrap_or(0),
 										}))
 										.await
 										.is_err()
@@ -1867,12 +1867,12 @@ impl AirService for AirVinegRPCService {
 
 								let _ = response_tx
 									.send(Ok(DownloadStreamResponse {
-										request_id:response_id.clone(),
 										chunk:vec![].into(),
-										total_size:total_size.unwrap_or(0),
-										downloaded:total_downloaded,
 										completed:false,
+										downloaded:total_downloaded,
 										error:error.clone(),
+										request_id:response_id.clone(),
+										total_size:total_size.unwrap_or(0),
 									}))
 									.await;
 
@@ -1898,12 +1898,12 @@ impl AirService for AirVinegRPCService {
 
 						if tx
 							.send(Ok(DownloadStreamResponse {
-								request_id:download_request_id.clone(),
 								chunk:buffer.into(),
-								total_size:total_size.unwrap_or(0),
-								downloaded:total_downloaded,
 								completed:false,
+								downloaded:total_downloaded,
 								error:String::new(),
+								request_id:download_request_id.clone(),
+								total_size:total_size.unwrap_or(0),
 							}))
 							.await
 							.is_err()
@@ -1934,12 +1934,12 @@ impl AirService for AirVinegRPCService {
 
 					let _ = tx
 						.send(Ok(DownloadStreamResponse {
-							request_id,
 							chunk:vec![].into(),
-							total_size:total_size.unwrap_or(0),
-							downloaded:total_downloaded,
 							completed:true,
+							downloaded:total_downloaded,
 							error:String::new(),
+							request_id,
+							total_size:total_size.unwrap_or(0),
 						}))
 						.await;
 
@@ -1965,12 +1965,12 @@ impl AirService for AirVinegRPCService {
 
 					let _ = tx
 						.send(Ok(DownloadStreamResponse {
-							request_id:download_request_id.clone(),
 							chunk:vec![].into(),
-							total_size:0,
-							downloaded:0,
 							completed:false,
+							downloaded:0,
 							error:error.clone(),
+							request_id:download_request_id.clone(),
+							total_size:0,
 						}))
 						.await;
 
@@ -2014,10 +2014,10 @@ impl AirService for AirVinegRPCService {
 		// Validate search query
 		if RequestData.query.is_empty() {
 			return Ok(Response::new(SearchResponse {
+				error:"Search query cannot be empty".to_string(),
 				request_id,
 				results:vec![],
 				total_results:0,
-				error:"Search query cannot be empty".to_string(),
 			}));
 		}
 
@@ -2034,13 +2034,13 @@ impl AirService for AirVinegRPCService {
 			.FileIndexer
 			.SearchFiles(
 				SearchQuery {
-					query:RequestData.query.clone(),
-					mode:SearchMode::Literal,
 					case_sensitive:false,
-					whole_word:false,
-					regex:None,
 					max_results:RequestData.max_results,
+					mode:SearchMode::Literal,
 					page:1,
+					query:RequestData.query.clone(),
+					regex:None,
+					whole_word:false,
 				},
 				path,
 				None,
@@ -2082,10 +2082,10 @@ impl AirService for AirVinegRPCService {
 					};
 
 					file_results.push(FileResult {
+						line_number,
+						match_preview,
 						path:r.path,
 						size,
-						match_preview,
-						line_number,
 					});
 				}
 
@@ -2098,10 +2098,10 @@ impl AirService for AirVinegRPCService {
 				let result_count = file_results.len();
 
 				Ok(Response::new(SearchResponse {
+					error:String::new(),
 					request_id,
 					results:file_results,
 					total_results:result_count as u32,
-					error:String::new(),
 				}))
 			},
 
@@ -2113,10 +2113,10 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(SearchResponse {
+					error:e.to_string(),
 					request_id,
 					results:vec![],
 					total_results:0,
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -2141,13 +2141,13 @@ impl AirService for AirVinegRPCService {
 		// Validate path
 		if RequestData.path.is_empty() {
 			return Ok(Response::new(FileInfoResponse {
-				request_id,
-				exists:false,
-				size:0,
-				mime_type:String::new(),
 				checksum:String::new(),
-				modified_time:0,
 				error:"Path cannot be empty".to_string(),
+				exists:false,
+				mime_type:String::new(),
+				modified_time:0,
+				request_id,
+				size:0,
 			}));
 		}
 
@@ -2158,13 +2158,13 @@ impl AirService for AirVinegRPCService {
 
 		if !path.exists() {
 			return Ok(Response::new(FileInfoResponse {
-				request_id,
-				exists:false,
-				size:0,
-				mime_type:String::new(),
 				checksum:String::new(),
+				error:String::new(),
+				exists:false,
+				mime_type:String::new(),
 				modified_time:0,
-				error:String::new(), // File not found is not an error
+				request_id,
+				size:0, // File not found is not an error
 			}));
 		}
 
@@ -2195,13 +2195,13 @@ impl AirService for AirVinegRPCService {
 					});
 
 				Ok(Response::new(FileInfoResponse {
-					request_id,
-					exists:true,
-					size:metadata.len(),
-					mime_type,
 					checksum,
-					modified_time,
 					error:String::new(),
+					exists:true,
+					mime_type,
+					modified_time,
+					request_id,
+					size:metadata.len(),
 				}))
 			},
 
@@ -2214,13 +2214,13 @@ impl AirService for AirVinegRPCService {
 				);
 
 				Ok(Response::new(FileInfoResponse {
-					request_id,
-					exists:false,
-					size:0,
-					mime_type:String::new(),
 					checksum:String::new(),
-					modified_time:0,
 					error:e.to_string(),
+					exists:false,
+					mime_type:String::new(),
+					modified_time:0,
+					request_id,
+					size:0,
 				}))
 			},
 		}
@@ -2289,9 +2289,9 @@ impl AirService for AirVinegRPCService {
 		}
 
 		Ok(Response::new(MetricsResponse {
-			request_id,
-			metrics:metrics_map,
 			error:String::new(),
+			metrics:metrics_map,
+			request_id,
 		}))
 	}
 
@@ -2310,12 +2310,12 @@ impl AirService for AirVinegRPCService {
 		let resources = self.AppState.GetResourceUsage().await;
 
 		Ok(Response::new(ResourceUsageResponse {
-			request_id,
-			memory_usage_mb:resources.MemoryUsageMb,
 			cpu_usage_percent:resources.CPUUsagePercent,
 			disk_usage_mb:resources.DiskUsageMb,
-			network_usage_mbps:resources.NetworkUsageMbps,
 			error:String::new(),
+			memory_usage_mb:resources.MemoryUsageMb,
+			network_usage_mbps:resources.NetworkUsageMbps,
+			request_id,
 		}))
 	}
 
@@ -2341,17 +2341,17 @@ impl AirService for AirVinegRPCService {
 		// Validate limits
 		if RequestData.memory_limit_mb == 0 {
 			return Ok(Response::new(ResourceLimitsResponse {
+				error:"Memory limit must be greater than 0".to_string(),
 				request_id,
 				success:false,
-				error:"Memory limit must be greater than 0".to_string(),
 			}));
 		}
 
 		if RequestData.cpu_limit_percent > 100 {
 			return Ok(Response::new(ResourceLimitsResponse {
+				error:"CPU limit cannot exceed 100%".to_string(),
 				request_id,
 				success:false,
-				error:"CPU limit cannot exceed 100%".to_string(),
 			}));
 		}
 
@@ -2368,17 +2368,17 @@ impl AirService for AirVinegRPCService {
 		match result {
 			Ok(_) => {
 				Ok(Response::new(ResourceLimitsResponse {
+					error:String::new(),
 					request_id,
 					success:true,
-					error:String::new(),
 				}))
 			},
 
 			Err(e) => {
 				Ok(Response::new(ResourceLimitsResponse {
+					error:e.to_string(),
 					request_id,
 					success:false,
-					error:e.to_string(),
 				}))
 			},
 		}
@@ -2533,9 +2533,9 @@ impl AirService for AirVinegRPCService {
 		}
 
 		Ok(Response::new(ConfigurationResponse {
-			request_id,
 			configuration:config_map,
 			error:String::new(),
+			request_id,
 		}))
 	}
 
@@ -2561,9 +2561,9 @@ impl AirService for AirVinegRPCService {
 			.contains(&RequestData.section.as_str())
 		{
 			return Ok(Response::new(UpdateConfigurationResponse {
+				error:"Invalid configuration section".to_string(),
 				request_id,
 				success:false,
-				error:"Invalid configuration section".to_string(),
 			}));
 		}
 
@@ -2576,17 +2576,17 @@ impl AirService for AirVinegRPCService {
 		match result {
 			Ok(_) => {
 				Ok(Response::new(UpdateConfigurationResponse {
+					error:String::new(),
 					request_id,
 					success:true,
-					error:String::new(),
 				}))
 			},
 
 			Err(e) => {
 				Ok(Response::new(UpdateConfigurationResponse {
+					error:e.to_string(),
 					request_id,
 					success:false,
-					error:e.to_string(),
 				}))
 			},
 		}

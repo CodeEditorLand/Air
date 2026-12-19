@@ -103,19 +103,19 @@ impl Default for RetryPolicy {
 			.insert("gateway_timeout".to_string(), ErrorClass::Transient);
 
 		Self {
-			MaxRetries:3,
-
-			InitialIntervalMs:1000,
-
-			MaxIntervalMs:32000,
-
 			BackoffMultiplier:2.0,
-
-			JitterFactor:0.1,
 
 			BudgetPerMinute:100,
 
 			ErrorClassification,
+
+			InitialIntervalMs:1000,
+
+			JitterFactor:0.1,
+
+			MaxIntervalMs:32000,
+
+			MaxRetries:3,
 		}
 	}
 }
@@ -183,11 +183,11 @@ impl RetryManager {
 		let (EventTx, _) = broadcast::channel(1000);
 
 		Self {
-			Policy:policy,
-
 			Budgets:Arc::new(BBTreeMap::new()),
 
 			EventTx:Arc::new(EventTx),
+
+			Policy:policy,
 		}
 	}
 

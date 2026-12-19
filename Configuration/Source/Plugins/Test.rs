@@ -33,15 +33,15 @@ mod Test {
 	// Use Box::leak to create static metadata
 	fn test_metadata() -> &'static PluginMetadata {
 		Box::leak(Box::new(PluginMetadata {
+			MaxAirVersion:None,
+			MinAirVersion:"0.1.0".to_string(),
+			author:"Test".to_string(),
+			capabilities:vec![],
+			dependencies:vec![],
+			description:"A test plugin".to_string(),
 			id:"test".to_string(),
 			name:"Test Plugin".to_string(),
 			version:"1.0.0".to_string(),
-			description:"A test plugin".to_string(),
-			author:"Test".to_string(),
-			MinAirVersion:"0.1.0".to_string(),
-			MaxAirVersion:None,
-			dependencies:vec![],
-			capabilities:vec![],
 		}))
 	}
 
@@ -135,7 +135,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn test_api_version_compatibility() {
-		let v1 = APIVersion { major:1, minor:0, patch:0, PreRelease:None };
+		let v1 = APIVersion { PreRelease:None, major:1, minor:0, patch:0 };
 
 		assert!(v1.IsCompatible(&APIVersion {
 			major:1,

@@ -48,6 +48,8 @@ impl ContextLogger {
 	/// Create a new context logger
 	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
 		Self {
+			initialized:Arc::new(Mutex::new(false)),
+
 			json_output,
 
 			log_file_path,
@@ -55,8 +57,6 @@ impl ContextLogger {
 			rotation_config:None,
 
 			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
-
-			initialized:Arc::new(Mutex::new(false)),
 		}
 	}
 
@@ -71,11 +71,11 @@ impl ContextLogger {
 		rotation_config.Validate()?;
 
 		Ok(Self {
+			initialized:Arc::new(Mutex::new(false)),
 			json_output,
 			log_file_path,
 			rotation_config:Some(rotation_config),
 			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
-			initialized:Arc::new(Mutex::new(false)),
 		})
 	}
 

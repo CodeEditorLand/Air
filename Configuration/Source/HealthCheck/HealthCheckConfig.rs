@@ -38,17 +38,17 @@ pub struct HealthCheckConfig {
 impl Default for HealthCheckConfig {
 	fn default() -> Self {
 		Self {
-			DefaultCheckInterval:30,
-
-			HistoryRetention:100,
-
 			ConsecutiveFailuresThreshold:3,
 
-			ResponseTimeThresholdMs:5000,
+			DefaultCheckInterval:30,
 
 			EnableAutoRecovery:true,
 
+			HistoryRetention:100,
+
 			RecoveryTimeoutSec:60,
+
+			ResponseTimeThresholdMs:5000,
 		}
 	}
 }

@@ -133,25 +133,25 @@ impl Struct {
 		let ConcurrentLimiter = Arc::new(Semaphore::new(5));
 
 		let manager = Self {
-			AppState,
-
 			ActiveDownloads:Arc::new(BBTreeMap::new()),
 
-			DownloadQueue:Arc::new(RwLock::new(VecDeque::new())),
+			AppState,
+
+			BandwidthLimiter,
 
 			CacheDirectory:CacheDirectoryCloneForInit,
-
-			client,
 
 			ChecksumVerifier:Arc::new(
 				crate::Security::ChecksumVerifier::Struct::New(),
 			),
 
-			BandwidthLimiter,
+			ConcurrentLimiter,
+
+			DownloadQueue:Arc::new(RwLock::new(VecDeque::new())),
 
 			TokenBucket,
 
-			ConcurrentLimiter,
+			client,
 
 			statistics:Arc::new(RwLock::new(DownloadStatistics::default())),
 		};
@@ -186,9 +186,9 @@ impl Struct {
 		checksum:String,
 	) -> Result<DownloadResult> {
 		self.DownloadFileWithConfig(DownloadConfig {
-			url,
-			destination:DestinationPath,
 			checksum,
+			destination:DestinationPath,
+			url,
 			..Default::default()
 		})
 		.await
@@ -786,19 +786,19 @@ impl Struct {
 		config:&DownloadConfig,
 	) -> Result<DownloadResult> {
 		let RetryPolicy = crate::Resilience::Retry::RetryPolicy {
-			MaxRetries:config.MaxRetries,
-
-			InitialIntervalMs:1000,
-
-			MaxIntervalMs:32000,
-
 			BackoffMultiplier:2.0,
-
-			JitterFactor:0.1,
 
 			BudgetPerMinute:100,
 
 			ErrorClassification:std::collections::HashMap::new(),
+
+			InitialIntervalMs:1000,
+
+			JitterFactor:0.1,
+
+			MaxIntervalMs:32000,
+
+			MaxRetries:config.MaxRetries,
 		};
 
 		let RetryManager =
@@ -1269,11 +1269,11 @@ impl Struct {
 		self.UpdateActualChecksum(DownloadID, &checksum).await;
 
 		Ok(DownloadResult {
-			path:A!(destination |> Lossy),
-			size:downloaded,
+			AverageRate:0,
 			checksum,
 			duration:Duration::from_secs(0),
-			AverageRate:0,
+			path:A!(destination |> Lossy),
+			size:downloaded,
 		})
 	}
 
@@ -1361,21 +1361,21 @@ impl Struct {
 		let _ = self.ActiveDownloads.insert(
 			DownloadID.to_string(),
 			DownloadStatus {
-				DownloadID:DownloadID.to_string(),
-				url:url.to_string(),
-				destination:destination.clone(),
-				TotalSize:0,
-				downloaded:0,
-				progress:0.0,
-				status:DownloadState::Pending,
-				error:None,
-				StartedAt:Some(chrono::Utc::now()),
-				CompletedAt:None,
+				ActualChecksum:None,
 				ChunksCompleted:0,
-				TotalChunks:1,
+				CompletedAt:None,
+				DownloadID:DownloadID.to_string(),
 				DownloadRateBytesPerSec:0,
 				ExpectedChecksum:ExpectedChecksum.clone(),
-				ActualChecksum:None,
+				StartedAt:Some(chrono::Utc::now()),
+				TotalChunks:1,
+				TotalSize:0,
+				destination:destination.clone(),
+				downloaded:0,
+				error:None,
+				progress:0.0,
+				status:DownloadState::Pending,
+				url:url.to_string(),
 			},
 		);
 
@@ -1675,21 +1675,21 @@ impl Struct {
 		};
 
 		let queued_download = QueuedDownload {
-			DownloadID:DownloadID.clone(),
-
-			url,
-
-			destination,
-
-			checksum,
-
-			priority,
-
 			AddedAt:chrono::Utc::now(),
+
+			DownloadID:DownloadID.clone(),
 
 			MaxFileSize:None,
 
 			ValidateDiskSpace:true,
+
+			checksum,
+
+			destination,
+
+			priority,
+
+			url,
 		};
 
 		let mut queue = self.DownloadQueue.write().await;
@@ -1734,17 +1734,17 @@ impl Struct {
 				drop(queue); // Release lock before starting download
 
 				let config = DownloadConfig {
-					url:queued.url.clone(),
-
-					destination:A!(queued.destination |> Lossy),
-
-					checksum:queued.checksum.clone(),
-
-					priority:queued.priority,
-
 					MaxFileSize:queued.MaxFileSize,
 
 					ValidateDiskSpace:queued.ValidateDiskSpace,
+
+					checksum:queued.checksum.clone(),
+
+					destination:A!(queued.destination |> Lossy),
+
+					priority:queued.priority,
+
+					url:queued.url.clone(),
 					..Default::default()
 				};
 
@@ -2069,23 +2069,23 @@ impl Struct {
 impl Clone for Struct {
 	fn clone(&self) -> Self {
 		Self {
-			AppState:self.AppState.clone(),
-
 			ActiveDownloads:self.ActiveDownloads.clone(),
 
-			DownloadQueue:self.DownloadQueue.clone(),
-
-			CacheDirectory:self.CacheDirectory.clone(),
-
-			client:self.client.clone(),
-
-			ChecksumVerifier:self.ChecksumVerifier.clone(),
+			AppState:self.AppState.clone(),
 
 			BandwidthLimiter:self.BandwidthLimiter.clone(),
 
-			TokenBucket:self.TokenBucket.clone(),
+			CacheDirectory:self.CacheDirectory.clone(),
+
+			ChecksumVerifier:self.ChecksumVerifier.clone(),
 
 			ConcurrentLimiter:self.ConcurrentLimiter.clone(),
+
+			DownloadQueue:self.DownloadQueue.clone(),
+
+			TokenBucket:self.TokenBucket.clone(),
+
+			client:self.client.clone(),
 
 			statistics:self.statistics.clone(),
 		}
@@ -2095,25 +2095,25 @@ impl Clone for Struct {
 impl Default for DownloadStatistics {
 	fn default() -> Self {
 		Self {
-			TotalDownloads:0,
+			ActiveDownloads:0,
 
-			SuccessfulDownloads:0,
+			AverageDownloadRate:0.0,
+
+			CancelledDownloads:0,
 
 			FailedDownloads:0,
 
-			CancelledDownloads:0,
+			PeakDownloadRate:0,
+
+			QueuedDownloads:0,
+
+			SuccessfulDownloads:0,
 
 			TotalBytesDownloaded:0,
 
 			TotalDownloadTimeSecs:0.0,
 
-			AverageDownloadRate:0.0,
-
-			PeakDownloadRate:0,
-
-			ActiveDownloads:0,
-
-			QueuedDownloads:0,
+			TotalDownloads:0,
 		}
 	}
 }
@@ -2290,9 +2290,9 @@ impl Struct {
 			let end = std::cmp::min(start + chunk_size - 1, total_size - 1);
 
 			chunks.push(ChunkInfo {
-				start,
-				end,
 				downloaded:0,
+				end,
+				start,
 				temp_path:temp_dir.join(format!("chunk_{:04}", i)),
 			});
 		}
@@ -2388,11 +2388,11 @@ impl Struct {
 		);
 
 		Ok(DownloadResult {
-			path:A!(DestinationPath |> Lossy),
-			size:total_size,
+			AverageRate:0,
 			checksum:actual_checksum,
 			duration:Duration::from_secs(0),
-			AverageRate:0,
+			path:A!(DestinationPath |> Lossy),
+			size:total_size,
 		})
 	}
 

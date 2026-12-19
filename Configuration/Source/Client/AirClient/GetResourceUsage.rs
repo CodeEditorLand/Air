@@ -47,12 +47,12 @@ impl AirClient {
 				dev_log!("grpc", "[AirClient] Resource usage retrieved");
 
 				Ok(ResourceUsage::Struct {
-					memory_usage_mb:Response.memory_usage_mb,
 					cpu_usage_percent:Response.cpu_usage_percent,
 					disk_usage_mb:Response.disk_usage_mb,
+					memory_usage_mb:Response.memory_usage_mb,
 					network_usage_mbps:Response.network_usage_mbps,
-					thread_count:0,
 					open_file_handles:0,
+					thread_count:0,
 				})
 			},
 
