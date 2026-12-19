@@ -1,37 +1,37 @@
-//! # HealthCheck::Struct: one check's outcome
+//! # HealthCheck::HealthCheckRecord: one check's outcome
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A single entry in the health history: when the check ran, which service it
-//! covered, the status it produced, how long the response took, and the error
-//! if there was one.
+//! - `Struct { Timestamp, ServiceName, Status, ResponseTimeMs, ErrorMessage }`:
+//!   one entry in the health history.
+//! - `MUST` carry a timestamp (`Timestamp` is a required field).
+//! - `MUST NOT` report an unmeasured time as zero: `ResponseTimeMs` is
+//!   optional (mechanism: `Option<u64>`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A record with no time: `Timestamp` is required, so history cannot contain
-//!   an entry that cannot be placed.
-//! - A fake timing: `ResponseTimeMs` is optional, so a check that could not
-//!   measure reports `None` rather than zero.
+//! - A plain record; `HealthCheckManager::RecordHealthCheck` creates it and
+//!   trims the list.
 
 use serde::{Deserialize, Serialize};
 
 use super::HealthStatus::Enum as HealthStatus;
 
-/// Health check record for history tracking
+/// Health check record for history tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Timestamp
+	/// Check time in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 
-	/// Service name
+	/// Service name.
 	pub ServiceName:String,
 
-	/// Health status
+	/// Health status.
 	pub Status:HealthStatus,
 
-	/// Response time in milliseconds
+	/// Response time in milliseconds, when measured.
 	pub ResponseTimeMs:Option<u64>,
 
-	/// Error message (if any)
+	/// Error message, if any.
 	pub ErrorMessage:Option<String>,
 }

@@ -1,23 +1,29 @@
-//! # Daemon::Enum: which platform the daemon is on
+//! # Daemon::Platform: which platform the daemon is on
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The four platforms the daemon recognises - Linux, macOS, Windows - plus the
-//! case where it recognises none.
+//! - `Enum { Linux, MacOS, Windows, Unknown }`: the four platforms the daemon
+//!   recognises.
+//! - `MUST NOT` guess an unrecognised platform: `Unknown` is its own variant
+//!   (mechanism: enum type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A guess: `Unknown` is a state in its own right, so an unrecognised
-//!   platform is reported rather than assumed to be Linux.
+//! - Carries no detection; `DaemonManager::DetectPlatform` maps
+//!   `cfg!(target_os)` onto the variants.
 
-/// Enum enum
+/// Platform the daemon is running on.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Enum {
+	/// Linux.
 	Linux,
 
+	/// macOS.
 	MacOS,
 
+	/// Windows.
 	Windows,
 
+	/// A target none of the recognised platforms matches.
 	Unknown,
 }

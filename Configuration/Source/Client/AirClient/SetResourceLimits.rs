@@ -1,15 +1,17 @@
 //! # Air::Client::AirClient::SetResourceLimits: advisory daemon ceilings
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Asks the daemon to enforce ceilings on its own memory, CPU and disk usage;
-//! daemon-side enforcement is advisory, OS-level cgroups still bound the
-//! process.
+//! - `SetResourceLimits(<RequestId>, <MemoryLimitMb>, <CpuLimitPercent>, <DiskLimitMb>) -> Result<(), AirError>`:
+//!   asks the daemon to enforce ceilings on its own memory, CPU and disk use.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`,
+//!   and a response with `success == false` with `AirError::ResourceLimit`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Daemon-side enforcement is advisory; OS-level cgroups still bound the
+//!   process.
 
 use tonic::Request;
 
@@ -23,12 +25,10 @@ use crate::{
 impl AirClient {
 	/// Sets daemon resource ceilings.
 	///
-	/// # Arguments
+	/// # Errors
 	///
-	/// - `request_id` - opaque correlation id.
-	/// - `memory_limit_mb` - max resident memory.
-	/// - `cpu_limit_percent` - max CPU utilisation (whole percent).
-	/// - `disk_limit_mb` - max disk-usage budget.
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails, and `AirError::ResourceLimit` when the daemon reports failure.
 	pub async fn SetResourceLimits(
 		&self,
 

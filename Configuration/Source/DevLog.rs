@@ -1,26 +1,34 @@
 //! # Air::DevLog: tag-filtered development logging
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `dev_log!` logging controlled by the `Trace` environment variable
-//! (`Trace=lifecycle,grpc`, `all`, `short` compressed/deduped, or per-tag);
-//! the same tags work in Mountain, Air and Wind/Sky. Tags cover `vfs`, `ipc`,
-//! `config`, `lifecycle`, `storage`, `extensions`, `update`, `grpc`,
-//! `indexing`, `http`, `daemon`, `security`, `metrics`, `air`, `resilience`
-//! and `bootstrap`.
+//! - `dev_log!(<Tag>, <Format>, ...)`: writes a tagged line through
+//!   `Console::DevLog::Fn` only when `<Tag>` is enabled.
+//! - `otel_span!(<Name>, <Start>[, <Attrs>])`: emits an OTLP span from
+//!   `<Start>` to now for an Air handler.
+//! - `NowNano() -> u64`: wall-clock nanoseconds since the UNIX epoch.
+//! - `EmitOTLPSpan(<Name>, <StartNano>, <EndNano>, <Attributes>)`: posts a
+//!   span through `Console::Telemetry::Span_Gated` with scope `air`; a no-op
+//!   when `debug_assertions` is off.
+//! - `MUST` honour the `Trace` environment variable (`all`, `short`, or a
+//!   comma-separated tag list such as `lifecycle,grpc`) through
+//!   `Console::DevLog::IsEnabled`.
+//! - `MUST NOT` print when `Trace` leaves the tag disabled (mechanism: the
+//!   `IsEnabled` guard in `dev_log!`).
 //!
-//! `otel_span!` emits a span for this tier through the shared
-//! `Console::Telemetry` exporter (service `land-editor-air`, scope `land.air`).
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - Output when `Trace` is unset: the daemon stays silent.
+//! - Span emission is compiled out of release builds; nothing guarantees a
+//!   collector is listening.
+//! - Tags cover `vfs`, `ipc`, `config`, `lifecycle`, `storage`, `extensions`,
+//!   `update`, `grpc`, `indexing`, `http`, `daemon`, `security`, `metrics`,
+//!   `air`, `resilience` and `bootstrap`; an unknown tag is left to
+//!   `Console::DevLog` to reject or ignore.
 
-/// Log a tagged dev message. Only prints if the tag is enabled via
-/// Trace.
+/// Log a tagged dev message when `<Tag>` is enabled via `Trace`.
 ///
-/// In `short` mode: aliases long paths, deduplicates consecutive identical
-/// lines.
+/// In `short` mode long paths are aliased and consecutive identical lines are
+/// deduplicated.
 #[macro_export]
 macro_rules! dev_log {
 

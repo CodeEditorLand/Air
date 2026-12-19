@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::GetFileInfo: extended file metadata
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches extended metadata for one path from the daemon: size, MIME type,
-//! SHA-256 checksum, modification time and an `exists` flag (false when
-//! missing on the daemon side).
+//! - `GetFileInfo(<RequestId>, <Path>) -> Result<ExtendedFileInfo::Struct, AirError>`:
+//!   fetches extended metadata for `<Path>` from the daemon: size, MIME type,
+//!   SHA-256 checksum, modification time and an `exists` flag.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Ignores `FileInfoResponse.error`: a daemon-side error is returned as an
+//!   `ExtendedFileInfo::Struct` with whatever fields the response carried,
+//!   not as an `Err`.
 
 use tonic::Request;
 
@@ -21,7 +24,12 @@ use crate::{
 };
 
 impl AirClient {
-	/// Gets extended file information.
+	/// Gets extended file information for `path`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails. A daemon-side `error` field is not checked.
 	pub async fn GetFileInfo(
 		&self,
 

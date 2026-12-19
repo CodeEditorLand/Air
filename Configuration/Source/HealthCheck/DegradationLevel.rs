@@ -1,25 +1,30 @@
-//! # HealthCheck::Enum: how far a service has fallen
+//! # HealthCheck::DegradationLevel: how far a service has fallen
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Four ordered levels - optimal, acceptable, degraded, critical - describing a
-//! service's distance from healthy.
+//! - `Enum { Optimal, Acceptable, Degraded, Critical }`: four levels in
+//!   increasing severity describing a service's distance from healthy.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A silent slide: the levels are ordered, so a report can say how far a
-//!   service has fallen rather than only that something is wrong.
+//! - The enum derives no ordering trait; callers compare variants by
+//!   `match`, and the severity order is only the declaration order.
+//! - Carries no threshold logic; `PerformanceIndicators` stores the level.
 
 use serde::{Deserialize, Serialize};
 
-/// Degradation levels
+/// How far a service has fallen from optimal.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// Operating at full health.
 	Optimal,
 
+	/// Minor deviation, still within tolerance.
 	Acceptable,
 
+	/// Noticeably impaired but serving.
 	Degraded,
 
+	/// Severe impairment requiring action.
 	Critical,
 }

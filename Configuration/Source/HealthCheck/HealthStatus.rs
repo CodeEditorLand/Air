@@ -1,28 +1,29 @@
-//! # HealthCheck::Enum: the verdict on one service
+//! # HealthCheck::HealthStatus: the verdict on one service
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Four states: healthy, degraded but functional, unhealthy, and unknown.
+//! - `Enum { Healthy, Degraded, Unhealthy, Unknown }`: the four verdicts.
+//! - `MUST NOT` report an unchecked service as healthy: `Unknown` is its own
+//!   variant (mechanism: enum type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A guess: `Unknown` is a state in its own right, so a service that was
-//!   never checked cannot be reported as healthy.
+//! - Carries no detection logic; `HealthCheckManager` sets the verdict.
 
 use serde::{Deserialize, Serialize};
 
-/// Health status enum
+/// Health status of one service.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-	/// Service is healthy
+	/// Service is healthy.
 	Healthy,
 
-	/// Service is degraded but functional
+	/// Service is degraded but functional.
 	Degraded,
 
-	/// Service is unhealthy
+	/// Service is unhealthy.
 	Unhealthy,
 
-	/// Service is unknown/unchecked
+	/// Service is unknown or has not been checked.
 	Unknown,
 }

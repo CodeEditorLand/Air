@@ -1,15 +1,20 @@
 //! # Air::Client::AirClient::SearchFiles: search the index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Issues a content/path search against `IndexingService`; currently returns
-//! an empty vector on success because `SearchFilesResponse` carries no
-//! per-hit detail in the live proto.
+//! - `SearchFiles(<RequestId>, <Query>, <Path>, <MaxResults>) -> Result<Vec<FileResult::Struct>, AirError>`:
+//!   issues a search request to the daemon's `AirService`.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Discards the response and returns an empty vector on every successful
+//!   RPC even though `SearchResponse` carries `results`; no hit is mapped.
+//! - `max_results` is forwarded unchanged; the daemon's `QueryIndex` maps `0`
+//!   to `MaxSearchResultsDefault` (100) and caps other values at 1000, so `0`
+//!   is not unlimited.
+//! - `SearchResponse.error` is not checked.
 
 use tonic::Request;
 
@@ -23,12 +28,13 @@ use crate::{
 impl AirClient {
 	/// Searches the index for files matching `query`.
 	///
-	/// # Arguments
+	/// `max_results` is forwarded to the daemon, where `0` selects
+	/// `MaxSearchResultsDefault` (100) and values above 1000 are capped.
 	///
-	/// - `request_id` - opaque correlation id.
-	/// - `query` - search expression (provider-defined syntax).
-	/// - `path` - root path to scope the search; empty = whole index.
-	/// - `max_results` - hard cap on hits returned.
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn SearchFiles(
 		&self,
 
@@ -65,7 +71,7 @@ impl AirClient {
 			Ok(_Response) => {
 				dev_log!("grpc", "[AirClient] Search completed");
 
-				// SearchFilesResponse does not carry per-hit detail yet.
+				// The response results are not mapped; return an empty list.
 				Ok(Vec::new())
 			},
 

@@ -1,13 +1,18 @@
 //! # Air::Client::AirServiceProvider::SearchFiles: full-text search
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Queries Air's full-text index for a query under a path (`max_results` of 0
-//! is unlimited) with a generated request id and a dev-log line.
+//! - `SearchFiles(<Query>, <Path>, <MaxResults>) -> Result<Vec<FileResult::Struct>, AirError>`:
+//!   generates a request id and queries the daemon's full-text index for
+//!   `<Query>` under `<Path>`.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - `max_results` of `0` is not unlimited: the daemon's `QueryIndex` maps `0`
+//!   to `MaxSearchResultsDefault` (100) and caps other values at 1000.
+//! - Forwards the client's response handling, which currently discards the
+//!   hits and returns an empty vector on success.
 
 use crate::{
 	AirError,
@@ -16,8 +21,13 @@ use crate::{
 };
 
 impl AirServiceProvider {
-	/// Searches for `query` under `path`. `max_results` of `0` is
-	/// unlimited.
+	/// Searches for `query` under `path`. `max_results` of `0` selects the
+	/// daemon's `MaxSearchResultsDefault` (100), and values above 1000 are
+	/// capped.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn SearchFiles(
 		&self,
 

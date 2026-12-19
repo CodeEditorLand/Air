@@ -1,14 +1,15 @@
 //! # Air::Client::AirServiceProvider::GetConfiguration: read a section
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads a configuration section as a key/value map (common sections
-//! `"grpc"`, `"authentication"`, `"updates"`) with a generated request id and
-//! a dev-log line.
+//! - `GetConfiguration(<Section>) -> Result<HashMap<String, String>, AirError>`:
+//!   generates a request id and reads `<Section>` as a key/value map (common
+//!   sections: `"grpc"`, `"authentication"`, `"updates"`).
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Section names are forwarded without local validation.
 
 use std::collections::HashMap;
 
@@ -21,6 +22,10 @@ use crate::{
 impl AirServiceProvider {
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetConfiguration(
 		&self,
 

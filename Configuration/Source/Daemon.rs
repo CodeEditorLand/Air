@@ -1,15 +1,17 @@
 //! # Air::Daemon: the daemon subsystem
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The module interface for Air's daemon subsystem; it declares
-//! `DaemonManager`, `DaemonStatus`, `ExitCode`, `Platform` and `PlatformInfo`
-//! and holds no definition of its own.
+//! - `DaemonManager`, `DaemonStatus`, `ExitCode`, `Platform`,
+//!   `PlatformInfo`: the five children this module declares.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the daemon manager owns
-//!   lifecycle failures.
+//! - Nothing at this level: declaration file; `DaemonManager` owns the PID
+//!   file, the service files and the shutdown flag, `DaemonStatus` owns the
+//!   status snapshot, `ExitCode` owns process exit codes, `Platform` owns the
+//!   platform set and `PlatformInfo` owns the platform facts.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

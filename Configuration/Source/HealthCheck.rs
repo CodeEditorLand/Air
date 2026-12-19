@@ -1,20 +1,20 @@
 //! # Air::HealthCheck: health monitoring and recovery
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's health system: multi-level checks (alive/responsive/functional) over
-//! authentication, updates, downloader, indexing, gRPC and connections, with
-//! history, circuit breaking, timeouts and recovery actions (restart,
-//! connection reset, cache clear, config reload, escalation); it declares
-//! `DegradationLevel`, `HealthCheckConfig`, `HealthCheckLevel`,
-//! `HealthCheckManager`, `HealthCheckRecord`, `HealthCheckResponse`,
-//! `HealthStatistics`, `HealthStatus`, `PerformanceIndicators`,
-//! `RecoveryAction` and `RecoveryActionType`.
+//! - `DegradationLevel`, `HealthCheckConfig`, `HealthCheckLevel`,
+//!   `HealthCheckManager`, `HealthCheckRecord`, `HealthCheckResponse`,
+//!   `HealthStatistics`, `HealthStatus`, `PerformanceIndicators`,
+//!   `RecoveryAction`, `RecoveryActionType`, `RecoveryTrigger`,
+//!   `ResourceWarning`, `ResourceWarningType`, `ServiceHealth`,
+//!   `WarningSeverity`: the sixteen children this module declares.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unresponsive or failing services: marked unhealthy after consecutive
-//!   failures, then recovered or escalated per `HealthCheckConfig`.
+//! - Nothing at this level: declaration file; `HealthCheckManager` owns the
+//!   checks, history and recovery, and the remaining children own their value
+//!   types.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

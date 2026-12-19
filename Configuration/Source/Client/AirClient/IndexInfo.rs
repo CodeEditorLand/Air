@@ -1,17 +1,20 @@
 //! # Air::Client::AirClient::IndexInfo: indexing summary
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A plain record of indexing progress: files indexed and total size.
+//! - `Struct`: plain record of indexing progress: files indexed and total
+//!   size.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a data struct; the client owns populating it
-//!   from the index.
+//! - Nothing at this level: data struct; the client owns populating it from
+//!   the daemon's index response.
 
 #[derive(Debug, Clone)]
 pub struct Struct {
+	/// Number of files indexed.
 	pub files_indexed:u32,
 
+	/// Total size of the indexed files in bytes.
 	pub total_size:u64,
 }

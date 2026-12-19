@@ -1,15 +1,20 @@
 //! # HealthCheck::HealthCheckResponse: the answer to a health query
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The gRPC reply: an overall status beside per-service health, statistics,
-//! performance indicators and resource warnings.
+//! - `HealthCheckResponse`: overall status, per-service health map, statistics,
+//!   performance indicators, resource warnings and timestamp.
+//! - `new(<OverallStatus>, <ServiceHealth>, <Statistics>) -> Self`: fills the
+//!   fields with default indicators, no warnings and the current time.
+//! - `WithPerformanceIndicators(self, <Indicators>) -> Self`: replaces the
+//!   indicators and returns the response.
+//! - `WithResourceWarnings(self, <Warnings>) -> Self`: replaces the warnings
+//!   and returns the response.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A summary that contradicts its parts: the aggregate status travels with
-//!   the per-service map, so a caller can check the headline against the detail
-//!   instead of trusting it.
+//! - `new` takes `OverallStatus` from the caller and never reconciles it with
+//!   `ServiceHealth`; nothing here checks that the summary matches its parts.
 
 use std::collections::HashMap;
 
@@ -24,24 +29,31 @@ use super::{
 	ServiceHealth::Struct as ServiceHealth,
 };
 
-/// Health check response for gRPC
+/// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCheckResponse {
+	/// Aggregate status reported by the caller.
 	pub OverallStatus:HealthStatus,
 
+	/// Health of each service, keyed by service name.
 	pub ServiceHealth:HashMap<String, ServiceHealth>,
 
+	/// Aggregate check statistics.
 	pub Statistics:HealthStatistics,
 
+	/// Performance degradation indicators.
 	pub PerformanceIndicators:PerformanceIndicators,
 
+	/// Resource warnings, if any.
 	pub ResourceWarnings:Vec<ResourceWarning>,
 
+	/// Response time in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 }
 
 impl HealthCheckResponse {
-	/// Create a new health check response
+	/// Create a response with default performance indicators, no resource
+	/// warnings and the current timestamp.
 	pub fn new(
 		OverallStatus:HealthStatus,
 
@@ -64,7 +76,7 @@ impl HealthCheckResponse {
 		}
 	}
 
-	/// Create with performance indicators
+	/// Replace `PerformanceIndicators` and return the response.
 	pub fn WithPerformanceIndicators(
 		mut self,
 
@@ -75,7 +87,7 @@ impl HealthCheckResponse {
 		self
 	}
 
-	/// Create with resource warnings
+	/// Replace `ResourceWarnings` and return the response.
 	pub fn WithResourceWarnings(
 		mut self,
 

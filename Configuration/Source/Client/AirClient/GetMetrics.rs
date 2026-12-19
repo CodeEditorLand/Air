@@ -1,15 +1,23 @@
 //! # Air::Client::AirClient::GetMetrics: metrics snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches a metrics snapshot as a string map and extracts the canonical
-//! numeric `AirMetrics` fields by name, parsing each as `f64` and defaulting
-//! missing or unparseable entries to `0.0`.
+//! - `GetMetrics(<RequestId>, <MetricType>) -> Result<AirMetrics::Struct, AirError>`:
+//!   fetches a metrics string map and extracts five named keys, parsing each
+//!   as `f64` and defaulting missing or unparseable entries to `0.0`.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - The daemon's `get_metrics` emits `uptime_seconds`, `total_requests`,
+//!   `successful_requests`, `failed_requests` and `average_response_time_ms`
+//!   for `""`/`"performance"`, and `ActiveRequests` for `"requests"`; it emits
+//!   none of the keys read here (`average_response_time`, `cpu_usage_percent`,
+//!   `disk_usage_mb`, `memory_usage_mb`, `network_usage_mbps`), so every
+//!   `AirMetrics` field is `0.0` against the current daemon.
+//! - The `metric_type` filter only recognizes `""` (all), `"performance"` and
+//!   `"requests"`; any other value yields an empty map.
 
 use tonic::Request;
 
@@ -23,11 +31,13 @@ use crate::{
 impl AirClient {
 	/// Gets metrics from the Air daemon.
 	///
-	/// # Arguments
+	/// `metric_type` of `None` requests all metrics; the daemon recognizes
+	/// `""` (all), `"performance"` and `"requests"`.
 	///
-	/// - `request_id` - opaque correlation id.
-	/// - `metric_type` - optional filter (`"performance"` / `"resources"` /
-	///   `"requests"`). `None` requests the full metric set.
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn GetMetrics(
 		&self,
 

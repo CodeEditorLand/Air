@@ -1,14 +1,15 @@
-//! # HealthCheck::Struct: one resource over its limit
+//! # HealthCheck::ResourceWarning: one resource over its limit
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A warning about a resource - what kind it is, how severe, and the
-//! measurement that tripped it.
+//! - `Struct { WarningType, ServiceName, CurrentValue, Threshold, Severity,
+//!   Timestamp }`: one resource measurement over its threshold, with its type
+//!   and severity.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unqualified warning: the type and severity travel together, so a `High`
-//!   warning is always high *for something* rather than a bare adjective.
+//! - A plain record: no comparison of `CurrentValue` against `Threshold` and
+//!   nothing in Air constructs one; `HealthCheckResponse` carries the list.
 
 use serde::{Deserialize, Serialize};
 
@@ -17,18 +18,24 @@ use super::{
 	WarningSeverity::Enum as WarningSeverity,
 };
 
-/// Resource warning types
+/// One resource measurement over its threshold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Kind of resource measured.
 	pub WarningType:ResourceWarningType,
 
+	/// Service the measurement belongs to, when it belongs to one.
 	pub ServiceName:Option<String>,
 
+	/// Measured value.
 	pub CurrentValue:f64,
 
+	/// Limit the value crossed.
 	pub Threshold:f64,
 
+	/// Severity of the warning.
 	pub Severity:WarningSeverity,
 
+	/// Time of the measurement in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 }

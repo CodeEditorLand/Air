@@ -1,14 +1,17 @@
 //! # Air::Client::AirServiceProvider::GetMetrics: daemon metrics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches daemon metrics with an optional type filter (`None` returns all;
-//! common values `"performance"`, `"resources"`, `"requests"`), using a
-//! generated request id and a dev-log line.
+//! - `GetMetrics(<MetricType>) -> Result<AirMetrics::Struct, AirError>`:
+//!   generates a request id and fetches daemon metrics with an optional type
+//!   filter (`None` requests all; daemon values `""`, `"performance"`,
+//!   `"requests"`).
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Forwards the client's key mapping, which reads keys the daemon does not
+//!   emit; see `AirClient::GetMetrics`.
 
 use crate::{
 	AirError,
@@ -17,9 +20,12 @@ use crate::{
 };
 
 impl AirServiceProvider {
-	/// Fetches daemon metrics. `metric_type` of `None` returns all
-	/// counters; common values are `"performance"`, `"resources"`,
-	/// `"requests"`.
+	/// Fetches daemon metrics. `metric_type` of `None` requests all
+	/// counters; the daemon recognizes `""`, `"performance"` and `"requests"`.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetMetrics(
 		&self,
 

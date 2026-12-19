@@ -1,14 +1,17 @@
 //! # Air::Client::AirServiceProvider::DownloadUpdate: fetch an update package
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Downloads an update package to a destination path through Air's
-//! `DownloaderService` with an empty header map and a generated request id;
-//! an optional checksum is forwarded as-is (empty skips verification).
+//! - `DownloadUpdate(<Url>, <DestinationPath>, <Checksum>) -> Result<FileInfo::Struct, AirError>`:
+//!   generates a request id and downloads an update package to
+//!   `<DestinationPath>` through the daemon's `AirService` with an empty
+//!   header map, forwarding `<Checksum>` as-is.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Always sends an empty header map; an empty `<Checksum>` skips
+//!   verification, and the checksum is not checked locally.
 
 use std::collections::HashMap;
 
@@ -22,6 +25,10 @@ impl AirServiceProvider {
 	/// Downloads an update package to `destination_path`. The optional
 	/// `checksum` is forwarded as-is; an empty string skips
 	/// server-side verification.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn DownloadUpdate(
 		&self,
 

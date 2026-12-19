@@ -1,15 +1,17 @@
 //! # Air::Client::AirClient::GetResourceUsage: resource snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches a structured resource snapshot from the daemon (memory, CPU, disk,
-//! network); `thread_count` and `open_file_handles` default to 0 until the
-//! proto carries them.
+//! - `GetResourceUsage(<RequestId>) -> Result<ResourceUsage::Struct, AirError>`:
+//!   fetches memory, CPU, disk and network usage from the daemon.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - `thread_count` and `open_file_handles` are always `0` because
+//!   `ResourceUsageResponse` does not carry them.
+//! - `ResourceUsageResponse.error` is not checked.
 
 use tonic::Request;
 
@@ -22,6 +24,11 @@ use crate::{
 
 impl AirClient {
 	/// Gets daemon resource-usage stats.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn GetResourceUsage(
 		&self,
 

@@ -1,23 +1,29 @@
 //! # Air::Configuration::Schema: JSON Schema generation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `GenerateSchema()` returns a Draft-07 JSON Schema describing every field
-//! of `AirConfiguration` (grpc, authentication, updates, downloader, indexing,
-//! logging, performance) with types, enums, ranges and formats; used by
-//! `ConfigurationManager::SchemaValidate` and exportable for editors or CI.
+//! - `GenerateSchema() -> JSONValue`: a Draft-07 JSON Schema object with
+//!   `title`, `$schema`, `properties` (`SchemaVersion`, `profile`, `grpc`,
+//!   `authentication`, `updates`, `downloader`, `indexing`, `logging`,
+//!   `performance`) and `required` (`SchemaVersion`, `profile`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a pure generator; validation belongs to the
-//!   configuration manager.
+//! - Pure generator: it validates nothing. `ConfigurationManager::
+//!   SchemaValidate` calls it but discards the result and only checks that the
+//!   configuration serialises to a JSON object; range checks live in
+//!   `ConfigurationManager::ValidateConfiguration`.
+//! - `additionalProperties` is not set, so the schema does not reject extra
+//!   keys.
 
 use serde_json::{Value as JSONValue, json};
 
-/// Generate the JSON Schema (Draft-07) for `AirConfiguration`.
-/// The returned object describes every sub-configuration section
-/// (grpc, authentication, updates, downloader, indexing, logging,
-/// performance) with their types, enums, ranges, and formats.
+/// Generate the Draft-07 JSON Schema for `AirConfiguration`.
+///
+/// The returned object describes `SchemaVersion`, `profile` and every
+/// sub-configuration section (grpc, authentication, updates, downloader,
+/// indexing, logging, performance) with their types, enums, ranges and
+/// formats, and requires `SchemaVersion` and `profile`.
 pub fn GenerateSchema() -> JSONValue {
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",

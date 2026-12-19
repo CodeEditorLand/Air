@@ -1,13 +1,16 @@
 //! # Air::Client::AirServiceProvider::GetResourceUsage: resource snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns the daemon's current resource-usage snapshot through the client
-//! with a generated request id and a dev-log line.
+//! - `GetResourceUsage() -> Result<ResourceUsage::Struct, AirError>`:
+//!   generates a request id and returns the daemon's current resource-usage
+//!   snapshot.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Forwards the client's response mapping, where `thread_count` and
+//!   `open_file_handles` are always `0`.
 
 use crate::{
 	AirError,
@@ -20,6 +23,10 @@ use crate::{
 
 impl AirServiceProvider {
 	/// Returns the daemon's current resource-usage snapshot.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetResourceUsage(
 		&self,
 	) -> Result<ResourceUsage::Struct, AirError> {

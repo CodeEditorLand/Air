@@ -1,17 +1,28 @@
 //! # Air::Downloader::RateLimit: token-bucket bandwidth throttling
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The token-bucket rate limiter for per-download throttling: tokens are
-//! bytes refilled at `refill_rate` up to `capacity`; `consume(bytes).await`
-//! parks the task until enough tokens exist, capping observed throughput
-//! while allowing bursts up to `capacity_factor` seconds of data. Wrap the
-//! bucket in `Arc<RwLock<_>>` to share across tasks.
+//! - `TokenBucket::new(<BytesPerSec>, <CapacityFactor>) -> TokenBucket`: a
+//!   bucket starting full to `capacity_factor` seconds of `bytes_per_sec`.
+//! - `TokenBucket::refill(&mut self)`: adds `elapsed * refill_rate` tokens,
+//!   capped at `capacity`.
+//! - `TokenBucket::TryConsume(<Bytes>) -> u64`: refills, takes up to `<Bytes>`
+//!   without blocking, returns how many tokens were taken.
+//! - `TokenBucket::consume(<Bytes>) -> Result<()>`: waits until `<Bytes>`
+//!   tokens exist, then consumes them.
+//! - `TokenBucket::SetRate(<BytesPerSec>)`: changes the rate and resets
+//!   capacity to 5 seconds of it.
+//! - `MUST NOT` drop an over-limit request: `consume` parks the task until
+//!   the bucket has enough tokens (mechanism: sleep loop in `consume`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Over-limit throughput: requests beyond the bucket wait rather than being
-//!   dropped.
+//! - No fairness or queue order among waiting tasks, and no cancellation
+//!   other than dropping the future.
+//! - `consume` returns `Result<()>` but never yields `Err`; it waits forever
+//!   when `<Bytes>` exceeds the burst capacity.
+//! - `SetRate` does not clamp the tokens already held; they are capped on the
+//!   next `refill`.
 
 use std::time::{Duration, Instant};
 
@@ -53,7 +64,8 @@ impl TokenBucket {
 		}
 	}
 
-	/// Replenish tokens based on elapsed wall time. Call before every consume.
+	/// Replenish tokens from elapsed wall time, capped at `capacity`.
+	/// `TryConsume` and `consume` call this themselves.
 	pub fn refill(&mut self) {
 		let elapsed = self.last_refill.elapsed().as_secs_f64();
 
@@ -65,9 +77,9 @@ impl TokenBucket {
 		}
 	}
 
-	/// Consume up to `bytes` tokens immediately. Returns how many were
-	/// consumed. Does not block - the caller decides what to do with remaining
-	/// deficit.
+	/// Refill, then take up to `bytes` tokens immediately and return how many
+	/// were taken. Never blocks; the caller decides what to do with the
+	/// remaining deficit.
 	pub fn TryConsume(&mut self, bytes:u64) -> u64 {
 		self.refill();
 
@@ -86,8 +98,12 @@ impl TokenBucket {
 		}
 	}
 
-	/// Async-wait until `bytes` tokens are available, then consume them.
+	/// Wait until `bytes` tokens are available, then consume them.
 	/// Polls at most every 100 ms so Tokio's timer wheel stays responsive.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is part of the call site.
 	pub async fn consume(&mut self, bytes:u64) -> Result<()> {
 		let bytes_needed = bytes as f64;
 

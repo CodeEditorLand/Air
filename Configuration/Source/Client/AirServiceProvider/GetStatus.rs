@@ -1,13 +1,15 @@
 //! # Air::Client::AirServiceProvider::GetStatus: daemon status snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches the Air daemon's runtime status through the client with a
-//! generated request id and a dev-log line.
+//! - `GetStatus() -> Result<AirStatus::Struct, AirError>`: generates a request
+//!   id and fetches the Air daemon's runtime status snapshot.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Adds only request-id generation and logging; the client owns the response
+//!   mapping.
 
 use crate::{
 	AirError,
@@ -17,6 +19,10 @@ use crate::{
 
 impl AirServiceProvider {
 	/// Fetches the daemon's runtime status snapshot.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetStatus(&self) -> Result<AirStatus::Struct, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 

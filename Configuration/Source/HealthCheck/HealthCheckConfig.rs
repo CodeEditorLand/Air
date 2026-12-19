@@ -1,37 +1,39 @@
 //! # HealthCheck::HealthCheckConfig: the thresholds a check runs under
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How often checks run, how much history is kept, how many consecutive
-//! failures count as a problem, and how slow a response has to be to count as
-//! one.
+//! - `HealthCheckConfig`: explicit thresholds: `DefaultCheckInterval`,
+//!   `HistoryRetention`, `ConsecutiveFailuresThreshold`,
+//!   `ResponseTimeThresholdMs`, `EnableAutoRecovery`, `RecoveryTimeoutSec`.
+//! - `Default`: 30 s interval, 100 records, 3 failures, 5000 ms response
+//!   threshold, auto recovery on, 60 s recovery timeout.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An untuned check: every threshold is explicit, so a check cannot quietly
-//!   fall back to a hard-coded default that nobody chose.
+//! - A plain record: it validates no range and enforces nothing;
+//!   `HealthCheckManager` reads the fields directly.
 
 use serde::{Deserialize, Serialize};
 
-/// Health check configuration
+/// Health check configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCheckConfig {
-	/// Default check interval in seconds
+	/// Default check interval in seconds.
 	pub DefaultCheckInterval:u64,
 
-	/// Health history retention (number of records)
+	/// Health history retention, in number of records.
 	pub HistoryRetention:usize,
 
-	/// Consecutive failures threshold
+	/// Consecutive failures that trigger recovery.
 	pub ConsecutiveFailuresThreshold:u32,
 
-	/// Response time threshold in milliseconds
+	/// Response time threshold in milliseconds.
 	pub ResponseTimeThresholdMs:u64,
 
-	/// Enable automatic recovery
+	/// Whether automatic recovery is enabled.
 	pub EnableAutoRecovery:bool,
 
-	/// Recovery timeout in seconds
+	/// Recovery timeout in seconds.
 	pub RecoveryTimeoutSec:u64,
 }
 

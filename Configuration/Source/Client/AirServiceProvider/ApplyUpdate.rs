@@ -1,13 +1,16 @@
 //! # Air::Client::AirServiceProvider::ApplyUpdate: install an update
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tells the Air daemon to install the update package at `update_path`,
-//! tagged with `version`, using a generated request id and a dev-log line.
+//! - `ApplyUpdate(<Version>, <UpdatePath>) -> Result<(), AirError>`: generates
+//!   a request id and asks the daemon to install the update package at
+//!   `<UpdatePath>`, tagged with `<Version>`.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Adds only request-id generation and logging; validation belongs to the
+//!   daemon.
 
 use crate::{
 	AirError,
@@ -18,6 +21,10 @@ use crate::{
 impl AirServiceProvider {
 	/// Applies the update package at `update_path` and tags it with
 	/// `version` for the daemon's bookkeeping.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn ApplyUpdate(
 		&self,
 

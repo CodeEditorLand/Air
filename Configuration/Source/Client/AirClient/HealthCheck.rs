@@ -1,14 +1,17 @@
 //! # Air::Client::AirClient::HealthCheck: liveness probe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Pings the Air daemon and returns whether it reports itself healthy; a
-//! lightweight liveness probe (use `GetStatus` for runtime detail).
+//! - `HealthCheck() -> Result<bool, AirError>`: pings the Air daemon and
+//!   returns its `healthy` flag.
+//! - Refuses an uninitialised client with `AirError::Network("Air client not
+//!   initialized")` and RPC failures with `AirError::Network` (mechanism:
+//!   `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network("Air client not
-//!   initialized")`; RPC failures return `AirError`.
+//! - Reports only the daemon's boolean answer; use `GetStatus` for runtime
+//!   detail.
 
 use tonic::Request;
 
@@ -21,6 +24,11 @@ use crate::{
 
 impl AirClient {
 	/// Performs a health check on the Air daemon.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn HealthCheck(&self) -> Result<bool, AirError> {
 		dev_log!("grpc", "[AirClient] Performing health check");
 

@@ -1,27 +1,29 @@
-//! # HealthCheck::Enum: why recovery was attempted
+//! # HealthCheck::RecoveryTrigger: why recovery was attempted
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The three conditions that justify a recovery attempt: a run of consecutive
-//! failures, a response time over threshold, or a service that stopped
-//! responding.
+//! - `Enum { ConsecutiveFailures(u32), ResponseTimeExceeds(u64),
+//!   ServiceUnresponsive }`: the three trigger conditions; the first two carry
+//!   their threshold.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unquantified trigger: the first two variants carry their number, so a
-//!   recovery can be explained after the fact rather than asserted.
+//! - `HealthCheckManager` does not read this enum; it compares `FailureCount`
+//!   and `ResponseTimeMs` against `HealthCheckConfig` thresholds directly.
+//! - No unit is attached to the `ResponseTimeExceeds` value; the manager's
+//!   comparison is in milliseconds.
 
 use serde::{Deserialize, Serialize};
 
-/// Recovery trigger conditions
+/// Recovery trigger conditions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-	/// Trigger after N consecutive failures
+	/// Trigger after N consecutive failures.
 	ConsecutiveFailures(u32),
 
-	/// Trigger when response time exceeds threshold
+	/// Trigger when response time exceeds threshold.
 	ResponseTimeExceeds(u64),
 
-	/// Trigger when service becomes unresponsive
+	/// Trigger when service becomes unresponsive.
 	ServiceUnresponsive,
 }

@@ -1,17 +1,30 @@
-//! # Configuration::AirConfiguration: the configuration schema
+//! # Air::Configuration::AirConfiguration: the configuration schema
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The whole stored configuration: schema version, profile, and the
-//! authentication, updates, downloader, indexing, logging, performance and gRPC
-//! sections, each with its own defaults.
+//! - `Struct`: the whole stored configuration: schema version, profile, and
+//!   the authentication, updates, downloader, indexing, logging, performance
+//!   and gRPC sections, each with its own defaults.
+//! - `Default for Struct`: populates every field from the same `Default*`
+//!   functions used by the serde field defaults.
+//! - `MUST` keep `SchemaVersion` and `Profile` populated: serde defaults
+//!   supply `"1.0.0"` and `"dev"` when absent (mechanism:
+//!   `#[serde(default = "...")]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A configuration without a version: `SchemaVersion` travels with the value,
-//!   so a stored configuration can be migrated rather than guessed at.
-//! - A profile-less configuration: `Profile` names the profile it was built
-//!   for, so a default can be traced back to the profile that supplied it.
+//! - This file stores and defaults values; it does not validate them.
+//!   `ConfigurationManager` owns validation and its checks are partial:
+//!   `ValidatePath` only rejects empty paths, `..`, UNC/network prefixes and
+//!   null bytes; credentials, cache and index paths are checked only when
+//!   their section is `Enabled`; `FileTypes` is checked only for a non-empty
+//!   list with non-empty entries; `MaxParallelIndexing` and
+//!   `UpdateConfig::Channel` are not validated; `SchemaValidate` is a stub.
+//!
+//! Implementation detail: the private `Default*` functions below supply serde
+//! field defaults and the `Default for Struct` initialisers; each is used only
+//! by the field or section beside it and is kept there to keep defaults in one
+//! place.
 
 use serde::{Deserialize, Serialize};
 
@@ -19,14 +32,15 @@ use serde::{Deserialize, Serialize};
 // Configuration Main Structure
 // =============================================================================
 
-/// Main configuration structure
+/// Main configuration structure; every field has a serde default.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Configuration schema version for migration tracking
+	/// Configuration schema version for migration tracking (default
+	/// `"1.0.0"`).
 	#[serde(default = "DefaultSchemaVersion")]
 	pub SchemaVersion:String,
 
-	/// Profile name (dev, staging, prod, custom)
+	/// Profile name (`dev`, `staging`, `prod`, `custom`; default `"dev"`).
 	#[serde(default = "DefaultProfile")]
 	pub Profile:String,
 
@@ -52,11 +66,13 @@ pub struct Struct {
 	pub Performance:PerformanceConfig,
 }
 
+/// Returns the default schema version (`"1.0.0"`).
 fn DefaultSchemaVersion() -> String { "1.0.0".to_string() }
 
+/// Returns the default profile name (`"dev"`).
 fn DefaultProfile() -> String { "dev".to_string() }
 
-/// gRPC server configuration
+/// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct gRPCConfig {
 	/// Bind address for gRPC server
@@ -79,23 +95,26 @@ pub struct gRPCConfig {
 	pub RequestTimeoutSecs:u64,
 }
 
+/// Returns the default gRPC bind address (`"[::1]:50053"`).
 fn DefaultGRPCBindAddress() -> String { "[::1]:50053".to_string() }
 
+/// Returns the default gRPC connection limit (`100`).
 fn DefaultGRPCMaxConnections() -> u32 { 100 }
 
+/// Returns the default gRPC request timeout in seconds (`30`).
 fn DefaultGRPCRequestTimeout() -> u64 { 30 }
 
-/// Authentication configuration
+/// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthConfig {
-	/// Enable authentication service
+	/// Enable authentication service.
 	#[serde(default = "DefaultAuthEnabled")]
 	pub Enabled:bool,
 
-	/// Path to credentials storage
-	/// Validation: Must be a valid absolute or home-relative path
-	/// Security: Ensures directory traversal prevention
-	/// Default: "~/.Air/credentials"
+	/// Path to credentials storage (default `"~/.Air/credentials"`).
+	/// Checked only when `Enabled`: non-empty and passed to `ValidatePath`,
+	/// which rejects empty paths, `..`, UNC/network prefixes and null bytes;
+	/// absolute or home-relative form is not enforced.
 	#[serde(default = "DefaultAuthCredentialsPath")]
 	pub CredentialsPath:String,
 
@@ -112,31 +131,33 @@ pub struct AuthConfig {
 	pub MaxSessions:u32,
 }
 
+/// Returns the default authentication-enabled flag (`true`).
 fn DefaultAuthEnabled() -> bool { true }
 
+/// Returns the default credentials path (`"~/.Air/credentials"`).
 fn DefaultAuthCredentialsPath() -> String { "~/.Air/credentials".to_string() }
 
+/// Returns the default token expiration in hours (`24`).
 fn DefaultAuthTokenExpiration() -> u32 { 24 }
 
+/// Returns the default maximum auth sessions (`10`).
 fn DefaultAuthMaxSessions() -> u32 { 10 }
 
-/// Update configuration
+/// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateConfig {
-	/// Enable update service
+	/// Enable update service.
 	#[serde(default = "DefaultUpdateEnabled")]
 	pub Enabled:bool,
 
-	/// Update check interval in hours
-	/// Validation: Range [1, 168] (1 hour to 1 week)
-	/// Default: 6
+	/// Update check interval in hours (default `6`).
+	/// Validation: range [1, 168] (1 hour to 1 week).
 	#[serde(default = "DefaultUpdateCheckInterval")]
 	pub CheckIntervalHours:u32,
 
-	/// Update server URL
-	/// Validation: Must be a valid HTTPS URL
-	/// Security: HTTPS required for security
-	/// Default: <https://update.editor.land>
+	/// Update server URL (default `<https://update.editor.land>`).
+	/// Checked only when `Enabled`: non-empty, `https://` prefix and a
+	/// parseable URL.
 	#[serde(default = "DefaultUpdateServerURL")]
 	pub UpdateServerURL:String,
 
@@ -149,31 +170,36 @@ pub struct UpdateConfig {
 	#[serde(default = "DefaultUpdateAutoInstall")]
 	pub AutoInstall:bool,
 
-	/// Update channel
-	/// Validation: Must be one of: "stable", "insiders", "preview"
-	/// Default: "stable"
+	/// Update channel (default `"stable"`).
+	/// Not validated by `ValidateUpdateConfig`.
 	#[serde(default = "DefaultUpdateChannel")]
 	pub Channel:String,
 }
 
+/// Returns the default update-enabled flag (`true`).
 fn DefaultUpdateEnabled() -> bool { true }
 
+/// Returns the default update check interval in hours (`6`).
 fn DefaultUpdateCheckInterval() -> u32 { 6 }
 
+/// Returns the default update server URL.
 fn DefaultUpdateServerURL() -> String {
 	"https://update.editor.land".to_string()
 }
 
+/// Returns the default auto-download flag (`true`).
 fn DefaultUpdateAutoDownload() -> bool { true }
 
+/// Returns the default auto-install flag (`false`).
 fn DefaultUpdateAutoInstall() -> bool { false }
 
+/// Returns the default update channel (`"stable"`).
 fn DefaultUpdateChannel() -> String { "stable".to_string() }
 
-/// Download configuration
+/// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadConfig {
-	/// Enable download service
+	/// Enable download service.
 	#[serde(default = "DefaultDownloadEnabled")]
 	pub Enabled:bool,
 
@@ -195,27 +221,33 @@ pub struct DownloadConfig {
 	#[serde(default = "DefaultDownloadMaxRetries")]
 	pub MaxRetries:u32,
 
-	/// Download cache directory
-	/// Validation: Must be a valid absolute or home-relative path
-	/// Default: "~/.Air/cache"
+	/// Download cache directory (default `"~/.Air/cache"`).
+	/// Checked only when `Enabled`: non-empty and passed to `ValidatePath`,
+	/// which rejects empty paths, `..`, UNC/network prefixes and null bytes;
+	/// absolute or home-relative form is not enforced.
 	#[serde(default = "DefaultDownloadCacheDir")]
 	pub CacheDirectory:String,
 }
 
+/// Returns the default download-enabled flag (`true`).
 fn DefaultDownloadEnabled() -> bool { true }
 
+/// Returns the default concurrent download limit (`5`).
 fn DefaultDownloadMaxConcurrent() -> u32 { 5 }
 
+/// Returns the default download timeout in seconds (`300`).
 fn DefaultDownloadTimeout() -> u64 { 300 }
 
+/// Returns the default retry limit (`3`).
 fn DefaultDownloadMaxRetries() -> u32 { 3 }
 
+/// Returns the default cache directory (`"~/.Air/cache"`).
 fn DefaultDownloadCacheDir() -> String { "~/.Air/cache".to_string() }
 
-/// Indexing configuration
+/// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexingConfig {
-	/// Enable indexing service
+	/// Enable indexing service.
 	#[serde(default = "DefaultIndexingEnabled")]
 	pub Enabled:bool,
 
@@ -225,36 +257,38 @@ pub struct IndexingConfig {
 	#[serde(default = "DefaultIndexingMaxFileSize")]
 	pub MaxFileSizeMb:u32,
 
-	/// File types to index
-	/// Format: Glob patterns like "*.rs", "*.ts", etc.
-	/// Validation: Each pattern must be a valid glob pattern
-	/// Default: Common source code file types
+	/// File types to index (default: common source-code globs).
+	/// Checked only when `Enabled`: the list must be non-empty and each entry
+	/// non-empty; glob syntax is not validated (an entry without `*` logs a
+	/// warning).
 	#[serde(default = "DefaultIndexingFileTypes")]
 	pub FileTypes:Vec<String>,
 
-	/// Index update interval in minutes
-	/// Validation: Range [1, 1440] (1 minute to 1 day)
-	/// Default: 30
+	/// Index update interval in minutes (default `30`).
+	/// Validation: range [1, 1440] (1 minute to 1 day).
 	#[serde(default = "DefaultIndexingUpdateInterval")]
 	pub UpdateIntervalMinutes:u32,
 
-	/// Index storage directory
-	/// Validation: Must be a valid absolute or home-relative path
-	/// Default: "~/.Air/index"
+	/// Index storage directory (default `"~/.Air/index"`).
+	/// Checked only when `Enabled`: non-empty and passed to `ValidatePath`,
+	/// which rejects empty paths, `..`, UNC/network prefixes and null bytes;
+	/// absolute or home-relative form is not enforced.
 	#[serde(default = "DefaultIndexingDirectory")]
 	pub IndexDirectory:String,
 
-	/// Maximum parallel indexing operations
-	/// Validation: Range [1, 100] (1 to 100 concurrent operations)
-	/// Default: 10
+	/// Maximum parallel indexing operations (default `10`).
+	/// Not validated by `ValidateIndexingConfig`.
 	#[serde(default = "DefaultMaxParallelIndexing")]
 	pub MaxParallelIndexing:u32,
 }
 
+/// Returns the default indexing-enabled flag (`true`).
 fn DefaultIndexingEnabled() -> bool { true }
 
+/// Returns the default maximum indexed file size in MB (`10`).
 fn DefaultIndexingMaxFileSize() -> u32 { 10 }
 
+/// Returns the default list of file-type globs.
 fn DefaultIndexingFileTypes() -> Vec<String> {
 	vec![
 		"*.rs".to_string(),
@@ -266,13 +300,16 @@ fn DefaultIndexingFileTypes() -> Vec<String> {
 	]
 }
 
+/// Returns the default index update interval in minutes (`30`).
 fn DefaultIndexingUpdateInterval() -> u32 { 30 }
 
+/// Returns the default index directory (`"~/.Air/index"`).
 fn DefaultIndexingDirectory() -> String { "~/.Air/index".to_string() }
 
+/// Returns the default parallel indexing limit (`10`).
 fn DefaultMaxParallelIndexing() -> u32 { 10 }
 
-/// Logging configuration
+/// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoggingConfig {
 	/// Log level
@@ -281,9 +318,10 @@ pub struct LoggingConfig {
 	#[serde(default = "DefaultLoggingLevel")]
 	pub Level:String,
 
-	/// Log file path
-	/// Validation: Must be a valid absolute or home-relative path if provided
-	/// Default: "~/.Air/logs/Air.log"
+	/// Log file path (default `Some("~/.Air/logs/Air.log")`).
+	/// When `Some` and non-empty, passed to `ValidatePath`, which rejects
+	/// empty paths, `..`, UNC/network prefixes and null bytes; `None` or an
+	/// empty string is accepted.
 	#[serde(default = "DefaultLoggingFilePath")]
 	pub FilePath:Option<String>,
 
@@ -304,19 +342,24 @@ pub struct LoggingConfig {
 	pub MaxFiles:u32,
 }
 
+/// Returns the default log level (`"info"`).
 fn DefaultLoggingLevel() -> String { "info".to_string() }
 
+/// Returns the default log file path.
 fn DefaultLoggingFilePath() -> Option<String> {
 	Some("~/.Air/logs/Air.log".to_string())
 }
 
+/// Returns the default console-logging flag (`true`).
 fn DefaultLoggingConsoleEnabled() -> bool { true }
 
+/// Returns the default maximum log file size in MB (`10`).
 fn DefaultLoggingMaxFileSize() -> u32 { 10 }
 
+/// Returns the default maximum retained log files (`5`).
 fn DefaultLoggingMaxFiles() -> u32 { 5 }
 
-/// Performance configuration
+/// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceConfig {
 	/// Memory usage limit (MB)
@@ -344,12 +387,16 @@ pub struct PerformanceConfig {
 	pub BackgroundTaskIntervalSecs:u64,
 }
 
+/// Returns the default memory limit in MB (`512`).
 fn DefaultPerfMemoryLimit() -> u32 { 512 }
 
+/// Returns the default CPU limit percent (`50`).
 fn DefaultPerfCPULimit() -> u32 { 50 }
 
+/// Returns the default disk limit in MB (`1024`).
 fn DefaultPerfDiskLimit() -> u32 { 1024 }
 
+/// Returns the default background task interval in seconds (`60`).
 fn DefaultPerfTaskInterval() -> u64 { 60 }
 
 impl Default for Struct {

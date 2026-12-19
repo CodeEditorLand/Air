@@ -1,14 +1,29 @@
 //! # Configuration::Test: the configuration tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers the default configuration, profile defaults, path expansion, and
-//! address and URL validation.
+//! - Proves `AirConfiguration::default()` yields schema `1.0.0`, profile
+//!   `dev`, authentication and console logging on.
+//! - Proves `GetProfileDefaults` sets `dev` logging to `debug` and `prod` to
+//!   `warn` with console logging off.
+//! - Proves `ExpandPath` expands `~` against the home directory and leaves
+//!   absolute paths alone, and that `ValidatePath` rejects `..` and empty
+//!   paths.
+//! - Proves `IsValidAddress` accepts `[::1]:50053`, `127.0.0.1:50053` and
+//!   `localhost:50053` and rejects `invalid`; `IsValidURL` accepts `https://`
+//!   and `http://` URLs and rejects `not-a-url`.
+//! - Proves JSON export and import round-trip a configuration and that
+//!   `ComputeHash` is stable for equal configurations and changes when a
+//!   field changes.
+//! - Proves `GenerateSchema` returns an object carrying `$schema` and
+//!   `properties`.
+//! - `MUST NOT` ship: the parent declares `mod Test` under `#[cfg(test)]`,
+//!   so the suite compiles only under test (mechanism: `cfg` attribute).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
-//!   compiles only under test and never enters the binary.
+//! - `IsValidURL` accepts `http://`; the HTTPS requirement for update servers
+//!   is enforced by the configuration validators, not by URL syntax.
 
 use super::*;
 
@@ -18,6 +33,8 @@ mod Test {
 
 	use super::*;
 
+	/// Assert the default configuration has schema `1.0.0`, profile `dev`
+	/// and authentication and console logging enabled.
 	#[test]
 	fn test_default_configuration() {
 		let config = AirConfiguration::Struct::default();
@@ -31,6 +48,8 @@ mod Test {
 		assert!(config.Logging.ConsoleEnabled);
 	}
 
+	/// Assert `dev` defaults to `debug` logging and `prod` to `warn` with
+	/// console logging disabled.
 	#[test]
 	fn test_profile_defaults() {
 		let DevConfig = ConfigurationManager::GetProfileDefaults("dev");
@@ -48,6 +67,8 @@ mod Test {
 		assert!(!ProdConfig.Logging.ConsoleEnabled);
 	}
 
+	/// Assert `ExpandPath` expands `~/` against the home directory and
+	/// returns absolute paths unchanged.
 	#[test]
 	fn test_path_expansion() {
 		let Home = dirs::home_dir().expect("Cannot determine home directory");
@@ -63,6 +84,8 @@ mod Test {
 		assert_eq!(Absolute, PathBuf::from("/tmp/test"));
 	}
 
+	/// Assert `IsValidAddress` accepts IPv6, IPv4 and hostname forms with a
+	/// port and rejects a bare word.
 	#[test]
 	fn test_address_validation() {
 		assert!(ConfigurationManager::Struct::IsValidAddress("[::1]:50053"));
@@ -78,6 +101,8 @@ mod Test {
 		assert!(!ConfigurationManager::Struct::IsValidAddress("invalid"));
 	}
 
+	/// Assert `IsValidURL` checks URL syntax only, accepting `http://` as
+	/// well as `https://`.
 	#[test]
 	fn test_url_validation() {
 		assert!(ConfigurationManager::Struct::IsValidURL(
@@ -97,6 +122,8 @@ mod Test {
 		));
 	}
 
+	/// Assert `ValidatePath` accepts `~/config` and `/tmp/config` and rejects
+	/// `../escaped` and the empty path.
 	#[test]
 	fn test_path_validation() {
 		let manager = ConfigurationManager::New(None).unwrap();
@@ -110,6 +137,8 @@ mod Test {
 		assert!(manager.ValidatePath("").is_err());
 	}
 
+	/// Assert JSON export followed by import preserves `SchemaVersion`,
+	/// `Profile` and `gRPC.BindAddress`.
 	#[tokio::test]
 	async fn test_export_import_json() {
 		let config = AirConfiguration::Struct::default();
@@ -125,6 +154,8 @@ mod Test {
 		assert_eq!(imported.gRPC.BindAddress, config.gRPC.BindAddress);
 	}
 
+	/// Assert `ComputeHash` is equal for equal configurations and differs
+	/// after a field changes.
 	#[test]
 	fn test_compute_hash() {
 		let config = AirConfiguration::Struct::default();
@@ -145,6 +176,8 @@ mod Test {
 		assert_ne!(hash1, hash3);
 	}
 
+	/// Assert `GenerateSchema` returns an object with `$schema` and
+	/// `properties`.
 	#[test]
 	fn test_generate_schema() {
 		let Schema = Schema::GenerateSchema();

@@ -1,14 +1,17 @@
 //! # Air::Client::AirServiceProvider::UpdateConfiguration: patch a section
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Writes the given key/value pairs to a configuration section, leaving keys
-//! not in `updates` untouched, with a generated request id and a dev-log
-//! line.
+//! - `UpdateConfiguration(<Section>, <Updates>) -> Result<(), AirError>`:
+//!   generates a request id and writes the key/value pairs in `<Updates>` to
+//!   `<Section>`, leaving keys not in `<Updates>` untouched.
+//! - Refuses by forwarding the client's `AirError`, including
+//!   `AirError::Configuration` when the daemon reports failure (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Keys and values are forwarded without local validation.
 
 use std::collections::HashMap;
 
@@ -22,6 +25,11 @@ impl AirServiceProvider {
 	/// Writes the key/value pairs in `updates` to the named
 	/// configuration section. Keys not in `updates` are left
 	/// untouched.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails or the daemon reports
+	/// failure.
 	pub async fn UpdateConfiguration(
 		&self,
 

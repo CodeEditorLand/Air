@@ -1,13 +1,18 @@
 //! # Air::Client::AirServiceProvider::SetResourceLimits: constrain the daemon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Sets memory (MB), CPU (0–100%) and disk (MB) caps on the daemon through
-//! the client with a generated request id and a dev-log line.
+//! - `SetResourceLimits(<MemoryLimitMb>, <CpuLimitPercent>, <DiskLimitMb>) -> Result<(), AirError>`:
+//!   generates a request id and sets memory (MB), CPU (0-100%) and disk (MB)
+//!   caps on the daemon.
+//! - Refuses by forwarding the client's `AirError`, including
+//!   `AirError::ResourceLimit` when the daemon reports failure (mechanism:
+//!   `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Daemon-side enforcement is advisory; OS-level cgroups still bound the
+//!   process.
 
 use crate::{
 	AirError,
@@ -21,6 +26,11 @@ impl AirServiceProvider {
 	/// - `memory_limit_mb` - memory budget in MB
 	/// - `cpu_limit_percent` - 0-100
 	/// - `disk_limit_mb` - disk budget in MB
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails or the daemon reports
+	/// failure.
 	pub async fn SetResourceLimits(
 		&self,
 

@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::GetStatus: daemon status snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Fetches a wide snapshot of the daemon's runtime status: version, uptime,
-//! request counters, response-time average, memory/CPU usage and in-flight
-//! requests, for dashboards and richer health checks.
+//! - `GetStatus(<RequestId>) -> Result<AirStatus::Struct, AirError>`: fetches
+//!   the daemon's version, uptime, request counters, average response time,
+//!   memory/CPU usage and active requests.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - `StatusResponse.error` is not checked.
+//! - `average_response_time` is forwarded as the daemon's raw value without
+//!   unit conversion.
 
 use tonic::Request;
 
@@ -22,6 +25,11 @@ use crate::{
 
 impl AirClient {
 	/// Gets the Air daemon status snapshot.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn GetStatus(
 		&self,
 

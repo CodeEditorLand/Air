@@ -1,35 +1,41 @@
 //! # HealthCheck::PerformanceIndicators: how the system is degrading
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Latency at the 99th and 95th percentile, throughput, error rate, the
-//! resulting degradation level, and which service is the bottleneck if one is
-//! identifiable.
+//! - `PerformanceIndicators`: p99 and p95 latency, throughput, error rate, the
+//!   `DegradationLevel` and an optional `BottleneckService`.
+//! - `Default`: all measurements `0.0`, `DegradationLevel::Optimal`,
+//!   `BottleneckService` `None`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unexplained level: `DegradationLevel` travels with the measurements
-//!   that produced it, so the verdict can be checked against the numbers.
-//! - A guessed bottleneck: `BottleneckService` stays `None` when no single
-//!   service is responsible, rather than naming one arbitrarily.
+//! - Nothing in Air computes these values; callers supply the measurements
+//!   and `HealthCheckResponse::new` fills the default.
+//! - `BottleneckService` is left to the caller; nothing decides it here.
 
 use serde::{Deserialize, Serialize};
 
 use super::DegradationLevel::Enum as DegradationLevel;
 
-/// Performance degradation indicators
+/// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceIndicators {
+	/// 99th percentile response time in milliseconds.
 	pub ResponseTimeP99Ms:f64,
 
+	/// 95th percentile response time in milliseconds.
 	pub ResponseTimeP95Ms:f64,
 
+	/// Requests served per second.
 	pub RequestThroughputPerSec:f64,
 
+	/// Error rate as a percentage.
 	pub ErrorRatePercent:f64,
 
+	/// Degradation level derived from the measurements.
 	pub DegradationLevel:DegradationLevel,
 
+	/// Service identified as the bottleneck, when one is.
 	pub BottleneckService:Option<String>,
 }
 

@@ -1,13 +1,16 @@
 //! # Air::Client::AirServiceProvider::GetFileInfo: extended file metadata
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Returns metadata for a path (size, MIME type, checksum, modified time)
-//! through the client with a generated request id and a dev-log line.
+//! - `GetFileInfo(<Path>) -> Result<ExtendedFileInfo::Struct, AirError>`:
+//!   generates a request id and returns metadata for `<Path>` (size, MIME
+//!   type, checksum, modified time, `exists`).
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Forwards the client's response handling; a daemon-side error field is not
+//!   surfaced as an error.
 
 use crate::{
 	AirError,
@@ -21,6 +24,10 @@ use crate::{
 impl AirServiceProvider {
 	/// Returns metadata for the file at `path` (size, mime type,
 	/// checksum, modified time).
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetFileInfo(
 		&self,
 

@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::UpdateConfiguration: patch a section
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Applies a partial configuration patch to a named section: only the keys
-//! the caller wants to change are sent and the daemon merges over the
-//! existing section.
+//! - `UpdateConfiguration(<RequestId>, <Section>, <Updates>) -> Result<(),
+//!   AirError>`: sends the key/value pairs in `<Updates>` to the daemon, which
+//!   merges them over the named section.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`,
+//!   and a response with `success == false` with `AirError::Configuration`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Keys not in `<Updates>` are left to the daemon's merge; this call does not
+//!   validate keys or values before sending.
 
 use std::collections::HashMap;
 
@@ -24,6 +27,11 @@ use crate::{
 
 impl AirClient {
 	/// Updates configuration for the given section.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails, and `AirError::Configuration` when the daemon reports failure.
 	pub async fn UpdateConfiguration(
 		&self,
 

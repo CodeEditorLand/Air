@@ -1,14 +1,17 @@
 //! # Air::Client::AirServiceProvider::Authenticate: authenticate a user
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Authenticates a user against the named provider (`github`, `gitlab`,
-//! `microsoft`, ...) through the client and surfaces the session token, with
-//! a generated request id and a dev-log line.
+//! - `Authenticate(<Username>, <Password>, <Provider>) -> Result<String, AirError>`:
+//!   generates a request id and authenticates the user against the named
+//!   provider (`github`, `gitlab`, `microsoft`, ...), returning the session
+//!   token.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Adds only request-id generation and logging; credential checking belongs
+//!   to the daemon.
 
 use crate::{
 	AirError,
@@ -20,6 +23,10 @@ impl AirServiceProvider {
 	/// Authenticates a user against the named provider (`"github"`,
 	/// `"gitlab"`, `"microsoft"`, ...) and returns the session token on
 	/// success.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn Authenticate(
 		&self,
 

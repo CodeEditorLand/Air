@@ -1,15 +1,20 @@
 //! # Air::Client::AirClient::IndexFiles: index a directory tree
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Drives `IndexingService` over a directory tree with include/exclude glob
-//! filters and a recursion bound (`max_depth` 0 indexes only the root path),
-//! so a stray request cannot walk the whole filesystem.
+//! - `IndexFiles(<RequestId>, <Path>, <Patterns>, <ExcludePatterns>, <MaxDepth>) -> Result<IndexInfo::Struct, AirError>`:
+//!   forwards an index request to the daemon's `AirService`.
+//! - Refuses an uninitialised client and RPC failures with `AirError::Network`
+//!   (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - `patterns`, `exclude_patterns` and `max_depth` are forwarded unchanged;
+//!   the daemon owns their interpretation. `Vine`'s `index_files` currently
+//!   passes only `path` and `patterns` to `IndexDirectory` and ignores
+//!   `exclude_patterns` and `max_depth`, so no exclusion or recursion bound is
+//!   guaranteed by this call.
+//! - `IndexResponse.error` is not checked.
 
 use tonic::Request;
 
@@ -23,13 +28,14 @@ use crate::{
 impl AirClient {
 	/// Indexes files in a directory.
 	///
-	/// # Arguments
+	/// `exclude_patterns` and `max_depth` are forwarded to the daemon, which
+	/// owns their interpretation; the daemon's `index_files` currently ignores
+	/// both.
 	///
-	/// - `request_id` - opaque correlation id.
-	/// - `path` - root directory.
-	/// - `patterns` - glob include list (empty = include all).
-	/// - `exclude_patterns` - glob exclude list.
-	/// - `max_depth` - recursion bound; `0` indexes only `path` itself.
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the client is uninitialised or the RPC
+	/// fails.
 	pub async fn IndexFiles(
 		&self,
 

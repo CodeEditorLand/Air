@@ -1,24 +1,26 @@
-//! # Air::Client::AirServiceProvider: high-level client façade
+//! # Air::Client::AirServiceProvider: high-level client facade
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The provider over `AirClient`: generates request ids via
-//! `Utility::GenerateRequestID`, issues the gRPC call and returns `AirError`
-//! on failure. Compared with raw `AirClient`, it hides request-id plumbing,
-//! returns ergonomic shapes (`CheckForUpdates` collapses no-update into
-//! `Ok(None)`) and shares one `Arc<AirClient>` channel; per-domain methods
-//! live one-per-file (`Authenticate`, `CheckForUpdates`, `DownloadUpdate`,
-//! `DownloadFile`, `DownloadStream`, `GetFileInfo`, `IndexFiles`,
-//! `SearchFiles`, `GetMetrics`, `GetStatus`, `GetResourceUsage`,
-//! `SetResourceLimits`, `GetConfiguration`, `UpdateConfiguration`,
-//! `ApplyUpdate`).
+//! - `AirServiceProvider::new(<Address>) -> Result<AirServiceProvider, AirError>`:
+//!   connects an `AirClient` and wraps it in an `Arc`; `NewDefault()` uses
+//!   `DefaultAirServerAddress`.
+//! - `FromClient(<Client>) -> AirServiceProvider`, `Client() -> &Arc<AirClient>`,
+//!   `IsConnected() -> bool`, `Address() -> &str`: wrap and expose the shared
+//!   client.
+//! - Per-domain methods live one per child file and generate a request id via
+//!   `Utility::GenerateRequestID` before forwarding to `AirClient`.
+//! - Refuses a malformed address with `AirError::Validation` and a failed
+//!   connection with `AirError::Network` (mechanism: `Result`, `AirClient::new`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: every method forwards the client's `AirError`;
-//!   `new`/`NewDefault` return connection errors.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Methods forward the client's `AirError`; the provider adds no retry or
+//!   request-id validation of its own.
+//!
+//! Cohesive mechanism: the provider core and its per-domain method blocks share
+//! the single `Arc<AirClient>` channel; splitting the core from its methods
+//! would separate the handle from the type they extend.
 
 // --- Authentication ---
 
@@ -88,7 +90,9 @@ impl AirServiceProvider {
 	///
 	/// # Errors
 	///
-	/// Forwards any error from [`AirClient::new`].
+	/// Returns `AirError::Validation` when `address` is malformed and
+	/// `AirError::Network` when the connection attempt fails; forwards errors
+	/// from [`AirClient::new`].
 	pub async fn new(address:String) -> Result<Self, AirError> {
 		dev_log!(
 			"grpc",
@@ -107,6 +111,11 @@ impl AirServiceProvider {
 	}
 
 	/// Connects using [`DefaultAirServerAddress`].
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Validation` or `AirError::Network` from
+	/// [`AirClient::new`].
 	pub async fn NewDefault() -> Result<Self, AirError> {
 		Self::new(DefaultAirServerAddress.to_string()).await
 	}
@@ -130,6 +139,6 @@ impl AirServiceProvider {
 	/// Whether the underlying client is connected.
 	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }
 
-	/// Address of the Air daemon.
+	/// Address string the underlying client was created with.
 	pub fn Address(&self) -> &str { self.client.address() }
 }

@@ -1,33 +1,34 @@
-//! # HealthCheck::Enum: what a check may prescribe
+//! # HealthCheck::RecoveryActionType: what a check may prescribe
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The closed set of remedies - restart the service, reset the connection,
-//! clear the cache, reload the configuration, escalate - that a failing check
-//! can ask for.
+//! - `Enum { RestartService, ResetConnection, ClearCache, ReloadConfiguration,
+//!   Escalate }`: the closed set of remedies a failing check can name.
+//! - `MUST NOT` name an action outside the set: a new remedy is a new variant
+//!   (mechanism: enum type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unnamed action: the set is closed, so a recovery that does something
-//!   new adds a variant rather than hiding behind a string.
+//! - Names the remedy only; `HealthCheckManager::PerformRecoveryAction` does
+//!   not read this enum and dispatches by service name instead.
 
 use serde::{Deserialize, Serialize};
 
-/// Recovery action types
+/// Recovery action types.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-	/// Restart the service
+	/// Restart the service.
 	RestartService,
 
-	/// Reset connection
+	/// Reset connection.
 	ResetConnection,
 
-	/// Clear cache
+	/// Clear cache.
 	ClearCache,
 
-	/// Reload configuration
+	/// Reload configuration.
 	ReloadConfiguration,
 
-	/// Escalate to higher level
+	/// Escalate to higher level.
 	Escalate,
 }

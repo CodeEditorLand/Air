@@ -1,15 +1,16 @@
 //! # Air::Client::AirServiceProvider::CheckForUpdates: probe for an update
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Checks for an available update on a channel (`stable`/`beta`/`nightly`)
-//! and collapses `update_available == false` into `Ok(None)` so callers can
-//! match `Some(info)`.
+//! - `CheckForUpdates(<CurrentVersion>, <Channel>) -> Result<Option<UpdateInfo::Struct>, AirError>`:
+//!   generates a request id and checks for an update on `<Channel>`, returning
+//!   `Ok(Some(info))` when offered and `Ok(None)` when none is available.
+//! - Refuses by forwarding the client's `AirError`; no update is `Ok(None)`,
+//!   not an error (mechanism: `Result`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure; no update is
-//!   `Ok(None)`, not an error.
+//! - Channel spelling is forwarded to the daemon without local validation.
 
 use crate::{
 	AirError,
@@ -23,6 +24,10 @@ impl AirServiceProvider {
 	///
 	/// Returns `Ok(Some(info))` when an update is offered and
 	/// `Ok(None)` when the daemon reports no update.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn CheckForUpdates(
 		&self,
 

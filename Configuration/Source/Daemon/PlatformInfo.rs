@@ -1,26 +1,27 @@
-//! # Daemon::Struct: the platform-specific daemon facts
+//! # Daemon::PlatformInfo: the platform-specific daemon facts
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The platform, the service name used for system integration, and the user the
-//! daemon runs as.
+//! - `Struct { Platform, ServiceName, RunAsUser }`: the platform, the system
+//!   service name and the optional run-as user.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A generic service name: the name is part of the record, so installing the
-//!   daemon cannot fall back to a label the system will not recognise.
+//! - Validates nothing; `DaemonManager::DetectPlatformInfo` sets `Platform`
+//!   from `cfg!(target_os)`, `ServiceName` to `Air-daemon` and `RunAsUser`
+//!   from the `USER` or `USERNAME` environment variable.
 
 use crate::Daemon::Platform::Enum as Platform;
 
-/// Platform-specific daemon information
+/// Platform-specific daemon information.
 #[derive(Debug)]
 pub struct Struct {
-	/// Platform type
+	/// Platform the daemon runs on.
 	pub Platform:Platform,
 
-	/// Service name for system integration
+	/// Service name used for system integration.
 	pub ServiceName:String,
 
-	/// User under which daemon runs
+	/// User the daemon runs as, when `USER` or `USERNAME` is set.
 	pub RunAsUser:Option<String>,
 }

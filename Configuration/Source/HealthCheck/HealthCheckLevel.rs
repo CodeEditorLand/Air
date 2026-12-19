@@ -1,26 +1,27 @@
-//! # HealthCheck::Enum: how deep a check goes
+//! # HealthCheck::HealthCheckLevel: how deep a check goes
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Three depths: the process is alive, it answers requests, or it performs its
-//! core function.
+//! - `Enum { Alive, Responsive, Functional }`: the three check depths.
+//! - `MUST NOT` imply a deeper depth than was proven: a passing `Alive` check
+//!   is not `Responsive` or `Functional` (mechanism: separate variants).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An implied depth: the level names what was actually proven, so a passing
-//!   `Alive` check cannot be read as `Functional`.
+//! - Carries no probe logic; `HealthCheckManager::RegisterService` stores the
+//!   level and `CheckService` does not branch on it.
 
 use serde::{Deserialize, Serialize};
 
-/// Health check level
+/// Health check level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-	/// Basic liveness check
+	/// Basic liveness check.
 	Alive,
 
-	/// Service responds to requests
+	/// Service responds to requests.
 	Responsive,
 
-	/// Service performs its core function
+	/// Service performs its core function.
 	Functional,
 }

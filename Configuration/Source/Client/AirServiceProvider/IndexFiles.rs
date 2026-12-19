@@ -1,13 +1,17 @@
 //! # Air::Client::AirServiceProvider::IndexFiles: start an index pass
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts an index pass under `path` with include/exclude globs (`max_depth`
-//! of 0 is unlimited), using a generated request id and a dev-log line.
+//! - `IndexFiles(<Path>, <Patterns>, <ExcludePatterns>, <MaxDepth>) -> Result<IndexInfo::Struct, AirError>`:
+//!   generates a request id and forwards an index pass under `<Path>` with
+//!   include/exclude globs and a depth bound.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - `<ExcludePatterns>` and `<MaxDepth>` are forwarded unchanged; the daemon
+//!   owns their interpretation and currently ignores both, so `max_depth` of
+//!   `0` is not a defined "unlimited" or "root-only" bound here.
 
 use crate::{
 	AirError,
@@ -17,8 +21,12 @@ use crate::{
 
 impl AirServiceProvider {
 	/// Indexes files under `path`. `patterns` includes globs to match;
-	/// `exclude_patterns` filters those out. `max_depth` of `0` is
-	/// unlimited.
+	/// `exclude_patterns` filters those out. `max_depth` is forwarded to the
+	/// daemon, which currently ignores it and `exclude_patterns`.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn IndexFiles(
 		&self,
 

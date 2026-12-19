@@ -1,22 +1,26 @@
 //! # Air::Client::AirClient::UpdateInfo: an available update
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A plain record of an available update: availability flag, version,
-//! download URL and release notes.
+//! - `Struct`: plain record of an available update: availability flag, version,
+//!   download URL and release notes.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a data struct; the updater owns checking and
+//! - Nothing at this level: data struct; the updater owns checking and
 //!   verification.
 
 #[derive(Debug, Clone)]
 pub struct Struct {
+	/// Whether the daemon reports an update as available.
 	pub update_available:bool,
 
+	/// Version string of the offered update.
 	pub version:String,
 
+	/// URL from which the update can be downloaded.
 	pub download_url:String,
 
+	/// Release notes for the offered update.
 	pub release_notes:String,
 }

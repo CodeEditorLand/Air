@@ -1,14 +1,16 @@
 //! # Air::Client::AirServiceProvider::DownloadFile: generic URL download
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Downloads a URL to a destination path through Air with an empty header map
-//! and a generated request id; an optional checksum is forwarded for
-//! server-side verification (empty skips it).
+//! - `DownloadFile(<Url>, <DestinationPath>, <Checksum>) -> Result<FileInfo::Struct, AirError>`:
+//!   generates a request id and downloads `<Url>` to `<DestinationPath>` with
+//!   an empty header map, forwarding `<Checksum>` for server-side verification.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Always sends an empty header map; an empty `<Checksum>` skips
+//!   verification, and the checksum is not checked locally.
 
 use std::collections::HashMap;
 
@@ -22,6 +24,10 @@ impl AirServiceProvider {
 	/// Downloads `url` to `destination_path`. The optional `checksum`
 	/// is forwarded for server-side verification; an empty string
 	/// skips verification.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn DownloadFile(
 		&self,
 

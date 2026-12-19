@@ -1,17 +1,20 @@
 //! # Air::Configuration: central Air daemon configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's configuration layer: TOML loading with defaults, schema validation
-//! and value constraints, environment overrides, dev/staging/prod profiles,
-//! hot reload, change tracking with rollback and migration; it declares
-//! `AirConfiguration`, `ConfigurationManager`, `HotReload` and `Schema`.
+//! - Declares the `AirConfiguration`, `ConfigurationManager`, `HotReload` and
+//!   `Schema` child modules plus the `Test` module.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid or unsafe values: schema and range checks reject them, path
-//!   validation blocks directory traversal, and atomic updates prevent partial
-//!   or corrupted state.
+//! - Nothing at this level: declaration file; `AirConfiguration` owns the
+//!   stored schema, `ConfigurationManager` owns loading and validation,
+//!   `HotReload` owns reloading, and `Schema` owns JSON Schema generation.
+//! - Validation in `ConfigurationManager` is partial: `ValidatePath` only
+//!   rejects empty paths, `..`, UNC/network prefixes and null bytes, and
+//!   `SchemaValidate` currently only checks that the config serializes to a
+//!   JSON object.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

@@ -1,14 +1,16 @@
 //! # Air::Client::AirServiceProvider::DownloadStream: streaming download
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starts a streaming download from `url` with headers and returns the stream
-//! wrapper whose items end when `chunk.completed == true`, with a generated
-//! request id and a dev-log line.
+//! - `DownloadStream(<Url>, <Headers>) -> Result<DownloadStream::Struct, AirError>`:
+//!   generates a request id and starts a streaming download from `<Url>` with
+//!   `<Headers>`, returning the client's stream wrapper.
+//! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing locally: returns the client's `AirError` on failure.
+//! - Returns the wrapper only; chunk iteration and completion
+//!   (`chunk.completed == true`) belong to `AirClient::DownloadStream::Struct`.
 
 use std::collections::HashMap;
 
@@ -23,8 +25,11 @@ use crate::{
 
 impl AirServiceProvider {
 	/// Starts a streaming download from `url`. The returned wrapper
-	/// yields [`DownloadStreamDTO::Struct`] items until
-	/// `chunk.completed == true`.
+	/// yields chunks until `chunk.completed == true`.
+	///
+	/// # Errors
+	///
+	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn DownloadStream(
 		&self,
 

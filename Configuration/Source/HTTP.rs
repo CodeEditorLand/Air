@@ -1,36 +1,37 @@
 //! # Air::HTTP: secured HTTP clients with DNS override
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Builds secured `reqwest` clients whose resolver points at the local Hickory
-//! DNS server (`mist::Port()`), so every `*.editor.land` query resolves to
-//! `127.x.x.x` as defense-in-depth: `SecuredClientBuilder`,
-//! `SecuredClient`, `SecuredClientWithTimeout`.
+//! - `SecuredClientBuilder(<DnsPort>) -> Result<ClientBuilder>`: a reqwest
+//!   builder whose resolver is `Mist::Resolver::Loopback` on `<DnsPort>`.
+//! - `SecuredClient(<DnsPort>) -> Result<Client>`: builds that client.
+//! - `SecuredClientWithTimeout(<DnsPort>, <Timeout>) -> Result<Client>`:
+//!   builds it with a request timeout.
+//! - `MUST` resolve every host through the local Hickory DNS server
+//!   (mechanism: `dns_resolver` on the builder).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - System DNS for `*.editor.land`: all resolution goes through the local
-//!   server; configuration errors return `anyhow::Result` errors.
+//! - Does not check that the DNS server is running, nor that a response
+//!   resolves to `127.x.x.x`; the resolver owns that.
+//! - `SecuredClientBuilder` never fails today; its `Result` stays for the
+//!   build step and for the error mapping in `SecuredClient`.
 
 use std::{sync::Arc, time::Duration};
 
 use anyhow::Result;
 
-/// Creates a secured reqwest ClientBuilder with DNS override configured.
+/// Create a secured `reqwest::ClientBuilder` whose resolver is the local
+/// Hickory DNS server on `dns_port` (from `Mist::Port()`).
 ///
-/// Returns a `ClientBuilder` with the DNS resolver already set, allowing
-/// you to add additional configurations before calling `.build()`.
+/// The resolver is already set, so callers can add timeouts or other options
+/// before calling `.build()`.
 ///
-/// # Parameters
+/// # Errors
 ///
-/// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::Port()`)
+/// Never returns `Err` today; the `Result` is kept for the build step.
 ///
-/// # Returns
-///
-/// Returns a configured `reqwest::ClientBuilder` with the local DNS resolver.
-///
-/// # Example
+/// # Examples
 ///
 /// ```rust,no_run
 /// use std::time::Duration;
@@ -55,23 +56,16 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 	Ok(reqwest::Client::builder().dns_resolver(resolver))
 }
 
-/// Creates a secured reqwest Client with DNS override.
+/// Create a secured `reqwest::Client` whose resolver is the local DNS server
+/// on `dns_port`, so `*.editor.land` queries go through the local Hickory
+/// server instead of system DNS.
 ///
-/// Uses the local DNS server (running on the specified port)
-/// for all DNS resolution. This is a security measure to ensure that all
-/// `*.editor.land` queries go through the local Hickory DNS server,
-/// which validates that they only resolve to `127.x.x.x` addresses.
+/// # Errors
 ///
-/// # Parameters
+/// Returns an error when `reqwest::ClientBuilder::build` fails, wrapped as
+/// `Failed to build reqwest client: ...`.
 ///
-/// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::Port()`)
-///
-/// # Returns
-///
-/// Returns a configured `reqwest::Client` that uses the local DNS resolver.
-///
-/// # Example
+/// # Examples
 ///
 /// ```rust,no_run
 /// use Air::HTTP::SecuredClient;
@@ -87,36 +81,21 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// 	Ok(())
 /// }
 /// ```
-///
-/// # Security
-///
-/// The DNS override ensures:
-/// - All DNS queries go through the local DNS server
-/// - `*.editor.land` domains resolve only to `127.x.x.x` addresses
-/// - Protection against DNS spoofing and cache poisoning
-/// - Defense-in-depth security for the local network
 pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 	SecuredClientBuilder(dns_port)?
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
 }
 
-/// Creates a secured reqwest Client with timeout and DNS override.
+/// Create a secured `reqwest::Client` with a default request timeout and the
+/// local DNS resolver on `dns_port`.
 ///
-/// Uses the local DNS server for all DNS resolution and
-/// has a default timeout configured.
+/// # Errors
 ///
-/// # Parameters
+/// Returns an error when `reqwest::ClientBuilder::build` fails, wrapped as
+/// `Failed to build reqwest client: ...`.
 ///
-/// * `dns_port` - The port of the local DNS server (obtained from
-///   `mist::Port()`)
-/// * `timeout` - The timeout duration for requests
-///
-/// # Returns
-///
-/// Returns a configured `reqwest::Client` with DNS override and timeout.
-///
-/// # Example
+/// # Examples
 ///
 /// ```rust,no_run
 /// use std::time::Duration;
@@ -145,10 +124,13 @@ pub fn SecuredClientWithTimeout(
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
 }
 
+/// Client construction succeeds with the local resolver configured, without
+/// a DNS server running.
 #[cfg(test)]
 mod Test {
 	use super::*;
 
+	/// Assert `SecuredClient` builds against a port with no DNS server.
 	#[test]
 	fn test_secured_client_creation() {
 		let result = SecuredClient(15353);
@@ -158,6 +140,8 @@ mod Test {
 		assert!(result.is_ok(), "Client creation should succeed");
 	}
 
+	/// Assert `SecuredClientBuilder` builds against a port with no DNS
+	/// server.
 	#[test]
 	fn test_secured_client_builder_creation() {
 		let result = SecuredClientBuilder(15354);
