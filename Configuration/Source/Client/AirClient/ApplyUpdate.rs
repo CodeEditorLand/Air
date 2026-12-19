@@ -1,14 +1,19 @@
 //! # Air::Client::AirClient::ApplyUpdate: apply a downloaded update
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Applies a previously downloaded update package through `UpdateService`;
-//! `response.success` maps to `Ok(())`.
+//! - `ApplyUpdate(<RequestId>, <Version>, <UpdatePath>) ->
+//!   Result<(), AirError>`: calls `UpdateService.ApplyUpdate`; returns
+//!   `Ok(())` when `success` is true and `AirError::Internal(<Error>)` when it
+//!   is false.
+//! - Refuses an uninitialised client with `AirError::Network` and a tonic RPC
+//!   failure with `AirError::Network` (mechanism: `Result`, `ok_or_else`,
+//!   `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A server-side failure: `success == false` returns `AirError::Internal`
-//!   carrying the error string; tonic failures return `AirError::Network`.
+//! - Forwards `<Version>` and `<UpdatePath>` verbatim; it does not check that
+//!   the path exists or verify the package.
 
 use tonic::Request;
 
@@ -27,6 +32,12 @@ impl AirClient {
 	/// - `request_id` - opaque correlation id.
 	/// - `version` - the version string of the update being applied.
 	/// - `update_path` - filesystem path of the downloaded update bundle.
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised or the RPC
+	///   fails.
+	/// - [`AirError::Internal`] when the daemon reports `success == false`.
 	pub async fn ApplyUpdate(
 		&self,
 

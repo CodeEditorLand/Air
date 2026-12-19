@@ -22,6 +22,9 @@
 //! - Formatting is pure string construction; callers own printing and I/O.
 //! - Help text is static: only `HelpMain` substitutes `{version}`, and the
 //!   per-command screens carry no version.
+//!
+//! Cohesive mechanism: `OutputFormatter` renders responses and dispatches the
+//! `Help*` screens beside it.
 
 use super::ResponseTypes::{
 	MetricsResponse::Struct as MetricsResponse,

@@ -1,13 +1,24 @@
-//! # CLI::Test: the command-line parsing tests
+//! # Air::CLI::Test: command-line parsing tests
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Covers parsing of the status command and of `config set`.
+//! - `Test::test_parse_status_command`: asserts `CLIParser::parse` on `Air
+//!   status --verbose` yields `Command::Status` with `verbose == true`, `json
+//!   == false` and `service == None`.
+//! - `Test::test_parse_config_set`: asserts `CLIParser::parse` on `Air config
+//!   set grpc.bind_address [::1]:50053` yields
+//!   `Command::Config(ConfigCommand::Set { key, value })` with both strings
+//!   preserved.
+//! - `MUST` compile only under `#[cfg(test)]` and never enter the binary.
+//! - Refuses an unexpected parsed variant by panicking (mechanism: `match` arm
+//!   calling `panic!`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A test that ships: the whole module is behind `#[cfg(test)]`, so it
-//!   compiles only under test and never enters the binary.
+//! - Covers only these two parses; other commands and parse-error paths are not
+//!   asserted.
+//!
+//! Test harness: both parser cases share one `#[cfg(test)]` module.
 
 #[cfg(test)]
 mod Test {
@@ -19,6 +30,7 @@ mod Test {
 		},
 	};
 
+	/// Parses `Air status --verbose` and asserts the flags and absent service.
 	#[test]
 	fn test_parse_status_command() {
 		let args = vec![
@@ -44,6 +56,7 @@ mod Test {
 		}
 	}
 
+	/// Parses `Air config set` and asserts the key and value are preserved.
 	#[test]
 	fn test_parse_config_set() {
 		let args = vec![

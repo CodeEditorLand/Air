@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::CheckForUpdates: query for updates
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Queries `UpdateService` for available updates on a channel
-//! (`stable`/`beta`/`nightly`) and maps the wire response into
-//! `UpdateInfo::Struct`.
+//! - `CheckForUpdates(<RequestId>, <CurrentVersion>, <Channel>) ->
+//!   Result<UpdateInfo::Struct, AirError>`: calls
+//!   `UpdateService.CheckForUpdates` and maps `update_available`, `version`,
+//!   `download_url` and `release_notes` into `UpdateInfo::Struct`.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; tonic transport or
-//!   status failures return `AirError::Network`.
+//! - Does not download or apply the update; it returns the daemon's report
+//!   verbatim.
 
 use tonic::Request;
 
@@ -28,6 +31,11 @@ impl AirClient {
 	/// - `request_id` - opaque correlation id.
 	/// - `current_version` - the currently-running application version.
 	/// - `channel` - update channel (`"stable"`, `"beta"`, `"nightly"`).
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised or the RPC
+	///   fails.
 	pub async fn CheckForUpdates(
 		&self,
 

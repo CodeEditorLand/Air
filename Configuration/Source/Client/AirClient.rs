@@ -1,21 +1,30 @@
 //! # Air::Client::AirClient: gRPC client for the Air daemon
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The low-level gRPC client over `Arc<Mutex<...>>`: `AirClient` with
-//! `new`, `IsConnected` and `address`, a `Debug` impl, `IntoRequestExt` and
-//! `DefaultAirServerAddress` (`[::1]:50053`). Per-message DTOs live
-//! one-per-file (`AirMetrics`, `AirStatus`, `DownloadStream`,
-//! `DownloadStreamChunk`, `ExtendedFileInfo`, `FileInfo`, `FileResult`,
-//! `IndexInfo`, `ResourceUsage`, `UpdateInfo`), as do per-domain method impl
-//! blocks.
+//! - `DefaultAirServerAddress` is `"[::1]:50053"`, the Air Vine server port.
+//! - `AirClient::new(<Address>) -> Result<AirClient, AirError>`: parses
+//!   `<Address>` as a tonic `Endpoint`, connects, and keeps the original string
+//!   for `address()` and `Debug`.
+//! - `AirClient::IsConnected() -> bool` and `address() -> &str`: report whether
+//!   a channel is stored and the original address string.
+//! - `AirClient::Client() -> Option<&Arc<Mutex<AirServiceClient<Channel>>>>`:
+//!   exposes the shared channel handle to the per-domain RPC blocks.
+//! - `IntoRequestExt::into_request(self) -> tonic::Request<Self>`: wraps a
+//!   sized value in a `tonic::Request`; blanket-implemented for every `T`.
+//! - `MUST` keep clones sharing one `Arc<Mutex<...>>` channel.
+//! - Refuses a malformed address with `AirError::Validation` and a failed
+//!   connection with `AirError::Network` (mechanism: `Result`, `map_err`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a declaration file; the method blocks own
-//!   `AirError` translation.
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! - Declares the DTO and per-domain method child modules but implements no RPC
+//!   itself; each child owns its `impl AirClient` block.
+//! - No reconnect or retry: once `new` fails, no channel is stored.
+//!
+//! Cohesive mechanism: the client core, its request-extension trait and the
+//! module index share the `AirClient` channel surface; splitting them would
+//! separate the handle from the type that owns it.
 
 // --- DTO submodules ---
 
@@ -40,7 +49,6 @@ pub mod ResourceUsage;
 pub mod UpdateInfo;
 
 // --- Per-domain method impls (each declares its own `impl AirClient` block)
-// ---
 
 // Authentication
 pub mod Authenticate;
@@ -203,10 +211,11 @@ impl std::fmt::Debug for AirClient {
 
 /// Helper trait for converting any value into a `tonic::Request<T>`.
 ///
-/// Implemented for every `T` via the blanket impl below. Per-domain method
-/// impls use `payload.into_request()` instead of
-/// `tonic::Request::new(payload)`.
+/// Implemented for every `T` via the blanket impl below. The current
+/// per-domain method impls call `tonic::Request::new` directly instead of
+/// `into_request()`.
 pub trait IntoRequestExt {
+	/// Wraps `self` in a `tonic::Request`.
 	fn into_request(self) -> tonic::Request<Self>
 	where
 		Self: Sized, {

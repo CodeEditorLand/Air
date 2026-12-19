@@ -1,13 +1,15 @@
-//! # crate::CLI::ResponseTypes::Struct: Per-service status inside a `StatusResponse`.
+//! # Air::CLI::ResponseTypes::ServiceStatus: per-service status entry
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-service status inside a `StatusResponse`.
+//! - `Struct`: serializable status of one service inside a `StatusResponse`:
+//!   name, running flag, health, uptime and optional error.
+//! - `MUST` serialize with the serde field names `name`, `running`, `health`,
+//!   `uptime_secs` and `error`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns service status.
 
 use serde::{Deserialize, Serialize};
 
@@ -19,13 +21,18 @@ use crate::CLI::ResponseTypes::{
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Service name.
 	pub name:String,
 
+	/// Whether the service is running.
 	pub running:bool,
 
+	/// Coarse health classification.
 	pub health:ServiceHealth,
 
+	/// Service uptime in seconds.
 	pub uptime_secs:u64,
 
+	/// Last error message, when present.
 	pub error:Option<String>,
 }

@@ -1,28 +1,37 @@
-//! # crate::CLI::ResponseTypes::Struct: Per-service request latency counters.
+//! # Air::CLI::ResponseTypes::ServiceMetrics: per-service request metrics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Per-service request latency counters.
+//! - `Struct`: serializable request counts and latency measurements for one
+//!   service: total, success and failed requests, average and p99 latency.
+//! - `MUST` serialize with the serde field names `name`, `requests_total`,
+//!   `requests_success`, `requests_failed`, `average_latency_ms` and
+//!   `p99_latency_ms`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns aggregation.
 
 use serde::{Deserialize, Serialize};
 
-/// Per-service request latency counters.
+/// Per-service request counts and latency measurements.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Service name.
 	pub name:String,
 
+	/// Total requests handled.
 	pub requests_total:u64,
 
+	/// Requests that succeeded.
 	pub requests_success:u64,
 
+	/// Requests that failed.
 	pub requests_failed:u64,
 
+	/// Average latency in milliseconds.
 	pub average_latency_ms:f64,
 
+	/// 99th-percentile latency in milliseconds.
 	pub p99_latency_ms:f64,
 }

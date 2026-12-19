@@ -1,16 +1,19 @@
 //! # Air::Client::AirClient::DownloadStreamRPC: start a streaming download
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Initiates a streaming download through `DownloaderService` and returns a
-//! `DownloadStream::Struct` yielding chunks via `.next().await` until
-//! `chunk.completed == true`; the call returns as soon as the server accepts
-//! it, suitable for large files without an intermediate buffer.
+//! - `DownloadStream(<RequestId>, <URL>, <Headers>) ->
+//!   Result<DownloadStream::Struct, AirError>`: calls
+//!   `DownloaderService.DownloadStream` and wraps the returned tonic stream in
+//!   `DownloadStream::Struct`.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Returns as soon as the server accepts the stream; chunks and mid-stream
+//!   errors surface only through `DownloadStream::Struct::next`, and
+//!   `completed` is not inspected here.
 
 use std::collections::HashMap;
 
@@ -31,6 +34,11 @@ impl AirClient {
 	/// - `request_id` - opaque correlation id.
 	/// - `url` - HTTPS URL of the file.
 	/// - `headers` - extra HTTP headers (e.g. `"Authorization"`).
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised or the RPC
+	///   fails.
 	pub async fn DownloadStream(
 		&self,
 

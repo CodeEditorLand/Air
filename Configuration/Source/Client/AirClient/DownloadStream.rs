@@ -1,14 +1,20 @@
 //! # Air::Client::AirClient::DownloadStream: async download stream wrapper
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Adapts tonic's streaming API into a `next().await` iterator yielding
-//! `DownloadStreamChunk::Struct` items, ending with `None`.
+//! - `Struct`: wraps `tonic::codec::Streaming<DownloadStreamResponse>` for
+//!   chunk-by-chunk iteration.
+//! - `Struct::new(<Stream>) -> Struct`: stores the tonic stream.
+//! - `Struct::next() -> Option<Result<DownloadStreamChunk::Struct, AirError>>`:
+//!   awaits the next message, maps it to `DownloadStreamChunk::Struct` (`data`
+//!   from `chunk`), returns `None` at end of stream, and maps a tonic error to
+//!   `AirError::Network`.
+//! - Refuses stream failures by yielding `Some(Err(AirError::Network(...)))`
+//!   instead of ending the stream (mechanism: `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Stream failures (HTTP/2 frame errors, mid-stream disconnect): surface as
-//!   `AirError::Network` rather than being swallowed.
+//! - Does not retry or resume a failed stream; each `next` awaits one message.
 
 use crate::{
 	AirError,
@@ -17,16 +23,23 @@ use crate::{
 	dev_log,
 };
 
+/// Async iterator over download stream chunks.
 pub struct Struct {
 	inner:tonic::codec::Streaming<DownloadStreamResponse>,
 }
 
 impl Struct {
+	/// Wraps a tonic streaming response.
 	pub fn new(Stream:tonic::codec::Streaming<DownloadStreamResponse>) -> Self {
 		Self { inner:Stream }
 	}
 
 	/// Returns the next chunk from the stream. `None` when the stream ends.
+	///
+	/// # Errors
+	///
+	/// Yields `Some(Err(AirError::Network(...)))` when the tonic stream yields
+	/// an error; `None` marks normal end of stream.
 	pub async fn next(
 		&mut self,
 	) -> Option<Result<DownloadStreamChunk::Struct, AirError>> {

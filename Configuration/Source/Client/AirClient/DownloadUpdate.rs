@@ -1,16 +1,20 @@
 //! # Air::Client::AirClient::DownloadUpdate: download an update package
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Downloads an update package to disk through the `download_update` RPC
-//! (same `DownloadRequest` shape as `DownloadFile`) so server-side metrics
-//! attribute the bandwidth to update operations; an empty checksum disables
-//! verification.
+//! - `DownloadUpdate(<RequestId>, <URL>, <DestinationPath>, <Checksum>,
+//!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
+//!   `UpdateService.DownloadUpdate` with a `DownloadRequest`; returns
+//!   `FileInfo::Struct` on `success` and `AirError::Network(<Error>)`
+//!   otherwise.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Only selects the `download_update` RPC; bandwidth attribution to update
+//!   metrics is a daemon concern, and the package is not verified beyond the
+//!   forwarded checksum.
 
 use std::collections::HashMap;
 
@@ -33,6 +37,11 @@ impl AirClient {
 	/// - `destination_path` - local filesystem path the package writes to.
 	/// - `checksum` - SHA-256 hex string; empty disables verification.
 	/// - `headers` - extra HTTP headers (e.g. `"Authorization"`).
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised, the daemon
+	///   reports `success == false`, or the RPC fails.
 	pub async fn DownloadUpdate(
 		&self,
 

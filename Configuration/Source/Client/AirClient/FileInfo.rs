@@ -1,19 +1,23 @@
 //! # Air::Client::AirClient::FileInfo: one downloaded file
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A plain record of a downloaded file: path, size and checksum.
+//! - `Struct`: plain record of a downloaded file: path, size and checksum.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a data struct; the downloader owns populating
-//!   and verifying it.
+//! - Nothing at this level: data struct; the downloader owns populating and
+//!   verifying it.
 
+/// One downloaded file.
 #[derive(Debug, Clone)]
 pub struct Struct {
+	/// Local path of the downloaded file.
 	pub file_path:String,
 
+	/// File size in bytes.
 	pub file_size:u64,
 
+	/// Checksum string reported by the daemon.
 	pub checksum:String,
 }

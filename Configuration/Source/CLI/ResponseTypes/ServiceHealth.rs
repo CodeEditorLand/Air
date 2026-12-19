@@ -1,13 +1,16 @@
-//! # crate::CLI::ResponseTypes::Enum: Coarse service health classification.
+//! # Air::CLI::ResponseTypes::ServiceHealth: service health classification
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Coarse service health classification.
+//! - `Enum`: coarse health classification with `Healthy`, `Degraded`,
+//!   `Unhealthy` and `Unknown`; `Clone` and `Copy`.
+//! - `MUST` serialize variants as `HEALTHY`, `DEGRADED`, `UNHEALTHY` and
+//!   `UNKNOWN` (mechanism: `#[serde(rename_all = "UPPERCASE")]`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data enum; the daemon owns probing and choosing the
+//!   classification.
 
 use serde::{Deserialize, Serialize};
 
@@ -15,11 +18,15 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum Enum {
+	/// Service is healthy.
 	Healthy,
 
+	/// Service is degraded but responding.
 	Degraded,
 
+	/// Service is unhealthy.
 	Unhealthy,
 
+	/// Service health is unknown.
 	Unknown,
 }

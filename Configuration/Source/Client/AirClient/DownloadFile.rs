@@ -1,16 +1,18 @@
 //! # Air::Client::AirClient::DownloadFile: download a file to disk
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Downloads one file through `DownloaderService` and writes it to a local
-//! path; the server handles HTTP retries, redirects and resume, and the call
-//! returns only after the file is fully written (use `DownloadStream` for
-//! incremental delivery).
+//! - `DownloadFile(<RequestId>, <URL>, <DestinationPath>, <Checksum>,
+//!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
+//!   `DownloaderService.DownloadFile`; returns `FileInfo::Struct` on `success`
+//!   and `AirError::Network(<Error>)` otherwise.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Delegates fetching and writing to the daemon; the call returns only after
+//!   the RPC completes, and `DownloadStream` is the incremental alternative.
 
 use std::collections::HashMap;
 
@@ -33,6 +35,11 @@ impl AirClient {
 	/// - `destination_path` - local filesystem path the file writes to.
 	/// - `checksum` - SHA-256 hex string; empty disables verification.
 	/// - `headers` - extra HTTP headers.
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised, the daemon
+	///   reports `success == false`, or the RPC fails.
 	pub async fn DownloadFile(
 		&self,
 

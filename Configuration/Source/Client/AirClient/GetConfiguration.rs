@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::GetConfiguration: read a section
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads back the daemon's current configuration for a named section
-//! (canonical names `"grpc"`, `"authentication"`, `"updates"`) as a raw
-//! key → value map; the caller parses entries.
+//! - `GetConfiguration(<RequestId>, <Section>) ->
+//!   Result<HashMap<String, String>, AirError>`: calls
+//!   `ConfigurationService.GetConfiguration` and returns the raw
+//!   `configuration` map for `<Section>`.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An uninitialised client: returns `AirError::Network`; RPC failures return
-//!   `AirError`.
+//! - Returns raw string entries; it does not parse, validate or resolve
+//!   defaults, and does not interpret section names.
 
 use std::collections::HashMap;
 
@@ -24,6 +27,11 @@ use crate::{
 
 impl AirClient {
 	/// Reads a configuration section from the daemon.
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised or the RPC
+	///   fails.
 	pub async fn GetConfiguration(
 		&self,
 

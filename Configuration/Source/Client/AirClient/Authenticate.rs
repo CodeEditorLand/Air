@@ -1,15 +1,18 @@
 //! # Air::Client::AirClient::Authenticate: authenticate a user
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Authenticates against `AuthenticationService`: `success` → `Ok(token)`,
-//! `failure` → `AirError::Authentication` carrying `response.error`; the
-//! caller-supplied `request_id` correlates daemon logs and traces.
+//! - `Authenticate(<RequestId>, <Username>, <Password>, <Provider>) ->
+//!   Result<String, AirError>`: calls `AuthenticationService.Authenticate`;
+//!   returns `token` when `success` is true and
+//!   `AirError::Authentication(<Error>)` otherwise.
+//! - Refuses an uninitialised client and tonic RPC failures with
+//!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Failed authentication: returns `AirError::Authentication`; tonic
-//!   transport/status failures return `AirError::Network`.
+//! - Does not validate or store the returned token; the caller owns it.
+//! - `<Provider>` is forwarded verbatim; no provider names are checked here.
 
 use tonic::Request;
 
@@ -25,10 +28,15 @@ impl AirClient {
 	///
 	/// # Arguments
 	///
-	/// - `request_id` - opaque correlation id; see module docs.
+	/// - `request_id` - opaque correlation id.
 	/// - `username` / `password` - credentials.
-	/// - `provider` - authentication provider name (e.g. `"github"`,
-	///   `"gitlab"`, `"microsoft"`).
+	/// - `provider` - authentication provider name passed to the daemon.
+	///
+	/// # Errors
+	///
+	/// - [`AirError::Network`] when the client is not initialised or the RPC
+	///   fails.
+	/// - [`AirError::Authentication`] when the daemon reports `success == false`.
 	///
 	/// # Returns
 	///

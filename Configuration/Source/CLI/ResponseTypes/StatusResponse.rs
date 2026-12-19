@@ -1,13 +1,15 @@
-//! # crate::CLI::ResponseTypes::Struct: Overall daemon + services status.
+//! # Air::CLI::ResponseTypes::StatusResponse: overall daemon and service status
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Overall daemon + services status.
+//! - `Struct`: serializable daemon status with running flag, uptime, version,
+//!   per-service status map and timestamp.
+//! - `MUST` serialize with the serde field names `daemon_running`,
+//!   `uptime_secs`, `version`, `services` and `timestamp`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Nothing at this level: data struct; the daemon owns status reporting.
 
 use std::collections::HashMap;
 
@@ -15,16 +17,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;
 
-/// Overall daemon + services status.
+/// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Whether the daemon process is running.
 	pub daemon_running:bool,
 
+	/// Daemon uptime in seconds.
 	pub uptime_secs:u64,
 
+	/// Daemon version string.
 	pub version:String,
 
+	/// Per-service status keyed by service name.
 	pub services:HashMap<String, ServiceStatus>,
 
+	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }
