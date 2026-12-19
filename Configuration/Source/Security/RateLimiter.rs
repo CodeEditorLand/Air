@@ -6,8 +6,8 @@
 //!   with a 300 s cleanup interval.
 //! - `CheckIpRateLimit(<Ip>) -> Result<bool>` and
 //!   `CheckClientRateLimit(<ClientId>) -> Result<bool>`: insert a full bucket
-//!   when absent and return `false` for that call; when present, consume one
-//!   token and return whether it was available (mechanism: `Result`).
+//!   when absent, consume one token and return whether it was available
+//!   (mechanism: `Result`).
 //! - `CheckRateLimit(<Ip>, <ClientId>) -> Result<bool>`: checks both buckets
 //!   and returns `ip_allowed && client_allowed`; both buckets are consumed even
 //!   when the IP check denies.
@@ -26,9 +26,6 @@
 //!   `CleanupStaleBuckets` to bound the maps.
 //! - `GetIpStatus` and `GetClientStatus` truncate the bucket's `f64` capacity,
 //!   refill rate and tokens to `u32`.
-//! - The first check for an unseen IP or client returns `false` and inserts a
-//!   full bucket without consuming a token (the `update_or_insert` closure runs
-//!   only for an existing entry).
 
 use std::{sync::Arc, time::Duration};
 
@@ -74,8 +71,8 @@ impl Struct {
 	}
 
 	/// Consume one token from the IP bucket and return whether it was
-	/// available; inserts a full bucket and returns `false` when the IP is
-	/// unseen.
+	/// available; inserts a full bucket when the IP is unseen, then consumes
+	/// one token from it.
 	///
 	/// # Errors
 	///
@@ -85,7 +82,7 @@ impl Struct {
 
 		let mut Allowed = false;
 
-		let _ = self.ip_buckets.update_or_insert(
+		let Inserted = self.ip_buckets.update_or_insert(
 			ip.to_string(),
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
@@ -93,12 +90,25 @@ impl Struct {
 			},
 		);
 
+		if matches!(Inserted, Ok(None)) {
+			let _ = self.ip_buckets.update_or_insert(
+				ip.to_string(),
+				TokenBucket::new(
+					self.config.burst_capacity as f64,
+					refill_rate,
+				),
+				|_, Bucket, _| {
+					Allowed = Bucket.TryConsume(1.0);
+				},
+			);
+		}
+
 		Ok(Allowed)
 	}
 
 	/// Consume one token from the client bucket and return whether it was
-	/// available; inserts a full bucket and returns `false` when the client is
-	/// unseen.
+	/// available; inserts a full bucket when the client is unseen, then
+	/// consumes one token from it.
 	///
 	/// # Errors
 	///
@@ -108,13 +118,26 @@ impl Struct {
 
 		let mut Allowed = false;
 
-		let _ = self.client_buckets.update_or_insert(
+		let Inserted = self.client_buckets.update_or_insert(
 			client_id.to_string(),
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
 		);
+
+		if matches!(Inserted, Ok(None)) {
+			let _ = self.client_buckets.update_or_insert(
+				client_id.to_string(),
+				TokenBucket::new(
+					self.config.burst_capacity as f64,
+					refill_rate,
+				),
+				|_, Bucket, _| {
+					Allowed = Bucket.TryConsume(1.0);
+				},
+			);
+		}
 
 		Ok(Allowed)
 	}

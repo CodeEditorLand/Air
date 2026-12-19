@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable trace state with variants `InProgress`,
-//!   `Completed`, `Failed` and `Cancelled`.
+//! - `Enum`: serializable trace state with variants `InProgress`, `Completed`,
+//!   `Failed` and `Cancelled`.
 //! - `MUST` keep `Failed` distinct from `Completed`, so a trace that broke is
 //!   not reported as one that finished (mechanism: distinct enum variants).
 //!
 //! ## Limits
 //!
-//! - Does not enforce legal state transitions; `TraceGenerator::GetTraceMetadata`
-//!   derives the status from span states.
+//! - Does not enforce legal state transitions;
+//!   `TraceGenerator::GetTraceMetadata` derives the status from span states.
 //! - `PartialEq` compares variants only; there is no ordering.
 
 use serde::{Deserialize, Serialize};

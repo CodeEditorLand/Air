@@ -1,17 +1,18 @@
-//! # Air::Updates: update management service
+//! # Air::Updates: update management module interface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's update lifecycle: version checks, secure downloads with checksum and
-//! signature verification, staged atomic installation, rollback, platform
-//! packages (dmg/exe/AppImage/deb/rpm), channels (stable/insiders/preview),
-//! delta updates, resume and backup; it declares `UpdateManager` and its
-//! supporting records, history, telemetry and helpers.
+//! - Declares the update children: checksum helpers, download sessions,
+//!   installation status, package formats, platform detection and metadata,
+//!   rollback history and state, value types, channels, update info, the
+//!   update manager, status, telemetry and version comparison.
+//! - `MUST NOT` hold any definition of its own.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unverified or failed installs: checksum/signature mismatches and
-//!   installation failures roll back to the previous version.
+//! - Nothing at this level: declaration file; `UpdateManager` owns
+//!   verification, installation and rollback.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 

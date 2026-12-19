@@ -1,15 +1,16 @@
 //! # Air::Updates::UpdateStatus: update lifecycle snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable snapshot of the update lifecycle: last check time,
-//! availability, current/available versions, download progress, installation
-//! status, channel, size and release notes.
+//! - `Struct`: serializable snapshot of the update lifecycle: last check
+//!   time, availability, current/available versions, download progress and
+//!   speed, ETA, installation status, channel, size, release notes, restart
+//!   flag and last error.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater owns
-//!   transitions.
+//! - Nothing at this level: serializable data struct only; `UpdateManager`
+//!   owns transitions and writes every field.
 
 use serde::{Deserialize, Serialize};
 
@@ -18,45 +19,45 @@ use super::{
 	UpdateChannel::UpdateChannel,
 };
 
-/// Update status with comprehensive state tracking
+/// Update status with comprehensive state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Last time updates were checked
+	/// Last time updates were checked.
 	pub last_check:Option<chrono::DateTime<chrono::Utc>>,
 
-	/// Whether an update is available
+	/// Whether an update is available.
 	pub update_available:bool,
 
-	/// Current installed version
+	/// Current installed version.
 	pub current_version:String,
 
-	/// Available version (if any)
+	/// Available version (if any).
 	pub available_version:Option<String>,
 
-	/// Download progress (0.0 to 100.0)
+	/// Download progress (0.0 to 100.0).
 	pub download_progress:Option<f32>,
 
-	/// Current installation status
+	/// Current installation status.
 	pub installation_status:InstallationStatus,
 
-	/// Update channel being used
+	/// Update channel being used.
 	pub update_channel:UpdateChannel,
 
-	/// Size of available update in bytes
+	/// Size of available update in bytes.
 	pub update_size:Option<u64>,
 
-	/// Release notes for available update
+	/// Release notes for available update.
 	pub release_notes:Option<String>,
 
-	/// Whether update requires restart
+	/// Whether update requires restart.
 	pub requires_restart:bool,
 
-	/// Download speed in bytes per second
+	/// Download speed in bytes per second.
 	pub download_speed:Option<f64>,
 
-	/// Estimated time remaining in seconds
+	/// Estimated time remaining in seconds.
 	pub eta_seconds:Option<u64>,
 
-	/// Last error message (if any)
+	/// Last error message (if any).
 	pub last_error:Option<String>,
 }

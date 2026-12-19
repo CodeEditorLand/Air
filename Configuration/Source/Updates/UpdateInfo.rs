@@ -1,15 +1,16 @@
 //! # Air::Updates::UpdateInfo: an available release manifest
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable manifest returned by the update server: version, download
-//! URL, release notes, checksum(s), size, publication time, mandatory and
-//! restart flags, plus platform metadata.
+//! - `Struct`: serializable manifest returned by the update server: version,
+//!   download URL, release notes, checksum(s), size, publication time,
+//!   mandatory and restart flags, minimum compatible version, delta fields,
+//!   signature and optional `platform_metadata`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater owns
-//!   verification and installation.
+//! - Nothing at this level: serializable data struct only; `UpdateManager`
+//!   owns verification and installation.
 
 use std::collections::HashMap;
 
@@ -17,51 +18,51 @@ use serde::{Deserialize, Serialize};
 
 use super::PlatformMetadata::Struct as PlatformMetadata;
 
-/// Update information with comprehensive metadata
+/// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// Semantic version (e.g., "1.2.3")
+	/// Semantic version (e.g., "1.2.3").
 	pub version:String,
 
-	/// Download URL for the update package
+	/// Download URL for the update package.
 	pub download_url:String,
 
-	/// Release notes and changelog
+	/// Release notes and changelog.
 	pub release_notes:String,
 
-	/// Primary checksum (SHA256 recommended)
+	/// Primary checksum (SHA256 recommended).
 	pub checksum:String,
 
-	/// Alternative checksums for verification
+	/// Alternative checksums for verification.
 	pub checksums:HashMap<String, String>,
 
-	/// Size of update package in bytes
+	/// Size of update package in bytes.
 	pub size:u64,
 
-	/// When the update was published
+	/// When the update was published.
 	pub published_at:chrono::DateTime<chrono::Utc>,
 
-	/// Whether this update is mandatory
+	/// Whether this update is mandatory.
 	pub is_mandatory:bool,
 
-	/// Whether update requires application restart
+	/// Whether update requires application restart.
 	pub requires_restart:bool,
 
-	/// Minimum compatible version
+	/// Minimum compatible version.
 	pub min_compatible_version:Option<String>,
 
-	/// Delta update URL (if available for incremental update)
+	/// Delta update URL (if available for incremental update).
 	pub delta_url:Option<String>,
 
-	/// Delta update checksum (if available)
+	/// Delta update checksum (if available).
 	pub delta_checksum:Option<String>,
 
-	/// Delta update size (if available)
+	/// Delta update size (if available).
 	pub delta_size:Option<u64>,
 
-	/// Cryptographic signature (Ed25519 or PGP)
+	/// Cryptographic signature (Ed25519 or PGP).
 	pub signature:Option<String>,
 
-	/// Platform-specific metadata
+	/// Platform-specific metadata.
 	pub platform_metadata:Option<PlatformMetadata>,
 }

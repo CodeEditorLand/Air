@@ -19,11 +19,6 @@
 //!
 //! ## Limits
 //!
-//! - The `SemaphorePermit` is bound to `_` inside the `match`, so it is dropped
-//!   when the arm ends; `max_concurrent` is not enforced across concurrent
-//!   calls.
-//! - On the permit-acquired path `queue_size` is decremented twice (inside the
-//!   `Ok(Ok(_))` arm and after the `match`), which can underflow the counter.
 //! - No panic recovery: `Execute` has no `catch_unwind`.
 //! - `timeout_secs` bounds both the permit wait and the future; a future that
 //!   consumes most of it leaves no separate budget.
@@ -153,17 +148,18 @@ impl BulkheadExecutor {
 			// Increment queue size
 			self.queue_size.fetch_add(1, Ordering::AcqRel);
 
-			// Acquire permit with timeout
+			// Acquire permit with timeout; hold it until execution finishes
 			let _Permit = match tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
 				self.semaphore.acquire(),
 			)
 			.await
 			{
-				Ok(Ok(_)) => {
-					// Permit acquired, proceed with execution
-					// Decrement queue size
+				Ok(Ok(Permit)) => {
+					// Permit acquired; decrement queue size and hold the permit
 					self.queue_size.fetch_sub(1, Ordering::AcqRel);
+
+					Permit
 				},
 
 				Ok(Err(e)) => {
@@ -189,9 +185,8 @@ impl BulkheadExecutor {
 				},
 			};
 
-			// Decrement queue size, increment current requests
-			self.queue_size.fetch_sub(1, Ordering::AcqRel);
-
+			// Increment current requests; the permit stays held until this
+			// async block ends.
 			self.current_requests.fetch_add(1, Ordering::AcqRel);
 
 			// Execute with timeout (no catch_unwind to avoid interior

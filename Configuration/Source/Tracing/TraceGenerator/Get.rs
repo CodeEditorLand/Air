@@ -8,9 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Never returns `None` and never reports an error; if initialisation
-//!   already happened through `Initialize::Fn`, that instance is returned
-//!   unchanged.
+//! - Never returns `None` and never reports an error; if initialisation already
+//!   happened through `Initialize::Fn`, that instance is returned unchanged.
 //! - Does not accept a custom sampling configuration; use `Initialize::Fn`.
 
 use super::{Instance, TraceGenerator};

@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - A second call does not replace the installed generator and does not
-//!   report the failure: `OnceLock::set` returns the rejected value, which is
+//! - A second call does not replace the installed generator and does not report
+//!   the failure: `OnceLock::set` returns the rejected value, which is
 //!   discarded, and the success log still runs.
 //! - Does not check whether tracing was already initialised.
 
@@ -23,8 +23,8 @@ use super::{Instance, SamplingConfig, TraceGenerator};
 ///
 /// # Errors
 ///
-/// Returns the error from `TraceGenerator::WithSampling` when `<sampling_config>`
-/// fails validation; nothing is installed in that case.
+/// Returns the error from `TraceGenerator::WithSampling` when
+/// `<sampling_config>` fails validation; nothing is installed in that case.
 pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
 	let generator = match sampling_config {
 		Some(config) => TraceGenerator::WithSampling(config)?,

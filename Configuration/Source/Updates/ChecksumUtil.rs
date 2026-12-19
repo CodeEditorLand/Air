@@ -1,15 +1,27 @@
 //! # Air::Updates::ChecksumUtil: standalone checksum helpers
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Free checksum functions (`SHA256Hex`, `SHA512Hex`, `MD5Hex`,
-//! `CRC32Hex`) mirroring `UpdateManager`'s private hashing so they can be
-//! unit-tested and reused by the downloader.
+//! - `SHA256Hex(data) -> String`, `SHA512Hex(data) -> String`,
+//!   `MD5Hex(data) -> String`, `CRC32Hex(data) -> String`: lowercase hex
+//!   digests, with CRC-32 zero-padded to 8 digits.
+//! - `SHA256File(path) -> Result<String, io::Error>`: reads the file and
+//!   returns its SHA-256 hex digest.
+//! - `verify(data, algorithm, expected) -> bool`: compares `data`'s digest for
+//!   `sha256`, `sha512`, `md5` or `crc32` (case-insensitive name) against
+//!   `expected`.
+//! - Refuses an unknown algorithm name when `verify` runs (mechanism: `match`
+//!   returns `false`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing: they are pure digest functions; comparison against expected
-//!   values belongs to the caller.
+//! - Comparison is a case-sensitive string equality against lowercase hex; an
+//!   uppercase expected digest fails.
+//! - `verify` is not constant-time and reports an unknown algorithm the same
+//!   way as a mismatch (`false`).
+//! - `SHA256File` reads the whole file into memory.
+//! - These helpers duplicate `UpdateManager`'s private hashing; they are not
+//!   used by `UpdateManager`.
 
 use sha2::{Digest, Sha256, Sha512};
 
@@ -46,6 +58,10 @@ pub fn CRC32Hex(data:&[u8]) -> String {
 }
 
 /// SHA-256 hex digest of a file at `path`.
+///
+/// # Errors
+///
+/// Returns the `std::io::Error` from reading `<path>`.
 pub async fn SHA256File(
 	path:&std::path::Path,
 ) -> Result<String, std::io::Error> {

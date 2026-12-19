@@ -1,25 +1,30 @@
 //! # Air::Updates::PackageFormat: platform-native package formats
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The enum of update delivery formats: `WindowsExe`, `MacOSDmg`,
-//! `LinuxAppImage`, `LinuxDeb`, `LinuxRpm`.
+//! - `PackageFormat`: enum of update delivery formats: `WindowsExe`,
+//!   `MacOSDmg`, `LinuxAppImage`, `LinuxDeb`, `LinuxRpm`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain enum; the updater owns format
+//! - Nothing at this level: plain enum only; `UpdateManager` owns format
 //!   selection.
 
-/// Supported package formats by platform
+/// Supported package formats by platform.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum PackageFormat {
+	/// Windows `.exe` installer.
 	WindowsExe,
 
+	/// macOS `.dmg` disk image.
 	MacOSDmg,
 
+	/// Linux AppImage bundle.
 	LinuxAppImage,
 
+	/// Debian `.deb` package.
 	LinuxDeb,
 
+	/// RPM package.
 	LinuxRpm,
 }

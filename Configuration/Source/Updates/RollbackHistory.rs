@@ -1,26 +1,26 @@
 //! # Air::Updates::RollbackHistory: bounded rollback list
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable rollback history for automatic and manual rollback:
-//! previous-version backups with a maximum version cap and cleanup of old
-//! entries.
+//! - `RollbackHistory`: serializable list of previous-version backups
+//!   (`versions`) with a `max_versions` cap.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater owns
-//!   trimming and restoration.
+//! - Nothing at this level: serializable data struct only; the cap is not
+//!   enforced here; `UpdateManager` trims old entries and removes their
+//!   backup directories.
 
 use serde::{Deserialize, Serialize};
 
 use super::RollbackState::Struct as RollbackState;
 
-/// Rollback history for automatic and manual rollback
+/// Rollback history for automatic and manual rollback.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct RollbackHistory {
-	/// Previous versions available for rollback
+	/// Previous versions available for rollback.
 	pub(super) versions:Vec<RollbackState>,
 
-	/// Maximum number of versions to keep
+	/// Maximum number of versions to keep.
 	pub(super) max_versions:usize,
 }

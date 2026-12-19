@@ -10,9 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - The counts do not necessarily sum: `TraceGenerator::GetStatistics`
-//!   counts `Cancelled` spans only in `total_spans`, not in any per-state
-//!   bucket.
+//! - The counts do not necessarily sum: `TraceGenerator::GetStatistics` counts
+//!   `Cancelled` spans only in `total_spans`, not in any per-state bucket.
 //! - Does not track spans that were removed by `CleanupOldSpans`.
 
 use serde::{Deserialize, Serialize};

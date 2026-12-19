@@ -1,15 +1,60 @@
 //! # Air::Updates::UpdateManager: update lifecycle authority
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Coordinates the full update lifecycle: checking servers, downloading,
-//! checksum and signature verification, staged installation, automatic
-//! rollback and telemetry under async locks.
+//! - `new(AppState) -> Result<Self>`: expands and creates the cache, staging
+//!   and backup directories, loads rollback history (default `max_versions =
+//!   5`), initialises `UpdateStatus` and marks the `updates` service running.
+//! - `CheckForUpdates() -> Result<Option<UpdateInfo>>`: returns `Ok(None)`
+//!   when updates are disabled; fetches the server manifest, rejects versions
+//!   not newer than the running build or below `min_compatible_version`,
+//!   updates status, records telemetry and auto-downloads when configured.
+//! - `DownloadUpdate(&UpdateInfo) -> Result<()>`: validates disk space for
+//!   twice the package size, resumes a partial temp file with a `Range`
+//!   header, streams chunks, verifies the primary checksum, every additional
+//!   checksum and the optional signature, then renames the temp file into
+//!   place.
+//! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
+//!   checksums and signature, creates a backup, dispatches on the platform
+//!   package format, and rolls back to the backup when the install step
+//!   returns `Err`.
+//! - `RollbackToBackup(&RollbackState) -> Result<()>` /
+//!   `RollbackToVersion(version) -> Result<()>`: verify the backup checksum
+//!   and restore the executable, config and data directories.
+//! - `VerifyUpdate(file_path, Option<&UpdateInfo>) -> Result<bool>`: returns
+//!   `Ok(false)` for a missing or zero-length file; otherwise verifies
+//!   checksums and size.
+//! - `CancelDownload`, `ResumeDownload`, `StageUpdate`, `CleanupOldUpdates`,
+//!   `GetStatus`, `GetUpdateChannel`, `SetUpdateChannel`, `CompareVersions`,
+//!   `GetAvailableRollbackVersions`, `GetCacheDirectory`,
+//!   `StartBackgroundTasks` and `StopBackgroundTasks` expose the remaining
+//!   lifecycle operations.
+//! - Refuses a checksum mismatch when verifying (mechanism: `Result` with
+//!   `AirError::Network` or `AirError::Configuration`).
+//! - Refuses an invalid Ed25519 signature or key when configured (mechanism:
+//!   `Result` with `AirError::Validation` or `AirError::Configuration`).
+//! - Refuses a download when the cache directory cannot be read or the
+//!   platform package install fails after backup (mechanism: `Result` plus
+//!   `match` on the install result).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Unverified or failed installs: verification mismatches and installation
-//!   errors return `AirError` and trigger rollback to the previous version.
+//! - Only a failed platform install step (after backup) triggers rollback;
+//!   checksum, signature or backup errors return `Err` without rolling back.
+//! - `VerifyChecksumWithAlgorithm` skips an unknown algorithm name with
+//!   `Ok(())` instead of rejecting it.
+//! - On Windows the disk-space check logs a warning and never rejects; only
+//!   the Unix branch returns `Insufficient disk space`.
+//! - Signature verification is disabled with a warning when
+//!   `LAND_UPDATE_PUBLIC_KEY` is unset.
+//! - Platform install helpers return `Ok(())` when the external tool is
+//!   missing or fails, leaving the package staged for manual installation.
+//! - `RollbackToBackup` logs and ignores a failure to replace the running
+//!   executable.
+//! - Telemetry is serialized and logged only in debug builds; no analytics
+//!   endpoint is called.
+//! - `SetUpdateChannel` mutates only this manager's field and does not persist
+//!   or rewrite the status snapshot.
 
 use std::{
 	path::{Path, PathBuf},
@@ -82,7 +127,15 @@ pub struct UpdateManager {
 }
 
 impl UpdateManager {
-	/// Create a new update manager with comprehensive initialization
+	/// Create a new update manager with the directories, rollback history and
+	/// status initialised.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the cache path cannot be expanded
+	/// or a directory cannot be created, `AirError::FileSystem` when rollback
+	/// history cannot be read, and `AirError::Internal` when the service status
+	/// cannot be updated.
 	pub async fn new(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
@@ -206,7 +259,7 @@ impl UpdateManager {
 		Ok(manager)
 	}
 
-	/// Detect the current platform and configure platform-specific settings
+	/// Detect the current platform and configure platform-specific settings.
 	fn DetectPlatform() -> PlatformConfig {
 		let platform = if cfg!(target_os = "windows") {
 			"windows"
@@ -249,15 +302,15 @@ impl UpdateManager {
 		}
 	}
 
-	/// Check for available updates from the configured update server
+	/// Check for available updates from the configured update server.
 	///
-	/// Performs the configured operation.
-	/// - Queries the update server based on the configured channel
-	/// - Validates the update against minimum compatibility requirements
-	/// - Updates the internal status with available update information
-	/// - Triggers automatic download if configured
+	/// Queries the server for the configured channel, skips updates below
+	/// `min_compatible_version`, updates status and telemetry, and triggers an
+	/// auto-download when configured.
 	///
-	/// Returns: Some(UpdateInfo) if an update is available, None otherwise
+	/// # Errors
+	///
+	/// Returns a network error when the fetch fails after retries.
 	pub async fn CheckForUpdates(&self) -> Result<Option<UpdateInfo>> {
 		let config = &self.AppState.Configuration.Updates;
 
@@ -430,21 +483,17 @@ impl UpdateManager {
 		Ok(update_info)
 	}
 
-	/// Download update package with resumable download support
+	/// Download an update package with resumable transfer support.
 	///
-	/// Performs the configured operation.
-	/// - Validates available disk space before starting download
-	/// - Supports resumable downloads from network interruptions
-	/// - Tracks download progress and calculates ETA
-	/// - Updates download speed metrics
-	/// - Verifies all checksums after download
+	/// Validates disk space, resumes from a partial temp file, tracks progress
+	/// and speed, verifies checksums and optional signature, and renames the
+	/// temp file into place.
 	///
-	/// # Arguments
-	/// * `update_info` - Update information containing download URL and
-	///   metadata
+	/// # Errors
 	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::Configuration` on insufficient disk space,
+	/// `AirError::FileSystem` on file errors, `AirError::Network` on transfer
+	/// or checksum mismatch, and `AirError::Validation` on signature failure.
 	pub async fn DownloadUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let start_time = std::time::Instant::now();
 
@@ -831,20 +880,18 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Apply update with rollback capability
+	/// Apply an update, rolling back to a fresh backup if installation fails.
 	///
-	/// Performs the configured operation.
-	/// - Creates full backup of current installation
-	/// - Validates update package integrity
-	/// - Applies update atomically
-	/// - Automatically rolls back on failure
-	/// - Updates rollback history
+	/// Re-verifies checksum, extra checksums and signature, creates a backup,
+	/// dispatches on the platform package format, and rolls back when the
+	/// install step returns an error.
 	///
-	/// # Arguments
-	/// * `update_info` - Update information for the version to apply
+	/// # Errors
 	///
-	/// # Returns
-	/// Result<()> indicating success or failure (with automatic rollback)
+	/// Returns `AirError::FileSystem` when the package or backup is missing,
+	/// `AirError::Network` or `AirError::Validation` on verification failure,
+	/// and `AirError::Internal` when installation and rollback both fail or
+	/// the platform format is unavailable.
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let start_time = std::time::Instant::now();
 
@@ -1149,16 +1196,12 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Fetch update information from the configured update server
+	/// Fetch update information from the configured update server.
 	///
-	/// Performs the configured operation.
-	/// - Queries the update server based on platform, version, and channel
-	/// - Uses circuit breakers and retry policies for resilience
-	/// - Returns update information if a newer version is available
-	///
-	/// # Returns
-	/// Result<Option<`UpdateInfo`>> - Some if update available, None if
-	/// up-to-date
+	/// Queries the server with platform, architecture, version and channel,
+	/// retries up to `MaxRetries` with exponential backoff, and returns
+	/// `Ok(Some)` only when the manifest version is newer than the running
+	/// build.
 	async fn FetchUpdateInfo(&self) -> Result<Option<UpdateInfo>> {
 		let config = &self.AppState.Configuration.Updates;
 
@@ -1373,19 +1416,13 @@ impl UpdateManager {
 		}
 	}
 
-	/// Verify file checksum (SHA256 by default)
+	/// Verify a file's SHA-256 checksum, case-insensitively against
+	/// `<expected_checksum>`.
 	///
-	/// Performs the configured operation.
-	/// - Reads the entire file into memory
-	/// - Computes SHA256 hash
-	/// - Compares with expected checksum
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `file_path` - Path to the file to verify
-	/// * `expected_checksum` - Expected SHA256 checksum in hex format
-	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::FileSystem` when the file cannot be read and
+	/// `AirError::Network` when the digest differs.
 	async fn VerifyChecksum(
 		&self,
 
@@ -1425,18 +1462,14 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Verify file checksum with specified algorithm
+	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,
+	/// `md5` or `crc32`); an unknown name is logged and skipped with
+	/// `Ok(())`.
 	///
-	/// Supports multiple checksum algorithms for comprehensive integrity
-	/// checking
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `file_path` - Path to the file to verify
-	/// * `algorithm` - Checksum algorithm (md5, sha1, sha256, sha512)
-	/// * `expected_checksum` - Expected checksum in hex format
-	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::FileSystem` when the file cannot be read and
+	/// `AirError::Network` when the digest differs.
 	async fn VerifyChecksumWithAlgorithm(
 		&self,
 
@@ -1500,19 +1533,16 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Verify cryptographic signature of update package
+	/// Verify an Ed25519 signature of the package against the base64 public
+	/// key in `LAND_UPDATE_PUBLIC_KEY`.
 	///
-	/// Performs the configured operation.
-	/// - Uses Ed25519 signature verification
-	/// - Verifies the package hasn't been tampered with
-	/// - Uses the public key configured in the system
+	/// When the variable is unset, logs a warning and returns `Ok(())`.
 	///
-	/// # Arguments
-	/// * `file_path` - Path to the signed file
-	/// * `signature` - Base64-encoded signature
+	/// # Errors
 	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::Configuration` for an invalid public key,
+	/// `AirError::Validation` for an invalid signature encoding or failed
+	/// verification, and `AirError::FileSystem` when the file cannot be read.
 	async fn VerifySignature(
 		&self,
 
@@ -1573,18 +1603,14 @@ impl UpdateManager {
 		})
 	}
 
-	/// Create backup of current installation
+	/// Create a timestamped backup of the executable, config directories and
+	/// data directories, and return its rollback record.
 	///
-	/// Performs the configured operation.
-	/// - Creates a timestamped backup directory
-	/// - Copies critical files (binaries, config, data)
-	/// - Computes checksum of backup for rollback verification
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `version` - Current version being backed up
-	///
-	/// # Returns
-	/// Result<`RollbackState`> containing backup information
+	/// Returns `AirError::FileSystem` when a directory cannot be created or
+	/// files cannot be copied, and propagates `CalculateFileChecksum`'s error
+	/// when the backup path cannot be read.
 	async fn CreateBackup(&self, version:&str) -> Result<RollbackState> {
 		let timestamp = chrono::Utc::now();
 
@@ -1687,18 +1713,17 @@ impl UpdateManager {
 		})
 	}
 
-	/// Rollback to a previous version using backup
+	/// Roll back to the version captured in `<backup_info>`.
 	///
-	/// Performs the configured operation.
-	/// - Verifies backup integrity using checksum
-	/// - Restores files from backup
-	/// - Validated rollback success
+	/// Verifies the backup checksum, restores the executable (a failure to
+	/// replace it is logged and ignored), then replaces the config and data
+	/// directories from the backup.
 	///
-	/// # Arguments
-	/// * `backup_info` - Rollback state containing backup information
+	/// # Errors
 	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::Internal` when the backup checksum does not match,
+	/// and `AirError::FileSystem` when the current executable path or backup
+	/// executable cannot be resolved.
 	pub async fn RollbackToBackup(
 		&self,
 
@@ -1827,17 +1852,12 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Rollback to a specific version by version number
+	/// Roll back to `<version>` by finding its entry in the rollback history.
 	///
-	/// Performs the configured operation.
-	/// - Searches for backup matching the version
-	/// - Calls RollbackToBackup with the backup
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `version` - Version to rollback to
-	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::FileSystem` when no backup exists for `<version>`
+	/// and propagates `RollbackToBackup`'s error.
 	pub async fn RollbackToVersion(&self, version:&str) -> Result<()> {
 		let history = self.rollback_history.lock().await;
 
@@ -1859,24 +1879,21 @@ impl UpdateManager {
 		self.RollbackToBackup(&info).await
 	}
 
-	/// Get available rollback versions
-	///
-	/// Returns list of versions that can be rolled back to
+	/// Return the versions currently listed in the rollback history.
 	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
 		let history = self.rollback_history.lock().await;
 
 		history.versions.iter().map(|state| state.version.clone()).collect()
 	}
 
-	/// Validate disk space before download
+	/// Validate free disk space against `<required_bytes>` on Unix; on Windows
+	/// only logs a warning.
 	///
-	/// Ensures sufficient space is available for download + staging
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `required_bytes` - Required space in bytes
-	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::FileSystem` when cache metadata cannot be read and
+	/// `AirError::Configuration` when Unix free space is below
+	/// `<required_bytes>`.
 	async fn ValidateDiskSpace(&self, required_bytes:u64) -> Result<()> {
 		// Get disk space information
 		let metadata =
@@ -1954,19 +1971,14 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Verify update file integrity comprehensive check
+	/// Verify an update file: returns `Ok(false)` when the file is missing or
+	/// empty, otherwise checks the optional `UpdateInfo` checksum(s) and size.
 	///
-	/// Performs the configured operation.
-	/// - Checks file existence and non-zero size
-	/// - Verifies all checksums if UpdateInfo provided
-	/// - Detects corrupted downloads
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `file_path` - Path to the update file
-	/// * `update_info` - Optional update info with checksums
-	///
-	/// # Returns
-	/// Result<`bool`> - true if valid, false if invalid
+	/// Returns `AirError::FileSystem` when metadata cannot be read,
+	/// `AirError::Configuration` when the checksum or size differs, and
+	/// `AirError::Network` from an additional-checksum mismatch.
 	pub async fn VerifyUpdate(
 		&self,
 
@@ -2484,19 +2496,7 @@ impl UpdateManager {
 		}
 	}
 
-	/// Record telemetry for update operations
-	///
-	/// Performs the configured operation.
-	/// - Creates telemetry event with operation details
-	/// - In production, would send to analytics service
-	/// - Currently logs to file for debugging
-	///
-	/// # Arguments
-	/// * `operation` - Type of operation (check, download, install, rollback)
-	/// * `success` - Whether operation succeeded
-	/// * `duration_ms` - Duration in milliseconds
-	/// * `download_size` - Optional download size in bytes
-	/// * `error_message` - Optional error message if failed
+	/// Log a telemetry record; in debug builds also serialize it to the log.
 	async fn RecordTelemetry(
 		&self,
 
@@ -2588,7 +2588,7 @@ impl UpdateManager {
 		}
 	}
 
-	/// Calculate SHA256 checksum of a byte slice
+	/// Calculate the SHA-256 hex digest of `<data>`.
 	fn CalculateSha256(&self, data:&[u8]) -> String {
 		// sha2 0.11 dropped `LowerHex` on digest outputs (moved to
 		// `hybrid_array::Array`). `hex::encode` restores the old
@@ -2600,7 +2600,7 @@ impl UpdateManager {
 		hex::encode(hasher.finalize())
 	}
 
-	/// Calculate SHA512 checksum of a byte slice
+	/// Calculate the SHA-512 hex digest of `<data>`.
 	fn CalculateSha512(&self, data:&[u8]) -> String {
 		use sha2::Sha512;
 
@@ -2611,21 +2611,25 @@ impl UpdateManager {
 		hex::encode(hasher.finalize())
 	}
 
-	/// Calculate MD5 checksum of a byte slice
+	/// Calculate the MD5 hex digest of `<data>`.
 	fn CalculateMd5(&self, data:&[u8]) -> String {
 		let digest = md5::compute(data);
 
 		format!("{:x}", digest)
 	}
 
-	/// Calculate CRC32 checksum of a byte slice
+	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
 	fn CalculateCrc32(&self, data:&[u8]) -> String {
 		let crc = crc32fast::hash(data);
 
 		format!("{:08x}", crc)
 	}
 
-	/// Calculate SHA256 checksum of a file
+	/// Read `<path>` and return its SHA-256 hex digest.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the path cannot be read.
 	async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
 		let content = tokio::fs::read(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -2637,19 +2641,7 @@ impl UpdateManager {
 		Ok(self.CalculateSha256(&content))
 	}
 
-	/// Compare two semantic version strings
-	///
-	/// Returns:
-	/// - -1 if v1 < v2
-	/// - 0 if v1 == v2
-	/// - 1 if v1 > v2
-	///
-	/// # Arguments
-	/// * `v1` - First version string
-	/// * `v2` - Second version string
-	///
-	/// # Returns
-	/// i32 indicating comparison result
+	/// Compare two semantic version strings; returns `-1`, `0` or `1`.
 	pub fn CompareVersions(v1:&str, v2:&str) -> i32 {
 		let v1_parts:Vec<u32> =
 			v1.split('.').filter_map(|s| s.parse().ok()).collect();
@@ -2674,21 +2666,20 @@ impl UpdateManager {
 		if v1_parts.len() < v2_parts.len() { -1 } else { 0 }
 	}
 
-	/// Get current update status
-	///
-	/// Returns a clone of the current update status
+	/// Clone the current update status.
 	pub async fn GetStatus(&self) -> UpdateStatus {
 		let status = self.update_status.read().await;
 
 		status.clone()
 	}
 
-	/// Cancel ongoing download
+	/// Cancel an active download: mark sessions cancelled, remove partial
+	/// temp files and clear the session map. Does not change
+	/// `installation_status`.
 	///
-	/// Performs the configured operation.
-	/// - Cancels the active download session
-	/// - Cleans up temporary files
-	/// - Updates status to paused
+	/// # Errors
+	///
+	/// Returns `AirError::Internal` when the status is not `Downloading`.
 	pub async fn CancelDownload(&self) -> Result<()> {
 		let status = self.update_status.write().await;
 
@@ -2767,14 +2758,12 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Resume paused download
+	/// Resume a paused download by delegating to `DownloadUpdate`.
 	///
-	/// Performs the configured operation.
-	/// - Resumes a paused download session
-	/// - Uses HTTP Range header for resume capability
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `update_info` - Update information to resume download
+	/// Returns `AirError::Internal` when the status is not `Paused`, and
+	/// propagates `DownloadUpdate`'s error.
 	pub async fn ResumeDownload(&self, update_info:&UpdateInfo) -> Result<()> {
 		let Status = self.update_status.write().await;
 
@@ -2795,32 +2784,22 @@ impl UpdateManager {
 		self.DownloadUpdate(update_info).await
 	}
 
-	/// Get update configuration
-	///
-	/// Returns the current update channel configuration
+	/// Return the current update channel.
 	pub async fn GetUpdateChannel(&self) -> UpdateChannel {
 		self.update_channel
 	}
 
-	/// Set update channel
-	///
-	/// # Arguments
-	/// * `channel` - New update channel to use
+	/// Replace this manager's update channel.
 	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
 		self.update_channel = channel;
 	}
 
-	/// Recursively copy a directory
+	/// Recursively copy `<src>` into `<dst>`.
 	///
-	/// Copies all files and subdirectories from source to
-	/// destination. Used during backup and restore operations.
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `src` - Source directory path
-	/// * `dst` - Destination directory path
-	///
-	/// # Returns
-	/// Result<()> indicating success or failure
+	/// Returns `AirError::FileSystem` when a directory or entry cannot be
+	/// read, created or copied.
 	async fn CopyDirectoryRecursive(src:&Path, dst:&Path) -> Result<()> {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -2863,15 +2842,14 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Stage update for pre-installation verification
+	/// Copy the downloaded package into a version-specific staging directory
+	/// and verify its checksum.
 	///
-	/// Performs the configured operation.
-	/// - Stages the update in the staging directory
-	/// - Verifies the staged update
-	/// - Prepares for installation
+	/// # Errors
 	///
-	/// # Arguments
-	/// * `update_info` - Update information to stage
+	/// Returns `AirError::FileSystem` when the package is missing or a
+	/// directory operation fails, and `AirError::Network` on checksum
+	/// mismatch.
 	pub async fn StageUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		dev_log!(
 			"update",
@@ -2928,10 +2906,12 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Clean up old update files
+	/// Remove cached files older than seven days, skipping directories.
 	///
-	/// Removes downloaded updates older than a certain threshold
-	/// to free disk space
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the cache directory or an entry
+	/// cannot be read or removed.
 	pub async fn CleanupOldUpdates(&self) -> Result<()> {
 		dev_log!("update", "[UpdateManager] Cleaning up old update files");
 
@@ -2995,18 +2975,10 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Get the cache directory path
+	/// Return the cache directory path.
 	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }
 
-	/// Start background update checking task
-	///
-	/// Performs the configured operation.
-	/// - Periodically checks for updates based on configured interval
-	/// - Runs in a separate tokio task
-	/// - Can be cancelled by stopping the task
-	///
-	/// # Returns
-	/// Result<tokio::task::JoinHandle<()>> - Handle to the background task
+	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
 		let manager = self.clone();
 
@@ -3027,12 +2999,8 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Background task for periodic update checks
-	///
-	/// Background task for periodic update checks that:
-	/// - Checks for updates at regular intervals
-	/// - Logs any errors but doesn't fail the task
-	/// - Can run indefinitely until stopped
+	/// Check for updates every configured interval, logging errors and
+	/// continuing; returns immediately when updates are disabled.
 	async fn BackgroundTask(&self) {
 		let config = &self.AppState.Configuration.Updates;
 
@@ -3094,11 +3062,7 @@ impl UpdateManager {
 		}
 	}
 
-	/// Stop background tasks
-	///
-	/// Performs the configured operation.
-	/// - Logs the stop request
-	/// - Aborts the stored JoinHandle to cancel the background task
+	/// Abort the stored background task handle, if any.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("update", "[UpdateManager] Stopping background tasks");
 
@@ -3121,13 +3085,7 @@ impl UpdateManager {
 		}
 	}
 
-	/// Format byte count to human-readable string
-	///
-	/// # Arguments
-	/// * `bytes` - Number of bytes (supports both u64 and f64 for rates)
-	///
-	/// # Returns
-	/// Formatted string (e.g., "1.5 MB", "500 KB")
+	/// Format `<bytes>` with a `/s` suffix (for example `"1.50 MB/s"`).
 	fn FormatSize(&self, bytes:f64) -> String {
 		const KB:f64 = 1024.0;
 

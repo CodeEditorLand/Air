@@ -1,26 +1,31 @@
 //! # Air::Updates::RollbackState: one version backup
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The serializable metadata needed to restore one previous version: version,
-//! backup path, UTC timestamp and integrity checksum.
+//! - `Struct`: serializable metadata needed to restore one previous version:
+//!   `version`, `backup_path`, `timestamp` and `checksum`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a serializable data struct; the updater owns
-//!   verification and restoration.
+//! - Nothing at this level: serializable data struct only; `UpdateManager`
+//!   owns verification and restoration.
 
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
+/// Rollback point created before applying an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Version being backed up.
 	pub version:String,
 
+	/// Directory containing the backup.
 	pub backup_path:PathBuf,
 
+	/// UTC time at which the backup was created.
 	pub timestamp:chrono::DateTime<chrono::Utc>,
 
+	/// SHA-256 checksum of the backup directory contents.
 	pub checksum:String,
 }

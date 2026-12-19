@@ -1,41 +1,58 @@
 //! # Air::Updates::PlatformDetect: compile-time platform detection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `PlatformInfo` and `PackageFormat` resolved with `cfg!` at compile time
-//! (OS, CPU arch, package format and extension) for choosing an update
-//! package format with no runtime overhead.
+//! - `DetectPlatform() -> PlatformInfo`: resolves OS (`windows`, `macos`,
+//!   `linux` or `unknown`), arch (`x64`, `arm64`, `ia32` or `unknown`) and a
+//!   preferred `PackageFormat` from `cfg!` predicates.
+//! - `Extension(&self) -> &'static str`: returns `exe`, `dmg`, `AppImage`,
+//!   `deb` or `rpm`.
+//! - `MUST` map an unrecognised OS or architecture to `"unknown"` and fall
+//!   back to `PackageFormat::LinuxAppImage` (mechanism: `match` wildcard arm).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is compile-time detection; unsupported targets
-//!   map to the format the cfg arms name.
+//! - Never selects `LinuxDeb` or `LinuxRpm`; every Linux target resolves to
+//!   `LinuxAppImage`.
+//! - Does not inspect Cargo features or runtime state; detection is purely
+//!   compile-target based.
+//! - `PackageFormat` here duplicates the enums in `Updates::PackageFormat` and
+//!   `Updates::Type`.
 
 /// Resolved platform description used to choose an update package format.
 #[derive(Debug, Clone)]
 pub struct PlatformInfo {
+	/// Operating system name.
 	pub platform:&'static str,
 
+	/// CPU architecture name.
 	pub arch:&'static str,
 
+	/// Preferred package format for this platform.
 	pub package_format:PackageFormat,
 }
 
 /// OS-native package format for update delivery.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PackageFormat {
+	/// Windows `.exe` installer.
 	WindowsExe,
 
+	/// macOS `.dmg` disk image.
 	MacOSDmg,
 
+	/// Linux AppImage bundle.
 	LinuxAppImage,
 
+	/// Debian `.deb` package.
 	LinuxDeb,
 
+	/// RPM package.
 	LinuxRpm,
 }
 
 impl PackageFormat {
+	/// File extension for this package format.
 	pub fn Extension(&self) -> &'static str {
 		match self {
 			PackageFormat::WindowsExe => "exe",

@@ -1,23 +1,25 @@
 //! # Air::Updates::PlatformConfig: platform-specific update configuration
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The current platform, architecture and preferred package format for update
-//! delivery.
+//! - `PlatformConfig`: record of `platform`, `arch` and `package_format`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: it is a plain data struct; the updater owns
-//!   choosing the package format.
+//! - Nothing at this level: plain data struct; `UpdateManager` chooses the
+//!   package format and owns the value.
 
 use super::PackageFormat::PackageFormat;
 
-/// Platform-specific update configuration
+/// Platform-specific update configuration.
 #[derive(Debug, Clone)]
 pub(super) struct PlatformConfig {
+	/// Operating system name (`windows`, `macos`, `linux` or `unknown`).
 	pub(super) platform:String,
 
+	/// CPU architecture (`x64`, `arm64`, `ia32` or `unknown`).
 	pub(super) arch:String,
 
+	/// Package format preferred on this platform.
 	pub(super) package_format:PackageFormat,
 }

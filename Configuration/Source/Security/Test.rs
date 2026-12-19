@@ -12,9 +12,6 @@
 //!
 //! ## Limits
 //!
-//! - `test_rate_limiter` expects the first check for an unseen IP to return
-//!   `true`; `RateLimiter::CheckIpRateLimit` inserts a full bucket and returns
-//!   `false` on that first call.
 //! - The whole module is behind `#[cfg(test)]`.
 //!
 //! Test harness: the cases live in one module and their names are test
