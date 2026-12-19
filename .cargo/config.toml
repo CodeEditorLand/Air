@@ -52,6 +52,79 @@ panic = "abort"
 opt-level = 0
 incremental = false
 
+# ---------------------------------------------------------------------------
+# Air hot dev crates: built at -O3 in dev; every other dependency stays at
+# the template's `[profile.dev.package."*"] opt-level = 0`.
+# ---------------------------------------------------------------------------
+[profile.dev.package.tokio]
+opt-level = 3
+
+[profile.dev.package.reqwest]
+opt-level = 3
+
+[profile.dev.package.hyper]
+opt-level = 3
+
+[profile.dev.package.h2]
+opt-level = 3
+
+[profile.dev.package.rustls]
+opt-level = 3
+
+[profile.dev.package.tokio-rustls]
+opt-level = 3
+
+[profile.dev.package.ring]
+opt-level = 3
+
+[profile.dev.package.tonic]
+opt-level = 3
+
+[profile.dev.package.tonic-prost]
+opt-level = 3
+
+[profile.dev.package.prost]
+opt-level = 3
+
+[profile.dev.package.tokio-stream]
+opt-level = 3
+
+[profile.dev.package.futures]
+opt-level = 3
+
+[profile.dev.package.futures-util]
+opt-level = 3
+
+[profile.dev.package.serde]
+opt-level = 3
+
+[profile.dev.package.serde_json]
+opt-level = 3
+
+[profile.dev.package.notify]
+opt-level = 3
+
+[profile.dev.package.ignore]
+opt-level = 3
+
+[profile.dev.package.regex]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.hex]
+opt-level = 3
+
+[profile.dev.package.chrono]
+opt-level = 3
+
+[profile.dev.package.uuid]
+opt-level = 3
+
+[profile.dev.package.url]
+opt-level = 3
+
 [profile.release]
 opt-level = 3
 codegen-units = 1
@@ -69,89 +142,19 @@ rustflags = ["-C", "link-arg=-zstack-size=1048576"]
 # Apple: share monomorphised generics across crates (from every Element
 # configuration) plus Grove's dynamic_lookup link arguments.
 [target.x86_64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
 
 [target.aarch64-apple-darwin]
-rustflags = ["-Zshare-generics=y", "-C", "link-arg=-undefined", "-C", "link-arg=dynamic_lookup"]
-
-# ---------------------------------------------------------------------------
-# Air hot dev crates: built at -O3 in dev; every other dependency stays at
-# the template's `[profile.dev.package."*"] opt-level = 0`.
-# ---------------------------------------------------------------------------
-[profile.dev.package.tokio]
-opt-level = 3
-
-[profile.dev.package.tonic]
-opt-level = 3
-
-[profile.dev.package.tonic-prost]
-opt-level = 3
-
-[profile.dev.package.prost]
-opt-level = 3
-
-[profile.dev.package.reqwest]
-opt-level = 3
-
-[profile.dev.package.rustls]
-opt-level = 3
-
-[profile.dev.package.tokio-rustls]
-opt-level = 3
-
-[profile.dev.package.ring]
-opt-level = 3
-
-[profile.dev.package.tokio-tungstenite]
-opt-level = 3
-
-[profile.dev.package.flate2]
-opt-level = 3
-
-[profile.dev.package.regex]
-opt-level = 3
-
-[profile.dev.package.serde]
-opt-level = 3
-
-[profile.dev.package.serde_json]
-opt-level = 3
-
-[profile.dev.package.tracing]
-opt-level = 3
-
-[profile.dev.package.tracing-subscriber]
-opt-level = 3
-
-[profile.dev.package.futures-util]
-opt-level = 3
-
-[profile.dev.package.ignore]
-opt-level = 3
-
-[profile.dev.package.walkdir]
-opt-level = 3
-
-[profile.dev.package.notify]
-opt-level = 3
-
-[profile.dev.package.sha2]
-opt-level = 3
-
-[profile.dev.package.url]
-opt-level = 3
-
-[profile.dev.package.chrono]
-opt-level = 3
-
-[profile.dev.package.uuid]
-opt-level = 3
-
-[profile.dev.package.base64]
-opt-level = 3
-
-[profile.dev.package.bytes]
-opt-level = 3
-
-[profile.dev.package.async-trait]
-opt-level = 3
+rustflags = [
+	"-Zshare-generics=y",
+	"-C",
+	"link-arg=-undefined",
+	"-C",
+	"link-arg=dynamic_lookup"
+]
