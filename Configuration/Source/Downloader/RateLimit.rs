@@ -12,13 +12,13 @@
 //!   tokens exist, then consumes them.
 //! - `TokenBucket::SetRate(<BytesPerSec>)`: changes the rate and resets
 //!   capacity to 5 seconds of it.
-//! - `MUST NOT` drop an over-limit request: `consume` parks the task until
-//!   the bucket has enough tokens (mechanism: sleep loop in `consume`).
+//! - `MUST NOT` drop an over-limit request: `consume` parks the task until the
+//!   bucket has enough tokens (mechanism: sleep loop in `consume`).
 //!
 //! ## Limits
 //!
-//! - No fairness or queue order among waiting tasks, and no cancellation
-//!   other than dropping the future.
+//! - No fairness or queue order among waiting tasks, and no cancellation other
+//!   than dropping the future.
 //! - `consume` returns `Result<()>` but never yields `Err`; it waits forever
 //!   when `<Bytes>` exceeds the burst capacity.
 //! - `SetRate` does not clamp the tokens already held; they are capped on the

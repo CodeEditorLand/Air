@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable snapshot of the update lifecycle: last check
-//!   time, availability, current/available versions, download progress and
-//!   speed, ETA, installation status, channel, size, release notes, restart
-//!   flag and last error.
+//! - `Struct`: serializable snapshot of the update lifecycle: last check time,
+//!   availability, current/available versions, download progress and speed,
+//!   ETA, installation status, channel, size, release notes, restart flag and
+//!   last error.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: serializable data struct only; `UpdateManager`
-//!   owns transitions and writes every field.
+//! - Nothing at this level: serializable data struct only; `UpdateManager` owns
+//!   transitions and writes every field.
 
 use serde::{Deserialize, Serialize};
 

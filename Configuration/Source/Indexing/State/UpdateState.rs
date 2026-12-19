@@ -10,17 +10,17 @@
 //!   `content_index`; `RemoveFilesFromIndex` repeats it for a slice.
 //! - `UpdateIndexMetadata(&mut FileIndex) -> Result<()>`: stamps the current
 //!   time and generated version and recomputes the checksum.
-//! - `UpdateFileMetadata`, `UpdateFileSymbols`: replace metadata or symbols
-//!   for an existing file; `UpdateContentIndex` replaces the file's tokens in
+//! - `UpdateFileMetadata`, `UpdateFileSymbols`: replace metadata or symbols for
+//!   an existing file; `UpdateContentIndex` replaces the file's tokens in
 //!   `content_index` (tokens longer than two characters only).
 //! - `CleanupOrphanedEntries(&mut FileIndex) -> Result<u32>`: drops empty
 //!   `content_index` and `symbol_index` entries and returns the count.
 //! - `MergeIndexes(&mut FileIndex, <Source>) -> Result<u32>`: adds files not
-//!   already present, appends content and symbol entries, and updates
-//!   metadata; returns the number of new files.
+//!   already present, appends content and symbol entries, and updates metadata;
+//!   returns the number of new files.
 //! - `ValidateIndexConsistency(&FileIndex) -> Result<()>`: refuses any
-//!   `content_index`, `symbol_index` or `file_symbols` entry that names a
-//!   file absent from `files`.
+//!   `content_index`, `symbol_index` or `file_symbols` entry that names a file
+//!   absent from `files`.
 //! - `GetIndexSizeEstimate` and `NeedsUpdate`: rough byte estimate and age
 //!   check.
 //! - Refuses metadata or symbol updates for a file not in `files`:
@@ -29,15 +29,15 @@
 //!
 //! ## Limits
 //!
-//! - No file or disk I/O is performed here; the `Result` returns are
-//!   `Ok` except for the two update guards and consistency failures.
+//! - No file or disk I/O is performed here; the `Result` returns are `Ok`
+//!   except for the two update guards and consistency failures.
 //! - `AddFileToIndex` does not remove the path's old locations from
-//!   `symbol_index`, so re-adding a file with symbols can leave stale
-//!   locations there.
+//!   `symbol_index`, so re-adding a file with symbols can leave stale locations
+//!   there.
 //! - `MergeIndexes` appends `content_index` and `symbol_index` entries
 //!   unconditionally, so merging the same source twice duplicates them.
-//! - `ValidateIndexConsistency` checks only dangling references from the
-//!   three secondary maps into `files`, not the reverse.
+//! - `ValidateIndexConsistency` checks only dangling references from the three
+//!   secondary maps into `files`, not the reverse.
 //! - `NeedsUpdate` uses the absolute age, so a future `last_updated` also
 //!   counts as aged.
 

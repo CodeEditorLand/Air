@@ -12,8 +12,8 @@
 //!   mints a fresh span id and correlation id for the given trace and parent.
 //! - `CreateTraceContextHeader(&PropagationContext) -> String`: formats
 //!   `traceparent=00-<TraceID>-<SpanID>-01`.
-//! - `MUST` keep `ParentSpanID` as an explicit `Option`, so `None` marks a
-//!   root span and a dropped parent is distinguishable from one never set.
+//! - `MUST` keep `ParentSpanID` as an explicit `Option`, so `None` marks a root
+//!   span and a dropped parent is distinguishable from one never set.
 //!
 //! ## Limits
 //!

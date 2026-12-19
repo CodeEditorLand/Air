@@ -23,8 +23,8 @@
 //! - `Metric` silently maps a missing or malformed value to `0.0`; it does not
 //!   report the parse failure.
 //! - `Nanoseconds` does not reject pre-epoch times; they become `0`.
-//! - A shape's fold that fails to compile is reported at the shape's name
-//!   span by the macro, not by this file.
+//! - A shape's fold that fails to compile is reported at the shape's name span
+//!   by the macro, not by this file.
 //!
 //! Because: `AirError` variants take a formatted message rather than a bare
 //! `String`, the metrics map is `HashMap<String, String>` rather than

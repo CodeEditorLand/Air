@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `IndexFileInternal(<FilePath>, <Config>, <Patterns>) ->
-//!   Result<(FileMetadata, Vec<SymbolInfo>)>`: reads metadata and content
-//!   (30 s timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
+//!   Result<(FileMetadata, Vec<SymbolInfo>)>`: reads metadata and content (30 s
+//!   timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
 //!   checksum, detects encoding, MIME type and language, extracts symbols for
-//!   detected languages, counts newlines for `text/` MIME types and returns
-//!   the metadata with the symbols.
+//!   detected languages, counts newlines for `text/` MIME types and returns the
+//!   metadata with the symbols.
 //! - `ValidateFileAccess(<FilePath>) -> bool`: checks metadata and open on a
 //!   blocking thread.
 //! - `CalculateChecksum(<Content>) -> String`: lowercase SHA-256 hex.
@@ -23,8 +23,8 @@
 //!
 //! ## Limits
 //!
-//! - Symbol extraction is only attempted for languages with a registered
-//!   parser (Rust, TypeScript, JavaScript); other languages yield no symbols.
+//! - Symbol extraction is only attempted for languages with a registered parser
+//!   (Rust, TypeScript, JavaScript); other languages yield no symbols.
 //! - Symbolic links are read and flagged in `is_symlink`, not refused.
 //! - `IndexFileInternal` ignores its `Patterns` parameter.
 //! - `line_count` is newline count plus one for `text/` MIME types, so a file
@@ -34,7 +34,6 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use crate::dev_log;
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::IndexingConfig,
@@ -46,6 +45,7 @@ use crate::{
 		State::CreateState::{FileMetadata, SymbolInfo},
 	},
 	Result,
+	dev_log,
 };
 
 /// Read one file and return its metadata and extracted symbols.

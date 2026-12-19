@@ -8,8 +8,8 @@
 //! ## Limits
 //!
 //! - Validates nothing; `DaemonManager::DetectPlatformInfo` sets `Platform`
-//!   from `cfg!(target_os)`, `ServiceName` to `Air-daemon` and `RunAsUser`
-//!   from the `USER` or `USERNAME` environment variable.
+//!   from `cfg!(target_os)`, `ServiceName` to `Air-daemon` and `RunAsUser` from
+//!   the `USER` or `USERNAME` environment variable.
 
 use crate::Daemon::Platform::Enum as Platform;
 

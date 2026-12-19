@@ -23,10 +23,10 @@
 //!
 //! ## Limits
 //!
-//! - The duplicate check is not an OS-level lock: two processes starting at
-//!   the same moment can both pass it. The PID file's checksum is never
-//!   compared because the parser looks for `CHECKSUM:` in `parts[1]` while the
-//!   file stores it in `parts[2]`.
+//! - The duplicate check is not an OS-level lock: two processes starting at the
+//!   same moment can both pass it. The PID file's checksum is never compared
+//!   because the parser looks for `CHECKSUM:` in `parts[1]` while the file
+//!   stores it in `parts[2]`.
 //! - Process liveness is decided by `ps`/`tasklist` output containing `Air` or
 //!   `daemon`; a reused PID running another program reads as not running.
 //! - Service installation writes the file and, on systemd, runs `systemctl

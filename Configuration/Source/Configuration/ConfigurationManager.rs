@@ -2,21 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::New(<ConfigPath>) -> Result<Struct>`: manager with backup on
-//!   and environment prefix `AIR_`; `NewWithSettings` sets both explicitly.
+//! - `Struct::New(<ConfigPath>) -> Result<Struct>`: manager with backup on and
+//!   environment prefix `AIR_`; `NewWithSettings` sets both explicitly.
 //! - `LoadConfiguration(&self) -> Result<AirConfig>`: code defaults, then the
-//!   TOML file when present, then environment overrides, then
-//!   `SchemaValidate` and `ValidateConfiguration`.
-//! - `SaveConfiguration(&self, <Config>) -> Result<()>`: validates, backs up
-//!   an existing file when backup is on, writes a `.tmp` sibling and renames
-//!   it over the config path.
+//!   TOML file when present, then environment overrides, then `SchemaValidate`
+//!   and `ValidateConfiguration`.
+//! - `SaveConfiguration(&self, <Config>) -> Result<()>`: validates, backs up an
+//!   existing file when backup is on, writes a `.tmp` sibling and renames it
+//!   over the config path.
 //! - `RollbackConfiguration(&self) -> Result<PathBuf>`: copies the most
 //!   recently modified file in `.ConfigBackups` over the config path and
 //!   returns that backup's path.
-//! - `ValidatePath(&self, <Path>) -> Result<()>`: rejects an empty path,
-//!   `..`, `\\` or `//` prefixes and NUL bytes.
-//! - `IsValidAddress(<Addr>) -> bool`: `host:port` with a non-zero `u16`
-//!   port, or a string starting `[` and containing `]:`.
+//! - `ValidatePath(&self, <Path>) -> Result<()>`: rejects an empty path, `..`,
+//!   `\\` or `//` prefixes and NUL bytes.
+//! - `IsValidAddress(<Addr>) -> bool`: `host:port` with a non-zero `u16` port,
+//!   or a string starting `[` and containing `]:`.
 //! - `IsValidURL(<Url>) -> bool`: `url::Url::parse` succeeds; any scheme is
 //!   accepted.
 //! - `GetProfileDefaults(<Profile>) -> AirConfig`, `ExpandPath(<Path>) ->
@@ -33,11 +33,10 @@
 //!
 //! - `SchemaValidate` does not enforce the Draft-07 schema: it serialises the
 //!   configuration and checks only that the result is a JSON object.
-//! - `ApplyEnvironmentOverrides` reads seven variables
-//!   (`GRPC_BIND_ADDRESS`, `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`,
-//!   `AUTH_CREDENTIALS_PATH`, `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`,
-//!   `LOGGING_LEVEL`); `GetEnvironmentMappings` lists four more that nothing
-//!   reads.
+//! - `ApplyEnvironmentOverrides` reads seven variables (`GRPC_BIND_ADDRESS`,
+//!   `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
+//!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `LOGGING_LEVEL`);
+//!   `GetEnvironmentMappings` lists four more that nothing reads.
 //! - `ImportFromJSON` deserialises only; it does not validate.
 //! - `New` and `NewWithSettings` never fail today; their `Result` stays.
 //! - `GetProfileDefaults` maps `custom` and any unknown name to the `dev`

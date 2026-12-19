@@ -3,16 +3,15 @@
 //! ## Contract
 //!
 //! - `Enum { HighMemoryUsage, HighCPUUsage, LowDiskSpace,
-//!   ConnectionPoolExhausted, ThreadPoolExhausted, HighLatency,
-//!   HighErrorRate, DatabaseConnectivityIssue }`: the kinds of pressure a
-//!   check can report.
+//!   ConnectionPoolExhausted, ThreadPoolExhausted, HighLatency, HighErrorRate,
+//!   DatabaseConnectivityIssue }`: the kinds of pressure a check can report.
 //! - `MUST NOT` collapse resource pressure into one generic variant: each
 //!   pressure keeps its own variant (mechanism: enum type).
 //!
 //! ## Limits
 //!
-//! - Names the pressure only; it carries no measurement, threshold or
-//!   severity, and nothing here detects pressure.
+//! - Names the pressure only; it carries no measurement, threshold or severity,
+//!   and nothing here detects pressure.
 
 use serde::{Deserialize, Serialize};
 

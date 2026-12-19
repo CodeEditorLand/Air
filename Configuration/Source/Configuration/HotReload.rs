@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ConfigHotReload::New(<ConfigPath>, <InitialConfig>) -> Result<Self>`:
-//!   stores the initial configuration, hashes it and starts the reload
-//!   request processor.
+//!   stores the initial configuration, hashes it and starts the reload request
+//!   processor.
 //! - `Reload(&self) -> Result<()>`: re-reads the file, validates with every
 //!   registered validator (higher `priority` first), returns early when the
 //!   hash is unchanged, otherwise swaps the active configuration, records the
@@ -12,8 +12,8 @@
 //!   with exponential backoff, then rolls back when auto-rollback is on.
 //! - `Rollback(&self) -> Result<()>`: validates the previous configuration,
 //!   makes it active again, records the rollback and broadcasts an event.
-//! - `SetValue(&self, <Path>, <Value>) -> Result<()>`: changes one known
-//!   dotted path, validates, writes the file and calls `Reload`.
+//! - `SetValue(&self, <Path>, <Value>) -> Result<()>`: changes one known dotted
+//!   path, validates, writes the file and calls `Reload`.
 //! - `GetValue(&self, <Path>) -> Result<Value>`: reads a dotted path, matching
 //!   serde field names through `ToPathSegment`.
 //! - `SubscribeChanges(&self) -> Receiver<ConfigChangeEvent>`: broadcast
@@ -22,8 +22,8 @@
 //!   directory and sends `ReloadRequest::FileChange` when the file changes.
 //! - `MUST` validate a candidate configuration before it becomes active
 //!   (mechanism: `ValidateConfig` in `AttemptReload`).
-//! - `MUST NOT` swap in an unchanged configuration: an equal hash returns
-//!   early (mechanism: `ComputeHash` comparison).
+//! - `MUST NOT` swap in an unchanged configuration: an equal hash returns early
+//!   (mechanism: `ComputeHash` comparison).
 //! - Refuses an unknown dotted path in `SetValue` (mechanism: `Result` from
 //!   `SetConfigValue`).
 //!
@@ -34,8 +34,8 @@
 //!   without calling `Reload`, so `TriggerReload` has no effect beyond that
 //!   log.
 //! - `SetDebounceDelay` only logs; `debounce_delay` is fixed at 500 ms.
-//! - `SetValue` writes the file before reloading, so a failed reload leaves
-//!   the file changed.
+//! - `SetValue` writes the file before reloading, so a failed reload leaves the
+//!   file changed.
 //! - `ComputeChanges` reports only keys present in the new configuration;
 //!   removed fields are not recorded.
 //! - History is capped at 1000 records.

@@ -9,8 +9,7 @@
 //!   `Updates` and `Vine`; the Vine gRPC server listens on `[::1]:50053`
 //!   (Cocoon uses 50052).
 //! - `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`
-//!   (`[::1]:50053`) and `ProtocolVersion` (`1`): build and protocol
-//!   constants.
+//!   (`[::1]:50053`) and `ProtocolVersion` (`1`): build and protocol constants.
 //! - `AirError`: the crate error enum with `thiserror` messages and `From`
 //!   conversions from `config::ConfigError`, `reqwest::Error`,
 //!   `std::io::Error`, `tonic::transport::Error`, `serde_json::Error`,
@@ -25,13 +24,13 @@
 //! - `Utility::ValidateFilePath` rejects empty paths, paths over 4096 bytes,
 //!   `..`, NUL and (on non-Windows) backslashes; it does not canonicalise or
 //!   touch the filesystem.
-//! - `Utility::ValidateURL` checks only emptiness, 2048-byte length, the
-//!   `http://` or `https://` prefix and NUL, not full RFC 3986 syntax.
+//! - `Utility::ValidateURL` checks only emptiness, 2048-byte length, the `http://`
+//!   or `https://` prefix and NUL, not full RFC 3986 syntax.
 //! - `Utility::SanitizeForLogging` does not redact secrets; it truncates by
 //!   bytes and replaces newlines, carriage returns and tabs, and panics when
 //!   `MaxLength` is not a UTF-8 char boundary.
-//! - `Utility::CalculateBackoffDelay` applies ±25% jitter after capping, so
-//!   the result can exceed `MaxDelayMs` by up to 25%.
+//! - `Utility::CalculateBackoffDelay` applies ±25% jitter after capping, so the
+//!   result can exceed `MaxDelayMs` by up to 25%.
 //! - `Utility::ParseDurationToMillis` reports malformed input as
 //!   `AirError::Internal`, not `Validation`.
 //!

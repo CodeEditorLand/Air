@@ -7,8 +7,8 @@
 //!   preferred `PackageFormat` from `cfg!` predicates.
 //! - `Extension(&self) -> &'static str`: returns `exe`, `dmg`, `AppImage`,
 //!   `deb` or `rpm`.
-//! - `MUST` map an unrecognised OS or architecture to `"unknown"` and fall
-//!   back to `PackageFormat::LinuxAppImage` (mechanism: `match` wildcard arm).
+//! - `MUST` map an unrecognised OS or architecture to `"unknown"` and fall back
+//!   to `PackageFormat::LinuxAppImage` (mechanism: `match` wildcard arm).
 //!
 //! ## Limits
 //!

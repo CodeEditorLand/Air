@@ -30,9 +30,9 @@
 //!
 //! - `New` does not fail on a corrupt index file: `LoadOrCreateIndex` backs up
 //!   the file, logs a warning and returns a fresh empty index.
-//! - Per-file indexing failures are counted in `files_with_errors` and
-//!   logged, not returned; only scan, validation, metadata and save failures
-//!   propagate as `Err`.
+//! - Per-file indexing failures are counted in `files_with_errors` and logged,
+//!   not returned; only scan, validation, metadata and save failures propagate
+//!   as `Err`.
 //! - `SearchSymbols` checks `max_results` only inside its per-symbol loop, so
 //!   it can return more than `max_results` entries when several symbol names
 //!   match.

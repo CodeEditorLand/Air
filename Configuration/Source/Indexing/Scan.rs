@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ScanDirectory` and `ScanFile`: child modules for directory discovery
-//!   and single-file metadata extraction.
+//! - `ScanDirectory` and `ScanFile`: child modules for directory discovery and
+//!   single-file metadata extraction.
 //!
 //! ## Limits
 //!

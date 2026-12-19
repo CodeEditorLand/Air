@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `SearchFiles(<Query>, <Path>, <MaxResults>) -> Result<Vec<FileResult::Struct>, AirError>`:
-//!   generates a request id and queries the daemon's full-text index for
-//!   `<Query>` under `<Path>`.
+//! - `SearchFiles(<Query>, <Path>, <MaxResults>) ->
+//!   Result<Vec<FileResult::Struct>, AirError>`: generates a request id and
+//!   queries the daemon's full-text index for `<Query>` under `<Path>`.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - `max_results` of `0` is not unlimited: the daemon's `QueryIndex` maps `0`
 //!   to `MaxSearchResultsDefault` (100) and caps other values at 1000.
-//! - Forwards the client's response handling, which currently discards the
-//!   hits and returns an empty vector on success.
+//! - Forwards the client's response handling, which currently discards the hits
+//!   and returns an empty vector on success.
 
 use crate::{
 	AirError,

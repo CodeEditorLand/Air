@@ -5,17 +5,17 @@
 //! - `DaemonStatus`: snapshot of the daemon's liveness and identity:
 //!   `IsRunning`, `PIDFileExists`, `PID`, `Platform`, `ServiceName`,
 //!   `ShutdownRequested`.
-//! - `StatusDescription(&self) -> String`: one line naming the state:
-//!   running with its PID, a stale PID file, or not running.
-//! - `MUST NOT` read `PIDFileExists` as "the process is alive": `IsRunning`
-//!   is a separate flag and `PID` is optional (mechanism: struct fields).
+//! - `StatusDescription(&self) -> String`: one line naming the state: running
+//!   with its PID, a stale PID file, or not running.
+//! - `MUST NOT` read `PIDFileExists` as "the process is alive": `IsRunning` is
+//!   a separate flag and `PID` is optional (mechanism: struct fields).
 //!
 //! ## Limits
 //!
 //! - Carries no detection logic; `DaemonManager::GetStatus` fills the fields
 //!   and owns the PID-file checks.
-//! - When `IsRunning` is set but `PID` is `None`, `StatusDescription`
-//!   reports `Running (PID: 0)`.
+//! - When `IsRunning` is set but `PID` is `None`, `StatusDescription` reports
+//!   `Running (PID: 0)`.
 
 use crate::Daemon::Platform::Enum as Platform;
 

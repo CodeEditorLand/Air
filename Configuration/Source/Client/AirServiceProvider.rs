@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `AirServiceProvider::new(<Address>) -> Result<AirServiceProvider, AirError>`:
-//!   connects an `AirClient` and wraps it in an `Arc`; `NewDefault()` uses
-//!   `DefaultAirServerAddress`.
-//! - `FromClient(<Client>) -> AirServiceProvider`, `Client() -> &Arc<AirClient>`,
-//!   `IsConnected() -> bool`, `Address() -> &str`: wrap and expose the shared
-//!   client.
+//! - `AirServiceProvider::new(<Address>) -> Result<AirServiceProvider,
+//!   AirError>`: connects an `AirClient` and wraps it in an `Arc`;
+//!   `NewDefault()` uses `DefaultAirServerAddress`.
+//! - `FromClient(<Client>) -> AirServiceProvider`, `Client() ->
+//!   &Arc<AirClient>`, `IsConnected() -> bool`, `Address() -> &str`: wrap and
+//!   expose the shared client.
 //! - Per-domain methods live one per child file and generate a request id via
 //!   `Utility::GenerateRequestID` before forwarding to `AirClient`.
 //! - Refuses a malformed address with `AirError::Validation` and a failed
-//!   connection with `AirError::Network` (mechanism: `Result`, `AirClient::new`).
+//!   connection with `AirError::Network` (mechanism: `Result`,
+//!   `AirClient::new`).
 //!
 //! ## Limits
 //!

@@ -5,25 +5,25 @@
 //! - `BackgroundIndexerContext`: shared state for the watcher and re-index
 //!   tasks: application state, file index, corruption flag, watcher slot,
 //!   five-permit indexing semaphore and debounced event handler.
-//! - `BackgroundIndexerContext::new(<AppState>, <FileIndex>) -> Self`:
-//!   builds the context with a clear corruption flag, empty watcher slot,
-//!   fresh debounce handler and five semaphore permits.
+//! - `BackgroundIndexerContext::new(<AppState>, <FileIndex>) -> Self`: builds
+//!   the context with a clear corruption flag, empty watcher slot, fresh
+//!   debounce handler and five semaphore permits.
 //! - `StartFileWatcher(&BackgroundIndexerContext, <Paths>) -> Result<()>`:
 //!   creates a recursive watcher over the existing paths that pass
 //!   `Watch::ValidateWatchPath`; events for paths passing
 //!   `Watch::ShouldWatchPath` are queued in the debounced handler and skipped
 //!   while the corruption flag is set.
-//! - `StartDebounceProcessor(<Context>) -> JoinHandle<()>`: spawns a task
-//!   that drains debounced changes every 100 ms with a 500 ms age cutoff,
-//!   pausing five seconds while the corruption flag is set.
+//! - `StartDebounceProcessor(<Context>) -> JoinHandle<()>`: spawns a task that
+//!   drains debounced changes every 100 ms with a 500 ms age cutoff, pausing
+//!   five seconds while the corruption flag is set.
 //! - `StartBackgroundTasks(<Context>) -> Result<JoinHandle<()>>`: spawns the
 //!   periodic re-index task at `UpdateIntervalMinutes`.
 //! - `StartAll(<Context>, <WatchPaths>) -> Result<(Option<JoinHandle<()>>,
-//!   Option<JoinHandle<()>>)>`: starts the watcher and debounce processor
-//!   when indexing is enabled, plus the periodic task; failures are logged
-//!   and reported as `None` handles.
-//! - `StopFileWatcher(&BackgroundIndexerContext)`: takes and drops the
-//!   stored watcher.
+//!   Option<JoinHandle<()>>)>`: starts the watcher and debounce processor when
+//!   indexing is enabled, plus the periodic task; failures are logged and
+//!   reported as `None` handles.
+//! - `StopFileWatcher(&BackgroundIndexerContext)`: takes and drops the stored
+//!   watcher.
 //! - `StopAll(&BackgroundIndexerContext)`: logs the background-task stop and
 //!   drops the watcher.
 //! - `GetWatcherStatus(&BackgroundIndexerContext) -> WatcherStatus`: running

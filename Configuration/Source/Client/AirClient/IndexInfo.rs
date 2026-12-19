@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of indexing progress: files indexed and total
-//!   size.
+//! - `Struct`: plain record of indexing progress: files indexed and total size.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: data struct; the client owns populating it from
-//!   the daemon's index response.
+//! - Nothing at this level: data struct; the client owns populating it from the
+//!   daemon's index response.
 
 #[derive(Debug, Clone)]
 pub struct Struct {

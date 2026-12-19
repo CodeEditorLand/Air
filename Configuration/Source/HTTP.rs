@@ -5,17 +5,17 @@
 //! - `SecuredClientBuilder(<DnsPort>) -> Result<ClientBuilder>`: a reqwest
 //!   builder whose resolver is `Mist::Resolver::Loopback` on `<DnsPort>`.
 //! - `SecuredClient(<DnsPort>) -> Result<Client>`: builds that client.
-//! - `SecuredClientWithTimeout(<DnsPort>, <Timeout>) -> Result<Client>`:
-//!   builds it with a request timeout.
-//! - `MUST` resolve every host through the local Hickory DNS server
-//!   (mechanism: `dns_resolver` on the builder).
+//! - `SecuredClientWithTimeout(<DnsPort>, <Timeout>) -> Result<Client>`: builds
+//!   it with a request timeout.
+//! - `MUST` resolve every host through the local Hickory DNS server (mechanism:
+//!   `dns_resolver` on the builder).
 //!
 //! ## Limits
 //!
 //! - Does not check that the DNS server is running, nor that a response
 //!   resolves to `127.x.x.x`; the resolver owns that.
-//! - `SecuredClientBuilder` never fails today; its `Result` stays for the
-//!   build step and for the error mapping in `SecuredClient`.
+//! - `SecuredClientBuilder` never fails today; its `Result` stays for the build
+//!   step and for the error mapping in `SecuredClient`.
 
 use std::{sync::Arc, time::Duration};
 

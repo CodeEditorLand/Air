@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `SearchFiles(<RequestId>, <Query>, <Path>, <MaxResults>) -> Result<Vec<FileResult::Struct>, AirError>`:
-//!   issues a search request to the daemon's `AirService`.
+//! - `SearchFiles(<RequestId>, <Query>, <Path>, <MaxResults>) ->
+//!   Result<Vec<FileResult::Struct>, AirError>`: issues a search request to the
+//!   daemon's `AirService`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
 //! ## Limits
 //!
-//! - Discards the response and returns an empty vector on every successful
-//!   RPC even though `SearchResponse` carries `results`; no hit is mapped.
+//! - Discards the response and returns an empty vector on every successful RPC
+//!   even though `SearchResponse` carries `results`; no hit is mapped.
 //! - `max_results` is forwarded unchanged; the daemon's `QueryIndex` maps `0`
 //!   to `MaxSearchResultsDefault` (100) and caps other values at 1000, so `0`
 //!   is not unlimited.

@@ -11,9 +11,9 @@
 //! - `CalculateIndexChecksum(&FileIndex) -> Result<String>`: SHA-256 hex over
 //!   the file count, content-index length, symbol-index length and
 //!   `last_updated` timestamp; never fails.
-//! - `CreateFileMetadata`, `CreateSymbolInfo` and `CreateSymbolLocation`:
-//!   fill the structs from their arguments, stamping `indexed_at` with the
-//!   current time.
+//! - `CreateFileMetadata`, `CreateSymbolInfo` and `CreateSymbolLocation`: fill
+//!   the structs from their arguments, stamping `indexed_at` with the current
+//!   time.
 //! - `GetPermissionsString(<Metadata>) -> String`: nine `rwx` characters on
 //!   Unix, `--------` elsewhere.
 //! - Refuses a file over 100 MiB: `ValidateFileSize` returns
@@ -24,8 +24,8 @@
 //! ## Limits
 //!
 //! - `CalculateIndexChecksum` covers only the four values above, not file
-//!   contents, metadata or symbol names; the comparison against it happens
-//!   in `StoreEntry::LoadIndex`, not here.
+//!   contents, metadata or symbol names; the comparison against it happens in
+//!   `StoreEntry::LoadIndex`, not here.
 //! - `CreateSymbolInfo` and `CreateFileMetadata` validate none of their
 //!   arguments.
 //! - `ValidateIndexSize` counts symbols from `file_symbols`, not

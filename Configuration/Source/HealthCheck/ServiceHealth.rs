@@ -9,8 +9,8 @@
 //! ## Limits
 //!
 //! - A plain record: it carries no check logic and does not verify that
-//!   `LastCheck` or `LastSuccess` is recent; `HealthCheckManager` populates
-//!   and updates it.
+//!   `LastCheck` or `LastSuccess` is recent; `HealthCheckManager` populates and
+//!   updates it.
 
 use serde::{Deserialize, Serialize};
 

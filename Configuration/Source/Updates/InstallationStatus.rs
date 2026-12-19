@@ -4,9 +4,8 @@
 //!
 //! - `InstallationStatus`: serializable lifecycle state from `NotStarted`
 //!   through `CheckingPrerequisites`, `Downloading`, `Paused`,
-//!   `VerifyingSignature`, `VerifyingChecksums`, `Staging`,
-//!   `CreatingBackup`, `Installing`, `Completed`, `RollingBack` and
-//!   `Failed(String)`.
+//!   `VerifyingSignature`, `VerifyingChecksums`, `Staging`, `CreatingBackup`,
+//!   `Installing`, `Completed`, `RollingBack` and `Failed(String)`.
 //! - `IsCancellable(&self) -> bool`: true for `NotStarted`, `Downloading`,
 //!   `Paused` and `Staging`.
 //! - `IsError(&self) -> bool`: true only for `Failed(_)`.

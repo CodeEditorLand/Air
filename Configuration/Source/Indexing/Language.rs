@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `ParseRust` and
-//!   `ParseTypeScript` own their language rules.
+//! - Nothing at this level: declaration file; `ParseRust` and `ParseTypeScript`
+//!   own their language rules.
 //!
 //! Schema index: this file declares its children and holds no definition of
 //! its own.

@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Value types only: no state transitions, no validation and no
-//!   verification; `DownloadManager` owns those.
+//! - Value types only: no state transitions, no validation and no verification;
+//!   `DownloadManager` owns those.
 //! - `ProgressCallback` is declared but the current manager registers and
 //!   invokes no callbacks.
 

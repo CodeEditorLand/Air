@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Name, ServiceName, Trigger, Action, MaxRetries, RetryCount }`:
-//!   a named recovery rule for one service.
+//! - `Struct { Name, ServiceName, Trigger, Action, MaxRetries, RetryCount }`: a
+//!   named recovery rule for one service.
 //!
 //! ## Limits
 //!

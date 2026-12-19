@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GetConfiguration(<Section>) -> Result<HashMap<String, String>, AirError>`:
-//!   generates a request id and reads `<Section>` as a key/value map (common
-//!   sections: `"grpc"`, `"authentication"`, `"updates"`).
+//! - `GetConfiguration(<Section>) -> Result<HashMap<String, String>,
+//!   AirError>`: generates a request id and reads `<Section>` as a key/value
+//!   map (common sections: `"grpc"`, `"authentication"`, `"updates"`).
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits

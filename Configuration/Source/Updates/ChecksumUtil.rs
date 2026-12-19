@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `SHA256Hex(data) -> String`, `SHA512Hex(data) -> String`,
-//!   `MD5Hex(data) -> String`, `CRC32Hex(data) -> String`: lowercase hex
-//!   digests, with CRC-32 zero-padded to 8 digits.
+//! - `SHA256Hex(data) -> String`, `SHA512Hex(data) -> String`, `MD5Hex(data) ->
+//!   String`, `CRC32Hex(data) -> String`: lowercase hex digests, with CRC-32
+//!   zero-padded to 8 digits.
 //! - `SHA256File(path) -> Result<String, io::Error>`: reads the file and
 //!   returns its SHA-256 hex digest.
 //! - `verify(data, algorithm, expected) -> bool`: compares `data`'s digest for

@@ -5,8 +5,8 @@
 //! - `Struct { Timestamp, ServiceName, Status, ResponseTimeMs, ErrorMessage }`:
 //!   one entry in the health history.
 //! - `MUST` carry a timestamp (`Timestamp` is a required field).
-//! - `MUST NOT` report an unmeasured time as zero: `ResponseTimeMs` is
-//!   optional (mechanism: `Option<u64>`).
+//! - `MUST NOT` report an unmeasured time as zero: `ResponseTimeMs` is optional
+//!   (mechanism: `Option<u64>`).
 //!
 //! ## Limits
 //!

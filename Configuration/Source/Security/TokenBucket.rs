@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `new(capacity, refill_rate) -> Self`: creates a bucket that starts full
-//!   at `<capacity>` and refills at `<refill_rate>` tokens per second.
+//! - `new(capacity, refill_rate) -> Self`: creates a bucket that starts full at
+//!   `<capacity>` and refills at `<refill_rate>` tokens per second.
 //! - `refill()`: adds `elapsed_seconds * refill_rate` tokens, clamped to
 //!   `capacity`, and advances the refill clock.
 //! - `TryConsume(tokens) -> bool`: refills, then debits `<tokens>` and returns

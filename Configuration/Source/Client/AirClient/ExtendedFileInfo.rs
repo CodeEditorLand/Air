@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of extended file information: existence flag,
-//!   size, MIME type, checksum and modified time.
+//! - `Struct`: plain record of extended file information: existence flag, size,
+//!   MIME type, checksum and modified time.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: data struct; the client owns populating it from
-//!   the daemon.
+//! - Nothing at this level: data struct; the client owns populating it from the
+//!   daemon.
 
 /// Extended information for one file.
 #[derive(Debug, Clone)]

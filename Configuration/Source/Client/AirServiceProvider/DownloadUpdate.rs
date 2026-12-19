@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadUpdate(<Url>, <DestinationPath>, <Checksum>) -> Result<FileInfo::Struct, AirError>`:
-//!   generates a request id and downloads an update package to
-//!   `<DestinationPath>` through the daemon's `AirService` with an empty
-//!   header map, forwarding `<Checksum>` as-is.
+//! - `DownloadUpdate(<Url>, <DestinationPath>, <Checksum>) ->
+//!   Result<FileInfo::Struct, AirError>`: generates a request id and downloads
+//!   an update package to `<DestinationPath>` through the daemon's `AirService`
+//!   with an empty header map, forwarding `<Checksum>` as-is.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits

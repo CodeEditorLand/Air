@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Proves `AirConfiguration::default()` yields schema `1.0.0`, profile
-//!   `dev`, authentication and console logging on.
+//! - Proves `AirConfiguration::default()` yields schema `1.0.0`, profile `dev`,
+//!   authentication and console logging on.
 //! - Proves `GetProfileDefaults` sets `dev` logging to `debug` and `prod` to
 //!   `warn` with console logging off.
 //! - Proves `ExpandPath` expands `~` against the home directory and leaves
@@ -13,12 +13,12 @@
 //!   `localhost:50053` and rejects `invalid`; `IsValidURL` accepts `https://`
 //!   and `http://` URLs and rejects `not-a-url`.
 //! - Proves JSON export and import round-trip a configuration and that
-//!   `ComputeHash` is stable for equal configurations and changes when a
-//!   field changes.
+//!   `ComputeHash` is stable for equal configurations and changes when a field
+//!   changes.
 //! - Proves `GenerateSchema` returns an object carrying `$schema` and
 //!   `properties`.
-//! - `MUST NOT` ship: the parent declares `mod Test` under `#[cfg(test)]`,
-//!   so the suite compiles only under test (mechanism: `cfg` attribute).
+//! - `MUST NOT` ship: the parent declares `mod Test` under `#[cfg(test)]`, so
+//!   the suite compiles only under test (mechanism: `cfg` attribute).
 //!
 //! ## Limits
 //!

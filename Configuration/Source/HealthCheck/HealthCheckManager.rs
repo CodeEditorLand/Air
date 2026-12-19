@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `HealthCheckManager::new(<Config>) -> Self`: registry with an empty
-//!   status map, history and recovery-action map, and the given or default
+//! - `HealthCheckManager::new(<Config>) -> Self`: registry with an empty status
+//!   map, history and recovery-action map, and the given or default
 //!   configuration.
 //! - `RegisterService(&self, <Name>, <Level>) -> Result<()>`: inserts the
 //!   service as `Unknown` with failure count 0.
@@ -20,20 +20,20 @@
 //!   (mechanism: `RecordHealthCheck` after `UpdateServiceHealth`).
 //! - `MUST NOT` grow history past `HistoryRetention`: one oldest record is
 //!   removed per append (mechanism: the trim in `RecordHealthCheck`).
-//! - Refuses a check for an unregistered service: `UpdateServiceHealth`
-//!   returns `Internal` (mechanism: `Result`).
+//! - Refuses a check for an unregistered service: `UpdateServiceHealth` returns
+//!   `Internal` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - The per-service probes are stubs: each sleeps 20-60 ms and compares the
-//!   elapsed time with a hard-coded threshold, so a registered service
-//!   reports `Healthy` unless the sleep is delayed. The configuration's
+//!   elapsed time with a hard-coded threshold, so a registered service reports
+//!   `Healthy` unless the sleep is delayed. The configuration's
 //!   `ResponseTimeThresholdMs` is used only for recovery decisions.
-//! - Recovery is dispatched by hard-coded service-name match
-//!   (`authentication`, `updates`, `downloader`, `indexing`, `grpc`,
-//!   `connections`). The registered `RecoveryActions`, and the
-//!   `RecoveryTrigger` and `RecoveryActionType` values, are never consulted;
-//!   the restart functions only log.
+//! - Recovery is dispatched by hard-coded service-name match (`authentication`,
+//!   `updates`, `downloader`, `indexing`, `grpc`, `connections`). The
+//!   registered `RecoveryActions`, and the `RecoveryTrigger` and
+//!   `RecoveryActionType` values, are never consulted; the restart functions
+//!   only log.
 //! - `HandleCriticalAlerts` and `HandleResponseTimeRecovery` only log.
 //! - `GetHealthStatistics` divides by the history length, so records with no
 //!   measured response time still count toward the average denominator.

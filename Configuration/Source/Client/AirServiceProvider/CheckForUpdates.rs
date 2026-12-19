@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `CheckForUpdates(<CurrentVersion>, <Channel>) -> Result<Option<UpdateInfo::Struct>, AirError>`:
-//!   generates a request id and checks for an update on `<Channel>`, returning
-//!   `Ok(Some(info))` when offered and `Ok(None)` when none is available.
+//! - `CheckForUpdates(<CurrentVersion>, <Channel>) ->
+//!   Result<Option<UpdateInfo::Struct>, AirError>`: generates a request id and
+//!   checks for an update on `<Channel>`, returning `Ok(Some(info))` when
+//!   offered and `Ok(None)` when none is available.
 //! - Refuses by forwarding the client's `AirError`; no update is `Ok(None)`,
 //!   not an error (mechanism: `Result`, `match`).
 //!

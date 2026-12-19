@@ -14,16 +14,16 @@
 //!   when the line starts with `export `.
 //! - `ExtractTypeAnnotation(<Line>) -> Option<String>`: returns the trimmed
 //!   text after the first `:` up to the first `=`, `{`, `;` or `,`.
-//! - `ExtractGenericParameters(<Line>) -> Vec<String>`: splits the text
-//!   between the first `<` and the last `>` on commas.
+//! - `ExtractGenericParameters(<Line>) -> Vec<String>`: splits the text between
+//!   the first `<` and the last `>` on commas.
 //!
 //! ## Limits
 //!
 //! - Line-based: it parses no nested declarations, and extraction does not
 //!   strip `export`/`declare` prefixes, so an exported declaration is not
 //!   matched by `ExtractTypeScriptSymbols`.
-//! - The arrow branch can record a name such as `const f` and can duplicate
-//!   the symbol the `const`/`let`/`var` branch records for the same line.
+//! - The arrow branch can record a name such as `const f` and can duplicate the
+//!   symbol the `const`/`let`/`var` branch records for the same line.
 //! - `ExtractExportModifier` tests `export ` first, so every exported line
 //!   returns `Some("export")` and the `export default`/`export type`/etc.
 //!   branches are unreachable.

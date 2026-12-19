@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadStream(<Url>, <Headers>) -> Result<DownloadStream::Struct, AirError>`:
-//!   generates a request id and starts a streaming download from `<Url>` with
-//!   `<Headers>`, returning the client's stream wrapper.
+//! - `DownloadStream(<Url>, <Headers>) -> Result<DownloadStream::Struct,
+//!   AirError>`: generates a request id and starts a streaming download from
+//!   `<Url>` with `<Headers>`, returning the client's stream wrapper.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Returns the wrapper only; chunk iteration and completion
-//!   (`chunk.completed == true`) belong to `AirClient::DownloadStream::Struct`.
+//! - Returns the wrapper only; chunk iteration and completion (`chunk.completed
+//!   == true`) belong to `AirClient::DownloadStream::Struct`.
 
 use std::collections::HashMap;
 

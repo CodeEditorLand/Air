@@ -5,8 +5,8 @@
 //! - `HandleFileEvent(<Event>, &RwLock<FileIndex>, &IndexingConfig) ->
 //!   Result<()>`: on create-file and modify-data/rename-both events indexes
 //!   each path, on remove-file removes it, on create-folder only logs and on
-//!   remove-folder removes indexed paths starting with the folder; other
-//!   kinds are logged as ignored.
+//!   remove-folder removes indexed paths starting with the folder; other kinds
+//!   are logged as ignored.
 //! - `DebouncedEventHandler`: coalesces changes per path; `AddChange` records
 //!   the latest time, the maximum change type and a suppressed count;
 //!   `ProcessPendingChanges` applies entries at least `age_cutoff` old and
@@ -23,15 +23,15 @@
 //!
 //! ## Limits
 //!
-//! - `HandleFileEvent` and `ProcessPendingChanges` never return `Err`;
-//!   per-path failures are logged and skipped, and a failed debounced change
-//!   is recorded as `ProcessedChangeResult::Failed`.
-//! - `ShouldWatchPath` matches each pattern as a plain substring of the
-//!   lossy path, not as a glob.
+//! - `HandleFileEvent` and `ProcessPendingChanges` never return `Err`; per-path
+//!   failures are logged and skipped, and a failed debounced change is recorded
+//!   as `ProcessedChangeResult::Failed`.
+//! - `ShouldWatchPath` matches each pattern as a plain substring of the lossy
+//!   path, not as a glob.
 //! - Symlink handling is not checked here; `ValidateWatchPath` checks only
 //!   existence, directory type and read access.
-//! - A folder-remove event removes indexed paths by `starts_with`, so a
-//!   sibling path sharing the prefix is also removed.
+//! - A folder-remove event removes indexed paths by `starts_with`, so a sibling
+//!   path sharing the prefix is also removed.
 
 use std::path::PathBuf;
 

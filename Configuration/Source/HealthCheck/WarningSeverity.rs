@@ -4,8 +4,8 @@
 //!
 //! - `Enum { Low, Medium, High, Critical }`: the four severity levels of one
 //!   health warning.
-//! - `MUST NOT` merge severities into a single warning bucket: each level is
-//!   a distinct variant (mechanism: enum type).
+//! - `MUST NOT` merge severities into a single warning bucket: each level is a
+//!   distinct variant (mechanism: enum type).
 //!
 //! ## Limits
 //!

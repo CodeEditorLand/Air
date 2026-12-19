@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `GetMetrics(<RequestId>, <MetricType>) -> Result<AirMetrics::Struct, AirError>`:
-//!   fetches a metrics string map and extracts five named keys, parsing each
-//!   as `f64` and defaulting missing or unparseable entries to `0.0`.
+//! - `GetMetrics(<RequestId>, <MetricType>) -> Result<AirMetrics::Struct,
+//!   AirError>`: fetches a metrics string map and extracts five named keys,
+//!   parsing each as `f64` and defaulting missing or unparseable entries to
+//!   `0.0`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!

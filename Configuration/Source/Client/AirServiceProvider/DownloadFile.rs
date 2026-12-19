@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadFile(<Url>, <DestinationPath>, <Checksum>) -> Result<FileInfo::Struct, AirError>`:
-//!   generates a request id and downloads `<Url>` to `<DestinationPath>` with
-//!   an empty header map, forwarding `<Checksum>` for server-side verification.
+//! - `DownloadFile(<Url>, <DestinationPath>, <Checksum>) ->
+//!   Result<FileInfo::Struct, AirError>`: generates a request id and downloads
+//!   `<Url>` to `<DestinationPath>` with an empty header map, forwarding
+//!   `<Checksum>` for server-side verification.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits

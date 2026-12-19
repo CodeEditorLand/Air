@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not enforce legal state transitions; any variant can be assigned to
-//!   a span at any time.
+//! - Does not enforce legal state transitions; any variant can be assigned to a
+//!   span at any time.
 //! - `PartialEq` compares variants only; there is no ordering.
 
 use serde::{Deserialize, Serialize};

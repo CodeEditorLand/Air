@@ -6,12 +6,11 @@
 //!   to `file_index.json` through a temp file and rename.
 //! - `LoadIndex(<Directory>) -> Result<FileIndex>`: parses `file_index.json`
 //!   and refuses a missing version or checksum or a checksum mismatch.
-//! - `LoadOrCreateIndex(<Directory>) -> Result<FileIndex>`: loads the file,
-//!   or backs it up and returns a new empty index when loading fails or the
-//!   file is absent.
+//! - `LoadOrCreateIndex(<Directory>) -> Result<FileIndex>`: loads the file, or
+//!   backs it up and returns a new empty index when loading fails or the file
+//!   is absent.
 //! - `LoadIndexWithRecovery(<Directory>, <MaxRetries>) -> Result<FileIndex>`:
-//!   retries `LoadOrCreateIndex` up to `MaxRetries` times with linear
-//!   backoff.
+//!   retries `LoadOrCreateIndex` up to `MaxRetries` times with linear backoff.
 //! - `EnsureIndexDirectory`, `BackupCorruptedIndex`, `CleanupOldBackups`,
 //!   `ValidateIndexFormat`, `IndexFileExists`, `GetIndexFileSize` and
 //!   `GetIndexFilePath`: directory, backup and file inspection helpers.

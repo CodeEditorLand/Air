@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - The enum derives no ordering trait; callers compare variants by
-//!   `match`, and the severity order is only the declaration order.
+//! - The enum derives no ordering trait; callers compare variants by `match`,
+//!   and the severity order is only the declaration order.
 //! - Carries no threshold logic; `PerformanceIndicators` stores the level.
 
 use serde::{Deserialize, Serialize};

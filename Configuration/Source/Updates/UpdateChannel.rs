@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `UpdateChannel`: serializable channel with variants `Stable`,
-//!   `Insiders` and `Preview`.
+//! - `UpdateChannel`: serializable channel with variants `Stable`, `Insiders`
+//!   and `Preview`.
 //! - `AsStr(&self) -> &'static str`: returns the lowercase wire spelling
 //!   `stable`, `insiders` or `preview`.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: plain enum; `UpdateManager` owns channel
-//!   selection and persistence.
+//! - Nothing at this level: plain enum; `UpdateManager` owns channel selection
+//!   and persistence.
 
 use serde::{Deserialize, Serialize};
 

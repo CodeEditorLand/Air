@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: data struct; the downloader owns progress and
-//!   error reporting.
+//! - Nothing at this level: data struct; the downloader owns progress and error
+//!   reporting.
 
 /// One chunk from a streaming download.
 #[derive(Debug, Clone)]

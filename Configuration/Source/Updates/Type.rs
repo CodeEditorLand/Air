@@ -4,12 +4,12 @@
 //!
 //! - Defines the serializable value types shared by `UpdateManager`, IPC
 //!   handlers and tests: `UpdateChannel`, `PackageFormat`, `RollbackState`,
-//!   `InstallationStatus`, `UpdateStatus`, `UpdateInfo`, `PlatformMetadata`
-//!   and `UpdateTelemetry`.
+//!   `InstallationStatus`, `UpdateStatus`, `UpdateInfo`, `PlatformMetadata` and
+//!   `UpdateTelemetry`.
 //! - `UpdateChannel::AsStr(&self) -> &'static str`: returns `stable`,
 //!   `insiders` or `preview`.
-//! - `InstallationStatus::{IsCancellable, IsError, IsInProgress}(&self) -> bool`:
-//!   classify the current installation state.
+//! - `InstallationStatus::{IsCancellable, IsError, IsInProgress}(&self) ->
+//!   bool`: classify the current installation state.
 //! - `MUST` keep `Failed(String)` distinct from `Completed`, so a failed
 //!   installation is never reported as finished (mechanism: enum variants).
 //!

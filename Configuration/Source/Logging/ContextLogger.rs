@@ -2,22 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `ContextLogger::New(<JSON>, <LogFilePath>) -> Self`: logger with the
-//!   given output flags and a default sensitive-data filter.
-//! - `ContextLogger::WithRotation(<JSON>, <LogFilePath>, <RotationConfig>)
-//!   -> Result<Self>`: validates and stores the rotation configuration.
+//! - `ContextLogger::New(<JSON>, <LogFilePath>) -> Self`: logger with the given
+//!   output flags and a default sensitive-data filter.
+//! - `ContextLogger::WithRotation(<JSON>, <LogFilePath>, <RotationConfig>) ->
+//!   Result<Self>`: validates and stores the rotation configuration.
 //! - `ContextLogger::WithSensitiveFilter(Self, <Config>) -> Result<Self>`:
 //!   replaces the filter with one built from `Config`.
 //! - `ContextLogger::Initialize(&self) -> Result<()>`: installs the global
 //!   `tracing` subscriber once per logger (JSON or text to stderr, plus an
 //!   optional daily file appender at `LogFilePath`) and logs the result.
-//! - `Info`, `Debug`, `Warn` and `Error(&self, <Message>)`: filter the
-//!   message and log it through `dev_log!`, prefixed with the current
-//!   `LogContext` fields when set.
+//! - `Info`, `Debug`, `Warn` and `Error(&self, <Message>)`: filter the message
+//!   and log it through `dev_log!`, prefixed with the current `LogContext`
+//!   fields when set.
 //! - `GetLogger() -> &'static ContextLogger`: global instance, defaulting to
 //!   text output with no file.
-//! - `InitializeLogger` and `InitializeLoggerWithRotation`: build,
-//!   initialize and store the global logger.
+//! - `InitializeLogger` and `InitializeLoggerWithRotation`: build, initialize
+//!   and store the global logger.
 //! - Refuses an invalid rotation or sensitive-data configuration:
 //!   `WithRotation` and `WithSensitiveFilter` return `Result` errors
 //!   (mechanism: `Result`).
@@ -28,12 +28,12 @@
 //!   appender is always `tracing_appender::rolling::daily`.
 //! - The `non_blocking` file writer's `WorkerGuard` is dropped at the end of
 //!   `Initialize`, so the file writer's worker stops after initialization.
-//! - `Initialize` calls `registry.init()`, which panics if a global
-//!   subscriber was already installed by another path.
+//! - `Initialize` calls `registry.init()`, which panics if a global subscriber
+//!   was already installed by another path.
 //! - `Info`, `Debug`, `Warn` and `Error` do not emit `tracing` events and do
 //!   not filter by level; `Info` and `Debug` produce identical output.
-//! - `InitializeLogger` and `InitializeLoggerWithRotation` ignore the result
-//!   of storing the logger, so an already-set global instance stays.
+//! - `InitializeLogger` and `InitializeLoggerWithRotation` ignore the result of
+//!   storing the logger, so an already-set global instance stays.
 //! - The `initialized` flag is per `ContextLogger` instance, not global.
 
 use std::{

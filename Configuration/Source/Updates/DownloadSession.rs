@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `DownloadSession`: state record of one in-progress download: `session_id`,
-//!   `download_url`, `temp_path`, `downloaded_bytes`, `total_bytes`,
-//!   `complete` and `cancelled`.
+//!   `download_url`, `temp_path`, `downloaded_bytes`, `total_bytes`, `complete`
+//!   and `cancelled`.
 //!
 //! ## Limits
 //!

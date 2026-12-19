@@ -5,22 +5,21 @@
 //! - `new(AppState) -> Result<Self>`: expands and creates the cache, staging
 //!   and backup directories, loads rollback history (default `max_versions =
 //!   5`), initialises `UpdateStatus` and marks the `updates` service running.
-//! - `CheckForUpdates() -> Result<Option<UpdateInfo>>`: returns `Ok(None)`
-//!   when updates are disabled; fetches the server manifest, rejects versions
-//!   not newer than the running build or below `min_compatible_version`,
-//!   updates status, records telemetry and auto-downloads when configured.
+//! - `CheckForUpdates() -> Result<Option<UpdateInfo>>`: returns `Ok(None)` when
+//!   updates are disabled; fetches the server manifest, rejects versions not
+//!   newer than the running build or below `min_compatible_version`, updates
+//!   status, records telemetry and auto-downloads when configured.
 //! - `DownloadUpdate(&UpdateInfo) -> Result<()>`: validates disk space for
-//!   twice the package size, resumes a partial temp file with a `Range`
-//!   header, streams chunks, verifies the primary checksum, every additional
-//!   checksum and the optional signature, then renames the temp file into
-//!   place.
+//!   twice the package size, resumes a partial temp file with a `Range` header,
+//!   streams chunks, verifies the primary checksum, every additional checksum
+//!   and the optional signature, then renames the temp file into place.
 //! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
 //!   checksums and signature, creates a backup, dispatches on the platform
-//!   package format, and rolls back to the backup when the install step
-//!   returns `Err`.
+//!   package format, and rolls back to the backup when the install step returns
+//!   `Err`.
 //! - `RollbackToBackup(&RollbackState) -> Result<()>` /
-//!   `RollbackToVersion(version) -> Result<()>`: verify the backup checksum
-//!   and restore the executable, config and data directories.
+//!   `RollbackToVersion(version) -> Result<()>`: verify the backup checksum and
+//!   restore the executable, config and data directories.
 //! - `VerifyUpdate(file_path, Option<&UpdateInfo>) -> Result<bool>`: returns
 //!   `Ok(false)` for a missing or zero-length file; otherwise verifies
 //!   checksums and size.
@@ -33,9 +32,9 @@
 //!   `AirError::Network` or `AirError::Configuration`).
 //! - Refuses an invalid Ed25519 signature or key when configured (mechanism:
 //!   `Result` with `AirError::Validation` or `AirError::Configuration`).
-//! - Refuses a download when the cache directory cannot be read or the
-//!   platform package install fails after backup (mechanism: `Result` plus
-//!   `match` on the install result).
+//! - Refuses a download when the cache directory cannot be read or the platform
+//!   package install fails after backup (mechanism: `Result` plus `match` on
+//!   the install result).
 //!
 //! ## Limits
 //!
@@ -43,12 +42,12 @@
 //!   checksum, signature or backup errors return `Err` without rolling back.
 //! - `VerifyChecksumWithAlgorithm` skips an unknown algorithm name with
 //!   `Ok(())` instead of rejecting it.
-//! - On Windows the disk-space check logs a warning and never rejects; only
-//!   the Unix branch returns `Insufficient disk space`.
+//! - On Windows the disk-space check logs a warning and never rejects; only the
+//!   Unix branch returns `Insufficient disk space`.
 //! - Signature verification is disabled with a warning when
 //!   `LAND_UPDATE_PUBLIC_KEY` is unset.
-//! - Platform install helpers return `Ok(())` when the external tool is
-//!   missing or fails, leaving the package staged for manual installation.
+//! - Platform install helpers return `Ok(())` when the external tool is missing
+//!   or fails, leaving the package staged for manual installation.
 //! - `RollbackToBackup` logs and ignores a failure to replace the running
 //!   executable.
 //! - Telemetry is serialized and logged only in debug builds; no analytics

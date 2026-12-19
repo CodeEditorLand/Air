@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: serializable data struct only; `UpdateManager`
-//!   owns applying the package and checking disk space.
+//! - Nothing at this level: serializable data struct only; `UpdateManager` owns
+//!   applying the package and checking disk space.
 
 use std::collections::HashMap;
 

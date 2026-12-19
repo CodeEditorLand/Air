@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Connective::Element_Assembly! { Name: "Air", Materials: [...], Requires:
-//!   ["clock", "socket"], Provides: ["daemon"] }`: declares the eight
-//!   materials Air implements and the provider keys it requires and provides.
+//!   ["clock", "socket"], Provides: ["daemon"] }`: declares the eight materials
+//!   Air implements and the provider keys it requires and provides.
 //! - `MUST` give every material a name, a Division, an Operation and a
 //!   non-empty input/output pair; `MUST NOT` duplicate a material key
 //!   (mechanism: macro expansion at compile time).

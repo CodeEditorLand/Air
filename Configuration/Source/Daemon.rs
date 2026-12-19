@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DaemonManager`, `DaemonStatus`, `ExitCode`, `Platform`,
-//!   `PlatformInfo`: the five children this module declares.
+//! - `DaemonManager`, `DaemonStatus`, `ExitCode`, `Platform`, `PlatformInfo`:
+//!   the five children this module declares.
 //!
 //! ## Limits
 //!

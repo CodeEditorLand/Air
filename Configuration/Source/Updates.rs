@@ -4,8 +4,8 @@
 //!
 //! - Declares the update children: checksum helpers, download sessions,
 //!   installation status, package formats, platform detection and metadata,
-//!   rollback history and state, value types, channels, update info, the
-//!   update manager, status, telemetry and version comparison.
+//!   rollback history and state, value types, channels, update info, the update
+//!   manager, status, telemetry and version comparison.
 //! - `MUST NOT` hold any definition of its own.
 //!
 //! ## Limits

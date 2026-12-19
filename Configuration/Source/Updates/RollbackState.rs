@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: serializable data struct only; `UpdateManager`
-//!   owns verification and restoration.
+//! - Nothing at this level: serializable data struct only; `UpdateManager` owns
+//!   verification and restoration.
 
 use std::path::PathBuf;
 

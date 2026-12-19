@@ -2,17 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `GetFileInfo(<RequestId>, <Path>) -> Result<ExtendedFileInfo::Struct, AirError>`:
-//!   fetches extended metadata for `<Path>` from the daemon: size, MIME type,
-//!   SHA-256 checksum, modification time and an `exists` flag.
+//! - `GetFileInfo(<RequestId>, <Path>) -> Result<ExtendedFileInfo::Struct,
+//!   AirError>`: fetches extended metadata for `<Path>` from the daemon: size,
+//!   MIME type, SHA-256 checksum, modification time and an `exists` flag.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
 //! ## Limits
 //!
 //! - Ignores `FileInfoResponse.error`: a daemon-side error is returned as an
-//!   `ExtendedFileInfo::Struct` with whatever fields the response carried,
-//!   not as an `Err`.
+//!   `ExtendedFileInfo::Struct` with whatever fields the response carried, not
+//!   as an `Err`.
 
 use tonic::Request;
 

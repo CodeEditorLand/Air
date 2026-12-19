@@ -2,24 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the whole stored configuration: schema version, profile, and
-//!   the authentication, updates, downloader, indexing, logging, performance
-//!   and gRPC sections, each with its own defaults.
+//! - `Struct`: the whole stored configuration: schema version, profile, and the
+//!   authentication, updates, downloader, indexing, logging, performance and
+//!   gRPC sections, each with its own defaults.
 //! - `Default for Struct`: populates every field from the same `Default*`
 //!   functions used by the serde field defaults.
-//! - `MUST` keep `SchemaVersion` and `Profile` populated: serde defaults
-//!   supply `"1.0.0"` and `"dev"` when absent (mechanism:
-//!   `#[serde(default = "...")]`).
+//! - `MUST` keep `SchemaVersion` and `Profile` populated: serde defaults supply
+//!   `"1.0.0"` and `"dev"` when absent (mechanism: `#[serde(default =
+//!   "...")]`).
 //!
 //! ## Limits
 //!
 //! - This file stores and defaults values; it does not validate them.
 //!   `ConfigurationManager` owns validation and its checks are partial:
 //!   `ValidatePath` only rejects empty paths, `..`, UNC/network prefixes and
-//!   null bytes; credentials, cache and index paths are checked only when
-//!   their section is `Enabled`; `FileTypes` is checked only for a non-empty
-//!   list with non-empty entries; `MaxParallelIndexing` and
-//!   `UpdateConfig::Channel` are not validated; `SchemaValidate` is a stub.
+//!   null bytes; credentials, cache and index paths are checked only when their
+//!   section is `Enabled`; `FileTypes` is checked only for a non-empty list
+//!   with non-empty entries; `MaxParallelIndexing` and `UpdateConfig::Channel`
+//!   are not validated; `SchemaValidate` is a stub.
 //!
 //! Implementation detail: the private `Default*` functions below supply serde
 //! field defaults and the `Default for Struct` initialisers; each is used only

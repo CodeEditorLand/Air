@@ -4,8 +4,8 @@
 //!
 //! - `Struct`: serializable event carrying `timestamp`, `name` and
 //!   `attributes`.
-//! - `MUST` carry a `timestamp` value, so every event has a place in its
-//!   span (mechanism: non-optional `u64` field).
+//! - `MUST` carry a `timestamp` value, so every event has a place in its span
+//!   (mechanism: non-optional `u64` field).
 //!
 //! ## Limits
 //!

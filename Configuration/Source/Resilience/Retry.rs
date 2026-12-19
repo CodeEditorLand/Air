@@ -266,7 +266,7 @@ impl RetryManager {
 
 		let BaseDelay = (self.Policy.InitialIntervalMs as f64
 			* self.Policy.BackoffMultiplier.powi(Attempt as i32 - 1))
-			.min(self.Policy.MaxIntervalMs as f64) as u64;
+		.min(self.Policy.MaxIntervalMs as f64) as u64;
 
 		let RandomJitter = (rand::random::<f64>()
 			* ((BaseDelay as f64 * self.Policy.JitterFactor) as u64) as f64)

@@ -7,9 +7,9 @@
 //! - `otel_span!(<Name>, <Start>[, <Attrs>])`: emits an OTLP span from
 //!   `<Start>` to now for an Air handler.
 //! - `NowNano() -> u64`: wall-clock nanoseconds since the UNIX epoch.
-//! - `EmitOTLPSpan(<Name>, <StartNano>, <EndNano>, <Attributes>)`: posts a
-//!   span through `Console::Telemetry::Span_Gated` with scope `air`; a no-op
-//!   when `debug_assertions` is off.
+//! - `EmitOTLPSpan(<Name>, <StartNano>, <EndNano>, <Attributes>)`: posts a span
+//!   through `Console::Telemetry::Span_Gated` with scope `air`; a no-op when
+//!   `debug_assertions` is off.
 //! - `MUST` honour the `Trace` environment variable (`all`, `short`, or a
 //!   comma-separated tag list such as `lifecycle,grpc`) through
 //!   `Console::DevLog::IsEnabled`.

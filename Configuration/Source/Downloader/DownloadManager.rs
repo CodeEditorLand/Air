@@ -25,8 +25,8 @@
 //!   state; a cancelled transfer removes its `.tmp` file.
 //! - `DownloadFileWithChunks(&self, <Url>, <Destination>, <Checksum>,
 //!   <ChunkSizeMb>) -> Result<DownloadResult>`: for files of at least 50 MiB,
-//!   fetches ranges in parallel and reassembles them; smaller files go
-//!   through `DownloadFile`.
+//!   fetches ranges in parallel and reassembles them; smaller files go through
+//!   `DownloadFile`.
 //! - `MUST NOT` report a failed or unverified download as `Completed`
 //!   (mechanism: `UpdateDownloadStatus(Failed)` on the error branch).
 //! - Refuses a URL whose scheme is not `http`/`https` or that has no host
@@ -37,15 +37,14 @@
 //! - `ValidateDiskSpace` canonicalises the destination path, so with
 //!   `ValidateDiskSpace` enabled a destination that does not exist yet fails
 //!   with `FileSystem`.
-//! - Each `DownloadWithRetry` call builds a fresh circuit breaker, so it
-//!   cannot trip across downloads.
+//! - Each `DownloadWithRetry` call builds a fresh circuit breaker, so it cannot
+//!   trip across downloads.
 //! - `ProcessQueue` spawns `DownloadFileWithConfig`, which generates its own
 //!   download id, so the queued id is not the one used for status updates.
 //! - `StartBackgroundTasks` returns the loop's `JoinHandle`, but
 //!   `StopBackgroundTasks` does not stop the loop: it cancels `Downloading`
 //!   entries and marks the `downloader` service `Stopped`.
-//! - No progress callbacks are invoked; progress is stored on
-//!   `DownloadStatus`.
+//! - No progress callbacks are invoked; progress is stored on `DownloadStatus`.
 //! - `SetMaxConcurrentDownloads` clamps to `[1, 20]` and `SetBandwidthLimit`
 //!   clamps to `[1, 1000]` MB/s.
 //! - Localhost and private-range hosts are rejected only in release builds;

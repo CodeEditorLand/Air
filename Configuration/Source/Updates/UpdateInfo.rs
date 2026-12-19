@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: serializable data struct only; `UpdateManager`
-//!   owns verification and installation.
+//! - Nothing at this level: serializable data struct only; `UpdateManager` owns
+//!   verification and installation.
 
 use std::collections::HashMap;
 

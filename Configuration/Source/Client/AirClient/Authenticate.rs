@@ -36,7 +36,8 @@ impl AirClient {
 	///
 	/// - [`AirError::Network`] when the client is not initialised or the RPC
 	///   fails.
-	/// - [`AirError::Authentication`] when the daemon reports `success == false`.
+	/// - [`AirError::Authentication`] when the daemon reports `success ==
+	///   false`.
 	///
 	/// # Returns
 	///

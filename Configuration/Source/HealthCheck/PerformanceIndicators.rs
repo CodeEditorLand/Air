@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Nothing in Air computes these values; callers supply the measurements
-//!   and `HealthCheckResponse::new` fills the default.
+//! - Nothing in Air computes these values; callers supply the measurements and
+//!   `HealthCheckResponse::new` fills the default.
 //! - `BottleneckService` is left to the caller; nothing decides it here.
 
 use serde::{Deserialize, Serialize};

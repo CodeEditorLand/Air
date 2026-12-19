@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Authenticate(<Username>, <Password>, <Provider>) -> Result<String, AirError>`:
-//!   generates a request id and authenticates the user against the named
-//!   provider (`github`, `gitlab`, `microsoft`, ...), returning the session
-//!   token.
+//! - `Authenticate(<Username>, <Password>, <Provider>) -> Result<String,
+//!   AirError>`: generates a request id and authenticates the user against the
+//!   named provider (`github`, `gitlab`, `microsoft`, ...), returning the
+//!   session token.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits

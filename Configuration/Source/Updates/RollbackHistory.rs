@@ -8,8 +8,8 @@
 //! ## Limits
 //!
 //! - Nothing at this level: serializable data struct only; the cap is not
-//!   enforced here; `UpdateManager` trims old entries and removes their
-//!   backup directories.
+//!   enforced here; `UpdateManager` trims old entries and removes their backup
+//!   directories.
 
 use serde::{Deserialize, Serialize};
 

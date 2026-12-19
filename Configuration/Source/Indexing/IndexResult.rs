@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { files_indexed, total_size, duration_seconds,
-//!   symbols_extracted, files_with_errors }`: the counters of one indexing
-//!   run, including the number of files that failed.
+//! - `Struct { files_indexed, total_size, duration_seconds, symbols_extracted,
+//!   files_with_errors }`: the counters of one indexing run, including the
+//!   number of files that failed.
 //!
 //! ## Limits
 //!
-//! - A plain record: it measures nothing itself and does not distinguish
-//!   which files failed; `FileIndexer::IndexDirectory` fills the fields.
+//! - A plain record: it measures nothing itself and does not distinguish which
+//!   files failed; `FileIndexer::IndexDirectory` fills the fields.
 
 pub mod Statistics {
 	//! # Indexing::IndexResult::Statistics: the index's summary
