@@ -1,20 +1,23 @@
-//! # crate::CLI::CommandTypes::Enum: Verbosity level for diagnostic operations.
+//! # CLI::CommandTypes::DiagnosticLevel: verbosity for diagnostics
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Verbosity level for diagnostic operations.
+//! - `Enum { Basic, Extended, Full }`: the closed set of diagnostic verbosity
+//!   levels, ordered from least to most detail.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no parsing or ordering logic; `CLIParser` maps flags to variants.
 
 /// Verbosity level for diagnostic operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+	/// Basic diagnostics.
 	Basic,
 
+	/// Extended diagnostics.
 	Extended,
 
+	/// Full diagnostics.
 	Full,
 }

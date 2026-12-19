@@ -1,18 +1,20 @@
-//! # crate::CLI::CommandTypes::Enum: Minimum privilege required to execute a command.
+//! # CLI::CommandTypes::PermissionLevel: minimum privilege for a command
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Minimum privilege required to execute a command.
+//! - `Enum { User, Admin }`: the two privilege levels a command can require.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no enforcement: `CLIHandler::CheckPermission` only logs a warning
+//!   for `Admin` and still allows the command.
 
 /// Minimum privilege required to execute a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+	/// Ordinary user privileges.
 	User,
 
+	/// Elevated administrator privileges.
 	Admin,
 }

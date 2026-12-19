@@ -1,19 +1,20 @@
-//! # Air::Assembly: the Air Element's Composite assembly
+//! # Assembly: the Air Element's Composite assembly
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The `Composite::Assembly` for Air: the materials it implements and the
-//! provider keys it requires and provides.
+//! - `Connective::Element_Assembly! { Name: "Air", Materials: [...], Requires:
+//!   ["clock", "socket"], Provides: ["daemon"] }`: declares the eight
+//!   materials Air implements and the provider keys it requires and provides.
+//! - `MUST` give every material a name, a Division, an Operation and a
+//!   non-empty input/output pair; `MUST NOT` duplicate a material key
+//!   (mechanism: macro expansion at compile time).
+//! - Refuses a material whose Operation is outside its Division (mechanism:
+//!   macro expansion at compile time).
 //!
-//! ## Why it exists
+//! ## Limits
 //!
-//! Every Element is an assembly over Materials. Naming them here lets the
-//! backplane fold Air into the same graph as every other Element.
-//!
-//! ## What it refuses
-//!
-//! - A material whose Operation is outside its Division.
-//! - An assembly with an unnamed material or a duplicate key.
+//! - Declaration only: the macro records the assembly; it starts nothing and
+//!   checks no runtime capability.
 
 Connective::Element_Assembly! {
 	Name: "Air",

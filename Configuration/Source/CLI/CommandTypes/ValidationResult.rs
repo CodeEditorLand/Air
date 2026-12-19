@@ -1,18 +1,20 @@
-//! # crate::CLI::CommandTypes::Enum: Result of argument validation for a parsed command.
+//! # CLI::CommandTypes::ValidationResult: parsed-command validation outcome
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Result of argument validation for a parsed command.
+//! - `Enum { Valid, Invalid(String) }`: whether a parsed command is valid, with
+//!   the reason when it is not.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no validation logic; the parser and handler produce the outcome.
 
 /// Result of argument validation for a parsed command.
 #[derive(Debug, Clone)]
 pub enum Enum {
+	/// Arguments are valid.
 	Valid,
 
+	/// Arguments are invalid with the given reason.
 	Invalid(String),
 }

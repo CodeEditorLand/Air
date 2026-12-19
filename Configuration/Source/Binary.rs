@@ -1,18 +1,46 @@
 //! # Air::Binary: Air daemon entry point
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Entry point of the Air background daemon: hosts the Vine gRPC server on port
-//! 50053 (Cocoon 50052), serves authentication/token and crypto signing, update
-//! checking/download/install, resumable downloads, background file indexing and
-//! resource monitoring; coordinates with Mountain over gRPC and shuts down via
-//! SIGTERM/SIGINT (stop accepting, drain in-flight with timeout, stop services,
-//! release daemon lock, log statistics, exit).
+//! - `main() -> Result<(), Box<dyn std::error::Error + Send + Sync>>`: runs
+//!   `Main` on the Tokio runtime.
+//! - `Main()`: initialises telemetry and logging, validates the environment,
+//!   parses arguments, loads configuration under a 10 s timeout, acquires the
+//!   daemon lock, initialises application state and the authentication, update,
+//!   download and indexing services under timeouts, registers health checks,
+//!   serves the Vine gRPC API on `DefaultBindAddress` (port 50053; Cocoon port
+//!   50052 is only printed), spawns connection and health monitors, then waits
+//!   for SIGINT/SIGTERM and stops the server with a 30 s timeout, aborts
+//!   background tasks, stops services, logs statistics and releases the lock.
+//! - `ParseArguments()`: returns `(config_path, bind_address,
+//!   Option<Command>)`; refuses more than 1024 arguments, arguments longer than
+//!   4096 bytes, a `--config` path containing `..` or NUL, and a `--bind`
+//!   address that is empty, longer than 256 bytes or contains NUL (mechanism:
+//!   message plus `std::process::exit(1)`).
+//! - `HandleCommand(Command) -> Result<(), Box<dyn std::error::Error>>`:
+//!   validates the command, executes `Help` and `Version`, and runs basic
+//!   status/metrics/diagnostics checks; the other subcommands print guidance
+//!   and return an error until gRPC client integration exists (mechanism:
+//!   `Result`).
+//! - `AttemptDaemonConnectionWithRetry(max_retries, initial_delay_ms)`: tries a
+//!   5 s-timeout TCP connect to `DefaultBindAddress` up to `max_retries + 1`
+//!   times with exponential backoff; refuses with `Err` when all attempts fail
+//!   (mechanism: `Result`).
+//! - `HandleMetricsRequest() -> String`: exports `Metrics::GetMetrics` output
+//!   with `catch_unwind`, returning a `# ERROR:` line on failure or output
+//!   larger than 10 MB.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Input validation, timeouts, circuit breakers and retries guard public
-//!   functions; fatal startup errors end the process with a logged cause.
+//! - No circuit breakers: retry applies only to the daemon connection check.
+//! - Most CLI subcommands (`status`, `restart`, `config`, `metrics`, `logs`,
+//!   `debug`) are not wired to gRPC yet; they print guidance and many return
+//!   `Err` after a basic TCP reachability check.
+//! - `ValidateConfiguration` only logs and always returns `Ok(())`;
+//!   `ValidateEnvironment` rejects an empty `HOME` when set and requires `/tmp`
+//!   to be writable.
+//! - `HandleMetricsRequest` is not called from `Main` and no `/metrics`
+//!   endpoint is started here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -144,15 +172,12 @@ async fn WaitForShutdownSignal() {
 	);
 }
 
-/// Initialize logging based on environment variables
+/// Initialize logging based on environment variables.
 ///
-/// Sets up structured logging with support for JSON output (useful for
-/// production) and file-based logging (useful for debugging). Environment
-/// variables:
-///
-/// - `AIR_LOG_JSON`: "true" enables JSON formatted output
-/// - `AIR_LOG_LEVEL`: Set logging level (debug, info, warn, error)
-/// - `AIR_LOG_FILE`: Path to log file (optional)
+/// Reads `AIR_LOG_JSON` (case-insensitive `true`/`false`) and `AIR_LOG_FILE`
+/// (used only when non-empty and its parent directory exists), then installs
+/// the structured logger through `Logging::ContextLogger::InitializeLogger`.
+/// `AIR_LOG_LEVEL` is consumed by the logger.
 ///
 /// # FUTURE Enhancements
 /// - Add log rotation support
@@ -244,21 +269,20 @@ fn InitializeLogging() {
 	}
 }
 
-/// Parse command line arguments into daemon config or CLI command
+/// Parse command line arguments into daemon config or a CLI command.
 ///
-/// Handles two modes of operation:
-/// 1. CLI mode: Execute commands like `status`, `restart`, `config`, etc.
-/// 2. Daemon mode: Start the background service with optional config/bind args
+/// Handles two modes:
+/// 1. CLI mode: `status`, `restart`, `config`, `metrics`, `logs`, `debug`,
+///    `help` and `version` are parsed with `CLIParser`.
+/// 2. Daemon mode: `--config`/`-c` and `--bind`/`-b` set the config path and
+///    bind address.
 ///
-/// # Arguments
-///
-/// Returns a tuple of (config_path, bind_address, optional_command)
-/// - If `command` is Some, daemon startup should be skipped
-/// - Otherwise, start daemon with provided config path and bind address
+/// Returns `(config_path, bind_address, optional_command)`. Exits the process
+/// with status 1 when arguments exceed 1024 entries or 4096 bytes, when
+/// `--config` has no value or contains `..`/NUL, when `--bind` has no value
+/// or is empty/too long/contains NUL, or when CLI parsing fails.
 ///
 /// # FUTURE Enhancements
-/// - Add validation for bind address format
-/// - Add validation for config file exists/readable
 /// - Support `--validate-config` flag to check config without starting
 /// - Add `--daemon` flag to force daemon mode with CLI commands
 /// - Make flags case-insensitive
@@ -266,14 +290,14 @@ fn ParseArguments() -> (Option<String>, Option<String>, Option<Command>) {
 	// Defensive: Ensure args collection is not extremely large
 	let args:Vec<String> = std::env::args().collect();
 
-	// Safety: Limit argument length to prevent potential DoS
+	// Reject too many arguments.
 	if args.len() > 1024 {
 		eprintln!("[ERROR] Too many command line arguments (max: 1024)");
 
 		std::process::exit(1);
 	}
 
-	// Safety: Validate each argument length
+	// Reject overlong arguments.
 	for (i, arg) in args.iter().enumerate() {
 		if arg.len() > 4096 {
 			eprintln!(
@@ -409,28 +433,18 @@ fn ParseArguments() -> (Option<String>, Option<String>, Option<Command>) {
 	(config_path, bind_address, None)
 }
 
-/// Handle CLI commands with comprehensive implementation
+/// Handle CLI commands and print their output.
 ///
-/// Executes user commands against the Air daemon. Most commands require
-/// connecting to the running daemon via gRPC. Commands that don't require
-/// a running daemon (like `version`) execute immediately.
+/// `Help` and `Version` succeed immediately; `Status`, `Metrics` and
+/// `Debug::Diagnostics` run a basic TCP reachability check and print guidance;
+/// `Restart`, every `Config` subcommand, `Logs` and the other `Debug`
+/// subcommands return an error until gRPC integration exists.
 ///
 /// # Errors
 ///
-/// Returns errors when:
-/// - Daemon connection fails (for commands requiring daemon)
-/// - Command parameters are invalid
-/// - Daemon returns an error response
-/// - I/O operations fail
-///
-/// # FUTURE Enhancements
-/// - Implement actual daemon connection via gRPC
-/// - Add command timeout (default: 30s, configurable)
-/// - Implement graceful degradation for partial failures
-/// - Add retry logic for transient failures
-/// - Add command history/log
-/// - Implement interactive mode
-/// - Add tab-completion support
+/// Returns an error when validation fails, the daemon is unreachable for a
+/// command that checks it, a parameter exceeds its bound, or the subcommand is
+/// not implemented.
 async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	// Validate command parameters before execution
 	let validation_result = ValidateCommand(&cmd);
@@ -1559,7 +1573,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	}
 }
 
-/// Validate command parameters to prevent invalid inputs
+/// Validate command parameters before execution.
+///
+/// Only checks the optional `Help` command name length (max 128 characters);
+/// every other command passes unchanged.
+///
+/// # Errors
+///
+/// Returns an error string when the `Help` command name is longer than 128
+/// characters.
 ///
 /// # FUTURE Enhancements
 /// - Add timeout parameter validation
@@ -1587,28 +1609,16 @@ fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	Ok(())
 }
 
-/// Attempt to connect to the running daemon
+/// Attempt to connect to the running daemon with retry logic.
 ///
-/// Creates a basic TCP connection to check if the daemon is running.
-/// Performs a simplified status check for pre-implementation readiness.
+/// Creates a TCP connection to `DefaultBindAddress` with a 5 s timeout per
+/// attempt, retrying up to `max_retries` times with exponential backoff
+/// starting at `initial_delay_ms`.
 ///
-/// # FUTURE Enhancements
-/// - Implement proper gRPC client connection
-/// - Add connection timeout configuration
-/// - Implement connection pooling
-/// - Add authentication
-/// Attempt to connect to the running daemon with retry logic
+/// # Errors
 ///
-/// Creates a basic TCP connection to check if the daemon is running.
-/// Implements exponential backoff retry for resilience.
-///
-/// # Arguments
-/// * `max_retries` - Maximum number of retry attempts (default: 3)
-/// * `initial_delay_ms` - Initial delay in milliseconds before first retry
-///   (default: 500)
-///
-/// # Returns
-/// Result<(), String> - Ok if connection successful, Err with message if failed
+/// Returns an error string after `max_retries + 1` failed or timed-out
+/// attempts.
 async fn AttemptDaemonConnectionWithRetry(
 	max_retries:usize,
 
@@ -1690,26 +1700,17 @@ async fn AttemptDaemonConnectionWithRetry(
 	Err(format!("Failed to connect after {} attempts", max_retries + 1))
 }
 
-/// Attempt to connect to the running daemon (simple version with default retry)
-///
-/// Main entry point that uses default retry settings.
-/// For more control, use AttemptDaemonConnectionWithRetry directly.
+/// Attempt to connect to the running daemon with 3 retries and a 500 ms
+/// initial delay.
 async fn AttemptDaemonConnection() -> Result<(), String> {
 	// Default: 3 retries with 500ms initial delay
 	AttemptDaemonConnectionWithRetry(3, 500).await
 }
 
-/// Handler for /metrics endpoint - returns Prometheus format metrics
+/// Export the collector's metrics in Prometheus text format.
 ///
-/// Exports all collected metrics in Prometheus text format for scraping
-/// by monitoring systems like Prometheus, Grafana, or custom dashboards.
-///
-/// Metrics include:
-/// - Request counters (total, successful, failed)
-/// - Response times (histogram)
-/// - Resource usage (memory, CPU)
-/// - Connection counts
-/// - Background task status
+/// Wraps `ExportMetrics` in `catch_unwind` and returns a `# ERROR:` line when
+/// export fails, panics or exceeds 10 MB. Not wired to an HTTP endpoint.
 ///
 /// # FUTURE Enhancements
 /// - Add timeout for metrics export (should not block daemon)
@@ -1769,33 +1770,22 @@ fn HandleMetricsRequest() -> String {
 // Main Application Entry Point
 // =============================================================================
 
-/// The main asynchronous function that sets up and runs the Air daemon
+/// Run the Air daemon.
 ///
-/// Primary entry point for the Air background service. It
-/// coordinates all initialization, starts the gRPC server, manages the daemon
-/// lifecycle, and handles graceful shutdown.
+/// Initialises telemetry, logging and observability, validates the
+/// environment, parses arguments (CLI commands exit the process), loads and
+/// validates configuration under a 10 s timeout, acquires the daemon lock,
+/// initialises health, application state and the core services, registers
+/// health checks, starts the Vine gRPC server on `DefaultBindAddress`, spawns
+/// connection and health monitors, then waits for SIGINT/SIGTERM and shuts
+/// down.
 ///
-/// # Startup Sequence
+/// # Errors
 ///
-/// 1. Initialize logging and observability (metrics, tracing)
-/// 2. Parse command-line arguments (for CLI commands or daemon config)
-/// 3. Load configuration (with validation)
-/// 4. Acquire daemon lock (ensure single instance)
-/// 5. Initialize application state
-/// 6. Create and register core services
-/// 7. Start gRPC server (Vine protocol)
-/// 8. Start background tasks and monitoring
-/// 9. Wait for shutdown signal
-/// 10. Graceful shutdown sequence
-///
-/// # Defensive Coding
-///
-/// All operations include:
-/// - Input validation and sanitization
-/// - Timeout handling for async operations
-/// - Error recovery and logging
-/// - Resource cleanup on errors
-/// - Panic handling in critical sections
+/// Returns an error when environment validation, configuration loading or
+/// validation, lock acquisition, state or service initialisation, bind
+/// address parsing, or early gRPC server startup fails. The daemon lock is
+/// released before returning on application-state initialisation failure.
 ///
 /// # FUTURE Enhancements
 /// - Implement configuration hot-reload signal handling (SIGHUP)
@@ -2823,7 +2813,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Ok(())
 }
 
-/// Validate the runtime environment before starting the daemon
+/// Validate the runtime environment before starting the daemon.
+///
+/// Rejects an empty `HOME` when the variable is set and checks that `/tmp` is
+/// writable with a temporary probe file.
+///
+/// # Errors
+///
+/// Returns an error string when `HOME` is empty or the `/tmp` probe write
+/// fails.
 ///
 /// # FUTURE Enhancements
 /// - Check disk space availability
@@ -2851,7 +2849,7 @@ async fn ValidateEnvironment() -> Result<(), String> {
 		Err(_) => {},
 	}
 
-	// Verify we can create lock files
+	// Verify /tmp is writable with a probe file.
 	let lock_path = "/tmp/Air-test-lock.tmp";
 
 	if std::fs::write(lock_path, b"test").is_err() {
@@ -2863,21 +2861,18 @@ async fn ValidateEnvironment() -> Result<(), String> {
 	Ok(())
 }
 
-/// Validate critical configuration values
+/// Validate critical configuration values.
 ///
-/// # FUTURE Enhancements
-/// - Add comprehensive configuration validation
-/// - Validate port ranges
-/// - Validate timeout values
-/// - Validate file paths exist or are creatable
-/// - Validate URLs are properly formatted
+/// Performs no checks: it logs that the configuration passed basic validation
+/// and returns `Ok(())`.
 fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
-	// Add configuration validation logic here
+	// No checks are performed; log only.
 	dev_log!("lifecycle", "[Config] Configuration passed basic validation");
 
 	Ok(())
 }
 
+/// Entry point: runs `Main` on the Tokio runtime and propagates its error.
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Main().await

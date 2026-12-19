@@ -1,21 +1,26 @@
-//! # Authentication::Struct: the signing and encryption keys
+//! # Authentication::CryptoKeys: the signing and encryption keys
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the Ed25519 signing key pair and the 32-byte encryption key used by
-//! the authentication service.
+//! - `Struct { SigningKey, EncryptionKey }`: the Ed25519 signing key pair and
+//!   the 32-byte AES-256-GCM encryption key.
+//! - `MUST` keep signing and encryption in separate typed fields: one cannot
+//!   stand in for the other (mechanism: field types).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A key used as the other kind: signing and encryption are separate fields
-//!   with separate types, so one cannot stand in for the other by accident.
+//! - Holds no generation, persistence or zeroization logic; the keys are
+//!   supplied and used by `AuthenticationService`.
+//! - The encryption key is a plain byte array with no protected wrapper.
 
 use ring::signature;
 
-/// Cryptographic keys
+/// Cryptographic keys used by the authentication service.
 #[derive(Debug)]
 pub struct Struct {
+	/// Ed25519 key pair used to sign session tokens.
 	pub SigningKey:ring::signature::Ed25519KeyPair,
 
+	/// 32-byte AES-256-GCM key used to encrypt and decrypt passwords.
 	pub EncryptionKey:[u8; 32],
 }

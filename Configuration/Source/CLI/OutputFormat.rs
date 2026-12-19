@@ -1,20 +1,23 @@
-//! # Air::CLI::OutputFormat: CLI output rendering format
+//! # CLI::OutputFormat: CLI output rendering format
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The enum of CLI output formats: `Plain`, `Table` or `JSON`.
+//! - `Enum { Plain, Table, JSON }`: the closed set of CLI output formats.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
 //! - Nothing at this level: it is a plain enum; the CLI owns rendering each
 //!   format.
 
-/// Output format
+/// Output format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+	/// Unformatted plain text.
 	Plain,
 
+	/// Aligned table output.
 	Table,
 
+	/// JSON output.
 	JSON,
 }

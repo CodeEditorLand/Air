@@ -1,27 +1,33 @@
-//! # ApplicationState::Enum: the kinds of peer Air serves
+//! # ApplicationState::ConnectionType: the kinds of peer Air serves
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! The five peers a connection can belong to: Mountain's main process, a
-//! Mountain worker, Cocoon, Wind, and an external client.
+//! - `Enum { MountainMain, MountainWorker, Cocoon, Wind, External }`: the
+//!   closed set of connection peer kinds.
+//! - `MUST NOT` admit a free-form peer label: a new peer is a new variant
+//!   (mechanism: enum type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A free-form label: the set is closed, so a new peer is a new variant
-//!   rather than a string every reader has to parse and guess at.
+//! - Carries no parsing or display logic; variant names are the only labels.
 
 use serde::{Deserialize, Serialize};
 
-/// Connection type enum
+/// The kind of peer behind a connection.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+	/// Mountain's main process.
 	MountainMain,
 
+	/// A Mountain worker process.
 	MountainWorker,
 
+	/// A Cocoon instance.
 	Cocoon,
 
+	/// A Wind instance.
 	Wind,
 
+	/// An external client.
 	External,
 }

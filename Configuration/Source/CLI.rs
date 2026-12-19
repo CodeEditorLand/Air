@@ -1,33 +1,40 @@
-//! # Air::CLI: the Air daemon command-line interface
+//! # CLI: the Air daemon command-line interface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Air's CLI surface: command parsing/validation, routing, configuration
-//! management, status/health/metrics queries, log viewing, diagnostics,
-//! output formatting (table/plain/JSON), daemon communication and permission
-//! checks; it declares `CLIHandler`, `CLIParser`, `CommandTypes`,
-//! `DaemonClient`, `OutputFormat`, `OutputFormatter` and `ResponseTypes`.
+//! - Declares `CLIHandler`, `CLIParser`, `CommandTypes`, `DaemonClient`,
+//!   `OutputFormat`, `OutputFormatter` and `ResponseTypes`, plus the
+//!   `cfg(test)` `Test` module.
+//! - `MUST` keep every definition in its own child file; this index owns none.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid commands or arguments: reported with a helpful error; admin
-//!   commands require elevated privileges and daemon calls are bounded by
-//!   timeouts.
+//! - Nothing at this level: declaration file; `CLIParser` validates and parses
+//!   arguments, `CLIHandler` dispatches and formats, and `DaemonClient` owns
+//!   the transport.
+//!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Command dispatch handler.
 pub mod CLIHandler;
 
+/// Argument parser and validator.
 pub mod CLIParser;
 
+/// Command and option types.
 pub mod CommandTypes;
 
+/// CLI-to-daemon client.
 pub mod DaemonClient;
 
+/// Output format enum.
 pub mod OutputFormat;
 
+/// Output formatting helpers.
 pub mod OutputFormatter;
 
+/// Daemon response types.
 pub mod ResponseTypes;
 
 #[cfg(test)]

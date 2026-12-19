@@ -1,25 +1,24 @@
 //! # Air::Build: bake the version and compile the gRPC surface
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Reads `Cargo.toml`, emits `CARGO_PKG_VERSION` from the manifest's own
-//! version, and runs `tonic_prost_build` over `Proto/Air.proto` into
-//! `OUT_DIR`, server and client both.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
+//!   through `Connective::Environment::Package_Boilerplate`, declares
+//!   `Proto/Air.proto` as a rerun input, emits the directives, and compiles
+//!   `Proto/Air.proto` into `OUT_DIR` with server and client bindings and
+//!   well-known types enabled.
+//! - `MUST` generate bindings into `OUT_DIR`, never into `Source/`.
+//! - Refuses an unreadable or unparsable `Cargo.toml` and a failed proto
+//!   compilation by propagating the error out of `main` (mechanism: `Result`,
+//!   `?`).
 //!
-//! `OUT_DIR`, not `Source/`: generated code kept in the source tree is derived
-//! output that every non-Cargo tool reads as source, and a `mod` declaration
-//! naming it makes the crate unparseable until a build has run.
+//! ## Limits
 //!
-//! ## What it refuses
-//!
-//! - A silent manifest: an unreadable or unparsable `Cargo.toml` panics with
-//!   the reason, because a binary carrying no version is worse than a failed
-//!   build.
-//! - A stale generated surface: the rerun trigger names the proto, so a changed
-//!   service definition regenerates rather than compiling against the old one.
-//!
-//! The manifest read is `Connective::Environment::Package_Boilerplate`, shared
-//! by every Element build script.
+//! - The manifest read and version emit are delegated to
+//!   `Connective::Environment::Package_Boilerplate`; this file owns only the
+//!   watch, emit and proto compilation.
+//! - No rerun trigger is declared on the generated output; only
+//!   `Proto/Air.proto` triggers regeneration.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -42,6 +41,7 @@
 
 use Connective::Build::Build;
 
+/// Build script entry point: bakes the version and compiles the gRPC surface.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 

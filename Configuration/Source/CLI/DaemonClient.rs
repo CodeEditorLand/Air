@@ -1,15 +1,24 @@
-//! # Air::CLI::DaemonClient: CLI-to-daemon client
+//! # CLI::DaemonClient: CLI-to-daemon client
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Abstracts the IPC connection to a running Air daemon and provides typed
-//! methods for every CLI sub-command; the current implementation returns
-//! mock data while production connects via gRPC or Unix-domain sockets.
+//! - `DaemonClient::new(Address: String) -> Self` and `WithTimeout(Address,
+//!   TimeoutSecs) -> Self`: store the daemon address with a 30 s default or
+//!   custom timeout.
+//! - `Execute*` methods return typed responses for status, restart, config,
+//!   metrics, logs and debug commands; `IsDaemonRunning() -> bool` reports
+//!   daemon availability.
+//! - `MUST` use the `ResponseTypes` structs and the `DiagnosticLevel` enum for
+//!   status, metrics, logs, debug and config-get payloads; restart and config
+//!   set/reload/show/validate return plain string, bool or JSON values.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Nothing at this level: unknown sub-commands and failures surface as
-//!   response errors.
+//! - No IPC is performed: `address` and `timeout` are stored but never used;
+//!   every method returns canned data and `Ok(...)`, and `IsDaemonRunning`
+//!   always returns `true`.
+//! - Service, tail, filter and config-path arguments are mostly ignored by the
+//!   mock responses.
 
 use std::{collections::HashMap, time::Duration};
 
@@ -31,25 +40,27 @@ use super::{
 	},
 };
 
-/// Daemon client for communicating with running Air daemon
+/// Daemon client for communicating with running Air daemon.
 pub struct DaemonClient {
+	/// Target daemon address; stored but not used by the mock methods.
 	address:String,
 
+	/// Connection timeout; stored but not used by the mock methods.
 	timeout:Duration,
 }
 
 impl DaemonClient {
-	/// Create a new daemon client
+	/// Create a new daemon client.
 	pub fn new(address:String) -> Self {
 		Self { address, timeout:Duration::from_secs(30) }
 	}
 
-	/// Create a new daemon client with custom timeout
+	/// Create a new daemon client with custom timeout.
 	pub fn WithTimeout(address:String, timeout_secs:u64) -> Self {
 		Self { address, timeout:Duration::from_secs(timeout_secs) }
 	}
 
-	/// Connect to daemon and execute status command
+	/// Connect to daemon and execute status command.
 	pub fn ExecuteStatus(
 		&self,
 

@@ -1,19 +1,32 @@
 //! # Authentication::AuthenticationService: the authentication lifecycle
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Holds the application state and the map of active sessions, authenticates a
-//! user, and starts and stops the background tasks that keep sessions alive.
+//! - `AuthenticationService::New(AppState: Arc<ApplicationState::Struct>) ->
+//!   Result<Self>`: expands the configured credentials path, loads or creates
+//!   the credentials store, generates an Ed25519 signing key and a 32-byte
+//!   AES-256-GCM encryption key, creates the session map and marks the
+//!   `authentication` service `Running`.
+//! - `AuthenticateUser(Username, Password, Provider) -> Result<String>`:
+//!   refuses empty input, missing or invalid credentials, returns a URL-safe
+//!   base64 token, inserts an expiring session into `Sessions` and updates
+//!   `LastUsed`.
+//! - `StartBackgroundTasks() -> Result<JoinHandle<()>>`: spawns a 300-second
+//!   loop that removes expired or invalid sessions and saves the credentials
+//!   store.
+//! - `MUST` key sessions in `Sessions` by `SessionID` and credentials in
+//!   `CredentialsStore` by `"{Provider}:{Username}"`.
+//! - Refuses credential, crypto, file and serialization failures with
+//!   `AirError::Authentication` (mechanism: `Result`).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An anonymous session: sessions live in a map keyed by id, so a session
-//!   always has an owner key rather than existing as an unnamed value.
-//! - A background task that outlives the service: `StopBackgroundTasks` is the
-//!   explicit counterpart to `StartBackgroundTasks`, so the tasks can be
-//!   stopped instead of being left to the runtime.
-//! - A half-updated session map: it is a concurrent `BBTreeMap`, so a reader
-//!   never observes a map that is part-way through a write.
+//! - `StopBackgroundTasks` only logs; it does not cancel the task spawned by
+//!   `StartBackgroundTasks` (the caller owns the `JoinHandle`).
+//! - Signing and encryption keys are generated in memory and never persisted;
+//!   credentials are stored as plain JSON at `FilePath`.
+//! - `Sessions` is a shared `Arc<BBTreeMap>`; no transaction spans sessions and
+//!   credentials.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -56,7 +69,13 @@ pub struct AuthenticationService {
 }
 
 impl AuthenticationService {
-	/// Create a new authentication service
+	/// Create a new authentication service.
+	///
+	/// # Errors
+	///
+	/// Returns the error from credentials path expansion, or
+	/// `AirError::Authentication` when the credentials file cannot be read or
+	/// parsed, key generation fails, or the service status update fails.
 	pub async fn New(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
@@ -98,7 +117,12 @@ impl AuthenticationService {
 		Ok(Service)
 	}
 
-	/// Authenticate a user
+	/// Authenticate a user and return a signed session token.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Authentication` for empty input, missing or invalid
+	/// credentials, a wrong password, or token generation failure.
 	pub async fn AuthenticateUser(
 		&self,
 
@@ -180,8 +204,7 @@ impl AuthenticationService {
 
 				A!(Guard(Credentials.IsValid, Invalid));
 
-				// Verify password (in a real implementation, this would decrypt
-				// and verify) For now, we'll use a simple approach
+				// Decrypt the stored password and compare it in plaintext.
 				let DecryptedPassword = self
 					.DecryptPassword(&Credentials.EncryptedPassword)
 					.await?;
@@ -480,7 +503,12 @@ impl AuthenticationService {
 		Ok(CryptoKeys { EncryptionKey, SigningKey })
 	}
 
-	/// Start background tasks
+	/// Start background tasks.
+	///
+	/// # Errors
+	///
+	/// Currently always returns `Ok`; the spawned task is detached and its
+	/// `JoinHandle` is returned to the caller.
 	pub async fn StartBackgroundTasks(
 		&self,
 	) -> Result<tokio::task::JoinHandle<()>> {
@@ -548,9 +576,11 @@ impl AuthenticationService {
 		self.SaveCredentialsStore(&CredentialsStore).await
 	}
 
-	/// Stop background tasks
+	/// Stop background tasks.
+	///
+	/// Logs the shutdown request only; the task spawned by
+	/// `StartBackgroundTasks` is not cancelled here.
 	pub async fn StopBackgroundTasks(&self) {
-		// Implementation for graceful shutdown
 		dev_log!("lifecycle", "[Authentication] Stopping background tasks");
 	}
 }

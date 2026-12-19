@@ -1,65 +1,88 @@
 //! # Authentication::AuthSession: one authenticated session
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A session's identifier, user, provider, token and validity window.
+//! - `Struct { SessionID, UserID, Provider, Token, CreatedAt, ExpiresAt,
+//!   IsValid }`: a session's identity, provider, token and validity window.
+//! - `Credentials::Struct { UserID, Provider, EncryptedPassword, LastUsed,
+//!   IsValid }`: the stored credential record for one user.
+//! - `MUST NOT` treat `IsValid` as clock-derived: it is a stored flag
+//!   (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unbounded session: `ExpiresAt` is part of the record, so a session
-//!   always carries the moment it stops being valid.
-//! - A guessed validity: `IsValid` is stored, not inferred from the clock here.
+//! - Does not validate expiry or token signatures: `IsValid` and `ExpiresAt`
+//!   are data; `AuthenticationService` owns cleanup and checks.
+//! - The inline `Credentials` module makes this file hold two definitions.
+//! - Serde keys `SessionId` and `UserId` are external wire names.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
+/// Stored user credential records.
 pub mod Credentials {
-	//! # AuthSession::Credentials: stored user credentials
+	//! # Authentication::AuthSession::Credentials: stored user credentials
 	//!
-	//! ## What this is
+	//! ## Contract
 	//!
-	//! A user's provider, encrypted password, last use and validity.
+	//! - `Struct { UserID, Provider, EncryptedPassword, LastUsed, IsValid }`:
+	//!   one user's provider, encrypted password, last-use time and validity.
+	//! - `MUST` store ciphertext in `EncryptedPassword`; `MUST NOT` treat the
+	//!   field as a plaintext secret.
 	//!
-	//! ## What it refuses
+	//! ## Limits
 	//!
-	//! - A plaintext password: the field is `EncryptedPassword`, so nothing
-	//!   here can carry a readable secret.
-	//! - A silent staleness: `LastUsed` and `IsValid` travel with the
-	//!   credential, so a reader can tell whether it is still usable.
+	//! - Does not encrypt, decrypt or verify anything: the field type is
+	//!   `String`, so encryption is enforced only by the writer.
+	//! - Serde key `UserId` is an external wire name.
 
 	use chrono::{DateTime, Utc};
 	use serde::{Deserialize, Serialize};
 
+	/// A user's stored credential record.
 	#[derive(Debug, Clone, Serialize, Deserialize)]
 	pub struct Struct {
+		/// Identifier of the user.
 		#[serde(rename = "UserId")]
 		pub UserID:String,
 
+		/// Authentication provider name.
 		pub Provider:String,
 
+		/// Ciphertext of the user's password.
 		pub EncryptedPassword:String,
 
+		/// Timestamp of the last successful use.
 		pub LastUsed:DateTime<Utc>,
 
+		/// Whether the credential may still be used.
 		pub IsValid:bool,
 	}
 }
 
+/// An authenticated session record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Identifier of the session.
 	#[serde(rename = "SessionId")]
 	pub SessionID:String,
 
+	/// Identifier of the owning user.
 	#[serde(rename = "UserId")]
 	pub UserID:String,
 
+	/// Authentication provider name.
 	pub Provider:String,
 
+	/// Session token issued to the client.
 	pub Token:String,
 
+	/// Timestamp when the session was created.
 	pub CreatedAt:DateTime<Utc>,
 
+	/// Timestamp when the session stops being valid.
 	pub ExpiresAt:DateTime<Utc>,
 
+	/// Stored validity flag.
 	pub IsValid:bool,
 }

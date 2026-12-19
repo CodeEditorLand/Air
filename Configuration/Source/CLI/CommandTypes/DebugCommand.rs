@@ -1,24 +1,48 @@
-//! # crate::CLI::CommandTypes::Enum: Debug and diagnostic sub-commands.
+//! # CLI::CommandTypes::DebugCommand: debug and diagnostic sub-commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Debug and diagnostic sub-commands.
+//! - `Enum { DumpState, DumpConnections, HealthCheck, Diagnostics }`: the debug
+//!   sub-commands with their inline service, json, format, verbose and
+//!   `DiagnosticLevel` fields.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no parsing or execution logic: `CLIParser` builds it and
+//!   `CLIHandler` dispatches it.
 
 use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
 
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
 pub enum Enum {
-	DumpState { service:Option<String>, json:bool },
+	/// Dump daemon or service state.
+	DumpState {
+		/// Optional service name to dump.
+		service:Option<String>,
 
-	DumpConnections { format:Option<String> },
+		/// Emit JSON output.
+		json:bool,
+	},
 
-	HealthCheck { verbose:bool, service:Option<String> },
+	/// Dump active connections.
+	DumpConnections {
+		/// Optional output format name.
+		format:Option<String>,
+	},
 
-	Diagnostics { level:DiagnosticLevel },
+	/// Run a health check.
+	HealthCheck {
+		/// Include verbose detail.
+		verbose:bool,
+
+		/// Optional service name to check.
+		service:Option<String>,
+	},
+
+	/// Run diagnostics at the given level.
+	Diagnostics {
+		/// Verbosity level for the diagnostics.
+		level:DiagnosticLevel,
+	},
 }

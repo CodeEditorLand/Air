@@ -1,14 +1,17 @@
-//! # Authentication::Struct: the stored credentials
+//! # Authentication::CredentialsStore: the stored credentials
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! A map of credentials keyed by owner, together with the file path the store
-//! is persisted to.
+//! - `Struct { Credentials, FilePath }`: a map of credentials keyed by owner
+//!   string and the file path used for persistence.
+//! - `MUST` key every credential by an owner string (mechanism: `HashMap` key
+//!   type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unowned credential: every entry is keyed by a string, so a credential
-//!   cannot be stored without naming who it belongs to.
+//! - Does not read, write or lock `FilePath`; persistence is performed by
+//!   `AuthenticationService`.
+//! - Does not reject an empty owner key or validate the stored records.
 
 use std::collections::HashMap;
 
@@ -16,10 +19,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::Authentication::AuthSession::{self, Credentials};
 
-/// Credentials storage
+/// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+	/// Stored credentials keyed by owner identifier.
 	pub Credentials:HashMap<String, AuthSession::Credentials::Struct>,
 
+	/// Path the credentials store is persisted to.
 	pub FilePath:String,
 }

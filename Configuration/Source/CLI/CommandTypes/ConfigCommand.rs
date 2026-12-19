@@ -1,24 +1,48 @@
-//! # crate::CLI::CommandTypes::Enum: Configuration management sub-commands.
+//! # CLI::CommandTypes::ConfigCommand: configuration management sub-commands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Configuration management sub-commands.
+//! - `Enum { Get, Set, Reload, Show, Validate }`: the configuration
+//!   sub-commands with their inline key, value, validate, json and path fields.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A second home: this definition lives in this file alone, so it cannot
-//!   drift from a copy elsewhere in the module.
+//! - Carries no parsing or execution logic: `CLIParser` builds it and
+//!   `CLIHandler` dispatches it.
 
 /// Configuration management sub-commands.
 #[derive(Debug, Clone)]
 pub enum Enum {
-	Get { key:String },
+	/// Read one configuration key.
+	Get {
+		/// Configuration key in dot notation.
+		key:String,
+	},
 
-	Set { key:String, value:String },
+	/// Write one configuration key.
+	Set {
+		/// Configuration key in dot notation.
+		key:String,
 
-	Reload { validate:bool },
+		/// New value for the key.
+		value:String,
+	},
 
-	Show { json:bool },
+	/// Reload configuration from disk.
+	Reload {
+		/// Validate before applying.
+		validate:bool,
+	},
 
-	Validate { path:Option<String> },
+	/// Show the current configuration.
+	Show {
+		/// Emit JSON output.
+		json:bool,
+	},
+
+	/// Validate a configuration file.
+	Validate {
+		/// Optional configuration file path.
+		path:Option<String>,
+	},
 }

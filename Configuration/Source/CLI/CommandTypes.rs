@@ -1,25 +1,31 @@
-//! # crate::CLI::CommandTypes: schema index
+//! # CLI::CommandTypes: schema index
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Declares the children of this module. Every definition lives in its own
-//! file beside this one; the index holds none of them.
+//! - Declares `Command`, `ConfigCommand`, `DebugCommand`, `DiagnosticLevel`,
+//!   `ValidationResult` and `PermissionLevel`.
+//! - `MUST` keep every definition in its own child file; this index owns none.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A definition at the index: each one has its own address, so this file
-//!   cannot become a second home for any of them.
+//! - Nothing at this level: declaration file; each child owns its enum.
 //!
 //! Schema index: `CommandTypes` declares its child modules.
 
+/// Top-level CLI command.
 pub mod Command;
 
+/// Configuration sub-commands.
 pub mod ConfigCommand;
 
+/// Debug sub-commands.
 pub mod DebugCommand;
 
+/// Diagnostic verbosity levels.
 pub mod DiagnosticLevel;
 
+/// Validation outcome.
 pub mod ValidationResult;
 
+/// Command permission levels.
 pub mod PermissionLevel;

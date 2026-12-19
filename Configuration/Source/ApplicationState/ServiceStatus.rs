@@ -1,28 +1,33 @@
-//! # ApplicationState::Enum: where a managed service stands
+//! # ApplicationState::ServiceStatus: where a managed service stands
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Starting, running, stopping, stopped, and the error case, for a service Air
-//! supervises.
+//! - `Enum { Starting, Running, Stopping, Stopped, Error(String) }`: the states
+//!   of a supervised service; `Error` carries the reason.
+//! - `MUST` attach a reason to an error: the `Error` variant holds a `String`
+//!   (mechanism: enum variant).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - An unexplained error: `Error` carries the reason, so a service that
-//!   stopped because it broke is distinguishable from one that stopped on
-//!   purpose.
+//! - Carries no transition validation: any variant may be stored at any time.
 
 use serde::{Deserialize, Serialize};
 
-/// Service status enum
+/// The lifecycle state of a supervised service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+	/// Service is starting up.
 	Starting,
 
+	/// Service is running.
 	Running,
 
+	/// Service is shutting down.
 	Stopping,
 
+	/// Service stopped on purpose.
 	Stopped,
 
+	/// Service stopped with the given error reason.
 	Error(String),
 }

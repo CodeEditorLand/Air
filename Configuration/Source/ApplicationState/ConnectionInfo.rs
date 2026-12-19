@@ -1,37 +1,46 @@
-//! # ApplicationState::Struct: one live connection
+//! # ApplicationState::ConnectionInfo: one live connection
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! What Air knows about a connected client: its identifiers, the protocol
-//! version it speaks, when it last proved it was alive, and which kind of peer
-//! it is.
+//! - `Struct { ConnectionID, ClientID, ClientVersion, ProtocolVersion,
+//!   LastHeartbeat, IsActive, ConnectionType }`: identity, protocol version,
+//!   last heartbeat timestamp and peer kind of a connected client.
+//! - `MUST NOT` claim liveness without its timestamp: `LastHeartbeat` and
+//!   `IsActive` travel in the record (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A liveness claim without evidence: `LastHeartbeat` and `IsActive` travel
-//!   with the record, so a connection cannot be called live without the
-//!   timestamp that justifies it.
+//! - Holds no liveness logic: `IsActive` is a stored flag and nothing here
+//!   refreshes or expires it.
+//! - Serde keys `ConnectionId` and `ClientId` are external wire names.
 
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 
-/// Connection information for Mountain clients
+/// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Daemon-assigned connection identifier.
 	#[serde(rename = "ConnectionId")]
 	pub ConnectionID:String,
 
+	/// Identifier of the client that owns the connection.
 	#[serde(rename = "ClientId")]
 	pub ClientID:String,
 
+	/// Version string reported by the client.
 	pub ClientVersion:String,
 
+	/// Protocol version spoken by the client.
 	pub ProtocolVersion:u32,
 
+	/// Unix timestamp of the last heartbeat.
 	pub LastHeartbeat:u64,
 
+	/// Whether the connection is currently considered active.
 	pub IsActive:bool,
 
+	/// Kind of peer behind the connection.
 	pub ConnectionType:ConnectionType,
 }

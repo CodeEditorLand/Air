@@ -1,27 +1,35 @@
-//! # ApplicationState::Struct: the daemon's own footprint
+//! # ApplicationState::ResourceUsage: the daemon's own footprint
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Memory, CPU, disk and network figures for the process, with the timestamp of
-//! the sample that produced them.
+//! - `Struct { MemoryUsageMb, CPUUsagePercent, DiskUsageMb, NetworkUsageMbps,
+//!   LastUpdated }`: memory, CPU, disk and network figures with the sample
+//!   timestamp.
+//! - `MUST NOT` read a figure without its age: `LastUpdated` travels in the
+//!   same struct (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A figure without an age: `LastUpdated` travels with the numbers, so a
-//!   reader can tell how stale a sample is before acting on it.
+//! - Holds no sampling or validation logic: the writer supplies every value and
+//!   nothing here checks units or freshness.
 
 use serde::{Deserialize, Serialize};
 
-/// Resource usage tracking
+/// A resource-usage sample for the daemon process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Memory usage in megabytes.
 	pub MemoryUsageMb:f64,
 
+	/// CPU usage as a percentage.
 	pub CPUUsagePercent:f64,
 
+	/// Disk usage in megabytes.
 	pub DiskUsageMb:f64,
 
+	/// Network usage in megabits per second.
 	pub NetworkUsageMbps:f64,
 
+	/// Unix timestamp of the last update.
 	pub LastUpdated:u64,
 }

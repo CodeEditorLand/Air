@@ -1,13 +1,26 @@
-//! # Air::CLI::CLIParser: CLI argument parsing and validation
+//! # CLI::CLIParser: CLI argument parsing and validation
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Converts raw `Vec<String>` arguments into a typed `Command`, validating
-//! each sub-command's flags and values inline; default timeout 30 s.
+//! - `CLIParser::parse(args: Vec<String>) -> Result<Command, String>`: parses
+//!   `args` (program name first) with the default parser.
+//! - `ParseArgs(&self, args: Vec<String>) -> Result<Command, String>`: strips
+//!   the program name, maps the first token to a command and validates flags
+//!   and values inline; an empty argument list returns `Help { command: None
+//!   }`.
+//! - `MUST` reject unknown commands, unknown flags, missing flag values and
+//!   invalid service names, config keys, values, paths, filters or output
+//!   formats (mechanism: `Result` from `ParseArgs`).
+//! - `MUST` accept `status`, `restart`, `config`, `metrics`, `logs`, `debug`,
+//!   `help`/`-h`/`--help` and `version`/`-v`/`--version`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Invalid flags or values: reported as parse errors rather than guessed.
+//! - `TimeoutSecs` is stored and exposed through `WithTimeout` but parsing
+//!   never enforces a timeout.
+//! - `ParseHelp` returns any first argument without validation; `config
+//!   reload`/`show` and `debug health-check` scan for their flags anywhere in
+//!   the tail.
 
 use super::CommandTypes::{
 	Command::Enum as Command,
@@ -16,24 +29,30 @@ use super::CommandTypes::{
 	DiagnosticLevel::Enum as DiagnosticLevel,
 };
 
-/// CLI arguments parser with validation
+/// CLI arguments parser with validation.
 pub struct CLIParser {
+	/// Stored timeout in seconds; parsing does not apply it.
 	TimeoutSecs:u64,
 }
 
 impl CLIParser {
-	/// Create a new CLI parser with default timeout
+	/// Create a new CLI parser with default timeout.
 	pub fn new() -> Self { Self { TimeoutSecs:30 } }
 
-	/// Create a new CLI parser with custom timeout
+	/// Create a new CLI parser with custom timeout.
 	pub fn WithTimeout(TimeoutSecs:u64) -> Self { Self { TimeoutSecs } }
 
-	/// Parse command line arguments into Command
+	/// Parse command line arguments into Command with the default parser.
 	pub fn parse(args:Vec<String>) -> Result<Command, String> {
 		Self::new().ParseArgs(args)
 	}
 
-	/// Parse command line arguments into Command with timeout setting
+	/// Parse command line arguments into Command; `TimeoutSecs` is not applied.
+	///
+	/// # Errors
+	///
+	/// Returns a message for an unknown command, unknown flag, missing flag
+	/// value or invalid argument value.
 	pub fn ParseArgs(&self, args:Vec<String>) -> Result<Command, String> {
 		// Remove program name
 		let args = if args.is_empty() { vec![] } else { args[1..].to_vec() };

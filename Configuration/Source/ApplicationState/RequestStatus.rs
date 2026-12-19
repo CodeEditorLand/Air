@@ -1,27 +1,34 @@
-//! # ApplicationState::Struct: one in-flight request
+//! # ApplicationState::RequestStatus: one in-flight request
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Tracks a request from the moment it started: which service is handling it,
-//! what state it reached, and how far along it is.
+//! - `Struct { RequestID, Service, StartedAt, Status, Progress }`: identity,
+//!   handling service, start timestamp, current state and optional progress.
+//! - `MUST` keep indeterminate progress as `None`: `Progress` is `Option<f32>`,
+//!   so no percentage has to be invented (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A fabricated progress figure: `Progress` is optional, so an indeterminate
-//!   request reports `None` rather than an invented percentage.
+//! - Does not validate the progress range or state transitions; bounds checking
+//!   is done by the state owner when updating.
 
 use crate::ApplicationState::RequestState::Enum as RequestState;
 
-/// Request status tracking
+/// Status record for a tracked request.
 #[derive(Debug, Clone)]
 pub struct Struct {
+	/// Identifier of the request.
 	pub RequestID:String,
 
+	/// Name of the service handling the request.
 	pub Service:String,
 
+	/// Unix timestamp when the request started.
 	pub StartedAt:u64,
 
+	/// Current lifecycle state.
 	pub Status:RequestState,
 
+	/// Fractional progress in `0.0..=1.0`, or `None` when indeterminate.
 	pub Progress:Option<f32>,
 }

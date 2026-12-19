@@ -1,21 +1,36 @@
 //! # ApplicationState::ApplicationState: Air's shared state
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! Everything the daemon keeps live across handlers: service statuses, active
-//! requests, performance metrics, resource usage, the connection table, and the
-//! background tasks it has spawned - each behind an `Arc` so a handler can
-//! share it without owning it.
+//! - `Struct { Configuration, ServiceStatus, ActiveRequest, Metrics, Resources,
+//!   Connection, BackgroundTask }`: the live daemon state shared through `Arc`;
+//!   maps are `BBTreeMap`, metrics and resources are `RwLock`-guarded, and
+//!   background handles sit behind a `Mutex<Vec<...>>`.
+//! - `New(Configuration: Arc<AirConfig>) -> Result<Self>`: seeds zeroed metrics
+//!   and resources, empty maps and the six service names in `Starting` state.
+//! - `RegisterConnection`: refuses empty IDs, protocol version 0, duplicate
+//!   connection IDs and more than 10 Mountain connections per client
+//!   (mechanism: `Result`, `AirError::Configuration`/`ResourceLimit`).
+//! - `UpdateHeartbeat`, `RemoveConnection`, `UpdateRequestStatus`,
+//!   `UpdateServiceStatus`, `UpdateConfiguration` and `SetResourceLimits`
+//!   refuse empty required strings and out-of-range values (mechanism:
+//!   `Result`, `AirError::Configuration`/`ResourceLimit`).
+//! - `StopAllBackgroundTasks`: aborts and drains every stored `JoinHandle`;
+//!   `RegisterBackgroundTask` stores handles so they can be aborted.
+//! - `MUST` advance request counters only in `UpdateMetrics`; the counters
+//!   start at zero.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A torn read: each map is a concurrent `BBTreeMap` and each record sits
-//!   behind one lock, so a reader sees a consistent view of that collection
-//!   rather than a half-applied update.
-//! - An unowned task: spawned handles are held in `BackgroundTask`, so a
-//!   long-running loop is not dropped - and therefore cancelled - by accident.
-//! - A fabricated metric: the counters start at zero and are only advanced by
-//!   the paths that observed the event.
+//! - No cross-map transaction: a reader scanning one map sees a consistent map,
+//!   not a snapshot across maps.
+//! - `GetNextMountainConnection` returns the first active Mountain entry, not a
+//!   round-robin choice.
+//! - `UpdateConfiguration` only validates and logs; it does not write
+//!   configuration. `SetResourceLimits` only validates and logs, and
+//!   `CheckResourceLimits` always returns `Ok(false)`.
+//! - `UpdateResourceUsage` samples memory and CPU only (CPU sampling sleeps one
+//!   second) and leaves disk and network figures unchanged.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -122,8 +137,15 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Register a new connection with comprehensive validation
-	/// Supports connection pooling for Mountain clients
+	/// Register a new connection after validating its IDs and protocol version.
+	///
+	/// Enforces a limit of 10 Mountain connections per client.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty connection or client ID,
+	/// protocol version 0 or a duplicate connection ID, and
+	/// `AirError::ResourceLimit` when a Mountain client exceeds 10 connections.
 	pub async fn RegisterConnection(
 		&self,
 
@@ -166,7 +188,7 @@ impl Struct {
 			)));
 		}
 
-		// Implement connection pooling for Mountain clients
+		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
@@ -221,8 +243,12 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update connection heartbeat with validation
-	/// Validates heartbeat timing and connection state
+	/// Update a connection heartbeat and log a warning for gaps over 120 s.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty connection ID and
+	/// `AirError::Internal` when the connection is unknown.
 	pub async fn UpdateHeartbeat(&self, ConnectionID:&str) -> Result<()> {
 		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
@@ -271,8 +297,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Remove connection with proper cleanup and validation
-	/// Ensures all resources associated with the connection are cleaned up
+	/// Remove a connection and log the removal.
+	///
+	/// An unknown connection ID logs a warning and still returns `Ok(())`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty connection ID.
 	pub async fn RemoveConnection(&self, ConnectionID:&str) -> Result<()> {
 		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
@@ -290,11 +321,8 @@ impl Struct {
 					Connection.ConnectionType
 				);
 
-				// Clean up any resources associated with this connection
-				// Note: The Connection struct would contain references to
-				// resources that need cleanup such as file handles, pending
-				// requests, etc. These would be released via Drop trait
-				// implementation or explicit cleanup methods as needed.
+				// ConnectionInfo holds only plain data; dropping the map
+				// entry is the cleanup.
 			},
 
 			None => {
@@ -309,7 +337,7 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Get active connection count with optional filtering by type
+	/// Count active connections.
 	pub async fn GetActiveConnectionCount(&self) -> usize {
 		let mut Count = 0usize;
 
@@ -343,7 +371,7 @@ impl Struct {
 		Count
 	}
 
-	/// Get connections by type
+	/// Get connections by type, including inactive entries.
 	pub async fn GetConnectionsByType(
 		&self,
 
@@ -356,8 +384,14 @@ impl Struct {
 			.collect()
 	}
 
-	/// Get connection for load balancing from Mountain pool
-	/// Implements simple round-robin selection for connection pooling
+	/// Get the first active Mountain connection.
+	///
+	/// Returns the first matching entry rather than a round-robin choice.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::ServiceUnavailable` when no active Mountain
+	/// connection exists.
 	pub async fn GetNextMountainConnection(&self) -> Result<ConnectionInfo> {
 		let MountainConnection:Vec<ConnectionInfo> = self
 			.Connection
@@ -378,19 +412,18 @@ impl Struct {
 			));
 		}
 
-		// Simple round-robin selection - in production, consider:
-		// - Connection load metrics
-		// - Connection latency
-		// - Connection health status
-		// - Least busy connection strategy
+		// Selects the first active Mountain connection; no round-robin state
+		// is kept. Load, latency, health and least-busy strategies are not
+		// implemented.
 		let Selected = MountainConnection[0].clone();
 
 		Ok(Selected)
 	}
 
-	/// Clean up stale connections with comprehensive tracking
-	/// Removes connections that haven't sent a heartbeat within the timeout
-	/// period
+	/// Clean up stale connections and return how many were removed.
+	///
+	/// Removes connections whose last heartbeat is older than
+	/// `TimeoutSeconds` seconds.
 	pub async fn CleanupStaleConnections(
 		&self,
 
@@ -473,7 +506,7 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Stop all background tasks with graceful shutdown
+	/// Abort and drain all registered background tasks.
 	pub async fn StopAllBackgroundTasks(&self) -> Result<()> {
 		let mut BackgroundTask = self.BackgroundTask.lock().await;
 
@@ -491,7 +524,11 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update service status with validation
+	/// Update service status after validating the service name.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty service name.
 	pub async fn UpdateServiceStatus(
 		&self,
 
@@ -535,7 +572,12 @@ impl Struct {
 		self.ServiceStatus.range_cloned::<String, _>(..).collect()
 	}
 
-	/// Register a new request with validation
+	/// Register a new request in `Pending` state after validating its IDs.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty request ID or service
+	/// name, or a duplicate request ID.
 	pub async fn RegisterRequest(
 		&self,
 
@@ -579,7 +621,13 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update request status with validation
+	/// Update a request's state and optional progress.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty request ID or a progress
+	/// value outside `0.0..=1.0`, and `AirError::Internal` for an unknown
+	/// request ID.
 	pub async fn UpdateRequestStatus(
 		&self,
 
@@ -624,7 +672,11 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Remove completed request with validation
+	/// Remove a tracked request.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty request ID.
 	pub async fn RemoveRequest(&self, RequestID:&str) -> Result<()> {
 		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
@@ -639,7 +691,8 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update performance metrics with validation
+	/// Update request counters and the exponential-moving-average response
+	/// time.
 	pub async fn UpdateMetrics(
 		&self,
 
@@ -668,7 +721,10 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Update resource usage with error handling
+	/// Update memory and CPU usage from a fresh system sample.
+	///
+	/// CPU sampling sleeps one second; disk and network figures are left
+	/// unchanged, and a failed sample logs a warning and stores `0.0`.
 	pub async fn UpdateResourceUsage(&self) -> Result<()> {
 		let Sys = System::new();
 
@@ -771,7 +827,14 @@ impl Struct {
 		self.Configuration.clone()
 	}
 
-	/// Update configuration with validation and atomic operations
+	/// Validate a configuration section update and log it.
+	///
+	/// No configuration is written or applied.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` for an empty section, empty updates
+	/// or an unknown section name.
 	pub async fn UpdateConfiguration(
 		&self,
 
@@ -858,7 +921,14 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Set resource limits with validation and enforcement
+	/// Validate resource limits and log them.
+	///
+	/// No limit is stored or enforced.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::ResourceLimit` for a CPU percentage outside
+	/// `0.0..=100.0`, or a zero memory or disk limit.
 	pub async fn SetResourceLimits(
 		&self,
 
@@ -952,7 +1022,9 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Check if resource limits are exceeded
+	/// Check whether resource limits are exceeded.
+	///
+	/// Always returns `Ok(false)`; no comparison is implemented.
 	pub async fn CheckResourceLimits(&self) -> Result<bool> {
 		let _Resources = self.Resources.read().await;
 
@@ -962,7 +1034,11 @@ impl Struct {
 		Ok(false)
 	}
 
-	/// Get connection health report
+	/// Build a connection health report from the current connection table.
+	///
+	/// Connections with a heartbeat older than 120 s count as stale; active
+	/// non-stale connections count as healthy; every entry counts in the
+	/// total and in `ConnectionByType`.
 	pub async fn GetConnectionHealthReport(&self) -> ConnectionHealthReport {
 		let CurrentTime = Utility::CurrentTimestamp();
 

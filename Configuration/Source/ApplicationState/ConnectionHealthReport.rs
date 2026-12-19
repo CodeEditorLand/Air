@@ -1,31 +1,37 @@
-//! # ApplicationState::Struct: a health snapshot
+//! # ApplicationState::ConnectionHealthReport: a health snapshot
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! How many connections exist, how many are healthy and how many are stale,
-//! broken down by connection type, with the moment the snapshot was taken.
+//! - `Struct { TotalConnection, HealthyConnection, StaleConnection,
+//!   ConnectionByType, LastChecked }`: connection counts by type with the
+//!   sample timestamp.
+//! - `MUST NOT` read a report without its sample time: `LastChecked` travels in
+//!   the same struct (mechanism: type).
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - A health claim without a sample time: `LastChecked` travels with the
-//!   counts, so a stale report cannot be read as a live one.
-//! - A total that disagrees with its parts: healthy plus stale are reported
-//!   beside the total they came from.
+//! - Carries no consistency check: healthy plus stale is not verified against
+//!   `TotalConnection`, and `LastChecked` is not checked for freshness.
 
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-/// Connection health report
+/// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+	/// Number of tracked connections.
 	pub TotalConnection:usize,
 
+	/// Number of active connections with a recent heartbeat.
 	pub HealthyConnection:usize,
 
+	/// Number of connections whose heartbeat is older than the stale cutoff.
 	pub StaleConnection:usize,
 
+	/// Connection count keyed by the debug spelling of `ConnectionType`.
 	pub ConnectionByType:HashMap<String, usize>,
 
+	/// Unix timestamp of the snapshot.
 	pub LastChecked:u64,
 }

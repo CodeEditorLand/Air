@@ -1,14 +1,27 @@
-//! # Air::CLI::CLIHandler: command dispatch
+//! # CLI::CLIHandler: command dispatch
 //!
-//! ## What this is
+//! ## Contract
 //!
-//! `CLIHandler` validates permission level, dispatches to `DaemonClient` and
-//! returns formatted output strings in the configured `OutputFormat`.
+//! - `CLIHandler::new() -> Self` and `WithClient(client: DaemonClient) ->
+//!   Self`: construct a handler with the default `[::1]:50053` client or a
+//!   supplied one, in `Plain` output format.
+//! - `execute(command: Command) -> Result<String, String>`: checks permission
+//!   level, dispatches to `DaemonClient` and formats the result through
+//!   `OutputFormatter`.
+//! - `MUST` surface daemon failures as `Err(String)` and a failed config
+//!   validation as `Err("Configuration validation failed")`.
+//! - `MUST` handle every `Command` variant exhaustively (mechanism: `match`),
+//!   and `MUST NOT` claim an admin command was refused: `CheckPermission` only
+//!   logs a warning and returns `Ok(())`.
 //!
-//! ## What it refuses
+//! ## Limits
 //!
-//! - Insufficient permission: commands above the caller's level are refused;
-//!   daemon failures surface as error strings.
+//! - Does not enforce admin privileges: `CheckPermission` logs a warning and
+//!   returns `Ok(())`, so every command proceeds.
+//! - `Help` and `Version` hardcode version `0.1.0` instead of reading the
+//!   package version.
+//! - `ConfigCommand::Show` ignores its `json` flag and always pretty-prints;
+//!   `Logs` with `follow` only appends a note rather than streaming.
 
 use crate::dev_log;
 use super::{
@@ -23,15 +36,17 @@ use super::{
 	OutputFormatter::OutputFormatter,
 };
 
-/// Main CLI command handler
+/// Main CLI command handler.
 pub struct CLIHandler {
+	/// Daemon client used for every sub-command.
 	client:DaemonClient,
 
+	/// Selected output format.
 	output_format:OutputFormat,
 }
 
 impl CLIHandler {
-	/// Create a new CLI handler
+	/// Create a new CLI handler.
 	pub fn new() -> Self {
 		Self {
 			client:DaemonClient::new("[::1]:50053".to_string()),
@@ -40,17 +55,17 @@ impl CLIHandler {
 		}
 	}
 
-	/// Create a new CLI handler with custom client
+	/// Create a new CLI handler with custom client.
 	pub fn WithClient(client:DaemonClient) -> Self {
 		Self { client, output_format:OutputFormat::Plain }
 	}
 
-	/// Set output format
+	/// Set output format.
 	pub fn SetOutputFormat(&mut self, format:OutputFormat) {
 		self.output_format = format;
 	}
 
-	/// Check and enforce permission requirements
+	/// Log a warning when the command requires admin privileges; never refuses.
 	fn CheckPermission(&self, command:&Command) -> Result<(), String> {
 		let required = Self::GetPermissionLevel(command);
 
@@ -66,7 +81,7 @@ impl CLIHandler {
 		Ok(())
 	}
 
-	/// Get permission level required for a command
+	/// Get permission level required for a command.
 	fn GetPermissionLevel(command:&Command) -> PermissionLevel {
 		match command {
 			Command::Config(ConfigCommand::Set { .. }) => {
@@ -85,9 +100,15 @@ impl CLIHandler {
 		}
 	}
 
-	/// Execute a command and return formatted output
+	/// Execute a command and return formatted output.
+	///
+	/// # Errors
+	///
+	/// Returns the daemon error string from `DaemonClient` or
+	/// `"Configuration validation failed"` when config validation returns
+	/// false.
 	pub fn execute(&mut self, command:Command) -> Result<String, String> {
-		// Check permissions
+		// Warn when admin privileges are required.
 		self.CheckPermission(&command)?;
 
 		match command {
