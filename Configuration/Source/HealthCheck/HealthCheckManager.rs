@@ -34,11 +34,15 @@
 //!   `GetConnectionHealthReport`. The configuration's `ResponseTimeThresholdMs`
 //!   is used only for recovery decisions.
 //! - Recovery is dispatched by hard-coded service-name match (`authentication`,
-//!   `updates`, `downloader`, `indexing`, `grpc`, `connections`). The
-//!   registered `RecoveryActions`, and the `RecoveryTrigger` and
-//!   `RecoveryActionType` values, are never consulted; the restart functions
-//!   only log.
-//! - `HandleCriticalAlerts` and `HandleResponseTimeRecovery` only log.
+//!   `updates`, `downloader`, `indexing`, `grpc`, `connections`); the restart
+//!   functions log their actions. `RecoveryTrigger` and `RecoveryActionType`
+//!   values are not consulted.
+//! - `HandleCriticalAlerts` fires every registered recovery action for an
+//!   `Unhealthy` service while `RetryCount < MaxRetries` (increments
+//!   `RetryCount`, then runs `PerformRecoveryAction`); `HandleResponseTimeRecovery`
+//!   fires actions whose `Trigger` is `ResponseTimeExceeds(limit)` with
+//!   `ResponseTime > limit` the same way. `RecoveryActionType` values are not
+//!   consulted.
 //! - `GetHealthStatistics` divides by the history length, so records with no
 //!   measured response time still count toward the average denominator.
 
@@ -587,7 +591,9 @@ impl HealthCheckManager {
 	}
 
 	/// Log a response-time warning, with different text for `grpc`,
-	/// `connections` and other services. No recovery is performed.
+	/// `connections` and other services, then fire every registered
+	/// `RecoveryAction` whose trigger is `ResponseTimeExceeds(limit)` with
+	/// `ResponseTime > limit` and `RetryCount < MaxRetries`.
 	async fn HandleResponseTimeRecovery(
 		&self,
 
@@ -630,6 +636,40 @@ impl HealthCheckManager {
 				);
 			},
 		}
+
+		let mut Triggered:Vec<String> = Vec::new();
+
+		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
+			let Matches = Action.ServiceName == ServiceName
+				&& Action.RetryCount < Action.MaxRetries
+				&& matches!(
+					Action.Trigger,
+					crate::HealthCheck::RecoveryTrigger::Enum::ResponseTimeExceeds(
+						Limit
+					) if ResponseTime > Limit
+				);
+
+			if Matches {
+				Triggered.push(Name.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Name in Triggered {
+			let _ = self.RecoveryActions.update(&Name, |_, Action| {
+				Action.RetryCount = Action.RetryCount.saturating_add(1);
+			});
+
+			dev_log!(
+				"lifecycle",
+				"[HealthCheck] Firing response-time recovery action '{}' for {}",
+				Name,
+				ServiceName
+			);
+
+			self.PerformRecoveryAction(ServiceName).await;
+		}
 	}
 
 	/// Log a critical warning when `status` is `Unhealthy`.
@@ -640,13 +680,44 @@ impl HealthCheckManager {
 
 		status:&HealthStatus,
 	) {
-		if *status == HealthStatus::Unhealthy {
+		if *status != HealthStatus::Unhealthy {
+			return;
+		}
+
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
+			 immediate attention required",
+			ServiceName
+		);
+
+		// Fire every registered recovery action for this service that still
+		// has retries left.
+		let mut Triggered:Vec<String> = Vec::new();
+
+		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
+			if Action.ServiceName == ServiceName
+				&& Action.RetryCount < Action.MaxRetries
+			{
+				Triggered.push(Name.clone());
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		for Name in Triggered {
+			let _ = self.RecoveryActions.update(&Name, |_, Action| {
+				Action.RetryCount = Action.RetryCount.saturating_add(1);
+			});
+
 			dev_log!(
 				"lifecycle",
-				"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
-				 immediate attention required",
+				"[HealthCheck] Firing recovery action '{}' for {}",
+				Name,
 				ServiceName
 			);
+
+			self.PerformRecoveryAction(ServiceName).await;
 		}
 	}
 

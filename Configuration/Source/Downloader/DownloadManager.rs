@@ -41,9 +41,9 @@
 //!   trip across downloads.
 //! - `ProcessQueue` spawns `DownloadFileWithConfig`, which generates its own
 //!   download id, so the queued id is not the one used for status updates.
-//! - `StartBackgroundTasks` returns the loop's `JoinHandle`, but
-//!   `StopBackgroundTasks` does not stop the loop: it cancels `Downloading`
-//!   entries and marks the `downloader` service `Stopped`.
+//! - `StartBackgroundTasks` stores the loop's `AbortHandle`; `StopBackgroundTasks`
+//!   aborts the loop, cancels `Downloading` entries and marks the `downloader`
+//!   service `Stopped`.
 //! - No progress callbacks are invoked; progress is stored on `DownloadStatus`.
 //! - `SetMaxConcurrentDownloads` clamps to `[1, 20]` and `SetBandwidthLimit`
 //!   clamps to `[1, 1000]` MB/s.
@@ -118,6 +118,9 @@ pub struct Struct {
 
 	/// Download statistics
 	statistics:Arc<RwLock<DownloadStatistics>>,
+
+	/// Abort handle of the loop spawned by `StartBackgroundTasks`
+	BackgroundTask:Arc<RwLock<Option<tokio::task::AbortHandle>>>,
 }
 
 impl Struct {
@@ -189,6 +192,8 @@ impl Struct {
 			ActiveDownloads:Arc::new(BBTreeMap::new()),
 
 			AppState,
+
+			BackgroundTask:Arc::new(RwLock::new(None)),
 
 			BandwidthLimiter,
 
@@ -1996,6 +2001,8 @@ impl Struct {
 			manager.BackgroundTaskLoop().await;
 		});
 
+		*self.BackgroundTask.write().await = Some(handle.abort_handle());
+
 		dev_log!("update", "[DownloadManager] Background tasks started");
 
 		Ok(handle)
@@ -2181,10 +2188,16 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Cancel every `Downloading` download and mark the `downloader` service
-	/// `Stopped`. The background loop keeps running.
+	/// Cancel every `Downloading` download, abort the background loop started
+	/// by `StartBackgroundTasks` and mark the `downloader` service `Stopped`.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("update", "[DownloadManager] Stopping background tasks");
+
+		if let Some(Handle) = self.BackgroundTask.write().await.take() {
+			Handle.abort();
+
+			dev_log!("update", "[DownloadManager] Background loop aborted");
+		}
 
 		// Cancel all active downloads - collect IDs first
 		let ids_to_cancel:Vec<String> = {
@@ -2264,6 +2277,8 @@ impl Clone for Struct {
 			ActiveDownloads:self.ActiveDownloads.clone(),
 
 			AppState:self.AppState.clone(),
+
+			BackgroundTask:self.BackgroundTask.clone(),
 
 			BandwidthLimiter:self.BandwidthLimiter.clone(),
 

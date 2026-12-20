@@ -36,7 +36,7 @@
 //! - Only the master key and derived subkeys are `SecureBytes`; stored cipher
 //!   text, salts and nonces are plain `String`s, and `Retrieve` returns the
 //!   plaintext as a `String`.
-//! - `Store` ignores the map insert result and always returns `Ok(())`; `New`
+//! - `Store` logs a warning when it replaces an existing credential; `New`
 //!   spawns its audit event on a detached task.
 //! - `Retrieve` logs no event for a missing key; `CredentialCount` and
 //!   `ListCredentials` do not audit.
@@ -250,7 +250,15 @@ impl Struct {
 			salt:salt_b64,
 		};
 
-		let _ = self.credentials.insert(key.to_string(), encrypted);
+		let Replaced = self.credentials.insert(key.to_string(), encrypted);
+
+		if Replaced.is_some() {
+			dev_log!(
+				"lifecycle",
+				"warn: [SecureStorage] Credential '{}' replaced",
+				key
+			);
+		}
 
 		// Log credential storage event
 		let event = SecurityEvent {

@@ -10,7 +10,8 @@
 //!   newer than the running build or below `min_compatible_version`, updates
 //!   status, records telemetry and auto-downloads when configured.
 //! - `DownloadUpdate(&UpdateInfo) -> Result<()>`: validates disk space for
-//!   twice the package size, resumes a partial temp file with a `Range` header,
+//!   twice the package size, reuses an incomplete matching `DownloadSession`
+//!   (or starts a new one), resumes a partial temp file with a `Range` header,
 //!   streams chunks, verifies the primary checksum, every additional checksum
 //!   and the optional signature, then renames the temp file into place.
 //! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
@@ -27,9 +28,13 @@
 //!   `GetStatus`, `GetUpdateChannel`, `SetUpdateChannel`, `CompareVersions`,
 //!   `GetAvailableRollbackVersions`, `GetCacheDirectory`,
 //!   `StartBackgroundTasks` and `StopBackgroundTasks` expose the remaining
-//!   lifecycle operations.
+//!   lifecycle operations. `ResumeDownload` finds the paused download's
+//!   session by URL, clears its `cancelled` flag and delegates to
+//!   `DownloadUpdate`, which reuses that session id.
 //! - Refuses a checksum mismatch when verifying (mechanism: `Result` with
 //!   `AirError::Network` or `AirError::Configuration`).
+//! - Refuses an unknown checksum algorithm name in
+//!   `VerifyChecksumWithAlgorithm` (mechanism: `AirError::Configuration`).
 //! - Refuses an invalid Ed25519 signature or key when configured (mechanism:
 //!   `Result` with `AirError::Validation` or `AirError::Configuration`).
 //! - Refuses a download when the cache directory cannot be read or the platform
@@ -40,8 +45,8 @@
 //!
 //! - Only a failed platform install step (after backup) triggers rollback;
 //!   checksum, signature or backup errors return `Err` without rolling back.
-//! - `VerifyChecksumWithAlgorithm` skips an unknown algorithm name with
-//!   `Ok(())` instead of rejecting it.
+//! - `VerifyChecksumWithAlgorithm` rejects an unknown algorithm name with
+//!   `AirError::Configuration` instead of skipping it.
 //! - On Windows the disk-space check logs a warning and never rejects; only the
 //!   Unix branch returns `Insufficient disk space`.
 //! - Signature verification is disabled with a warning when
@@ -496,7 +501,11 @@ impl UpdateManager {
 	pub async fn DownloadUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let start_time = std::time::Instant::now();
 
-		let session_id = Uuid::new_v4().to_string();
+		// Reuse an incomplete session for the same URL so resume keeps its id
+		let session_id = self
+			.ResumableSession(&update_info.download_url)
+			.map(|session| session.session_id)
+			.unwrap_or_else(|| Uuid::new_v4().to_string());
 
 		dev_log!(
 			"update",
@@ -1128,20 +1137,13 @@ impl UpdateManager {
 		{
 			let mut history = self.rollback_history.lock().await;
 
-			history.versions.insert(0, backup_info);
+			let Evicted = history.Record(backup_info);
 
-			// Keep only max_versions
-			while history.versions.len() > history.max_versions {
-				match history.versions.pop() {
-					Some(old_backup) => {
-						// Clean up old backup directory
-						let _ =
-							tokio::fs::remove_dir_all(&old_backup.backup_path)
-								.await;
-					},
+			drop(history);
 
-					None => {},
-				}
+			for old_backup in Evicted {
+				// Clean up old backup directory
+				let _ = tokio::fs::remove_dir_all(&old_backup.backup_path).await;
 			}
 		}
 
@@ -1462,12 +1464,13 @@ impl UpdateManager {
 	}
 
 	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,
-	/// `md5` or `crc32`); an unknown name is logged and skipped with
-	/// `Ok(())`.
+	/// `md5` or `crc32`); an unknown name is rejected with
+	/// `AirError::Configuration`.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::FileSystem` when the file cannot be read and
+	/// Returns `AirError::FileSystem` when the file cannot be read,
+	/// `AirError::Configuration` for an unknown algorithm and
 	/// `AirError::Network` when the digest differs.
 	async fn VerifyChecksumWithAlgorithm(
 		&self,
@@ -1497,12 +1500,14 @@ impl UpdateManager {
 			_ => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] Unknown checksum algorithm: {}, \
-					 skipping",
+					"error: [UpdateManager] Unknown checksum algorithm: {}",
 					algorithm
 				);
 
-				return Ok(());
+				return Err(AirError::Configuration(format!(
+					"Unknown checksum algorithm: {}",
+					algorithm
+				)));
 			},
 		};
 
@@ -2757,7 +2762,23 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Resume a paused download by delegating to `DownloadUpdate`.
+	/// Return the first incomplete, non-cancelled download session whose URL
+	/// matches `download_url`.
+	fn ResumableSession(&self, download_url:&str) -> Option<DownloadSession> {
+		let mut Sessions:Vec<DownloadSession> = Vec::new();
+
+		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
+			Sessions.push(session.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		SelectResumableSession(Sessions.iter(), download_url).cloned()
+	}
+
+	/// Resume a paused download by reactivating its matching session (when
+	/// present) and delegating to `DownloadUpdate`, which reuses that session
+	/// id.
 	///
 	/// # Errors
 	///
@@ -2773,6 +2794,24 @@ impl UpdateManager {
 		}
 
 		drop(Status);
+
+		if let Some(session) =
+			self.ResumableSession(&update_info.download_url)
+		{
+			self.download_sessions.update(
+				&session.session_id,
+				|_, current| {
+					current.cancelled = false;
+				},
+			);
+
+			dev_log!(
+				"update",
+				"[UpdateManager] Resuming download session {} for {}",
+				session.session_id,
+				update_info.version
+			);
+		}
 
 		dev_log!(
 			"update",
@@ -3127,5 +3166,73 @@ impl Clone for UpdateManager {
 
 			update_status:self.update_status.clone(),
 		}
+	}
+}
+
+/// Pick the first resumable session for `download_url`: incomplete, not
+/// cancelled and matching the URL.
+fn SelectResumableSession<'a, I>(
+	sessions:I,
+	download_url:&str,
+) -> Option<&'a DownloadSession>
+where
+	I:IntoIterator<Item = &'a DownloadSession>,
+{
+	sessions.into_iter().find(|session| {
+		!session.complete
+			&& !session.cancelled
+			&& session.download_url == download_url
+	})
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	fn Session(
+		id:&str,
+		url:&str,
+		complete:bool,
+		cancelled:bool,
+	) -> DownloadSession {
+		DownloadSession {
+			session_id:id.to_string(),
+
+			download_url:url.to_string(),
+
+			temp_path:PathBuf::from(format!("/tmp/{}", id)),
+
+			downloaded_bytes:10,
+
+			total_bytes:100,
+
+			complete,
+
+			cancelled,
+		}
+	}
+
+	#[test]
+	fn selects_incomplete_non_cancelled_matching_session() {
+		let sessions = vec![
+			Session("done", "https://example.test/a", true, false),
+			Session("cancelled", "https://example.test/a", false, true),
+			Session("other", "https://example.test/b", false, false),
+			Session("live", "https://example.test/a", false, false),
+		];
+
+		let selected =
+			SelectResumableSession(sessions.iter(), "https://example.test/a");
+
+		assert_eq!(
+			selected.map(|session| session.session_id.as_str()),
+			Some("live")
+		);
+
+		assert!(SelectResumableSession(
+			sessions.iter(),
+			"https://example.test/missing"
+		)
+		.is_none());
 	}
 }

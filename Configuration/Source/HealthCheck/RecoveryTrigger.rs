@@ -8,8 +8,11 @@
 //!
 //! ## Limits
 //!
-//! - `HealthCheckManager` does not read this enum; it compares `FailureCount`
-//!   and `ResponseTimeMs` against `HealthCheckConfig` thresholds directly.
+//! - `HealthCheckManager` reads `ResponseTimeExceeds(limit)` for registered
+//!   recovery actions in `HandleResponseTimeRecovery`; `ConsecutiveFailures` and
+//!   `ServiceUnresponsive` are not consulted (the manager compares
+//!   `FailureCount` and `ResponseTimeMs` against `HealthCheckConfig` thresholds
+//!   directly).
 //! - No unit is attached to the `ResponseTimeExceeds` value; the manager's
 //!   comparison is in milliseconds.
 

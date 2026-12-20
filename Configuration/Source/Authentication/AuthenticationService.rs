@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - `StopBackgroundTasks` only logs; it does not cancel the task spawned by
-//!   `StartBackgroundTasks` (the caller owns the `JoinHandle`).
+//! - `StopBackgroundTasks` aborts the task spawned by `StartBackgroundTasks`
+//!   through the stored `AbortHandle`.
 //! - Signing and encryption keys are generated in memory and never persisted;
 //!   credentials are stored as plain JSON at `FilePath`.
 //! - `Sessions` is a shared `Arc<BBTreeMap>`; no transaction spans sessions and
@@ -66,6 +66,9 @@ pub struct AuthenticationService {
 
 	/// AEAD algorithm for encryption/decryption
 	pub AeadAlgo:&'static aead::Algorithm,
+
+	/// Abort handle of the background task spawned by `StartBackgroundTasks`
+	pub BackgroundTask:Arc<Mutex<Option<tokio::task::AbortHandle>>>,
 }
 
 impl AuthenticationService {
@@ -101,6 +104,8 @@ impl AuthenticationService {
 			CryptoKeys:Arc::new(Mutex::new(CryptoKeys)),
 
 			Sessions:Arc::new(BBTreeMap::new()),
+
+			BackgroundTask:Arc::new(Mutex::new(None)),
 		};
 
 		// Initialize service status
@@ -518,6 +523,9 @@ impl AuthenticationService {
 			Service.BackgroundTask().await;
 		});
 
+		// Keep the abort handle so `StopBackgroundTasks` can cancel the loop.
+		*self.BackgroundTask.lock().await = Some(Handle.abort_handle());
+
 		Ok(Handle)
 	}
 
@@ -576,12 +584,19 @@ impl AuthenticationService {
 		self.SaveCredentialsStore(&CredentialsStore).await
 	}
 
-	/// Stop background tasks.
-	///
-	/// Logs the shutdown request only; the task spawned by
-	/// `StartBackgroundTasks` is not cancelled here.
+	/// Stop background tasks: aborts the loop started by
+	/// `StartBackgroundTasks`, if any.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("lifecycle", "[Authentication] Stopping background tasks");
+
+		if let Some(Handle) = self.BackgroundTask.lock().await.take() {
+			Handle.abort();
+
+			dev_log!(
+				"lifecycle",
+				"[Authentication] Background task cancelled"
+			);
+		}
 	}
 }
 
@@ -591,6 +606,8 @@ impl Clone for AuthenticationService {
 			AeadAlgo:self.AeadAlgo,
 
 			AppState:self.AppState.clone(),
+
+			BackgroundTask:self.BackgroundTask.clone(),
 
 			Credentials:self.Credentials.clone(),
 
