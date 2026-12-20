@@ -23,9 +23,10 @@
 //!   components.
 //! - Refuses a plugin with an empty or over-long id, empty name, version or
 //!   author, an unsatisfied `MinAirVersion` or exceeded `MaxAirVersion`, a
-//!   missing non-optional dependency, a dependency below `MinVersion` or in a
-//!   state other than `Running`/`Loaded`, or an `OnLoad` error or timeout, when
-//!   `register` returns `AirError::Plugin` (mechanism: `Result`).
+//!   missing non-optional dependency, a dependency below `MinVersion`, above
+//!   `MaxVersion` or in a state other than `Running`/`Loaded`, or an `OnLoad`
+//!   error or timeout, when `register` returns `AirError::Plugin` (mechanism:
+//!   `Result`).
 //! - Refuses an unknown plugin id in `start`, `stop`, `load`, `unload`,
 //!   `SendMessage`, `GetPluginState` and `GetPluginPermissions`, and returns
 //!   hook errors and timeouts as `AirError` (mechanism: `Result`).
@@ -46,7 +47,8 @@
 //!   API version, dependencies or capabilities.
 //! - `VersionSatisfies` skips non-numeric components and returns `true` when
 //!   every compared component is equal or unparsable.
-//! - `MaxVersion` on a dependency is carried but never checked.
+//! - `CheckDependencies` skips optional dependencies, so their `MinVersion`
+//!   and `MaxVersion` are not checked.
 //! - `MessageQueue` is stored and never read or written.
 
 use std::{sync::Arc, time::Duration};
@@ -426,8 +428,8 @@ impl PluginManager {
 	}
 
 	/// Refuse a missing non-optional dependency, a version below
-	/// `MinVersion`, or a dependency whose state is neither `Running` nor
-	/// `Loaded`; `optional` dependencies are skipped.
+	/// `MinVersion` or above `MaxVersion`, or a dependency whose state is
+	/// neither `Running` nor `Loaded`; `optional` dependencies are skipped.
 	///
 	/// # Errors
 	///
@@ -464,6 +466,21 @@ impl PluginManager {
 						dep.PluginID, DepVersion, dep.MinVersion
 					))
 				));
+
+				match &dep.MaxVersion {
+					Some(MaxVersion) => {
+						A!(Guard(
+							self.VersionSatisfies(MaxVersion, DepVersion),
+							AirError::Plugin(format!(
+								"Dependency {} version {} exceeds maximum \
+								 requirement {}",
+								dep.PluginID, DepVersion, MaxVersion
+							))
+						));
+					},
+
+					None => {},
+				}
 
 				if DepPlugin.1 != PluginState::Running
 					&& DepPlugin.1 != PluginState::Loaded

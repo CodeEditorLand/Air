@@ -11,8 +11,9 @@
 //! - `ShouldSample(is_critical) -> bool`: compares a random `f64` against
 //!   `critical_sample_rate` or `sample_rate`.
 //! - `ParseTraceContext(header) -> Result<PropagationContext>`: extracts the
-//!   `traceparent` trace id and parent span id; returns
-//!   `Err(AirError::Internal)` when no trace id is found.
+//!   `traceparent` trace id and parent span id after validating the W3C
+//!   `00-<32 hex>-<16 hex>-<2 hex>` shape; returns `Err(AirError::Internal)`
+//!   when no valid `traceparent` is found.
 //! - `CreateSpan(trace_id, operation_name, parent_span_id, attributes) ->
 //!   Result<TraceSpan>`: inserts a new span in `Started` state; returns `Err`
 //!   when the trace already holds `max_spans_per_trace` spans.
@@ -36,9 +37,9 @@
 //! ## Limits
 //!
 //! - Nothing is persisted, exported off-process or cleaned up automatically.
-//! - `ParseTraceContext` does not validate W3C id lengths or hex; any
-//!   `traceparent` value with at least two `-`-separated fields yields a trace
-//!   id, and it ignores the trace-flags field.
+//! - `ParseTraceContext` validates the W3C `traceparent` version, id lengths
+//!   and lowercase hex, and rejects an all-zero trace or parent id; it
+//!   ignores the trace-flags value and every other header field.
 //! - `GetTraceMetadata` picks the first span with `parent_span_id == None` as
 //!   root and reports `total_duration_ms` as the maximum single-span duration,
 //!   not the sum.
@@ -67,6 +68,23 @@ use crate::{
 	},
 	dev_log,
 };
+
+/// `true` when `Value` is `Length` lowercase hex digits and not all zero.
+fn IsValidID(Value:&str, Length:usize) -> bool {
+	Value.len() == Length
+		&& Value
+			.bytes()
+			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
+		&& Value.bytes().any(|Each| Each != b'0')
+}
+
+/// `true` when `Value` is exactly `Length` lowercase hex digits.
+fn IsHexID(Value:&str, Length:usize) -> bool {
+	Value.len() == Length
+		&& Value
+			.bytes()
+			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
+}
 
 /// Trace ID generator and manager with sampling support
 #[derive(Debug, Clone)]
@@ -150,14 +168,15 @@ impl TraceGenerator {
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Internal` when the header contains no non-empty
-	/// `traceparent` trace id.
+	/// Returns `AirError::Internal` when the header contains no
+	/// `traceparent` or its value is not a valid W3C `traceparent`
+	/// (`00-<32 hex>-<16 hex>-<2 hex>`).
 	pub fn ParseTraceContext(header:&str) -> Result<PropagationContext> {
 		let parts:Vec<&str> = header.split(';').collect();
 
-		let mut trace_id = String::new();
+		let mut trace_id:Option<String> = None;
 
-		let mut parent_span_id = None;
+		let mut parent_span_id:Option<String> = None;
 
 		for part in parts {
 			let kv:Vec<&str> = part.split('=').collect();
@@ -171,24 +190,31 @@ impl TraceGenerator {
 					let trace_parent:Vec<&str> =
 						kv[1].trim().split('-').collect();
 
-					if trace_parent.len() >= 2 {
-						trace_id = trace_parent[1].to_string();
-
-						if trace_parent.len() >= 3 {
-							parent_span_id = Some(trace_parent[2].to_string());
-						}
+					if trace_parent.len() != 4
+						|| trace_parent[0] != "00"
+						|| !IsValidID(trace_parent[1], 32)
+						|| !IsValidID(trace_parent[2], 16)
+						|| !IsHexID(trace_parent[3], 2)
+					{
+						return Err(AirError::Internal(
+							"Invalid trace context header".to_string(),
+						));
 					}
+
+					trace_id = Some(trace_parent[1].to_string());
+
+					parent_span_id = Some(trace_parent[2].to_string());
 				},
 
 				_ => {},
 			}
 		}
 
-		if trace_id.is_empty() {
+		let Some(trace_id) = trace_id else {
 			return Err(AirError::Internal(
 				"Invalid trace context header".to_string(),
 			));
-		}
+		};
 
 		Ok(PropagationContext {
 			CorrelationID:crate::Utility::GenerateRequestID(),

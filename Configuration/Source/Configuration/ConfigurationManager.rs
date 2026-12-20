@@ -37,12 +37,13 @@
 //!   `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
 //!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `LOGGING_LEVEL`);
 //!   `GetEnvironmentMappings` lists four more that nothing reads.
-//! - `ImportFromJSON` deserialises only; it does not validate.
-//! - `New` and `NewWithSettings` never fail today; their `Result` stays.
 //! - `GetProfileDefaults` maps `custom` and any unknown name to the `dev`
 //!   preset.
+//! - `New` and `NewWithSettings` never fail today; their `Result` stays.
 //! - `ComputeHash` hashes the pretty TOML serialisation, so a change in
 //!   serialisation changes the digest.
+//! - `ImportFromJSON` validates through a temporary manager with the default
+//!   environment prefix; it does not read environment overrides.
 //! - The free functions at the foot of the file delegate to the same methods
 //!   for callers that do not hold a manager.
 
@@ -1363,13 +1364,13 @@ impl Struct {
 		})
 	}
 
-	/// Deserialise `json_str` into a configuration. No validation is
-	/// performed; callers validate with `ValidateConfiguration`.
+	/// Deserialise `json_str` into a configuration, then validate it with
+	/// `SchemaValidate` and `ValidateConfiguration`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` when `json_str` is not valid JSON for
-	/// `AirConfig`.
+	/// `AirConfig` or when validation fails.
 	pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
@@ -1377,6 +1378,12 @@ impl Struct {
 				e
 			))
 		})?;
+
+		let manager = Self::New(None)?;
+
+		manager.SchemaValidate(&config)?;
+
+		manager.ValidateConfiguration(&config)?;
 
 		Ok(config)
 	}

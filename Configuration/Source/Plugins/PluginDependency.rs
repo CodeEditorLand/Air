@@ -10,7 +10,7 @@
 //!
 //! - Nothing at this level: declaration file;
 //!   `PluginManager::CheckDependencies` owns version and state checks.
-//! - `MaxVersion` is carried but not checked by the current resolver, and
+//! - `MaxVersion` is checked by `PluginManager::CheckDependencies`, and
 //!   versions are compared component-wise by `PluginManager::VersionSatisfies`.
 
 use serde::{Deserialize, Serialize};
@@ -25,7 +25,7 @@ pub struct Struct {
 	/// Minimum acceptable version of the dependency.
 	pub MinVersion:String,
 
-	/// Optional maximum acceptable version; not checked by the resolver.
+	/// Optional maximum acceptable version; checked by `CheckDependencies`.
 	pub MaxVersion:Option<String>,
 
 	/// When `true`, a missing dependency does not fail registration.
