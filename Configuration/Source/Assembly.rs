@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connective::Element_Assembly! { Name: "Air", Materials: [...], Requires:
+//! - `Compositional::Element_Assembly! { Name: "Air", Materials: [...], Requires:
 //!   ["clock", "socket"], Provides: ["daemon"] }`: declares the eight materials
 //!   Air implements and the provider keys it requires and provides.
 //! - `MUST` give every material a name, a Division, an Operation and a
@@ -16,7 +16,7 @@
 //! - Declaration only: the macro records the assembly; it starts nothing and
 //!   checks no runtime capability.
 
-Connective::Element_Assembly! {
+Compositional::Element_Assembly! {
 	Name: "Air",
 
 	Materials: [

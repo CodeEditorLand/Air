@@ -36,6 +36,7 @@ path = "Configuration/Source/Binary.rs"
 [dependencies]
 Lexeme = { workspace = true }
 Connective = { workspace = true }
+Compositional = { workspace = true }
 Composite = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
@@ -103,6 +104,7 @@ windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 
 [build-dependencies]
 Connective = { workspace = true }
+Compositional = { workspace = true }
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

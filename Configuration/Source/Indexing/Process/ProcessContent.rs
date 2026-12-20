@@ -72,7 +72,7 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
 		Some(Extension) => {
-			Connective::Lookup! {
+			Compositional::Lookup! {
 				Match: Extension.to_string_lossy().to_lowercase().as_str(),
 
 				Rows: {
@@ -227,7 +227,7 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match file_path.extension() {
 		Some(Extension) => {
-			let lang = Connective::Lookup! {
+			let lang = Compositional::Lookup! {
 				Match: Extension.to_string_lossy().to_lowercase().as_str(),
 
 				Rows: {
@@ -342,7 +342,7 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	}
 
 	// Try to detect from shebang
-	Connective::Ladder! {
+	Compositional::Ladder! {
 		Miss: return None,
 
 		Steps: {
@@ -356,7 +356,7 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 				let shebang_path =
 					first_line.split_whitespace().nth(1).unwrap_or("");
 
-				let lang = Connective::Lookup! {
+				let lang = Compositional::Lookup! {
 					Match: shebang_path.rsplit('/').next().unwrap_or(""),
 
 					Rows: {

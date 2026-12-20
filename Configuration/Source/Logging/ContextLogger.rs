@@ -252,7 +252,7 @@ impl ContextLogger {
 		}
 
 		*initialized = true;
-		Connective::Logged!(
+		Compositional::Logged!(
 			dev_log,
 			"air",
 			"[Logging] ContextLogger initialized - JSON output: {}",
@@ -269,7 +269,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Connective::Logged!(
+				Compositional::Logged!(
 					dev_log,
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -282,7 +282,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Connective::Logged!(dev_log, "air", "{}", msg);
+				Compositional::Logged!(dev_log, "air", "{}", msg);
 			},
 		}
 	}
@@ -293,7 +293,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Connective::Logged!(
+				Compositional::Logged!(
 					dev_log,
 					"air",
 					"[{}] req={} trace={} span={} {}",
@@ -306,7 +306,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Connective::Logged!(dev_log, "air", "{}", msg);
+				Compositional::Logged!(dev_log, "air", "{}", msg);
 			},
 		}
 	}
@@ -318,7 +318,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Connective::Logged!(
+				Compositional::Logged!(
 					dev_log,
 					"air",
 					"warn: [{}] req={} trace={} span={} {}",
@@ -331,7 +331,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Connective::Logged!(dev_log, "air", "warn: {}", msg);
+				Compositional::Logged!(dev_log, "air", "warn: {}", msg);
 			},
 		}
 	}
@@ -343,7 +343,7 @@ impl ContextLogger {
 
 		match GetLogContext() {
 			Some(Context) => {
-				Connective::Logged!(
+				Compositional::Logged!(
 					dev_log,
 					"air",
 					"error: [{}] req={} trace={} span={} {}",
@@ -356,7 +356,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Connective::Logged!(dev_log, "air", "error: {}", msg);
+				Compositional::Logged!(dev_log, "air", "error: {}", msg);
 			},
 		}
 	}

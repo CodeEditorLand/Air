@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Assembly_Graph_Validates()`: `Connective::Element_Assembly_Test!` expands
+//! - `Assembly_Graph_Validates()`: `Compositional::Element_Assembly_Test!` expands
 //!   one test that asserts `Air::Assembly::Graph()` folds and validates, the
 //!   graph and `Materials()`/`Addresses()` are non-empty,
 //!   `Declaration().Check()` passes, and the assembly closure contains every
@@ -37,4 +37,4 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-Connective::Element_Assembly_Test!(Air, "Air");
+Compositional::Element_Assembly_Test!(Air, "Air");

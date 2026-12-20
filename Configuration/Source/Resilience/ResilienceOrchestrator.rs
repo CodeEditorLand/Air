@@ -195,7 +195,7 @@ impl ResilienceOrchestrator {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
-				Connective::Refused!("Invalid circuit breaker config: {}", e);
+				Compositional::Refused!("Invalid circuit breaker config: {}", e);
 			},
 
 			Ok(_) => {},
@@ -203,7 +203,7 @@ impl ResilienceOrchestrator {
 
 		match BulkheadExecutor::ValidateConfig(&bulkhead_config) {
 			Err(e) => {
-				Connective::Refused!("Invalid bulkhead config: {}", e);
+				Compositional::Refused!("Invalid bulkhead config: {}", e);
 			},
 
 			Ok(_) => {},

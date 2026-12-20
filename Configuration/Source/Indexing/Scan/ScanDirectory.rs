@@ -235,7 +235,7 @@ pub async fn ScanDirectory(
 
 			async move {
 				tokio::task::spawn_blocking(move || -> Verdict {
-					let metadata = Connective::Recover! {
+					let metadata = Compositional::Recover! {
 						Result: std::fs::metadata(&file_path),
 						Miss: return Verdict::Error,
 					};
@@ -608,7 +608,7 @@ pub async fn GetDirectoryStatistics(
 		let HiddenCount = Arc::clone(&HiddenCount);
 
 		Box::new(move |Result| {
-			let entry = Connective::Recover! {
+			let entry = Compositional::Recover! {
 				Result: Result,
 				Miss: return ignore::WalkState::Continue,
 			};
