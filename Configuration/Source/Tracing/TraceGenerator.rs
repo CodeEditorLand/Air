@@ -11,9 +11,9 @@
 //! - `ShouldSample(is_critical) -> bool`: compares a random `f64` against
 //!   `critical_sample_rate` or `sample_rate`.
 //! - `ParseTraceContext(header) -> Result<PropagationContext>`: extracts the
-//!   `traceparent` trace id and parent span id after validating the W3C
-//!   `00-<32 hex>-<16 hex>-<2 hex>` shape; returns `Err(AirError::Internal)`
-//!   when no valid `traceparent` is found.
+//!   `traceparent` trace id and parent span id after validating the W3C `00-<32
+//!   hex>-<16 hex>-<2 hex>` shape; returns `Err(AirError::Internal)` when no
+//!   valid `traceparent` is found.
 //! - `CreateSpan(trace_id, operation_name, parent_span_id, attributes) ->
 //!   Result<TraceSpan>`: inserts a new span in `Started` state; returns `Err`
 //!   when the trace already holds `max_spans_per_trace` spans.
@@ -38,8 +38,8 @@
 //!
 //! - Nothing is persisted, exported off-process or cleaned up automatically.
 //! - `ParseTraceContext` validates the W3C `traceparent` version, id lengths
-//!   and lowercase hex, and rejects an all-zero trace or parent id; it
-//!   ignores the trace-flags value and every other header field.
+//!   and lowercase hex, and rejects an all-zero trace or parent id; it ignores
+//!   the trace-flags value and every other header field.
 //! - `GetTraceMetadata` picks the first span with `parent_span_id == None` as
 //!   root and reports `total_duration_ms` as the maximum single-span duration,
 //!   not the sum.

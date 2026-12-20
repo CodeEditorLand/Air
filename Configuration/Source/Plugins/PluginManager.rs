@@ -47,8 +47,8 @@
 //!   API version, dependencies or capabilities.
 //! - `VersionSatisfies` skips non-numeric components and returns `true` when
 //!   every compared component is equal or unparsable.
-//! - `CheckDependencies` skips optional dependencies, so their `MinVersion`
-//!   and `MaxVersion` are not checked.
+//! - `CheckDependencies` skips optional dependencies, so their `MinVersion` and
+//!   `MaxVersion` are not checked.
 //! - `MessageQueue` is stored and never read or written.
 
 use std::{sync::Arc, time::Duration};
