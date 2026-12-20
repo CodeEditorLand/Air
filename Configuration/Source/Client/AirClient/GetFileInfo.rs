@@ -10,9 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Ignores `FileInfoResponse.error`: a daemon-side error is returned as an
-//!   `ExtendedFileInfo::Struct` with whatever fields the response carried, not
-//!   as an `Err`.
+//! - `FileInfoResponse.error` is surfaced as `AirError::Network`; no other
+//!   field is validated.
 
 use tonic::Request;
 
@@ -28,8 +27,8 @@ impl AirClient {
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Network` when the client is uninitialised or the RPC
-	/// fails. A daemon-side `error` field is not checked.
+	/// Returns `AirError::Network` when the client is uninitialised, the RPC
+	/// fails, or the daemon reports a non-empty `error`.
 	pub async fn GetFileInfo(
 		&self,
 
@@ -53,6 +52,19 @@ impl AirClient {
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
+
+				if !Response.error.is_empty() {
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Get file info daemon error: {}",
+						Response.error
+					);
+
+					return Err(AirError::Network(format!(
+						"Get file info daemon error: {}",
+						Response.error
+					)));
+				}
 
 				dev_log!(
 					"grpc",

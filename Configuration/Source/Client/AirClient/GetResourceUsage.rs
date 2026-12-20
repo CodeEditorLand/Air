@@ -11,7 +11,6 @@
 //!
 //! - `thread_count` and `open_file_handles` are always `0` because
 //!   `ResourceUsageResponse` does not carry them.
-//! - `ResourceUsageResponse.error` is not checked.
 
 use tonic::Request;
 
@@ -27,8 +26,8 @@ impl AirClient {
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Network` when the client is uninitialised or the RPC
-	/// fails.
+	/// Returns `AirError::Network` when the client is uninitialised, the RPC
+	/// fails, or the daemon reports a non-empty `error`.
 	pub async fn GetResourceUsage(
 		&self,
 
@@ -50,6 +49,19 @@ impl AirClient {
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
+
+				if !Response.error.is_empty() {
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Get resource usage daemon error: {}",
+						Response.error
+					);
+
+					return Err(AirError::Network(format!(
+						"Get resource usage daemon error: {}",
+						Response.error
+					)));
+				}
 
 				dev_log!("grpc", "[AirClient] Resource usage retrieved");
 

@@ -17,9 +17,20 @@
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
 //!   the daemon options, every other verb yields the command to execute.
 //! - `HandleCommand(Command) -> Result<(), Box<dyn std::error::Error>>`:
-//!   validates the command and runs basic status/metrics/diagnostics checks;
-//!   the other subcommands print guidance and return an error until gRPC client
-//!   integration exists (mechanism: `Result`).
+//!   validates the command; `status` and `metrics` connect to the Vine gRPC
+//!   endpoint through `AirServiceProvider` with a 5 s timeout, call
+//!   `HealthCheck`/`GetStatus` and print the daemon's real version, uptime,
+//!   request counters, response time, memory and CPU as text or JSON, returning
+//!   `Err` when the daemon is unreachable; `config validate` loads the file
+//!   through `ConfigurationManager` (schema and value validation) and fails on
+//!   a missing or invalid file, `config reload --validate` runs the same
+//!   validation before attempting the daemon connection, and `debug dump-state`
+//!   and `debug dump-connections` load the configuration, build an
+//!   `ApplicationState` from it and print service statuses, metrics, resources
+//!   and the connection report or connection list as text or JSON
+//!   (`dump-connections` accepts only `json` or `text`); the other subcommands
+//!   print guidance and return an error until gRPC client integration exists
+//!   (mechanism: `Result`).
 //! - `AttemptDaemonConnectionWithRetry(max_retries, initial_delay_ms)`: tries a
 //!   5 s-timeout TCP connect to `DefaultBindAddress` up to `max_retries + 1`
 //!   times with exponential backoff; refuses with `Err` when all attempts fail
@@ -31,9 +42,18 @@
 //! ## Limits
 //!
 //! - No circuit breakers: retry applies only to the daemon connection check.
-//! - Most CLI subcommands (`status`, `restart`, `config`, `metrics`, `logs`,
-//!   `debug`) are not wired to gRPC yet; they print guidance and many return
-//!   `Err` after a basic TCP reachability check.
+//! - Most CLI subcommands (`restart`, `config get/set/reload/show`, `logs`,
+//!   `debug health-check`) are not wired to gRPC yet; they print guidance and
+//!   many return `Err` after a basic TCP reachability check.
+//! - `status` and `metrics` report the daemon's single global snapshot: the
+//!   Vine API exposes no per-service status or metrics, so a `service` argument
+//!   only adds a note. `metrics` reads the snapshot from `GetStatus` because
+//!   `AirClient::GetMetrics` maps keys the daemon does not emit.
+//! - `config validate`, `config reload --validate`, `debug dump-state` and
+//!   `debug dump-connections` run in the CLI process, not against the daemon:
+//!   they read `DefaultConfigFile` and build a fresh `ApplicationState`, so
+//!   `dump-state` and `dump-connections` report initial service statuses,
+//!   zeroed counters and no connections rather than the live daemon's.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
 //!   `ValidateEnvironment` rejects an empty `HOME` when set and requires `/tmp`
 //!   to be writable.
@@ -67,6 +87,7 @@ use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
 use Air::{
 	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ConnectionType::Enum as ConnectionType,
 	Authentication::AuthenticationService::AuthenticationService,
 	CLI::CommandTypes::Command::Enum as Command,
 	CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand,
@@ -75,6 +96,7 @@ use Air::{
 	CLI::Root::Struct as CliRoot,
 	CLI::Run::Fn as RunCli,
 	CLI::Run::Outcome::Enum as CliOutcome,
+	Client::AirServiceProvider::AirServiceProvider,
 	Configuration::{AirConfiguration::Struct, ConfigurationManager},
 	Daemon::DaemonManager::DaemonManager,
 	DefaultBindAddress,
@@ -272,10 +294,11 @@ fn InitializeLogging() {
 
 /// Handle CLI commands and print their output.
 ///
-/// `Status`, `Metrics` and `Debug::Diagnostics` run a basic TCP reachability
-/// check and print guidance; `Restart`, every `Config` subcommand, `Logs` and
-/// the other `Debug` subcommands return an error until gRPC integration
-/// exists.
+/// `Status` and `Metrics` connect to the daemon's Vine gRPC endpoint through
+/// `AirServiceProvider` and print the real daemon snapshot; `Debug::Diagnostics`
+/// still runs a basic TCP reachability check and prints guidance; `Restart`,
+/// every `Config` subcommand, `Logs` and the other `Debug` subcommands return
+/// an error until gRPC integration exists.
 ///
 /// # Errors
 ///
@@ -311,146 +334,134 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				None => {},
 			}
 
-			// Connect to daemon via gRPC and request status
-			// For now, perform basic connection check
+			let provider = match ConnectDaemonProvider().await {
+				Ok(provider) => provider,
 
-			// Implementation note: Detailed service status requires gRPC client
-			// integration
-			match service {
-				Some(svc) => {
-					println!("📊 Status for service: {}", svc);
-
-					// Attempt connection with timeout
-					match AttemptDaemonConnection().await {
-						Ok(_) => {
-							println!("  Status: ⚠️  Running (basic check)");
-
-							println!(
-								"  Note: Connect to gRPC endpoint for \
-								 detailed status"
-							);
-						},
-
-						Err(e) => {
-							println!("  Status: ❌ Cannot connect to daemon");
-
-							println!("  Error: {}", e);
-
-							println!("");
-
-							println!(
-								"  To start the daemon, run: Air --daemon"
-							);
-
-							return Err(format!(
-								"Cannot connect to daemon: {}",
-								e
-							)
-							.into());
-						},
-					}
-				},
-
-				None => {
+				Err(e) => {
 					println!("📊 Air Daemon Status");
 
 					println!("");
 
-					// Attempt connection
-					match AttemptDaemonConnection().await {
-						Ok(_) => {
-							println!("  Overall: ⚠️  Running (basic check)");
+					println!("  Overall: ❌ Daemon not running");
 
-							println!(
-								"  Note: Connect to gRPC endpoint for \
-								 detailed status"
-							);
+					println!("  Error: {}", e);
 
-							println!("");
+					println!("");
 
-							println!("  Services:");
+					println!(
+						"  To start the daemon, run: Air --daemon"
+					);
 
-							println!("    gRPC Server: ✅ Listening");
-
-							println!(
-								"    Authentication: ⚠️  Status check not \
-								 implemented"
-							);
-
-							println!(
-								"    Updates: ⚠️  Status check not implemented"
-							);
-
-							println!(
-								"    Download Manager: ⚠️  Status check not \
-								 implemented"
-							);
-
-							println!(
-								"    File Indexer: ⚠️  Status check not \
-								 implemented"
-							);
-						},
-
-						Err(e) => {
-							println!("  Overall: ❌ Daemon not running");
-
-							println!("  Error: {}", e);
-
-							println!("");
-
-							println!(
-								"  To start the daemon, run: Air --daemon"
-							);
-
-							return Err("Daemon not running".into());
-						},
-					}
+					return Err(format!(
+						"Cannot connect to daemon: {}",
+						e
+					)
+					.into());
 				},
-			}
+			};
 
-			if verbose {
-				println!("");
+			let healthy = provider
+				.Client()
+				.HealthCheck()
+				.await
+				.map_err(|e| format!("Health check failed: {}", e))?;
 
-				println!("🔍 Verbose Information:");
-
-				println!("  Debug mode: Disabled by default");
-
-				println!("  Log level: info");
-
-				println!("  Config file: {}", DefaultConfigFile);
-
-				println!("");
-
-				println!("  Detailed service status can be obtained via gRPC:");
-
-				println!("    - Service uptime");
-
-				println!("    - Request/response statistics");
-
-				println!("    - Error rates and recent errors");
-
-				println!("    - Resource usage");
-
-				println!("    - Active connections");
-			}
+			let status = provider
+				.GetStatus()
+				.await
+				.map_err(|e| {
+					format!("Failed to retrieve daemon status: {}", e)
+				})?;
 
 			if json {
-				println!("");
-
-				println!("📋 JSON Output:");
+				let snapshot = serde_json::json!({
+					"reachable": true,
+					"healthy": healthy,
+					"address": provider.Address(),
+					"service": service,
+					"version": status.version,
+					"uptime_seconds": status.uptime_seconds,
+					"total_requests": status.total_requests,
+					"successful_requests": status.successful_requests,
+					"failed_requests": status.failed_requests,
+					"active_requests": status.active_requests,
+					"average_response_time": status.average_response_time,
+					"memory_usage_mb": status.memory_usage_mb,
+					"cpu_usage_percent": status.cpu_usage_percent,
+				});
 
 				println!(
 					"{}",
-					serde_json::json!({
-						"overall": "running",
-						"services": {
-							"grpc": "listening",
-							"status": "not_implemented"
-						},
-						"note": "Detailed JSON output not yet implemented"
-					})
+					serde_json::to_string_pretty(&snapshot)?
 				);
+			} else {
+				if let Some(ref svc) = service {
+					println!("📊 Status for service: {}", svc);
+
+					println!("");
+				} else {
+					println!("📊 Air Daemon Status");
+
+					println!("");
+				}
+
+				println!(
+					"  Overall: {}",
+					if healthy {
+						"✅ Running (healthy)"
+					} else {
+						"⚠️  Running (unhealthy)"
+					}
+				);
+
+				println!("  Version: {}", status.version);
+
+				println!("  Uptime: {}s", status.uptime_seconds);
+
+				println!(
+					"  Requests: total={} successful={} failed={} active={}",
+					status.total_requests,
+					status.successful_requests,
+					status.failed_requests,
+					status.active_requests
+				);
+
+				println!(
+					"  Average response time: {:.2} ms",
+					status.average_response_time
+				);
+
+				println!(
+					"  Resources: memory={:.2} MB cpu={:.2} %",
+					status.memory_usage_mb,
+					status.cpu_usage_percent
+				);
+
+				if let Some(ref svc) = service {
+					println!("");
+
+					println!(
+						"  Note: the daemon reports a single global \
+						 status; per-service status for '{}' is not \
+						 exposed over gRPC",
+						svc
+					);
+				}
+
+				if verbose {
+					println!("");
+
+					println!("🔍 Verbose Information:");
+
+					println!(
+						"  gRPC address: http://{}",
+						DefaultBindAddress
+					);
+
+					println!("  Healthy: {}", healthy);
+
+					println!("  Config file: {}", DefaultConfigFile);
+				}
 			}
 
 			Ok(())
@@ -661,19 +672,81 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
+					if validate {
+						let config_path =
+							DefaultConfigFile.to_string();
+
+						println!(
+							"  Validating configuration: {}",
+							config_path
+						);
+
+						if !std::path::Path::new(&config_path)
+							.exists()
+						{
+							println!(
+								"  ❌ Config file not \
+								 found"
+							);
+
+							return Err(format!(
+								"Config file not found: {}",
+								config_path
+							)
+							.into());
+						}
+
+						let manager = ConfigurationManager::New(
+							Some(config_path.clone()),
+						)
+						.map_err(|e| {
+							format!(
+								"Cannot create configuration \
+								 manager: {}",
+								e
+							)
+						})?;
+
+						match tokio::time::timeout(
+							Duration::from_secs(10),
+							manager.LoadConfiguration(),
+						)
+						.await
+						{
+							Ok(Ok(_)) => {
+								println!(
+									"  ✅ Configuration is valid"
+								);
+							},
+
+							Ok(Err(e)) => {
+								println!(
+									"  ❌ Configuration is invalid: {}",
+									e
+								);
+
+								return Err(format!(
+									"Configuration validation failed: {}",
+									e
+								)
+								.into());
+							},
+
+							Err(_) => {
+								return Err(
+									"Configuration validation timed \
+									 out"
+									.into(),
+								);
+							},
+						}
+					}
+
 					match AttemptDaemonConnection().await {
 						Ok(_) => {
 							println!("  Status: ✅ Connected to daemon");
 
 							println!("");
-
-							if validate {
-								println!("  Validating configuration...");
-
-								println!(
-									"  Note: Validation not yet implemented"
-								);
-							}
 
 							println!(
 								"  Note: Config reload via gRPC not yet \
@@ -811,31 +884,74 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					// Check if file exists
-					match std::path::Path::new(&config_path).exists() {
-						true => {
-							println!("  ✅ Config file exists");
+					if !std::path::Path::new(&config_path).exists() {
+						println!("  ❌ Config file not found");
 
-							println!(
-								"  Note: Detailed validation not yet \
-								 implemented"
-							);
+						println!(
+							"  Hint: Create a config file or use defaults"
+						);
 
-							println!(
-								"  Workaround: Use: Air --validate-config"
-							);
-						},
-
-						false => {
-							println!("  ❌ Config file not found");
-
-							println!(
-								"  Hint: Create a config file or use defaults"
-							);
-						},
+						return Err(format!(
+							"Config file not found: {}",
+							config_path
+						)
+						.into());
 					}
 
-					Err("Config 'validate' command not yet implemented".into())
+					println!("  ✅ Config file exists");
+
+					println!(
+						"  Running schema and value validation..."
+					);
+
+					let manager =
+						ConfigurationManager::New(Some(config_path.clone()))
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration \
+									 manager: {}",
+									e
+								)
+							})?;
+
+					let loaded = match tokio::time::timeout(
+						Duration::from_secs(10),
+						manager.LoadConfiguration(),
+					)
+					.await
+					{
+						Ok(Ok(config)) => config,
+
+						Ok(Err(e)) => {
+							println!(
+								"  ❌ Configuration is invalid: {}",
+								e
+							);
+
+							return Err(format!(
+								"Configuration validation failed: {}",
+								e
+							)
+							.into());
+						},
+
+						Err(_) => {
+							println!(
+								"  ❌ Configuration validation timed out"
+							);
+
+							return Err(
+								"Configuration validation timed out".into()
+							);
+						},
+					};
+
+					println!(
+						"  ✅ Configuration is valid (profile: {})",
+						loaded.Profile
+					);
+
+					Ok(())
 				},
 			}
 		},
@@ -854,56 +970,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				None => {},
 			}
 
-			println!("📊 Metrics");
-
-			println!("");
-
-			// Attempt to get metrics from daemon
-			match AttemptDaemonConnection().await {
-				Ok(_) => {
-					println!("  Status: ✅ Daemon is running");
-
-					println!("");
-
-					println!(
-						"  Note: Metrics collection is partially implemented"
-					);
-
-					println!("");
-
-					println!("  Current Metrics (basic):");
-
-					println!("    Uptime: Not tracked yet");
-
-					println!("    Requests: Not tracked yet");
-
-					println!("    Errors: Not tracked yet");
-
-					println!("    Memory: Not tracked yet");
-
-					println!("    CPU: Not tracked yet");
-
-					println!("");
-
-					println!(
-						"  Note: Comprehensive metrics require gRPC \
-						 integration:"
-					);
-
-					println!("    - Request/response counters");
-
-					println!("    - Latency percentiles");
-
-					println!("    - Error rate tracking");
-
-					println!("    - Resource usage");
-
-					println!("    - Connection pool stats");
-
-					println!("    - Background queue depth");
-				},
+			let provider = match ConnectDaemonProvider().await {
+				Ok(provider) => provider,
 
 				Err(e) => {
+					println!("📊 Metrics");
+
+					println!("");
+
 					println!("  Status: ❌ Cannot connect to daemon");
 
 					println!("  Error: {}", e);
@@ -912,32 +986,77 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						format!("Cannot retrieve metrics: {}", e).into()
 					);
 				},
-			}
+			};
+
+			let metrics = provider.GetStatus().await.map_err(|e| {
+				format!("Failed to retrieve daemon metrics: {}", e)
+			})?;
 
 			if json {
-				println!("");
-
-				println!("📋 JSON Output:");
+				let snapshot = serde_json::json!({
+					"service": service,
+					"version": metrics.version,
+					"uptime_seconds": metrics.uptime_seconds,
+					"total_requests": metrics.total_requests,
+					"successful_requests": metrics.successful_requests,
+					"failed_requests": metrics.failed_requests,
+					"active_requests": metrics.active_requests,
+					"average_response_time": metrics.average_response_time,
+					"memory_usage_mb": metrics.memory_usage_mb,
+					"cpu_usage_percent": metrics.cpu_usage_percent,
+				});
 
 				println!(
 					"{}",
-					serde_json::json!({
-						"note": "Detailed metrics not yet implemented",
-						"suggestion": "Use /metrics endpoint when daemon is running"
-					})
+					serde_json::to_string_pretty(&snapshot)?
 				);
-			}
+			} else {
+				println!("📊 Metrics");
 
-			match service {
-				Some(svc) => {
+				println!("");
+
+				println!("  Status: ✅ Daemon is running");
+
+				println!("  Version: {}", metrics.version);
+
+				println!("  Uptime: {}s", metrics.uptime_seconds);
+
+				println!("  Total requests: {}", metrics.total_requests);
+
+				println!(
+					"  Successful requests: {}",
+					metrics.successful_requests
+				);
+
+				println!("  Failed requests: {}", metrics.failed_requests);
+
+				println!("  Active requests: {}", metrics.active_requests);
+
+				println!(
+					"  Average response time: {:.2} ms",
+					metrics.average_response_time
+				);
+
+				println!(
+					"  Memory usage: {:.2} MB",
+					metrics.memory_usage_mb
+				);
+
+				println!(
+					"  CPU usage: {:.2} %",
+					metrics.cpu_usage_percent
+				);
+
+				if let Some(ref svc) = service {
 					println!("");
 
-					println!("  Service-specific metrics requested: {}", svc);
-
-					println!("  Note: Service isolation not yet implemented");
-				},
-
-				None => {},
+					println!(
+						"  Note: the daemon reports global metrics only; \
+						 service-specific metrics for '{}' are not \
+						 exposed over gRPC",
+						svc
+					);
+				}
 			}
 
 			Ok(())
@@ -1102,54 +1221,211 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match service {
-						Some(svc) => {
-							println!("  Service: {}", svc);
+					let config_path = DefaultConfigFile.to_string();
 
-							println!(
-								"  Note: Service state isolation not yet \
-								 implemented"
-							);
+					let manager =
+						ConfigurationManager::New(Some(config_path))
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration \
+									 manager: {}",
+									e
+								)
+							})?;
+
+					let configuration = match tokio::time::timeout(
+						Duration::from_secs(10),
+						manager.LoadConfiguration(),
+					)
+					.await
+					{
+						Ok(Ok(config)) => Arc::new(config),
+
+						Ok(Err(e)) => {
+							return Err(format!(
+								"Failed to load configuration: {}",
+								e
+							)
+							.into());
 						},
 
-						None => {
-							println!("  Dumping all service states...");
-
-							println!(
-								"  Note: State dumping not yet implemented"
+						Err(_) => {
+							return Err(
+								"Configuration load timed out".into()
 							);
 						},
+					};
+
+					let state = match tokio::time::timeout(
+						Duration::from_secs(10),
+						AppState::New(configuration.clone()),
+					)
+					.await
+					{
+						Ok(Ok(state)) => state,
+
+						Ok(Err(e)) => {
+							return Err(format!(
+								"Failed to initialise application \
+								 state: {}",
+								e
+							)
+							.into());
+						},
+
+						Err(_) => {
+							return Err(
+								"Application state initialisation timed out"
+									.into(),
+							);
+						},
+					};
+
+					let ServiceStatuses = state.GetAllServiceStatuses().await;
+
+					if let Some(ref svc) = service {
+						if !ServiceStatuses.contains_key(svc) {
+							println!("  ❌ Unknown service: {}", svc);
+
+							return Err(format!(
+								"Unknown service: {}",
+								svc
+							)
+							.into());
+						}
 					}
 
-					if json {
-						println!("");
+					let Metrics = state.GetMetrics().await;
 
-						println!("  JSON format requested");
+					let Resources = state.GetResourceUsage().await;
+
+					let ActiveRequests =
+						state.GetActiveRequestCount().await;
+
+					let Connections =
+						state.GetConnectionHealthReport().await;
+
+					let ConfigurationJSON =
+						ConfigurationManager::ExportToJSON(&configuration)
+							.map_err(|e| {
+								format!(
+									"Failed to export configuration: {}",
+									e
+								)
+							})?;
+
+					let ConfigurationValue =
+						serde_json::from_str::<serde_json::Value>(
+							&ConfigurationJSON,
+						)
+						.map_err(|e| {
+							format!(
+								"Failed to parse exported \
+								 configuration: {}",
+								e
+							)
+						})?;
+
+					let ServiceMap:serde_json::Map<
+						String,
+						serde_json::Value,
+					> = match service {
+						Some(ref svc) => {
+							let mut map = serde_json::Map::new();
+
+							if let Some(status) =
+								ServiceStatuses.get(svc)
+							{
+								map.insert(
+									svc.clone(),
+									serde_json::json!(status),
+								);
+							}
+
+							map
+						},
+
+						None => ServiceStatuses
+							.iter()
+							.map(|(name, status)| {
+								(
+									name.clone(),
+									serde_json::json!(status),
+								)
+							})
+							.collect(),
+					};
+
+					if json {
+						let Snapshot = serde_json::json!({
+							"configuration": ConfigurationValue,
+							"services": ServiceMap,
+							"metrics": Metrics,
+							"resources": Resources,
+							"activeRequests": ActiveRequests,
+							"connections": Connections,
+						});
 
 						println!(
-							"  Note: JSON state export not yet implemented"
+							"{}",
+							serde_json::to_string_pretty(&Snapshot)?
+						);
+					} else {
+						if let Some(ref svc) = service {
+							println!("  Service: {}", svc);
+						}
+
+						println!("  Services:");
+
+						for (name, status) in &ServiceStatuses {
+							if service
+								.as_deref()
+								.map(|selected| {
+									selected == name.as_str()
+								})
+								.unwrap_or(true)
+							{
+								println!("    {}: {:?}", name, status);
+							}
+						}
+
+						println!(
+							"  Configuration profile: {}",
+							configuration.Profile
+						);
+
+						println!(
+							"  Metrics: total={} successful={} failed={} \
+							 avg_response={:.2}ms uptime={}s",
+							Metrics.TotalRequest,
+							Metrics.SuccessfulRequest,
+							Metrics.FailedRequest,
+							Metrics.AverageResponseTime,
+							Metrics.UptimeSeconds
+						);
+
+						println!(
+							"  Resources: memory={:.2}MB cpu={:.2}% \
+							 disk={:.2}MB",
+							Resources.MemoryUsageMb,
+							Resources.CPUUsagePercent,
+							Resources.DiskUsageMb
+						);
+
+						println!(
+							"  Active requests: {}",
+							ActiveRequests
+						);
+
+						println!(
+							"  Connections: total={} healthy={} stale={}",
+							Connections.TotalConnection,
+							Connections.HealthyConnection,
+							Connections.StaleConnection
 						);
 					}
 
-					println!("");
-
-					println!(
-						"  Note: State dumping requires gRPC integration:"
-					);
-
-					println!("    - Application state");
-
-					println!("    - Service states");
-
-					println!("    - Connection pool");
-
-					println!("    - Background tasks");
-
-					println!("    - Metrics cache");
-
-					println!("    - Configuration snapshot");
-
-					Err("Debug 'dump-state' command not yet implemented".into())
+					Ok(())
 				},
 
 				DebugCommand::DumpConnections { format } => {
@@ -1157,67 +1433,149 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					match AttemptDaemonConnection().await {
-						Ok(_) => {
-							println!("  Status: ✅ Daemon is running");
-
-							println!("");
-
-							println!("  Active Connections: 0");
-
-							println!(
-								"  Note: Connection tracking not yet \
-								 implemented"
-							);
+					let OutputJSON = match format.as_deref() {
+						Some(fmt)
+							if fmt.eq_ignore_ascii_case("json") =>
+						{
+							true
 						},
 
-						Err(e) => {
-							println!("  Status: ❌ Cannot connect to daemon");
+						Some(fmt)
+							if fmt.eq_ignore_ascii_case("text") =>
+						{
+							false
+						},
 
-							println!("  Error: {}", e);
-
+						Some(fmt) => {
 							return Err(format!(
-								"Cannot dump connections: {}",
+								"Unsupported format '{}': expected \
+								 'json' or 'text'",
+								fmt
+							)
+							.into());
+						},
+
+						None => false,
+					};
+
+					let config_path = DefaultConfigFile.to_string();
+
+					let manager =
+						ConfigurationManager::New(Some(config_path))
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration \
+									 manager: {}",
+									e
+								)
+							})?;
+
+					let configuration = match tokio::time::timeout(
+						Duration::from_secs(10),
+						manager.LoadConfiguration(),
+					)
+					.await
+					{
+						Ok(Ok(config)) => Arc::new(config),
+
+						Ok(Err(e)) => {
+							return Err(format!(
+								"Failed to load configuration: {}",
 								e
 							)
 							.into());
 						},
-					}
 
-					match format {
-						Some(fmt) => {
-							println!("");
-
-							println!("  Format: {}", fmt);
-
-							println!(
-								"  Note: Custom format not yet implemented"
+						Err(_) => {
+							return Err(
+								"Configuration load timed out".into()
 							);
 						},
+					};
 
-						None => {},
+					let state = match tokio::time::timeout(
+						Duration::from_secs(10),
+						AppState::New(configuration.clone()),
+					)
+					.await
+					{
+						Ok(Ok(state)) => state,
+
+						Ok(Err(e)) => {
+							return Err(format!(
+								"Failed to initialise application \
+								 state: {}",
+								e
+							)
+							.into());
+						},
+
+						Err(_) => {
+							return Err(
+								"Application state initialisation timed \
+								 out"
+								.into(),
+							);
+						},
+					};
+
+					let Report = state.GetConnectionHealthReport().await;
+
+					let mut Connections = Vec::new();
+
+					for Kind in [
+						ConnectionType::MountainMain,
+						ConnectionType::MountainWorker,
+						ConnectionType::Cocoon,
+						ConnectionType::Wind,
+						ConnectionType::External,
+					] {
+						Connections.extend(
+							state.GetConnectionsByType(Kind).await,
+						);
 					}
 
-					println!("");
+					if OutputJSON {
+						let Snapshot = serde_json::json!({
+							"connections": Connections,
+							"report": Report,
+							"total": Connections.len(),
+						});
 
-					println!(
-						"  Note: Connection dump requires gRPC integration:"
-					);
+						println!(
+							"{}",
+							serde_json::to_string_pretty(&Snapshot)?
+						);
+					} else {
+						println!(
+							"  Connections: {}",
+							Connections.len()
+						);
 
-					println!("    - Connection ID");
+						for Connection in &Connections {
+							println!(
+								"    {}: type={:?} active={} \
+								 client={} v{} lastHeartbeat={}",
+								Connection.ConnectionID,
+								Connection.ConnectionType,
+								Connection.IsActive,
+								Connection.ClientID,
+								Connection.ClientVersion,
+								Connection.LastHeartbeat
+							);
+						}
 
-					println!("    - Remote address");
+						println!(
+							"  Report: total={} healthy={} stale={} \
+							 lastChecked={}",
+							Report.TotalConnection,
+							Report.HealthyConnection,
+							Report.StaleConnection,
+							Report.LastChecked
+						);
+					}
 
-					println!("    - Connected at timestamp");
-
-					println!("    - Last activity");
-
-					println!("    - Active requests");
-
-					println!("    - Bytes transferred");
-
-					Err("Debug 'dump-connections' command not yet implemented"
-						.into())
+					Ok(())
 				},
 
 				DebugCommand::HealthCheck { verbose, service } => {
@@ -1386,6 +1744,33 @@ fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	}
 
 	Ok(())
+}
+
+/// Connect to the running daemon's Vine gRPC endpoint through the Air
+/// client facade, with a 5 s connection timeout.
+///
+/// # Errors
+///
+/// Returns an error string when the address cannot be parsed, the connection
+/// fails or the attempt exceeds 5 seconds.
+async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
+	let address = format!("http://{}", DefaultBindAddress);
+
+	match tokio::time::timeout(
+		Duration::from_secs(5),
+		AirServiceProvider::new(address),
+	)
+	.await
+	{
+		Ok(Ok(provider)) => Ok(provider),
+
+		Ok(Err(e)) => Err(e.to_string()),
+
+		Err(_) => Err(format!(
+			"Timed out connecting to daemon at {}",
+			DefaultBindAddress
+		)),
+	}
 }
 
 /// Attempt to connect to the running daemon with retry logic.

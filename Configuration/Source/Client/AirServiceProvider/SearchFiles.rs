@@ -11,8 +11,8 @@
 //!
 //! - `max_results` of `0` is not unlimited: the daemon's `QueryIndex` maps `0`
 //!   to `MaxSearchResultsDefault` (100) and caps other values at 1000.
-//! - Forwards the client's response handling, which currently discards the hits
-//!   and returns an empty vector on success.
+//! - Forwards the client's hit mapping; a daemon-side `error` is returned as
+//!   `AirError::Network`.
 
 use crate::{
 	AirError,

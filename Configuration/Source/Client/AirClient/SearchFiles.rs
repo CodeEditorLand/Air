@@ -10,12 +10,11 @@
 //!
 //! ## Limits
 //!
-//! - Discards the response and returns an empty vector on every successful RPC
-//!   even though `SearchResponse` carries `results`; no hit is mapped.
 //! - `max_results` is forwarded unchanged; the daemon's `QueryIndex` maps `0`
 //!   to `MaxSearchResultsDefault` (100) and caps other values at 1000, so `0`
 //!   is not unlimited.
-//! - `SearchResponse.error` is not checked.
+//! - `SearchResponse.total_results` is not forwarded; the returned vector
+//!   length is the client's only hit count.
 
 use tonic::Request;
 
@@ -34,8 +33,8 @@ impl AirClient {
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Network` when the client is uninitialised or the RPC
-	/// fails.
+	/// Returns `AirError::Network` when the client is uninitialised, the RPC
+	/// fails, or the daemon reports a non-empty `error`.
 	pub async fn SearchFiles(
 		&self,
 
@@ -69,11 +68,43 @@ impl AirClient {
 			}))
 			.await
 		{
-			Ok(_Response) => {
-				dev_log!("grpc", "[AirClient] Search completed");
+			Ok(Response) => {
+				let Response = Response.into_inner();
 
-				// The response results are not mapped; return an empty list.
-				Ok(Vec::new())
+				if !Response.error.is_empty() {
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Search files daemon error: {}",
+						Response.error
+					);
+
+					return Err(AirError::Network(format!(
+						"Search files daemon error: {}",
+						Response.error
+					)));
+				}
+
+				let Hits:Vec<FileResult::Struct> = Response
+					.results
+					.into_iter()
+					.map(|Hit| FileResult::Struct {
+						line_number:Hit.line_number,
+
+						match_preview:Hit.match_preview,
+
+						path:Hit.path,
+
+						size:Hit.size,
+					})
+					.collect();
+
+				dev_log!(
+					"grpc",
+					"[AirClient] Search completed: {} results",
+					Hits.len()
+				);
+
+				Ok(Hits)
 			},
 
 			Err(Status) => {

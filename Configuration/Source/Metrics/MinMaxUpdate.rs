@@ -3,16 +3,15 @@
 //! ## Contract
 //!
 //! - `MinMaxUpdate(<Min>, <Max>, <Value>)`: lowers `Min` when `<Value>` is
-//!   below it, else raises `Max` when `<Value>` is above it, else leaves both
-//!   unchanged.
+//!   below it and raises `Max` when `<Value>` is above it, in the same call;
+//!   each extreme is left unchanged when `<Value>` is on the other side.
 //! - `MUST` write each extreme with a `compare_exchange_weak` retry loop
 //!   (mechanism: `match` on the exchange result).
 //!
 //! ## Limits
 //!
-//! - Only one extreme is updated per call: a value below `Min` never raises
-//!   `Max`, and a value above `Max` never lowers `Min` (`else if`).
-//! - A value equal to the current `Min` or `Max` is ignored.
+//! - A value equal to the current `Min` or `Max` leaves that extreme
+//!   unchanged.
 //! - `Relaxed` ordering is used on every load and exchange; no ordering is
 //!   provided to other threads.
 //! - A reader loading `Min` and `Max` separately can observe values from
@@ -20,8 +19,8 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-/// Lower `MinMetric` or raise `MaxMetric` to `Value` with `Relaxed` CAS
-/// retry loops; leaves both unchanged when `Value` is inside the range.
+/// Lower `MinMetric` to `Value` when it is below, and raise `MaxMetric` to
+/// `Value` when it is above, using independent `Relaxed` CAS retry loops.
 pub(crate) fn MinMaxUpdate(
 	MinMetric:&AtomicU64,
 
@@ -31,33 +30,31 @@ pub(crate) fn MinMaxUpdate(
 ) {
 	let mut CurrentMin = MinMetric.load(Ordering::Relaxed);
 
+	while Value < CurrentMin {
+		match MinMetric.compare_exchange_weak(
+			CurrentMin,
+			Value,
+			Ordering::Relaxed,
+			Ordering::Relaxed,
+		) {
+			Ok(_) => break,
+
+			Err(NewMin) => CurrentMin = NewMin,
+		}
+	}
+
 	let mut CurrentMax = MaxMetric.load(Ordering::Relaxed);
 
-	loop {
-		if Value < CurrentMin {
-			match MinMetric.compare_exchange_weak(
-				CurrentMin,
-				Value,
-				Ordering::Relaxed,
-				Ordering::Relaxed,
-			) {
-				Ok(_) => break,
+	while Value > CurrentMax {
+		match MaxMetric.compare_exchange_weak(
+			CurrentMax,
+			Value,
+			Ordering::Relaxed,
+			Ordering::Relaxed,
+		) {
+			Ok(_) => break,
 
-				Err(NewMin) => CurrentMin = NewMin,
-			}
-		} else if Value > CurrentMax {
-			match MaxMetric.compare_exchange_weak(
-				CurrentMax,
-				Value,
-				Ordering::Relaxed,
-				Ordering::Relaxed,
-			) {
-				Ok(_) => break,
-
-				Err(NewMax) => CurrentMax = NewMax,
-			}
-		} else {
-			break;
+			Err(NewMax) => CurrentMax = NewMax,
 		}
 	}
 }

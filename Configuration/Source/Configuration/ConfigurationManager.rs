@@ -31,8 +31,10 @@
 //!
 //! ## Limits
 //!
-//! - `SchemaValidate` does not enforce the Draft-07 schema: it serialises the
-//!   configuration and checks only that the result is a JSON object.
+//! - `SchemaValidate` applies the generated Draft-07 schema through
+//!   `Schema::Validate` (type, enum, pattern, minimum, maximum, required,
+//!   properties, items and `format: hostname-port`); keywords outside that set
+//!   (`oneOf`, `allOf`, `$ref`, `additionalProperties`) are not enforced.
 //! - `ApplyEnvironmentOverrides` reads seven variables (`GRPC_BIND_ADDRESS`,
 //!   `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
 //!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `LOGGING_LEVEL`);
@@ -68,7 +70,7 @@ use super::{
 		UpdateConfig,
 		gRPCConfig,
 	},
-	Schema::GenerateSchema,
+	Schema::{GenerateSchema, Validate as ValidateAgainstSchema},
 };
 
 /// Air configuration manager: file, environment and validation lifecycle.
@@ -915,17 +917,16 @@ impl Struct {
 	/// the HTTPS requirement is left to the callers that need it.
 	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
 
-	/// Serialise `config` to JSON and check that the result is an object.
-	///
-	/// The generated Draft-07 schema is not applied; this is the only check
-	/// the name currently performs.
+	/// Serialise `config` to JSON, check that the result is an object and
+	/// validate it against the generated Draft-07 schema.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Configuration` when serialisation fails or the
-	/// result is not a JSON object.
+	/// Returns `AirError::Configuration` when serialisation fails, the
+	/// result is not a JSON object, or schema validation reports a
+	/// violation (the violations are joined into the message).
 	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
-		let _schema = GenerateSchema();
+		let Schema = GenerateSchema();
 
 		// Convert config to JSON for validation
 		let ConfigJSON = serde_json::to_value(config).map_err(|e| {
@@ -942,6 +943,13 @@ impl Struct {
 				"Configuration must be an object".to_string()
 			)
 		));
+
+		if let Err(Violations) = ValidateAgainstSchema(&Schema, &ConfigJSON) {
+			return Err(AirError::Configuration(format!(
+				"Configuration failed schema validation: {}",
+				Violations.join("; ")
+			)));
+		}
 
 		dev_log!("config", "Schema validation passed");
 

@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Forwards the client's response handling; a daemon-side error field is not
-//!   surfaced as an error.
+//! - Forwards the client's response handling; a daemon-side `error` is
+//!   surfaced as `AirError::Network`.
 
 use crate::{
 	AirError,

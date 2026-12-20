@@ -16,27 +16,61 @@
 //!   is skipped, and an unreadable directory is an `AirError::FileSystem`
 //!   error.
 //! - `LoadFromDiscovery(&self, <Discovery>) -> Result<Arc<Box<dyn Plugin>>>`:
-//!   refuses every discovery result with `AirError::Plugin` naming
-//!   `<Discovery>.plugin_id` (mechanism: `Result`).
+//!   reads `<Discovery>.ManifestPath`, parses the manifest, refuses a manifest
+//!   whose `plugin.id` differs from `<Discovery>.plugin_id`, refuses an empty
+//!   `main` or a `main` that does not exist beside the manifest, and returns a
+//!   `LoadedPlugin` carrying the manifest metadata and sandbox configuration
+//!   (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Loading is a stub: `LoadFromDiscovery` always returns `Err`.
+//! - A loaded plugin runs only the trait defaults: lifecycle hooks are no-ops
+//!   and inter-plugin messages are refused; the `main` entry point is checked
+//!   for existence but not executed.
 //! - A plugin is a directory with a `plugin.json` manifest; loose files and
 //!   manifests with another name are not discovered.
 
 use std::{path::PathBuf, sync::Arc};
+
+use async_trait::async_trait;
 
 use crate::{
 	AirError,
 	Plugins::{
 		Plugin::Trait as Plugin,
 		PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		PluginHooks::Trait as PluginHooks,
 		PluginManifest::Struct as PluginManifest,
+		PluginMetadata::Struct as PluginMetadata,
+		PluginSandboxConfig::PluginSandboxConfig,
 	},
 	Result,
 	dev_log,
 };
+
+/// Plugin loaded from its manifest: manifest metadata, optional sandbox
+/// configuration and declared capabilities; behaviour is the trait defaults.
+struct LoadedPlugin {
+	metadata:PluginMetadata,
+
+	sandbox:Option<PluginSandboxConfig>,
+}
+
+#[async_trait]
+impl PluginHooks for LoadedPlugin {}
+
+#[async_trait]
+impl Plugin for LoadedPlugin {
+	fn metadata(&self) -> &PluginMetadata { &self.metadata }
+
+	fn SandboxConfig(&self) -> PluginSandboxConfig {
+		self.sandbox.clone().unwrap_or_default()
+	}
+
+	fn HasCapability(&self, capability:&str) -> bool {
+		self.metadata.capabilities.iter().any(|Each| Each == capability)
+	}
+}
 
 /// Plugin loader for discovering and loading plugins.
 pub struct PluginLoader {
@@ -181,22 +215,74 @@ impl PluginLoader {
 		Ok(Results)
 	}
 
-	/// Refuse `discovery` with `AirError::Plugin` naming its `plugin_id`;
-	/// loading is not implemented.
+	/// Load the plugin described by `discovery`: read and parse its manifest,
+	/// check the id and entry point, and return a `LoadedPlugin`.
 	///
 	/// # Errors
 	///
-	/// Always returns `AirError::Plugin`.
+	/// Returns `AirError::Plugin` when the manifest cannot be read or parsed,
+	/// names another id, declares an empty `main`, or the `main` entry does
+	/// not exist beside the manifest.
 	pub async fn LoadFromDiscovery(
 		&self,
 
 		discovery:&PluginDiscoveryResult,
 	) -> Result<Arc<Box<dyn Plugin>>> {
-		// Stub: no plugin is loaded; every discovery result is refused.
-		Err(AirError::Plugin(format!(
-			"Plugin loading not yet implemented: {}",
-			discovery.plugin_id
-		)))
+		let ManifestPath = PathBuf::from(&discovery.ManifestPath);
+
+		let Text = std::fs::read_to_string(&ManifestPath).map_err(|e| {
+			AirError::Plugin(format!(
+				"cannot read manifest {}: {}",
+				ManifestPath.display(),
+				e
+			))
+		})?;
+
+		let Manifest =
+			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
+				AirError::Plugin(format!(
+					"invalid manifest {}: {}",
+					ManifestPath.display(),
+					e
+				))
+			})?;
+
+		if Manifest.plugin.id != discovery.plugin_id {
+			return Err(AirError::Plugin(format!(
+				"manifest id '{}' does not match discovery id '{}'",
+				Manifest.plugin.id, discovery.plugin_id
+			)));
+		}
+
+		if Manifest.main.is_empty() {
+			return Err(AirError::Plugin(format!(
+				"plugin '{}' declares an empty main entry",
+				discovery.plugin_id
+			)));
+		}
+
+		let MainPath = ManifestPath
+			.parent()
+			.unwrap_or_else(|| std::path::Path::new("."))
+			.join(&Manifest.main);
+
+		if !MainPath.exists() {
+			return Err(AirError::Plugin(format!(
+				"plugin '{}' entry {} does not exist",
+				discovery.plugin_id,
+				MainPath.display()
+			)));
+		}
+
+		dev_log!("extensions", "Loaded plugin '{}'", discovery.plugin_id);
+
+		let Plugin:Box<dyn Plugin> = Box::new(LoadedPlugin {
+			metadata:Manifest.plugin,
+
+			sandbox:Manifest.sandbox,
+		});
+
+		Ok(Arc::new(Plugin))
 	}
 }
 

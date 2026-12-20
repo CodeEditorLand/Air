@@ -10,7 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - `StatusResponse.error` is not checked.
+//! - `StatusResponse` carries no `error` field; daemon-side failures surface
+//!   only as an RPC `Status`.
 //! - `average_response_time` is forwarded as the daemon's raw value without
 //!   unit conversion.
 

@@ -9,11 +9,12 @@
 //!
 //! - Nothing at this level: declaration file; `AirConfiguration` owns the
 //!   stored schema, `ConfigurationManager` owns loading and validation,
-//!   `HotReload` owns reloading, and `Schema` owns JSON Schema generation.
+//!   `HotReload` owns reloading, `Schema` owns JSON Schema generation and
+//!   validation.
 //! - Validation in `ConfigurationManager` is partial: `ValidatePath` only
 //!   rejects empty paths, `..`, UNC/network prefixes and null bytes, and
-//!   `SchemaValidate` currently only checks that the config serializes to a
-//!   JSON object.
+//!   `SchemaValidate` applies the generated Draft-07 schema through
+//!   `Schema::Validate`.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

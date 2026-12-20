@@ -15,7 +15,6 @@
 //!   passes only `path` and `patterns` to `IndexDirectory` and ignores
 //!   `exclude_patterns` and `max_depth`, so no exclusion or recursion bound is
 //!   guaranteed by this call.
-//! - `IndexResponse.error` is not checked.
 
 use tonic::Request;
 
@@ -35,8 +34,8 @@ impl AirClient {
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Network` when the client is uninitialised or the RPC
-	/// fails.
+	/// Returns `AirError::Network` when the client is uninitialised, the RPC
+	/// fails, or the daemon reports `success == false` or a non-empty `error`.
 	pub async fn IndexFiles(
 		&self,
 
@@ -74,6 +73,25 @@ impl AirClient {
 		{
 			Ok(Response) => {
 				let Response = Response.into_inner();
+
+				if !Response.success || !Response.error.is_empty() {
+					let Message = if Response.error.is_empty() {
+						"index files failed without an error message".to_string()
+					} else {
+						Response.error
+					};
+
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Index files daemon error: {}",
+						Message
+					);
+
+					return Err(AirError::Network(format!(
+						"Index files daemon error: {}",
+						Message
+					)));
+				}
 
 				dev_log!(
 					"grpc",
