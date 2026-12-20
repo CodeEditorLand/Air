@@ -54,6 +54,7 @@ pub mod Statistics {
 /// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Number of files successfully indexed.
 	pub files_indexed:u32,
 

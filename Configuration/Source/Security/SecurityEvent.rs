@@ -25,6 +25,7 @@ use super::{
 /// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Event timestamp.
 	pub Timestamp:u64,
 

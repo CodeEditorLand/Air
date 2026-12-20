@@ -16,6 +16,7 @@ use crate::Daemon::Platform::Enum as Platform;
 /// Platform-specific daemon information.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Platform the daemon runs on.
 	pub Platform:Platform,
 

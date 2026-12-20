@@ -27,11 +27,13 @@ use crate::{Plugins::PluginSandboxConfig::PluginSandboxConfig, Result};
 
 /// Registry of per-plugin sandbox configurations.
 pub struct PluginSandboxManager {
+
 	/// Configurations keyed by plugin id.
 	sandboxes:Arc<BBTreeMap<String, PluginSandboxConfig>>,
 }
 
 impl PluginSandboxManager {
+
 	/// Create an empty sandbox registry.
 	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
 
@@ -74,6 +76,7 @@ impl PluginSandboxManager {
 }
 
 impl Default for PluginSandboxManager {
+
 	/// Return an empty registry, equivalent to `new()`.
 	fn default() -> Self { Self::new() }
 }

@@ -145,8 +145,11 @@ mod Test {
 	async fn test_plugin_message_validation() {
 		let message = PluginMessage::new(
 			"sender".to_string(),
+
 			"receiver".to_string(),
+
 			"action".to_string(),
+
 			serde_json::json!({}),
 		);
 

@@ -21,6 +21,7 @@ use super::{
 /// One resource measurement over its threshold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Kind of resource measured.
 	pub WarningType:ResourceWarningType,
 

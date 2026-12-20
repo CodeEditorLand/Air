@@ -21,6 +21,7 @@ use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Daemon-assigned connection identifier.
 	#[serde(rename = "ConnectionId")]
 	pub ConnectionID:String,

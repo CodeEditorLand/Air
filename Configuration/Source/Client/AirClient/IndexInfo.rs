@@ -11,6 +11,7 @@
 
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Number of files indexed.
 	pub files_indexed:u32,
 

@@ -19,7 +19,9 @@
 //! - Nothing here delivers the message; `PluginManager::SendMessage` routes it.
 
 use chrono::{DateTime, Utc};
+
 use serde::{Deserialize, Serialize};
+
 use uuid::Uuid;
 
 use crate::Result;
@@ -27,6 +29,7 @@ use crate::Result;
 /// Inter-plugin message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginMessage {
+
 	/// Message id; generated as a UUID v4 by `new`.
 	pub id:String,
 
@@ -47,6 +50,7 @@ pub struct PluginMessage {
 }
 
 impl PluginMessage {
+
 	/// Create a message with a UUID v4 `id` and the current UTC `timestamp`.
 	pub fn new(
 		from:String,

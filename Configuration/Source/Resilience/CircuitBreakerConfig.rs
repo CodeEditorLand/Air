@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Circuit breaker configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct CircuitBreakerConfig {
+
 	/// Failure threshold before tripping; default 5.
 	pub FailureThreshold:u32,
 
@@ -30,6 +31,7 @@ pub struct CircuitBreakerConfig {
 }
 
 impl Default for CircuitBreakerConfig {
+
 	/// Return the default thresholds: 5 failures, 2 successes, 60 s timeout.
 	fn default() -> Self {
 		Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 }

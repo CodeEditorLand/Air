@@ -51,6 +51,7 @@ use anyhow::Result;
 /// }
 /// ```
 pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
+
 	let resolver = Arc::new(Mist::Resolver::Loopback::Struct::New(dns_port));
 
 	Ok(reqwest::Client::builder().dns_resolver(resolver))
@@ -82,6 +83,7 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// }
 /// ```
 pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
+
 	SecuredClientBuilder(dns_port)?
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
@@ -118,6 +120,7 @@ pub fn SecuredClientWithTimeout(
 
 	timeout:Duration,
 ) -> Result<reqwest::Client> {
+
 	SecuredClientBuilder(dns_port)?
 		.timeout(timeout)
 		.build()

@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 /// Update channel configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum UpdateChannel {
+
 	/// Stable release channel.
 	Stable,
 
@@ -28,6 +29,7 @@ pub enum UpdateChannel {
 }
 
 impl UpdateChannel {
+
 	/// Lowercase channel name used in configuration and telemetry.
 	pub fn AsStr(&self) -> &'static str {
 		match self {

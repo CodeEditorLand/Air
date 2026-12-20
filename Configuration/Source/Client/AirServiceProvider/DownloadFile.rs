@@ -22,6 +22,7 @@ use crate::{
 };
 
 impl AirServiceProvider {
+
 	/// Downloads `url` to `destination_path`. The optional `checksum`
 	/// is forwarded for server-side verification; an empty string
 	/// skips verification.
@@ -42,16 +43,22 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] DownloadFile (request_id: {})",
+
 			RequestID
 		);
 
 		self.client
 			.DownloadFile(
 				RequestID,
+
 				url,
+
 				destination_path,
+
 				checksum,
+
 				HashMap::new(),
 			)
 			.await

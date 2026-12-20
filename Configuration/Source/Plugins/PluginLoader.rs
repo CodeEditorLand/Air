@@ -51,6 +51,7 @@ use crate::{
 /// Plugin loaded from its manifest: manifest metadata, optional sandbox
 /// configuration and declared capabilities; behaviour is the trait defaults.
 struct LoadedPlugin {
+
 	metadata:PluginMetadata,
 
 	sandbox:Option<PluginSandboxConfig>,
@@ -61,6 +62,7 @@ impl PluginHooks for LoadedPlugin {}
 
 #[async_trait]
 impl Plugin for LoadedPlugin {
+
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	fn SandboxConfig(&self) -> PluginSandboxConfig {
@@ -74,17 +76,20 @@ impl Plugin for LoadedPlugin {
 
 /// Plugin loader for discovering and loading plugins.
 pub struct PluginLoader {
+
 	/// Directories searched by `DiscoverAll`, in order.
 	PluginPaths:Vec<String>,
 }
 
 impl PluginLoader {
+
 	/// Create a loader with `/usr/local/lib/Air/plugins` and
 	/// `~/.local/share/Air/plugins` as discovery paths.
 	pub fn new() -> Self {
 		Self {
 			PluginPaths:vec![
 				"/usr/local/lib/Air/plugins".to_string(),
+
 				"~/.local/share/Air/plugins".to_string(),
 			],
 		}
@@ -109,9 +114,11 @@ impl PluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginLoader] Failed to discover plugins in \
 						 {}: {}",
 						path,
+
 						e
 					);
 				},
@@ -133,7 +140,9 @@ impl PluginLoader {
 	) -> Result<Vec<PluginDiscoveryResult>> {
 		dev_log!(
 			"extensions",
+
 			"[PluginLoader] Discovering plugins in: {}",
+
 			path
 		);
 
@@ -159,7 +168,9 @@ impl PluginLoader {
 			tokio::fs::read_dir(&Expanded).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read plugin directory {}: {}",
+
 					Expanded.display(),
+
 					e
 				))
 			})?;
@@ -167,7 +178,9 @@ impl PluginLoader {
 		while let Some(Entry) = Entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read plugin directory entry in {}: {}",
+
 				Expanded.display(),
+
 				e
 			))
 		})? {
@@ -190,8 +203,11 @@ impl PluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginLoader] invalid manifest {}: {}",
+
 						ManifestPath.display(),
+
 						e
 					);
 
@@ -233,7 +249,9 @@ impl PluginLoader {
 		let Text = std::fs::read_to_string(&ManifestPath).map_err(|e| {
 			AirError::Plugin(format!(
 				"cannot read manifest {}: {}",
+
 				ManifestPath.display(),
+
 				e
 			))
 		})?;
@@ -242,7 +260,9 @@ impl PluginLoader {
 			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
 				AirError::Plugin(format!(
 					"invalid manifest {}: {}",
+
 					ManifestPath.display(),
+
 					e
 				))
 			})?;
@@ -250,6 +270,7 @@ impl PluginLoader {
 		if Manifest.plugin.id != discovery.plugin_id {
 			return Err(AirError::Plugin(format!(
 				"manifest id '{}' does not match discovery id '{}'",
+
 				Manifest.plugin.id, discovery.plugin_id
 			)));
 		}
@@ -257,6 +278,7 @@ impl PluginLoader {
 		if Manifest.main.is_empty() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' declares an empty main entry",
+
 				discovery.plugin_id
 			)));
 		}
@@ -269,7 +291,9 @@ impl PluginLoader {
 		if !MainPath.exists() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' entry {} does not exist",
+
 				discovery.plugin_id,
+
 				MainPath.display()
 			)));
 		}
@@ -287,5 +311,6 @@ impl PluginLoader {
 }
 
 impl Default for PluginLoader {
+
 	fn default() -> Self { Self::new() }
 }

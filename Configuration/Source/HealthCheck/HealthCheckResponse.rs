@@ -21,6 +21,7 @@ use std::collections::HashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::Utility;
+
 use super::{
 	HealthStatistics::HealthStatistics,
 	HealthStatus::Enum as HealthStatus,
@@ -32,6 +33,7 @@ use super::{
 /// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCheckResponse {
+
 	/// Aggregate status reported by the caller.
 	pub OverallStatus:HealthStatus,
 
@@ -52,6 +54,7 @@ pub struct HealthCheckResponse {
 }
 
 impl HealthCheckResponse {
+
 	/// Create a response with default performance indicators, no resource
 	/// warnings and the current timestamp.
 	pub fn new(

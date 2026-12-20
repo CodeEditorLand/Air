@@ -12,6 +12,7 @@
 /// Output format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Unformatted plain text.
 	Plain,
 

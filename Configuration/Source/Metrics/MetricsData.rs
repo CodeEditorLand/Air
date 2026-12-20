@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 /// Structured metrics data for serialization.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MetricsData {
+
 	/// Snapshot time in milliseconds since the UNIX epoch.
 	pub timestamp:u64,
 
@@ -92,6 +93,7 @@ pub struct MetricsData {
 }
 
 impl MetricsData {
+
 	/// `requests_successful / requests_total` as a percentage; `100.0` when
 	/// `requests_total` is 0.
 	pub fn SuccessRate(&self) -> f64 {

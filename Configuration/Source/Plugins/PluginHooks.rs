@@ -20,6 +20,7 @@ use crate::Result;
 /// Plugin lifecycle hooks; each defaults to `Ok(())`.
 #[async_trait]
 pub trait Trait: Send + Sync {
+
 	/// Called when the plugin is being loaded; defaults to `Ok(())`.
 	async fn OnLoad(&self) -> Result<()> { Ok(()) }
 

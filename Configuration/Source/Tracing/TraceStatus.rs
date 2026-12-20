@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// Trace status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+
 	/// At least one span is still running or uncompleted.
 	InProgress,
 

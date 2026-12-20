@@ -93,6 +93,7 @@ pub mod UpdateConfiguration;
 use std::sync::Arc;
 
 use tokio::sync::Mutex;
+
 use tonic::transport::Channel;
 
 use crate::{
@@ -118,6 +119,7 @@ pub const DefaultAirServerAddress:&str = "[::1]:50053";
 /// original form (`http://[::1]:50053`, etc.).
 #[derive(Clone)]
 pub struct AirClient {
+
 	/// Underlying tonic gRPC client wrapped in `Arc<Mutex<>>` for shared,
 	/// thread-safe access from multiple call sites.
 	client:Option<Arc<Mutex<AirServiceClient<Channel>>>>,
@@ -127,6 +129,7 @@ pub struct AirClient {
 }
 
 impl AirClient {
+
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// client.
 	///
@@ -142,7 +145,9 @@ impl AirClient {
 	pub async fn new(address:&str) -> Result<Self, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Connecting to Air daemon at: {}",
+
 			address
 		);
 
@@ -150,13 +155,17 @@ impl AirClient {
 			address.parse::<tonic::transport::Endpoint>().map_err(|E| {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Failed to parse address '{}': {}",
+
 					address,
+
 					E
 				);
 
 				AirError::Validation(format!(
 					"Invalid address '{}': {}",
+
 					address, E
 				))
 			})?;
@@ -164,7 +173,9 @@ impl AirClient {
 		let Channel = Endpoint.connect().await.map_err(|E| {
 			dev_log!(
 				"grpc",
+
 				"error: [AirClient] Failed to connect to Air daemon: {}",
+
 				E
 			);
 
@@ -173,7 +184,9 @@ impl AirClient {
 
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Successfully connected to Air daemon at: {}",
+
 			address
 		);
 
@@ -200,6 +213,7 @@ impl AirClient {
 }
 
 impl std::fmt::Debug for AirClient {
+
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "AirClient({})", self.address)
 	}
@@ -215,6 +229,7 @@ impl std::fmt::Debug for AirClient {
 /// per-domain method impls call `tonic::Request::new` directly instead of
 /// `into_request()`.
 pub trait IntoRequestExt {
+
 	/// Wraps `self` in a `tonic::Request`.
 	fn into_request(self) -> tonic::Request<Self>
 	where

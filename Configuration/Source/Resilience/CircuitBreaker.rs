@@ -48,6 +48,7 @@ use std::{
 use tokio::sync::{RwLock, broadcast};
 
 use crate::dev_log;
+
 use super::{
 	CircuitBreakerConfig::CircuitBreakerConfig,
 	CircuitEvent::Struct as CircuitEvent,
@@ -59,6 +60,7 @@ use super::{
 /// event publishing.
 #[derive(Debug)]
 pub struct CircuitBreaker {
+
 	/// Breaker name used in events and errors.
 	Name:String,
 
@@ -88,6 +90,7 @@ pub struct CircuitBreaker {
 }
 
 impl CircuitBreaker {
+
 	/// Create a `Closed` breaker with `name`, `Config` and a broadcast channel
 	/// of capacity 1000 for events.
 	pub fn new(name:String, Config:CircuitBreakerConfig) -> Self {
@@ -138,6 +141,7 @@ impl CircuitBreaker {
 				if successes != 0 {
 					return Err(format!(
 						"Inconsistent state: Closed but has {} successes",
+
 						successes
 					));
 				}
@@ -145,9 +149,11 @@ impl CircuitBreaker {
 				if failures >= self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
+
 						"warn: [CircuitBreaker] State inconsistency: Closed \
 						 but failure count ({}) >= threshold ({})",
 						failures,
+
 						self.Config.FailureThreshold
 					);
 				}
@@ -157,9 +163,11 @@ impl CircuitBreaker {
 				if failures < self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
+
 						"warn: [CircuitBreaker] State inconsistency: Open but \
 						 failure count ({}) < threshold ({})",
 						failures,
+
 						self.Config.FailureThreshold
 					);
 				}
@@ -202,6 +210,7 @@ impl CircuitBreaker {
 		// Validate the proposed transition
 		match (CurrentState, NewState) {
 			(CircuitState::Closed, CircuitState::Open)
+
 			| (CircuitState::HalfOpen, CircuitState::Open) => {
 
 				// Valid transitions
@@ -220,6 +229,7 @@ impl CircuitBreaker {
 			_ => {
 				return Err(format!(
 					"Invalid state transition from {:?} to {:?} for {}",
+
 					CurrentState, NewState, self.Name
 				));
 			},
@@ -248,11 +258,15 @@ impl CircuitBreaker {
 
 		dev_log!(
 			"resilience",
+
 			"[CircuitBreaker] State transition for {}: {:?} -> {:?} (reason: \
 			 {})",
 			self.Name,
+
 			CurrentState,
+
 			NewState,
+
 			reason
 		);
 
@@ -260,6 +274,7 @@ impl CircuitBreaker {
 		self.ValidateState().await.map_err(|e| {
 			dev_log!(
 				"resilience",
+
 				"error: [CircuitBreaker] State validation failed after \
 				 transition: {}",
 				e
@@ -292,6 +307,7 @@ impl CircuitBreaker {
 					let _ = self
 						.TransitionState(
 							CircuitState::Closed,
+
 							"Success threshold reached",
 						)
 						.await;
@@ -324,6 +340,7 @@ impl CircuitBreaker {
 					let _ = self
 						.TransitionState(
 							CircuitState::Open,
+
 							"Failure threshold reached",
 						)
 						.await;
@@ -337,6 +354,7 @@ impl CircuitBreaker {
 				let _ = self
 					.TransitionState(
 						CircuitState::Open,
+
 						"Failure in half-open state",
 					)
 					.await;
@@ -361,11 +379,14 @@ impl CircuitBreaker {
 		match *self.LastFailureTime.read().await {
 			Some(last_failure) => {
 				if last_failure.elapsed()
+
 					>= Duration::from_secs(self.Config.TimeoutSecs)
+
 				{
 					let _ = self
 						.TransitionState(
 							CircuitState::HalfOpen,
+
 							"Recovery timeout elapsed",
 						)
 						.await;
@@ -425,6 +446,7 @@ impl CircuitBreaker {
 }
 
 impl Clone for CircuitBreaker {
+
 	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {
 		Self {

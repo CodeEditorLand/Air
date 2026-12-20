@@ -36,6 +36,7 @@
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -60,12 +61,15 @@ pub async fn HandleFileEvent(
 
 	config:&IndexingConfig,
 ) -> Result<()> {
+
 	match event.kind {
 		notify::EventKind::Create(notify::event::CreateKind::File) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
+
 					"[WatchFile] File created: {}",
+
 					path.display()
 				);
 
@@ -79,8 +83,11 @@ pub async fn HandleFileEvent(
 					Err(e) => {
 						dev_log!(
 							"indexing",
+
 							"warn: [WatchFile] Failed to index new file {}: {}",
+
 							path.display(),
+
 							e
 						);
 					},
@@ -91,13 +98,16 @@ pub async fn HandleFileEvent(
 		},
 
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
+
 		| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 			notify::event::RenameMode::Both,
 		)) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
+
 					"[WatchFile] File modified: {}",
+
 					path.display()
 				);
 
@@ -111,9 +121,11 @@ pub async fn HandleFileEvent(
 					Err(e) => {
 						dev_log!(
 							"indexing",
+
 							"warn: [WatchFile] Failed to re-index modified \
 							 file {}: {}",
 							path.display(),
+
 							e
 						);
 					},
@@ -127,7 +139,9 @@ pub async fn HandleFileEvent(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
+
 					"[WatchFile] File removed: {}",
+
 					path.display()
 				);
 
@@ -139,9 +153,11 @@ pub async fn HandleFileEvent(
 					Err(e) => {
 						dev_log!(
 							"indexing",
+
 							"warn: [WatchFile] Failed to remove file from \
 							 index {}: {}",
 							path.display(),
+
 							e
 						);
 					},
@@ -155,7 +171,9 @@ pub async fn HandleFileEvent(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
+
 					"[WatchFile] Directory created: {}",
+
 					path.display()
 				); // Directories themselves don't need indexing, just their
 
@@ -167,7 +185,9 @@ pub async fn HandleFileEvent(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
+
 					"[WatchFile] Directory removed: {}",
+
 					path.display()
 				); // Remove all files from this directory
 
@@ -192,9 +212,11 @@ pub async fn HandleFileEvent(
 						Err(e) => {
 							dev_log!(
 								"indexing",
+
 								"warn: [WatchFile] Failed to remove file {}: \
 								 {}",
 								indexed_path.display(),
+
 								e
 							);
 						},
@@ -217,11 +239,13 @@ pub async fn HandleFileEvent(
 /// Per-path change coalescer that prevents rapid successive changes from
 /// causing excessive re-indexing.
 pub struct DebouncedEventHandler {
+
 	/// Pending changes keyed by path.
 	pending_changes:std::sync::Mutex<BBTreeMap<PathBuf, FileChangeInfo>>,
 }
 
 impl DebouncedEventHandler {
+
 	/// Create an empty handler.
 	pub fn new() -> Self {
 		Self { pending_changes:std::sync::Mutex::new(BBTreeMap::new()) }
@@ -251,6 +275,7 @@ impl DebouncedEventHandler {
 
 		let _ = Pending.insert(
 			path,
+
 			FileChangeInfo {
 				change_type,
 				last_seen:now,
@@ -300,9 +325,11 @@ impl DebouncedEventHandler {
 		for (path, change_info) in expired_paths {
 			dev_log!(
 				"indexing",
+
 				"[WatchFile] Processing debounced change for {} (suppressed: \
 				 {})",
 				path.display(),
+
 				change_info.suppressed_count
 			);
 
@@ -371,6 +398,7 @@ impl DebouncedEventHandler {
 }
 
 impl Default for DebouncedEventHandler {
+
 	fn default() -> Self { Self::new() }
 }
 
@@ -378,6 +406,7 @@ impl Default for DebouncedEventHandler {
 /// Removed`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum FileChangeType {
+
 	/// The path was created.
 	Created,
 
@@ -389,6 +418,7 @@ pub enum FileChangeType {
 }
 
 impl FileChangeType {
+
 	/// Return the higher-precedence change type: `Removed` over `Modified`
 	/// over `Created`.
 	pub fn max(self, other:Self) -> Self {
@@ -407,6 +437,7 @@ impl FileChangeType {
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
 struct FileChangeInfo {
+
 	/// Path the change belongs to.
 	path:PathBuf,
 
@@ -423,6 +454,7 @@ struct FileChangeInfo {
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
 pub enum ProcessedChangeResult {
+
 	/// The index update succeeded.
 	Success,
 
@@ -433,6 +465,7 @@ pub enum ProcessedChangeResult {
 /// One applied debounced change with its outcome.
 #[derive(Debug, Clone)]
 pub struct ProcessedChange {
+
 	/// Path the change belongs to.
 	pub path:PathBuf,
 
@@ -449,6 +482,7 @@ pub struct ProcessedChange {
 /// Map a notify event kind to `Created`, `Modified` or `Removed`; other
 /// kinds map to `None`.
 pub fn EventKindToChangeType(kind:notify::EventKind) -> Option<FileChangeType> {
+
 	match kind {
 		notify::EventKind::Create(_) => Some(FileChangeType::Created),
 
@@ -463,6 +497,7 @@ pub fn EventKindToChangeType(kind:notify::EventKind) -> Option<FileChangeType> {
 /// Return `false` when the lossy path string contains any pattern as a
 /// substring, else `true`.
 pub fn ShouldWatchPath(path:&PathBuf, ignored_patterns:&[String]) -> bool {
+
 	let path_str = path.to_string_lossy();
 
 	// Check against ignore patterns
@@ -477,28 +512,50 @@ pub fn ShouldWatchPath(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 
 /// Return the default ignored-path substrings.
 pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
+
 	vec![
 		"node_modules".to_string(),
+
 		"target".to_string(),
+
 		".git".to_string(),
+
 		".svn".to_string(),
+
 		".hg".to_string(),
+
 		".bzr".to_string(),
+
 		"dist".to_string(),
+
 		"build".to_string(),
+
 		".next".to_string(),
+
 		".nuxt".to_string(),
+
 		"__pycache__".to_string(),
+
 		"*.pyc".to_string(),
+
 		".venv".to_string(),
+
 		"venv".to_string(),
+
 		"env".to_string(),
+
 		".env".to_string(),
+
 		".idea".to_string(),
+
 		".vscode".to_string(),
+
 		".DS_Store".to_string(),
+
 		"Thumbs.db".to_string(),
+
 		"*.swp".to_string(),
+
 		"*.tmp".to_string(),
 	]
 }
@@ -510,18 +567,23 @@ pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
 /// Returns `AirError::FileSystem` when the path does not exist, is not a
 /// directory, or `read_dir` fails.
 pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
+
 	A!(Guard(
 		path.exists(),
+
 		AirError::FileSystem(format!(
 			"Watch path does not exist: {}",
+
 			path.display()
 		))
 	));
 
 	A!(Guard(
 		path.is_dir(),
+
 		AirError::FileSystem(format!(
 			"Watch path is not a directory: {}",
+
 			path.display()
 		))
 	));
@@ -530,7 +592,9 @@ pub fn ValidateWatchPath(path:&PathBuf) -> Result<()> {
 	std::fs::read_dir(path).map_err(|e| {
 		AirError::FileSystem(format!(
 			"Cannot access watch path {}: {}",
+
 			path.display(),
+
 			e
 		))
 	})?;

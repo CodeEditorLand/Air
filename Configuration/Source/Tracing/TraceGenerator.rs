@@ -50,7 +50,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -71,15 +73,18 @@ use crate::{
 
 /// `true` when `Value` is `Length` lowercase hex digits and not all zero.
 fn IsValidID(Value:&str, Length:usize) -> bool {
+
 	Value.len() == Length
 		&& Value
 			.bytes()
 			.all(|Each| Each.is_ascii_digit() || (b'a'..=b'f').contains(&Each))
+
 		&& Value.bytes().any(|Each| Each != b'0')
 }
 
 /// `true` when `Value` is exactly `Length` lowercase hex digits.
 fn IsHexID(Value:&str, Length:usize) -> bool {
+
 	Value.len() == Length
 		&& Value
 			.bytes()
@@ -89,12 +94,14 @@ fn IsHexID(Value:&str, Length:usize) -> bool {
 /// Trace ID generator and manager with sampling support
 #[derive(Debug, Clone)]
 pub struct TraceGenerator {
+
 	trace_spans:Arc<BBTreeMap<String, TraceSpan>>,
 
 	sampling_config:Arc<RwLock<SamplingConfig>>,
 }
 
 impl TraceGenerator {
+
 	/// Create a new trace generator with default sampling.
 	pub fn new() -> Self {
 		Self {
@@ -127,6 +134,7 @@ impl TraceGenerator {
 			.unwrap_or_else(|e| {
 				dev_log!(
 					"air",
+
 					"error: [Tracing] Panic in GenerateTraceID, using \
 					 fallback: {:?}",
 					e
@@ -142,6 +150,7 @@ impl TraceGenerator {
 			.unwrap_or_else(|e| {
 				dev_log!(
 					"air",
+
 					"error: [Tracing] Panic in GenerateSpanID, using \
 					 fallback: {:?}",
 					e
@@ -193,8 +202,11 @@ impl TraceGenerator {
 					if trace_parent.len() != 4
 						|| trace_parent[0] != "00"
 						|| !IsValidID(trace_parent[1], 32)
+
 						|| !IsValidID(trace_parent[2], 16)
+
 						|| !IsHexID(trace_parent[3], 2)
+
 					{
 						return Err(AirError::Internal(
 							"Invalid trace context header".to_string(),
@@ -284,10 +296,13 @@ impl TraceGenerator {
 		if trace_span_count >= config.max_spans_per_trace {
 			dev_log!(
 				"air",
+
 				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping \
 				 span {}",
 				trace_id,
+
 				config.max_spans_per_trace,
+
 				span_id
 			);
 
@@ -479,6 +494,7 @@ impl TraceGenerator {
 		if trace_spans.is_empty() {
 			return Err(AirError::Internal(format!(
 				"Trace not found: {}",
+
 				trace_id
 			)));
 		}
@@ -638,13 +654,21 @@ impl TraceGenerator {
 	) -> HashMap<String, String> {
 		let sensitive_keys = vec![
 			"password",
+
 			"token",
+
 			"secret",
+
 			"api_key",
+
 			"authorization",
+
 			"credential",
+
 			"auth",
+
 			"private_key",
+
 			"session_token",
 		];
 
@@ -672,11 +696,16 @@ impl TraceGenerator {
 
 		let patterns:Vec<(&str, &str)> = vec![
 			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
+
 			(r"(?i)token[=:]\S+", "token=[REDACTED]"),
+
 			(r"(?i)secret[=:]\S+", "secret=[REDACTED]"),
+
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
+
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+
 				"Authorization: Bearer ***",
 			),
 		];
@@ -697,6 +726,7 @@ impl TraceGenerator {
 }
 
 impl Default for TraceGenerator {
+
 	fn default() -> Self { Self::new() }
 }
 

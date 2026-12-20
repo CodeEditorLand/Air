@@ -49,6 +49,7 @@
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -61,6 +62,7 @@ use crate::{
 	Utility,
 	dev_log,
 };
+
 use super::{
 	HealthCheckConfig::HealthCheckConfig,
 	HealthCheckLevel::Enum as HealthCheckLevel,
@@ -74,6 +76,7 @@ use super::{
 /// Health check manager: status map, history, recovery rules and thresholds.
 #[derive(Debug)]
 pub struct HealthCheckManager {
+
 	/// Service health status
 	ServiceHealth:Arc<BBTreeMap<String, ServiceHealth>>,
 
@@ -91,6 +94,7 @@ pub struct HealthCheckManager {
 }
 
 impl HealthCheckManager {
+
 	/// Create a manager with empty maps and history and `config` (or
 	/// `HealthCheckConfig::default()` when `None`).
 	pub fn new(config:Option<HealthCheckConfig>) -> Self {
@@ -125,6 +129,7 @@ impl HealthCheckManager {
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
+
 				Some(format!("{} service state unavailable", Label)),
 			);
 		};
@@ -135,6 +140,7 @@ impl HealthCheckManager {
 			Some(ServiceStatus::Starting) => {
 				(
 					HealthStatus::Degraded,
+
 					Some(format!("{} service is starting", Label)),
 				)
 			},
@@ -142,6 +148,7 @@ impl HealthCheckManager {
 			Some(ServiceStatus::Stopping) => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!("{} service is stopping", Label)),
 				)
 			},
@@ -149,6 +156,7 @@ impl HealthCheckManager {
 			Some(ServiceStatus::Stopped) => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!("{} service is stopped", Label)),
 				)
 			},
@@ -156,6 +164,7 @@ impl HealthCheckManager {
 			Some(ServiceStatus::Error(e)) => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!("{} service error: {}", Label, e)),
 				)
 			},
@@ -163,6 +172,7 @@ impl HealthCheckManager {
 			None => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!("{} service status unavailable", Label)),
 				)
 			},
@@ -184,6 +194,7 @@ impl HealthCheckManager {
 	) -> Result<()> {
 		let _ = self.ServiceHealth.insert(
 			ServiceName.clone(),
+
 			ServiceHealth {
 				CheckLevel:CheckLevel.clone(),
 				ErrorMessage:None,
@@ -198,8 +209,11 @@ impl HealthCheckManager {
 
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Registered service for monitoring: {} ({:?})",
+
 			ServiceName,
+
 			CheckLevel
 		);
 
@@ -235,12 +249,15 @@ impl HealthCheckManager {
 					_ => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [HealthCheck] Unknown service: {}",
+
 							ServiceName
 						);
 
 						return (
 							HealthStatus::Unhealthy,
+
 							Some(format!("Unknown service: {}", ServiceName)),
 						);
 					},
@@ -250,14 +267,18 @@ impl HealthCheckManager {
 			.map_err(|_| {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Timeout checking service: {}",
+
 					ServiceName
 				);
 
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!(
 						"Health check timeout for service: {}",
+
 						ServiceName
 					)),
 				)
@@ -268,8 +289,11 @@ impl HealthCheckManager {
 		// Update service health
 		self.UpdateServiceHealth(
 			ServiceName,
+
 			status.clone(),
+
 			&ErrorMessage,
+
 			ResponseTime,
 		)
 		.await?;
@@ -277,8 +301,11 @@ impl HealthCheckManager {
 		// Record health check
 		self.RecordHealthCheck(
 			ServiceName,
+
 			status.clone(),
+
 			ResponseTime,
+
 			&ErrorMessage,
 		)
 		.await;
@@ -301,6 +328,7 @@ impl HealthCheckManager {
 	) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Checking authentication service health"
 		);
 
@@ -318,6 +346,7 @@ impl HealthCheckManager {
 	async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Checking downloader service health"
 		);
 
@@ -338,6 +367,7 @@ impl HealthCheckManager {
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
+
 				Some("gRPC service state unavailable".to_string()),
 			);
 		};
@@ -347,6 +377,7 @@ impl HealthCheckManager {
 		{
 			return (
 				HealthStatus::Unhealthy,
+
 				Some(format!("gRPC service error: {}", e)),
 			);
 		}
@@ -355,6 +386,7 @@ impl HealthCheckManager {
 
 		match tokio::time::timeout(
 			std::time::Duration::from_secs(2),
+
 			tokio::net::TcpStream::connect(&BindAddress),
 		)
 		.await
@@ -368,8 +400,10 @@ impl HealthCheckManager {
 			Ok(Err(e)) => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!(
 						"gRPC bind address {} is unreachable: {}",
+
 						BindAddress, e
 					)),
 				)
@@ -378,8 +412,10 @@ impl HealthCheckManager {
 			Err(_) => {
 				(
 					HealthStatus::Unhealthy,
+
 					Some(format!(
 						"gRPC bind address {} timed out",
+
 						BindAddress
 					)),
 				)
@@ -392,12 +428,14 @@ impl HealthCheckManager {
 	async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Checking connections service health"
 		);
 
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
+
 				Some("Connections service state unavailable".to_string()),
 			);
 		};
@@ -407,6 +445,7 @@ impl HealthCheckManager {
 		{
 			return (
 				HealthStatus::Unhealthy,
+
 				Some(format!("Connections service error: {}", e)),
 			);
 		}
@@ -416,8 +455,10 @@ impl HealthCheckManager {
 		if Report.StaleConnection > 0 {
 			return (
 				HealthStatus::Degraded,
+
 				Some(format!(
 					"{} stale connection(s) detected",
+
 					Report.StaleConnection
 				)),
 			);
@@ -426,8 +467,10 @@ impl HealthCheckManager {
 		if Report.TotalConnection > 0 && Report.HealthyConnection == 0 {
 			return (
 				HealthStatus::Degraded,
+
 				Some(format!(
 					"no healthy connections among {}",
+
 					Report.TotalConnection
 				)),
 			);
@@ -491,15 +534,20 @@ impl HealthCheckManager {
 		if Updated.is_none() {
 			return Err(AirError::Internal(format!(
 				"Service not registered: {}",
+
 				ServiceName
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Updated health for {}: {:?} ({}ms)",
+
 			ServiceName,
+
 			status,
+
 			ResponseTime
 		);
 
@@ -559,9 +607,11 @@ impl HealthCheckManager {
 		if FailureCount >= self.config.ConsecutiveFailuresThreshold {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [HealthCheck] Service {} has {} consecutive failures, \
 				 triggering recovery",
 				ServiceName,
+
 				FailureCount
 			);
 
@@ -574,10 +624,13 @@ impl HealthCheckManager {
 				if ResponseTime > self.config.ResponseTimeThresholdMs {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [HealthCheck] Service {} response time {}ms \
 						 exceeds threshold {}ms",
 						ServiceName,
+
 						ResponseTime,
+
 						self.config.ResponseTimeThresholdMs
 					);
 
@@ -603,8 +656,11 @@ impl HealthCheckManager {
 	) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Handling response time recovery for {}: {}ms",
+
 			ServiceName,
+
 			ResponseTime
 		);
 
@@ -612,6 +668,7 @@ impl HealthCheckManager {
 			"grpc" => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 gRPC server for {}",
 					ServiceName
@@ -621,6 +678,7 @@ impl HealthCheckManager {
 			"connections" => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 connections for {}",
 					ServiceName
@@ -630,6 +688,7 @@ impl HealthCheckManager {
 			_ => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Generic \
 					 optimization for {}",
 					ServiceName
@@ -664,8 +723,11 @@ impl HealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
+
 				"[HealthCheck] Firing response-time recovery action '{}' for {}",
+
 				Name,
+
 				ServiceName
 			);
 
@@ -687,6 +749,7 @@ impl HealthCheckManager {
 
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
 			 immediate attention required",
 			ServiceName
@@ -713,8 +776,11 @@ impl HealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
+
 				"[HealthCheck] Firing recovery action '{}' for {}",
+
 				Name,
+
 				ServiceName
 			);
 
@@ -729,7 +795,9 @@ impl HealthCheckManager {
 	async fn PerformRecoveryAction(&self, ServiceName:&str) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Performing recovery action for {}",
+
 			ServiceName
 		);
 
@@ -747,6 +815,7 @@ impl HealthCheckManager {
 				_ => {
 					dev_log!(
 						"lifecycle",
+
 						"warn: [HealthCheck] No specific recovery action for \
 						 {}",
 						ServiceName
@@ -762,6 +831,7 @@ impl HealthCheckManager {
 			Ok(Ok(())) => {
 				dev_log!(
 					"lifecycle",
+
 					"[HealthCheck] Recovery action completed successfully for \
 					 {}",
 					ServiceName
@@ -771,8 +841,11 @@ impl HealthCheckManager {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Recovery action failed for {}: {:?}",
+
 					ServiceName,
+
 					e
 				);
 			},
@@ -780,7 +853,9 @@ impl HealthCheckManager {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Recovery action timed out for {}",
+
 					ServiceName
 				);
 			},
@@ -795,6 +870,7 @@ impl HealthCheckManager {
 	async fn RestartAuthenticationService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting authentication service"
 		);
 
@@ -809,6 +885,7 @@ impl HealthCheckManager {
 	async fn RestartUpdatesService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting updates service"
 		);
 
@@ -823,6 +900,7 @@ impl HealthCheckManager {
 	async fn RestartDownloaderService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting downloader service"
 		);
 
@@ -837,6 +915,7 @@ impl HealthCheckManager {
 	async fn RestartIndexingService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting indexing service"
 		);
 
@@ -851,6 +930,7 @@ impl HealthCheckManager {
 	async fn RestartgRPCService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting gRPC server"
 		);
 
@@ -865,6 +945,7 @@ impl HealthCheckManager {
 	async fn ResetConnectionsService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Resetting connections service"
 		);
 

@@ -32,6 +32,7 @@ use crate::{
 /// Regex redaction filter for log sanitization.
 #[derive(Debug, Clone)]
 pub struct SensitiveDataFilter {
+
 	/// When `false`, `Filter` returns its input unchanged.
 	enabled:bool,
 
@@ -40,13 +41,19 @@ pub struct SensitiveDataFilter {
 }
 
 impl Default for SensitiveDataFilter {
+
 	fn default() -> Self {
 		let Patterns = [
 			r"(?i)password[=[:space:]]+\S+",
+
 			r"(?i)token[=[:space:]]+\S+",
+
 			r"(?i)secret[=[:space:]]+\S+",
+
 			r"(?i)(api|private)[_-]?key[=[:space:]]+\S+",
+
 			r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+
 			r"(?i)credential[=[:space:]]+\S+",
 		];
 
@@ -60,6 +67,7 @@ impl Default for SensitiveDataFilter {
 }
 
 impl SensitiveDataFilter {
+
 	/// Build a filter from `Config`; an invalid custom pattern is logged and
 	/// skipped.
 	///
@@ -81,9 +89,11 @@ impl SensitiveDataFilter {
 				Err(e) => {
 					dev_log!(
 						"air",
+
 						"warn: [Logging] Failed to compile custom regex '{}': \
 						 {}",
 						pattern,
+
 						e
 					)
 				},

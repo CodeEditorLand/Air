@@ -58,12 +58,17 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{AirError, Result, dev_log};
+
 use super::{
 	SecureBytes::Struct as SecureBytesType,
 	SecurityAuditor::Struct as SecurityAuditorType,
@@ -74,6 +79,7 @@ use super::{
 
 /// Credential store using a PBKDF2-derived subkey XOR cipher.
 pub struct Struct {
+
 	/// Encrypted credentials storage.
 	credentials:Arc<BBTreeMap<String, EncryptedCredential>>,
 
@@ -90,6 +96,7 @@ pub struct Struct {
 /// Stored encrypted credential record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EncryptedCredential {
+
 	/// Base64-encoded cipher text.
 	pub cipher_text:String,
 
@@ -109,6 +116,7 @@ pub struct EncryptedCredential {
 /// Result reported by `RotateMasterKey`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KeyRotationResult {
+
 	/// Version before rotation.
 	pub old_key_version:u32,
 
@@ -123,6 +131,7 @@ pub struct KeyRotationResult {
 }
 
 impl Struct {
+
 	/// Create a store around `master_key`, set `key_version` to 1 and spawn a
 	/// `KeyGenerated` audit event.
 	pub fn New(master_key:Vec<u8>, auditor:SecurityAuditorType) -> Self {
@@ -203,10 +212,14 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
+
 			std::num::NonZeroU32::new(Iterations.max(1))
 				.unwrap_or(std::num::NonZeroU32::MIN),
+
 			&key_salt,
+
 			password.as_bytes(),
+
 			&mut key,
 		);
 
@@ -255,7 +268,9 @@ impl Struct {
 		if Replaced.is_ok_and(|Previous| Previous.is_some()) {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [SecureStorage] Credential '{}' replaced",
+
 				key
 			);
 		}
@@ -302,7 +317,9 @@ impl Struct {
 
 				let credential = self.DecryptCredential(
 					&encrypted.cipher_text,
+
 					&nonce,
+
 					&salt,
 				)?;
 
@@ -382,6 +399,7 @@ impl Struct {
 			A!(Take_Ok(StandardDecode(cipher_text), bytes, e, {
 				return Err(AirError::Internal(format!(
 					"Failed to decode cipher text: {}",
+
 					e
 				)));
 			}));
@@ -404,6 +422,7 @@ impl Struct {
 			Err(e) => {
 				Err(AirError::Internal(format!(
 					"Failed to decode decrypted data: {}",
+
 					e
 				)))
 			},
@@ -425,10 +444,14 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
+
 			std::num::NonZeroU32::new(Iterations.max(1))
 				.unwrap_or(std::num::NonZeroU32::MIN),
+
 			salt,
+
 			Master.AsSlice(),
+
 			&mut subkey,
 		);
 
@@ -521,8 +544,11 @@ impl Struct {
 
 		dev_log!(
 			"security",
+
 			"[Security] Master key rotation from version {} to {}",
+
 			old_key_version,
+
 			new_key_version
 		);
 
@@ -532,6 +558,7 @@ impl Struct {
 
 			Details:format!(
 				"Master key rotated from version {} to {}",
+
 				old_key_version, new_key_version
 			),
 
@@ -542,16 +569,19 @@ impl Struct {
 
 				meta.insert(
 					"old_key_version".to_string(),
+
 					old_key_version.to_string(),
 				);
 
 				meta.insert(
 					"new_key_version".to_string(),
+
 					new_key_version.to_string(),
 				);
 
 				meta.insert(
 					"credentials_rotated".to_string(),
+
 					credentials_rotated.to_string(),
 				);
 
@@ -648,6 +678,7 @@ impl Struct {
 }
 
 impl Clone for Struct {
+
 	/// Clone shares the credential map, auditor, master key and version
 	/// counter with the original.
 	fn clone(&self) -> Self {
@@ -665,6 +696,7 @@ impl Clone for Struct {
 
 /// Decode standard base64, mapping errors to `AirError::Internal`.
 fn StandardDecode(input:&str) -> Result<Vec<u8>> {
+
 	STANDARD
 		.decode(input)
 		.map_err(|e| AirError::Internal(format!("Base64 decode error: {}", e)))

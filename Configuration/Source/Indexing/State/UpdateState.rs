@@ -69,6 +69,7 @@ pub fn AddFileToIndex(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
+
 	// Check if file already exists and update accordingly
 	let is_new = !index.files.contains_key(&file_path);
 
@@ -111,6 +112,7 @@ pub fn RemoveFileFromIndex(
 
 	file_path:&PathBuf,
 ) -> Result<()> {
+
 	// Remove from files index
 	index.files.remove(file_path);
 
@@ -140,6 +142,7 @@ pub fn RemoveFilesFromIndex(
 
 	file_paths:&[PathBuf],
 ) -> Result<()> {
+
 	for file_path in file_paths {
 		RemoveFileFromIndex(index, file_path)?;
 	}
@@ -154,6 +157,7 @@ pub fn RemoveFilesFromIndex(
 ///
 /// Propagates `CalculateIndexChecksum`, which never fails.
 pub fn UpdateIndexMetadata(index:&mut FileIndex) -> Result<()> {
+
 	use crate::Indexing::State::CreateState::{
 		CalculateIndexChecksum,
 		GenerateIndexVersion,
@@ -180,10 +184,13 @@ pub fn UpdateFileMetadata(
 
 	metadata:FileMetadata,
 ) -> Result<()> {
+
 	A!(Guard(
 		index.files.contains_key(file_path),
+
 		AirError::Internal(format!(
 			"Cannot update metadata for file not in index: {}",
+
 			file_path.display()
 		))
 	));
@@ -206,10 +213,13 @@ pub fn UpdateFileSymbols(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
+
 	A!(Guard(
 		index.files.contains_key(file_path),
+
 		AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
+
 			file_path.display()
 		))
 	));
@@ -262,6 +272,7 @@ pub fn UpdateContentIndex(
 
 	tokens:Vec<String>,
 ) -> Result<()> {
+
 	// Remove file from existing content index entries
 	for (_, files) in index.content_index.iter_mut() {
 		files.retain(|p| p != file_path);
@@ -289,6 +300,7 @@ pub fn UpdateContentIndex(
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn CleanupOrphanedEntries(index:&mut FileIndex) -> Result<u32> {
+
 	let mut removed_count = 0;
 
 	// Clean up content index entries with no files
@@ -330,6 +342,7 @@ pub fn CleanupOrphanedEntries(index:&mut FileIndex) -> Result<u32> {
 ///
 /// Propagates `UpdateIndexMetadata`, which never fails.
 pub fn MergeIndexes(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
+
 	let mut merged_files = 0;
 
 	// Merge files
@@ -379,13 +392,16 @@ pub fn MergeIndexes(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 ///
 /// Returns `AirError::Internal` naming the first dangling reference found.
 pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
+
 	// Check that all files in content_index exist in files
 	for (_, files) in &index.content_index {
 		for file_path in files {
 			A!(Guard(
 				index.files.contains_key(file_path),
+
 				AirError::Internal(format!(
 					"Content index references non-existent file: {}",
+
 					file_path.display()
 				))
 			));
@@ -397,8 +413,10 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 		for location in locations {
 			A!(Guard(
 				index.files.contains_key(&location.file_path),
+
 				AirError::Internal(format!(
 					"Symbol index references non-existent file: {}",
+
 					location.file_path.display()
 				))
 			));
@@ -409,8 +427,10 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 	for (file_path, _) in &index.file_symbols {
 		A!(Guard(
 			index.files.contains_key(file_path),
+
 			AirError::Internal(format!(
 				"File symbols references non-existent file: {}",
+
 				file_path.display()
 			))
 		));
@@ -422,6 +442,7 @@ pub fn ValidateIndexConsistency(index:&FileIndex) -> Result<()> {
 /// Estimate the index's in-memory size from key lengths and struct sizes,
 /// ignoring heap contents and map overhead.
 pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
+
 	let mut size = 0;
 
 	// File metadata
@@ -458,6 +479,7 @@ pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
 /// Return whether the absolute age of `last_updated` is at least
 /// `max_age_minutes`.
 pub fn NeedsUpdate(index:&FileIndex, max_age_minutes:u64) -> bool {
+
 	let age_minutes =
 		(chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64;
 

@@ -21,6 +21,7 @@ use crate::Plugins::{
 /// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Plugin metadata.
 	pub plugin:PluginMetadata,
 

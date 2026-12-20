@@ -34,6 +34,7 @@ pub mod DebugOperation;
 /// The Air verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum Enum {
+
 	/// Start the daemon
 	#[command(name = "Start")]
 	Start {

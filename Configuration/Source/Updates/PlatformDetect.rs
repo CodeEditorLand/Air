@@ -28,6 +28,7 @@
 /// Resolved platform description used to choose an update package format.
 #[derive(Debug, Clone)]
 pub struct PlatformInfo {
+
 	/// Operating system name.
 	pub platform:&'static str,
 
@@ -41,6 +42,7 @@ pub struct PlatformInfo {
 /// OS-native package format for update delivery.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PackageFormat {
+
 	/// Windows `.exe` installer.
 	WindowsExe,
 
@@ -58,6 +60,7 @@ pub enum PackageFormat {
 }
 
 impl PackageFormat {
+
 	/// File extension for this package format.
 	pub fn Extension(&self) -> &'static str {
 		match self {
@@ -76,6 +79,7 @@ impl PackageFormat {
 
 /// Detect the current compile-target platform and preferred package format.
 pub fn DetectPlatform() -> PlatformInfo {
+
 	let platform = if cfg!(target_os = "windows") {
 		"windows"
 	} else if cfg!(target_os = "macos") {
@@ -114,6 +118,7 @@ pub fn DetectPlatform() -> PlatformInfo {
 /// Debian-family ids map to `LinuxDeb`, RPM-family ids to `LinuxRpm`, and
 /// anything else to `LinuxAppImage`.
 pub fn PackageFormatForDistro(Id:&str, IdLike:&str) -> PackageFormat {
+
 	let Id = Id.trim().to_ascii_lowercase();
 
 	let IdLike = IdLike.trim().to_ascii_lowercase();
@@ -147,6 +152,7 @@ pub fn PackageFormatForDistro(Id:&str, IdLike:&str) -> PackageFormat {
 /// Read `/etc/os-release` (falling back to `/usr/lib/os-release`) and map it
 /// to a package format; `LinuxAppImage` when neither file is readable.
 fn LinuxDistroPackageFormat() -> PackageFormat {
+
 	let Text = ["/etc/os-release", "/usr/lib/os-release"]
 		.iter()
 		.find_map(|Path| std::fs::read_to_string(Path).ok());

@@ -12,6 +12,7 @@
 
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Whether the daemon reports an update as available.
 	pub update_available:bool,
 

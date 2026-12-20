@@ -32,6 +32,7 @@ use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 
 use crate::Result;
+
 use super::{
 	RateLimitConfig::Struct as RateLimitConfig,
 	RateLimitStatus::Struct as RateLimitStatus,
@@ -40,6 +41,7 @@ use super::{
 
 /// Rate limiter with per-IP and per-client tracking.
 pub struct Struct {
+
 	/// Limits and bucket sizes.
 	config:RateLimitConfig,
 
@@ -54,6 +56,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
 	pub fn New(config:RateLimitConfig) -> Self {
@@ -84,7 +87,9 @@ impl Struct {
 
 		let Inserted = self.ip_buckets.update_or_insert(
 			ip.to_string(),
+
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
+
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
@@ -93,10 +98,13 @@ impl Struct {
 		if matches!(Inserted, Ok(None)) {
 			let _ = self.ip_buckets.update_or_insert(
 				ip.to_string(),
+
 				TokenBucket::new(
 					self.config.burst_capacity as f64,
+
 					refill_rate,
 				),
+
 				|_, Bucket, _| {
 					Allowed = Bucket.TryConsume(1.0);
 				},
@@ -120,7 +128,9 @@ impl Struct {
 
 		let Inserted = self.client_buckets.update_or_insert(
 			client_id.to_string(),
+
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
+
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
@@ -129,10 +139,13 @@ impl Struct {
 		if matches!(Inserted, Ok(None)) {
 			let _ = self.client_buckets.update_or_insert(
 				client_id.to_string(),
+
 				TokenBucket::new(
 					self.config.burst_capacity as f64,
+
 					refill_rate,
 				),
+
 				|_, Bucket, _| {
 					Allowed = Bucket.TryConsume(1.0);
 				},
@@ -254,6 +267,7 @@ fn PruneStale(
 
 	Interval:Duration,
 ) {
+
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Buckets.scan::<String, ()>(.., |Key, Bucket| {
@@ -270,6 +284,7 @@ fn PruneStale(
 }
 
 impl Clone for Struct {
+
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {

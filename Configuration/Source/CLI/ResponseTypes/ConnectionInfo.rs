@@ -12,11 +12,13 @@
 //! - Nothing at this level: data struct; the daemon owns connection tracking.
 
 use chrono::{DateTime, Utc};
+
 use serde::{Deserialize, Serialize};
 
 /// One active IPC connection.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Connection identifier.
 	pub id:String,
 

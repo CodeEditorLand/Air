@@ -25,6 +25,7 @@ use serde::{Deserialize, Serialize};
 /// Installation status with detailed state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum InstallationStatus {
+
 	/// No update operation in progress.
 	NotStarted,
 
@@ -63,10 +64,12 @@ pub enum InstallationStatus {
 }
 
 impl InstallationStatus {
+
 	/// Check if the current status allows cancellation.
 	pub fn IsCancellable(&self) -> bool {
 		matches!(
 			self,
+
 			InstallationStatus::Downloading
 				| InstallationStatus::Paused
 				| InstallationStatus::Staging
@@ -83,6 +86,7 @@ impl InstallationStatus {
 	pub fn IsInProgress(&self) -> bool {
 		matches!(
 			self,
+
 			InstallationStatus::CheckingPrerequisites
 				| InstallationStatus::Downloading
 				| InstallationStatus::VerifyingSignature

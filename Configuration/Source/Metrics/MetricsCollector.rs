@@ -58,6 +58,7 @@ use crate::{
 /// thread safety.
 #[derive(Debug, Clone)]
 pub struct MetricsCollector {
+
 	/// Total requests recorded.
 	pub(crate) requests_total:Arc<AtomicU64>,
 
@@ -133,6 +134,7 @@ pub struct MetricsCollector {
 }
 
 impl MetricsCollector {
+
 	/// Create a collector with every counter at zero, `request_latency_min_ms`
 	/// at `u64::MAX` and a 3600-second aggregation window; logs that it is
 	/// ready.
@@ -141,6 +143,7 @@ impl MetricsCollector {
 	pub fn new() -> Result<Self> {
 		dev_log!(
 			"metrics",
+
 			"[Metrics] MetricsCollector initialized successfully"
 		);
 
@@ -190,6 +193,7 @@ impl MetricsCollector {
 			Err(_) => {
 				dev_log!(
 					"metrics",
+
 					"warn: [Metrics] Failed to acquire aggregation validator \
 					 lock"
 				);
@@ -222,13 +226,17 @@ impl MetricsCollector {
 		// Update min/max latency
 		MinMaxUpdate(
 			&self.request_latency_min_ms,
+
 			&self.request_latency_max_ms,
+
 			LatencyMs,
 		);
 
 		dev_log!(
 			"metrics",
+
 			"[Metrics] Recorded successful request with latency: {:.3}s",
+
 			LatencySeconds
 		);
 	}
@@ -258,7 +266,9 @@ impl MetricsCollector {
 		// Update min/max latency
 		MinMaxUpdate(
 			&self.request_latency_min_ms,
+
 			&self.request_latency_max_ms,
+
 			LatencyMs,
 		);
 
@@ -269,14 +279,19 @@ impl MetricsCollector {
 
 		let _ = self.errors_by_type.update_or_insert(
 			RedactedError,
+
 			1,
+
 			|_, Count, Delta| *Count += Delta,
 		);
 
 		dev_log!(
 			"metrics",
+
 			"[Metrics] Recorded failed request: {}, latency: {:.3}s",
+
 			RedactedErrorClone,
+
 			LatencySeconds
 		);
 	}
@@ -305,11 +320,15 @@ impl MetricsCollector {
 
 		dev_log!(
 			"metrics",
+
 			"[Metrics] Updated resource metrics - Memory: {}B, CPU: {:.1}%, \
 			 Connections: {}, Threads: {}",
 			MemoryBytes,
+
 			CPUPercent,
+
 			ActiveConns,
+
 			ActiveThreads
 		);
 	}
@@ -364,8 +383,11 @@ impl MetricsCollector {
 
 		// Redact common patterns
 		if Redacted.contains("password")
+
 			|| Redacted.contains("token")
+
 			|| Redacted.contains("secret")
+
 		{
 			return "sensitive_error".to_string();
 		}
@@ -391,6 +413,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_requests_total {}",
+
 			metrics_data.requests_total
 		));
 
@@ -403,6 +426,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_requests_successful {}",
+
 			metrics_data.requests_successful
 		));
 
@@ -413,6 +437,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_requests_failed {}",
+
 			metrics_data.requests_failed
 		));
 
@@ -429,6 +454,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_memory_usage_bytes {}",
+
 			metrics_data.memory_bytes
 		));
 
@@ -440,6 +466,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_cpu_usage_percent {}",
+
 			metrics_data.cpu_percent
 		));
 
@@ -450,6 +477,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_active_connections {}",
+
 			metrics_data.active_connections
 		));
 
@@ -459,6 +487,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_threads_active {}",
+
 			metrics_data.active_threads
 		));
 
@@ -471,6 +500,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_authentication_operations_total {}",
+
 			metrics_data.authentication_operations
 		));
 
@@ -483,6 +513,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_authentication_failures_total {}",
+
 			metrics_data.authentication_failures
 		));
 
@@ -492,6 +523,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_downloads_total {}",
+
 			metrics_data.downloads_total
 		));
 
@@ -504,6 +536,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_downloads_completed_total {}",
+
 			metrics_data.downloads_completed
 		));
 
@@ -513,6 +546,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_downloads_failed_total {}",
+
 			metrics_data.downloads_failed
 		));
 
@@ -522,6 +556,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_downloads_bytes_total {}",
+
 			metrics_data.downloads_bytes
 		));
 
@@ -533,6 +568,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_indexing_operations_total {}",
+
 			metrics_data.indexing_operations
 		));
 
@@ -542,6 +578,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_indexing_entries {}",
+
 			metrics_data.indexing_entries
 		));
 
@@ -553,6 +590,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_updates_checked_total {}",
+
 			metrics_data.updates_checked
 		));
 
@@ -562,6 +600,7 @@ impl MetricsCollector {
 
 		output.Line(&format!(
 			"air_updates_applied_total {}",
+
 			metrics_data.updates_applied
 		));
 
@@ -623,6 +662,7 @@ impl MetricsCollector {
 			latency_min_ms:self.request_latency_min_ms.load(Ordering::Relaxed),
 
 			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0)
+
 				as u64,
 
 			requests_failed:self.requests_failed.load(Ordering::Relaxed),
@@ -692,6 +732,7 @@ impl MetricsCollector {
 }
 
 impl Default for MetricsCollector {
+
 	fn default() -> Self {
 		Self {
 			active_connections:Arc::new(AtomicU64::new(0)),

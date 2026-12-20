@@ -23,6 +23,7 @@ use crate::{
 };
 
 impl AirClient {
+
 	/// Performs a health check on the Air daemon.
 	///
 	/// # Errors
@@ -47,7 +48,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
+
 					"[AirClient] Health check result: {}",
+
 					Response.healthy
 				);
 
@@ -57,12 +60,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Health check RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Health check RPC error: {}",
+
 					Status
 				)))
 			},

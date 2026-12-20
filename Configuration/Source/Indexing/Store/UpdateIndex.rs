@@ -43,6 +43,7 @@
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
@@ -67,6 +68,7 @@ pub async fn UpdateSingleFile(
 
 	config:&IndexingConfig,
 ) -> Result<Option<FileMetadata>> {
+
 	let start_time = Instant::now();
 
 	// Check if file still exists
@@ -78,7 +80,9 @@ pub async fn UpdateSingleFile(
 
 		dev_log!(
 			"indexing",
+
 			"[UpdateIndex] Removed deleted file: {}",
+
 			file_path.display()
 		);
 
@@ -133,8 +137,11 @@ pub async fn UpdateSingleFile(
 
 	crate::Indexing::State::UpdateState::AddFileToIndex(
 		index,
+
 		file_path.clone(),
+
 		metadata.clone(),
+
 		symbols,
 	)?;
 
@@ -145,9 +152,13 @@ pub async fn UpdateSingleFile(
 
 	dev_log!(
 		"indexing",
+
 		"updated {} in {}ms ({} symbols)",
+
 		file_path.display(),
+
 		elapsed.as_millis(),
+
 		metadata.symbol_count
 	);
 
@@ -167,9 +178,12 @@ pub async fn UpdateFileContent(
 
 	metadata:&FileMetadata,
 ) -> Result<()> {
+
 	// Only index text files
 	if !metadata.mime_type.starts_with("text/")
+
 		&& !metadata.mime_type.contains("json")
+
 	{
 		return Ok(());
 	}
@@ -215,6 +229,7 @@ pub async fn UpdateFilesBatch(
 
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
+
 	let start_time = Instant::now();
 
 	let mut updated_count = 0u32;
@@ -240,8 +255,11 @@ pub async fn UpdateFilesBatch(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Failed to update file {}: {}",
+
 					file_path.display(),
+
 					e
 				);
 
@@ -265,6 +283,7 @@ pub async fn UpdateFilesBatch(
 /// Counters from a batch update or rebuild.
 #[derive(Debug, Clone)]
 pub struct UpdateBatchResult {
+
 	/// Files updated or added.
 	pub updated_count:u32,
 
@@ -296,6 +315,7 @@ pub async fn ProcessWatcherEvent(
 
 	config:&IndexingConfig,
 ) -> Result<WatcherEventResult> {
+
 	let mut updated = 0u32;
 
 	let mut removed = 0u32;
@@ -305,7 +325,9 @@ pub async fn ProcessWatcherEvent(
 			notify::EventKind::Create(notify::event::CreateKind::File) => {
 				dev_log!(
 					"indexing",
+
 					"[UpdateIndex] File created: {}",
+
 					file_path.display()
 				);
 
@@ -315,12 +337,15 @@ pub async fn ProcessWatcherEvent(
 			},
 
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
+
 			| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 				notify::event::RenameMode::Both,
 			)) => {
 				dev_log!(
 					"indexing",
+
 					"[UpdateIndex] File modified: {}",
+
 					file_path.display()
 				);
 
@@ -332,7 +357,9 @@ pub async fn ProcessWatcherEvent(
 			notify::EventKind::Remove(notify::event::RemoveKind::File) => {
 				dev_log!(
 					"indexing",
+
 					"[UpdateIndex] File removed: {}",
+
 					file_path.display()
 				);
 
@@ -340,6 +367,7 @@ pub async fn ProcessWatcherEvent(
 					index, &file_path,
 				)
 				.is_ok()
+
 				{
 					removed += 1;
 				}
@@ -358,6 +386,7 @@ pub async fn ProcessWatcherEvent(
 /// Counters from one watcher event.
 #[derive(Debug, Clone)]
 pub struct WatcherEventResult {
+
 	/// Paths whose update call returned `Ok`.
 	pub updated:u32,
 
@@ -373,6 +402,7 @@ pub struct WatcherEventResult {
 /// Propagates `RemoveFileFromIndex` and `UpdateIndexMetadata`, neither of
 /// which fails.
 pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
+
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -406,7 +436,9 @@ pub async fn CleanupRemovedFiles(index:&mut FileIndex) -> Result<u32> {
 
 	dev_log!(
 		"indexing",
+
 		"[UpdateIndex] Cleaned up {} removed files",
+
 		paths_to_remove.len()
 	);
 
@@ -429,6 +461,7 @@ pub async fn RebuildIndex(
 
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
+
 	let start_time = Instant::now();
 
 	// Clear current index
@@ -444,8 +477,11 @@ pub async fn RebuildIndex(
 	let (files_to_index, scan_result) =
 		crate::Indexing::Scan::ScanDirectory::ScanDirectoriesParallel(
 			directories,
+
 			patterns,
+
 			config,
+
 			10,
 		)
 		.await?;
@@ -468,7 +504,9 @@ pub async fn RebuildIndex(
 
 			crate::Indexing::Scan::ScanFile::IndexFileInternal(
 				&file_path,
+
 				&config_clone,
+
 				&[],
 			)
 			.await
@@ -488,8 +526,11 @@ pub async fn RebuildIndex(
 
 				super::super::State::UpdateState::AddFileToIndex(
 					index,
+
 					metadata.path.clone(),
+
 					metadata,
+
 					symbols,
 				)?;
 
@@ -501,7 +542,9 @@ pub async fn RebuildIndex(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Rebuild task failed: {}",
+
 					e
 				);
 			},
@@ -509,7 +552,9 @@ pub async fn RebuildIndex(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Rebuild task join failed: {}",
+
 					e
 				);
 			},
@@ -537,6 +582,7 @@ pub async fn RebuildIndex(
 pub async fn ValidateAndRepairIndex(
 	index:&mut FileIndex,
 ) -> Result<RepairResult> {
+
 	let start_time = Instant::now();
 
 	let mut repaired_files = 0u32;
@@ -550,7 +596,9 @@ pub async fn ValidateAndRepairIndex(
 		Err(e) => {
 			dev_log!(
 				"indexing",
+
 				"warn: [UpdateIndex] Index validation failed: {}",
+
 				e
 			);
 
@@ -575,6 +623,7 @@ pub async fn ValidateAndRepairIndex(
 /// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]
 pub struct RepairResult {
+
 	/// One when consistency validation reported an error, else zero.
 	pub repaired_files:u32,
 

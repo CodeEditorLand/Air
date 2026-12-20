@@ -1475,6 +1475,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"{}",
+
 							serde_json::to_string_pretty(&Snapshot)?
 						);
 					} else {
@@ -1485,10 +1486,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								"    {}: type={:?} active={} \
 								 client={} v{} lastHeartbeat={}",
 								Connection.ConnectionID,
+
 								Connection.ConnectionType,
+
 								Connection.IsActive,
+
 								Connection.ClientID,
+
 								Connection.ClientVersion,
+
 								Connection.LastHeartbeat
 							);
 						}
@@ -1497,8 +1503,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"  Report: total={} healthy={} stale={} \
 							 lastChecked={}",
 							Report.TotalConnection,
+
 							Report.HealthyConnection,
+
 							Report.StaleConnection,
+
 							Report.LastChecked
 						);
 					}
@@ -1667,6 +1676,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 /// - Add rate limit checks for commands
 /// - Implement command permission checks
 fn ValidateCommand(cmd:&Command) -> Result<(), String> {
+
 	match cmd {
 		_ => {},
 	}
@@ -1682,10 +1692,12 @@ fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 /// Returns an error string when the address cannot be parsed, the connection
 /// fails or the attempt exceeds 5 seconds.
 async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
+
 	let address = format!("http://{}", DefaultBindAddress);
 
 	match tokio::time::timeout(
 		Duration::from_secs(5),
+
 		AirServiceProvider::new(address),
 	)
 	.await
@@ -1697,6 +1709,7 @@ async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
 		Err(_) => {
 			Err(format!(
 				"Timed out connecting to daemon at {}",
+
 				DefaultBindAddress
 			))
 		},
@@ -1718,6 +1731,7 @@ async fn AttemptDaemonConnectionWithRetry(
 
 	initial_delay_ms:u64,
 ) -> Result<(), String> {
+
 	use tokio::{
 		net::TcpStream,
 		time::{Duration, timeout},
@@ -1734,8 +1748,11 @@ async fn AttemptDaemonConnectionWithRetry(
 
 		dev_log!(
 			"lifecycle",
+
 			"[DaemonConnection] Attempt {} of {}",
+
 			attempt,
+
 			max_retries + 1
 		);
 
@@ -1749,7 +1766,9 @@ async fn AttemptDaemonConnectionWithRetry(
 			Ok(Ok(_stream)) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Connected successfully on attempt {}",
+
 					attempt
 				);
 
@@ -1759,8 +1778,11 @@ async fn AttemptDaemonConnectionWithRetry(
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Attempt {} failed: {}",
+
 					attempt,
+
 					e
 				);
 			},
@@ -1768,7 +1790,9 @@ async fn AttemptDaemonConnectionWithRetry(
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Attempt {} timed out",
+
 					attempt
 				);
 			},
@@ -1782,7 +1806,9 @@ async fn AttemptDaemonConnectionWithRetry(
 		// Exponential backoff: wait before next retry
 		dev_log!(
 			"lifecycle",
+
 			"[DaemonConnection] Waiting {}ms before retry...",
+
 			delay_ms
 		);
 
@@ -1797,6 +1823,7 @@ async fn AttemptDaemonConnectionWithRetry(
 /// Attempt to connect to the running daemon with 3 retries and a 500 ms
 /// initial delay.
 async fn AttemptDaemonConnection() -> Result<(), String> {
+
 	// Default: 3 retries with 500ms initial delay
 	AttemptDaemonConnectionWithRetry(3, 500).await
 }
@@ -1814,6 +1841,7 @@ async fn AttemptDaemonConnection() -> Result<(), String> {
 /// - Add histogram quantiles (p50, p95, p99)
 /// - Support both Prometheus and OpenMetrics formats
 fn HandleMetricsRequest() -> String {
+
 	// Defensive: Use a timeout to prevent metrics export from blocking
 	let _timeout_duration = std::time::Duration::from_millis(100);
 
@@ -1831,6 +1859,7 @@ fn HandleMetricsRequest() -> String {
 			if metrics_text.len() > 10_000_000 {
 				dev_log!(
 					"metrics",
+
 					"error: [Metrics] Exported metrics unreasonably large \
 					 (size: {} bytes)",
 					metrics_text.len()
@@ -1845,7 +1874,9 @@ fn HandleMetricsRequest() -> String {
 		Ok(Err(e)) => {
 			dev_log!(
 				"metrics",
+
 				"error: [Metrics] Failed to export metrics: {}",
+
 				e
 			);
 
@@ -1890,6 +1921,7 @@ fn HandleMetricsRequest() -> String {
 /// - Add pre-flight environment checks
 /// - Implement feature flag system
 async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+
 	// -------------------------------------------------------------------------
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry so any
 	// boot error captured from this point lands in the project. No-op in
@@ -1910,8 +1942,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] Version: {} ({})",
+
 		env!("CARGO_PKG_VERSION"),
+
 		env!("CARGO_PKG_NAME")
 	);
 
@@ -1922,8 +1957,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] Target: {}-{}",
+
 		std::env::consts::OS,
+
 		std::env::consts::ARCH
 	);
 
@@ -1936,7 +1974,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Environment validation failed: {}",
+
 				e
 			);
 
@@ -1958,7 +1998,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to initialize metrics: {}",
+
 				e
 			);
 
@@ -1968,6 +2010,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Observability] Metrics system initialized"
 			);
 		},
@@ -1978,7 +2021,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to initialize tracing: {}",
+
 				e
 			);
 
@@ -1988,6 +2033,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Observability] Tracing system initialized"
 			);
 		},
@@ -1995,6 +2041,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] [Observability] Observability systems initialized"
 	);
 
@@ -2013,6 +2060,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
+
 						"[Boot] CLI command completed successfully"
 					);
 
@@ -2047,12 +2095,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to create configuration manager: {}",
+
 				e
 			);
 
 			return Err(format!(
 				"Configuration manager initialization failed: {}",
+
 				e
 			)
 			.into());
@@ -2062,8 +2113,10 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
 		Air::Configuration::AirConfiguration::Struct,
+
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
+
 		config_manager.LoadConfiguration(),
 	)
 	.await
@@ -2071,6 +2124,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(config)) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Configuration] Configuration loaded successfully"
 			);
 
@@ -2080,7 +2134,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to load configuration: {}",
+
 				e
 			);
 
@@ -2108,7 +2164,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to create daemon manager: {}",
+
 				e
 			);
 
@@ -2121,6 +2179,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Acquire daemon lock to ensure single instance with timeout
 	match tokio::time::timeout(
 		Duration::from_secs(5),
+
 		daemon_manager.AcquireLock(),
 	)
 	.await
@@ -2128,6 +2187,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(_)) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [Daemon] Daemon lock acquired successfully"
 			);
 		},
@@ -2135,12 +2195,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to acquire daemon lock: {}",
+
 				e
 			);
 
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Another instance may already be running"
 			);
 
@@ -2150,6 +2213,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Daemon lock acquisition timed out"
 			);
 
@@ -2174,8 +2238,10 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let AppState:std::sync::Arc<
 		Air::ApplicationState::ApplicationState::Struct,
+
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
+
 		Air::ApplicationState::ApplicationState::Struct::New(
 			configuration.clone(),
 		),
@@ -2185,6 +2251,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(state)) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] [State] Application state initialized"
 			);
 
@@ -2194,7 +2261,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to initialize application state: {}",
+
 				e
 			);
 
@@ -2203,6 +2272,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 			return Err(format!(
 				"Application state initialization failed: {}",
+
 				e
 			)
 			.into());
@@ -2211,6 +2281,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Application state initialization timed out"
 			);
 
@@ -2231,6 +2302,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let auth_service:std::sync::Arc<AuthenticationService> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
+
 			AuthenticationService::New(AppState.clone()),
 		)
 		.await
@@ -2240,6 +2312,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Failed to initialize authentication \
 					 service: {}",
 					e
@@ -2247,6 +2320,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				return Err(format!(
 					"Authentication service initialization failed: {}",
+
 					e
 				)
 				.into());
@@ -2255,6 +2329,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Authentication service initialization \
 					 timed out"
 				);
@@ -2268,6 +2343,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let update_manager:std::sync::Arc<UpdateManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
+
 			UpdateManager::new(AppState.clone()),
 		)
 		.await
@@ -2277,12 +2353,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Failed to initialize update manager: {}",
+
 					e
 				);
 
 				return Err(format!(
 					"Update manager initialization failed: {}",
+
 					e
 				)
 				.into());
@@ -2291,6 +2370,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Update manager initialization timed out"
 				);
 
@@ -2301,6 +2381,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let download_manager:std::sync::Arc<DownloadManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
+
 			DownloadManager::new(AppState.clone()),
 		)
 		.await
@@ -2310,12 +2391,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Failed to initialize download manager: {}",
+
 					e
 				);
 
 				return Err(format!(
 					"Download manager initialization failed: {}",
+
 					e
 				)
 				.into());
@@ -2324,6 +2408,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"error: [Boot] Download manager initialization timed out"
 				);
 
@@ -2333,6 +2418,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let file_indexer:std::sync::Arc<FileIndexer> = match tokio::time::timeout(
 		Duration::from_secs(10),
+
 		FileIndexer::New(AppState.clone()),
 	)
 	.await
@@ -2342,7 +2428,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] Failed to initialize file indexer: {}",
+
 				e
 			);
 
@@ -2354,6 +2442,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"error: [Boot] File indexer initialization timed out"
 			);
 
@@ -2363,6 +2452,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] [Services] All core services initialized successfully"
 	);
 
@@ -2374,16 +2464,22 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Register each service with validation
 	let service_registrations = vec![
 		("authentication", HealthCheckLevel::Functional),
+
 		("updates", HealthCheckLevel::Functional),
+
 		("downloader", HealthCheckLevel::Functional),
+
 		("indexing", HealthCheckLevel::Functional),
+
 		("grpc", HealthCheckLevel::Responsive),
+
 		("connections", HealthCheckLevel::Alive),
 	];
 
 	for (service_name, level) in service_registrations {
 		match tokio::time::timeout(
 			Duration::from_secs(5),
+
 			health_manager.RegisterService(service_name.to_string(), level),
 		)
 		.await
@@ -2393,7 +2489,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Ok(_) => {
 						dev_log!(
 							"lifecycle",
+
 							"[Boot] [Health] Registered service: {}",
+
 							service_name
 						);
 					},
@@ -2401,8 +2499,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [Boot] Failed to register service {}: {}",
+
 							service_name,
+
 							e
 						);
 
@@ -2415,7 +2516,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [Boot] Service registration timed out: {}",
+
 					service_name
 				);
 			},
@@ -2424,6 +2527,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] [Health] Service health monitoring configured"
 	);
 
@@ -2439,7 +2543,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				Ok(parsed) => {
 					dev_log!(
 						"lifecycle",
+
 						"[Boot] [Vine] Using custom bind address: {}",
+
 						parsed
 					);
 
@@ -2449,8 +2555,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				Err(e) => {
 					dev_log!(
 						"lifecycle",
+
 						"error: [Boot] Invalid bind address '{}': {}",
+
 						addr,
+
 						e
 					);
 
@@ -2466,8 +2575,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				Err(e) => {
 					dev_log!(
 						"lifecycle",
+
 						"error: [Boot] Invalid default bind address '{}': {}",
+
 						DefaultBindAddress,
+
 						e
 					);
 
@@ -2486,11 +2598,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	if let Err(Error) =
 		::Vine::Route::Assert_Bind(bind_addr, "Air", &RoutePolicy)
+
 	{
 		dev_log!(
 			"lifecycle",
+
 			"error: [Boot] [Vine] Route policy refused bind address {}: {}",
+
 			bind_addr,
+
 			Error
 		);
 
@@ -2499,7 +2615,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Boot] [Vine] Configuring gRPC server on {}",
+
 		bind_addr
 	);
 
@@ -2521,16 +2639,22 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Vine] Session authentication enabled; TLS={}",
+
 		::Vine::Security::TLSEnabled()
 	);
 
 	// Create gRPC service implementation with all dependencies
 	let vine_service = AirVinegRPCService::new(
 		AppState.clone(),
+
 		auth_service.clone(),
+
 		update_manager.clone(),
+
 		download_manager.clone(),
+
 		file_indexer.clone(),
 	);
 
@@ -2540,6 +2664,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Spawn the tonic gRPC server with panic handling
 	let server_handle:tokio::task::JoinHandle<
 		Result<(), Box<dyn std::error::Error + Send + Sync>>,
+
 	> = tokio::spawn(async move {
 		dev_log!("lifecycle", "[Vine] Starting gRPC server on {}", bind_addr);
 
@@ -2552,6 +2677,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
+
 					"[Vine] Shutdown signal received, stopping server..."
 				);
 			});
@@ -2606,6 +2732,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [ConnectionMonitor] Failed to update \
 							 resource usage: {}",
 							e
@@ -2636,6 +2763,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [ConnectionMonitor] Failed to cleanup \
 							 stale connections: {}",
 							e
@@ -2651,7 +2779,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: [ConnectionMonitor] Health check failed: {}",
+
 							e
 						);
 
@@ -2665,7 +2795,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
+
 					"[ConnectionMonitor] Active connections: {}",
+
 					AppState.GetActiveConnectionCount().await
 				);
 			}
@@ -2677,7 +2809,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Boot] Failed to register connection monitor: {}",
+
 				e
 			);
 
@@ -2711,9 +2845,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 						Err(e) => {
 							dev_log!(
 								"lifecycle",
+
 								"warn: [HealthMonitor] Health check failed \
 								 for {}: {}",
 								service,
+
 								e
 							);
 						},
@@ -2727,7 +2863,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
+
 					"[HealthMonitor] Overall health: {:?}",
+
 					overall_health
 				);
 			}
@@ -2739,7 +2877,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Boot] Failed to register health monitor: {}",
+
 				e
 			);
 
@@ -2775,7 +2915,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"[Runtime] Listening on {} for Mountain connections",
+
 		bind_addr
 	);
 
@@ -2808,7 +2950,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(Err(e))) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Shutdown] gRPC server stopped with error: {}",
+
 				e
 			);
 		},
@@ -2816,7 +2960,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Shutdown] gRPC server task panicked: {:?}",
+
 				e
 			);
 		},
@@ -2824,6 +2970,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Shutdown] gRPC server shutdown timed out"
 			);
 		},
@@ -2849,6 +2996,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Shutdown] Background tasks stop timed out or failed"
 			);
 		},
@@ -2894,7 +3042,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"  - Success rate: {:.2}%",
+
 		metrics_data.SuccessRate()
 	);
 
@@ -2910,14 +3060,19 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
+
 		"  - Overall: {:.2}%",
+
 		health_stats.OverallHealthPercentage()
 	);
 
 	dev_log!(
 		"lifecycle",
+
 		"  - Healthy services: {}/{}",
+
 		health_stats.HealthyServices,
+
 		health_stats.TotalServices
 	);
 
@@ -2930,7 +3085,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [Shutdown] Failed to release daemon lock: {}",
+
 				e
 			);
 		},
@@ -2964,11 +3121,15 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 /// - Verify required executables exist
 /// - Validate system resources (CPU, RAM)
 async fn ValidateEnvironment() -> Result<(), String> {
+
 	// Validate OS and architecture
 	dev_log!(
 		"lifecycle",
+
 		"[Environment] OS: {}, Arch: {}",
+
 		std::env::consts::OS,
+
 		std::env::consts::ARCH
 	);
 
@@ -3000,6 +3161,7 @@ async fn ValidateEnvironment() -> Result<(), String> {
 /// Performs no checks: it logs that the configuration passed basic validation
 /// and returns `Ok(())`.
 fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
+
 	// No checks are performed; log only.
 	dev_log!("lifecycle", "[Config] Configuration passed basic validation");
 
@@ -3009,5 +3171,6 @@ fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
 /// Entry point: runs `Main` on the Tokio runtime and propagates its error.
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+
 	Main().await
 }
