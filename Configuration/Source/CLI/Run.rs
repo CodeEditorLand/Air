@@ -53,7 +53,6 @@ fn Config_Command(
 
 	Path:Option<PathBuf>,
 ) -> Result<ConfigCommand, String> {
-
 	match Operation {
 		ConfigOperation::Get => {
 			let Key = Key
@@ -101,7 +100,6 @@ fn Debug_Command(
 
 	Level:DiagnosticLevel,
 ) -> DebugCommand {
-
 	match Operation {
 		DebugOperation::DumpState => {
 			DebugCommand::DumpState { service:Service, json:JSON }
@@ -127,7 +125,6 @@ fn Debug_Command(
 ///
 /// Returns a message when a `Config` operation is missing a required flag.
 pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
-
 	match Verb {
 		None => Ok(Outcome::Enum::Daemon { Config:None, Bind:None }),
 

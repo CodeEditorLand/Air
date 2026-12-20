@@ -22,7 +22,6 @@ use crate::Daemon::Platform::Enum as Platform;
 /// Snapshot of the daemon's liveness and service identity.
 #[derive(Debug, Clone)]
 pub struct DaemonStatus {
-
 	/// Whether the manager holds the daemon lock.
 	pub IsRunning:bool,
 
@@ -43,7 +42,6 @@ pub struct DaemonStatus {
 }
 
 impl DaemonStatus {
-
 	/// Describe the state as running with its PID, a stale PID file, or not
 	/// running.
 	pub fn StatusDescription(&self) -> String {

@@ -12,7 +12,6 @@
 /// One file search hit.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Matched file path.
 	pub path:String,
 

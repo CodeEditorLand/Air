@@ -13,7 +13,6 @@
 /// Supported package formats by platform.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum PackageFormat {
-
 	/// Windows `.exe` installer.
 	WindowsExe,
 

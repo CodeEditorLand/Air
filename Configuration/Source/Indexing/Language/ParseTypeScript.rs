@@ -39,7 +39,6 @@ pub fn ExtractTypeScriptSymbols(
 
 	file_path:&PathBuf,
 ) -> Vec<SymbolInfo> {
-
 	let mut symbols = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -49,11 +48,8 @@ pub fn ExtractTypeScriptSymbols(
 
 		// Skip comments
 		if line_content.starts_with("//")
-
 			|| line_content.starts_with("/*")
-
 			|| line_content.starts_with("*")
-
 		{
 			continue;
 		}
@@ -61,11 +57,8 @@ pub fn ExtractTypeScriptSymbols(
 		// Extract symbols from this line
 		symbols.extend(ExtractTypeScriptSymbolsFromLine(
 			line_content,
-
 			line_idx as u32 + 1,
-
 			line,
-
 			file_path,
 		));
 	}
@@ -84,7 +77,6 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 	file_path:&PathBuf,
 ) -> Vec<SymbolInfo> {
-
 	let mut symbols = Vec::new();
 
 	// Class
@@ -103,9 +95,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Class,
@@ -138,9 +128,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Interface,
@@ -174,9 +162,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::TypeParameter,
@@ -209,9 +195,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Enum,
@@ -242,9 +226,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
-
 									file_path.display(),
-
 									name
 								),
 								kind:SymbolKind::Function,
@@ -286,7 +268,6 @@ fn ExtractTypeScriptSymbolsFromLine(
 
 				// Filter out keywords and non-names
 				if !func_name.is_empty()
-
 					&& func_name != "const"
 					&& func_name != "let"
 					&& func_name != "var"
@@ -295,9 +276,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 						column:col as u32,
 						full_path:format!(
 							"{}::{}",
-
 							file_path.display(),
-
 							func_name
 						),
 						kind:SymbolKind::Function,
@@ -324,9 +303,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 				// Unused flag: its operands test for `=>` and `function` but it
 				// is never read.
 				let _is_function_assignment = !line_content.contains("=>")
-
 					&& !line_content.contains("function")
-
 					&& (line_content.contains("=>")
 						|| rest.to_lowercase().contains("function"));
 
@@ -344,9 +321,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
-
 									file_path.display(),
-
 									name
 								),
 								kind,
@@ -380,9 +355,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Namespace,
@@ -406,7 +379,6 @@ fn ExtractTypeScriptSymbolsFromLine(
 /// `declare ` prefix, begins with `class ` and does not contain
 /// ` extends `.
 pub fn IsTypeScriptClass(line:&str) -> bool {
-
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -416,14 +388,12 @@ pub fn IsTypeScriptClass(line:&str) -> bool {
 		.unwrap_or(trimmed);
 
 	after_keywords.starts_with("class ")
-
 		&& !after_keywords.contains(" extends ")
 }
 
 /// Return whether the line, after stripping one `export `, `default ` or
 /// `declare ` prefix, begins with `interface `.
 pub fn IsTypeScriptInterface(line:&str) -> bool {
-
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -438,7 +408,6 @@ pub fn IsTypeScriptInterface(line:&str) -> bool {
 /// Return whether the line, after stripping one `export `, `default `,
 /// `declare ` or `async ` prefix, begins with `function `.
 pub fn IsTypeScriptFunction(line:&str) -> bool {
-
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -454,7 +423,6 @@ pub fn IsTypeScriptFunction(line:&str) -> bool {
 /// Return `Some("export")` when the line starts with `export `, else
 /// `None`; every more specific `export ...` branch below is unreachable.
 pub fn ExtractExportModifier(line:&str) -> Option<&str> {
-
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("export ") {
@@ -479,7 +447,6 @@ pub fn ExtractExportModifier(line:&str) -> Option<&str> {
 /// Return the trimmed text after the first `:` up to the first `=`, `{`,
 /// `;` or `,`, or `None` when absent or empty.
 pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
-
 	match line.find(':') {
 		Some(colon_idx) => {
 			let rest = &line[colon_idx + 1..];
@@ -506,7 +473,6 @@ pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 /// Panics when the last `>` appears before the first `<`, because the slice
 /// bounds invert.
 pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
-
 	let mut generics = Vec::new();
 
 	match line.find('<') {

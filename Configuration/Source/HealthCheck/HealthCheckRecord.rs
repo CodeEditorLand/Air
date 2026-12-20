@@ -20,7 +20,6 @@ use super::HealthStatus::Enum as HealthStatus;
 /// Health check record for history tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Check time in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 

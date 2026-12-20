@@ -25,7 +25,6 @@ use std::sync::Arc;
 use tokio::sync::RwLock;
 
 use crate::dev_log;
-
 use super::{
 	SecurityEvent::Struct as SecurityEvent,
 	SecurityEventType::Enum as SecurityEventType,
@@ -34,7 +33,6 @@ use super::{
 
 /// Security auditor for logging security events.
 pub struct Struct {
-
 	/// Event history.
 	Events:Arc<RwLock<Vec<SecurityEvent>>>,
 
@@ -43,7 +41,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create an empty auditor retaining at most `retention` events.
 	pub fn new(retention:usize) -> Self {
 		Self { Events:Arc::new(RwLock::new(Vec::new())), retention }
@@ -64,13 +61,9 @@ impl Struct {
 		// Log to system logger
 		dev_log!(
 			"security",
-
 			"{:?}: {} - {}",
-
 			event.EventType,
-
 			event.Details,
-
 			event.SourceIp.as_deref().unwrap_or("N/A")
 		);
 	}
@@ -124,7 +117,6 @@ impl Struct {
 }
 
 impl Clone for Struct {
-
 	/// Clone shares the event history and retention with the original.
 	fn clone(&self) -> Self {
 		Self { Events:self.Events.clone(), retention:self.retention }

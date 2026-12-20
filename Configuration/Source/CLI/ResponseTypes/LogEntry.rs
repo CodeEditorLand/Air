@@ -13,15 +13,12 @@
 //!   formatting.
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 /// One structured log line.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// UTC timestamp of the log line.
 	pub timestamp:DateTime<Utc>,
 

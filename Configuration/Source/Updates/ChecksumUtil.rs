@@ -31,7 +31,6 @@ use sha2::{Digest, Sha256, Sha512};
 
 /// SHA-256 hex digest of `data`.
 pub fn SHA256Hex(data:&[u8]) -> String {
-
 	let mut h = Sha256::new();
 
 	h.update(data);
@@ -41,7 +40,6 @@ pub fn SHA256Hex(data:&[u8]) -> String {
 
 /// SHA-512 hex digest of `data`.
 pub fn SHA512Hex(data:&[u8]) -> String {
-
 	let mut h = Sha512::new();
 
 	h.update(data);
@@ -51,7 +49,6 @@ pub fn SHA512Hex(data:&[u8]) -> String {
 
 /// MD5 hex digest of `data`.
 pub fn MD5Hex(data:&[u8]) -> String {
-
 	let digest = md5::compute(data);
 
 	format!("{:x}", digest)
@@ -59,7 +56,6 @@ pub fn MD5Hex(data:&[u8]) -> String {
 
 /// CRC-32 hex digest of `data` (8 hex digits, zero-padded).
 pub fn CRC32Hex(data:&[u8]) -> String {
-
 	let crc = crc32fast::hash(data);
 
 	format!("{:08x}", crc)
@@ -73,7 +69,6 @@ pub fn CRC32Hex(data:&[u8]) -> String {
 pub async fn SHA256File(
 	path:&std::path::Path,
 ) -> Result<String, std::io::Error> {
-
 	let content = tokio::fs::read(path).await?;
 
 	Ok(SHA256Hex(&content))
@@ -82,7 +77,6 @@ pub async fn SHA256File(
 /// Outcome of comparing a digest against an expected value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum VerifyOutcome {
-
 	/// The computed digest equals the expected hex digest.
 	Match,
 
@@ -106,7 +100,6 @@ pub fn verify_detailed(
 
 	expected:&str,
 ) -> VerifyOutcome {
-
 	let actual = match algorithm.to_lowercase().as_str() {
 		"sha256" => SHA256Hex(data),
 
@@ -143,7 +136,6 @@ pub fn verify_detailed(
 /// constant time over the digest bytes; returns `true` on match, `false` on
 /// mismatch or unknown algorithm.
 pub fn verify(data:&[u8], algorithm:&str, expected:&str) -> bool {
-
 	verify_detailed(data, algorithm, expected) == VerifyOutcome::Match
 }
 
@@ -158,19 +150,15 @@ mod tests {
 	fn verify_detailed_matches_known_digest() {
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", ABC_SHA256),
-
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(
 				b"abc",
-
 				"SHA256",
-
 				&format!("  {}  ", ABC_SHA256.to_uppercase())
 			),
-
 			VerifyOutcome::Match
 		);
 
@@ -181,19 +169,16 @@ mod tests {
 	fn verify_detailed_distinguishes_mismatch_from_unknown_algorithm() {
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", "deadbeef"),
-
 			VerifyOutcome::Mismatch
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", "0".repeat(64).as_str()),
-
 			VerifyOutcome::Mismatch
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "blake3", ABC_SHA256),
-
 			VerifyOutcome::UnknownAlgorithm
 		);
 
@@ -206,19 +191,16 @@ mod tests {
 	fn all_supported_algorithms_verify() {
 		assert_eq!(
 			verify_detailed(b"123456789", "crc32", &CRC32Hex(b"123456789")),
-
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "md5", &MD5Hex(b"abc")),
-
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "sha512", &SHA512Hex(b"abc")),
-
 			VerifyOutcome::Match
 		);
 	}

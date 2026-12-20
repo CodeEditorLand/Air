@@ -35,9 +35,7 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{
@@ -61,7 +59,6 @@ use crate::{
 /// Application state structure
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Current configuration
 	pub Configuration:Arc<AirConfig>,
 
@@ -85,7 +82,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration:Arc<AirConfig>) -> Result<Self> {
 		let State = Self {
@@ -127,15 +123,10 @@ impl Struct {
 	async fn InitializeServiceStatus(&self) -> Result<()> {
 		for Name in [
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"grpc",
-
 			"connections",
 		] {
 			let _ = self
@@ -193,7 +184,6 @@ impl Struct {
 		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
-
 				ConnectionID
 			)));
 		}
@@ -201,7 +191,6 @@ impl Struct {
 		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
-
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
@@ -211,7 +200,6 @@ impl Struct {
 				if c.ClientID == ClientID
 					&& matches!(
 						c.ConnectionType,
-
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
 					) {
@@ -226,7 +214,6 @@ impl Struct {
 			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
-
 					ClientID, MaxConnPerClient
 				)));
 			}
@@ -234,7 +221,6 @@ impl Struct {
 
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
-
 			ConnectionInfo {
 				ClientID:ClientID.clone(),
 				ClientVersion,
@@ -248,13 +234,9 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Connection registered: {} - {} ({:?})",
-
 			ConnectionID,
-
 			ClientID,
-
 			ConnectionType
 		);
 
@@ -287,11 +269,8 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > MaxHeartbeatInterval {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Long heartbeat interval for connection {}: {}ms",
-
 					ConnectionID,
-
 					CurrentTime - Connection.LastHeartbeat
 				);
 			}
@@ -304,18 +283,14 @@ impl Struct {
 		if Updated.is_none() {
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
-
 				ConnectionID
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
-
 			"Heartbeat updated for connection: {} (client: {})",
-
 			ConnectionID,
-
 			ClientID
 		);
 
@@ -340,13 +315,9 @@ impl Struct {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
-
 					"Connection removed: {} (client: {}, type: {:?})",
-
 					ConnectionID,
-
 					Connection.ClientID,
-
 					Connection.ConnectionType
 				);
 
@@ -357,9 +328,7 @@ impl Struct {
 			None => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Attempted to remove non-existent connection: {}",
-
 					ConnectionID
 				);
 			},
@@ -431,7 +400,6 @@ impl Struct {
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
-
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -475,15 +443,11 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
 					ID,
-
 					Connection.ClientID,
-
 					Connection.ConnectionType,
-
 					CurrentTime - Connection.LastHeartbeat
 				);
 
@@ -506,20 +470,15 @@ impl Struct {
 		if RemovedCount > 0 {
 			dev_log!(
 				"lifecycle",
-
 				"Cleaned up {} stale connections",
-
 				RemovedCount
 			);
 
 			for (ConnType, Count) in RemovedByType {
 				dev_log!(
 					"lifecycle",
-
 					"  - {} connections: {}",
-
 					ConnType,
-
 					Count
 				);
 			}
@@ -540,9 +499,7 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Background task registered. Total tasks: {}",
-
 			BackgroundTask.len()
 		);
 
@@ -591,11 +548,8 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Service status updated: {} -> {:?}",
-
 			Service,
-
 			StatusClone
 		);
 
@@ -647,14 +601,12 @@ impl Struct {
 		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
-
 				RequestID
 			)));
 		}
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
-
 			RequestStatus {
 				Progress:None,
 				RequestID:RequestID.clone(),
@@ -713,7 +665,6 @@ impl Struct {
 		if Updated.is_none() {
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
-
 				RequestID
 			)));
 		}
@@ -763,7 +714,6 @@ impl Struct {
 		let Alpha = 0.1; // Smoothing factor
 
 		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
-
 			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
 
 		Metrics.LastUpdated = Utility::CurrentTimestamp();
@@ -806,7 +756,6 @@ impl Struct {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: Failed to get CPU usage after sampling"
 						);
 
@@ -818,7 +767,6 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Failed to start CPU load sampling"
 				);
 
@@ -896,9 +844,7 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Updating configuration section: {}",
-
 			Section
 		);
 
@@ -927,9 +873,7 @@ impl Struct {
 			"grpc" => {
 				dev_log!(
 					"lifecycle",
-
 					"Updating gRPC configuration: {:?}",
-
 					Updates
 				);
 			},
@@ -937,9 +881,7 @@ impl Struct {
 			"updates" => {
 				dev_log!(
 					"lifecycle",
-
 					"Updating updates configuration: {:?}",
-
 					Updates
 				);
 			},
@@ -947,9 +889,7 @@ impl Struct {
 			"downloader" => {
 				dev_log!(
 					"lifecycle",
-
 					"Updating downloader configuration: {:?}",
-
 					Updates
 				);
 			},
@@ -957,9 +897,7 @@ impl Struct {
 			"indexing" => {
 				dev_log!(
 					"lifecycle",
-
 					"Updating indexing configuration: {:?}",
-
 					Updates
 				);
 			},
@@ -967,9 +905,7 @@ impl Struct {
 			"daemon" => {
 				dev_log!(
 					"lifecycle",
-
 					"Updating daemon configuration: {:?}",
-
 					Updates
 				);
 			},
@@ -977,7 +913,6 @@ impl Struct {
 			_ => {
 				return Err(AirError::Configuration(format!(
 					"Unknown configuration section: {}",
-
 					Section
 				)));
 			},
@@ -1005,13 +940,10 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Setting resource limits memory={:?}, \
 			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
-
 			CPULimitPercent,
-
 			DiskLimitMb
 		);
 

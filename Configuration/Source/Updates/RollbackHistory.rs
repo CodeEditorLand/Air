@@ -24,7 +24,6 @@ use super::RollbackState::Struct as RollbackState;
 /// Rollback history for automatic and manual rollback.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(super) struct RollbackHistory {
-
 	/// Previous versions available for rollback.
 	pub(super) versions:Vec<RollbackState>,
 
@@ -33,7 +32,6 @@ pub(super) struct RollbackHistory {
 }
 
 impl RollbackHistory {
-
 	/// Insert `state` as the newest entry and evict entries beyond
 	/// `max_versions`, returning the evicted records oldest-first.
 	pub(super) fn Record(&mut self, state:RollbackState) -> Vec<RollbackState> {

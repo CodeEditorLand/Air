@@ -32,7 +32,6 @@ use crate::{Result, Tracing::TraceGenerator::TraceGenerator};
 /// Trace context propagated across service boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PropagationContext {
-
 	/// Trace identifier shared by every span of one trace.
 	#[serde(rename = "TraceId")]
 	pub TraceID:String,
@@ -58,7 +57,6 @@ thread_local! {
 
 /// Set the propagation context for the current thread.
 pub fn SetPropagationContext(context:PropagationContext) {
-
 	Current.with(|ctx| {
 		*ctx.borrow_mut() = Some(context);
 	});
@@ -66,7 +64,6 @@ pub fn SetPropagationContext(context:PropagationContext) {
 
 /// Get a clone of the current thread's propagation context.
 pub fn GetPropagationContext() -> Option<PropagationContext> {
-
 	Current.with(|ctx| ctx.borrow().clone())
 }
 
@@ -77,7 +74,6 @@ pub async fn CreatePropagationContext(
 
 	ParentSpanID:Option<String>,
 ) -> PropagationContext {
-
 	let SpanID = TraceGenerator::GenerateSpanID();
 
 	let CorrelationID = crate::Utility::GenerateRequestID();
@@ -87,6 +83,5 @@ pub async fn CreatePropagationContext(
 
 /// Format a W3C `traceparent` header from `<context>`.
 pub fn CreateTraceContextHeader(context:&PropagationContext) -> String {
-
 	format!("traceparent=00-{}-{}-01", context.TraceID, context.SpanID)
 }

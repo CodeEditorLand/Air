@@ -22,6 +22,5 @@ pub mod Instance;
 /// Return the process-wide collector, creating it with
 /// `MetricsCollector::default` on first call.
 pub fn Fn() -> &'static MetricsCollector {
-
 	Instance::Const.get_or_init(|| MetricsCollector::default())
 }

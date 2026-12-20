@@ -64,17 +64,11 @@ mod Test {
 	fn test_parse_config_set() {
 		let Parsed = Root::Struct::try_parse_from([
 			"Air",
-
 			"Config",
-
 			"Set",
-
 			"--Key",
-
 			"grpc.bind_address",
-
 			"--Value",
-
 			"[::1]:50053",
 		])
 		.expect("Config Set must parse");
@@ -100,15 +94,10 @@ mod Test {
 	fn test_parse_start() {
 		let Parsed = Root::Struct::try_parse_from([
 			"Air",
-
 			"Start",
-
 			"--Config",
-
 			"air.toml",
-
 			"--Bind",
-
 			"[::1]:50053",
 		])
 		.expect("Start must parse");
@@ -131,7 +120,6 @@ mod Test {
 	fn test_lowercase_verb_is_refused() {
 		assert!(
 			Root::Struct::try_parse_from(["Air", "status"]).is_err(),
-
 			"a lowercase verb must not parse"
 		);
 	}

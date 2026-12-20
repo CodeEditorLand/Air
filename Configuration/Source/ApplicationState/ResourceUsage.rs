@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// A resource-usage sample for the daemon process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Memory usage in megabytes.
 	pub MemoryUsageMb:f64,
 

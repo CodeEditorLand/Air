@@ -35,7 +35,6 @@ use crate::dev_log;
 
 /// Timeout manager with optional cascading global deadline.
 pub struct TimeoutManager {
-
 	/// Optional global deadline.
 	global_deadline:Option<Instant>,
 
@@ -44,7 +43,6 @@ pub struct TimeoutManager {
 }
 
 impl TimeoutManager {
-
 	/// Create with an operation-scoped timeout and no global deadline.
 	pub fn new(operation_timeout:Duration) -> Self {
 		Self { global_deadline:None, operation_timeout }
@@ -109,9 +107,7 @@ impl TimeoutManager {
 		std::panic::catch_unwind(|| self.remaining()).unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
-
 				"error: [TimeoutManager] Panic in Remaining: {:?}",
-
 				e
 			);
 
@@ -135,20 +131,15 @@ impl TimeoutManager {
 
 			A!(Take_Ok_Or(
 				Self::ValidateTimeoutResult(timeout),
-
 				valid_timeout,
-
 				_,
-
 				Duration::from_secs(30)
 			))
 		})
 		.unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
-
 				"error: [TimeoutManager] Panic in EffectiveTimeout: {:?}",
-
 				e
 			);
 
@@ -167,9 +158,7 @@ impl TimeoutManager {
 		std::panic::catch_unwind(|| self.DeadlinePassed()).unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
-
 				"error: [TimeoutManager] Panic in IsExceeded: {:?}",
-
 				e
 			);
 

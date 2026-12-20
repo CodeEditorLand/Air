@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// Recovery action types.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Restart the service.
 	RestartService,
 

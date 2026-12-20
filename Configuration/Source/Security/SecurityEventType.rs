@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// Security event types.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-
 	/// Authentication attempt succeeded.
 	AuthSuccess,
 

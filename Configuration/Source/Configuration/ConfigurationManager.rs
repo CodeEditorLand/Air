@@ -56,11 +56,9 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{AirError, DefaultConfigFile, Result, dev_log};
-
 use super::{
 	AirConfiguration::{
 		AuthConfig,
@@ -77,7 +75,6 @@ use super::{
 
 /// Air configuration manager: file, environment and validation lifecycle.
 pub struct Struct {
-
 	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
@@ -92,7 +89,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create a manager for `ConfigPath` (or the default location when
 	/// `None`), with backups enabled and prefix `AIR_`.
 	///
@@ -166,9 +162,7 @@ impl Struct {
 		if ConfigPath.exists() {
 			dev_log!(
 				"config",
-
 				"Loading configuration from: {}",
-
 				ConfigPath.display()
 			);
 
@@ -188,9 +182,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"Configuration loaded successfully (profile: {})",
-
 			config.Profile
 		);
 
@@ -207,9 +199,7 @@ impl Struct {
 		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read config file '{}': {}",
-
 				path.display(),
-
 				e
 			))
 		})?;
@@ -217,9 +207,7 @@ impl Struct {
 		let config:AirConfig = toml::from_str(&content).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to parse TOML config file '{}': {}",
-
 				path.display(),
-
 				e
 			))
 		})?;
@@ -255,9 +243,7 @@ impl Struct {
 			Some(parent) => {
 				A!(Configuration_Formatted(
 					tokio::fs::create_dir_all(parent).await,
-
 					"Failed to create config directory '{}': {}",
-
 					parent.display()
 				))?;
 			},
@@ -270,24 +256,19 @@ impl Struct {
 
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
-
 			"Failed to serialize config"
 		))?;
 
 		A!(Configuration_Formatted(
 			tokio::fs::write(&TempPath, content).await,
-
 			"Failed to write temp config file '{}': {}",
-
 			TempPath.display()
 		))?;
 
 		// Atomic rename
 		A!(Configuration_Formatted(
 			tokio::fs::rename(&TempPath, &ConfigPath).await,
-
 			"Failed to rename temp config to '{}': {}",
-
 			ConfigPath.display()
 		))?;
 
@@ -348,10 +329,8 @@ impl Struct {
 	fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
 		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
-
 			AirError::Configuration(format!(
 				"Invalid schema version '{}': must be in format X.Y.Z",
-
 				version
 			))
 		));
@@ -361,7 +340,6 @@ impl Struct {
 		if parts.len() != 3 {
 			return Err(AirError::Configuration(format!(
 				"Invalid schema version '{}': must have 3 parts (X.Y.Z)",
-
 				version
 			)));
 		}
@@ -370,9 +348,7 @@ impl Struct {
 			if part.is_empty() {
 				return Err(AirError::Configuration(format!(
 					"Invalid schema version '{}': part {} is empty",
-
 					version,
-
 					i + 1
 				)));
 			}
@@ -391,12 +367,9 @@ impl Struct {
 
 		A!(Guard(
 			ValidProfiles.contains(&profile),
-
 			AirError::Configuration(format!(
 				"Invalid profile '{}': must be one of: {}",
-
 				profile,
-
 				ValidProfiles.join(", ")
 			))
 		));
@@ -423,7 +396,6 @@ impl Struct {
 		// Validate address format
 		A!(Guard(
 			Self::IsValidAddress(&grpc.BindAddress),
-
 			AirError::Configuration(format!(
 				"Invalid gRPC bind address '{}': must be in format host:port \
 				 or [IPv6]:port",
@@ -435,7 +407,6 @@ impl Struct {
 		if grpc.MaxConnections < 10 {
 			return Err(AirError::Configuration(format!(
 				"gRPC MaxConnections {} is below minimum (10)",
-
 				grpc.MaxConnections
 			)));
 		}
@@ -443,7 +414,6 @@ impl Struct {
 		if grpc.MaxConnections > 10000 {
 			return Err(AirError::Configuration(format!(
 				"gRPC MaxConnections {} exceeds maximum (10000)",
-
 				grpc.MaxConnections
 			)));
 		}
@@ -452,7 +422,6 @@ impl Struct {
 		if grpc.RequestTimeoutSecs < 1 {
 			return Err(AirError::Configuration(format!(
 				"gRPC RequestTimeoutSecs {} is below minimum (1 second)",
-
 				grpc.RequestTimeoutSecs
 			)));
 		}
@@ -494,7 +463,6 @@ impl Struct {
 		if auth.TokenExpirationHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Token expiration hours {} is below minimum (1 hour)",
-
 				auth.TokenExpirationHours
 			)));
 		}
@@ -511,7 +479,6 @@ impl Struct {
 		if auth.MaxSessions < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} is below minimum (1)",
-
 				auth.MaxSessions
 			)));
 		}
@@ -519,7 +486,6 @@ impl Struct {
 		if auth.MaxSessions > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} exceeds maximum (1000)",
-
 				auth.MaxSessions
 			)));
 		}
@@ -548,10 +514,8 @@ impl Struct {
 			// Must be HTTPS for security
 			A!(Guard(
 				updates.UpdateServerURL.starts_with("https://"),
-
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
-
 					updates.UpdateServerURL
 				))
 			));
@@ -559,10 +523,8 @@ impl Struct {
 			// Validate URL format
 			A!(Guard(
 				Self::IsValidURL(&updates.UpdateServerURL),
-
 				AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
-
 					updates.UpdateServerURL
 				))
 			));
@@ -572,7 +534,6 @@ impl Struct {
 		if updates.CheckIntervalHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Update check interval {} hours is below minimum (1 hour)",
-
 				updates.CheckIntervalHours
 			)));
 		}
@@ -613,7 +574,6 @@ impl Struct {
 		if downloader.MaxConcurrentDownloads < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} is below minimum (1)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -621,7 +581,6 @@ impl Struct {
 		if downloader.MaxConcurrentDownloads > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} exceeds maximum (50)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -630,7 +589,6 @@ impl Struct {
 		if downloader.DownloadTimeoutSecs < 10 {
 			return Err(AirError::Configuration(format!(
 				"Download timeout {} seconds is below minimum (10 seconds)",
-
 				downloader.DownloadTimeoutSecs
 			)));
 		}
@@ -647,7 +605,6 @@ impl Struct {
 		if downloader.MaxRetries > 10 {
 			return Err(AirError::Configuration(format!(
 				"Max retries {} exceeds maximum (10)",
-
 				downloader.MaxRetries
 			)));
 		}
@@ -697,7 +654,6 @@ impl Struct {
 				if !FileType.contains('*') {
 					dev_log!(
 						"config",
-
 						"warn: File type pattern '{}' does not contain \
 						 wildcards, may not match as expected",
 						FileType
@@ -710,7 +666,6 @@ impl Struct {
 		if indexing.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB is below minimum (1 MB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -718,7 +673,6 @@ impl Struct {
 		if indexing.MaxFileSizeMb > 1024 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB exceeds maximum (1024 MB = 1 GB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -727,7 +681,6 @@ impl Struct {
 		if indexing.UpdateIntervalMinutes < 1 {
 			return Err(AirError::Configuration(format!(
 				"Index update interval {} minutes is below minimum (1 minute)",
-
 				indexing.UpdateIntervalMinutes
 			)));
 		}
@@ -756,12 +709,9 @@ impl Struct {
 
 		A!(Guard(
 			ValidLevels.contains(&logging.Level.as_str()),
-
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
-
 				logging.Level,
-
 				ValidLevels.join(", ")
 			))
 		));
@@ -781,7 +731,6 @@ impl Struct {
 		if logging.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB is below minimum (1 MB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -789,7 +738,6 @@ impl Struct {
 		if logging.MaxFileSizeMb > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB exceeds maximum (1000 MB = 1 GB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -798,7 +746,6 @@ impl Struct {
 		if logging.MaxFiles < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} is below minimum (1)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -806,7 +753,6 @@ impl Struct {
 		if logging.MaxFiles > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} exceeds maximum (50)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -830,7 +776,6 @@ impl Struct {
 		if performance.MemoryLimitMb < 64 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB is below minimum (64 MB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -838,7 +783,6 @@ impl Struct {
 		if performance.MemoryLimitMb > 16384 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB exceeds maximum (16384 MB = 16 GB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -847,7 +791,6 @@ impl Struct {
 		if performance.CPULimitPercent < 10 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% is below minimum (10%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -855,7 +798,6 @@ impl Struct {
 		if performance.CPULimitPercent > 100 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% exceeds maximum (100%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -864,7 +806,6 @@ impl Struct {
 		if performance.DiskLimitMb < 100 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB is below minimum (100 MB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -872,7 +813,6 @@ impl Struct {
 		if performance.DiskLimitMb > 102400 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB exceeds maximum (102400 MB = 100 GB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -992,7 +932,6 @@ impl Struct {
 		let ConfigJSON = serde_json::to_value(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config for schema validation: {}",
-
 				e
 			))
 		})?;
@@ -1000,7 +939,6 @@ impl Struct {
 		// Validate the serialised configuration against the generated schema.
 		A!(Guard(
 			ConfigJSON.is_object(),
-
 			AirError::Configuration(
 				"Configuration must be an object".to_string()
 			)
@@ -1009,7 +947,6 @@ impl Struct {
 		if let Err(Violations) = ValidateAgainstSchema(&Schema, &ConfigJSON) {
 			return Err(AirError::Configuration(format!(
 				"Configuration failed schema validation: {}",
-
 				Violations.join("; ")
 			)));
 		}
@@ -1038,7 +975,6 @@ impl Struct {
 
 		// gRPC overrides
 		match env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
-
 		{
 			Ok(val) => {
 				config.gRPC.BindAddress = val;
@@ -1051,14 +987,12 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}GRPC_MAX_CONNECTIONS",
-
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.gRPC.MaxConnections = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_MAX_CONNECTIONS value: {}",
-
 						e
 					))
 				})?;
@@ -1075,7 +1009,6 @@ impl Struct {
 				config.Authentication.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid AUTH_ENABLED value: {}",
-
 						e
 					))
 				})?;
@@ -1088,7 +1021,6 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}AUTH_CREDENTIALS_PATH",
-
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
@@ -1106,7 +1038,6 @@ impl Struct {
 				config.Updates.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_ENABLED value: {}",
-
 						e
 					))
 				})?;
@@ -1119,14 +1050,12 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}UPDATE_AUTO_DOWNLOAD",
-
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.Updates.AutoDownload = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
-
 						e
 					))
 				})?;
@@ -1151,9 +1080,7 @@ impl Struct {
 		if override_count > 0 {
 			dev_log!(
 				"config",
-
 				"Applied {} environment variable override(s)",
-
 				override_count
 			);
 		}
@@ -1179,9 +1106,7 @@ impl Struct {
 		tokio::fs::create_dir_all(backup_dir).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup directory '{}': {}",
-
 				backup_dir.display(),
-
 				e
 			))
 		})?;
@@ -1191,12 +1116,10 @@ impl Struct {
 
 		let backup_filename = format!(
 			"{}_config_{}.toml.bak",
-
 			config_path
 				.file_stem()
 				.and_then(|s| s.to_str())
 				.unwrap_or("config"),
-
 			timestamp
 		);
 
@@ -1206,18 +1129,14 @@ impl Struct {
 		tokio::fs::copy(config_path, &backup_path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup '{}': {}",
-
 				backup_path.display(),
-
 				e
 			))
 		})?;
 
 		dev_log!(
 			"config",
-
 			"Configuration backed up to: {}",
-
 			backup_path.display()
 		);
 
@@ -1245,30 +1164,25 @@ impl Struct {
 			tokio::fs::read_dir(backup_dir).await.map_err(|e| {
 				AirError::Configuration(format!(
 					"Failed to read backup directory '{}': {}",
-
 					backup_dir.display(),
-
 					e
 				))
 			})?;
 
 		let mut most_recent:Option<(
 			tokio::fs::DirEntry,
-
 			std::time::SystemTime,
 		)> = None;
 
 		while let Some(entry) = backups.next_entry().await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read backup entry: {}",
-
 				e
 			))
 		})? {
 			let metadata = entry.metadata().await.map_err(|e| {
 				AirError::Configuration(format!(
 					"Failed to get metadata: {}",
-
 					e
 				))
 			})?;
@@ -1300,18 +1214,14 @@ impl Struct {
 		tokio::fs::copy(&backup_path, &config_path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to restore from backup '{}': {}",
-
 				backup_path.display(),
-
 				e
 			))
 		})?;
 
 		dev_log!(
 			"config",
-
 			"Configuration rolled back from: {}",
-
 			backup_path.display()
 		);
 
@@ -1438,7 +1348,6 @@ impl Struct {
 		let config_str = toml::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config: {}",
-
 				e
 			))
 		})?;
@@ -1474,7 +1383,6 @@ impl Struct {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to import from JSON: {}",
-
 				e
 			))
 		})?;
@@ -1501,67 +1409,56 @@ impl Struct {
 
 		mappings.insert(
 			"grpc.bind_address".to_string(),
-
 			format!("{}GRPC_BIND_ADDRESS", prefix),
 		);
 
 		mappings.insert(
 			"grpc.max_connections".to_string(),
-
 			format!("{}GRPC_MAX_CONNECTIONS", prefix),
 		);
 
 		mappings.insert(
 			"grpc.request_timeout_secs".to_string(),
-
 			format!("{}GRPC_REQUEST_TIMEOUT_SECS", prefix),
 		);
 
 		mappings.insert(
 			"authentication.enabled".to_string(),
-
 			format!("{}AUTH_ENABLED", prefix),
 		);
 
 		mappings.insert(
 			"authentication.credentials_path".to_string(),
-
 			format!("{}AUTH_CREDENTIALS_PATH", prefix),
 		);
 
 		mappings.insert(
 			"authentication.token_expiration_hours".to_string(),
-
 			format!("{}AUTH_TOKEN_EXPIRATION_HOURS", prefix),
 		);
 
 		mappings.insert(
 			"updates.enabled".to_string(),
-
 			format!("{}UPDATE_ENABLED", prefix),
 		);
 
 		mappings.insert(
 			"updates.auto_download".to_string(),
-
 			format!("{}UPDATE_AUTO_DOWNLOAD", prefix),
 		);
 
 		mappings.insert(
 			"updates.auto_install".to_string(),
-
 			format!("{}UPDATE_AUTO_INSTALL", prefix),
 		);
 
 		mappings.insert(
 			"logging.level".to_string(),
-
 			format!("{}LOGGING_LEVEL", prefix),
 		);
 
 		mappings.insert(
 			"logging.console_enabled".to_string(),
-
 			format!("{}LOGGING_CONSOLE_ENABLED", prefix),
 		);
 
@@ -1575,7 +1472,6 @@ impl Struct {
 
 /// Free-function wrapper for `Struct::GetProfileDefaults`.
 pub fn GetProfileDefaults(profile:&str) -> AirConfig {
-
 	Struct::GetProfileDefaults(profile)
 }
 
@@ -1585,7 +1481,6 @@ pub fn GetProfileDefaults(profile:&str) -> AirConfig {
 ///
 /// Propagates `Struct::New`'s `Result`; never `Err` today.
 pub fn New(ConfigPath:Option<String>) -> Result<Struct> {
-
 	Struct::New(ConfigPath)
 }
 
@@ -1595,7 +1490,6 @@ pub fn New(ConfigPath:Option<String>) -> Result<Struct> {
 ///
 /// Propagates `Struct::ExportToJSON`'s `Result`.
 pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
-
 	Struct::ExportToJSON(config)
 }
 
@@ -1605,7 +1499,6 @@ pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
 ///
 /// Propagates `Struct::ImportFromJSON`'s `Result`.
 pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
-
 	Struct::ImportFromJSON(json_str)
 }
 
@@ -1622,7 +1515,6 @@ pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
 /// Panics when called from inside an existing Tokio runtime, because
 /// `Runtime::block_on` cannot start a runtime there.
 pub fn load(config_path:&std::path::Path) -> Result<AirConfig> {
-
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());
 
@@ -1631,7 +1523,6 @@ pub fn load(config_path:&std::path::Path) -> Result<AirConfig> {
 	let rt = tokio::runtime::Runtime::new().map_err(|e| {
 		AirError::Configuration(format!(
 			"Failed to create tokio runtime: {}",
-
 			e
 		))
 	})?;

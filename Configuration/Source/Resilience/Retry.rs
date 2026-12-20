@@ -54,9 +54,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::dev_log;
@@ -64,7 +62,6 @@ use crate::dev_log;
 /// Error classification for adaptive retry policies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ErrorClass {
-
 	/// Transient: network timeouts, temporary failures.
 	Transient,
 
@@ -84,7 +81,6 @@ pub enum ErrorClass {
 /// Retry policy configuration - controls all delay and budget parameters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RetryPolicy {
-
 	/// Maximum retries after the first attempt; default 3.
 	pub MaxRetries:u32,
 
@@ -108,7 +104,6 @@ pub struct RetryPolicy {
 }
 
 impl Default for RetryPolicy {
-
 	/// Return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0,
 	/// 0.1 jitter, 100 attempts/min and the built-in classifications.
 	fn default() -> Self {
@@ -128,7 +123,6 @@ impl Default for RetryPolicy {
 
 		ErrorClassification.insert(
 			"authentication_failed".to_string(),
-
 			ErrorClass::NonRetryable,
 		);
 
@@ -143,7 +137,6 @@ impl Default for RetryPolicy {
 
 		ErrorClassification.insert(
 			"internal_server_error".to_string(),
-
 			ErrorClass::ServerError,
 		);
 
@@ -175,7 +168,6 @@ impl Default for RetryPolicy {
 /// calls-per-minute cap from `RetryPolicy::BudgetPerMinute`.
 #[derive(Debug, Clone)]
 struct RetryBudget {
-
 	/// Timestamps of attempts within the last minute.
 	Attempts:Vec<Instant>,
 
@@ -184,7 +176,6 @@ struct RetryBudget {
 }
 
 impl RetryBudget {
-
 	/// Create an empty budget allowing `MaxPerMinute` attempts per minute.
 	fn new(MaxPerMinute:u32) -> Self {
 		Self { Attempts:Vec::new(), MaxPerMinute }
@@ -212,7 +203,6 @@ impl RetryBudget {
 /// Telemetry event published after every retry attempt.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RetryEvent {
-
 	/// Service name the attempt belongs to.
 	pub Service:String,
 
@@ -236,7 +226,6 @@ pub struct RetryEvent {
 /// classifies errors, and publishes `RetryEvent`s.
 #[derive(Debug)]
 pub struct RetryManager {
-
 	/// Policy used for delays, classification and budgets.
 	Policy:RetryPolicy,
 
@@ -248,7 +237,6 @@ pub struct RetryManager {
 }
 
 impl RetryManager {
-
 	/// Create a manager for `Policy` with an empty budget map and an event
 	/// channel of capacity 1000.
 	pub fn new(Policy:RetryPolicy) -> Self {
@@ -352,9 +340,7 @@ impl RetryManager {
 
 		let _ = self.Budgets.update_or_insert(
 			service.to_string(),
-
 			RetryBudget::new(self.Policy.BudgetPerMinute),
-
 			|_, Budget, _| {
 				Allowed = Budget.CanRetry();
 			},

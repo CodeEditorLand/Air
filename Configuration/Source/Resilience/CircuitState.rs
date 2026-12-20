@@ -15,7 +15,6 @@ use serde::{Deserialize, Serialize};
 /// Circuit breaker states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Circuit is closed (normal operation).
 	Closed,
 

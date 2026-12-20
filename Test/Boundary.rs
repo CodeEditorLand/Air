@@ -58,7 +58,6 @@ fn Deps_Of_Reports_Only_Forbidden_Product_Dependencies() {
 
 #[test]
 fn Facades_Of_Reports_Pub_Use_Lines() {
-
 	let Text = "pub use crate::X;\n\tpub use Other::Y as Z;\nuse crate::Q;\n// pub use in comment\n";
 
 	let Hits = Facades_Of(Text);
@@ -72,7 +71,6 @@ fn Facades_Of_Reports_Pub_Use_Lines() {
 
 #[test]
 fn Current_Tree_Reports_Boundary_State() {
-
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
 
 	let Summary = Boundary::Report(Root).expect("report");

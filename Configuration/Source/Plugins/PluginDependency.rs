@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Id of the required plugin (serde key `PluginId`).
 	#[serde(rename = "PluginId")]
 	pub PluginID:String,

@@ -20,7 +20,6 @@ use serde::{Deserialize, Serialize};
 /// Health statistics.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthStatistics {
-
 	/// Services registered for monitoring.
 	pub TotalServices:usize,
 
@@ -44,7 +43,6 @@ pub struct HealthStatistics {
 }
 
 impl HealthStatistics {
-
 	/// Healthy services as a percentage of all services; `0.0` when none are
 	/// registered.
 	pub fn OverallHealthPercentage(&self) -> f64 {

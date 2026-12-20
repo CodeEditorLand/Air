@@ -25,7 +25,6 @@ use crate::{
 };
 
 impl AirClient {
-
 	/// Reads a configuration section from the daemon.
 	///
 	/// # Errors
@@ -43,9 +42,7 @@ impl AirClient {
 
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Getting configuration for section: {}",
-
 			section
 		);
 
@@ -67,11 +64,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Configuration retrieved for section: {} ({} \
 					 keys)",
 					SectionDisplay,
-
 					Response.configuration.len()
 				);
 
@@ -81,15 +76,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get configuration RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get configuration RPC error: {}",
-
 					Status
 				)))
 			},

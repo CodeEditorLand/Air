@@ -26,7 +26,6 @@ use super::{Instance, SamplingConfig, TraceGenerator};
 /// Returns the error from `TraceGenerator::WithSampling` when
 /// `<sampling_config>` fails validation; nothing is installed in that case.
 pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
-
 	let generator = match sampling_config {
 		Some(config) => TraceGenerator::WithSampling(config)?,
 
@@ -37,7 +36,6 @@ pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
 
 	crate::dev_log!(
 		"air",
-
 		"[Tracing] Trace generator initialized with tracing"
 	);
 

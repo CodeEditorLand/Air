@@ -22,7 +22,6 @@ use clap::ValueEnum;
 /// One `Debug` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
-
 	/// Dump daemon or service state
 	#[value(name = "DumpState")]
 	DumpState,

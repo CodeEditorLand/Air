@@ -17,7 +17,6 @@
 /// What one parsed verb asks the binary to do.
 #[derive(Debug, Clone)]
 pub enum Enum {
-
 	/// Start the daemon with the given options.
 	Daemon {
 		/// The configuration file the daemon reads.

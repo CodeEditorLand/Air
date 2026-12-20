@@ -47,7 +47,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{
@@ -65,7 +64,6 @@ use crate::{
 /// configuration and the sensitive-data filter.
 #[derive(Debug, Clone)]
 pub struct ContextLogger {
-
 	/// Whether `Initialize` installs the JSON tracing format.
 	json_output:bool,
 
@@ -83,7 +81,6 @@ pub struct ContextLogger {
 }
 
 impl ContextLogger {
-
 	/// Create a logger with the given output flags and a default
 	/// sensitive-data filter.
 	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
@@ -262,11 +259,8 @@ impl ContextLogger {
 
 		Compositional::Logged!(
 			dev_log,
-
 			"air",
-
 			"[Logging] ContextLogger initialized - JSON output: {}",
-
 			self.json_output
 		);
 
@@ -282,19 +276,12 @@ impl ContextLogger {
 			Some(Context) => {
 				Compositional::Logged!(
 					dev_log,
-
 					"air",
-
 					"[{}] req={} trace={} span={} {}",
-
 					Context.Operation,
-
 					Context.RequestID,
-
 					Context.TraceID,
-
 					Context.SpanID,
-
 					msg
 				);
 			},
@@ -313,19 +300,12 @@ impl ContextLogger {
 			Some(Context) => {
 				Compositional::Logged!(
 					dev_log,
-
 					"air",
-
 					"[{}] req={} trace={} span={} {}",
-
 					Context.Operation,
-
 					Context.RequestID,
-
 					Context.TraceID,
-
 					Context.SpanID,
-
 					msg
 				);
 			},
@@ -345,19 +325,12 @@ impl ContextLogger {
 			Some(Context) => {
 				Compositional::Logged!(
 					dev_log,
-
 					"air",
-
 					"warn: [{}] req={} trace={} span={} {}",
-
 					Context.Operation,
-
 					Context.RequestID,
-
 					Context.TraceID,
-
 					Context.SpanID,
-
 					msg
 				);
 			},
@@ -377,19 +350,12 @@ impl ContextLogger {
 			Some(Context) => {
 				Compositional::Logged!(
 					dev_log,
-
 					"air",
-
 					"error: [{}] req={} trace={} span={} {}",
-
 					Context.Operation,
-
 					Context.RequestID,
-
 					Context.TraceID,
-
 					Context.SpanID,
-
 					msg
 				);
 			},
@@ -408,7 +374,6 @@ static LoggerInstance:std::sync::OnceLock<ContextLogger> =
 /// Return the global logger, initializing a text logger with no file on
 /// first access.
 pub fn GetLogger() -> &'static ContextLogger {
-
 	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
 }
 
@@ -428,7 +393,6 @@ pub fn InitializeLogger(
 
 	log_file_path:Option<String>,
 ) -> Result<()> {
-
 	let logger = ContextLogger::New(json_output, log_file_path);
 
 	logger.Initialize()?;
@@ -459,12 +423,9 @@ pub fn InitializeLoggerWithRotation(
 
 	sensitive_config:Option<SensitiveDataConfig>,
 ) -> Result<()> {
-
 	let mut logger = ContextLogger::WithRotation(
 		json_output,
-
 		log_file_path,
-
 		rotation_config,
 	)?;
 

@@ -21,7 +21,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Returns the daemon's current resource-usage snapshot.
 	///
 	/// # Errors
@@ -34,9 +33,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetResourceUsage (request_id: {})",
-
 			RequestID
 		);
 

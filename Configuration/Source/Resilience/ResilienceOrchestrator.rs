@@ -45,7 +45,6 @@ use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 
 use crate::dev_log;
-
 use super::{
 	BulkheadConfig::BulkheadConfig,
 	BulkheadExecutor::BulkheadExecutor,
@@ -60,7 +59,6 @@ use super::{
 
 /// Orchestrator combining retry, circuit breaking and bulkhead limits.
 pub struct ResilienceOrchestrator {
-
 	/// Retry policy and per-service budgets.
 	retry_manager:Arc<RetryManager>,
 
@@ -72,7 +70,6 @@ pub struct ResilienceOrchestrator {
 }
 
 impl ResilienceOrchestrator {
-
 	/// Create an orchestrator with empty maps and a `RetryManager` for
 	/// `retry_policy`.
 	pub fn new(retry_policy:RetryPolicy) -> Self {
@@ -101,9 +98,7 @@ impl ResilienceOrchestrator {
 
 		let _ = self.circuit_breakers.update_or_insert(
 			service.to_string(),
-
 			Candidate,
-
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},
@@ -128,9 +123,7 @@ impl ResilienceOrchestrator {
 
 		let _ = self.bulkheads.update_or_insert(
 			service.to_string(),
-
 			Candidate,
-
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},
@@ -198,14 +191,12 @@ impl ResilienceOrchestrator {
 	where
 		F: Fn() -> std::pin::Pin<
 			Box<dyn std::future::Future<Output = Result<R, String>> + Send>,
-
 		>, {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
 				Compositional::Refused!(
 					"Invalid circuit breaker config: {}",
-
 					e
 				);
 			},
@@ -229,7 +220,6 @@ impl ResilienceOrchestrator {
 		if breaker.GetState().await == CircuitState::Open {
 			A!(Guard(
 				breaker.AttemptRecovery().await,
-
 				"Circuit breaker is open".to_string()
 			));
 		}
@@ -302,17 +292,12 @@ impl ResilienceOrchestrator {
 
 						dev_log!(
 							"resilience",
-
 							"[ResilienceOrchestrator] Retrying {} (attempt \
 							 {}/{}) after {:?}, error: {}",
 							service,
-
 							Attempt + 1,
-
 							retry_policy.MaxRetries,
-
 							Delay,
-
 							self.RedactSensitiveData(&E)
 						);
 
@@ -335,21 +320,14 @@ impl ResilienceOrchestrator {
 		// Redact common patterns - simplified to avoid escaping issues
 		let patterns = vec![
 			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
-
 			(r"(?i)token[=:]\S+", "token=[REDACTED]"),
-
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
-
 			(r"(?i)secret[=:]\S+", "secret=[REDACTED]"),
-
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-
 				"Authorization: Bearer [REDACTED]",
 			),
-
 			(r"(?i)credit[_-]?card[=:][\d-]+", "credit_card=[REDACTED]"),
-
 			(r"(?i)ssn[=:][\d-]{9,11}", "ssn=[REDACTED]"),
 		];
 
@@ -398,7 +376,6 @@ impl ResilienceOrchestrator {
 }
 
 impl Clone for ResilienceOrchestrator {
-
 	/// Clone shares the breaker and bulkhead maps and the retry manager.
 	fn clone(&self) -> Self {
 		Self {

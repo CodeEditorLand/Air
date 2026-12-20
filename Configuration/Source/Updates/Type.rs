@@ -29,7 +29,6 @@ use serde::{Deserialize, Serialize};
 /// Update distribution channel.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum UpdateChannel {
-
 	/// Stable release channel.
 	Stable,
 
@@ -41,7 +40,6 @@ pub enum UpdateChannel {
 }
 
 impl UpdateChannel {
-
 	/// Lowercase channel name used in configuration and telemetry.
 	pub fn AsStr(&self) -> &'static str {
 		match self {
@@ -57,7 +55,6 @@ impl UpdateChannel {
 /// Supported OS package formats.
 #[derive(Debug, Clone, Copy)]
 pub enum PackageFormat {
-
 	/// Windows `.exe` installer.
 	WindowsExe,
 
@@ -77,7 +74,6 @@ pub enum PackageFormat {
 /// Snapshot of a rollback point created before applying an update.
 #[derive(Debug, Clone)]
 pub struct RollbackState {
-
 	/// Version being backed up.
 	pub version:String,
 
@@ -94,7 +90,6 @@ pub struct RollbackState {
 /// Fine-grained installation lifecycle state.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum InstallationStatus {
-
 	/// No update operation in progress.
 	NotStarted,
 
@@ -133,12 +128,10 @@ pub enum InstallationStatus {
 }
 
 impl InstallationStatus {
-
 	/// Check if the current status allows cancellation.
 	pub fn IsCancellable(&self) -> bool {
 		matches!(
 			self,
-
 			InstallationStatus::Downloading
 				| InstallationStatus::Paused
 				| InstallationStatus::Staging
@@ -155,7 +148,6 @@ impl InstallationStatus {
 	pub fn IsInProgress(&self) -> bool {
 		matches!(
 			self,
-
 			InstallationStatus::CheckingPrerequisites
 				| InstallationStatus::Downloading
 				| InstallationStatus::VerifyingSignature
@@ -170,7 +162,6 @@ impl InstallationStatus {
 /// Live status snapshot surfaced to Mountain and IPC callers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateStatus {
-
 	/// Last time updates were checked.
 	pub last_check:Option<chrono::DateTime<chrono::Utc>>,
 
@@ -214,7 +205,6 @@ pub struct UpdateStatus {
 /// Manifest returned by the update server for an available release.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateInfo {
-
 	/// Semantic version (e.g., "1.2.3").
 	pub version:String,
 
@@ -264,7 +254,6 @@ pub struct UpdateInfo {
 /// Platform-specific fields inside an `UpdateInfo`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlatformMetadata {
-
 	/// Package format (exe, dmg, appimage, etc.).
 	pub package_format:String,
 
@@ -284,7 +273,6 @@ pub struct PlatformMetadata {
 /// Analytics record emitted after every update operation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateTelemetry {
-
 	/// Unique telemetry event identifier.
 	pub event_id:String,
 

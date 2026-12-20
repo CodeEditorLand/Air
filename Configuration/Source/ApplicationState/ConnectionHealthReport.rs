@@ -20,7 +20,6 @@ use serde::{Deserialize, Serialize};
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Number of tracked connections.
 	pub TotalConnection:usize,
 

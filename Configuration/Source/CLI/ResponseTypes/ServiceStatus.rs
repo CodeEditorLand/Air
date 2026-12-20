@@ -21,7 +21,6 @@ use crate::CLI::ResponseTypes::{
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name.
 	pub name:String,
 

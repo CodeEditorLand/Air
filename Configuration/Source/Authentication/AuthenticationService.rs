@@ -31,13 +31,9 @@
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{
@@ -56,7 +52,6 @@ use crate::{
 
 /// Authentication service implementation
 pub struct AuthenticationService {
-
 	/// Application state
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -77,7 +72,6 @@ pub struct AuthenticationService {
 }
 
 impl AuthenticationService {
-
 	/// Create a new authentication service.
 	///
 	/// # Errors
@@ -120,7 +114,6 @@ impl AuthenticationService {
 				.AppState
 				.UpdateServiceStatus(
 					"authentication",
-
 					crate::ApplicationState::ServiceStatus::Enum::Running,
 				)
 				.await
@@ -165,7 +158,6 @@ impl AuthenticationService {
 			CreatedAt:chrono::Utc::now(),
 
 			ExpiresAt:chrono::Utc::now()
-
 				+ chrono::Duration::hours(
 					self.AppState
 						.Configuration
@@ -247,11 +239,8 @@ impl AuthenticationService {
 
 		let Payload = format!(
 			"{}:{}:{}",
-
 			Username,
-
 			Provider,
-
 			Utility::CurrentTimestamp()
 		);
 
@@ -261,9 +250,7 @@ impl AuthenticationService {
 		// Encode token
 		let Token = URL_SAFE.encode(format!(
 			"{}:{}",
-
 			Payload,
-
 			URL_SAFE.encode(Signature.as_ref())
 		));
 
@@ -304,13 +291,11 @@ impl AuthenticationService {
 		// encode.
 		let UnboundKey = aead::UnboundKey::new(
 			&aead::AES_256_GCM,
-
 			&CryptoKeys.EncryptionKey,
 		)
 		.map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to create AEAD key: {:?}",
-
 				e
 			))
 		})?;
@@ -322,7 +307,6 @@ impl AuthenticationService {
 		ring::rand::SystemRandom::new().fill(&mut NonceBytes).map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to generate nonce: {:?}",
-
 				e
 			))
 		})?;
@@ -357,7 +341,6 @@ impl AuthenticationService {
 		let Data = URL_SAFE.decode(EncryptedPassword).map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to decode password: {}",
-
 				e
 			))
 		})?;
@@ -376,13 +359,11 @@ impl AuthenticationService {
 
 		let UnboundKey = aead::UnboundKey::new(
 			&aead::AES_256_GCM,
-
 			&CryptoKeys.EncryptionKey,
 		)
 		.map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to create AEAD key: {:?}",
-
 				e
 			))
 		})?;
@@ -402,7 +383,6 @@ impl AuthenticationService {
 		String::from_utf8(Plain.to_vec()).map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to decode password string: {}",
-
 				e
 			))
 		})
@@ -417,20 +397,16 @@ impl AuthenticationService {
 				tokio::fs::read_to_string(FilePath).await.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to read credentials file: {}",
-
 						e
 					))
 				})?;
 
 			let Credentials:HashMap<
 				String,
-
 				crate::Authentication::AuthSession::Credentials::Struct,
-
 			> = serde_json::from_str(&Content).map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to parse credentials file: {}",
-
 					e
 				))
 			})?;
@@ -455,7 +431,6 @@ impl AuthenticationService {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to serialize credentials: {}",
-
 					e
 				))
 			})?;
@@ -466,7 +441,6 @@ impl AuthenticationService {
 				tokio::fs::create_dir_all(Parent).await.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to create credentials directory: {}",
-
 						e
 					))
 				})?;
@@ -475,7 +449,6 @@ impl AuthenticationService {
 					|e| {
 						AirError::Authentication(format!(
 							"Failed to write credentials file: {}",
-
 							e
 						))
 					},
@@ -501,7 +474,6 @@ impl AuthenticationService {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate signing key: {}",
-
 					e
 				))
 			})?;
@@ -511,7 +483,6 @@ impl AuthenticationService {
 				.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to load signing key: {}",
-
 						e
 					))
 				})?;
@@ -524,14 +495,12 @@ impl AuthenticationService {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
-
 					e
 				))
 			})
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
-
 					e
 				))
 			})?;
@@ -576,7 +545,6 @@ impl AuthenticationService {
 				Err(E) => {
 					dev_log!(
 						"lifecycle",
-
 						"error: [Authentication] Failed to save credentials: \
 						 {}",
 						E
@@ -630,7 +598,6 @@ impl AuthenticationService {
 }
 
 impl Clone for AuthenticationService {
-
 	fn clone(&self) -> Self {
 		Self {
 			AeadAlgo:self.AeadAlgo,

@@ -27,7 +27,6 @@ mod Test {
 		SecurityEventType::Enum as SecurityEventType,
 		SecuritySeverity::Enum as SecuritySeverity,
 	};
-
 	use super::super::{
 		ChecksumVerifier::Struct as ChecksumVerifier,
 		RateLimitConfig::Struct as RateLimitConfig,

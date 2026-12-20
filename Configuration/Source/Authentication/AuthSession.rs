@@ -17,7 +17,6 @@
 //! - Serde keys `SessionId` and `UserId` are external wire names.
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
 
 /// Stored user credential records.
@@ -38,7 +37,6 @@ pub mod Credentials {
 	//! - Serde key `UserId` is an external wire name.
 
 	use chrono::{DateTime, Utc};
-
 	use serde::{Deserialize, Serialize};
 
 	/// A user's stored credential record.
@@ -65,7 +63,6 @@ pub mod Credentials {
 /// An authenticated session record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Identifier of the session.
 	#[serde(rename = "SessionId")]
 	pub SessionID:String,

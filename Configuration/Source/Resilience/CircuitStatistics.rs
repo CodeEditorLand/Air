@@ -26,7 +26,6 @@ use super::CircuitState::Enum as CircuitState;
 /// Circuit breaker statistics for metrics export.
 #[derive(Debug, Clone, Serialize)]
 pub struct CircuitStatistics {
-
 	/// Circuit breaker name.
 	pub Name:String,
 
@@ -48,7 +47,6 @@ pub struct CircuitStatistics {
 }
 
 impl<'de> Deserialize<'de> for CircuitStatistics {
-
 	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
 	where
@@ -132,9 +130,7 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 
 		Deserializer.deserialize_struct(
 			"CircuitStatistics",
-
 			Field,
-
 			CircuitStatisticsVisitor,
 		)
 	}
