@@ -2162,10 +2162,45 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		},
 	};
 
+	// Loopback-only bind assertion: refuse a non-loopback bind address before
+	// creating the gRPC server.
+	if !bind_addr.ip().is_loopback() {
+		dev_log!(
+			"lifecycle",
+			"error: [Boot] [Vine] Refusing non-loopback bind address: {}",
+			bind_addr
+		);
+
+		return Err(
+			format!("Refusing non-loopback Vine bind address: {}", bind_addr)
+				.into(),
+		);
+	}
+
 	dev_log!(
 		"lifecycle",
 		"[Boot] [Vine] Configuring gRPC server on {}",
 		bind_addr
+	);
+
+	// Per-session shared-secret authentication and optional TLS.
+	let _SessionToken = ::Vine::Security::SessionToken();
+
+	let interceptor =
+		::Vine::Server::Security::SessionInterceptor::FromSession();
+
+	let builder = match ::Vine::Security::ServerTlsFromEnv()? {
+		Some(tls) => tonic::transport::Server::builder()
+			.tls_config(tls)
+			.map_err(|e| format!("Failed to configure Vine TLS: {}", e))?,
+
+		None => tonic::transport::Server::builder(),
+	};
+
+	dev_log!(
+		"lifecycle",
+		"[Vine] Session authentication enabled; TLS={}",
+		::Vine::Security::TlsEnabled()
 	);
 
 	// Create gRPC service implementation with all dependencies
@@ -2186,9 +2221,10 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	> = tokio::spawn(async move {
 		dev_log!("lifecycle", "[Vine] Starting gRPC server on {}", bind_addr);
 
-		let svc = AirServiceServer::new(vine_service);
+		let svc =
+			AirServiceServer::with_interceptor(vine_service, interceptor);
 
-		let server = tonic::transport::Server::builder()
+		let server = builder
 			.add_service(svc)
 			.serve_with_shutdown(bind_addr, async {
 				// Wait for shutdown signal from main

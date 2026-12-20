@@ -62,7 +62,9 @@ pub struct CircuitBreaker {
 	/// Breaker name used in events and errors.
 	Name:String,
 
-	/// Current state behind an async read/write lock.
+	/// Current state behind an async read/write lock. Transitions are a
+	/// check-then-publish-then-write sequence over a three-variant enum, not
+	/// a scalar swap, so the lock stays.
 	State:Arc<RwLock<CircuitState>>,
 
 	/// Configured thresholds and recovery timeout.
@@ -74,7 +76,8 @@ pub struct CircuitBreaker {
 	/// Success count in the current `HalfOpen` probe.
 	SuccessCount:Arc<AtomicU32>,
 
-	/// Instant of the most recent failure.
+	/// Instant of the most recent failure. `Option<Instant>` has no atomic
+	/// representation, so it stays behind a lock.
 	LastFailureTime:Arc<RwLock<Option<Instant>>>,
 
 	/// Broadcast sender for state transition events.

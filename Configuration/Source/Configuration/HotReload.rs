@@ -45,7 +45,10 @@
 
 use std::{
 	path::{Path, PathBuf},
-	sync::Arc,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
 	time::{Duration, Instant},
 };
 
@@ -109,7 +112,7 @@ pub struct ConfigHotReload {
 	last_reload_duration:Arc<RwLock<Option<Duration>>>,
 
 	/// Whether hot-reload is enabled
-	enabled:Arc<RwLock<bool>>,
+	enabled:Arc<AtomicBool>,
 
 	/// Reload debounce delay to prevent rapid successive reloads
 	debounce_delay:Duration,
@@ -130,7 +133,7 @@ pub struct ConfigHotReload {
 	retry_delay:Duration,
 
 	/// Whether automatic rollback is enabled on validation failure
-	auto_rollback_enabled:Arc<RwLock<bool>>,
+	auto_rollback_enabled:Arc<AtomicBool>,
 }
 
 /// Configuration change event for subscribers.
@@ -664,7 +667,7 @@ impl ConfigHotReload {
 		let manager = Self {
 			active_config:Arc::new(RwLock::new(initial_config.clone())),
 
-			auto_rollback_enabled:Arc::new(RwLock::new(true)),
+			auto_rollback_enabled:Arc::new(AtomicBool::new(true)),
 
 			change_history:Arc::new(RwLock::new(Vec::new())),
 
@@ -674,7 +677,7 @@ impl ConfigHotReload {
 
 			debounce_delay:Duration::from_millis(500),
 
-			enabled:Arc::new(RwLock::new(true)),
+			enabled:Arc::new(AtomicBool::new(true)),
 
 			last_change_time:Arc::new(RwLock::new(None)),
 
@@ -805,7 +808,7 @@ impl ConfigHotReload {
 
 		self.watcher = Some(Arc::new(RwLock::new(watcher)));
 
-		*self.enabled.write().await = true;
+		self.enabled.store(true, Ordering::Release);
 
 		dev_log!(
 			"config",
@@ -822,7 +825,7 @@ impl ConfigHotReload {
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn DisableFileWatching(&mut self) -> Result<()> {
-		*self.enabled.write().await = false;
+		self.enabled.store(false, Ordering::Release);
 
 		match self.watcher.take() {
 			Some(watcher) => {
@@ -853,7 +856,7 @@ impl ConfigHotReload {
 
 		tokio::spawn(async move {
 			while let Some(request) = reload_rx.recv().await {
-				if !*enabled.read().await {
+				if !enabled.load(Ordering::Acquire) {
 					continue;
 				}
 
@@ -926,7 +929,7 @@ impl ConfigHotReload {
 
 		// Check if enabled
 		A!(Guard(
-			*self.enabled.read().await,
+			self.enabled.load(Ordering::Acquire),
 			AirError::Configuration("Hot-reload is disabled".to_string())
 		));
 
@@ -1003,7 +1006,7 @@ impl ConfigHotReload {
 		});
 
 		// Attempt rollback if enabled
-		if *self.auto_rollback_enabled.read().await {
+		if self.auto_rollback_enabled.load(Ordering::Acquire) {
 			dev_log!(
 				"config",
 				"[HotReload] Attempting rollback due to reload failure"
@@ -1648,11 +1651,11 @@ impl ConfigHotReload {
 	}
 
 	/// Whether hot-reload is enabled.
-	pub async fn IsEnabled(&self) -> bool { *self.enabled.read().await }
+	pub async fn IsEnabled(&self) -> bool { self.enabled.load(Ordering::Acquire) }
 
 	/// Set whether a failed reload attempts `Rollback`.
 	pub async fn SetAutoRollback(&self, enabled:bool) {
-		*self.auto_rollback_enabled.write().await = enabled;
+		self.auto_rollback_enabled.store(enabled, Ordering::Release);
 		dev_log!(
 			"config",
 			"[HotReload] Auto-rollback {}",
