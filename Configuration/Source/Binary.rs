@@ -2190,7 +2190,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let interceptor =
 		::Vine::Server::Security::SessionInterceptor::FromSession();
 
-	let builder = match ::Vine::Security::ServerTlsFromEnv()? {
+	let mut builder = match ::Vine::Security::ServerTLSFromEnv()? {
 		Some(tls) => {
 			tonic::transport::Server::builder()
 				.tls_config(tls)
@@ -2203,7 +2203,7 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	dev_log!(
 		"lifecycle",
 		"[Vine] Session authentication enabled; TLS={}",
-		::Vine::Security::TlsEnabled()
+		::Vine::Security::TLSEnabled()
 	);
 
 	// Create gRPC service implementation with all dependencies
