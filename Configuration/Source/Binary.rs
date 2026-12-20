@@ -2162,20 +2162,21 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		},
 	};
 
-	// Loopback-only bind assertion: refuse a non-loopback bind address before
-	// creating the gRPC server.
-	if !bind_addr.ip().is_loopback() {
+	// Route-aware bind assertion: refuses a non-loopback bind address on
+	// loopback-only routes and requires TLS on remote routes before creating
+	// the gRPC server.
+	let RoutePolicy = ::Vine::Route::Policy_From_Env();
+
+	if let Err(Error) = ::Vine::Route::Assert_Bind(bind_addr, "Air", &RoutePolicy)
+	{
 		dev_log!(
 			"lifecycle",
-			"error: [Boot] [Vine] Refusing non-loopback bind address: {}",
-			bind_addr
+			"error: [Boot] [Vine] Route policy refused bind address {}: {}",
+			bind_addr,
+			Error
 		);
 
-		return Err(format!(
-			"Refusing non-loopback Vine bind address: {}",
-			bind_addr
-		)
-		.into());
+		return Err(Error.into());
 	}
 
 	dev_log!(
@@ -2184,11 +2185,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		bind_addr
 	);
 
-	// Per-session shared-secret authentication and optional TLS.
+	// Per-session shared-secret authentication, route policy and optional TLS.
 	let _SessionToken = ::Vine::Security::SessionToken();
 
 	let interceptor =
-		::Vine::Server::Security::SessionInterceptor::FromSession();
+		::Vine::Server::Security::SessionInterceptor::FromPolicy(&RoutePolicy);
 
 	let mut builder = match ::Vine::Security::ServerTLSFromEnv()? {
 		Some(tls) => {
