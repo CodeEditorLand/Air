@@ -647,10 +647,9 @@ boundary is explicit rather than merely unmentioned:
 | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
 | **Cache** 📦    | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
 | **Maintain** 💪🏻 | Build system, dead-code eliminator and development runner      | Build-time only - never linked into the daemon binary           |
-| **Output** ⚫   | Build output and artifact management                           | Produces the artifacts **Air** later downloads and verifies     |
 | **Rest** ⛱️     | `JS` bundler configuration                                     | Build-time only - no runtime surface                            |
 | **Sky** 🌌      | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
-| **Wind** 🍃     | `TypeScript`/`Effect-TS` service layer                         | Peer service layer on the `TypeScript` side                     |
+| **Wind** 🍃     | `Electron`→`Tauri` compatibility layer                         | Peer layer on the `TypeScript` side                             |
 | **Worker** 🍩   | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
 
 > [!NOTE]
@@ -881,7 +880,7 @@ from the main application process:
   [GitHub](https://github.com/CodeEditorLand/Mist)
 - **Vine** 🌿 - `gRPC` protocol layer -
   [GitHub](https://github.com/CodeEditorLand/Vine)
-- **Cocoon** 🦋 - Node.js/`Effect-TS` extension host -
+- **Cocoon** 🦋 - `Node.js` vanilla `VS Code` extension host (single-process) -
   [GitHub](https://github.com/CodeEditorLand/Cocoon)
 - **Grove** 🌳 - `Rust`/`WASM` extension host -
   [GitHub](https://github.com/CodeEditorLand/Grove)
