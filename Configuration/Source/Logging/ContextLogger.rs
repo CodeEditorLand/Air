@@ -34,11 +34,16 @@
 //!   not filter by level; `Info` and `Debug` produce identical output.
 //! - `InitializeLogger` and `InitializeLoggerWithRotation` ignore the result of
 //!   storing the logger, so an already-set global instance stays.
-//! - The `initialized` flag is per `ContextLogger` instance, not global.
+//! - The `initialized` flag is per `ContextLogger` instance, not global. It is
+//!   claimed before the subscriber is installed, so a panicking install leaves
+//!   it set and a retry returns `Ok` without installing again.
 
 use std::{
 	path::Path,
-	sync::{Arc, Mutex},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
@@ -72,7 +77,7 @@ pub struct ContextLogger {
 	sensitive_filter:Arc<SensitiveDataFilter>,
 
 	/// Whether this logger instance has installed the subscriber.
-	initialized:Arc<Mutex<bool>>,
+	initialized:Arc<AtomicBool>,
 }
 
 impl ContextLogger {
@@ -80,7 +85,7 @@ impl ContextLogger {
 	/// sensitive-data filter.
 	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
 		Self {
-			initialized:Arc::new(Mutex::new(false)),
+			initialized:Arc::new(AtomicBool::new(false)),
 
 			json_output,
 
@@ -107,7 +112,7 @@ impl ContextLogger {
 		rotation_config.Validate()?;
 
 		Ok(Self {
-			initialized:Arc::new(Mutex::new(false)),
+			initialized:Arc::new(AtomicBool::new(false)),
 			json_output,
 			log_file_path,
 			rotation_config:Some(rotation_config),
@@ -135,16 +140,17 @@ impl ContextLogger {
 	///
 	/// # Errors
 	///
-	/// Returns an error when the `initialized` mutex is poisoned.
+	/// Never returns `Err` today; the `Result` is kept for the call site.
 	///
 	/// # Panics
 	///
 	/// Panics if a global tracing subscriber was already installed elsewhere.
 	pub fn Initialize(&self) -> Result<()> {
-		// Check if already initialized
-		let mut initialized = A!(Locked(self.initialized));
-
-		if *initialized {
+		// Claim initialization before installing the subscriber: a second
+		// call sees the flag set and returns `Ok`, so only one caller
+		// installs the global subscriber and `registry.init()` cannot run
+		// twice.
+		if self.initialized.swap(true, Ordering::AcqRel) {
 			return Ok(());
 		}
 
@@ -251,7 +257,6 @@ impl ContextLogger {
 			}
 		}
 
-		*initialized = true;
 		Compositional::Logged!(
 			dev_log,
 			"air",

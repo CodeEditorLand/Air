@@ -39,7 +39,14 @@
 //! - `FileIndexer` never starts the file watcher it holds; `Background` owns
 //!   watching and re-index tasks.
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -103,8 +110,9 @@ pub struct FileIndexer {
 	/// Semaphore limiting parallel indexing operations.
 	pub indexing_semaphore:Arc<tokio::sync::Semaphore>,
 
-	/// Flag recording whether the index is marked corrupted.
-	pub corruption_detected:Arc<Mutex<bool>>,
+	/// Flag recording whether the index is marked corrupted. A plain flag
+	/// needs no lock: it is only set and tested.
+	pub corruption_detected:Arc<AtomicBool>,
 }
 
 impl FileIndexer {
@@ -134,7 +142,7 @@ impl FileIndexer {
 		let indexer = Self {
 			AppState:AppState.clone(),
 
-			corruption_detected:Arc::new(Mutex::new(false)),
+			corruption_detected:Arc::new(AtomicBool::new(false)),
 
 			file_index:Arc::new(RwLock::new(file_index)),
 
@@ -540,7 +548,7 @@ impl FileIndexer {
 		*self.file_index.write().await = new_index;
 
 		// Clear corruption flag
-		*self.corruption_detected.lock().await = false;
+		self.corruption_detected.store(false, Ordering::Release);
 
 		dev_log!("indexing", "[FileIndexer] Index recovery completed");
 

@@ -45,7 +45,14 @@
 //! - The corruption flag is never set to `true` anywhere in Air, so the
 //!   corruption-skip paths are dormant.
 
-use std::{path::PathBuf, sync::Arc, time::Duration};
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
 
 use tokio::{
 	sync::{Mutex, RwLock, Semaphore},
@@ -73,8 +80,8 @@ pub struct BackgroundIndexerContext {
 	pub file_index:Arc<RwLock<FileIndex>>,
 
 	/// Flag that pauses watcher and debounce work while the index is
-	/// marked corrupted.
-	pub corruption_detected:Arc<Mutex<bool>>,
+	/// marked corrupted. A plain flag needs no lock: readers only test it.
+	pub corruption_detected:Arc<AtomicBool>,
 
 	/// Active file watcher, when one is running.
 	pub file_watcher:Arc<Mutex<Option<notify::RecommendedWatcher>>>,
@@ -97,7 +104,7 @@ impl BackgroundIndexerContext {
 		Self {
 			app_state,
 
-			corruption_detected:Arc::new(Mutex::new(false)),
+			corruption_detected:Arc::new(AtomicBool::new(false)),
 
 			debounced_handler:Arc::new(Watch::DebouncedEventHandler::new()),
 
@@ -140,7 +147,7 @@ pub async fn StartFileWatcher(
 			match res {
 				Ok(event) => {
 					// Check corruption flag before processing events
-					if *corruption_flag.blocking_lock() {
+					if corruption_flag.load(Ordering::Acquire) {
 						dev_log!(
 							"indexing",
 							"warn: [StartWatcher] Skipping file event - index \
@@ -250,7 +257,7 @@ pub fn StartDebounceProcessor(
 
 			{
 				// Check corruption flag
-				if *context.corruption_detected.lock().await {
+				if context.corruption_detected.load(Ordering::Acquire) {
 					dev_log!(
 						"indexing",
 						"warn: [StartWatcher] Index corrupted, pausing \
@@ -364,7 +371,7 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 
 		{
 			// Check corruption flag
-			if *context.corruption_detected.lock().await {
+			if context.corruption_detected.load(Ordering::Acquire) {
 				dev_log!(
 					"indexing",
 					"warn: [StartWatcher] Index corrupted, skipping \
@@ -413,7 +420,7 @@ pub async fn GetWatcherStatus(
 
 	let pending_count = context.debounced_handler.PendingCount().await;
 
-	let is_corrupted = *context.corruption_detected.lock().await;
+	let is_corrupted = context.corruption_detected.load(Ordering::Acquire);
 
 	WatcherStatus { is_corrupted, is_running, pending_count }
 }
