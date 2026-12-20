@@ -195,7 +195,10 @@ impl ResilienceOrchestrator {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
-				Compositional::Refused!("Invalid circuit breaker config: {}", e);
+				Compositional::Refused!(
+					"Invalid circuit breaker config: {}",
+					e
+				);
 			},
 
 			Ok(_) => {},

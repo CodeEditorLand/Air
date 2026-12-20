@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Assembly_Graph_Validates()`: `Compositional::Element_Assembly_Test!` expands
-//!   one test that asserts `Air::Assembly::Graph()` folds and validates, the
-//!   graph and `Materials()`/`Addresses()` are non-empty,
+//! - `Assembly_Graph_Validates()`: `Compositional::Element_Assembly_Test!`
+//!   expands one test that asserts `Air::Assembly::Graph()` folds and
+//!   validates, the graph and `Materials()`/`Addresses()` are non-empty,
 //!   `Declaration().Check()` passes, and the assembly closure contains every
 //!   declared material, declared provider and material provider.
 //! - Refuses a graph that fails to fold or validate, an empty material or
