@@ -87,14 +87,16 @@ impl AirClient {
 				let Hits:Vec<FileResult::Struct> = Response
 					.results
 					.into_iter()
-					.map(|Hit| FileResult::Struct {
-						line_number:Hit.line_number,
+					.map(|Hit| {
+						FileResult::Struct {
+							line_number:Hit.line_number,
 
-						match_preview:Hit.match_preview,
+							match_preview:Hit.match_preview,
 
-						path:Hit.path,
+							path:Hit.path,
 
-						size:Hit.size,
+							size:Hit.size,
+						}
 					})
 					.collect();
 

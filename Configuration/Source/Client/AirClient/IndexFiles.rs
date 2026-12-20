@@ -76,7 +76,8 @@ impl AirClient {
 
 				if !Response.success || !Response.error.is_empty() {
 					let Message = if Response.error.is_empty() {
-						"index files failed without an error message".to_string()
+						"index files failed without an error message"
+							.to_string()
 					} else {
 						Response.error
 					};

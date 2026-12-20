@@ -34,11 +34,6 @@ pub fn GenerateSchema() -> JSONValue {
 		"$schema": "http://json-schema.org/draft-07/schema#",
 		"description": "Configuration schema for Air daemon",
 		"properties": {
-			"SchemaVersion": {
-				"description": "Configuration schema version for migration tracking",
-				"pattern": "^\\d+\\.\\d+\\.\\d+$",
-				"type": "string"
-			},
 			"Authentication": {
 				"description": "Authentication configuration",
 				"properties": {
@@ -156,6 +151,11 @@ pub fn GenerateSchema() -> JSONValue {
 				"enum": ["dev", "staging", "prod", "custom"],
 				"type": "string"
 			},
+			"SchemaVersion": {
+				"description": "Configuration schema version for migration tracking",
+				"pattern": "^\\d+\\.\\d+\\.\\d+$",
+				"type": "string"
+			},
 			"Updates": {
 				"properties": {
 					"AutoDownload": {"type": "boolean"},
@@ -209,6 +209,7 @@ pub fn GenerateSchema() -> JSONValue {
 /// with its JSON path, or `Ok(())` when the instance conforms.
 pub fn Validate(
 	schema:&JSONValue,
+
 	instance:&JSONValue,
 ) -> Result<(), Vec<String>> {
 	let mut Errors = Vec::new();

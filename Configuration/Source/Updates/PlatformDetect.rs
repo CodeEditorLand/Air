@@ -120,15 +120,8 @@ pub fn PackageFormatForDistro(Id:&str, IdLike:&str) -> PackageFormat {
 
 	const DEB:[&str; 4] = ["debian", "ubuntu", "linuxmint", "pop"];
 
-	const RPM:[&str; 7] = [
-		"fedora",
-		"rhel",
-		"centos",
-		"rocky",
-		"almalinux",
-		"opensuse",
-		"suse",
-	];
+	const RPM:[&str; 7] =
+		["fedora", "rhel", "centos", "rocky", "almalinux", "opensuse", "suse"];
 
 	if DEB.contains(&Id.as_str()) {
 		return PackageFormat::LinuxDeb;
@@ -138,9 +131,7 @@ pub fn PackageFormatForDistro(Id:&str, IdLike:&str) -> PackageFormat {
 		return PackageFormat::LinuxRpm;
 	}
 
-	let Like:Vec<&str> = IdLike
-		.split_whitespace()
-		.collect::<Vec<_>>();
+	let Like:Vec<&str> = IdLike.split_whitespace().collect::<Vec<_>>();
 
 	if Like.iter().any(|Each| DEB.contains(Each)) {
 		return PackageFormat::LinuxDeb;

@@ -10,8 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - A value equal to the current `Min` or `Max` leaves that extreme
-//!   unchanged.
+//! - A value equal to the current `Min` or `Max` leaves that extreme unchanged.
 //! - `Relaxed` ordering is used on every load and exchange; no ordering is
 //!   provided to other threads.
 //! - A reader loading `Min` and `Max` separately can observe values from

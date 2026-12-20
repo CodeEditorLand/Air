@@ -295,10 +295,10 @@ fn InitializeLogging() {
 /// Handle CLI commands and print their output.
 ///
 /// `Status` and `Metrics` connect to the daemon's Vine gRPC endpoint through
-/// `AirServiceProvider` and print the real daemon snapshot; `Debug::Diagnostics`
-/// still runs a basic TCP reachability check and prints guidance; `Restart`,
-/// every `Config` subcommand, `Logs` and the other `Debug` subcommands return
-/// an error until gRPC integration exists.
+/// `AirServiceProvider` and print the real daemon snapshot;
+/// `Debug::Diagnostics` still runs a basic TCP reachability check and prints
+/// guidance; `Restart`, every `Config` subcommand, `Logs` and the other `Debug`
+/// subcommands return an error until gRPC integration exists.
 ///
 /// # Errors
 ///
@@ -348,15 +348,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					println!(
-						"  To start the daemon, run: Air --daemon"
-					);
+					println!("  To start the daemon, run: Air --daemon");
 
-					return Err(format!(
-						"Cannot connect to daemon: {}",
-						e
-					)
-					.into());
+					return Err(
+						format!("Cannot connect to daemon: {}", e).into()
+					);
 				},
 			};
 
@@ -366,34 +362,28 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				.await
 				.map_err(|e| format!("Health check failed: {}", e))?;
 
-			let status = provider
-				.GetStatus()
-				.await
-				.map_err(|e| {
-					format!("Failed to retrieve daemon status: {}", e)
-				})?;
+			let status = provider.GetStatus().await.map_err(|e| {
+				format!("Failed to retrieve daemon status: {}", e)
+			})?;
 
 			if json {
 				let snapshot = serde_json::json!({
-					"reachable": true,
-					"healthy": healthy,
-					"address": provider.Address(),
-					"service": service,
-					"version": status.version,
-					"uptime_seconds": status.uptime_seconds,
-					"total_requests": status.total_requests,
-					"successful_requests": status.successful_requests,
-					"failed_requests": status.failed_requests,
 					"active_requests": status.active_requests,
+					"address": provider.Address(),
 					"average_response_time": status.average_response_time,
-					"memory_usage_mb": status.memory_usage_mb,
 					"cpu_usage_percent": status.cpu_usage_percent,
+					"failed_requests": status.failed_requests,
+					"healthy": healthy,
+					"memory_usage_mb": status.memory_usage_mb,
+					"reachable": true,
+					"service": service,
+					"successful_requests": status.successful_requests,
+					"total_requests": status.total_requests,
+					"uptime_seconds": status.uptime_seconds,
+					"version": status.version,
 				});
 
-				println!(
-					"{}",
-					serde_json::to_string_pretty(&snapshot)?
-				);
+				println!("{}", serde_json::to_string_pretty(&snapshot)?);
 			} else {
 				if let Some(ref svc) = service {
 					println!("📊 Status for service: {}", svc);
@@ -433,8 +423,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"  Resources: memory={:.2} MB cpu={:.2} %",
-					status.memory_usage_mb,
-					status.cpu_usage_percent
+					status.memory_usage_mb, status.cpu_usage_percent
 				);
 
 				if let Some(ref svc) = service {
@@ -453,10 +442,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("🔍 Verbose Information:");
 
-					println!(
-						"  gRPC address: http://{}",
-						DefaultBindAddress
-					);
+					println!("  gRPC address: http://{}", DefaultBindAddress);
 
 					println!("  Healthy: {}", healthy);
 
@@ -673,17 +659,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					println!("");
 
 					if validate {
-						let config_path =
-							DefaultConfigFile.to_string();
+						let config_path = DefaultConfigFile.to_string();
 
-						println!(
-							"  Validating configuration: {}",
-							config_path
-						);
+						println!("  Validating configuration: {}", config_path);
 
-						if !std::path::Path::new(&config_path)
-							.exists()
-						{
+						if !std::path::Path::new(&config_path).exists() {
 							println!(
 								"  ❌ Config file not \
 								 found"
@@ -696,9 +676,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.into());
 						}
 
-						let manager = ConfigurationManager::New(
-							Some(config_path.clone()),
-						)
+						let manager = ConfigurationManager::New(Some(
+							config_path.clone(),
+						))
 						.map_err(|e| {
 							format!(
 								"Cannot create configuration \
@@ -714,9 +694,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						.await
 						{
 							Ok(Ok(_)) => {
-								println!(
-									"  ✅ Configuration is valid"
-								);
+								println!("  ✅ Configuration is valid");
 							},
 
 							Ok(Err(e)) => {
@@ -733,11 +711,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							},
 
 							Err(_) => {
-								return Err(
-									"Configuration validation timed \
+								return Err("Configuration validation timed \
 									 out"
-									.into(),
-								);
+								.into());
 							},
 						}
 					}
@@ -900,9 +876,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("  ✅ Config file exists");
 
-					println!(
-						"  Running schema and value validation..."
-					);
+					println!("  Running schema and value validation...");
 
 					let manager =
 						ConfigurationManager::New(Some(config_path.clone()))
@@ -923,10 +897,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						Ok(Ok(config)) => config,
 
 						Ok(Err(e)) => {
-							println!(
-								"  ❌ Configuration is invalid: {}",
-								e
-							);
+							println!("  ❌ Configuration is invalid: {}", e);
 
 							return Err(format!(
 								"Configuration validation failed: {}",
@@ -936,9 +907,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						},
 
 						Err(_) => {
-							println!(
-								"  ❌ Configuration validation timed out"
-							);
+							println!("  ❌ Configuration validation timed out");
 
 							return Err(
 								"Configuration validation timed out".into()
@@ -994,22 +963,19 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			if json {
 				let snapshot = serde_json::json!({
-					"service": service,
-					"version": metrics.version,
-					"uptime_seconds": metrics.uptime_seconds,
-					"total_requests": metrics.total_requests,
-					"successful_requests": metrics.successful_requests,
-					"failed_requests": metrics.failed_requests,
 					"active_requests": metrics.active_requests,
 					"average_response_time": metrics.average_response_time,
-					"memory_usage_mb": metrics.memory_usage_mb,
 					"cpu_usage_percent": metrics.cpu_usage_percent,
+					"failed_requests": metrics.failed_requests,
+					"memory_usage_mb": metrics.memory_usage_mb,
+					"service": service,
+					"successful_requests": metrics.successful_requests,
+					"total_requests": metrics.total_requests,
+					"uptime_seconds": metrics.uptime_seconds,
+					"version": metrics.version,
 				});
 
-				println!(
-					"{}",
-					serde_json::to_string_pretty(&snapshot)?
-				);
+				println!("{}", serde_json::to_string_pretty(&snapshot)?);
 			} else {
 				println!("📊 Metrics");
 
@@ -1037,15 +1003,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					metrics.average_response_time
 				);
 
-				println!(
-					"  Memory usage: {:.2} MB",
-					metrics.memory_usage_mb
-				);
+				println!("  Memory usage: {:.2} MB", metrics.memory_usage_mb);
 
-				println!(
-					"  CPU usage: {:.2} %",
-					metrics.cpu_usage_percent
-				);
+				println!("  CPU usage: {:.2} %", metrics.cpu_usage_percent);
 
 				if let Some(ref svc) = service {
 					println!("");
@@ -1223,15 +1183,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let config_path = DefaultConfigFile.to_string();
 
-					let manager =
-						ConfigurationManager::New(Some(config_path))
-							.map_err(|e| {
-								format!(
-									"Cannot create configuration \
+					let manager = ConfigurationManager::New(Some(config_path))
+						.map_err(|e| {
+							format!(
+								"Cannot create configuration \
 									 manager: {}",
-									e
-								)
-							})?;
+								e
+							)
+						})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1250,9 +1209,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						},
 
 						Err(_) => {
-							return Err(
-								"Configuration load timed out".into()
-							);
+							return Err("Configuration load timed out".into());
 						},
 					};
 
@@ -1287,11 +1244,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						if !ServiceStatuses.contains_key(svc) {
 							println!("  ❌ Unknown service: {}", svc);
 
-							return Err(format!(
-								"Unknown service: {}",
-								svc
-							)
-							.into());
+							return Err(
+								format!("Unknown service: {}", svc).into()
+							);
 						}
 					}
 
@@ -1299,19 +1254,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let Resources = state.GetResourceUsage().await;
 
-					let ActiveRequests =
-						state.GetActiveRequestCount().await;
+					let ActiveRequests = state.GetActiveRequestCount().await;
 
-					let Connections =
-						state.GetConnectionHealthReport().await;
+					let Connections = state.GetConnectionHealthReport().await;
 
 					let ConfigurationJSON =
 						ConfigurationManager::ExportToJSON(&configuration)
 							.map_err(|e| {
-								format!(
-									"Failed to export configuration: {}",
-									e
-								)
+								format!("Failed to export configuration: {}", e)
 							})?;
 
 					let ConfigurationValue =
@@ -1326,44 +1276,42 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							)
 						})?;
 
-					let ServiceMap:serde_json::Map<
-						String,
-						serde_json::Value,
-					> = match service {
-						Some(ref svc) => {
-							let mut map = serde_json::Map::new();
+					let ServiceMap:serde_json::Map<String, serde_json::Value> =
+						match service {
+							Some(ref svc) => {
+								let mut map = serde_json::Map::new();
 
-							if let Some(status) =
-								ServiceStatuses.get(svc)
-							{
-								map.insert(
-									svc.clone(),
-									serde_json::json!(status),
-								);
-							}
+								if let Some(status) = ServiceStatuses.get(svc) {
+									map.insert(
+										svc.clone(),
+										serde_json::json!(status),
+									);
+								}
 
-							map
-						},
+								map
+							},
 
-						None => ServiceStatuses
-							.iter()
-							.map(|(name, status)| {
-								(
-									name.clone(),
-									serde_json::json!(status),
-								)
-							})
-							.collect(),
-					};
+							None => {
+								ServiceStatuses
+									.iter()
+									.map(|(name, status)| {
+										(
+											name.clone(),
+											serde_json::json!(status),
+										)
+									})
+									.collect()
+							},
+						};
 
 					if json {
 						let Snapshot = serde_json::json!({
+							"activeRequests": ActiveRequests,
 							"configuration": ConfigurationValue,
-							"services": ServiceMap,
+							"connections": Connections,
 							"metrics": Metrics,
 							"resources": Resources,
-							"activeRequests": ActiveRequests,
-							"connections": Connections,
+							"services": ServiceMap,
 						});
 
 						println!(
@@ -1380,9 +1328,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						for (name, status) in &ServiceStatuses {
 							if service
 								.as_deref()
-								.map(|selected| {
-									selected == name.as_str()
-								})
+								.map(|selected| selected == name.as_str())
 								.unwrap_or(true)
 							{
 								println!("    {}: {:?}", name, status);
@@ -1412,10 +1358,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							Resources.DiskUsageMb
 						);
 
-						println!(
-							"  Active requests: {}",
-							ActiveRequests
-						);
+						println!("  Active requests: {}", ActiveRequests);
 
 						println!(
 							"  Connections: total={} healthy={} stale={}",
@@ -1434,17 +1377,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					println!("");
 
 					let OutputJSON = match format.as_deref() {
-						Some(fmt)
-							if fmt.eq_ignore_ascii_case("json") =>
-						{
-							true
-						},
+						Some(fmt) if fmt.eq_ignore_ascii_case("json") => true,
 
-						Some(fmt)
-							if fmt.eq_ignore_ascii_case("text") =>
-						{
-							false
-						},
+						Some(fmt) if fmt.eq_ignore_ascii_case("text") => false,
 
 						Some(fmt) => {
 							return Err(format!(
@@ -1460,15 +1395,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let config_path = DefaultConfigFile.to_string();
 
-					let manager =
-						ConfigurationManager::New(Some(config_path))
-							.map_err(|e| {
-								format!(
-									"Cannot create configuration \
+					let manager = ConfigurationManager::New(Some(config_path))
+						.map_err(|e| {
+							format!(
+								"Cannot create configuration \
 									 manager: {}",
-									e
-								)
-							})?;
+								e
+							)
+						})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1487,9 +1421,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						},
 
 						Err(_) => {
-							return Err(
-								"Configuration load timed out".into()
-							);
+							return Err("Configuration load timed out".into());
 						},
 					};
 
@@ -1530,9 +1462,8 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						ConnectionType::Wind,
 						ConnectionType::External,
 					] {
-						Connections.extend(
-							state.GetConnectionsByType(Kind).await,
-						);
+						Connections
+							.extend(state.GetConnectionsByType(Kind).await);
 					}
 
 					if OutputJSON {
@@ -1547,10 +1478,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							serde_json::to_string_pretty(&Snapshot)?
 						);
 					} else {
-						println!(
-							"  Connections: {}",
-							Connections.len()
-						);
+						println!("  Connections: {}", Connections.len());
 
 						for Connection in &Connections {
 							println!(
@@ -1766,10 +1694,12 @@ async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
 
 		Ok(Err(e)) => Err(e.to_string()),
 
-		Err(_) => Err(format!(
-			"Timed out connecting to daemon at {}",
-			DefaultBindAddress
-		)),
+		Err(_) => {
+			Err(format!(
+				"Timed out connecting to daemon at {}",
+				DefaultBindAddress
+			))
+		},
 	}
 }
 
