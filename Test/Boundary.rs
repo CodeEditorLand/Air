@@ -39,11 +39,7 @@ fn Scan_Text_Ignores_Comments_And_Names_Code_Hits() {
 
 	assert_eq!(
 		Scan_Text(Text),
-		vec![
-			(2, "Schema.json"),
-			(3, "Keys.json"),
-			(4, "Protocol.json"),
-		]
+		vec![(2, "Schema.json"), (3, "Keys.json"), (4, "Protocol.json"),]
 	);
 }
 

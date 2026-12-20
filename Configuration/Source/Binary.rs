@@ -2167,7 +2167,8 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// the gRPC server.
 	let RoutePolicy = ::Vine::Route::Policy_From_Env();
 
-	if let Err(Error) = ::Vine::Route::Assert_Bind(bind_addr, "Air", &RoutePolicy)
+	if let Err(Error) =
+		::Vine::Route::Assert_Bind(bind_addr, "Air", &RoutePolicy)
 	{
 		dev_log!(
 			"lifecycle",

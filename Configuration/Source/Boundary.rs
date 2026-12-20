@@ -13,8 +13,8 @@
 //!   token hits in code lines; `//` comments are not facts.
 //! - `Deps_Of(Manifest) -> Vec<String>`: forbidden dependency names declared
 //!   under `[dependencies]`, `[build-dependencies]` or `[dev-dependencies]`.
-//! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found in
-//!   product source.
+//! - `Facades_Of(Text) -> Vec<(usize, String)>`: `pub use` facade lines found
+//!   in product source.
 //! - `Report(AirRoot) -> Result<Summary, String>`: scans `Configuration/Source`
 //!   and `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
 //!   files, forbidden dependencies, local classification ledgers
@@ -215,7 +215,8 @@ fn Rust_Files(Dir:&Path, Out:&mut Vec<PathBuf>) {
 
 		if Path.is_dir() {
 			Rust_Files(&Path, Out);
-		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs") {
+		} else if Path.extension().and_then(|Item| Item.to_str()) == Some("rs")
+		{
 			Out.push(Path);
 		}
 	}
@@ -271,8 +272,9 @@ pub fn Report(AirRoot:&Path) -> Result<Summary, String> {
 
 	Files.sort();
 
-	let Own = std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs"))
-		.ok();
+	let Own =
+		std::fs::canonicalize(Configuration.join("Source").join("Boundary.rs"))
+			.ok();
 
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path)
@@ -282,8 +284,9 @@ pub fn Report(AirRoot:&Path) -> Result<Summary, String> {
 			continue;
 		}
 
-		let Text = std::fs::read_to_string(Path)
-			.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
+		let Text = std::fs::read_to_string(Path).map_err(|Error| {
+			format!("boundary: {}: {Error}", Path.display())
+		})?;
 
 		Summary.Files_Scanned += 1;
 
@@ -312,12 +315,15 @@ pub fn Report(AirRoot:&Path) -> Result<Summary, String> {
 				.to_string();
 
 			for (Line, Text) in Facades_Of(&Text) {
-				Summary.Facades.push(format!("{}:{}: {}", Relative, Line, Text));
+				Summary
+					.Facades
+					.push(format!("{}:{}: {}", Relative, Line, Text));
 			}
 		}
 
-		let Scan = Store::Discard::Scan_Source(&Text)
-			.map_err(|Error| format!("boundary: {}: {Error}", Path.display()))?;
+		let Scan = Store::Discard::Scan_Source(&Text).map_err(|Error| {
+			format!("boundary: {}: {Error}", Path.display())
+		})?;
 
 		Summary.Silent += Scan.Silent;
 	}
