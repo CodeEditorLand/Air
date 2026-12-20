@@ -252,7 +252,7 @@ impl Struct {
 
 		let Replaced = self.credentials.insert(key.to_string(), encrypted);
 
-		if Replaced.is_some() {
+		if Replaced.is_ok_and(|Previous| Previous.is_some()) {
 			dev_log!(
 				"lifecycle",
 				"warn: [SecureStorage] Credential '{}' replaced",

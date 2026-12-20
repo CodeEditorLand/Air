@@ -95,7 +95,9 @@ pub enum VerifyOutcome {
 /// constant time over the digest bytes.
 pub fn verify_detailed(
 	data:&[u8],
+
 	algorithm:&str,
+
 	expected:&str,
 ) -> VerifyOutcome {
 	let actual = match algorithm.to_lowercase().as_str() {
@@ -124,11 +126,7 @@ pub fn verify_detailed(
 		Diff |= A.to_ascii_lowercase() ^ B.to_ascii_lowercase();
 	}
 
-	if Diff == 0 {
-		VerifyOutcome::Match
-	} else {
-		VerifyOutcome::Mismatch
-	}
+	if Diff == 0 { VerifyOutcome::Match } else { VerifyOutcome::Mismatch }
 }
 
 /// Verify `data` against an expected hex digest using the named algorithm.
@@ -185,17 +183,14 @@ mod tests {
 		);
 
 		assert!(!verify(b"abc", "blake3", ABC_SHA256));
+
 		assert!(!verify(b"abc", "sha256", "deadbeef"));
 	}
 
 	#[test]
 	fn all_supported_algorithms_verify() {
 		assert_eq!(
-			verify_detailed(
-				b"123456789",
-				"crc32",
-				&CRC32Hex(b"123456789")
-			),
+			verify_detailed(b"123456789", "crc32", &CRC32Hex(b"123456789")),
 			VerifyOutcome::Match
 		);
 

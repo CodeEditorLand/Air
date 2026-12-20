@@ -39,10 +39,10 @@
 //!   values are not consulted.
 //! - `HandleCriticalAlerts` fires every registered recovery action for an
 //!   `Unhealthy` service while `RetryCount < MaxRetries` (increments
-//!   `RetryCount`, then runs `PerformRecoveryAction`); `HandleResponseTimeRecovery`
-//!   fires actions whose `Trigger` is `ResponseTimeExceeds(limit)` with
-//!   `ResponseTime > limit` the same way. `RecoveryActionType` values are not
-//!   consulted.
+//!   `RetryCount`, then runs `PerformRecoveryAction`);
+//!   `HandleResponseTimeRecovery` fires actions whose `Trigger` is
+//!   `ResponseTimeExceeds(limit)` with `ResponseTime > limit` the same way.
+//!   `RecoveryActionType` values are not consulted.
 //! - `GetHealthStatistics` divides by the history length, so records with no
 //!   measured response time still count toward the average denominator.
 
@@ -644,6 +644,7 @@ impl HealthCheckManager {
 				&& Action.RetryCount < Action.MaxRetries
 				&& matches!(
 					Action.Trigger,
+
 					crate::HealthCheck::RecoveryTrigger::Enum::ResponseTimeExceeds(
 						Limit
 					) if ResponseTime > Limit

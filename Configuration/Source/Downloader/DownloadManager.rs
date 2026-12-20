@@ -41,9 +41,9 @@
 //!   trip across downloads.
 //! - `ProcessQueue` spawns `DownloadFileWithConfig`, which generates its own
 //!   download id, so the queued id is not the one used for status updates.
-//! - `StartBackgroundTasks` stores the loop's `AbortHandle`; `StopBackgroundTasks`
-//!   aborts the loop, cancels `Downloading` entries and marks the `downloader`
-//!   service `Stopped`.
+//! - `StartBackgroundTasks` stores the loop's `AbortHandle`;
+//!   `StopBackgroundTasks` aborts the loop, cancels `Downloading` entries and
+//!   marks the `downloader` service `Stopped`.
 //! - No progress callbacks are invoked; progress is stored on `DownloadStatus`.
 //! - `SetMaxConcurrentDownloads` clamps to `[1, 20]` and `SetBandwidthLimit`
 //!   clamps to `[1, 1000]` MB/s.

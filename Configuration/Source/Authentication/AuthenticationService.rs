@@ -592,10 +592,7 @@ impl AuthenticationService {
 		if let Some(Handle) = self.BackgroundTask.lock().await.take() {
 			Handle.abort();
 
-			dev_log!(
-				"lifecycle",
-				"[Authentication] Background task cancelled"
-			);
+			dev_log!("lifecycle", "[Authentication] Background task cancelled");
 		}
 	}
 }

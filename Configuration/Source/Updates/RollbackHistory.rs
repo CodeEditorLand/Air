@@ -74,10 +74,8 @@ mod tests {
 
 	#[test]
 	fn record_keeps_newest_first_and_evicts_oldest() {
-		let mut history = RollbackHistory {
-			versions:Vec::new(),
-			max_versions:2,
-		};
+		let mut history =
+			RollbackHistory { versions:Vec::new(), max_versions:2 };
 
 		assert!(history.Record(State("1.0.0")).is_empty());
 
@@ -102,6 +100,7 @@ mod tests {
 	fn enforce_limit_is_idempotent_and_honours_zero() {
 		let mut history = RollbackHistory {
 			versions:vec![State("2.0.0"), State("1.0.0")],
+
 			max_versions:5,
 		};
 

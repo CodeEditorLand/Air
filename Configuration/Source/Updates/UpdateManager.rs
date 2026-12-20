@@ -28,9 +28,9 @@
 //!   `GetStatus`, `GetUpdateChannel`, `SetUpdateChannel`, `CompareVersions`,
 //!   `GetAvailableRollbackVersions`, `GetCacheDirectory`,
 //!   `StartBackgroundTasks` and `StopBackgroundTasks` expose the remaining
-//!   lifecycle operations. `ResumeDownload` finds the paused download's
-//!   session by URL, clears its `cancelled` flag and delegates to
-//!   `DownloadUpdate`, which reuses that session id.
+//!   lifecycle operations. `ResumeDownload` finds the paused download's session
+//!   by URL, clears its `cancelled` flag and delegates to `DownloadUpdate`,
+//!   which reuses that session id.
 //! - Refuses a checksum mismatch when verifying (mechanism: `Result` with
 //!   `AirError::Network` or `AirError::Configuration`).
 //! - Refuses an unknown checksum algorithm name in
@@ -1143,7 +1143,8 @@ impl UpdateManager {
 
 			for old_backup in Evicted {
 				// Clean up old backup directory
-				let _ = tokio::fs::remove_dir_all(&old_backup.backup_path).await;
+				let _ =
+					tokio::fs::remove_dir_all(&old_backup.backup_path).await;
 			}
 		}
 
@@ -2795,15 +2796,11 @@ impl UpdateManager {
 
 		drop(Status);
 
-		if let Some(session) =
-			self.ResumableSession(&update_info.download_url)
+		if let Some(session) = self.ResumableSession(&update_info.download_url)
 		{
-			self.download_sessions.update(
-				&session.session_id,
-				|_, current| {
-					current.cancelled = false;
-				},
-			);
+			self.download_sessions.update(&session.session_id, |_, current| {
+				current.cancelled = false;
+			});
 
 			dev_log!(
 				"update",
@@ -3173,11 +3170,11 @@ impl Clone for UpdateManager {
 /// cancelled and matching the URL.
 fn SelectResumableSession<'a, I>(
 	sessions:I,
+
 	download_url:&str,
 ) -> Option<&'a DownloadSession>
 where
-	I:IntoIterator<Item = &'a DownloadSession>,
-{
+	I: IntoIterator<Item = &'a DownloadSession>, {
 	sessions.into_iter().find(|session| {
 		!session.complete
 			&& !session.cancelled
@@ -3191,8 +3188,11 @@ mod tests {
 
 	fn Session(
 		id:&str,
+
 		url:&str,
+
 		complete:bool,
+
 		cancelled:bool,
 	) -> DownloadSession {
 		DownloadSession {
@@ -3229,10 +3229,12 @@ mod tests {
 			Some("live")
 		);
 
-		assert!(SelectResumableSession(
-			sessions.iter(),
-			"https://example.test/missing"
-		)
-		.is_none());
+		assert!(
+			SelectResumableSession(
+				sessions.iter(),
+				"https://example.test/missing"
+			)
+			.is_none()
+		);
 	}
 }
