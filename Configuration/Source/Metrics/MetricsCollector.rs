@@ -380,209 +380,147 @@ impl MetricsCollector {
 	pub fn ExportMetrics(&self) -> Result<String> {
 		let metrics_data = self.GetMetricsData();
 
-		let mut output = String::new();
+		let mut output = Hosted::Text::Builder::New();
 
-		output.push_str(
-			"# HELP air_requests_total Total number of requests processed by \
-			 Air daemon\n",
+		output.Line(
+			"# HELP air_requests_total Total number of requests processed by Air daemon",
 		);
-
-		output.push_str("# TYPE air_requests_total counter\n");
-
-		output.push_str(&format!(
-			"air_requests_total {}\n",
+		output.Line("# TYPE air_requests_total counter");
+		output.Line(&format!(
+			"air_requests_total {}",
 			metrics_data.requests_total
 		));
 
-		output.push_str(
-			"# HELP air_requests_successful Total number of successful \
-			 requests\n",
+		output.Line(
+			"# HELP air_requests_successful Total number of successful requests",
 		);
-
-		output.push_str("# TYPE air_requests_successful counter\n");
-
-		output.push_str(&format!(
-			"air_requests_successful {}\n",
+		output.Line("# TYPE air_requests_successful counter");
+		output.Line(&format!(
+			"air_requests_successful {}",
 			metrics_data.requests_successful
 		));
 
-		output.push_str(
-			"# HELP air_requests_failed Total number of failed requests\n",
-		);
-
-		output.push_str("# TYPE air_requests_failed counter\n");
-
-		output.push_str(&format!(
-			"air_requests_failed {}\n",
+		output.Line("# HELP air_requests_failed Total number of failed requests");
+		output.Line("# TYPE air_requests_failed counter");
+		output.Line(&format!(
+			"air_requests_failed {}",
 			metrics_data.requests_failed
 		));
 
-		output.push_str(
-			"# HELP air_errors_total Total number of errors encountered\n",
-		);
-
-		output.push_str("# TYPE air_errors_total counter\n");
-
-		output.push_str(&format!(
-			"air_errors_total {}\n",
+		output.Line("# HELP air_errors_total Total number of errors encountered");
+		output.Line("# TYPE air_errors_total counter");
+		output.Line(&format!(
+			"air_errors_total {}",
 			metrics_data.errors_total
 		));
 
-		output
-			.push_str("# HELP air_memory_usage_bytes Memory usage in bytes\n");
-
-		output.push_str("# TYPE air_memory_usage_bytes gauge\n");
-
-		output.push_str(&format!(
-			"air_memory_usage_bytes {}\n",
+		output.Line("# HELP air_memory_usage_bytes Memory usage in bytes");
+		output.Line("# TYPE air_memory_usage_bytes gauge");
+		output.Line(&format!(
+			"air_memory_usage_bytes {}",
 			metrics_data.memory_bytes
 		));
 
-		output.push_str(
-			"# HELP air_cpu_usage_percent CPU usage in hundredths of a \
-			 percent\n",
+		output.Line(
+			"# HELP air_cpu_usage_percent CPU usage in hundredths of a percent",
 		);
-
-		output.push_str("# TYPE air_cpu_usage_percent gauge\n");
-
-		output.push_str(&format!(
-			"air_cpu_usage_percent {}\n",
+		output.Line("# TYPE air_cpu_usage_percent gauge");
+		output.Line(&format!(
+			"air_cpu_usage_percent {}",
 			metrics_data.cpu_percent
 		));
 
-		output.push_str(
-			"# HELP air_active_connections Number of active connections\n",
-		);
-
-		output.push_str("# TYPE air_active_connections gauge\n");
-
-		output.push_str(&format!(
-			"air_active_connections {}\n",
+		output.Line("# HELP air_active_connections Number of active connections");
+		output.Line("# TYPE air_active_connections gauge");
+		output.Line(&format!(
+			"air_active_connections {}",
 			metrics_data.active_connections
 		));
 
-		output.push_str("# HELP air_threads_active Number of active threads\n");
-
-		output.push_str("# TYPE air_threads_active gauge\n");
-
-		output.push_str(&format!(
-			"air_threads_active {}\n",
+		output.Line("# HELP air_threads_active Number of active threads");
+		output.Line("# TYPE air_threads_active gauge");
+		output.Line(&format!(
+			"air_threads_active {}",
 			metrics_data.active_threads
 		));
 
-		output.push_str(
-			"# HELP air_authentication_operations_total Total authentication \
-			 operations\n",
+		output.Line(
+			"# HELP air_authentication_operations_total Total authentication operations",
 		);
-
-		output.push_str("# TYPE air_authentication_operations_total counter\n");
-
-		output.push_str(&format!(
-			"air_authentication_operations_total {}\n",
+		output.Line("# TYPE air_authentication_operations_total counter");
+		output.Line(&format!(
+			"air_authentication_operations_total {}",
 			metrics_data.authentication_operations
 		));
 
-		output.push_str(
-			"# HELP air_authentication_failures_total Total authentication \
-			 failures\n",
+		output.Line(
+			"# HELP air_authentication_failures_total Total authentication failures",
 		);
-
-		output.push_str("# TYPE air_authentication_failures_total counter\n");
-
-		output.push_str(&format!(
-			"air_authentication_failures_total {}\n",
+		output.Line("# TYPE air_authentication_failures_total counter");
+		output.Line(&format!(
+			"air_authentication_failures_total {}",
 			metrics_data.authentication_failures
 		));
 
-		output
-			.push_str("# HELP air_downloads_total Total downloads initiated\n");
-
-		output.push_str("# TYPE air_downloads_total counter\n");
-
-		output.push_str(&format!(
-			"air_downloads_total {}\n",
+		output.Line("# HELP air_downloads_total Total downloads initiated");
+		output.Line("# TYPE air_downloads_total counter");
+		output.Line(&format!(
+			"air_downloads_total {}",
 			metrics_data.downloads_total
 		));
 
-		output.push_str(
-			"# HELP air_downloads_completed_total Total downloads completed \
-			 successfully\n",
+		output.Line(
+			"# HELP air_downloads_completed_total Total downloads completed successfully",
 		);
-
-		output.push_str("# TYPE air_downloads_completed_total counter\n");
-
-		output.push_str(&format!(
-			"air_downloads_completed_total {}\n",
+		output.Line("# TYPE air_downloads_completed_total counter");
+		output.Line(&format!(
+			"air_downloads_completed_total {}",
 			metrics_data.downloads_completed
 		));
 
-		output.push_str(
-			"# HELP air_downloads_failed_total Total downloads failed\n",
-		);
-
-		output.push_str("# TYPE air_downloads_failed_total counter\n");
-
-		output.push_str(&format!(
-			"air_downloads_failed_total {}\n",
+		output.Line("# HELP air_downloads_failed_total Total downloads failed");
+		output.Line("# TYPE air_downloads_failed_total counter");
+		output.Line(&format!(
+			"air_downloads_failed_total {}",
 			metrics_data.downloads_failed
 		));
 
-		output.push_str(
-			"# HELP air_downloads_bytes_total Total bytes downloaded\n",
-		);
-
-		output.push_str("# TYPE air_downloads_bytes_total counter\n");
-
-		output.push_str(&format!(
-			"air_downloads_bytes_total {}\n",
+		output.Line("# HELP air_downloads_bytes_total Total bytes downloaded");
+		output.Line("# TYPE air_downloads_bytes_total counter");
+		output.Line(&format!(
+			"air_downloads_bytes_total {}",
 			metrics_data.downloads_bytes
 		));
 
-		output.push_str(
-			"# HELP air_indexing_operations_total Total indexing operations\n",
-		);
-
-		output.push_str("# TYPE air_indexing_operations_total counter\n");
-
-		output.push_str(&format!(
-			"air_indexing_operations_total {}\n",
+		output.Line("# HELP air_indexing_operations_total Total indexing operations");
+		output.Line("# TYPE air_indexing_operations_total counter");
+		output.Line(&format!(
+			"air_indexing_operations_total {}",
 			metrics_data.indexing_operations
 		));
 
-		output.push_str(
-			"# HELP air_indexing_entries Number of indexed entries\n",
-		);
-
-		output.push_str("# TYPE air_indexing_entries gauge\n");
-
-		output.push_str(&format!(
-			"air_indexing_entries {}\n",
+		output.Line("# HELP air_indexing_entries Number of indexed entries");
+		output.Line("# TYPE air_indexing_entries gauge");
+		output.Line(&format!(
+			"air_indexing_entries {}",
 			metrics_data.indexing_entries
 		));
 
-		output.push_str(
-			"# HELP air_updates_checked_total Total update checks performed\n",
-		);
-
-		output.push_str("# TYPE air_updates_checked_total counter\n");
-
-		output.push_str(&format!(
-			"air_updates_checked_total {}\n",
+		output.Line("# HELP air_updates_checked_total Total update checks performed");
+		output.Line("# TYPE air_updates_checked_total counter");
+		output.Line(&format!(
+			"air_updates_checked_total {}",
 			metrics_data.updates_checked
 		));
 
-		output.push_str(
-			"# HELP air_updates_applied_total Total updates applied\n",
-		);
-
-		output.push_str("# TYPE air_updates_applied_total counter\n");
-
-		output.push_str(&format!(
-			"air_updates_applied_total {}\n",
+		output.Line("# HELP air_updates_applied_total Total updates applied");
+		output.Line("# TYPE air_updates_applied_total counter");
+		output.Line(&format!(
+			"air_updates_applied_total {}",
 			metrics_data.updates_applied
 		));
 
-		Ok(output)
+		Ok(output.Finish())
 	}
 
 	/// Snapshot the counters into a `MetricsData` with `timestamp` from

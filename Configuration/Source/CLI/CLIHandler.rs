@@ -240,11 +240,11 @@ impl CLIHandler {
 	) -> Result<String, String> {
 		let logs = self.client.ExecuteLogs(service, tail, filter)?;
 
-		let mut output = String::new();
+		let mut output = Hosted::Text::Builder::New();
 
 		for entry in logs {
-			output.push_str(&format!(
-				"[{}] {} - {}\n",
+			output.Line(&format!(
+				"[{}] {} - {}",
 				entry.timestamp.format("%Y-%m-%d %H:%M:%S"),
 				entry.level,
 				entry.message
@@ -252,10 +252,10 @@ impl CLIHandler {
 		}
 
 		if follow {
-			output.push_str("\nFollowing logs (press Ctrl+C to stop)...\n");
+			output.Line("\nFollowing logs (press Ctrl+C to stop)...");
 		}
 
-		Ok(output)
+		Ok(output.Finish())
 	}
 
 	/// Handle debug commands

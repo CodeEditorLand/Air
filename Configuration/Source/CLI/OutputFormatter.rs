@@ -226,10 +226,13 @@ impl OutputFormatter {
 			"🔴 Stopped"
 		};
 
-		let mut output = format!(
-			"Air Daemon {}\nVersion: {}\nUptime: {}s\n\nServices:\n",
-			daemon_status, response.version, response.uptime_secs
-		);
+		let mut output = Hosted::Text::Builder::New();
+
+		output.Line(&format!("Air Daemon {}", daemon_status));
+		output.Line(&format!("Version: {}", response.version));
+		output.Line(&format!("Uptime: {}s", response.uptime_secs));
+		output.Line("");
+		output.Line("Services:");
 
 		for (name, status) in &response.services {
 			let health_symbol = match status.health {
@@ -242,8 +245,8 @@ impl OutputFormatter {
 				ServiceHealth::Unknown => "⚪",
 			};
 
-			output.push_str(&format!(
-				"  {} {} - {} (uptime: {}s)\n",
+			output.Line(&format!(
+				"  {} {} - {} (uptime: {}s)",
 				health_symbol,
 				name,
 				if status.running { "Running" } else { "Stopped" },
@@ -251,22 +254,25 @@ impl OutputFormatter {
 			));
 		}
 
-		output
+		output.Finish()
 	}
 
 	fn FormatStatusVerbose(response:&StatusResponse) -> String {
-		let mut output = format!(
-			"╔════════════════════════════════════════╗\n║ Air Daemon \
-			 Status\n╠════════════════════════════════════════╣\n║ Status:   \
-			 {}\n║ Version:  {}\n║ Uptime:   {} seconds\n║ Time:     \
-			 {}\n╠════════════════════════════════════════╣\n",
-			if response.daemon_running { "Running" } else { "Stopped" },
-			response.version,
-			response.uptime_secs,
-			response.timestamp
-		);
+		let mut output = Hosted::Text::Builder::New();
 
-		output.push_str("║ Services:\n");
+		output.Line("╔════════════════════════════════════════╗");
+		output.Line("║ Air Daemon Status");
+		output.Line("╠════════════════════════════════════════╣");
+		output.Line(&format!(
+			"║ Status:   {}",
+			if response.daemon_running { "Running" } else { "Stopped" }
+		));
+		output.Line(&format!("║ Version:  {}", response.version));
+		output.Line(&format!("║ Uptime:   {} seconds", response.uptime_secs));
+		output.Line(&format!("║ Time:     {}", response.timestamp));
+		output.Line("╠════════════════════════════════════════╣");
+
+		output.Line("║ Services:");
 
 		for (name, status) in &response.services {
 			let health_text = match status.health {
@@ -279,28 +285,29 @@ impl OutputFormatter {
 				ServiceHealth::Unknown => "Unknown",
 			};
 
-			output.push_str(&format!(
-				"║   • {} ({})\n║     Status: {}\n║     Health: {}\n║     \
-				 Uptime: {} seconds\n",
-				name,
-				if status.running { "running" } else { "stopped" },
-				if status.running { "Active" } else { "Inactive" },
-				health_text,
+			output.Line(&format!("║   • {} ({})", name, if status.running { "running" } else { "stopped" }));
+			output.Line(&format!(
+				"║     Status: {}",
+				if status.running { "Active" } else { "Inactive" }
+			));
+			output.Line(&format!("║     Health: {}", health_text));
+			output.Line(&format!(
+				"║     Uptime: {} seconds",
 				status.uptime_secs
 			));
 
 			match &status.error {
 				Some(error) => {
-					output.push_str(&format!("║     Error: {}\n", error));
+					output.Line(&format!("║     Error: {}", error));
 				},
 
 				None => {},
 			}
 		}
 
-		output.push_str("╚════════════════════════════════════════╝\n");
+		output.Line("╚════════════════════════════════════════╝");
 
-		output
+		output.Finish()
 	}
 
 	/// Renders a metrics response as pretty JSON or a boxed human summary.
@@ -314,21 +321,34 @@ impl OutputFormatter {
 	}
 
 	fn FormatMetricsHuman(response:&MetricsResponse) -> String {
-		format!(
-			"╔════════════════════════════════════════╗\n║ Air Daemon \
-			 Metrics\n╠════════════════════════════════════════╣\n║ Memory:     \
-			 {:.1}MB / {:.1}MB\n║ CPU:        {:.1}%\n║ Disk:       {}MB / \
-			 {}MB\n║ Connections: {}\n║ Requests:   {} success, {} \
-			 failed\n╚════════════════════════════════════════╝\n",
-			response.memory_used_mb,
-			response.memory_available_mb,
-			response.cpu_usage_percent,
-			response.disk_used_mb,
-			response.disk_available_mb,
-			response.active_connections,
-			response.processed_requests,
-			response.failed_requests
-		)
+		let mut output = Hosted::Text::Builder::New();
+
+		output.Line("╔════════════════════════════════════════╗");
+		output.Line("║ Air Daemon Metrics");
+		output.Line("╠════════════════════════════════════════╣");
+		output.Line(&format!(
+			"║ Memory:     {:.1}MB / {:.1}MB",
+			response.memory_used_mb, response.memory_available_mb
+		));
+		output.Line(&format!(
+			"║ CPU:        {:.1}%",
+			response.cpu_usage_percent
+		));
+		output.Line(&format!(
+			"║ Disk:       {}MB / {}MB",
+			response.disk_used_mb, response.disk_available_mb
+		));
+		output.Line(&format!(
+			"║ Connections: {}",
+			response.active_connections
+		));
+		output.Line(&format!(
+			"║ Requests:   {} success, {} failed",
+			response.processed_requests, response.failed_requests
+		));
+		output.Line("╚════════════════════════════════════════╝");
+
+		output.Finish()
 	}
 
 	/// Returns the help screen for `topic`, or an unknown-topic message.

@@ -38,6 +38,7 @@ Lexeme = { workspace = true }
 Connective = { workspace = true }
 Composite = { workspace = true }
 Console = { workspace = true }
+Hosted = { workspace = true }
 
 bbtree = { workspace = true }
 tokio = { workspace = true }
