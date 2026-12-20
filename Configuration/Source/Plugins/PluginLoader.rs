@@ -9,19 +9,23 @@
 //!   `DiscoverInPath` for each path, logs a warning on tag `extensions` when
 //!   one fails, and returns the collected results.
 //! - `DiscoverInPath(&self, <Path>) -> Result<Vec<PluginDiscoveryResult>>`:
-//!   logs the path and returns an empty list.
+//!   expands a leading `~` to `$HOME`, scans each subdirectory for a
+//!   `plugin.json` manifest, parses it as `PluginManifest` and returns one
+//!   result per manifest with `plugin_id` = `metadata.id`, `enabled: true`;
+//!   a missing directory yields an empty list, an unreadable or invalid
+//!   manifest is skipped, and an unreadable directory is an
+//!   `AirError::FileSystem` error.
 //! - `LoadFromDiscovery(&self, <Discovery>) -> Result<Arc<Box<dyn Plugin>>>`:
 //!   refuses every discovery result with `AirError::Plugin` naming
 //!   `<Discovery>.plugin_id` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Discovery is a stub: `DiscoverInPath` never scans the directory and always
-//!   returns an empty list, so `DiscoverAll` returns an empty list and never
-//!   `Err`.
 //! - Loading is a stub: `LoadFromDiscovery` always returns `Err`.
-//! - `~` in a configured path is not expanded to the home directory.
+//! - A plugin is a directory with a `plugin.json` manifest; loose files and
+//!   manifests with another name are not discovered.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
 use crate::{
@@ -29,6 +33,7 @@ use crate::{
 	Plugins::{
 		Plugin::Trait as Plugin,
 		PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		PluginManifest::Struct as PluginManifest,
 	},
 	Result,
 	dev_log,
@@ -83,22 +88,94 @@ impl PluginLoader {
 		Ok(results)
 	}
 
-	/// Log `path` and return an empty list; no directory is scanned.
+	/// Scan `path` for plugin directories carrying a `plugin.json` manifest.
 	///
-	/// Always returns `Ok`; the `Result` is part of the signature.
+	/// A missing directory yields an empty list; an unreadable or invalid
+	/// manifest is skipped with a warning; an unreadable directory is an
+	/// `AirError::FileSystem` error.
 	pub async fn DiscoverInPath(
 		&self,
 
 		path:&str,
 	) -> Result<Vec<PluginDiscoveryResult>> {
-		let Results = vec![];
-
-		// Stub: the directory is not scanned; the list is always empty.
 		dev_log!(
 			"extensions",
 			"[PluginLoader] Discovering plugins in: {}",
 			path
 		);
+
+		let Expanded = match path.strip_prefix("~/") {
+			Some(Rest) => {
+				match std::env::var("HOME") {
+					Ok(Home) => PathBuf::from(Home).join(Rest),
+
+					Err(_) => PathBuf::from(path),
+				}
+			},
+
+			None => PathBuf::from(path),
+		};
+
+		if !Expanded.exists() {
+			return Ok(Vec::new());
+		}
+
+		let mut Results:Vec<PluginDiscoveryResult> = Vec::new();
+
+		let mut Entries = tokio::fs::read_dir(&Expanded).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read plugin directory {}: {}",
+				Expanded.display(),
+				e
+			))
+		})?;
+
+		while let Some(Entry) = Entries.next_entry().await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read plugin directory entry in {}: {}",
+				Expanded.display(),
+				e
+			))
+		})? {
+			let Dir = Entry.path();
+
+			if !Dir.is_dir() {
+				continue;
+			}
+
+			let ManifestPath = Dir.join("plugin.json");
+
+			let Ok(Text) = tokio::fs::read_to_string(&ManifestPath).await else {
+				continue;
+			};
+
+			let Manifest = match serde_json::from_str::<PluginManifest>(&Text) {
+				Ok(Manifest) => Manifest,
+
+				Err(e) => {
+					dev_log!(
+						"extensions",
+						"warn: [PluginLoader] invalid manifest {}: {}",
+						ManifestPath.display(),
+						e
+					);
+
+					continue;
+				},
+			};
+
+			let plugin_id = Manifest.plugin.id.clone();
+
+			Results.push(PluginDiscoveryResult {
+				enabled:true,
+
+				ManifestPath:ManifestPath.to_string_lossy().to_string(),
+
+				metadata:Manifest.plugin,
+
+				plugin_id,
+			});
+		}
 
 		Ok(Results)
 	}

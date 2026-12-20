@@ -38,8 +38,8 @@
 //! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
 //!   `SandboxConfig` and a log line; no isolation is applied.
 //! - `CheckAPIVersionCompatibility` is a no-op returning `Ok(())`;
-//!   `DiscoverPlugins` returns an empty list and `LoadFromManifest` returns
-//!   `"loaded_plugin"` without reading the file.
+//!   `DiscoverPlugins` delegates to `PluginLoader::DiscoverInPath` and
+//!   `LoadFromManifest` parses the manifest and returns its plugin id.
 //! - `StartAll` and `StopAll` log per-plugin failures and always return
 //!   `Ok(())`; `StopAll` reverses the map scan order, not a dependency order.
 //! - `ValidatePlugin` checks only metadata and Air version compatibility, not
@@ -61,6 +61,8 @@ use crate::{
 	Plugins::{
 		Plugin::Trait as Plugin,
 		PluginInfo::Struct as PluginInfo,
+		PluginLoader::PluginLoader as PluginLoader,
+		PluginManifest::Struct as PluginManifest,
 		PluginMessage::PluginMessage,
 		PluginMetadata::Struct as PluginMetadata,
 		PluginPermission::Enum as PluginPermission,
@@ -145,34 +147,55 @@ impl PluginManager {
 		self.EnableSandbox = enabled;
 	}
 
-	/// Log `directory` and return an empty list; no directory is scanned.
-	///
-	/// Always returns `Ok`; the `Result` is part of the signature.
+	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
+	/// and return their plugin ids.
 	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
-		let Discovered = vec![];
-
-		// Stub: the directory is not scanned; the list is always empty.
 		dev_log!(
 			"extensions",
 			"[PluginManager] Discovering plugins in directory: {}",
 			directory
 		);
 
-		Ok(Discovered)
+		let Loader = PluginLoader::new();
+
+		let Discovered = Loader.DiscoverInPath(directory).await?;
+
+		Ok(Discovered.into_iter().map(|Each| Each.plugin_id).collect())
 	}
 
-	/// Log `path` and return `"loaded_plugin"`; no manifest is read.
-	///
-	/// Always returns `Ok`; the `Result` is part of the signature.
+	/// Read the plugin manifest at `path` and return its plugin id; refuses an
+	/// unreadable file, an invalid manifest or an empty id.
 	pub async fn LoadFromManifest(&self, path:&str) -> Result<String> {
-		// Stub: no manifest is read; a fixed id is returned.
 		dev_log!(
 			"extensions",
 			"[PluginManager] Loading plugin from manifest: {}",
 			path
 		);
 
-		Ok("loaded_plugin".to_string())
+		let Text = tokio::fs::read_to_string(path).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read plugin manifest {}: {}",
+				path, e
+			))
+		})?;
+
+		let Manifest = serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
+			AirError::Serialization(format!(
+				"Invalid plugin manifest {}: {}",
+				path, e
+			))
+		})?;
+
+		let plugin_id = Manifest.plugin.id.clone();
+
+		if plugin_id.is_empty() {
+			return Err(AirError::Plugin(format!(
+				"Plugin manifest {} has an empty id",
+				path
+			)));
+		}
+
+		Ok(plugin_id)
 	}
 
 	/// Register a plugin: validate metadata, Air version, API version and

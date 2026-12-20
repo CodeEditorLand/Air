@@ -24,15 +24,15 @@
 //!
 //! ## Limits
 //!
-//! - `CompressFile` is a stub: a rotated file is never compressed.
-//! - `CurrentFile` starts as `None` and nothing sets it after construction, so
-//!   `Rotate` renames nothing and only resets `CurrentSize`.
-//! - `CurrentSize` is never advanced by this file; `ShouldRotate` stays `false`
-//!   until a caller stores a size.
+//! - `CompressFile(<Path>)` gzips a rotated log to `<Path>.gz` and removes
+//!   the original; a read, write or remove failure is an `AirError::FileSystem`
+//!   error.
+//! - `SetCurrentFile(<Path>)` records the file being written so `Rotate` can
+//!   rename it; `RecordWrite(<Bytes>)` advances `CurrentSize` and calls
+//!   `Rotate` when the size reaches `MaxFileSizeBytes`.
 //! - `CleanupOldLogs` ignores per-file metadata and removal errors; only a
 //!   `read_dir` failure returns `Err`.
-//! - No public constructor: `new` is private, so the type cannot be built
-//!   outside this module.
+//! - `new(Config)` is public and validates `Config` and creates the directory.
 
 use std::{
 	path::{Path, PathBuf},
@@ -44,7 +44,12 @@ use std::{
 	time::{SystemTime, UNIX_EPOCH},
 };
 
-use crate::{Logging::LogRotationConfig::LogRotationConfig, Result, dev_log};
+use crate::{
+	AirError,
+	Logging::LogRotationConfig::LogRotationConfig,
+	Result,
+	dev_log,
+};
 
 /// Log file manager holding the rotation policy and the shared current file
 /// path and size.
@@ -67,7 +72,7 @@ impl LogManager {
 	///
 	/// Returns `AirError::Internal` when `Config.Validate` fails and the
 	/// filesystem error when the directory cannot be created.
-	fn new(Config:LogRotationConfig) -> Result<Self> {
+	pub fn new(Config:LogRotationConfig) -> Result<Self> {
 		Config.Validate()?;
 
 		// Ensure log directory exists
@@ -80,6 +85,30 @@ impl LogManager {
 
 			CurrentSize:Arc::new(AtomicU64::new(0)),
 		})
+	}
+
+	/// Set the file currently being written so `Rotate` can rename it.
+	pub fn SetCurrentFile(&self, path:&Path) {
+		if let Ok(mut Current) = self.CurrentFile.lock() {
+			*Current = Some(path.to_path_buf());
+		}
+	}
+
+	/// Record `bytes` written to the current file; when the recorded size
+	/// reaches `MaxFileSizeBytes`, `Rotate` runs immediately.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `Rotate` when rotation is triggered and fails.
+	pub fn RecordWrite(&self, bytes:usize) -> Result<()> {
+		let Written = self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
+			+ bytes as u64;
+
+		if Written >= self.Config.MaxFileSizeBytes {
+			self.Rotate()?;
+		}
+
+		Ok(())
 	}
 
 	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
@@ -124,12 +153,48 @@ impl LogManager {
 		Ok(())
 	}
 
-	/// No-op compression hook: the rotated file is left uncompressed.
-	///
-	/// Always returns `Ok(())`; `path` is ignored.
+	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	fn CompressFile(&self, path:&str) -> crate::Result<()> {
-		// Stub: no compression is performed.
-		let _ = path;
+		let Source = std::fs::File::open(path).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to open rotated log {}: {}",
+				path, e
+			))
+		})?;
+
+		let TargetPath = format!("{}.gz", path);
+
+		let Target = std::fs::File::create(&TargetPath).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to create compressed log {}: {}",
+				TargetPath, e
+			))
+		})?;
+
+		let mut Encoder =
+			flate2::write::GzEncoder::new(Target, flate2::Compression::default());
+
+		std::io::copy(&mut std::io::BufReader::new(Source), &mut Encoder)
+			.map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to compress rotated log {}: {}",
+					path, e
+				))
+			})?;
+
+		Encoder.finish().map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to finish compressed log {}: {}",
+				TargetPath, e
+			))
+		})?;
+
+		std::fs::remove_file(path).map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to remove rotated log {}: {}",
+				path, e
+			))
+		})?;
 
 		Ok(())
 	}
