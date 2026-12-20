@@ -224,9 +224,7 @@ pub struct DebouncedEventHandler {
 impl DebouncedEventHandler {
 	/// Create an empty handler.
 	pub fn new() -> Self {
-		Self {
-			pending_changes:std::sync::Mutex::new(BBTreeMap::new()),
-		}
+		Self { pending_changes:std::sync::Mutex::new(BBTreeMap::new()) }
 	}
 
 	/// Record a change for `path`: a new entry starts with suppressed count
@@ -368,10 +366,7 @@ impl DebouncedEventHandler {
 
 	/// Return the number of pending changes.
 	pub async fn PendingCount(&self) -> usize {
-		self.pending_changes
-			.lock()
-			.map(|Pending| Pending.len())
-			.unwrap_or(0)
+		self.pending_changes.lock().map(|Pending| Pending.len()).unwrap_or(0)
 	}
 }
 

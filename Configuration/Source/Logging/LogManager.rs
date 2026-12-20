@@ -24,8 +24,8 @@
 //!
 //! ## Limits
 //!
-//! - `CompressFile(<Path>)` gzips a rotated log to `<Path>.gz` and removes
-//!   the original; a read, write or remove failure is an `AirError::FileSystem`
+//! - `CompressFile(<Path>)` gzips a rotated log to `<Path>.gz` and removes the
+//!   original; a read, write or remove failure is an `AirError::FileSystem`
 //!   error.
 //! - `SetCurrentFile(<Path>)` records the file being written so `Rotate` can
 //!   rename it; `RecordWrite(<Bytes>)` advances `CurrentSize` and calls
@@ -101,8 +101,9 @@ impl LogManager {
 	///
 	/// Returns the error from `Rotate` when rotation is triggered and fails.
 	pub fn RecordWrite(&self, bytes:usize) -> Result<()> {
-		let Written = self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
-			+ bytes as u64;
+		let Written =
+			self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
+				+ bytes as u64;
 
 		if Written >= self.Config.MaxFileSizeBytes {
 			self.Rotate()?;
@@ -171,8 +172,10 @@ impl LogManager {
 			))
 		})?;
 
-		let mut Encoder =
-			flate2::write::GzEncoder::new(Target, flate2::Compression::default());
+		let mut Encoder = flate2::write::GzEncoder::new(
+			Target,
+			flate2::Compression::default(),
+		);
 
 		std::io::copy(&mut std::io::BufReader::new(Source), &mut Encoder)
 			.map_err(|e| {

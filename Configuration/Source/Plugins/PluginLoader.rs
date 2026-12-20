@@ -11,10 +11,10 @@
 //! - `DiscoverInPath(&self, <Path>) -> Result<Vec<PluginDiscoveryResult>>`:
 //!   expands a leading `~` to `$HOME`, scans each subdirectory for a
 //!   `plugin.json` manifest, parses it as `PluginManifest` and returns one
-//!   result per manifest with `plugin_id` = `metadata.id`, `enabled: true`;
-//!   a missing directory yields an empty list, an unreadable or invalid
-//!   manifest is skipped, and an unreadable directory is an
-//!   `AirError::FileSystem` error.
+//!   result per manifest with `plugin_id` = `metadata.id`, `enabled: true`; a
+//!   missing directory yields an empty list, an unreadable or invalid manifest
+//!   is skipped, and an unreadable directory is an `AirError::FileSystem`
+//!   error.
 //! - `LoadFromDiscovery(&self, <Discovery>) -> Result<Arc<Box<dyn Plugin>>>`:
 //!   refuses every discovery result with `AirError::Plugin` naming
 //!   `<Discovery>.plugin_id` (mechanism: `Result`).
@@ -25,8 +25,7 @@
 //! - A plugin is a directory with a `plugin.json` manifest; loose files and
 //!   manifests with another name are not discovered.
 
-use std::path::PathBuf;
-use std::sync::Arc;
+use std::{path::PathBuf, sync::Arc};
 
 use crate::{
 	AirError,
@@ -122,13 +121,14 @@ impl PluginLoader {
 
 		let mut Results:Vec<PluginDiscoveryResult> = Vec::new();
 
-		let mut Entries = tokio::fs::read_dir(&Expanded).await.map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to read plugin directory {}: {}",
-				Expanded.display(),
-				e
-			))
-		})?;
+		let mut Entries =
+			tokio::fs::read_dir(&Expanded).await.map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to read plugin directory {}: {}",
+					Expanded.display(),
+					e
+				))
+			})?;
 
 		while let Some(Entry) = Entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -145,7 +145,8 @@ impl PluginLoader {
 
 			let ManifestPath = Dir.join("plugin.json");
 
-			let Ok(Text) = tokio::fs::read_to_string(&ManifestPath).await else {
+			let Ok(Text) = tokio::fs::read_to_string(&ManifestPath).await
+			else {
 				continue;
 			};
 

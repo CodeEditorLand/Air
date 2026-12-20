@@ -61,7 +61,7 @@ use crate::{
 	Plugins::{
 		Plugin::Trait as Plugin,
 		PluginInfo::Struct as PluginInfo,
-		PluginLoader::PluginLoader as PluginLoader,
+		PluginLoader::PluginLoader,
 		PluginManifest::Struct as PluginManifest,
 		PluginMessage::PluginMessage,
 		PluginMetadata::Struct as PluginMetadata,
@@ -179,12 +179,13 @@ impl PluginManager {
 			))
 		})?;
 
-		let Manifest = serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
-			AirError::Serialization(format!(
-				"Invalid plugin manifest {}: {}",
-				path, e
-			))
-		})?;
+		let Manifest =
+			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
+				AirError::Serialization(format!(
+					"Invalid plugin manifest {}: {}",
+					path, e
+				))
+			})?;
 
 		let plugin_id = Manifest.plugin.id.clone();
 
