@@ -1905,6 +1905,8 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		},
 	};
 
+	health_manager.AttachApplicationState(AppState.clone());
+
 	// -------------------------------------------------------------------------
 	// [Boot] [Services] Initialize core services
 	// -------------------------------------------------------------------------

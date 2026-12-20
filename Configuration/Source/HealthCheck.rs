@@ -49,3 +49,6 @@ pub mod ResourceWarningType;
 pub mod ServiceHealth;
 
 pub mod WarningSeverity;
+
+#[cfg(test)]
+mod Test;

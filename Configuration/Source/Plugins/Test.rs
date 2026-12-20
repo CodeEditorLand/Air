@@ -212,4 +212,29 @@ mod Test {
 
 		assert_eq!(metadata.description, "A test plugin");
 	}
+
+	/// Assertion: `CheckAPIVersionCompatibility` accepts a missing or
+	/// compatible `api:` capability and refuses an incompatible or malformed
+	/// one.
+	#[test]
+	fn test_plugin_manager_api_version_check() {
+		let manager = PluginManager::new("1.0.0".to_string());
+
+		let mut metadata = test_metadata().clone();
+
+		// No declared API version targets the current host API version.
+		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_ok());
+
+		metadata.capabilities = vec!["api:1.1.0".to_string()];
+
+		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_ok());
+
+		metadata.capabilities = vec!["api:2.0.0".to_string()];
+
+		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_err());
+
+		metadata.capabilities = vec!["api:not-a-version".to_string()];
+
+		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_err());
+	}
 }

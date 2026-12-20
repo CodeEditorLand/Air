@@ -5,6 +5,8 @@
 //! - `HealthCheckManager::new(<Config>) -> Self`: registry with an empty status
 //!   map, history and recovery-action map, and the given or default
 //!   configuration.
+//! - `AttachApplicationState(&self, <State>)`: attaches the application state
+//!   read by the probes; later calls are ignored.
 //! - `RegisterService(&self, <Name>, <Level>) -> Result<()>`: inserts the
 //!   service as `Unknown` with failure count 0.
 //! - `CheckService(&self, <Name>) -> Result<HealthStatus>`: runs the named
@@ -25,10 +27,12 @@
 //!
 //! ## Limits
 //!
-//! - The per-service probes are stubs: each sleeps 20-60 ms and compares the
-//!   elapsed time with a hard-coded threshold, so a registered service reports
-//!   `Healthy` unless the sleep is delayed. The configuration's
-//!   `ResponseTimeThresholdMs` is used only for recovery decisions.
+//! - Probes require `AttachApplicationState`; without it a check reports
+//!   `Unhealthy`. The authentication, updates, downloader and indexing probes
+//!   read the service's recorded `ServiceStatus`, the gRPC probe connects to
+//!   `gRPC.BindAddress`, and the connections probe reads
+//!   `GetConnectionHealthReport`. The configuration's `ResponseTimeThresholdMs`
+//!   is used only for recovery decisions.
 //! - Recovery is dispatched by hard-coded service-name match (`authentication`,
 //!   `updates`, `downloader`, `indexing`, `grpc`, `connections`). The
 //!   registered `RecoveryActions`, and the `RecoveryTrigger` and
@@ -38,12 +42,21 @@
 //! - `GetHealthStatistics` divides by the history length, so records with no
 //!   measured response time still count toward the average denominator.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
-use crate::{AirError, Result, Utility, dev_log};
+use crate::{
+	AirError,
+	ApplicationState::{
+		ApplicationState::Struct as ApplicationState,
+		ServiceStatus::Enum as ServiceStatus,
+	},
+	Result,
+	Utility,
+	dev_log,
+};
 use super::{
 	HealthCheckConfig::HealthCheckConfig,
 	HealthCheckLevel::Enum as HealthCheckLevel,
@@ -68,6 +81,9 @@ pub struct HealthCheckManager {
 
 	/// Health check configuration
 	config:HealthCheckConfig,
+
+	/// Application state read by the probes; set by `AttachApplicationState`.
+	State:OnceLock<Arc<ApplicationState>>,
 }
 
 impl HealthCheckManager {
@@ -82,6 +98,70 @@ impl HealthCheckManager {
 			ServiceHealth:Arc::new(BBTreeMap::new()),
 
 			config:A!(config |> Default),
+
+			State:OnceLock::new(),
+		}
+	}
+
+	/// Attach the application state read by the probes; later calls are
+	/// ignored.
+	pub fn AttachApplicationState(&self, state:Arc<ApplicationState>) {
+		let _ = self.State.set(state);
+	}
+
+	/// Map a service's recorded lifecycle status in `ApplicationState` to a
+	/// health verdict.
+	async fn ProbeServiceStatus(
+		&self,
+
+		ServiceName:&str,
+
+		Label:&str,
+	) -> (HealthStatus, Option<String>) {
+		let Some(State) = self.State.get() else {
+			return (
+				HealthStatus::Unhealthy,
+				Some(format!("{} service state unavailable", Label)),
+			);
+		};
+
+		match State.GetServiceStatus(ServiceName).await {
+			Some(ServiceStatus::Running) => (HealthStatus::Healthy, None),
+
+			Some(ServiceStatus::Starting) => {
+				(
+					HealthStatus::Degraded,
+					Some(format!("{} service is starting", Label)),
+				)
+			},
+
+			Some(ServiceStatus::Stopping) => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!("{} service is stopping", Label)),
+				)
+			},
+
+			Some(ServiceStatus::Stopped) => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!("{} service is stopped", Label)),
+				)
+			},
+
+			Some(ServiceStatus::Error(e)) => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!("{} service error: {}", Label, e)),
+				)
+			},
+
+			None => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!("{} service status unavailable", Label)),
+				)
+			},
 		}
 	}
 
@@ -210,8 +290,8 @@ impl HealthCheckManager {
 		Ok(status)
 	}
 
-	/// Probe the authentication service: sleeps 50 ms and reports `Degraded`
-	/// above 1000 ms elapsed, `Healthy` otherwise.
+	/// Probe the authentication service through its recorded application
+	/// state.
 	async fn CheckAuthenticationService(
 		&self,
 	) -> (HealthStatus, Option<String>) {
@@ -220,166 +300,131 @@ impl HealthCheckManager {
 			"[HealthCheck] Checking authentication service health"
 		);
 
-		let start = std::time::Instant::now();
-
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(50)).await;
-
-		let elapsed = start.elapsed();
-
-		// Check response time
-		if elapsed.as_millis() > 1000 {
-			return (
-				HealthStatus::Degraded,
-				Some(format!(
-					"Authentication service response time too slow: {}ms",
-					elapsed.as_millis()
-				)),
-			);
-		}
-
-		dev_log!("lifecycle", "[HealthCheck] Authentication service healthy");
-
-		(HealthStatus::Healthy, None)
+		self.ProbeServiceStatus("authentication", "Authentication").await
 	}
 
-	/// Probe the updates service: sleeps 30 ms and reports `Degraded` above
-	/// 500 ms elapsed, `Healthy` otherwise.
+	/// Probe the updates service through its recorded application state.
 	async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking updates service health");
 
-		let start = std::time::Instant::now();
-
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(30)).await;
-
-		let elapsed = start.elapsed();
-
-		// Check response time
-		if elapsed.as_millis() > 500 {
-			return (
-				HealthStatus::Degraded,
-				Some(format!(
-					"Updates service response time too slow: {}ms",
-					elapsed.as_millis()
-				)),
-			);
-		}
-
-		dev_log!("lifecycle", "[HealthCheck] Updates service healthy");
-
-		(HealthStatus::Healthy, None)
+		self.ProbeServiceStatus("updates", "Updates").await
 	}
 
-	/// Probe the downloader service: sleeps 40 ms and reports `Degraded` above
-	/// 1000 ms elapsed, `Healthy` otherwise.
+	/// Probe the downloader service through its recorded application state.
 	async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Checking downloader service health"
 		);
 
-		let start = std::time::Instant::now();
-
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(40)).await;
-
-		let elapsed = start.elapsed();
-
-		// Check response time
-		if elapsed.as_millis() > 1000 {
-			return (
-				HealthStatus::Degraded,
-				Some(format!(
-					"Downloader service response time too slow: {}ms",
-					elapsed.as_millis()
-				)),
-			);
-		}
-
-		dev_log!("lifecycle", "[HealthCheck] Downloader service healthy");
-
-		(HealthStatus::Healthy, None)
+		self.ProbeServiceStatus("downloader", "Downloader").await
 	}
 
-	/// Probe the indexing service: sleeps 60 ms and reports `Degraded` above
-	/// 500 ms elapsed, `Healthy` otherwise.
+	/// Probe the indexing service through its recorded application state.
 	async fn CheckIndexingService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking indexing service health");
 
-		let start = std::time::Instant::now();
-
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(60)).await;
-
-		let elapsed = start.elapsed();
-
-		// Check response time
-		if elapsed.as_millis() > 500 {
-			return (
-				HealthStatus::Degraded,
-				Some(format!(
-					"Indexing service response time too slow: {}ms",
-					elapsed.as_millis()
-				)),
-			);
-		}
-
-		dev_log!("lifecycle", "[HealthCheck] Indexing service healthy");
-
-		(HealthStatus::Healthy, None)
+		self.ProbeServiceStatus("indexing", "Indexing").await
 	}
 
-	/// Probe the gRPC service: sleeps 20 ms and reports `Degraded` above
-	/// 200 ms elapsed, `Healthy` otherwise.
+	/// Probe the gRPC service by connecting to its configured bind address.
 	async fn CheckgRPCService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking gRPC service health");
 
-		let start = std::time::Instant::now();
-
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(20)).await;
-
-		let elapsed = start.elapsed();
-
-		// Check response time
-		if elapsed.as_millis() > 200 {
+		let Some(State) = self.State.get() else {
 			return (
-				HealthStatus::Degraded,
-				Some(format!(
-					"gRPC service response time too slow: {}ms",
-					elapsed.as_millis()
-				)),
+				HealthStatus::Unhealthy,
+				Some("gRPC service state unavailable".to_string()),
+			);
+		};
+
+		if let Some(ServiceStatus::Error(e)) =
+			State.GetServiceStatus("grpc").await
+		{
+			return (
+				HealthStatus::Unhealthy,
+				Some(format!("gRPC service error: {}", e)),
 			);
 		}
 
-		dev_log!("lifecycle", "[HealthCheck] gRPC service healthy");
+		let BindAddress = State.Configuration.gRPC.BindAddress.clone();
 
-		(HealthStatus::Healthy, None)
+		match tokio::time::timeout(
+			std::time::Duration::from_secs(2),
+			tokio::net::TcpStream::connect(&BindAddress),
+		)
+		.await
+		{
+			Ok(Ok(_)) => {
+				dev_log!("lifecycle", "[HealthCheck] gRPC service healthy");
+
+				(HealthStatus::Healthy, None)
+			},
+
+			Ok(Err(e)) => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!(
+						"gRPC bind address {} is unreachable: {}",
+						BindAddress, e
+					)),
+				)
+			},
+
+			Err(_) => {
+				(
+					HealthStatus::Unhealthy,
+					Some(format!(
+						"gRPC bind address {} timed out",
+						BindAddress
+					)),
+				)
+			},
+		}
 	}
 
-	/// Probe the connections service: sleeps 35 ms and reports `Degraded`
-	/// above 300 ms elapsed, `Healthy` otherwise.
+	/// Probe the connections service from the application's connection health
+	/// report.
 	async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Checking connections service health"
 		);
 
-		let start = std::time::Instant::now();
+		let Some(State) = self.State.get() else {
+			return (
+				HealthStatus::Unhealthy,
+				Some("Connections service state unavailable".to_string()),
+			);
+		};
 
-		// Stub probe: the delay stands in for a real check.
-		tokio::time::sleep(tokio::time::Duration::from_millis(35)).await;
+		if let Some(ServiceStatus::Error(e)) =
+			State.GetServiceStatus("connections").await
+		{
+			return (
+				HealthStatus::Unhealthy,
+				Some(format!("Connections service error: {}", e)),
+			);
+		}
 
-		let elapsed = start.elapsed();
+		let Report = State.GetConnectionHealthReport().await;
 
-		// Check response time
-		if elapsed.as_millis() > 300 {
+		if Report.StaleConnection > 0 {
 			return (
 				HealthStatus::Degraded,
 				Some(format!(
-					"Connections service response time too slow: {}ms",
-					elapsed.as_millis()
+					"{} stale connection(s) detected",
+					Report.StaleConnection
+				)),
+			);
+		}
+
+		if Report.TotalConnection > 0 && Report.HealthyConnection == 0 {
+			return (
+				HealthStatus::Degraded,
+				Some(format!(
+					"no healthy connections among {}",
+					Report.TotalConnection
 				)),
 			);
 		}

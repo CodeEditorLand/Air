@@ -18,9 +18,15 @@
 //!   `CheckInterPluginPermission`, and awaits the target's `Message` under
 //!   `OperationTimeout`.
 //! - `ValidatePluginMetadata`, `CheckAirVersionCompatibility`,
-//!   `CheckDependencies` and `ValidatePlugin` report the checks they name;
-//!   `VersionSatisfies(<Actual>, <Required>) -> bool` compares dot-separated
-//!   components.
+//!   `CheckAPIVersionCompatibility`, `CheckDependencies` and `ValidatePlugin`
+//!   report the checks they name; `VersionSatisfies(<Actual>, <Required>) ->
+//!   bool` compares dot-separated components.
+//! - `CheckAPIVersionCompatibility(<Metadata>) -> Result<()>`: reads the
+//!   plugin's target API version from an `api:<major.minor.patch>` entry in
+//!   `capabilities` (default `APIVersion::current()`), parses it with
+//!   `APIVersion::parse` and accepts it when `APIVersionManager::IsCompatible`
+//!   holds against the host API version; refuses an unparsable or incompatible
+//!   version with `AirError::Plugin` (mechanism: `Result`).
 //! - Refuses a plugin with an empty or over-long id, empty name, version or
 //!   author, an unsatisfied `MinAirVersion` or exceeded `MaxAirVersion`, a
 //!   missing non-optional dependency, a dependency below `MinVersion`, above
@@ -38,13 +44,17 @@
 //!   always returns `true`.
 //! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
 //!   `SandboxConfig` and a log line; no isolation is applied.
-//! - `CheckAPIVersionCompatibility` is a no-op returning `Ok(())`;
-//!   `DiscoverPlugins` delegates to `PluginLoader::DiscoverInPath` and
+//! - `DiscoverPlugins` delegates to `PluginLoader::DiscoverInPath` and
 //!   `LoadFromManifest` parses the manifest and returns its plugin id.
+//! - A plugin declares its API version only through an `api:<version>`
+//!   capability entry; there is no dedicated metadata field, so a plugin with
+//!   no such entry is assumed to target `APIVersion::current()`.
+//!   `APIVersion::IsCompatible` ignores patch and pre-release, so the check
+//!   decides on major and minor alone.
 //! - `StartAll` and `StopAll` log per-plugin failures and always return
 //!   `Ok(())`; `StopAll` reverses the map scan order, not a dependency order.
-//! - `ValidatePlugin` checks only metadata and Air version compatibility, not
-//!   API version, dependencies or capabilities.
+//! - `ValidatePlugin` checks metadata, Air version and API version
+//!   compatibility, not dependencies or capabilities.
 //! - `VersionSatisfies` skips non-numeric components and returns `true` when
 //!   every compared component is equal or unparsable.
 //! - `CheckDependencies` skips optional dependencies, so their `MinVersion` and
@@ -61,6 +71,7 @@ use tokio::sync::RwLock;
 use crate::{
 	AirError,
 	Plugins::{
+		APIVersion::{APIVersion, APIVersionManager},
 		Plugin::Trait as Plugin,
 		PluginInfo::Struct as PluginInfo,
 		PluginLoader::PluginLoader,
@@ -415,15 +426,61 @@ impl PluginManager {
 		Ok(())
 	}
 
-	/// No-op API version check; always returns `Ok(())`.
+	/// Refuse a plugin whose declared API version is not compatible with the
+	/// host API version.
 	///
-	/// The `_Metadata` argument is unused.
+	/// The target API version comes from an `api:<major.minor.patch>` entry in
+	/// `Metadata.capabilities`; a plugin that declares none is treated as
+	/// targeting `APIVersion::current()`. The declared version is parsed with
+	/// `APIVersion::parse` and compared with `APIVersionManager::IsCompatible`
+	/// against the host API version.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` when the declared version cannot be parsed
+	/// or is not compatible with the host API version.
 	pub fn CheckAPIVersionCompatibility(
 		&self,
 
-		_Metadata:&PluginMetadata,
+		Metadata:&PluginMetadata,
 	) -> Result<()> {
-		// Stub: no API version check is performed.
+		let Declared = Metadata
+			.capabilities
+			.iter()
+			.find_map(|Capability| Capability.strip_prefix("api:"));
+
+		let PluginAPI = match Declared {
+			Some(Version) => {
+				APIVersion::parse(Version).map_err(|e| {
+					AirError::Plugin(format!(
+						"Plugin {} declares an invalid API version \
+						 '{}': {}",
+						Metadata.id, Version, e
+					))
+				})?
+			},
+
+			None => APIVersion::current(),
+		};
+
+		let HostAPI = APIVersionManager::new();
+
+		if !HostAPI.IsCompatible(&PluginAPI) {
+			let Current = HostAPI.current();
+
+			return Err(AirError::Plugin(format!(
+				"Plugin {} targets API version {}.{}.{}, incompatible with \
+				 host API {}.{}.{}",
+				Metadata.id,
+				PluginAPI.major,
+				PluginAPI.minor,
+				PluginAPI.patch,
+				Current.major,
+				Current.minor,
+				Current.patch
+			)));
+		}
+
 		Ok(())
 	}
 
@@ -1113,8 +1170,8 @@ impl PluginManager {
 		results
 	}
 
-	/// Check metadata and Air version compatibility; returns `Invalid` with
-	/// the error text on the first failure, else `Valid`.
+	/// Check metadata, Air version and API version compatibility; returns
+	/// `Invalid` with the error text on the first failure, else `Valid`.
 	pub fn ValidatePlugin(&self, plugin:&dyn Plugin) -> PluginValidationResult {
 		let metadata = plugin.metadata();
 
@@ -1132,6 +1189,18 @@ impl PluginManager {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"Version compatibility error: {}",
+					e
+				));
+			},
+
+			Ok(_) => {},
+		}
+
+		// Check API version compatibility
+		match self.CheckAPIVersionCompatibility(metadata) {
+			Err(e) => {
+				return PluginValidationResult::Invalid(format!(
+					"API version compatibility error: {}",
 					e
 				));
 			},

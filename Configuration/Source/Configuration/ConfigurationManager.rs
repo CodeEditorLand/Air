@@ -935,7 +935,7 @@ impl Struct {
 			))
 		})?;
 
-		// The generated schema is discarded; only the object shape is checked.
+		// Validate the serialised configuration against the generated schema.
 		A!(Guard(
 			ConfigJSON.is_object(),
 			AirError::Configuration(
