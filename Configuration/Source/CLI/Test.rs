@@ -2,47 +2,50 @@
 //!
 //! ## Contract
 //!
-//! - `Test::test_parse_status_command`: asserts `CLIParser::parse` on `Air
-//!   status --verbose` yields `Command::Status` with `verbose == true`, `json
-//!   == false` and `service == None`.
-//! - `Test::test_parse_config_set`: asserts `CLIParser::parse` on `Air config
-//!   set grpc.bind_address [::1]:50053` yields
+//! - `Test::test_parse_status_command`: asserts `Root::Struct::try_parse_from`
+//!   on `Air Status --Verbose` and `Run::Fn` yield `Command::Status` with
+//!   `verbose == true`, `json == false` and `service == None`.
+//! - `Test::test_parse_config_set`: asserts the parse of `Air Config Set --Key
+//!   grpc.bind_address --Value [::1]:50053` yields
 //!   `Command::Config(ConfigCommand::Set { key, value })` with both strings
 //!   preserved.
+//! - `Test::test_parse_start`: asserts `Air Start --Config air.toml --Bind
+//!   [::1]:50053` yields `Run::Outcome::Daemon` with both options.
+//! - `Test::test_lowercase_verb_is_refused`: a lowercase verb spelling fails
+//!   the parse.
 //! - `MUST` compile only under `#[cfg(test)]` and never enter the binary.
 //! - Refuses an unexpected parsed variant by panicking (mechanism: `match` arm
 //!   calling `panic!`).
 //!
 //! ## Limits
 //!
-//! - Covers only these two parses; other commands and parse-error paths are not
+//! - Covers these parses; other commands and parse-error paths are not
 //!   asserted.
 //!
-//! Test harness: both parser cases share one `#[cfg(test)]` module.
+//! Test harness: all parser cases share one `#[cfg(test)]` module.
 
 #[cfg(test)]
 mod Test {
-	use super::super::{
-		CLIParser::CLIParser,
+	use clap::Parser;
+
+	use crate::CLI::{
 		CommandTypes::{
 			Command::Enum as Command,
 			ConfigCommand::Enum as ConfigCommand,
 		},
+		Root,
+		Run::{Fn as Run, Outcome::Enum as Outcome},
 	};
 
-	/// Parses `Air status --verbose` and asserts the flags and absent service.
+	/// Parses `Air Status --Verbose` and asserts the flags and absent service.
 	#[test]
 	fn test_parse_status_command() {
-		let args = vec![
-			"Air".to_string(),
-			"status".to_string(),
-			"--verbose".to_string(),
-		];
+		let Parsed =
+			Root::Struct::try_parse_from(["Air", "Status", "--Verbose"])
+				.expect("Status must parse");
 
-		let cmd = CLIParser::parse(args).unwrap();
-
-		match cmd {
-			Command::Status { service, verbose, json } => {
+		match Run(Parsed.Verb).expect("Run must map Status") {
+			Outcome::Command(Command::Status { service, verbose, json }) => {
 				assert!(verbose);
 
 				assert!(!json);
@@ -56,21 +59,25 @@ mod Test {
 		}
 	}
 
-	/// Parses `Air config set` and asserts the key and value are preserved.
+	/// Parses `Air Config Set` and asserts the key and value are preserved.
 	#[test]
 	fn test_parse_config_set() {
-		let args = vec![
-			"Air".to_string(),
-			"config".to_string(),
-			"set".to_string(),
-			"grpc.bind_address".to_string(),
-			"[::1]:50053".to_string(),
-		];
+		let Parsed = Root::Struct::try_parse_from([
+			"Air",
+			"Config",
+			"Set",
+			"--Key",
+			"grpc.bind_address",
+			"--Value",
+			"[::1]:50053",
+		])
+		.expect("Config Set must parse");
 
-		let cmd = CLIParser::parse(args).unwrap();
-
-		match cmd {
-			Command::Config(ConfigCommand::Set { key, value }) => {
+		match Run(Parsed.Verb).expect("Run must map Config Set") {
+			Outcome::Command(Command::Config(ConfigCommand::Set {
+				key,
+				value,
+			})) => {
 				assert_eq!(key, "grpc.bind_address");
 
 				assert_eq!(value, "[::1]:50053");
@@ -80,5 +87,40 @@ mod Test {
 				panic!("Expected Config Set command");
 			},
 		}
+	}
+
+	/// Parses `Air Start` and asserts the daemon options are carried.
+	#[test]
+	fn test_parse_start() {
+		let Parsed = Root::Struct::try_parse_from([
+			"Air",
+			"Start",
+			"--Config",
+			"air.toml",
+			"--Bind",
+			"[::1]:50053",
+		])
+		.expect("Start must parse");
+
+		match Run(Parsed.Verb).expect("Run must map Start") {
+			Outcome::Daemon { Config, Bind } => {
+				assert_eq!(Config.as_deref(), Some("air.toml"));
+
+				assert_eq!(Bind.as_deref(), Some("[::1]:50053"));
+			},
+
+			_ => {
+				panic!("Expected Daemon outcome");
+			},
+		}
+	}
+
+	/// A lowercase verb spelling is refused by the parser.
+	#[test]
+	fn test_lowercase_verb_is_refused() {
+		assert!(
+			Root::Struct::try_parse_from(["Air", "status"]).is_err(),
+			"a lowercase verb must not parse"
+		);
 	}
 }

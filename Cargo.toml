@@ -41,6 +41,7 @@ Console = { workspace = true }
 Hosted = { workspace = true }
 
 bbtree = { workspace = true }
+clap = { workspace = true }
 tokio = { workspace = true }
 tonic = { workspace = true }
 serde = { workspace = true }

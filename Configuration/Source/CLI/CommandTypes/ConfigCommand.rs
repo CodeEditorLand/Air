@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Carries no parsing or execution logic: `CLIParser` builds it and
+//! - Carries no parsing or execution logic: `CLI::Run::Fn` builds it and
 //!   `CLIHandler` dispatches it.
 
 /// Configuration management sub-commands.

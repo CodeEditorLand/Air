@@ -12,16 +12,14 @@
 //!   50052 is only printed), spawns connection and health monitors, then waits
 //!   for SIGINT/SIGTERM and stops the server with a 30 s timeout, aborts
 //!   background tasks, stops services, logs statistics and releases the lock.
-//! - `ParseArguments()`: returns `(config_path, bind_address,
-//!   Option<Command>)`; refuses more than 1024 arguments, arguments longer than
-//!   4096 bytes, a `--config` path containing `..` or NUL, and a `--bind`
-//!   address that is empty, longer than 256 bytes or contains NUL (mechanism:
-//!   message plus `std::process::exit(1)`).
+//! - `ParseArguments()`: parses the PascalCase verb surface with
+//!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
+//!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
+//!   the daemon options, every other verb yields the command to execute.
 //! - `HandleCommand(Command) -> Result<(), Box<dyn std::error::Error>>`:
-//!   validates the command, executes `Help` and `Version`, and runs basic
-//!   status/metrics/diagnostics checks; the other subcommands print guidance
-//!   and return an error until gRPC client integration exists (mechanism:
-//!   `Result`).
+//!   validates the command and runs basic status/metrics/diagnostics checks;
+//!   the other subcommands print guidance and return an error until gRPC client
+//!   integration exists (mechanism: `Result`).
 //! - `AttemptDaemonConnectionWithRetry(max_retries, initial_delay_ms)`: tries a
 //!   5 s-timeout TCP connect to `DefaultBindAddress` up to `max_retries + 1`
 //!   times with exponential backoff; refuses with `Err` when all attempts fail
@@ -64,16 +62,19 @@
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 
 use Air::dev_log;
+use clap::Parser;
 use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
 use Air::{
 	ApplicationState::ApplicationState::Struct as AppState,
 	Authentication::AuthenticationService::AuthenticationService,
-	CLI::CLIParser::CLIParser,
 	CLI::CommandTypes::Command::Enum as Command,
 	CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand,
 	CLI::CommandTypes::DebugCommand::Enum as DebugCommand,
 	CLI::OutputFormatter::OutputFormatter,
+	CLI::Root::Struct as CliRoot,
+	CLI::Run::Fn as RunCli,
+	CLI::Run::Outcome::Enum as CliOutcome,
 	Configuration::{AirConfiguration::Struct, ConfigurationManager},
 	Daemon::DaemonManager::DaemonManager,
 	DefaultBindAddress,
@@ -269,176 +270,12 @@ fn InitializeLogging() {
 	}
 }
 
-/// Parse command line arguments into daemon config or a CLI command.
-///
-/// Handles two modes:
-/// 1. CLI mode: `status`, `restart`, `config`, `metrics`, `logs`, `debug`,
-///    `help` and `version` are parsed with `CLIParser`.
-/// 2. Daemon mode: `--config`/`-c` and `--bind`/`-b` set the config path and
-///    bind address.
-///
-/// Returns `(config_path, bind_address, optional_command)`. Exits the process
-/// with status 1 when arguments exceed 1024 entries or 4096 bytes, when
-/// `--config` has no value or contains `..`/NUL, when `--bind` has no value
-/// or is empty/too long/contains NUL, or when CLI parsing fails.
-///
-/// # FUTURE Enhancements
-/// - Support `--validate-config` flag to check config without starting
-/// - Add `--daemon` flag to force daemon mode with CLI commands
-/// - Make flags case-insensitive
-fn ParseArguments() -> (Option<String>, Option<String>, Option<Command>) {
-	// Defensive: Ensure args collection is not extremely large
-	let args:Vec<String> = std::env::args().collect();
-
-	// Reject too many arguments.
-	if args.len() > 1024 {
-		eprintln!("[ERROR] Too many command line arguments (max: 1024)");
-
-		std::process::exit(1);
-	}
-
-	// Reject overlong arguments.
-	for (i, arg) in args.iter().enumerate() {
-		if arg.len() > 4096 {
-			eprintln!(
-				"[ERROR] Argument at position {} is too long (max: 4096 \
-				 characters)",
-				i
-			);
-
-			std::process::exit(1);
-		}
-	}
-
-	// Check if we're running with CLI command (first arg is a known command)
-	if args.len() > 1 {
-		match args[1].as_str() {
-			"status" | "restart" | "config" | "metrics" | "logs" | "debug"
-			| "help" | "version" | "-h" | "--help" | "-v" | "--version" => {
-				// Parse CLI command with error handling
-				match CLIParser::parse(args.clone()) {
-					Ok(cmd) => {
-						dev_log!(
-							"lifecycle",
-							"[Boot] CLI command parsed: {:?}",
-							cmd
-						);
-
-						return (None, None, Some(cmd));
-					},
-
-					Err(e) => {
-						eprintln!("[ERROR] Error parsing CLI command: {}", e);
-
-						eprintln!(
-							"[ERROR] Run 'Air help' for usage information"
-						);
-
-						std::process::exit(1);
-					},
-				}
-			},
-
-			_ => {},
-		}
-	}
-
-	// Parse as daemon arguments with validation
-	let mut config_path:Option<String> = None;
-
-	let mut bind_address:Option<String> = None;
-
-	let mut i = 0;
-
-	while i < args.len() {
-		match args[i].as_str() {
-			"--config" | "-c" => {
-				if i + 1 < args.len() {
-					let path = &args[i + 1];
-
-					// Validate path doesn't contain suspicious characters
-					if path.contains("..") || path.contains('\0') {
-						eprintln!(
-							"[ERROR] Invalid config path: contains '..' or \
-							 null character"
-						);
-
-						std::process::exit(1);
-					}
-
-					config_path = Some(path.clone());
-
-					i += 1;
-				} else {
-					eprintln!("[ERROR] --config flag requires a path argument");
-
-					std::process::exit(1);
-				}
-			},
-
-			"--bind" | "-b" => {
-				if i + 1 < args.len() {
-					let addr = &args[i + 1];
-
-					// Basic validation of address format
-					if addr.is_empty() || addr.len() > 256 {
-						eprintln!(
-							"[ERROR] Invalid bind address: must be 1-256 \
-							 characters"
-						);
-
-						std::process::exit(1);
-					}
-
-					// Full validation happens during bind, but check for null
-					// characters
-					if addr.contains('\0') {
-						eprintln!(
-							"[ERROR] Invalid bind address: contains null \
-							 character"
-						);
-
-						std::process::exit(1);
-					}
-
-					bind_address = Some(addr.clone());
-
-					i += 1;
-				} else {
-					eprintln!(
-						"[ERROR] --bind flag requires an address argument"
-					);
-
-					std::process::exit(1);
-				}
-			},
-
-			_ => {
-
-				// Ignore unknown flags or positional arguments
-				// Could add warning for unknown flags if desired
-			},
-		}
-
-		i += 1;
-	}
-
-	dev_log!(
-		"lifecycle",
-		"[Boot] Daemon mode - config: {:?}, bind: {:?}",
-		config_path,
-		bind_address
-	);
-
-	(config_path, bind_address, None)
-}
-
 /// Handle CLI commands and print their output.
 ///
-/// `Help` and `Version` succeed immediately; `Status`, `Metrics` and
-/// `Debug::Diagnostics` run a basic TCP reachability check and print guidance;
-/// `Restart`, every `Config` subcommand, `Logs` and the other `Debug`
-/// subcommands return an error until gRPC integration exists.
+/// `Status`, `Metrics` and `Debug::Diagnostics` run a basic TCP reachability
+/// check and print guidance; `Restart`, every `Config` subcommand, `Logs` and
+/// the other `Debug` subcommands return an error until gRPC integration
+/// exists.
 ///
 /// # Errors
 ///
@@ -460,50 +297,6 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	}
 
 	match cmd {
-		Command::Help { command } => {
-			// Defensive: Ensure command string is not too long if provided
-			match command {
-				Some(ref cmd) => {
-					if cmd.len() > 128 {
-						eprintln!(
-							"[ERROR] Command name too long (max: 128 \
-							 characters)"
-						);
-
-						return Err("Command name too long".into());
-					}
-				},
-
-				None => {},
-			}
-
-			println!(
-				"{}",
-				OutputFormatter::FormatHelp(command.as_deref(), Version)
-			);
-
-			Ok(())
-		},
-
-		Command::Version => {
-			println!("Air {} ({})", Version, env!("CARGO_PKG_NAME"));
-
-			println!("Protocol: Version {} (gRPC)", ProtocolVersion);
-
-			println!(
-				"Port: {} (Air), {} (Cocoon)",
-				DefaultBindAddress, "[::1]:50052"
-			);
-
-			println!(
-				"Build: {} {}",
-				env!("CARGO_PKG_VERSION"),
-				env!("CARGO_PKG_NAME")
-			);
-
-			Ok(())
-		},
-
 		Command::Status { service, verbose, json } => {
 			// Validate inputs
 			match service {
@@ -841,7 +634,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 							println!(
 								"  Workaround: Edit config file directly, \
-								 then use 'Air config reload'"
+								 then use 'Air Config Reload'"
 							);
 
 							return Err(
@@ -1575,13 +1368,13 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 /// Validate command parameters before execution.
 ///
-/// Only checks the optional `Help` command name length (max 128 characters);
+/// Only checks the optional `Status` service name length (max 64 characters);
 /// every other command passes unchanged.
 ///
 /// # Errors
 ///
-/// Returns an error string when the `Help` command name is longer than 128
-/// characters.
+/// Returns an error string when the `Status` service name is empty or longer
+/// than 64 characters.
 ///
 /// # FUTURE Enhancements
 /// - Add timeout parameter validation
@@ -1589,20 +1382,6 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 /// - Implement command permission checks
 fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 	match cmd {
-		Command::Help { command } => {
-			match command {
-				Some(cmd) => {
-					if cmd.len() > 128 {
-						return Err(
-							"Command name too long (max: 128)".to_string()
-						);
-					}
-				},
-
-				None => {},
-			}
-		},
-
 		_ => {},
 	}
 
@@ -1909,17 +1688,14 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Args] Parsing command line arguments...");
 
-	let (config_path, bind_address, cli_command) = ParseArguments();
+	let Parsed = CliRoot::parse();
 
-	// If a CLI command was provided, handle it and exit
-	match cli_command {
-		Some(cmd) => {
+	let (config_path, bind_address) = match RunCli(Parsed.Verb) {
+		Ok(CliOutcome::Command(cmd)) => {
 			dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
 
-			let result = HandleCommand(cmd).await;
-
-			match &result {
-				Ok(_) => {
+			match HandleCommand(cmd).await {
+				Ok(()) => {
 					dev_log!(
 						"lifecycle",
 						"[Boot] CLI command completed successfully"
@@ -1929,19 +1705,21 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				},
 
 				Err(e) => {
-					dev_log!(
-						"lifecycle",
-						"error: [Boot] CLI command failed: {}",
-						e
-					);
+					eprintln!("Error: {}", e);
 
 					std::process::exit(1);
 				},
 			}
 		},
 
-		None => {},
-	}
+		Ok(CliOutcome::Daemon { Config, Bind }) => (Config, Bind),
+
+		Err(Cause) => {
+			eprintln!("Error: {}", Cause);
+
+			std::process::exit(1);
+		},
+	};
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Configuration] Load configuration

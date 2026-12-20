@@ -18,8 +18,6 @@
 //!
 //! - Does not enforce admin privileges: `CheckPermission` logs a warning and
 //!   returns `Ok(())`, so every command proceeds.
-//! - `Help` and `Version` hardcode version `0.1.0` instead of reading the
-//!   package version.
 //! - `ConfigCommand::Show` ignores its `json` flag and always pretty-prints;
 //!   `Logs` with `follow` only appends a note rather than streaming.
 
@@ -127,12 +125,6 @@ impl CLIHandler {
 			},
 
 			Command::Debug(debug_cmd) => self.Debug(debug_cmd),
-
-			Command::Help { command } => {
-				Ok(OutputFormatter::FormatHelp(command.as_deref(), "0.1.0"))
-			},
-
-			Command::Version => Ok("Air 🪁 v0.1.0".to_string()),
 		}
 	}
 

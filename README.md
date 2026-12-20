@@ -358,7 +358,6 @@ Element/Air/
 │       │   └── CryptoKeys.rs
 │       ├── CLI.rs
 │       │   ├── CLIHandler.rs
-│       │   ├── CLIParser.rs
 │       │   ├── CommandTypes.rs
 │       │   │   ├── Command.rs
 │       │   │   ├── ConfigCommand.rs
@@ -709,34 +708,37 @@ cd Element/Air
 
 # Start the daemon with the default bind address [::1]:50053
 cargo run -p Air
+cargo run -p Air -- Start
 
 # Start the daemon with an explicit config file and bind address
-cargo run -p Air -- --config ./Air.toml --bind '[::1]:50053'
+cargo run -p Air -- Start --Config ./Air.toml --Bind '[::1]:50053'
 
-# Inspect the running daemon
-cargo run -p Air -- status [--service <name>] [--verbose] [--json]
-cargo run -p Air -- restart [--service <name>] [--force]
+# Status: inspect the running daemon
+cargo run -p Air -- Status [--Service <name>] [--Verbose] [--JSON]
 
-# Configuration sub-commands
-cargo run -p Air -- config get <key>
-cargo run -p Air -- config set <key> <value>
-cargo run -p Air -- config reload [--validate]
-cargo run -p Air -- config show [--json]
-cargo run -p Air -- config validate [--path <file>]
+# Restart a service or the whole daemon
+cargo run -p Air -- Restart [--Service <name>] [--Force]
+
+# Config: read, write, reload, show or validate configuration
+cargo run -p Air -- Config Get --Key <key>
+cargo run -p Air -- Config Set --Key <key> --Value <value>
+cargo run -p Air -- Config Reload [--Validate]
+cargo run -p Air -- Config Show [--JSON]
+cargo run -p Air -- Config Validate [--Path <file>]
 
 # Metrics and logs
-cargo run -p Air -- metrics [--json] [--service <name>]
-cargo run -p Air -- logs [--service <name>] [--tail <n>] [--filter <text>] [--follow]
+cargo run -p Air -- Metrics [--JSON] [--Service <name>]
+cargo run -p Air -- Logs [--Service <name>] [--Tail <n>] [--Filter <text>] [--Follow]
 
-# Debug sub-commands
-cargo run -p Air -- debug dump-state [--service <name>] [--json]
-cargo run -p Air -- debug dump-connections [--format <fmt>]
-cargo run -p Air -- debug health-check [--verbose] [--service <name>]
-cargo run -p Air -- debug diagnostics --level <level>
+# Debug: dump state, dump connections, health check or diagnostics
+cargo run -p Air -- Debug DumpState [--Service <name>] [--JSON]
+cargo run -p Air -- Debug DumpConnections [--Format <fmt>]
+cargo run -p Air -- Debug HealthCheck [--Verbose] [--Service <name>]
+cargo run -p Air -- Debug Diagnostics --Level Basic|Extended|Full
 
 # Help and version
-cargo run -p Air -- help
-cargo run -p Air -- version
+cargo run -p Air -- --help
+cargo run -p Air -- --version
 ```
 
 ### As a Library 📦
