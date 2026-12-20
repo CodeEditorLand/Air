@@ -62,6 +62,9 @@ pub mod Template;
 
 pub mod Assembly;
 
+/// The product-plane boundary gate.
+pub mod Boundary;
+
 pub mod ApplicationState;
 
 pub mod Authentication;

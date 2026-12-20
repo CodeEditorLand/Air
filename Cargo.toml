@@ -34,6 +34,7 @@ name = "Air"
 path = "Configuration/Source/Binary.rs"
 
 [dependencies]
+Store = { workspace = true }
 Lexeme = { workspace = true }
 Connective = { workspace = true }
 Compositional = { workspace = true }
@@ -132,3 +133,7 @@ tempfile = { workspace = true }
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
+
+[[test]]
+name = "Boundary"
+path = "Test/Boundary.rs"
