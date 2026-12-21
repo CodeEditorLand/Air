@@ -9,8 +9,8 @@
 //! - `register(<Plugin>) -> Result<()>`: validates metadata, Air version, API
 //!   version and dependencies, awaits `OnLoad` under `StartupTimeout`, and
 //!   stores the plugin as `Loaded`.
-//! - `start(<Id>) -> Result<()>`, `stop(<Id>) -> Result<()>`, `load(<Id>) ->
-//!   Result<()>` and `unload(<Id>) -> Result<()>`: transition a registered
+//! - `start(<ID>) -> Result<()>`, `stop(<ID>) -> Result<()>`, `load(<ID>) ->
+//!   Result<()>` and `unload(<ID>) -> Result<()>`: transition a registered
 //!   plugin and await the matching hook; `unload` removes the entry before
 //!   `OnUnload`.
 //! - `SendMessage(<Message>) -> Result<PluginMessage>`: validates the message,
@@ -763,8 +763,8 @@ impl PluginManager {
 	pub async fn StartAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
-		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
-			PluginIDs.push(Id.clone());
+		let _ = self.plugins.scan::<String, ()>(.., |ID, _| {
+			PluginIDs.push(ID.clone());
 
 			std::ops::ControlFlow::Continue(())
 		});
@@ -798,8 +798,8 @@ impl PluginManager {
 	pub async fn StopAll(&self) -> Result<()> {
 		let mut PluginIDs:Vec<String> = Vec::new();
 
-		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
-			PluginIDs.push(Id.clone());
+		let _ = self.plugins.scan::<String, ()>(.., |ID, _| {
+			PluginIDs.push(ID.clone());
 
 			std::ops::ControlFlow::Continue(())
 		});
@@ -1250,8 +1250,8 @@ impl PluginManager {
 
 		let mut PluginIDs:Vec<String> = Vec::new();
 
-		let _ = self.plugins.scan::<String, ()>(.., |Id, _| {
-			PluginIDs.push(Id.clone());
+		let _ = self.plugins.scan::<String, ()>(.., |ID, _| {
+			PluginIDs.push(ID.clone());
 
 			std::ops::ControlFlow::Continue(())
 		});

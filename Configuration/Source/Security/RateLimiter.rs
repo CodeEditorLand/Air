@@ -5,13 +5,13 @@
 //! - `New(<RateLimitConfig>) -> Self`: creates empty IP and client bucket maps
 //!   with a 300 s cleanup interval.
 //! - `CheckIpRateLimit(<Ip>) -> Result<bool>` and
-//!   `CheckClientRateLimit(<ClientId>) -> Result<bool>`: insert a full bucket
+//!   `CheckClientRateLimit(<ClientID>) -> Result<bool>`: insert a full bucket
 //!   when absent, consume one token and return whether it was available
 //!   (mechanism: `Result`).
-//! - `CheckRateLimit(<Ip>, <ClientId>) -> Result<bool>`: checks both buckets
+//! - `CheckRateLimit(<Ip>, <ClientID>) -> Result<bool>`: checks both buckets
 //!   and returns `ip_allowed && client_allowed`; both buckets are consumed even
 //!   when the IP check denies.
-//! - `GetIpStatus(<Ip>) -> RateLimitStatus` and `GetClientStatus(<ClientId>) ->
+//! - `GetIpStatus(<Ip>) -> RateLimitStatus` and `GetClientStatus(<ClientID>) ->
 //!   RateLimitStatus`: bucket values, or the config defaults when the bucket is
 //!   absent.
 //! - `CleanupStaleBuckets()`: removes buckets whose `last_refill` is at least

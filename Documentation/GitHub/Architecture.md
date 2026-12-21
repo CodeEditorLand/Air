@@ -373,7 +373,7 @@ capability checks.
 | Description  | `PluginManifest.rs`, `PluginMetadata.rs`, `PluginInfo.rs`     |
 | Lifecycle    | `PluginHooks.rs`, `PluginState.rs`                            |
 | Isolation    | `PluginSandboxConfig.rs`, `PluginSandboxManager.rs`           |
-| Authority    | `PluginPermission.rs`, `PluginCapability.rs`, `ApiVersion.rs` |
+| Authority    | `PluginPermission.rs`, `PluginCapability.rs`, `APIVersion.rs` |
 | Messaging    | `EventBus.rs`, `PluginMessage.rs`                             |
 | Validation   | `PluginValidationResult.rs`, `PluginDependency.rs`            |
 
@@ -508,7 +508,7 @@ owns process lifecycle: `DaemonManager.rs` starts, stops and restarts,
 contract, and `Platform.rs` with `PlatformInfo.rs` isolate per-OS behaviour.
 
 [`Source/CLI/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/CLI)
-is the operator interface onto a running daemon: `CliParser.rs` and
+is the operator interface onto a running daemon: `CLIParser.rs` and
 `CommandTypes.rs` read the invocation, `DaemonClient.rs` connects to it, and
 `OutputFormat.rs` with `OutputFormatter.rs` render the reply.
 

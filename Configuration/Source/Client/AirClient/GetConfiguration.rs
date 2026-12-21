@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetConfiguration(<RequestId>, <Section>) -> Result<HashMap<String,
+//! - `GetConfiguration(<RequestID>, <Section>) -> Result<HashMap<String,
 //!   String>, AirError>`: calls `ConfigurationService.GetConfiguration` and
 //!   returns the raw `configuration` map for `<Section>`.
 //! - Refuses an uninitialised client and tonic RPC failures with

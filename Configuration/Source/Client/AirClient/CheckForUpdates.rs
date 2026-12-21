@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `CheckForUpdates(<RequestId>, <CurrentVersion>, <Channel>) ->
+//! - `CheckForUpdates(<RequestID>, <CurrentVersion>, <Channel>) ->
 //!   Result<UpdateInfo::Struct, AirError>`: calls
 //!   `UpdateService.CheckForUpdates` and maps `update_available`, `version`,
 //!   `download_url` and `release_notes` into `UpdateInfo::Struct`.

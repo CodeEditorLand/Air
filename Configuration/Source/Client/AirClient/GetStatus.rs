@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetStatus(<RequestId>) -> Result<AirStatus::Struct, AirError>`: fetches
+//! - `GetStatus(<RequestID>) -> Result<AirStatus::Struct, AirError>`: fetches
 //!   the daemon's version, uptime, request counters, average response time,
 //!   memory/CPU usage and active requests.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `SetResourceLimits(<MemoryLimitMb>, <CpuLimitPercent>, <DiskLimitMb>) ->
+//! - `SetResourceLimits(<MemoryLimitMb>, <CPULimitPercent>, <DiskLimitMb>) ->
 //!   Result<(), AirError>`: generates a request id and sets memory (MB), CPU
 //!   (0-100%) and disk (MB) caps on the daemon.
 //! - Refuses by forwarding the client's `AirError`, including

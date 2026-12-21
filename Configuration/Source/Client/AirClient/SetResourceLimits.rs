@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `SetResourceLimits(<RequestId>, <MemoryLimitMb>, <CpuLimitPercent>,
+//! - `SetResourceLimits(<RequestID>, <MemoryLimitMb>, <CPULimitPercent>,
 //!   <DiskLimitMb>) -> Result<(), AirError>`: asks the daemon to enforce
 //!   ceilings on its own memory, CPU and disk use.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`,

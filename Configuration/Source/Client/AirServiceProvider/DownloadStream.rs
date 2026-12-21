@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadStream(<Url>, <Headers>) -> Result<DownloadStream::Struct,
+//! - `DownloadStream(<URL>, <Headers>) -> Result<DownloadStream::Struct,
 //!   AirError>`: generates a request id and starts a streaming download from
-//!   `<Url>` with `<Headers>`, returning the client's stream wrapper.
+//!   `<URL>` with `<Headers>`, returning the client's stream wrapper.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits

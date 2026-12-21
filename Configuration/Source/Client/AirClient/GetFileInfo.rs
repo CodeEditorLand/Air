@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetFileInfo(<RequestId>, <Path>) -> Result<ExtendedFileInfo::Struct,
+//! - `GetFileInfo(<RequestID>, <Path>) -> Result<ExtendedFileInfo::Struct,
 //!   AirError>`: fetches extended metadata for `<Path>` from the daemon: size,
 //!   MIME type, SHA-256 checksum, modification time and an `exists` flag.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`

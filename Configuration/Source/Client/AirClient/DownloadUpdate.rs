@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadUpdate(<RequestId>, <URL>, <DestinationPath>, <Checksum>,
+//! - `DownloadUpdate(<RequestID>, <URL>, <DestinationPath>, <Checksum>,
 //!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
 //!   `UpdateService.DownloadUpdate` with a `DownloadRequest`; returns
 //!   `FileInfo::Struct` on `success` and `AirError::Network(<Error>)`

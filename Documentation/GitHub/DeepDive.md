@@ -364,9 +364,9 @@ sequenceDiagram
 
 **[`Source/Downloader/DownloadManager.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Downloader/DownloadManager.rs)**
 
-    pub async fn PauseDownload(&self, DownloadId:&str) -> Result<()>
-    pub async fn ResumeDownload(&self, DownloadId:&str) -> Result<()>
-    pub async fn CancelDownload(&self, DownloadId:&str) -> Result<()>
+    pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()>
+    pub async fn ResumeDownload(&self, DownloadID:&str) -> Result<()>
+    pub async fn CancelDownload(&self, DownloadID:&str) -> Result<()>
 
 Pause, resume and cancel are addressed by download id, which is what lets a
 transfer survive a dropped connection instead of restarting.

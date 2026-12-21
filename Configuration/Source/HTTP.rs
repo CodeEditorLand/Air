@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `SecuredClientBuilder(<DnsPort>) -> Result<ClientBuilder>`: a reqwest
-//!   builder whose resolver is `Mist::Resolver::Loopback` on `<DnsPort>`.
-//! - `SecuredClient(<DnsPort>) -> Result<Client>`: builds that client.
-//! - `SecuredClientWithTimeout(<DnsPort>, <Timeout>) -> Result<Client>`: builds
+//! - `SecuredClientBuilder(<DNSPort>) -> Result<ClientBuilder>`: a reqwest
+//!   builder whose resolver is `Mist::Resolver::Loopback` on `<DNSPort>`.
+//! - `SecuredClient(<DNSPort>) -> Result<Client>`: builds that client.
+//! - `SecuredClientWithTimeout(<DNSPort>, <Timeout>) -> Result<Client>`: builds
 //!   it with a request timeout.
 //! - `MUST` resolve every host through the local Hickory DNS server (mechanism:
 //!   `dns_resolver` on the builder).

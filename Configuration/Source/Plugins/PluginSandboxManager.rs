@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `new() -> Self`: creates an empty sandbox map.
-//! - `CreateSandbox(<PluginId>, <Config>) -> Result<()>`: stores the config
+//! - `CreateSandbox(<PluginID>, <Config>) -> Result<()>`: stores the config
 //!   under the plugin id, replacing any existing entry; always returns `Ok`.
-//! - `GetSandbox(<PluginId>) -> Option<PluginSandboxConfig>`: returns a clone
+//! - `GetSandbox(<PluginID>) -> Option<PluginSandboxConfig>`: returns a clone
 //!   of the stored config, or `None` when absent.
-//! - `RemoveSandbox(<PluginId>)`: removes the entry; absent ids are ignored.
-//! - `IsSandboxed(<PluginId>) -> bool`: the stored config's `enabled` flag, or
+//! - `RemoveSandbox(<PluginID>)`: removes the entry; absent ids are ignored.
+//! - `IsSandboxed(<PluginID>) -> bool`: the stored config's `enabled` flag, or
 //!   `false` when absent.
 //! - `MUST NOT` enforce any sandbox limit; the manager only stores configs.
 //!

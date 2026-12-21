@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ApplyUpdate(<RequestId>, <Version>, <UpdatePath>) -> Result<(),
+//! - `ApplyUpdate(<RequestID>, <Version>, <UpdatePath>) -> Result<(),
 //!   AirError>`: calls `UpdateService.ApplyUpdate`; returns `Ok(())` when
 //!   `success` is true and `AirError::Internal(<Error>)` when it is false.
 //! - Refuses an uninitialised client with `AirError::Network` and a tonic RPC

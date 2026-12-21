@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `UpdateConfiguration(<RequestId>, <Section>, <Updates>) -> Result<(),
+//! - `UpdateConfiguration(<RequestID>, <Section>, <Updates>) -> Result<(),
 //!   AirError>`: sends the key/value pairs in `<Updates>` to the daemon, which
 //!   merges them over the named section.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`,

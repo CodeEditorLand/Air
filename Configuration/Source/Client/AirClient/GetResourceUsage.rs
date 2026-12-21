@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetResourceUsage(<RequestId>) -> Result<ResourceUsage::Struct,
+//! - `GetResourceUsage(<RequestID>) -> Result<ResourceUsage::Struct,
 //!   AirError>`: fetches memory, CPU, disk and network usage from the daemon.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).

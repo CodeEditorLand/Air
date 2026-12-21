@@ -2203,17 +2203,17 @@ impl Struct {
 
 		// Cancel all active downloads - collect IDs first
 		let ids_to_cancel:Vec<String> = {
-			let mut Ids = Vec::new();
+			let mut IDs = Vec::new();
 
 			let _ = self.ActiveDownloads.scan::<String, ()>(.., |id, s| {
 				if matches!(s.status, DownloadState::Downloading) {
-					Ids.push(id.clone());
+					IDs.push(id.clone());
 				}
 
 				std::ops::ControlFlow::Continue(())
 			});
 
-			Ids
+			IDs
 		};
 
 		// Now cancel downloads without holding the read lock

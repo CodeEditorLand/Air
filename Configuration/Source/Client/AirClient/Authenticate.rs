@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Authenticate(<RequestId>, <Username>, <Password>, <Provider>) ->
+//! - `Authenticate(<RequestID>, <Username>, <Password>, <Provider>) ->
 //!   Result<String, AirError>`: calls `AuthenticationService.Authenticate`;
 //!   returns `token` when `success` is true and
 //!   `AirError::Authentication(<Error>)` otherwise.

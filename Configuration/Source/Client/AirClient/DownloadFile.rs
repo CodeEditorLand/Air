@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadFile(<RequestId>, <URL>, <DestinationPath>, <Checksum>,
+//! - `DownloadFile(<RequestID>, <URL>, <DestinationPath>, <Checksum>,
 //!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
 //!   `DownloaderService.DownloadFile`; returns `FileInfo::Struct` on `success`
 //!   and `AirError::Network(<Error>)` otherwise.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadStream(<RequestId>, <URL>, <Headers>) ->
+//! - `DownloadStream(<RequestID>, <URL>, <Headers>) ->
 //!   Result<DownloadStream::Struct, AirError>`: calls
 //!   `DownloaderService.DownloadStream` and wraps the returned tonic stream in
 //!   `DownloadStream::Struct`.
