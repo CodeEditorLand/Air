@@ -269,81 +269,26 @@ impl ContextLogger {
 
 	/// Filter the message and log it through `dev_log!` with the current
 	/// context fields when set.
-	pub fn Info(&self, message:impl Into<String>) {
-		let msg = self.sensitive_filter.Filter(&message.into());
-
-		match GetLogContext() {
-			Some(Context) => {
-				Compositional::Logged!(
-					dev_log,
-					"air",
-					"[{}] req={} trace={} span={} {}",
-					Context.Operation,
-					Context.RequestID,
-					Context.TraceID,
-					Context.SpanID,
-					msg
-				);
-			},
-
-			None => {
-				Compositional::Logged!(dev_log, "air", "{}", msg);
-			},
-		}
-	}
+	pub fn Info(&self, message:impl Into<String>) { self.Log(message, ""); }
 
 	/// Filter and log the message exactly like `Info` (no level prefix).
-	pub fn Debug(&self, message:impl Into<String>) {
-		let msg = self.sensitive_filter.Filter(&message.into());
-
-		match GetLogContext() {
-			Some(Context) => {
-				Compositional::Logged!(
-					dev_log,
-					"air",
-					"[{}] req={} trace={} span={} {}",
-					Context.Operation,
-					Context.RequestID,
-					Context.TraceID,
-					Context.SpanID,
-					msg
-				);
-			},
-
-			None => {
-				Compositional::Logged!(dev_log, "air", "{}", msg);
-			},
-		}
-	}
+	pub fn Debug(&self, message:impl Into<String>) { self.Log(message, ""); }
 
 	/// Filter the message and log it through `dev_log!` with a `warn: `
 	/// prefix and the current context fields when set.
 	pub fn Warn(&self, message:impl Into<String>) {
-		let msg = self.sensitive_filter.Filter(&message.into());
-
-		match GetLogContext() {
-			Some(Context) => {
-				Compositional::Logged!(
-					dev_log,
-					"air",
-					"warn: [{}] req={} trace={} span={} {}",
-					Context.Operation,
-					Context.RequestID,
-					Context.TraceID,
-					Context.SpanID,
-					msg
-				);
-			},
-
-			None => {
-				Compositional::Logged!(dev_log, "air", "warn: {}", msg);
-			},
-		}
+		self.Log(message, "warn: ");
 	}
 
 	/// Filter the message and log it through `dev_log!` with an `error: `
 	/// prefix and the current context fields when set.
 	pub fn Error(&self, message:impl Into<String>) {
+		self.Log(message, "error: ");
+	}
+
+	/// Filter the message and log it under `prefix` with the current context
+	/// fields when set.
+	fn Log(&self, message:impl Into<String>, prefix:&str) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {
@@ -351,7 +296,8 @@ impl ContextLogger {
 				Compositional::Logged!(
 					dev_log,
 					"air",
-					"error: [{}] req={} trace={} span={} {}",
+					"{}[{}] req={} trace={} span={} {}",
+					prefix,
 					Context.Operation,
 					Context.RequestID,
 					Context.TraceID,
@@ -361,7 +307,7 @@ impl ContextLogger {
 			},
 
 			None => {
-				Compositional::Logged!(dev_log, "air", "error: {}", msg);
+				Compositional::Logged!(dev_log, "air", "{}{}", prefix, msg);
 			},
 		}
 	}
