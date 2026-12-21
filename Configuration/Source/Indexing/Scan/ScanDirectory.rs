@@ -22,7 +22,8 @@
 //!   Result<DirectoryStatistics>`: walks the directory with hidden entries
 //!   skipped, counting files, directories, hidden entries and total bytes.
 //! - `MatchesPatterns`, `MatchesPattern` and `GetDefaultExcludePatterns`:
-//!   filename pattern helpers.
+//!   filename pattern helpers; `GetDefaultExcludePatterns` returns
+//!   `Common::Probe::Ignore::Scan` as owned strings, never a local list.
 //! - Refuses a missing or non-directory path and an unreadable directory:
 //!   guards return `AirError::FileSystem` (mechanism: `Result`).
 //!
@@ -440,31 +441,13 @@ pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 	}
 }
 
-/// Return the default exclude-name list; `ScanDirectory` does not consult
-/// it.
+/// Return the default exclude-name list from `Common::Probe::Ignore::Scan`;
+/// `ScanDirectory` does not consult it.
 pub fn GetDefaultExcludePatterns() -> Vec<String> {
-	vec![
-		"node_modules".to_string(),
-		"target".to_string(),
-		".git".to_string(),
-		".svn".to_string(),
-		".hg".to_string(),
-		".bzr".to_string(),
-		"dist".to_string(),
-		"build".to_string(),
-		".next".to_string(),
-		".nuxt".to_string(),
-		"__pycache__".to_string(),
-		"*.pyc".to_string(),
-		".venv".to_string(),
-		"venv".to_string(),
-		"env".to_string(),
-		".env".to_string(),
-		".idea".to_string(),
-		".vscode".to_string(),
-		".DS_Store".to_string(),
-		"Thumbs.db".to_string(),
-	]
+	Common::Probe::Ignore::Scan
+		.iter()
+		.map(|pattern| (*pattern).to_string())
+		.collect()
 }
 
 /// Run `ScanDirectory` for each directory under a semaphore, merging the

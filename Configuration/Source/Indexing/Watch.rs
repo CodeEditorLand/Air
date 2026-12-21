@@ -15,7 +15,8 @@
 //! - `FileChangeType::max`: `Removed` over `Modified` over `Created`.
 //! - `EventKindToChangeType`, `ShouldWatchPath` and
 //!   `GetDefaultIgnoredPatterns`: notify-kind mapping and ignore-pattern
-//!   helpers.
+//!   helpers; `GetDefaultIgnoredPatterns` returns
+//!   `Common::Probe::Ignore::Watch` as owned strings, never a local list.
 //! - `ValidateWatchPath(&PathBuf) -> Result<()>`: refuses a missing path, a
 //!   non-directory or an unreadable directory.
 //! - Refuses a missing, non-directory or unreadable watch path:
@@ -475,32 +476,13 @@ pub fn ShouldWatchPath(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 	true
 }
 
-/// Return the default ignored-path substrings.
+/// Return the default ignored-path substrings from
+/// `Common::Probe::Ignore::Watch`.
 pub fn GetDefaultIgnoredPatterns() -> Vec<String> {
-	vec![
-		"node_modules".to_string(),
-		"target".to_string(),
-		".git".to_string(),
-		".svn".to_string(),
-		".hg".to_string(),
-		".bzr".to_string(),
-		"dist".to_string(),
-		"build".to_string(),
-		".next".to_string(),
-		".nuxt".to_string(),
-		"__pycache__".to_string(),
-		"*.pyc".to_string(),
-		".venv".to_string(),
-		"venv".to_string(),
-		"env".to_string(),
-		".env".to_string(),
-		".idea".to_string(),
-		".vscode".to_string(),
-		".DS_Store".to_string(),
-		"Thumbs.db".to_string(),
-		"*.swp".to_string(),
-		"*.tmp".to_string(),
-	]
+	Common::Probe::Ignore::Watch
+		.iter()
+		.map(|pattern| (*pattern).to_string())
+		.collect()
 }
 
 /// Verify the path exists, is a directory and can be opened for reading.
