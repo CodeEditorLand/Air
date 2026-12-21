@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Identity`: the version string `--version` prints, from
-//!   `CARGO_PKG_VERSION`.
+//!   `LAND_BUILD_IDENTITY` when the build script emitted it, else
+//!   `CARGO_PKG_VERSION` (`Hosted::Build_Version!`).
 //! - `MUST` be a compile-time constant with no runtime read (mechanism:
-//!   `env!`).
+//!   `env!`/`option_env!`).
 //!
 //! ## Limits
 //!
@@ -15,4 +16,4 @@
 //! one constant instead of repeating `env!` in its attribute.
 
 /// The version string `--version` prints after the program name.
-pub const Identity:&str = env!("CARGO_PKG_VERSION");
+Hosted::Build_Version!();
