@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - Declares the update children: checksum helpers, download sessions,
-//!   installation status, package formats, platform detection and metadata,
-//!   rollback history and state, value types, channels, update info, the update
-//!   manager, status, telemetry and version comparison.
+//!   installation status, package formats, platform configuration and metadata,
+//!   rollback history and state, channels, update info, the update manager,
+//!   status, telemetry and version comparison.
 //! - `MUST NOT` hold any definition of its own.
 //!
 //! ## Limits
@@ -26,15 +26,11 @@ pub mod PackageFormat;
 
 pub mod PlatformConfig;
 
-pub mod PlatformDetect;
-
 pub mod PlatformMetadata;
 
 pub mod RollbackHistory;
 
 pub mod RollbackState;
-
-pub mod Type;
 
 pub mod UpdateChannel;
 
