@@ -73,7 +73,7 @@ impl DaemonClient {
 			services:self.GetMockServices(),
 			timestamp:Utc::now().to_rfc3339(),
 			uptime_secs:3600,
-			version:"0.1.0".to_string(),
+			version:"0.0.1".to_string(),
 		})
 	}
 
@@ -197,7 +197,7 @@ impl DaemonClient {
 			services:HashMap::new(),
 			timestamp:Utc::now(),
 			uptime_secs:3600,
-			version:"0.1.0".to_string(),
+			version:"0.0.1".to_string(),
 		})
 	}
 

@@ -49,7 +49,7 @@ mod Test {
 	fn test_metadata() -> &'static PluginMetadata {
 		Box::leak(Box::new(PluginMetadata {
 			MaxAirVersion:None,
-			MinAirVersion:"0.1.0".to_string(),
+			MinAirVersion:"0.0.1".to_string(),
 			author:"Test".to_string(),
 			capabilities:vec![],
 			dependencies:vec![],
@@ -71,7 +71,7 @@ mod Test {
 	/// Assertion: a new manager lists no plugins.
 	#[tokio::test]
 	async fn test_plugin_manager_creation() {
-		let manager = PluginManager::new("0.1.0".to_string());
+		let manager = PluginManager::new("0.0.1".to_string());
 
 		let plugins = manager.ListPlugins().await.unwrap();
 
@@ -82,7 +82,7 @@ mod Test {
 	/// id `test`.
 	#[tokio::test]
 	async fn test_plugin_registration() {
-		let manager = PluginManager::new("0.1.0".to_string());
+		let manager = PluginManager::new("0.0.1".to_string());
 
 		let plugin = Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>);
 
@@ -101,7 +101,7 @@ mod Test {
 	/// to `Loaded`.
 	#[tokio::test]
 	async fn test_plugin_lifecycle() {
-		let manager = PluginManager::new("0.1.0".to_string());
+		let manager = PluginManager::new("0.0.1".to_string());
 
 		let plugin = Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>);
 
@@ -130,7 +130,7 @@ mod Test {
 	async fn test_version_satisfaction() {
 		let manager = PluginManager::new("1.0.0".to_string());
 
-		assert!(manager.VersionSatisfies("1.0.0", "0.1.0"));
+		assert!(manager.VersionSatisfies("1.0.0", "0.0.1"));
 
 		assert!(manager.VersionSatisfies("1.2.0", "1.0.0"));
 

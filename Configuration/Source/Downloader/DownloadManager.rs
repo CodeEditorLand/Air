@@ -171,7 +171,7 @@ impl Struct {
 			.pool_idle_timeout(Duration::from_secs(90))
 			.pool_max_idle_per_host(10)
 			.tcp_keepalive(Duration::from_secs(60))
-			.user_agent("Land-AirDownloader/0.1.0")
+			.user_agent("Land-AirDownloader/0.0.1")
 			.build()
 			.map_err(|e| {
 				AirError::Network(format!("Failed to build HTTP client: {}", e))
