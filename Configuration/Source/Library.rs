@@ -505,7 +505,8 @@ pub mod Utility {
 			|> Map(|Each| Each.subsec_nanos() as u64)
 			|> Default);
 
-		let JitterRange = (CappedDelay / 4).max(1); // 25% of delay, at least 1ms
+		// 25% of delay, at least 1ms
+		let JitterRange = (CappedDelay / 4).max(1);
 
 		// Apply jitter (ensure non-negative)
 		((CappedDelay as i64)

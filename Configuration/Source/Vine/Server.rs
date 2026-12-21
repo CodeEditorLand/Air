@@ -1597,7 +1597,8 @@ impl AirService for AirVinegRPCService {
 
 		// Configure chunk size (8 MiB chunks for balance between throughput and
 		// latency)
-		let chunk_size = 8 * 1024 * 1024; // 8 MiB
+		// 8 MiB
+		let chunk_size = 8 * 1024 * 1024;
 
 		// Clone necessary data for spawn task
 		let url = RequestData.url.clone();

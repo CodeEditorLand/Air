@@ -57,7 +57,8 @@ impl Struct {
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
 	pub fn New(config:RateLimitConfig) -> Self {
-		let cleanup_interval = Duration::from_secs(300); // 5 minutes
+		// 5 minutes
+		let cleanup_interval = Duration::from_secs(300);
 
 		Self {
 			cleanup_interval,

@@ -825,7 +825,8 @@ impl Struct {
 				};
 
 				#[cfg(not(unix))]
-				let CurrentDevice = 0u64; // Dummy value for non-unix systems
+				// Dummy value for non-unix systems
+				let CurrentDevice = 0u64;
 
 				let parent = current.parent();
 
@@ -847,7 +848,8 @@ impl Struct {
 						};
 
 						#[cfg(not(unix))]
-						let ParentDevice = 0u64; // Dummy value for non-unix systems
+						// Dummy value for non-unix systems
+						let ParentDevice = 0u64;
 
 						if ParentDevice != CurrentDevice {
 							return Ok(current);
@@ -2425,7 +2427,8 @@ impl Struct {
 
 		let num_chunks = ((total_size + chunk_size - 1) / chunk_size) as usize;
 
-		let num_concurrent = num_chunks.min(4); // Max 4 concurrent chunks
+		// Max 4 concurrent chunks
+		let num_concurrent = num_chunks.min(4);
 
 		dev_log!(
 			"update",

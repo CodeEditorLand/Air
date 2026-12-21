@@ -247,7 +247,8 @@ pub fn StartDebounceProcessor(
 	tokio::spawn(async move {
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
 
-		let interval = Duration::from_millis(100); // Process every 100ms
+		// Process every 100ms
+		let interval = Duration::from_millis(100);
 
 		// Debounce age cutoff
 		let debounce_cutoff = Duration::from_millis(500);

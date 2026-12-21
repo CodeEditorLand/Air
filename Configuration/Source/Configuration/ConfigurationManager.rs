@@ -1326,7 +1326,8 @@ impl Struct {
 				)
 			})?;
 
-			let rest = &path[1..]; // Remove ~
+			// Remove ~
+			let rest = &path[1..];
 
 			if rest.starts_with('/') || rest.starts_with('\\') {
 				Ok(home.join(&rest[1..]))

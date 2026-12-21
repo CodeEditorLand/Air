@@ -2596,7 +2596,8 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		let health_manager = health_manager.clone();
 
 		async move {
-			let mut interval = interval(Duration::from_secs(60)); // Check every minute
+			// Check every minute
+			let mut interval = interval(Duration::from_secs(60));
 
 			loop {
 				interval.tick().await;
@@ -2692,7 +2693,8 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		let health_manager = health_manager.clone();
 
 		async move {
-			let mut interval = interval(Duration::from_secs(30)); // Check every 30 seconds
+			// Check every 30 seconds
+			let mut interval = interval(Duration::from_secs(30));
 
 			loop {
 				interval.tick().await;

@@ -1915,7 +1915,8 @@ impl UpdateManager {
 			{
 				use std::os::windows::fs::MetadataExt;
 
-				let free_space = metadata.volume_serial_number() as u64; // This isn't correct, just placeholder
+				// This isn't correct, just placeholder
+				let free_space = metadata.volume_serial_number() as u64;
 
 				dev_log!(
 					"update",

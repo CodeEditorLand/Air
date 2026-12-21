@@ -258,7 +258,8 @@ impl Struct {
 
 		let CurrentTime = Utility::CurrentTimestamp();
 
-		const MaxHeartbeatInterval:u64 = 120000; // 2 minutes
+		// 2 minutes
+		const MaxHeartbeatInterval:u64 = 120000;
 
 		let mut ClientID = String::new();
 
@@ -711,7 +712,8 @@ impl Struct {
 		}
 
 		// Update average response time using exponential moving average
-		let Alpha = 0.1; // Smoothing factor
+		// Smoothing factor
+		let Alpha = 0.1;
 
 		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
 			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
@@ -1053,7 +1055,8 @@ impl Struct {
 		let _ = self.Connection.scan::<String, ()>(.., |_, ConnectionItem| {
 			Total += 1;
 
-			let IsStale = CurrentTime - ConnectionItem.LastHeartbeat > 120000; // 2 minutes
+			// 2 minutes
+			let IsStale = CurrentTime - ConnectionItem.LastHeartbeat > 120000;
 
 			if IsStale {
 				Stale += 1;

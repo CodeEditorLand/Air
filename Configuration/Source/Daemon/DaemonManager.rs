@@ -352,7 +352,8 @@ impl DaemonManager {
 		// parts[1]), so this branch never matches a file written by
 		// AcquireLock. A mismatch would report running without deleting.
 		if parts.len() >= 3 && parts[1].starts_with("CHECKSUM:") {
-			let StoredChecksum = &parts[1][9..]; // Remove "CHECKSUM:" prefix
+			// Remove "CHECKSUM:" prefix
+			let StoredChecksum = &parts[1][9..];
 
 			let CurrentChecksum = self.PIDChecksum.lock().await;
 
