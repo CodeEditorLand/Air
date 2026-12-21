@@ -15,5 +15,4 @@
 //! Because: the CLI layer owns the version line, so `CLI::Root::Struct` names
 //! one constant instead of repeating `env!` in its attribute.
 
-/// The version string `--version` prints after the program name.
 Hosted::Build_Version!();

@@ -105,6 +105,8 @@ windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 [build-dependencies]
 Connective = { workspace = true }
 Compositional = { workspace = true }
+Maintain = { workspace = true }
+
 tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
