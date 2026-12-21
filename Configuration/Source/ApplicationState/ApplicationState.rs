@@ -263,25 +263,28 @@ impl Struct {
 
 		let mut ClientID = String::new();
 
-		let Updated = self.Connection.update(ConnectionID, |_, Connection| {
-			ClientID = Connection.ClientID.clone();
+		if self
+			.Connection
+			.update(ConnectionID, |_, Connection| {
+				ClientID = Connection.ClientID.clone();
 
-			// Validate heartbeat timing
-			if CurrentTime - Connection.LastHeartbeat > MaxHeartbeatInterval {
-				dev_log!(
-					"lifecycle",
-					"warn: Long heartbeat interval for connection {}: {}ms",
-					ConnectionID,
-					CurrentTime - Connection.LastHeartbeat
-				);
-			}
+				// Validate heartbeat timing
+				if CurrentTime - Connection.LastHeartbeat > MaxHeartbeatInterval
+				{
+					dev_log!(
+						"lifecycle",
+						"warn: Long heartbeat interval for connection {}: {}ms",
+						ConnectionID,
+						CurrentTime - Connection.LastHeartbeat
+					);
+				}
 
-			Connection.LastHeartbeat = CurrentTime;
+				Connection.LastHeartbeat = CurrentTime;
 
-			Connection.IsActive = true;
-		});
-
-		if Updated.is_none() {
+				Connection.IsActive = true;
+			})
+			.is_none()
+		{
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
 				ConnectionID
@@ -657,13 +660,15 @@ impl Struct {
 			None => {},
 		}
 
-		let Updated = self.ActiveRequest.update(RequestID, |_, Request| {
-			Request.Status = Status;
+		if self
+			.ActiveRequest
+			.update(RequestID, |_, Request| {
+				Request.Status = Status;
 
-			Request.Progress = Progress;
-		});
-
-		if Updated.is_none() {
+				Request.Progress = Progress;
+			})
+			.is_none()
+		{
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
 				RequestID
@@ -790,16 +795,12 @@ impl Struct {
 
 	/// Get performance metrics
 	pub async fn GetMetrics(&self) -> PerformanceMetrics {
-		let metrics = self.Metrics.read().await;
-
-		metrics.clone()
+		self.Metrics.read().await.clone()
 	}
 
 	/// Get resource usage
 	pub async fn GetResourceUsage(&self) -> ResourceUsage {
-		let Resources = self.Resources.read().await;
-
-		Resources.clone()
+		self.Resources.read().await.clone()
 	}
 
 	/// Get active request count

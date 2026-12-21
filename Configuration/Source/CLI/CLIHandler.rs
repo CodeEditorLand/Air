@@ -65,9 +65,7 @@ impl CLIHandler {
 
 	/// Log a warning when the command requires admin privileges; never refuses.
 	fn CheckPermission(&self, command:&Command) -> Result<(), String> {
-		let required = Self::GetPermissionLevel(command);
-
-		if required == PermissionLevel::Admin {
+		if Self::GetPermissionLevel(command) == PermissionLevel::Admin {
 			// In production, check for elevated privileges
 			// For now, we'll just log a warning
 			dev_log!(
@@ -151,9 +149,7 @@ impl CLIHandler {
 
 		force:bool,
 	) -> Result<String, String> {
-		let result = self.client.ExecuteRestart(service, force)?;
-
-		Ok(result)
+		Ok(self.client.ExecuteRestart(service, force)?)
 	}
 
 	/// Handle config commands
@@ -170,15 +166,11 @@ impl CLIHandler {
 			},
 
 			ConfigCommand::Set { key, value } => {
-				let result = self.client.ExecuteConfigSet(&key, &value)?;
-
-				Ok(result)
+				Ok(self.client.ExecuteConfigSet(&key, &value)?)
 			},
 
 			ConfigCommand::Reload { validate } => {
-				let result = self.client.ExecuteConfigReload(validate)?;
-
-				Ok(result)
+				Ok(self.client.ExecuteConfigReload(validate)?)
 			},
 
 			ConfigCommand::Show { json } => {
@@ -194,9 +186,7 @@ impl CLIHandler {
 			},
 
 			ConfigCommand::Validate { path } => {
-				let valid = self.client.ExecuteConfigValidate(path)?;
-
-				if valid {
+				if self.client.ExecuteConfigValidate(path)? {
 					Ok("Configuration is valid".to_string())
 				} else {
 					Err("Configuration validation failed".to_string())
@@ -268,9 +258,10 @@ impl CLIHandler {
 			},
 
 			DebugCommand::DumpConnections { format: _ } => {
-				let connections = self.client.ExecuteDebugDumpConnections()?;
-
-				Ok(format!("Active connections: {}", connections.len()))
+				Ok(format!(
+					"Active connections: {}",
+					self.client.ExecuteDebugDumpConnections()?.len()
+				))
 			},
 
 			DebugCommand::HealthCheck { verbose: _, service } => {

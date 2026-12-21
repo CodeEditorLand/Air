@@ -71,11 +71,13 @@ mod Test {
 	/// Assertion: a new manager lists no plugins.
 	#[tokio::test]
 	async fn test_plugin_manager_creation() {
-		let manager = PluginManager::new("0.0.1".to_string());
-
-		let plugins = manager.ListPlugins().await.unwrap();
-
-		assert!(plugins.is_empty());
+		assert!(
+			PluginManager::new("0.0.1".to_string())
+				.ListPlugins()
+				.await
+				.unwrap()
+				.is_empty()
+		);
 	}
 
 	/// Assertion: registering `TestPlugin` succeeds and lists one plugin with
@@ -84,11 +86,14 @@ mod Test {
 	async fn test_plugin_registration() {
 		let manager = PluginManager::new("0.0.1".to_string());
 
-		let plugin = Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>);
-
-		let result = manager.register(plugin.clone()).await;
-
-		assert!(result.is_ok());
+		assert!(
+			manager
+				.register(
+					Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>).clone()
+				)
+				.await
+				.is_ok()
+		);
 
 		let plugins = manager.ListPlugins().await.unwrap();
 
@@ -103,25 +108,24 @@ mod Test {
 	async fn test_plugin_lifecycle() {
 		let manager = PluginManager::new("0.0.1".to_string());
 
-		let plugin = Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>);
+		manager
+			.register(Arc::new(Box::new(TestPlugin) as Box<dyn Plugin>).clone())
+			.await
+			.unwrap();
 
-		manager.register(plugin.clone()).await.unwrap();
+		assert!(manager.start("test").await.is_ok());
 
-		let result = manager.start("test").await;
+		assert_eq!(
+			manager.ListPlugins().await.unwrap()[0].state,
+			PluginState::Running
+		);
 
-		assert!(result.is_ok());
+		assert!(manager.stop("test").await.is_ok());
 
-		let plugins = manager.ListPlugins().await.unwrap();
-
-		assert_eq!(plugins[0].state, PluginState::Running);
-
-		let result = manager.stop("test").await;
-
-		assert!(result.is_ok());
-
-		let plugins = manager.ListPlugins().await.unwrap();
-
-		assert_eq!(plugins[0].state, PluginState::Loaded);
+		assert_eq!(
+			manager.ListPlugins().await.unwrap()[0].state,
+			PluginState::Loaded
+		);
 	}
 
 	/// Assertion: `VersionSatisfies` accepts the three compatible pairs and
@@ -143,14 +147,16 @@ mod Test {
 	/// id, sender, recipient and action.
 	#[tokio::test]
 	async fn test_plugin_message_validation() {
-		let message = PluginMessage::new(
-			"sender".to_string(),
-			"receiver".to_string(),
-			"action".to_string(),
-			serde_json::json!({}),
+		assert!(
+			PluginMessage::new(
+				"sender".to_string(),
+				"receiver".to_string(),
+				"action".to_string(),
+				serde_json::json!({}),
+			)
+			.validate()
+			.is_ok()
 		);
-
-		assert!(message.validate().is_ok());
 	}
 
 	/// Assertion: `APIVersion` 1.0.0 is compatible with 1.1.0 and not 2.0.0.

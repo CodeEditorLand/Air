@@ -458,8 +458,6 @@ pub fn GetIndexSizeEstimate(index:&FileIndex) -> usize {
 /// Return whether the absolute age of `last_updated` is at least
 /// `max_age_minutes`.
 pub fn NeedsUpdate(index:&FileIndex, max_age_minutes:u64) -> bool {
-	let age_minutes =
-		(chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64;
-
-	age_minutes >= max_age_minutes
+	((chrono::Utc::now() - index.last_updated).num_minutes().abs() as u64)
+		>= max_age_minutes
 }

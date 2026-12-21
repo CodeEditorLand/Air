@@ -76,9 +76,7 @@ impl Struct {
 		// Use constant-time comparison
 		let actual_bytes = actual.as_bytes();
 
-		let expected_bytes = expected_checksum.as_bytes();
-
-		let result = actual_bytes.ct_eq(expected_bytes);
+		let result = actual_bytes.ct_eq(expected_checksum.as_bytes());
 
 		Ok(result.into())
 	}
@@ -98,13 +96,12 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the file cannot be read.
 	pub async fn CalculateMd5(&self, file_path:&Path) -> Result<String> {
-		let content = tokio::fs::read(file_path).await.map_err(|e| {
-			AirError::FileSystem(format!("Failed to read file: {}", e))
-		})?;
-
-		let digest = md5::compute(&content);
-
-		Ok(format!("{:x}", digest))
+		Ok(format!(
+			"{:x}",
+			md5::compute(&tokio::fs::read(file_path).await.map_err(|e| {
+				AirError::FileSystem(format!("Failed to read file: {}", e))
+			})?)
+		))
 	}
 
 	/// Compare two strings in constant time for equal lengths; returns `false`

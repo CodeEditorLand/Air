@@ -76,9 +76,12 @@ pub async fn CreatePropagationContext(
 ) -> PropagationContext {
 	let SpanID = TraceGenerator::GenerateSpanID();
 
-	let CorrelationID = crate::Utility::GenerateRequestID();
-
-	PropagationContext { CorrelationID, ParentSpanID, SpanID, TraceID }
+	PropagationContext {
+		CorrelationID:crate::Utility::GenerateRequestID(),
+		ParentSpanID,
+		SpanID,
+		TraceID,
+	}
 }
 
 /// Format a W3C `traceparent` header from `<context>`.

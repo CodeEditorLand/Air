@@ -161,25 +161,26 @@ impl AirClient {
 				))
 			})?;
 
-		let Channel = Endpoint.connect().await.map_err(|E| {
-			dev_log!(
-				"grpc",
-				"error: [AirClient] Failed to connect to Air daemon: {}",
-				E
-			);
-
-			AirError::Network(format!("Connection failed: {}", E))
-		})?;
-
 		dev_log!(
 			"grpc",
 			"[AirClient] Successfully connected to Air daemon at: {}",
 			address
 		);
 
-		let Client = Arc::new(Mutex::new(AirServiceClient::new(Channel)));
+		Ok(Self {
+			address:address.to_string(),
+			client:Some(Arc::new(Mutex::new(AirServiceClient::new(
+				Endpoint.connect().await.map_err(|E| {
+					dev_log!(
+						"grpc",
+						"error: [AirClient] Failed to connect to Air daemon: {}",
+						E
+					);
 
-		Ok(Self { address:address.to_string(), client:Some(Client) })
+					AirError::Network(format!("Connection failed: {}", E))
+				})?,
+			)))),
+		})
 	}
 
 	/// Whether the client is connected to the Air daemon.

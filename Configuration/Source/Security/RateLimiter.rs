@@ -158,9 +158,7 @@ impl Struct {
 	) -> Result<bool> {
 		let ip_allowed = self.CheckIpRateLimit(ip).await?;
 
-		let client_allowed = self.CheckClientRateLimit(client_id).await?;
-
-		Ok(ip_allowed && client_allowed)
+		Ok(ip_allowed && self.CheckClientRateLimit(client_id).await?)
 	}
 
 	/// Return the IP bucket status, or the config defaults when absent.

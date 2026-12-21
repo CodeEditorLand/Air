@@ -276,13 +276,14 @@ impl PluginLoader {
 
 		dev_log!("extensions", "Loaded plugin '{}'", discovery.plugin_id);
 
-		let Plugin:Box<dyn Plugin> = Box::new(LoadedPlugin {
-			metadata:Manifest.plugin,
+		Ok(Arc::new({
+			let Eliminated:Box<dyn Plugin> = Box::new(LoadedPlugin {
+				metadata:Manifest.plugin,
 
-			sandbox:Manifest.sandbox,
-		});
-
-		Ok(Arc::new(Plugin))
+				sandbox:Manifest.sandbox,
+			});
+			Eliminated
+		}))
 	}
 }
 

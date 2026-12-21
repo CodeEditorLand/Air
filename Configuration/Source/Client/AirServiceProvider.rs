@@ -101,14 +101,12 @@ impl AirServiceProvider {
 			address
 		);
 
-		let Client = AirClient::new(&address).await?;
-
 		dev_log!(
 			"grpc",
 			"[AirServiceProvider] AirServiceProvider created successfully"
 		);
 
-		Ok(Self { client:Arc::new(Client) })
+		Ok(Self { client:Arc::new(AirClient::new(&address).await?) })
 	}
 
 	/// Connects using [`DefaultAirServerAddress`].

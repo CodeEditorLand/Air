@@ -178,32 +178,31 @@ impl ContextLogger {
 			// Set up log file if specified
 			match self.log_file_path {
 				Some(ref log_path) => {
-					let log_dir = std::path::Path::new(log_path)
-						.parent()
-						.unwrap_or(std::path::Path::new("."));
+					let (non_blocking, _guard) = tracing_appender::non_blocking(
+						tracing_appender::rolling::daily(
+							std::path::Path::new(log_path)
+								.parent()
+								.unwrap_or(std::path::Path::new(".")),
+							std::path::Path::new(log_path)
+								.file_name()
+								.unwrap_or(std::ffi::OsStr::new("Air.log")),
+						),
+					);
 
-					let log_file = std::path::Path::new(log_path)
-						.file_name()
-						.unwrap_or(std::ffi::OsStr::new("Air.log"));
-
-					let file_appender =
-						tracing_appender::rolling::daily(log_dir, log_file);
-
-					let (non_blocking, _guard) =
-						tracing_appender::non_blocking(file_appender);
-
-					let file_layer = tracing_subscriber::fmt::layer()
-						.json()
-						.with_current_span(true)
-						.with_span_list(false)
-						.with_target(true)
-						.with_file(true)
-						.with_line_number(true)
-						.with_writer(non_blocking)
-						.with_ansi(false)
-						.with_span_events(FmtSpan::FULL);
-
-					registry.with(file_layer).init();
+					registry
+						.with(
+							tracing_subscriber::fmt::layer()
+								.json()
+								.with_current_span(true)
+								.with_span_list(false)
+								.with_target(true)
+								.with_file(true)
+								.with_line_number(true)
+								.with_writer(non_blocking)
+								.with_ansi(false)
+								.with_span_events(FmtSpan::FULL),
+						)
+						.init();
 				},
 
 				None => {
@@ -226,29 +225,30 @@ impl ContextLogger {
 			// Set up log file if specified
 			match self.log_file_path {
 				Some(ref log_path) => {
-					let log_dir = std::path::Path::new(log_path)
-						.parent()
-						.unwrap_or(std::path::Path::new("."));
+					let (non_blocking, _guard) = tracing_appender::non_blocking(
+						tracing_appender::rolling::daily(
+							std::path::Path::new(log_path)
+								.parent()
+								.unwrap_or(std::path::Path::new(".")),
+							std::path::Path::new(log_path)
+								.file_name()
+								.unwrap_or(std::ffi::OsStr::new("Air.log")),
+						),
+					);
 
-					let log_file = std::path::Path::new(log_path)
-						.file_name()
-						.unwrap_or(std::ffi::OsStr::new("Air.log"));
-
-					let file_appender =
-						tracing_appender::rolling::daily(log_dir, log_file);
-
-					let (non_blocking, _guard) =
-						tracing_appender::non_blocking(file_appender);
-
-					let file_layer = tracing_subscriber::fmt::layer()
-						.with_target(true)
-						.with_file(true)
-						.with_line_number(true)
-						.with_writer(non_blocking)
-						.with_ansi(false)
-						.with_span_events(FmtSpan::NEW | FmtSpan::CLOSE);
-
-					registry.with(file_layer).init();
+					registry
+						.with(
+							tracing_subscriber::fmt::layer()
+								.with_target(true)
+								.with_file(true)
+								.with_line_number(true)
+								.with_writer(non_blocking)
+								.with_ansi(false)
+								.with_span_events(
+									FmtSpan::NEW | FmtSpan::CLOSE,
+								),
+						)
+						.init();
 				},
 
 				None => {

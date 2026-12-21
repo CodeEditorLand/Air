@@ -227,7 +227,7 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 	match file_path.extension() {
 		Some(Extension) => {
-			let lang = Compositional::Lookup! {
+			return Some(Compositional::Lookup! {
 				Match: Extension.to_string_lossy().to_lowercase().as_str(),
 
 				Rows: {
@@ -333,9 +333,7 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 				},
 
 				Fallback: return None,
-			};
-
-			return Some(lang.to_string());
+			}.to_string());
 		},
 
 		None => {},
@@ -459,30 +457,29 @@ pub fn ContentToString(content:&[u8]) -> Result<String> {
 /// Return whether the first 8000 bytes contain more than ten NUL bytes or
 /// have a text-byte ratio below 0.7.
 pub fn IsBinaryContent(content:&[u8]) -> bool {
-	const MaxNullBytes:usize = 10;
+	let scan_length = content.len().min({
+		let Eliminated:usize = 8000;
+		Eliminated
+	});
 
-	const BinaryScanLimit:usize = 8000;
-
-	let scan_length = content.len().min(BinaryScanLimit);
-
-	let null_count = content[..scan_length].iter().filter(|&&b| b == 0).count();
-
-	if null_count > MaxNullBytes {
+	if content[..scan_length].iter().filter(|&&b| b == 0).count() > {
+		let Eliminated:usize = 10;
+		Eliminated
+	} {
 		return true;
 	}
 
 	// Check for high ratio of non-text bytes in first chunk
 	let scan_bytes = &content[..scan_length];
 
-	let text_ratio = scan_bytes
+	(scan_bytes
 		.iter()
 		.filter(|&&b| {
 			b.is_ascii_graphic() || b.is_ascii_whitespace() || b >= 0x80
 		})
 		.count() as f64
-		/ scan_length as f64;
-
-	text_ratio < 0.7
+		/ scan_length as f64)
+		< 0.7
 }
 
 /// Count lines with `str::lines`, returning 0 for empty content.
@@ -499,7 +496,10 @@ pub fn GetCharCount(content:&str) -> usize { content.chars().count() }
 
 /// Keep the first `max_chars` Unicode scalar values of `content`.
 pub fn TruncateContent(content:&str, max_chars:usize) -> String {
-	let chars:Vec<char> = content.chars().take(max_chars).collect();
-
-	chars.into_iter().collect()
+	{
+		let Eliminated:Vec<char> = content.chars().take(max_chars).collect();
+		Eliminated
+	}
+	.into_iter()
+	.collect()
 }

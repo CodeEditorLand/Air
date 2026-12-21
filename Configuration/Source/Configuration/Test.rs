@@ -71,17 +71,17 @@ mod Test {
 	/// returns absolute paths unchanged.
 	#[test]
 	fn test_path_expansion() {
-		let Home = dirs::home_dir().expect("Cannot determine home directory");
+		assert_eq!(
+			ConfigurationManager::Struct::ExpandPath("~/test").unwrap(),
+			dirs::home_dir()
+				.expect("Cannot determine home directory")
+				.join("test")
+		);
 
-		let Expanded =
-			ConfigurationManager::Struct::ExpandPath("~/test").unwrap();
-
-		assert_eq!(Expanded, Home.join("test"));
-
-		let Absolute =
-			ConfigurationManager::Struct::ExpandPath("/tmp/test").unwrap();
-
-		assert_eq!(Absolute, PathBuf::from("/tmp/test"));
+		assert_eq!(
+			ConfigurationManager::Struct::ExpandPath("/tmp/test").unwrap(),
+			PathBuf::from("/tmp/test")
+		);
 	}
 
 	/// Assert `IsValidAddress` accepts IPv6, IPv4 and hostname forms with a
@@ -162,18 +162,19 @@ mod Test {
 
 		let hash1 = ConfigurationManager::Struct::ComputeHash(&config).unwrap();
 
-		let hash2 = ConfigurationManager::Struct::ComputeHash(&config).unwrap();
-
-		assert_eq!(hash1, hash2);
+		assert_eq!(
+			hash1,
+			ConfigurationManager::Struct::ComputeHash(&config).unwrap()
+		);
 
 		let mut modified = config;
 
 		modified.gRPC.BindAddress = "[::1]:50054".to_string();
 
-		let hash3 =
-			ConfigurationManager::Struct::ComputeHash(&modified).unwrap();
-
-		assert_ne!(hash1, hash3);
+		assert_ne!(
+			hash1,
+			ConfigurationManager::Struct::ComputeHash(&modified).unwrap()
+		);
 	}
 
 	/// Assert `GenerateSchema` returns an object with `$schema` and

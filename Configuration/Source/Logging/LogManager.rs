@@ -101,11 +101,10 @@ impl LogManager {
 	///
 	/// Returns the error from `Rotate` when rotation is triggered and fails.
 	pub fn RecordWrite(&self, bytes:usize) -> Result<()> {
-		let Written =
-			self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
-				+ bytes as u64;
-
-		if Written >= self.Config.MaxFileSizeBytes {
+		if (self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
+			+ bytes as u64)
+			>= self.Config.MaxFileSizeBytes
+		{
 			self.Rotate()?;
 		}
 
@@ -165,15 +164,13 @@ impl LogManager {
 
 		let TargetPath = format!("{}.gz", path);
 
-		let Target = std::fs::File::create(&TargetPath).map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to create compressed log {}: {}",
-				TargetPath, e
-			))
-		})?;
-
 		let mut Encoder = flate2::write::GzEncoder::new(
-			Target,
+			std::fs::File::create(&TargetPath).map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to create compressed log {}: {}",
+					TargetPath, e
+				))
+			})?,
 			flate2::Compression::default(),
 		);
 

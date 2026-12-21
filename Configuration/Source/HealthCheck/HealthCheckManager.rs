@@ -457,8 +457,9 @@ impl HealthCheckManager {
 
 		ResponseTime:u64,
 	) -> Result<()> {
-		let Updated =
-			self.ServiceHealth.update(ServiceName, |_, ServiceHealth| {
+		if self
+			.ServiceHealth
+			.update(ServiceName, |_, ServiceHealth| {
 				ServiceHealth.Status = status.clone();
 
 				ServiceHealth.LastCheck = Utility::CurrentTimestamp();
@@ -486,9 +487,9 @@ impl HealthCheckManager {
 						// Keep existing state
 					},
 				}
-			});
-
-		if Updated.is_none() {
+			})
+			.is_none()
+		{
 			return Err(AirError::Internal(format!(
 				"Service not registered: {}",
 				ServiceName
@@ -521,7 +522,7 @@ impl HealthCheckManager {
 	) {
 		let mut history = self.HealthHistory.write().await;
 
-		let record = HealthCheckRecord {
+		history.push(HealthCheckRecord {
 			ErrorMessage:ErrorMessage.clone(),
 
 			ResponseTimeMs:Some(ResponseTime),
@@ -531,9 +532,7 @@ impl HealthCheckManager {
 			Status:status,
 
 			Timestamp:Utility::CurrentTimestamp(),
-		};
-
-		history.push(record);
+		});
 
 		// Trim history to retention limit
 		if history.len() > self.config.HistoryRetention {
@@ -546,12 +545,11 @@ impl HealthCheckManager {
 	/// `ConsecutiveFailuresThreshold`, and `HandleResponseTimeRecovery` when
 	/// the response time exceeds `ResponseTimeThresholdMs`.
 	async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
-		let Snapshot =
+		let Some((FailureCount, ResponseTimeMs)) =
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
 				(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)
-			});
-
-		let Some((FailureCount, ResponseTimeMs)) = Snapshot else {
+			})
+		else {
 			return;
 		};
 
@@ -640,7 +638,7 @@ impl HealthCheckManager {
 		let mut Triggered:Vec<String> = Vec::new();
 
 		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
-			let Matches = Action.ServiceName == ServiceName
+			if Action.ServiceName == ServiceName
 				&& Action.RetryCount < Action.MaxRetries
 				&& matches!(
 					Action.Trigger,
@@ -648,9 +646,7 @@ impl HealthCheckManager {
 					crate::HealthCheck::RecoveryTrigger::Enum::ResponseTimeExceeds(
 						Limit
 					) if ResponseTime > Limit
-				);
-
-			if Matches {
+				) {
 				Triggered.push(Name.clone());
 			}
 
@@ -736,7 +732,7 @@ impl HealthCheckManager {
 		let RecoveryTimeout =
 			tokio::time::Duration::from_secs(self.config.RecoveryTimeoutSec);
 
-		let result = tokio::time::timeout(RecoveryTimeout, async {
+		match tokio::time::timeout(RecoveryTimeout, async {
 			match ServiceName {
 				"authentication" => self.RestartAuthenticationService().await,
 				"updates" => self.RestartUpdatesService().await,
@@ -756,9 +752,8 @@ impl HealthCheckManager {
 				},
 			}
 		})
-		.await;
-
-		match result {
+		.await
+		{
 			Ok(Ok(())) => {
 				dev_log!(
 					"lifecycle",

@@ -72,19 +72,17 @@ impl OutputFormatter {
 		output.Line("Services:");
 
 		for (name, status) in &response.services {
-			let health_symbol = match status.health {
-				ServiceHealth::Healthy => "🟢",
-
-				ServiceHealth::Degraded => "🟡",
-
-				ServiceHealth::Unhealthy => "🔴",
-
-				ServiceHealth::Unknown => "⚪",
-			};
-
 			output.Line(&format!(
 				"  {} {} - {} (uptime: {}s)",
-				health_symbol,
+				(match status.health {
+					ServiceHealth::Healthy => "🟢",
+
+					ServiceHealth::Degraded => "🟡",
+
+					ServiceHealth::Unhealthy => "🔴",
+
+					ServiceHealth::Unknown => "⚪",
+				}),
 				name,
 				if status.running { "Running" } else { "Stopped" },
 				status.uptime_secs

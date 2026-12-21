@@ -116,10 +116,10 @@ impl TokenBucket {
 				return Ok(());
 			}
 
-			let wait_secs =
-				((bytes_needed - self.tokens) / self.refill_rate).min(0.1);
-
-			tokio::time::sleep(Duration::from_secs_f64(wait_secs)).await;
+			tokio::time::sleep(Duration::from_secs_f64(
+				((bytes_needed - self.tokens) / self.refill_rate).min(0.1),
+			))
+			.await;
 		}
 	}
 

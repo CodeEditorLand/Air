@@ -324,11 +324,9 @@ pub async fn StartBackgroundTasks(
 		));
 	}
 
-	let handle = tokio::spawn(BackgroundTask(context));
-
 	dev_log!("indexing", "[StartWatcher] Background tasks started");
 
-	Ok(handle)
+	Ok(tokio::spawn(BackgroundTask(context)))
 }
 
 /// Log that background tasks are stopping; it does not cancel the spawned
@@ -356,10 +354,9 @@ pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
 async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 	let config = context.app_state.Configuration.Indexing.clone();
 
-	let interval =
-		Duration::from_secs(config.UpdateIntervalMinutes as u64 * 60);
-
-	let mut interval = tokio::time::interval(interval);
+	let mut interval = tokio::time::interval(Duration::from_secs(
+		config.UpdateIntervalMinutes as u64 * 60,
+	));
 
 	dev_log!(
 		"indexing",
@@ -421,9 +418,11 @@ pub async fn GetWatcherStatus(
 
 	let pending_count = context.debounced_handler.PendingCount().await;
 
-	let is_corrupted = context.corruption_detected.load(Ordering::Acquire);
-
-	WatcherStatus { is_corrupted, is_running, pending_count }
+	WatcherStatus {
+		is_corrupted:context.corruption_detected.load(Ordering::Acquire),
+		is_running,
+		pending_count,
+	}
 }
 
 /// Snapshot of the watcher's running, pending and corruption state.
@@ -472,21 +471,22 @@ pub async fn StartAll(
 		None
 	};
 
-	let background_handle = match StartBackgroundTasks(context.clone()).await {
-		Ok(handle) => Some(handle),
+	Ok((
+		watcher_handle,
+		match StartBackgroundTasks(context.clone()).await {
+			Ok(handle) => Some(handle),
 
-		Err(e) => {
-			dev_log!(
-				"indexing",
-				"warn: [StartWatcher] Failed to start background tasks: {}",
-				e
-			);
+			Err(e) => {
+				dev_log!(
+					"indexing",
+					"warn: [StartWatcher] Failed to start background tasks: {}",
+					e
+				);
 
-			None
+				None
+			},
 		},
-	};
-
-	Ok((watcher_handle, background_handle))
+	))
 }
 
 /// Log the background-task stop and drop the stored watcher.

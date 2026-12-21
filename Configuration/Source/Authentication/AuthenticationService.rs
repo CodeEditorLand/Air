@@ -267,9 +267,10 @@ impl AuthenticationService {
 	) -> Result<()> {
 		let mut CredentialsStore = self.Credentials.lock().await;
 
-		let Key = format!("{}:{}", Provider, Username);
-
-		match CredentialsStore.Credentials.get_mut(&Key) {
+		match CredentialsStore
+			.Credentials
+			.get_mut(&format!("{}:{}", Provider, Username))
+		{
 			Some(Credentials) => {
 				Credentials.LastUsed = Utc::now();
 			},
@@ -357,30 +358,32 @@ impl AuthenticationService {
 
 		NonceArr.copy_from_slice(&NonceBytes[0..12]);
 
-		let UnboundKey = aead::UnboundKey::new(
-			&aead::AES_256_GCM,
-			&CryptoKeys.EncryptionKey,
-		)
-		.map_err(|e| {
-			AirError::Authentication(format!(
-				"Failed to create AEAD key: {:?}",
-				e
-			))
-		})?;
-
-		let LessSafe = aead::LessSafeKey::new(UnboundKey);
-
-		let Nonce = aead::Nonce::assume_unique_for_key(NonceArr);
-
 		let mut CipherVec = CipherBytes.to_vec();
 
-		let Plain = LessSafe
-			.open_in_place(Nonce, aead::Aad::empty(), &mut CipherVec)
+		String::from_utf8(
+			aead::LessSafeKey::new(
+				aead::UnboundKey::new(
+					&aead::AES_256_GCM,
+					&CryptoKeys.EncryptionKey,
+				)
+				.map_err(|e| {
+					AirError::Authentication(format!(
+						"Failed to create AEAD key: {:?}",
+						e
+					))
+				})?,
+			)
+			.open_in_place(
+				aead::Nonce::assume_unique_for_key(NonceArr),
+				aead::Aad::empty(),
+				&mut CipherVec,
+			)
 			.map_err(|e| {
 				AirError::Authentication(format!("Decryption failed: {:?}", e))
-			})?;
-
-		String::from_utf8(Plain.to_vec()).map_err(|e| {
+			})?
+			.to_vec(),
+		)
+		.map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to decode password string: {}",
 				e
@@ -401,17 +404,21 @@ impl AuthenticationService {
 					))
 				})?;
 
-			let Credentials:HashMap<
-				String,
-				crate::Authentication::AuthSession::Credentials::Struct,
-			> = serde_json::from_str(&Content).map_err(|e| {
-				AirError::Authentication(format!(
-					"Failed to parse credentials file: {}",
-					e
-				))
-			})?;
-
-			Ok(CredentialsStore { Credentials, FilePath:A!(FilePath |> Lossy) })
+			Ok(CredentialsStore {
+				Credentials:{
+					let Eliminated:HashMap<
+						String,
+						crate::Authentication::AuthSession::Credentials::Struct,
+					> = serde_json::from_str(&Content).map_err(|e| {
+						AirError::Authentication(format!(
+							"Failed to parse credentials file: {}",
+							e
+						))
+					})?;
+					Eliminated
+				},
+				FilePath:A!(FilePath |> Lossy),
+			})
 		} else {
 			// Create new credentials store
 			Ok(CredentialsStore {

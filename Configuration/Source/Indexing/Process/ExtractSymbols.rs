@@ -87,11 +87,9 @@ pub fn FilterSymbolsByName<'a>(
 
 	pattern:&str,
 ) -> Vec<&'a SymbolInfo> {
-	let pattern_lower = pattern.to_lowercase();
-
 	symbols
 		.iter()
-		.filter(|s| s.name.to_lowercase().contains(&pattern_lower))
+		.filter(|s| s.name.to_lowercase().contains(&pattern.to_lowercase()))
 		.collect()
 }
 

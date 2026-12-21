@@ -269,17 +269,15 @@ fn InitializeLogging() {
 
 	match log_result {
 		Ok(_) => {
-			let log_info = match &log_file_path {
-				Some(path) => format!("file: {}", path),
-
-				None => "stdout/stderr".to_string(),
-			};
-
 			dev_log!(
 				"lifecycle",
 				"[Boot] Logging initialized - JSON: {}, Output: {}",
 				json_output,
-				log_info
+				(match &log_file_path {
+					Some(path) => format!("file: {}", path),
+
+					None => "stdout/stderr".to_string(),
+				})
 			);
 		},
 
@@ -367,23 +365,24 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			})?;
 
 			if json {
-				let snapshot = serde_json::json!({
-					"active_requests": status.active_requests,
-					"address": provider.Address(),
-					"average_response_time": status.average_response_time,
-					"cpu_usage_percent": status.cpu_usage_percent,
-					"failed_requests": status.failed_requests,
-					"healthy": healthy,
-					"memory_usage_mb": status.memory_usage_mb,
-					"reachable": true,
-					"service": service,
-					"successful_requests": status.successful_requests,
-					"total_requests": status.total_requests,
-					"uptime_seconds": status.uptime_seconds,
-					"version": status.version,
-				});
-
-				println!("{}", serde_json::to_string_pretty(&snapshot)?);
+				println!(
+					"{}",
+					serde_json::to_string_pretty(&serde_json::json!({
+						"active_requests": status.active_requests,
+						"address": provider.Address(),
+						"average_response_time": status.average_response_time,
+						"cpu_usage_percent": status.cpu_usage_percent,
+						"failed_requests": status.failed_requests,
+						"healthy": healthy,
+						"memory_usage_mb": status.memory_usage_mb,
+						"reachable": true,
+						"service": service,
+						"successful_requests": status.successful_requests,
+						"total_requests": status.total_requests,
+						"uptime_seconds": status.uptime_seconds,
+						"version": status.version,
+					}))?
+				);
 			} else {
 				if let Some(ref svc) = service {
 					println!("📊 Status for service: {}", svc);
@@ -878,46 +877,50 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("  Running schema and value validation...");
 
-					let manager =
-						ConfigurationManager::New(Some(config_path.clone()))
+					println!(
+						"  ✅ Configuration is valid (profile: {})",
+						(match tokio::time::timeout(
+							Duration::from_secs(10),
+							ConfigurationManager::New(Some(
+								config_path.clone()
+							))
 							.map_err(|e| {
 								format!(
 									"Cannot create configuration \
 									 manager: {}",
 									e
 								)
-							})?;
+							})?
+							.LoadConfiguration(),
+						)
+						.await
+						{
+							Ok(Ok(config)) => config,
 
-					let loaded = match tokio::time::timeout(
-						Duration::from_secs(10),
-						manager.LoadConfiguration(),
-					)
-					.await
-					{
-						Ok(Ok(config)) => config,
+							Ok(Err(e)) => {
+								println!(
+									"  ❌ Configuration is invalid: {}",
+									e
+								);
 
-						Ok(Err(e)) => {
-							println!("  ❌ Configuration is invalid: {}", e);
+								return Err(format!(
+									"Configuration validation failed: {}",
+									e
+								)
+								.into());
+							},
 
-							return Err(format!(
-								"Configuration validation failed: {}",
-								e
-							)
-							.into());
-						},
+							Err(_) => {
+								println!(
+									"  ❌ Configuration validation timed out"
+								);
 
-						Err(_) => {
-							println!("  ❌ Configuration validation timed out");
-
-							return Err(
-								"Configuration validation timed out".into()
-							);
-						},
-					};
-
-					println!(
-						"  ✅ Configuration is valid (profile: {})",
-						loaded.Profile
+								return Err(
+									"Configuration validation timed out".into(),
+								);
+							},
+						})
+						.Profile
 					);
 
 					Ok(())
@@ -962,20 +965,21 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			})?;
 
 			if json {
-				let snapshot = serde_json::json!({
-					"active_requests": metrics.active_requests,
-					"average_response_time": metrics.average_response_time,
-					"cpu_usage_percent": metrics.cpu_usage_percent,
-					"failed_requests": metrics.failed_requests,
-					"memory_usage_mb": metrics.memory_usage_mb,
-					"service": service,
-					"successful_requests": metrics.successful_requests,
-					"total_requests": metrics.total_requests,
-					"uptime_seconds": metrics.uptime_seconds,
-					"version": metrics.version,
-				});
-
-				println!("{}", serde_json::to_string_pretty(&snapshot)?);
+				println!(
+					"{}",
+					serde_json::to_string_pretty(&serde_json::json!({
+						"active_requests": metrics.active_requests,
+						"average_response_time": metrics.average_response_time,
+						"cpu_usage_percent": metrics.cpu_usage_percent,
+						"failed_requests": metrics.failed_requests,
+						"memory_usage_mb": metrics.memory_usage_mb,
+						"service": service,
+						"successful_requests": metrics.successful_requests,
+						"total_requests": metrics.total_requests,
+						"uptime_seconds": metrics.uptime_seconds,
+						"version": metrics.version,
+					}))?
+				);
 			} else {
 				println!("📊 Metrics");
 
@@ -1065,9 +1069,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			// Check for log file
 			let log_file = std::env::var("AIR_LOG_FILE").ok();
 
-			let log_dir = std::env::var("AIR_LOG_DIR").ok();
-
-			match (log_file, log_dir) {
+			match (log_file, std::env::var("AIR_LOG_DIR").ok()) {
 				(Some(file), _) => {
 					println!("  Log file: {}", file);
 
@@ -1181,16 +1183,16 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					let config_path = DefaultConfigFile.to_string();
-
-					let manager = ConfigurationManager::New(Some(config_path))
-						.map_err(|e| {
-							format!(
-								"Cannot create configuration \
+					let manager = ConfigurationManager::New(Some(
+						DefaultConfigFile.to_string(),
+					))
+					.map_err(|e| {
+						format!(
+							"Cannot create configuration \
 									 manager: {}",
-								e
-							)
-						})?;
+							e
+						)
+					})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1305,18 +1307,16 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						};
 
 					if json {
-						let Snapshot = serde_json::json!({
-							"activeRequests": ActiveRequests,
-							"configuration": ConfigurationValue,
-							"connections": Connections,
-							"metrics": Metrics,
-							"resources": Resources,
-							"services": ServiceMap,
-						});
-
 						println!(
 							"{}",
-							serde_json::to_string_pretty(&Snapshot)?
+							serde_json::to_string_pretty(&serde_json::json!({
+								"activeRequests": ActiveRequests,
+								"configuration": ConfigurationValue,
+								"connections": Connections,
+								"metrics": Metrics,
+								"resources": Resources,
+								"services": ServiceMap,
+							}))?
 						);
 					} else {
 						if let Some(ref svc) = service {
@@ -1393,16 +1393,16 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						None => false,
 					};
 
-					let config_path = DefaultConfigFile.to_string();
-
-					let manager = ConfigurationManager::New(Some(config_path))
-						.map_err(|e| {
-							format!(
-								"Cannot create configuration \
+					let manager = ConfigurationManager::New(Some(
+						DefaultConfigFile.to_string(),
+					))
+					.map_err(|e| {
+						format!(
+							"Cannot create configuration \
 									 manager: {}",
-								e
-							)
-						})?;
+							e
+						)
+					})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1467,15 +1467,13 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					}
 
 					if OutputJSON {
-						let Snapshot = serde_json::json!({
-							"connections": Connections,
-							"report": Report,
-							"total": Connections.len(),
-						});
-
 						println!(
 							"{}",
-							serde_json::to_string_pretty(&Snapshot)?
+							serde_json::to_string_pretty(&serde_json::json!({
+								"connections": Connections,
+								"report": Report,
+								"total": Connections.len(),
+							}))?
 						);
 					} else {
 						println!("  Connections: {}", Connections.len());
@@ -1723,8 +1721,6 @@ async fn AttemptDaemonConnectionWithRetry(
 		time::{Duration, timeout},
 	};
 
-	let addr = DefaultBindAddress;
-
 	let mut attempt = 0;
 
 	let mut delay_ms = initial_delay_ms;
@@ -1741,7 +1737,7 @@ async fn AttemptDaemonConnectionWithRetry(
 
 		// Timeout: 5 seconds per attempt
 		let connection_result = timeout(Duration::from_secs(5), async {
-			TcpStream::connect(addr).await
+			TcpStream::connect(DefaultBindAddress).await
 		})
 		.await;
 
@@ -1915,10 +1911,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		env!("CARGO_PKG_NAME")
 	);
 
-	let build_timestamp =
-		env::var("BUILD_TIMESTAMP").unwrap_or_else(|_| "unknown".to_string());
-
-	dev_log!("lifecycle", "[Boot] Build: {}", build_timestamp);
+	dev_log!(
+		"lifecycle",
+		"[Boot] Build: {}",
+		env::var("BUILD_TIMESTAMP").unwrap_or_else(|_| "unknown".to_string())
+	);
 
 	dev_log!(
 		"lifecycle",
@@ -2545,8 +2542,11 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 		let svc = AirServiceServer::with_interceptor(vine_service, interceptor);
 
-		let server =
-			builder.add_service(svc).serve_with_shutdown(bind_addr, async {
+		dev_log!("lifecycle", "[Vine] gRPC server listening on {}", bind_addr);
+
+		match builder
+			.add_service(svc)
+			.serve_with_shutdown(bind_addr, async {
 				// Wait for shutdown signal from main
 				let _ = shutdown_rx.await;
 
@@ -2554,11 +2554,9 @@ async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					"lifecycle",
 					"[Vine] Shutdown signal received, stopping server..."
 				);
-			});
-
-		dev_log!("lifecycle", "[Vine] gRPC server listening on {}", bind_addr);
-
-		match server.await {
+			})
+			.await
+		{
 			Ok(_) => {
 				dev_log!("lifecycle", "[Vine] gRPC server stopped cleanly");
 

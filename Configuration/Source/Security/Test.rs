@@ -39,15 +39,11 @@ mod Test {
 	/// denied.
 	#[tokio::test]
 	async fn test_rate_limiter() {
-		let config = RateLimitConfig::default();
-
-		let limiter = RateLimiter::New(config);
+		let limiter = RateLimiter::New(RateLimitConfig::default());
 
 		// Should allow requests within limit
 		for _ in 0..50 {
-			let allowed = limiter.CheckIpRateLimit("127.0.0.1").await.unwrap();
-
-			assert!(allowed);
+			assert!(limiter.CheckIpRateLimit("127.0.0.1").await.unwrap());
 		}
 
 		// After burst, should eventually deny
@@ -78,17 +74,15 @@ mod Test {
 	/// Assertion: storing then retrieving a value returns the same string.
 	#[tokio::test]
 	async fn test_secure_storage() {
-		let master_key = vec![1u8; 32];
-
-		let auditor = SecurityAuditor::new(100);
-
-		let storage = SecureStorage::New(master_key, auditor);
+		let storage =
+			SecureStorage::New(vec![1u8; 32], SecurityAuditor::new(100));
 
 		storage.Store("test_key", "secret_value").await.unwrap();
 
-		let retrieved = storage.Retrieve("test_key").await.unwrap();
-
-		assert_eq!(retrieved, Some("secret_value".to_string()));
+		assert_eq!(
+			storage.Retrieve("test_key").await.unwrap(),
+			Some("secret_value".to_string())
+		);
 	}
 
 	/// Assertion: equal strings compare true; unequal and different-length
@@ -113,23 +107,23 @@ mod Test {
 	async fn test_security_auditor() {
 		let auditor = SecurityAuditor::new(10);
 
-		let event = SecurityEvent {
-			ClientID:Some("test_client".to_string()),
+		auditor
+			.LogEvent(SecurityEvent {
+				ClientID:Some("test_client".to_string()),
 
-			Details:"Test event".to_string(),
+				Details:"Test event".to_string(),
 
-			EventType:SecurityEventType::AuthSuccess,
+				EventType:SecurityEventType::AuthSuccess,
 
-			Metadata:HashMap::new(),
+				Metadata:HashMap::new(),
 
-			Severity:SecuritySeverity::Informational,
+				Severity:SecuritySeverity::Informational,
 
-			SourceIp:Some("127.0.0.1".to_string()),
+				SourceIp:Some("127.0.0.1".to_string()),
 
-			Timestamp:crate::Utility::CurrentTimestamp(),
-		};
-
-		auditor.LogEvent(event).await;
+				Timestamp:crate::Utility::CurrentTimestamp(),
+			})
+			.await;
 
 		let Events =
 			auditor.GetEvents(Some(SecurityEventType::AuthSuccess), None).await;
@@ -145,22 +139,21 @@ mod Test {
 	async fn test_secure_bytes() {
 		let bytes1 = SecureBytes::FromStr("secret_password");
 
-		let bytes2 = SecureBytes::FromStr("secret_password");
+		assert!(
+			bytes1.ConstantTimeEqual(&SecureBytes::FromStr("secret_password"))
+		);
 
-		let bytes3 = SecureBytes::FromStr("different_password");
-
-		assert!(bytes1.ConstantTimeEqual(&bytes2));
-
-		assert!(!bytes1.ConstantTimeEqual(&bytes3));
+		assert!(
+			!bytes1
+				.ConstantTimeEqual(&SecureBytes::FromStr("different_password"))
+		);
 	}
 
 	/// Assertion: the combined check allows the first request and both status
 	/// snapshots report tokens remaining.
 	#[tokio::test]
 	async fn test_rate_limit_combined() {
-		let config = RateLimitConfig::default();
-
-		let limiter = RateLimiter::New(config);
+		let limiter = RateLimiter::New(RateLimitConfig::default());
 
 		// Check combined rate limit
 		let allowed =
@@ -171,10 +164,8 @@ mod Test {
 		// Get status
 		let ip_status = limiter.GetIpStatus("127.0.0.1").await;
 
-		let client_status = limiter.GetClientStatus("client_1").await;
-
 		assert!(ip_status.remaining_tokens > 0);
 
-		assert!(client_status.remaining_tokens > 0);
+		assert!(limiter.GetClientStatus("client_1").await.remaining_tokens > 0);
 	}
 }

@@ -111,9 +111,7 @@ impl DaemonManager {
 	/// `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on
 	/// Windows and `./Air.pid` otherwise.
 	fn DefaultPIDFilePath() -> PathBuf {
-		let platform = Self::DetectPlatform();
-
-		match platform {
+		match Self::DetectPlatform() {
 			Platform::Linux => PathBuf::from("/var/run/Air.pid"),
 
 			// Dedicated subdir of the per-user temp dir so AcquireLock's
@@ -145,14 +143,16 @@ impl DaemonManager {
 	fn DetectPlatformInfo() -> PlatformInfo {
 		let platform = Self::DetectPlatform();
 
-		let ServiceName = "Air-daemon".to_string();
-
 		// Get current user
 		let RunAsUser = std::env::var("USER")
 			.ok()
 			.or_else(|| std::env::var("USERNAME").ok());
 
-		PlatformInfo { Platform:platform, RunAsUser, ServiceName }
+		PlatformInfo {
+			Platform:platform,
+			RunAsUser,
+			ServiceName:"Air-daemon".to_string(),
+		}
 	}
 
 	/// Take the PID lock and the single-instance slot: refuse when shutdown
@@ -218,9 +218,11 @@ impl DaemonManager {
 				{
 					use std::os::unix::fs::PermissionsExt;
 
-					let perms = fs::Permissions::from_mode(0o700);
-
-					fs::set_permissions(parent, perms).map_err(|e| {
+					fs::set_permissions(
+						parent,
+						fs::Permissions::from_mode(0o700),
+					)
+					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to set directory permissions: {}",
 							e
@@ -235,9 +237,8 @@ impl DaemonManager {
 		// Generate PID content with checksum for validation
 		let pid = std::process::id();
 
-		let timestamp = A!(Since(std::time::SystemTime::now()));
-
-		let PIDContent = format!("{}|{}", pid, timestamp);
+		let PIDContent =
+			format!("{}|{}", pid, A!(Since(std::time::SystemTime::now())));
 
 		// Calculate checksum for integrity verification
 		let mut hasher = Sha256::new();
@@ -285,9 +286,10 @@ impl DaemonManager {
 		{
 			use std::os::unix::fs::PermissionsExt;
 
-			let perms = fs::Permissions::from_mode(0o600);
-
-			match fs::set_permissions(&self.PIDFilePath, perms) {
+			match fs::set_permissions(
+				&self.PIDFilePath,
+				fs::Permissions::from_mode(0o600),
+			) {
 				Err(e) => {
 					dev_log!(
 						"daemon",
@@ -355,9 +357,7 @@ impl DaemonManager {
 			// Remove "CHECKSUM:" prefix
 			let StoredChecksum = &parts[1][9..];
 
-			let CurrentChecksum = self.PIDChecksum.lock().await;
-
-			match *CurrentChecksum {
+			match *self.PIDChecksum.lock().await {
 				Some(ref cksum) => {
 					if cksum != StoredChecksum {
 						dev_log!(
@@ -688,18 +688,9 @@ impl DaemonManager {
 	/// Returns `AirError::FileSystem` when the current executable path cannot
 	/// be read.
 	fn GenerateSystemdService(&self) -> Result<String> {
-		let ExePath = std::env::current_exe().map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to get executable path: {}",
-				e
-			))
-		})?;
-
-		let user = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
-
 		let group = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
-		let ServiceContent = format!(
+		Ok(format!(
 			r#"[Unit]
 Description=Air Daemon - Background service for Land code editor
 Documentation=man:Air(1)
@@ -735,24 +726,25 @@ RestrictRealtime=true
 [Install]
 WantedBy=multi-user.target
 "#,
-			ExePath.display(),
-			user,
+			std::env::current_exe()
+				.map_err(|e| {
+					AirError::FileSystem(format!(
+						"Failed to get executable path: {}",
+						e
+					))
+				})?
+				.display(),
+			self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root"),
 			group
-		);
-
-		Ok(ServiceContent)
+		))
 	}
 
 	/// Build a launchd plist labelled with `ServiceName`, running the current
 	/// executable with `--daemon --mode=launchd` as `RunAsUser` (or `root`).
 	fn GenerateLaunchdService(&self) -> Result<String> {
-		let ExePath = std::env::current_exe()
-			.map(|p| p.display().to_string())
-			.unwrap_or_else(|_| "/usr/local/bin/Air".to_string());
-
 		let user = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
-		let ServiceContent = format!(
+		Ok(format!(
 			r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -821,10 +813,12 @@ WantedBy=multi-user.target
 </dict>
 </plist>
 "#,
-			&self.PlatformInfo.ServiceName, ExePath, user
-		);
-
-		Ok(ServiceContent)
+			&self.PlatformInfo.ServiceName,
+			std::env::current_exe()
+				.map(|p| p.display().to_string())
+				.unwrap_or_else(|_| "/usr/local/bin/Air".to_string()),
+			user
+		))
 	}
 
 	/// Build a winsvc-compatible XML service configuration for
@@ -836,10 +830,6 @@ WantedBy=multi-user.target
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	#[cfg(target_os = "windows")]
 	fn GenerateWindowsService(&self) -> Result<String> {
-		let ExePath = std::env::current_exe()
-			.map(|p| p.display().to_string())
-			.unwrap_or_else(|_| "C:\\Program Files\\Air\\Air.exe".to_string());
-
 		// Generate winsvc-compatible XML configuration
 		let ServiceContent = format!(
 			r#"<service>
@@ -883,7 +873,11 @@ WantedBy=multi-user.target
 			&self.PlatformInfo.ServiceName,
 			"Air Daemon Service",
 			"Background service for Land code editor",
-			ExePath
+			std::env::current_exe()
+				.map(|p| p.display().to_string())
+				.unwrap_or_else(|_| {
+					"C:\\Program Files\\Air\\Air.exe".to_string()
+				})
 		);
 
 		Ok(ServiceContent)
@@ -989,18 +983,19 @@ WantedBy=multi-user.target
 		{
 			use std::os::unix::fs::PermissionsExt;
 
-			let perms = fs::Permissions::from_mode(0o644);
-
-			fs::set_permissions(&ServiceFilePath, perms)
-				.map_err(|e| {
-					dev_log!(
-						"daemon",
-						"error: [Daemon] Failed to set service file \
+			fs::set_permissions(
+				&ServiceFilePath,
+				fs::Permissions::from_mode(0o644),
+			)
+			.map_err(|e| {
+				dev_log!(
+					"daemon",
+					"error: [Daemon] Failed to set service file \
 						 permissions: {}",
-						e
-					);
-				})
-				.ok();
+					e
+				);
+			})
+			.ok();
 		}
 
 		dev_log!(
@@ -1074,18 +1069,19 @@ WantedBy=multi-user.target
 		{
 			use std::os::unix::fs::PermissionsExt;
 
-			let perms = fs::Permissions::from_mode(0o644);
-
-			fs::set_permissions(&ServiceFilePath, perms)
-				.map_err(|e| {
-					dev_log!(
-						"daemon",
-						"error: [Daemon] Failed to set plist file \
+			fs::set_permissions(
+				&ServiceFilePath,
+				fs::Permissions::from_mode(0o644),
+			)
+			.map_err(|e| {
+				dev_log!(
+					"daemon",
+					"error: [Daemon] Failed to set plist file \
 						 permissions: {}",
-						e
-					);
-				})
-				.ok();
+					e
+				);
+			})
+			.ok();
 		}
 
 		dev_log!(

@@ -444,12 +444,11 @@ impl PluginManager {
 
 		Metadata:&PluginMetadata,
 	) -> Result<()> {
-		let Declared = Metadata
+		let PluginAPI = match Metadata
 			.capabilities
 			.iter()
-			.find_map(|Capability| Capability.strip_prefix("api:"));
-
-		let PluginAPI = match Declared {
+			.find_map(|Capability| Capability.strip_prefix("api:"))
+		{
 			Some(Version) => {
 				APIVersion::parse(Version).map_err(|e| {
 					AirError::Plugin(format!(
@@ -562,7 +561,7 @@ impl PluginManager {
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
 	/// hook's own error when `OnStart` fails.
 	pub async fn start(&self, PluginID:&str) -> Result<()> {
-		let Current = self
+		let (CurrentState, SandboxEnabled, plugin) = self
 			.plugins
 			.read(PluginID, |_, registry| {
 				(
@@ -574,8 +573,6 @@ impl PluginManager {
 			.ok_or_else(|| {
 				AirError::Plugin(format!("Plugin not found: {}", PluginID))
 			})?;
-
-		let (CurrentState, SandboxEnabled, plugin) = Current;
 
 		if CurrentState == PluginState::Running {
 			dev_log!(
@@ -600,10 +597,8 @@ impl PluginManager {
 			);
 		}
 
-		let StartResult =
-			tokio::time::timeout(self.StartupTimeout, plugin.OnStart()).await;
-
-		match StartResult {
+		match tokio::time::timeout(self.StartupTimeout, plugin.OnStart()).await
+		{
 			Ok(Ok(())) => {
 				self.plugins.update(PluginID, |_, registry| {
 					registry.state = PluginState::Running;
@@ -672,7 +667,7 @@ impl PluginManager {
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
 	/// hook's own error when `OnStop` fails.
 	pub async fn stop(&self, PluginID:&str) -> Result<()> {
-		let Current = self
+		let (CurrentState, plugin) = self
 			.plugins
 			.read(PluginID, |_, registry| {
 				(registry.state, registry.plugin.clone())
@@ -680,8 +675,6 @@ impl PluginManager {
 			.ok_or_else(|| {
 				AirError::Plugin(format!("Plugin not found: {}", PluginID))
 			})?;
-
-		let (CurrentState, plugin) = Current;
 
 		if CurrentState != PluginState::Running {
 			dev_log!(
@@ -697,10 +690,8 @@ impl PluginManager {
 			registry.state = PluginState::Stopping;
 		});
 
-		let StopResult =
-			tokio::time::timeout(self.OperationTimeout, plugin.OnStop()).await;
-
-		match StopResult {
+		match tokio::time::timeout(self.OperationTimeout, plugin.OnStop()).await
+		{
 			Ok(Ok(())) => {
 				self.plugins.update(PluginID, |_, registry| {
 					registry.state = PluginState::Loaded;
@@ -838,7 +829,7 @@ impl PluginManager {
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
 	/// hook's own error when `OnLoad` fails.
 	pub async fn load(&self, plugin_id:&str) -> Result<()> {
-		let Current = self
+		let (CurrentState, plugin) = self
 			.plugins
 			.read(plugin_id, |_, registry| {
 				(registry.state, registry.plugin.clone())
@@ -846,8 +837,6 @@ impl PluginManager {
 			.ok_or_else(|| {
 				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
 			})?;
-
-		let (CurrentState, plugin) = Current;
 
 		if CurrentState != PluginState::Unloaded {
 			dev_log!(
@@ -859,10 +848,7 @@ impl PluginManager {
 			return Ok(());
 		}
 
-		let LoadResult =
-			tokio::time::timeout(self.StartupTimeout, plugin.OnLoad()).await;
-
-		match LoadResult {
+		match tokio::time::timeout(self.StartupTimeout, plugin.OnLoad()).await {
 			Ok(Ok(())) => {
 				self.plugins.update(plugin_id, |_, registry| {
 					registry.state = PluginState::Loaded;
@@ -943,11 +929,9 @@ impl PluginManager {
 
 		self.plugins.remove(plugin_id);
 
-		let UnloadResult =
-			tokio::time::timeout(self.OperationTimeout, plugin.OnUnload())
-				.await;
-
-		match UnloadResult {
+		match tokio::time::timeout(self.OperationTimeout, plugin.OnUnload())
+			.await
+		{
 			Ok(Ok(())) => {
 				dev_log!(
 					"extensions",
@@ -1003,7 +987,7 @@ impl PluginManager {
 		// Validate message
 		message.validate()?;
 
-		let Target = self
+		let (TargetState, plugin, TargetMetadata) = self
 			.plugins
 			.read(&message.to, |_, registry| {
 				(
@@ -1018,8 +1002,6 @@ impl PluginManager {
 					message.to
 				))
 			})?;
-
-		let (TargetState, plugin, TargetMetadata) = Target;
 
 		if TargetState != PluginState::Running {
 			return Err(AirError::Plugin(format!(
@@ -1162,9 +1144,7 @@ impl PluginManager {
 		let mut results = vec![];
 
 		for (id, plugin) in Entries {
-			let result = self.ValidatePlugin(plugin.as_ref().as_ref());
-
-			results.push((id, result));
+			results.push((id, self.ValidatePlugin(plugin.as_ref().as_ref())));
 		}
 
 		results

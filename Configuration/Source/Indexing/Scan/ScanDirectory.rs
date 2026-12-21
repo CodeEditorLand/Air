@@ -433,9 +433,7 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 /// `ends_with(ext)`, any other pattern checks equality.
 pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 	if pattern.starts_with("*.") {
-		let Extension = &pattern[2..];
-
-		filename.ends_with(Extension)
+		filename.ends_with(&pattern[2..])
 	} else {
 		filename == pattern
 	}
@@ -490,7 +488,7 @@ pub async fn ScanDirectoriesParallel(
 
 		let patterns_clone = patterns.clone();
 
-		let task = tokio::spawn(async move {
+		scan_tasks.push(tokio::spawn(async move {
 			let _permit = permit;
 
 			ScanDirectory(
@@ -500,9 +498,7 @@ pub async fn ScanDirectoriesParallel(
 				max_parallel,
 			)
 			.await
-		});
-
-		scan_tasks.push(task);
+		}));
 	}
 
 	// Collect results
@@ -579,9 +575,7 @@ pub async fn GetDirectoryStatistics(
 
 	Builder.max_depth(max_depth).hidden(true).follow_links(false);
 
-	let Walk = Builder.build_parallel();
-
-	Walk.run(|| {
+	Builder.build_parallel().run(|| {
 		let FileCount = Arc::clone(&FileCount);
 
 		let TotalSize = Arc::clone(&TotalSize);
@@ -635,15 +629,11 @@ pub async fn GetDirectoryStatistics(
 
 	let total_size = TotalSize.load(std::sync::atomic::Ordering::Relaxed);
 
-	let directory_count =
-		DirectoryCount.load(std::sync::atomic::Ordering::Relaxed);
-
-	let hidden_count = HiddenCount.load(std::sync::atomic::Ordering::Relaxed);
-
 	Ok(DirectoryStatistics {
-		directory_count,
+		directory_count:DirectoryCount
+			.load(std::sync::atomic::Ordering::Relaxed),
 		file_count,
-		hidden_count,
+		hidden_count:HiddenCount.load(std::sync::atomic::Ordering::Relaxed),
 		total_size,
 	})
 }

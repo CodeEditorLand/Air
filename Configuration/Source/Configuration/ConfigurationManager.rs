@@ -204,18 +204,20 @@ impl Struct {
 			))
 		})?;
 
-		let config:AirConfig = toml::from_str(&content).map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to parse TOML config file '{}': {}",
-				path.display(),
-				e
-			))
-		})?;
-
 		// Type validation is done by serde automatically
 		dev_log!("config", "Configuration file parsed successfully");
 
-		Ok(config)
+		Ok({
+			let Eliminated:AirConfig =
+				toml::from_str(&content).map_err(|e| {
+					AirError::Configuration(format!(
+						"Failed to parse TOML config file '{}': {}",
+						path.display(),
+						e
+					))
+				})?;
+			Eliminated
+		})
 	}
 
 	/// Validate `config`, back up the existing file when backup is on, then
@@ -1357,9 +1359,7 @@ impl Struct {
 
 		hasher.update(config_str.as_bytes());
 
-		let hash = hasher.finalize();
-
-		Ok(hex::encode(hash))
+		Ok(hex::encode(hasher.finalize()))
 	}
 
 	/// Serialise `config` to pretty JSON.

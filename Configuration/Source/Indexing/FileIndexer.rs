@@ -284,13 +284,11 @@ impl FileIndexer {
 
 			let config_for_task = config_clone.clone();
 
-			let task = tokio::spawn(async move {
+			index_tasks.push(tokio::spawn(async move {
 				let _permit = permit;
 
 				IndexFileInternal(&file_path, &config_for_task, &[]).await
-			});
-
-			index_tasks.push(task);
+			}));
 		}
 
 		// Collect results

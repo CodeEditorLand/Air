@@ -172,13 +172,14 @@ impl TraceGenerator {
 	/// `traceparent` or its value is not a valid W3C `traceparent`
 	/// (`00-<32 hex>-<16 hex>-<2 hex>`).
 	pub fn ParseTraceContext(header:&str) -> Result<PropagationContext> {
-		let parts:Vec<&str> = header.split(';').collect();
-
 		let mut trace_id:Option<String> = None;
 
 		let mut parent_span_id:Option<String> = None;
 
-		for part in parts {
+		for part in {
+			let Eliminated:Vec<&str> = header.split(';').collect();
+			Eliminated
+		} {
 			let kv:Vec<&str> = part.split('=').collect();
 
 			if kv.len() != 2 {
@@ -368,7 +369,7 @@ impl TraceGenerator {
 	) -> Result<u64> {
 		let Now = crate::Utility::CurrentTimestamp();
 
-		let Updated = self.trace_spans.update(span_id, |_, span| {
+		match self.trace_spans.update(span_id, |_, span| {
 			span.end_time = Some(Now);
 
 			span.duration_ms = Some(Now.saturating_sub(span.start_time));
@@ -382,9 +383,7 @@ impl TraceGenerator {
 			span.error = error.map(|e| self.SanitizeErrorMessage(&e));
 
 			span.duration_ms.unwrap_or(0)
-		});
-
-		match Updated {
+		}) {
 			Some(Duration) => Ok(Duration),
 
 			None => {
@@ -505,10 +504,8 @@ impl TraceGenerator {
 				TraceStatus::InProgress
 			};
 
-		let end_time = trace_spans.iter().filter_map(|s| s.end_time).max();
-
 		Ok(TraceMetadata {
-			end_time,
+			end_time:trace_spans.iter().filter_map(|s| s.end_time).max(),
 			root_operation:root_span.operation_name.clone(),
 			root_span_id:root_span.span_id.clone(),
 			start_time:root_span.start_time,
@@ -528,14 +525,11 @@ impl TraceGenerator {
 	pub async fn ExportTrace(&self, trace_id:&str) -> Result<String> {
 		let spans = self.GetTraceSpans(trace_id).await?;
 
-		let metadata = self.GetTraceMetadata(trace_id).await?;
-
-		let export = serde_json::json!({
-			"metadata": metadata,
+		serde_json::to_string_pretty(&serde_json::json!({
+			"metadata": self.GetTraceMetadata(trace_id).await?,
 			"spans": spans,
-		});
-
-		serde_json::to_string_pretty(&export).map_err(|e| {
+		}))
+		.map_err(|e| {
 			AirError::Serialization(format!("Failed to export trace: {}", e))
 		})
 	}

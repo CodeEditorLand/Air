@@ -176,8 +176,6 @@ impl Struct {
 
 		salt:Option<&[u8]>,
 	) -> (Vec<u8>, [u8; 16]) {
-		const Iterations:u32 = 100_000;
-
 		const CredentialLength:usize = 32;
 
 		let mut key_salt = [0u8; 16];
@@ -203,8 +201,14 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(Iterations.max(1))
-				.unwrap_or(std::num::NonZeroU32::MIN),
+			std::num::NonZeroU32::new(
+				{
+					let Eliminated:u32 = 100_000;
+					Eliminated
+				}
+				.max(1),
+			)
+			.unwrap_or(std::num::NonZeroU32::MIN),
 			&key_salt,
 			password.as_bytes(),
 			&mut key,
@@ -250,9 +254,11 @@ impl Struct {
 			salt:salt_b64,
 		};
 
-		let Replaced = self.credentials.insert(key.to_string(), encrypted);
-
-		if Replaced.is_ok_and(|Previous| Previous.is_some()) {
+		if self
+			.credentials
+			.insert(key.to_string(), encrypted)
+			.is_ok_and(|Previous| Previous.is_some())
+		{
 			dev_log!(
 				"lifecycle",
 				"warn: [SecureStorage] Credential '{}' replaced",
@@ -352,13 +358,11 @@ impl Struct {
 		let mut result = Vec::with_capacity(data.len());
 
 		for (i, byte) in data.bytes().enumerate() {
-			let key_byte = subkey.AsSlice()[i % subkey.len()];
-
-			let nonce_byte = nonce[i % nonce.len()];
-
-			let salt_byte = salt[i % salt.len()];
-
-			result.push(byte ^ key_byte ^ nonce_byte ^ salt_byte);
+			result.push(
+				byte ^ subkey.AsSlice()[i % subkey.len()]
+					^ nonce[i % nonce.len()]
+					^ salt[i % salt.len()],
+			);
 		}
 
 		Ok(STANDARD.encode(&result))
@@ -389,13 +393,11 @@ impl Struct {
 		let mut result = Vec::with_capacity(encrypted_bytes.len());
 
 		for (i, byte) in encrypted_bytes.iter().enumerate() {
-			let key_byte = subkey.AsSlice()[i % subkey.len()];
-
-			let nonce_byte = nonce[i % nonce.len()];
-
-			let salt_byte = salt[i % salt.len()];
-
-			result.push(byte ^ key_byte ^ nonce_byte ^ salt_byte);
+			result.push(
+				byte ^ subkey.AsSlice()[i % subkey.len()]
+					^ nonce[i % nonce.len()]
+					^ salt[i % salt.len()],
+			);
 		}
 
 		match String::from_utf8(result) {
@@ -413,8 +415,6 @@ impl Struct {
 	/// Derive a 32-byte subkey from the master key and `salt` with
 	/// PBKDF2-HMAC-SHA256 at 10,000 iterations.
 	fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
-		const Iterations:u32 = 10_000;
-
 		const KeyLength:usize = 32;
 
 		let mut subkey = vec![0u8; KeyLength];
@@ -425,8 +425,14 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-			std::num::NonZeroU32::new(Iterations.max(1))
-				.unwrap_or(std::num::NonZeroU32::MIN),
+			std::num::NonZeroU32::new(
+				{
+					let Eliminated:u32 = 10_000;
+					Eliminated
+				}
+				.max(1),
+			)
+			.unwrap_or(std::num::NonZeroU32::MIN),
 			salt,
 			Master.AsSlice(),
 			&mut subkey,
@@ -466,10 +472,10 @@ impl Struct {
 				AirError::Internal(format!("Failed to decode salt: {}", e))
 			})?;
 
-			let plaintext =
-				self.DecryptCredential(&Encrypted.cipher_text, &nonce, &salt)?;
-
-			plaintexts.push((Key.clone(), plaintext));
+			plaintexts.push((
+				Key.clone(),
+				self.DecryptCredential(&Encrypted.cipher_text, &nonce, &salt)?,
+			));
 		}
 
 		let new_key = SecureBytesType::new(new_master_key);
@@ -499,11 +505,8 @@ impl Struct {
 
 			rng.fill_bytes(&mut salt);
 
-			let cipher_text =
-				self.EncryptCredential(plaintext, &nonce, &salt)?;
-
 			let encrypted = EncryptedCredential {
-				cipher_text,
+				cipher_text:self.EncryptCredential(plaintext, &nonce, &salt)?,
 
 				created_at:crate::Utility::CurrentTimestamp(),
 

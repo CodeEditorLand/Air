@@ -191,16 +191,17 @@ impl UpdateManager {
 			backup_directory.join("rollback_history.json");
 
 		let rollback_history = if rollback_history_path.exists() {
-			let content = tokio::fs::read_to_string(&rollback_history_path)
-				.await
-				.map_err(|e| {
-					AirError::FileSystem(format!(
-						"Failed to read rollback history: {}",
-						e
-					))
-				})?;
-
-			serde_json::from_str(&content).unwrap_or_else(|_| {
+			serde_json::from_str(
+				&tokio::fs::read_to_string(&rollback_history_path)
+					.await
+					.map_err(|e| {
+						AirError::FileSystem(format!(
+							"Failed to read rollback history: {}",
+							e
+						))
+					})?,
+			)
+			.unwrap_or_else(|_| {
 				RollbackHistory { max_versions:5, versions:Vec::new() }
 			})
 		} else {
@@ -688,9 +689,12 @@ impl UpdateManager {
 		while let Some(chunk_result) = byte_stream.next().await {
 			match chunk_result {
 				Ok(chunk) => {
-					let chunk_bytes:&[u8] = &chunk;
-
-					file.write_all(chunk_bytes).await.map_err(|e| {
+					file.write_all({
+						let Eliminated:&[u8] = &chunk;
+						Eliminated
+					})
+					.await
+					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to write update file: {}",
 							e
@@ -1263,10 +1267,8 @@ impl UpdateManager {
 				self.update_channel.AsStr()
 			);
 
-			let dns_port = Mist::Port();
-
 			let client = crate::HTTP::SecuredClientWithTimeout(
-				dns_port,
+				Mist::Port(),
 				Duration::from_secs(30),
 			)
 			.map_err(|e| {
@@ -1340,13 +1342,12 @@ impl UpdateManager {
 									if attempt < retry_policy.MaxRetries {
 										attempt += 1;
 
-										let delay = Duration::from_millis(
+										sleep(Duration::from_millis(
 											retry_policy.InitialIntervalMs
 												* 2_u32.pow(attempt as u32)
 													as u64,
-										);
-
-										sleep(delay).await;
+										))
+										.await;
 
 										continue;
 									} else {
@@ -1375,12 +1376,11 @@ impl UpdateManager {
 							if attempt < retry_policy.MaxRetries {
 								attempt += 1;
 
-								let delay = Duration::from_millis(
+								sleep(Duration::from_millis(
 									retry_policy.InitialIntervalMs
 										* 2_u32.pow(attempt as u32) as u64,
-								);
-
-								sleep(delay).await;
+								))
+								.await;
 
 								continue;
 							} else {
@@ -1402,12 +1402,11 @@ impl UpdateManager {
 					if attempt < retry_policy.MaxRetries {
 						attempt += 1;
 
-						let delay = Duration::from_millis(
+						sleep(Duration::from_millis(
 							retry_policy.InitialIntervalMs
 								* 2_u32.pow(attempt as u32) as u64,
-						);
-
-						sleep(delay).await;
+						))
+						.await;
 
 						continue;
 					} else {
@@ -1886,9 +1885,13 @@ impl UpdateManager {
 
 	/// Return the versions currently listed in the rollback history.
 	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
-		let history = self.rollback_history.lock().await;
-
-		history.versions.iter().map(|state| state.version.clone()).collect()
+		self.rollback_history
+			.lock()
+			.await
+			.versions
+			.iter()
+			.map(|state| state.version.clone())
+			.collect()
 	}
 
 	/// Validate free disk space against `<required_bytes>` on Unix; on Windows
@@ -2135,15 +2138,14 @@ impl UpdateManager {
 			)));
 		}
 
-		let Attach = tokio::process::Command::new("hdiutil")
+		let MountOutput = match tokio::process::Command::new("hdiutil")
 			.arg("attach")
 			.arg("-nobrowse")
 			.arg("-noautoopen")
 			.arg(file_path)
 			.output()
-			.await;
-
-		let MountOutput = match Attach {
+			.await
+		{
 			Ok(Output) if Output.status.success() => {
 				String::from_utf8_lossy(&Output.stdout).into_owned()
 			},
@@ -2619,16 +2621,12 @@ impl UpdateManager {
 
 	/// Calculate the MD5 hex digest of `<data>`.
 	fn CalculateMd5(&self, data:&[u8]) -> String {
-		let digest = md5::compute(data);
-
-		format!("{:x}", digest)
+		format!("{:x}", md5::compute(data))
 	}
 
 	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
 	fn CalculateCrc32(&self, data:&[u8]) -> String {
-		let crc = crc32fast::hash(data);
-
-		format!("{:08x}", crc)
+		format!("{:08x}", crc32fast::hash(data))
 	}
 
 	/// Read `<path>` and return its SHA-256 hex digest.
@@ -2674,9 +2672,7 @@ impl UpdateManager {
 
 	/// Clone the current update status.
 	pub async fn GetStatus(&self) -> UpdateStatus {
-		let status = self.update_status.read().await;
-
-		status.clone()
+		self.update_status.read().await.clone()
 	}
 
 	/// Cancel an active download: mark sessions cancelled, remove partial
@@ -2687,9 +2683,9 @@ impl UpdateManager {
 	///
 	/// Returns `AirError::Internal` when the status is not `Downloading`.
 	pub async fn CancelDownload(&self) -> Result<()> {
-		let status = self.update_status.write().await;
-
-		if status.installation_status != InstallationStatus::Downloading {
+		if self.update_status.write().await.installation_status
+			!= InstallationStatus::Downloading
+		{
 			return Err(AirError::Internal(
 				"No download in progress".to_string(),
 			));
@@ -3049,10 +3045,9 @@ impl UpdateManager {
 			return;
 		}
 
-		let check_interval =
-			Duration::from_secs(config.CheckIntervalHours as u64 * 3600);
-
-		let mut interval = interval(check_interval);
+		let mut interval = interval(Duration::from_secs(
+			config.CheckIntervalHours as u64 * 3600,
+		));
 
 		dev_log!(
 			"update",
@@ -3222,11 +3217,9 @@ mod tests {
 			Session("live", "https://example.test/a", false, false),
 		];
 
-		let selected =
-			SelectResumableSession(sessions.iter(), "https://example.test/a");
-
 		assert_eq!(
-			selected.map(|session| session.session_id.as_str()),
+			SelectResumableSession(sessions.iter(), "https://example.test/a")
+				.map(|session| session.session_id.as_str()),
 			Some("live")
 		);
 

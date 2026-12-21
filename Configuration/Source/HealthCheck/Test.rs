@@ -49,9 +49,10 @@ mod Test {
 			.await
 			.unwrap();
 
-		let status = manager.CheckService("authentication").await.unwrap();
-
-		assert_eq!(status, HealthStatus::Unhealthy);
+		assert_eq!(
+			manager.CheckService("authentication").await.unwrap(),
+			HealthStatus::Unhealthy
+		);
 	}
 
 	/// Assertion: service-status probes reflect the recorded lifecycle state.

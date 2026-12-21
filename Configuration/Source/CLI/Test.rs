@@ -40,11 +40,11 @@ mod Test {
 	/// Parses `Air Status --Verbose` and asserts the flags and absent service.
 	#[test]
 	fn test_parse_status_command() {
-		let Parsed =
-			Root::Struct::try_parse_from(["Air", "Status", "--Verbose"])
-				.expect("Status must parse");
-
-		match Run(Parsed.Verb).expect("Run must map Status") {
+		match Run(Root::Struct::try_parse_from(["Air", "Status", "--Verbose"])
+			.expect("Status must parse")
+			.Verb)
+		.expect("Run must map Status")
+		{
 			Outcome::Command(Command::Status { service, verbose, json }) => {
 				assert!(verbose);
 
@@ -62,7 +62,7 @@ mod Test {
 	/// Parses `Air Config Set` and asserts the key and value are preserved.
 	#[test]
 	fn test_parse_config_set() {
-		let Parsed = Root::Struct::try_parse_from([
+		match Run(Root::Struct::try_parse_from([
 			"Air",
 			"Config",
 			"Set",
@@ -71,9 +71,10 @@ mod Test {
 			"--Value",
 			"[::1]:50053",
 		])
-		.expect("Config Set must parse");
-
-		match Run(Parsed.Verb).expect("Run must map Config Set") {
+		.expect("Config Set must parse")
+		.Verb)
+		.expect("Run must map Config Set")
+		{
 			Outcome::Command(Command::Config(ConfigCommand::Set {
 				key,
 				value,
@@ -92,7 +93,7 @@ mod Test {
 	/// Parses `Air Start` and asserts the daemon options are carried.
 	#[test]
 	fn test_parse_start() {
-		let Parsed = Root::Struct::try_parse_from([
+		match Run(Root::Struct::try_parse_from([
 			"Air",
 			"Start",
 			"--Config",
@@ -100,9 +101,10 @@ mod Test {
 			"--Bind",
 			"[::1]:50053",
 		])
-		.expect("Start must parse");
-
-		match Run(Parsed.Verb).expect("Run must map Start") {
+		.expect("Start must parse")
+		.Verb)
+		.expect("Run must map Start")
+		{
 			Outcome::Daemon { Config, Bind } => {
 				assert_eq!(Config.as_deref(), Some("air.toml"));
 

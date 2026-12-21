@@ -249,10 +249,11 @@ impl From<(crate::HealthCheck::HealthStatus::Enum, Option<String>)>
 			Option<String>,
 		),
 	) -> Self {
-		let msg = message
-			.unwrap_or_else(|| format!("Health check failed: {:?}", status));
-
-		AirError::ServiceUnavailable(msg)
+		AirError::ServiceUnavailable(
+			message.unwrap_or_else(|| {
+				format!("Health check failed: {:?}", status)
+			}),
+		)
 	}
 }
 
@@ -606,26 +607,26 @@ pub mod Utility {
 
 			let unit = &input[unit_start..pos];
 
-			let multiplier = match unit {
-				"ms" => 1.0,
+			total_millis = total_millis.saturating_add(
+				(num_value
+					* (match unit {
+						"ms" => 1.0,
 
-				"s" => 1000.0,
+						"s" => 1000.0,
 
-				"m" => 60_000.0,
+						"m" => 60_000.0,
 
-				"h" => 3_600_000.0,
+						"h" => 3_600_000.0,
 
-				_ => {
-					return Err(AirError::Internal(format!(
-						"Invalid duration unit '{}', expected one of: ms, s, \
+						_ => {
+							return Err(AirError::Internal(format!(
+								"Invalid duration unit '{}', expected one of: ms, s, \
 						 m, h",
-						unit
-					)));
-				},
-			};
-
-			total_millis =
-				total_millis.saturating_add((num_value * multiplier) as u64);
+								unit
+							)));
+						},
+					})) as u64,
+			);
 		}
 
 		Ok(total_millis)

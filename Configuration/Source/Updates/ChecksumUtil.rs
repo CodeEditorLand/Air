@@ -48,17 +48,11 @@ pub fn SHA512Hex(data:&[u8]) -> String {
 }
 
 /// MD5 hex digest of `data`.
-pub fn MD5Hex(data:&[u8]) -> String {
-	let digest = md5::compute(data);
-
-	format!("{:x}", digest)
-}
+pub fn MD5Hex(data:&[u8]) -> String { format!("{:x}", md5::compute(data)) }
 
 /// CRC-32 hex digest of `data` (8 hex digits, zero-padded).
 pub fn CRC32Hex(data:&[u8]) -> String {
-	let crc = crc32fast::hash(data);
-
-	format!("{:08x}", crc)
+	format!("{:08x}", crc32fast::hash(data))
 }
 
 /// SHA-256 hex digest of a file at `path`.

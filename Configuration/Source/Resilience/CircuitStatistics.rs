@@ -125,12 +125,18 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 			}
 		}
 
-		const Field:&[&str] =
-			&["name", "state", "failures", "successes", "state_transitions"];
-
 		Deserializer.deserialize_struct(
 			"CircuitStatistics",
-			Field,
+			{
+				let Eliminated:&[&str] = &[
+					"name",
+					"state",
+					"failures",
+					"successes",
+					"state_transitions",
+				];
+				Eliminated
+			},
 			CircuitStatisticsVisitor,
 		)
 	}

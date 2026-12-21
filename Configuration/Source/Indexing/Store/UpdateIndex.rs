@@ -90,12 +90,14 @@ pub async fn UpdateSingleFile(
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
 
-	let current_modified = current_metadata.modified().map_err(|e| {
-		AirError::FileSystem(format!("Failed to get modification time: {}", e))
-	})?;
-
-	let _current_modified_time =
-		chrono::DateTime::<chrono::Utc>::from(current_modified);
+	let _current_modified_time = chrono::DateTime::<chrono::Utc>::from(
+		current_metadata.modified().map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to get modification time: {}",
+				e
+			))
+		})?,
+	);
 
 	// Check if we need to update this file
 	let needs_update = match index.files.get(file_path) {
@@ -141,13 +143,11 @@ pub async fn UpdateSingleFile(
 	// Update index metadata
 	UpdateIndexMetadata(index)?;
 
-	let elapsed = start_time.elapsed();
-
 	dev_log!(
 		"indexing",
 		"updated {} in {}ms ({} symbols)",
 		file_path.display(),
-		elapsed.as_millis(),
+		start_time.elapsed().as_millis(),
 		metadata.symbol_count
 	);
 
@@ -463,7 +463,7 @@ pub async fn RebuildIndex(
 
 		let config_clone = config.clone();
 
-		let task = tokio::spawn(async move {
+		tasks.push(tokio::spawn(async move {
 			let _permit = permit;
 
 			crate::Indexing::Scan::ScanFile::IndexFileInternal(
@@ -472,9 +472,7 @@ pub async fn RebuildIndex(
 				&[],
 			)
 			.await
-		});
-
-		tasks.push(task);
+		}));
 	}
 
 	let mut updated_count = 0u32;

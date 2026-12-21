@@ -70,7 +70,7 @@ impl AirClient {
 
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
-				let Metrics = AirMetrics::Struct {
+				Ok(AirMetrics::Struct {
 					average_response_time:A!(Metric(
 						Response.metrics,
 						"average_response_time"
@@ -92,9 +92,7 @@ impl AirClient {
 						Response.metrics,
 						"network_usage_mbps"
 					)),
-				};
-
-				Ok(Metrics)
+				})
 			},
 
 			Err(Status) => {

@@ -497,14 +497,11 @@ async fn QueryIndexFuzzy(
 
 		match tokio::fs::read_to_string(file_path).await {
 			Ok(content) => {
-				const MaxFuzzyDistance:usize = 2;
-
-				let matches = FindFuzzyMatches(
-					&content,
-					&query_lower,
-					case_sensitive,
-					MaxFuzzyDistance,
-				);
+				let matches =
+					FindFuzzyMatches(&content, &query_lower, case_sensitive, {
+						let Eliminated:usize = 2;
+						Eliminated
+					});
 
 				if !matches.is_empty() {
 					let relevance =
@@ -629,13 +626,12 @@ fn FindMatchesWithContext(
 			query.to_lowercase()
 		};
 
-		let start = if whole_word {
+		(if whole_word {
 			FindWholeWordMatch(&line_to_search, &query_to_find)
 		} else {
 			line_to_search.find(&query_to_find)
-		};
-
-		start.map(|s| (s, s + query.len()))
+		})
+		.map(|s| (s, s + query.len()))
 	};
 
 	for (line_idx, line) in lines.iter().enumerate() {
@@ -651,13 +647,11 @@ fn FindMatchesWithContext(
 					.map(|s| s.to_string())
 					.collect();
 
-				let context_after = lines[line_idx + 1..context_end]
-					.iter()
-					.map(|s| s.to_string())
-					.collect();
-
 				matches.push(SearchMatch {
-					context_after,
+					context_after:lines[line_idx + 1..context_end]
+						.iter()
+						.map(|s| s.to_string())
+						.collect(),
 					context_before,
 					line_content:line.to_string(),
 					line_number:line_idx as u32 + 1,
@@ -690,13 +684,13 @@ fn FindWholeWordMatch(line:&str, word:&str) -> Option<usize> {
 		// Check word boundary after
 		let match_end = actual_pos + word.len();
 
-		let valid_after = match_end == line.len()
-			|| line
-				.chars()
-				.nth(match_end)
-				.map_or(true, |c| !c.is_alphanumeric() && c != '_');
-
-		if valid_before && valid_after {
+		if valid_before
+			&& (match_end == line.len()
+				|| line
+					.chars()
+					.nth(match_end)
+					.map_or(true, |c| !c.is_alphanumeric() && c != '_'))
+		{
 			return Some(actual_pos);
 		}
 
@@ -823,10 +817,9 @@ fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
 fn CalculateRelevance(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 	let match_count = matches.len();
 
-	let line_count = metadata.line_count.unwrap_or(1) as f64;
-
 	// Base relevance: ratio of matching lines to total lines
-	let mut relevance = (match_count as f64 / line_count) * 10.0;
+	let mut relevance =
+		(match_count as f64 / (metadata.line_count.unwrap_or(1) as f64)) * 10.0;
 
 	// Bonus for more matches
 	if match_count > 0 {

@@ -133,19 +133,18 @@ mod Test {
 	/// Assert `SecuredClient` builds against a port with no DNS server.
 	#[test]
 	fn test_secured_client_creation() {
-		let result = SecuredClient(15353);
-
 		// Should succeed even if DNS server isn't running (client creation
 		// doesn't require DNS)
-		assert!(result.is_ok(), "Client creation should succeed");
+		assert!(SecuredClient(15353).is_ok(), "Client creation should succeed");
 	}
 
 	/// Assert `SecuredClientBuilder` builds against a port with no DNS
 	/// server.
 	#[test]
 	fn test_secured_client_builder_creation() {
-		let result = SecuredClientBuilder(15354);
-
-		assert!(result.is_ok(), "ClientBuilder creation should succeed");
+		assert!(
+			SecuredClientBuilder(15354).is_ok(),
+			"ClientBuilder creation should succeed"
+		);
 	}
 }

@@ -718,22 +718,6 @@ impl AirService for AirVinegRPCService {
 
 		let callback_request_id = download_request_id.clone();
 
-		let progress_callback = move |progress:f32| {
-			let state = AppState.clone();
-
-			let id = callback_request_id.clone();
-
-			tokio::spawn(async move {
-				let _ = state
-					.UpdateRequestStatus(
-						&id,
-						crate::ApplicationState::RequestState::Enum::InProgress,
-						Some(progress),
-					)
-					.await;
-			});
-		};
-
 		// Perform download with retry and progress tracking
 		let result = self
 			.DownloadFileWithRetry(
@@ -741,7 +725,21 @@ impl AirService for AirVinegRPCService {
 				RequestData.url.clone(),
 				DestinationPath,
 				RequestData.checksum,
-				Some(Box::new(progress_callback)),
+				Some(Box::new(move |progress:f32| {
+					let state = AppState.clone();
+
+					let id = callback_request_id.clone();
+
+					tokio::spawn(async move {
+						let _ = state
+					.UpdateRequestStatus(
+						&id,
+						crate::ApplicationState::RequestState::Enum::InProgress,
+						Some(progress),
+					)
+					.await;
+					});
+				})),
 			)
 			.await;
 
@@ -2793,9 +2791,7 @@ impl AirVinegRPCService {
 	/// Returns `AirError::Network` when the HTTP client cannot be built or the
 	/// HEAD request fails.
 	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
-		let dns_port = Mist::Port();
-
-		let client = crate::HTTP::SecuredClientBuilder(dns_port)
+		let client = crate::HTTP::SecuredClientBuilder(Mist::Port())
 			.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to create HTTP client builder: {}",
@@ -2858,13 +2854,16 @@ impl AirVinegRPCService {
 		let backup_file =
 			rollback_dir.join(format!("backup-{}.marker", version));
 
-		let marker_content = format!(
-			"version={}\ntimestamp={}\nrollback_available=true",
-			version,
-			chrono::Utc::now().to_rfc3339()
-		);
-
-		match tokio::fs::write(&backup_file, marker_content).await {
+		match tokio::fs::write(
+			&backup_file,
+			format!(
+				"version={}\ntimestamp={}\nrollback_available=true",
+				version,
+				chrono::Utc::now().to_rfc3339()
+			),
+		)
+		.await
+		{
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create backup marker: {}",
@@ -3065,7 +3064,5 @@ async fn CalculateFileChecksum(path:&std::path::Path) -> Result<String> {
 		hasher.update(&buffer[..bytes_read]);
 	}
 
-	let result = hasher.finalize();
-
-	Ok(hex::encode(result))
+	Ok(hex::encode(hasher.finalize()))
 }

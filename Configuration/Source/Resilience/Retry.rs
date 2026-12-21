@@ -268,11 +268,12 @@ impl RetryManager {
 			* self.Policy.BackoffMultiplier.powi(Attempt as i32 - 1))
 		.min(self.Policy.MaxIntervalMs as f64) as u64;
 
-		let RandomJitter = (rand::random::<f64>()
-			* ((BaseDelay as f64 * self.Policy.JitterFactor) as u64) as f64)
-			as u64;
-
-		Duration::from_millis(BaseDelay + RandomJitter)
+		Duration::from_millis(
+			BaseDelay
+				+ ((rand::random::<f64>()
+					* ((BaseDelay as f64 * self.Policy.JitterFactor) as u64)
+						as f64) as u64),
+		)
 	}
 
 	/// Look up `ErrorType` in `ErrorClassification` and return the delay for

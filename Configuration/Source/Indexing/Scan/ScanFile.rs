@@ -133,13 +133,11 @@ pub async fn IndexFileInternal(
 
 	let permissions = GetPermissionsString(&metadata);
 
-	let elapsed = start_time.elapsed();
-
 	dev_log!(
 		"indexing",
 		"indexed {} in {}ms ({} symbols)",
 		file_path.display(),
-		elapsed.as_millis(),
+		start_time.elapsed().as_millis(),
 		symbols.len()
 	);
 
@@ -252,11 +250,14 @@ pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
 
-	let modified = metadata.modified().map_err(|e| {
-		AirError::FileSystem(format!("Failed to get modification time: {}", e))
-	})?;
-
-	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
+	let modified_time = chrono::DateTime::<chrono::Utc>::from(
+		metadata.modified().map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to get modification time: {}",
+				e
+			))
+		})?,
+	);
 
 	Ok(FileMetadata {
 		checksum:String::new(),
@@ -289,13 +290,14 @@ pub fn FileModifiedSince(
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
 
-	let modified = metadata.modified().map_err(|e| {
-		AirError::FileSystem(format!("Failed to get modification time: {}", e))
-	})?;
-
-	let modified_time = chrono::DateTime::<chrono::Utc>::from(modified);
-
-	Ok(modified_time > last_indexed)
+	Ok(chrono::DateTime::<chrono::Utc>::from(metadata.modified().map_err(
+		|e| {
+			AirError::FileSystem(format!(
+				"Failed to get modification time: {}",
+				e
+			))
+		},
+	)?) > last_indexed)
 }
 
 /// Return the file size in bytes from metadata.

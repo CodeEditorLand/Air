@@ -50,12 +50,13 @@ impl Default for SensitiveDataFilter {
 			r"(?i)credential[=[:space:]]+\S+",
 		];
 
-		let patterns = Patterns
-			.iter()
-			.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())
-			.collect();
-
-		Self { enabled:true, patterns }
+		Self {
+			enabled:true,
+			patterns:Patterns
+				.iter()
+				.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())
+				.collect(),
+		}
 	}
 }
 

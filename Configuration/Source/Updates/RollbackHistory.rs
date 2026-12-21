@@ -110,9 +110,7 @@ mod tests {
 
 		history.max_versions = 0;
 
-		let evicted = history.EnforceLimit();
-
-		assert_eq!(evicted.len(), 2);
+		assert_eq!(history.EnforceLimit().len(), 2);
 
 		assert!(history.versions.is_empty());
 	}

@@ -37,42 +37,35 @@ mod Test {
 	/// Assertion: a second retry delay is at least the first.
 	#[test]
 	fn test_retry_delay_calculation() {
-		let Policy = RetryPolicy::default();
-
-		let manager = RetryManager::new(Policy);
+		let manager = RetryManager::new(RetryPolicy::default());
 
 		let delay_1 = manager.CalculateRetryDelay(1);
 
-		let delay_2 = manager.CalculateRetryDelay(2);
-
 		// Base delay doubles and jitter is bounded by the base, so delay_2 >=
 		// delay_1.
-		assert!(delay_2 >= delay_1);
+		assert!(manager.CalculateRetryDelay(2) >= delay_1);
 	}
 
 	/// Assertion: a rate-limited error gets at least the transient delay.
 	#[test]
 	fn test_adaptive_retry_delay() {
-		let Policy = RetryPolicy::default();
-
-		let manager = RetryManager::new(Policy);
+		let manager = RetryManager::new(RetryPolicy::default());
 
 		// Rate limited errors should have longer delays
 		let rate_limit_delay =
 			manager.CalculateAdaptiveRetryDelay("rate_limit_exceeded", 1);
 
-		let transient_delay = manager.CalculateAdaptiveRetryDelay("timeout", 1);
-
-		assert!(rate_limit_delay >= transient_delay);
+		assert!(
+			rate_limit_delay
+				>= manager.CalculateAdaptiveRetryDelay("timeout", 1)
+		);
 	}
 
 	/// Assertion: four message patterns classify as transient, rate-limited,
 	/// non-retryable and server error.
 	#[test]
 	fn test_error_classification() {
-		let Policy = RetryPolicy::default();
-
-		let manager = RetryManager::new(Policy);
+		let manager = RetryManager::new(RetryPolicy::default());
 
 		assert_eq!(
 			manager.ClassifyError("connection timeout"),
@@ -99,17 +92,18 @@ mod Test {
 	/// does not.
 	#[test]
 	fn test_policy_validation() {
-		let Policy = RetryPolicy::default();
+		assert!(
+			RetryManager::new(RetryPolicy::default()).ValidatePolicy().is_ok()
+		);
 
-		let manager = RetryManager::new(Policy);
-
-		assert!(manager.ValidatePolicy().is_ok());
-
-		let invalid_policy = RetryPolicy { MaxRetries:0, ..Default::default() };
-
-		let invalid_manager = RetryManager::new(invalid_policy);
-
-		assert!(invalid_manager.ValidatePolicy().is_err());
+		assert!(
+			RetryManager::new(RetryPolicy {
+				MaxRetries:0,
+				..Default::default()
+			})
+			.ValidatePolicy()
+			.is_err()
+		);
 	}
 
 	/// Assertion: two failures open the breaker, a recovery timeout moves it to
@@ -185,14 +179,18 @@ mod Test {
 	/// does not.
 	#[test]
 	fn test_circuit_breaker_config_validation() {
-		let valid_config = CircuitBreakerConfig::default();
+		assert!(
+			CircuitBreaker::ValidateConfig(&CircuitBreakerConfig::default())
+				.is_ok()
+		);
 
-		assert!(CircuitBreaker::ValidateConfig(&valid_config).is_ok());
-
-		let invalid_config =
-			CircuitBreakerConfig { FailureThreshold:0, ..Default::default() };
-
-		assert!(CircuitBreaker::ValidateConfig(&invalid_config).is_err());
+		assert!(
+			CircuitBreaker::ValidateConfig(&CircuitBreakerConfig {
+				FailureThreshold:0,
+				..Default::default()
+			})
+			.is_err()
+		);
 	}
 
 	/// Assertion: a new bulkhead reports zero load and its configured limits.
@@ -223,34 +221,39 @@ mod Test {
 	/// Assertion: a new bulkhead reports 0.0 utilization.
 	#[tokio::test]
 	async fn test_bulkhead_utilization() {
-		let bulkhead = BulkheadExecutor::new(
-			"test".to_string(),
-			BulkheadConfig {
-				max_concurrent:10,
+		assert_eq!(
+			BulkheadExecutor::new(
+				"test".to_string(),
+				BulkheadConfig {
+					max_concurrent:10,
 
-				max_queue:100,
+					max_queue:100,
 
-				timeout_secs:30,
-			},
+					timeout_secs:30,
+				},
+			)
+			.GetUtilization()
+			.await,
+			0.0
 		);
-
-		let utilization = bulkhead.GetUtilization().await;
-
-		assert_eq!(utilization, 0.0);
 	}
 
 	/// Assertion: default bulkhead config validates and a zero concurrency
 	/// limit does not.
 	#[test]
 	fn test_bulkhead_config_validation() {
-		let valid_config = BulkheadConfig::default();
+		assert!(
+			BulkheadExecutor::ValidateConfig(&BulkheadConfig::default())
+				.is_ok()
+		);
 
-		assert!(BulkheadExecutor::ValidateConfig(&valid_config).is_ok());
-
-		let invalid_config =
-			BulkheadConfig { max_concurrent:0, ..Default::default() };
-
-		assert!(BulkheadExecutor::ValidateConfig(&invalid_config).is_err());
+		assert!(
+			BulkheadExecutor::ValidateConfig(&BulkheadConfig {
+				max_concurrent:0,
+				..Default::default()
+			})
+			.is_err()
+		);
 	}
 
 	/// Assertion: a 30 s manager is not exceeded, returns 30 s as its effective
@@ -276,10 +279,10 @@ mod Test {
 	/// most 60 s.
 	#[test]
 	fn test_timeout_manager_with_deadline() {
-		let deadline = Instant::now() + Duration::from_secs(60);
-
-		let manager =
-			TimeoutManager::WithDeadline(deadline, Duration::from_secs(30));
+		let manager = TimeoutManager::WithDeadline(
+			Instant::now() + Duration::from_secs(60),
+			Duration::from_secs(30),
+		);
 
 		let remaining = manager.Remaining();
 

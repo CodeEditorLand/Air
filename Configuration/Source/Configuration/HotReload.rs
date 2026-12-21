@@ -1001,10 +1001,6 @@ impl ConfigHotReload {
 			stats.last_error = last_error.as_ref().map(|e| e.to_string());
 		}
 
-		let error = last_error.unwrap_or_else(|| {
-			AirError::Configuration("Unknown error".to_string())
-		});
-
 		// Attempt rollback if enabled
 		if self.auto_rollback_enabled.load(Ordering::Acquire) {
 			dev_log!(
@@ -1025,7 +1021,9 @@ impl ConfigHotReload {
 			}
 		}
 
-		Err(error)
+		Err(last_error.unwrap_or_else(|| {
+			AirError::Configuration("Unknown error".to_string())
+		}))
 	}
 
 	/// Perform one reload attempt: read and parse the file, validate it,
@@ -1384,16 +1382,16 @@ impl ConfigHotReload {
 
 		for (i, &c) in chars.iter().enumerate() {
 			if c.is_uppercase() {
-				let prev = if i > 0 { Some(chars[i - 1]) } else { None };
-
 				let next = chars.get(i + 1).copied();
 
-				let boundary = i > 0
-					&& (prev.is_some_and(|p| {
-						p.is_lowercase() || p.is_ascii_digit()
-					}) || next.is_some_and(|n| n.is_lowercase()));
-
-				if boundary && !out.ends_with('_') {
+				if (i > 0
+					&& ((if i > 0 { Some(chars[i - 1]) } else { None })
+						.is_some_and(|p| {
+							p.is_lowercase() || p.is_ascii_digit()
+						})
+						|| next.is_some_and(|n| n.is_lowercase())))
+					&& !out.ends_with('_')
+				{
 					out.push('_');
 				}
 
@@ -1419,11 +1417,9 @@ impl ConfigHotReload {
 	pub async fn GetValue(&self, path:&str) -> Result<serde_json::Value> {
 		let config = self.active_config.read().await;
 
-		let config_json = serde_json::to_value(&*config).map_err(|e| {
+		let mut current = serde_json::to_value(&*config).map_err(|e| {
 			AirError::Configuration(format!("Serialization failed: {}", e))
 		})?;
-
-		let mut current = config_json;
 
 		for key in path.split('.') {
 			let object = current.as_object().ok_or_else(|| {
@@ -1551,11 +1547,12 @@ impl ConfigHotReload {
 	fn ComputeChanges(&self, old:&Struct, new:&Struct) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
-		let old_json = A!(serde_json::to_value(old) |> Default);
-
-		let new_json = A!(serde_json::to_value(new) |> Default);
-
-		Self::DiffJSON("", &old_json, &new_json, &mut changes);
+		Self::DiffJSON(
+			"",
+			&A!(serde_json::to_value(old) |> Default),
+			&A!(serde_json::to_value(new) |> Default),
+			&mut changes,
+		);
 
 		changes
 	}
@@ -1700,11 +1697,10 @@ mod Test {
 
 		let temp_file = NamedTempFile::new().unwrap();
 
-		let path = temp_file.path().to_path_buf();
-
-		let manager = ConfigHotReload::New(path, config)
-			.await
-			.expect("Failed to create manager");
+		let manager =
+			ConfigHotReload::New(temp_file.path().to_path_buf(), config)
+				.await
+				.expect("Failed to create manager");
 
 		assert_eq!(manager.GetLastReload().await, None);
 

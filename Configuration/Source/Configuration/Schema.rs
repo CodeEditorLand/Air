@@ -234,7 +234,7 @@ fn ValidateInto(
 	};
 
 	if let Some(Expected) = Object.get("type") {
-		let Matches = match Expected {
+		if !(match Expected {
 			JSONValue::String(Name) => TypeMatches(Name, instance),
 
 			JSONValue::Array(Names) => {
@@ -245,9 +245,7 @@ fn ValidateInto(
 			},
 
 			_ => true,
-		};
-
-		if !Matches {
+		}) {
 			errors.push(format!("{}: expected type {}", path, Expected));
 
 			return;
@@ -312,15 +310,14 @@ fn ValidateInto(
 		Object.get("format").and_then(JSONValue::as_str)
 	{
 		if let Some(Text) = instance.as_str() {
-			let Valid = Text
+			if !Text
 				.rsplit_once(':')
 				.map(|(Host, Port)| {
 					!Host.is_empty()
 						&& Port.parse::<u16>().map(|P| P > 0).unwrap_or(false)
 				})
-				.unwrap_or(false);
-
-			if !Valid {
+				.unwrap_or(false)
+			{
 				errors.push(format!("{}: '{}' is not a host:port", path, Text));
 			}
 		}

@@ -259,9 +259,7 @@ fn ExtractTypeScriptSymbolsFromLine(
 						let mut parts = name_part
 							.split(|c| c == '(' || c == '<' || c == ':');
 
-						let name = parts.next().unwrap_or("").trim();
-
-						name
+						parts.next().unwrap_or("").trim()
 					} else {
 						name_part
 					};
