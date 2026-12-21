@@ -734,7 +734,9 @@ impl AirService for AirVinegRPCService {
 						let _ = state
 					.UpdateRequestStatus(
 						&id,
+
 						crate::ApplicationState::RequestState::Enum::InProgress,
+
 						Some(progress),
 					)
 					.await;

@@ -52,6 +52,7 @@ impl Default for SensitiveDataFilter {
 
 		Self {
 			enabled:true,
+
 			patterns:Patterns
 				.iter()
 				.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())

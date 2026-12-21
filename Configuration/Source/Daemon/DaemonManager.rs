@@ -150,7 +150,9 @@ impl DaemonManager {
 
 		PlatformInfo {
 			Platform:platform,
+
 			RunAsUser,
+
 			ServiceName:"Air-daemon".to_string(),
 		}
 	}

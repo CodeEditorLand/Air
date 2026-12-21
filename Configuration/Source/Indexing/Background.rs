@@ -420,7 +420,9 @@ pub async fn GetWatcherStatus(
 
 	WatcherStatus {
 		is_corrupted:context.corruption_detected.load(Ordering::Acquire),
+
 		is_running,
+
 		pending_count,
 	}
 }

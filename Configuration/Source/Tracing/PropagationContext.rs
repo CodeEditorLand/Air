@@ -78,8 +78,11 @@ pub async fn CreatePropagationContext(
 
 	PropagationContext {
 		CorrelationID:crate::Utility::GenerateRequestID(),
+
 		ParentSpanID,
+
 		SpanID,
+
 		TraceID,
 	}
 }

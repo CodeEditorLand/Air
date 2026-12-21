@@ -191,9 +191,11 @@ pub async fn HandleFileEvent(
 						Err(e) => {
 							dev_log!(
 								"indexing",
+
 								"warn: [WatchFile] Failed to remove file {}: \
 								 {}",
 								indexed_path.display(),
+
 								e
 							);
 						},

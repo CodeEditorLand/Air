@@ -500,6 +500,7 @@ async fn QueryIndexFuzzy(
 				let matches =
 					FindFuzzyMatches(&content, &query_lower, case_sensitive, {
 						let Eliminated:usize = 2;
+
 						Eliminated
 					});
 

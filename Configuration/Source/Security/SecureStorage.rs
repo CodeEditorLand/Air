@@ -204,6 +204,7 @@ impl Struct {
 			std::num::NonZeroU32::new(
 				{
 					let Eliminated:u32 = 100_000;
+
 					Eliminated
 				}
 				.max(1),
@@ -428,6 +429,7 @@ impl Struct {
 			std::num::NonZeroU32::new(
 				{
 					let Eliminated:u32 = 10_000;
+
 					Eliminated
 				}
 				.max(1),

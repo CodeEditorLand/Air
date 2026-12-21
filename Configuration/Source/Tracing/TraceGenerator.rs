@@ -178,6 +178,7 @@ impl TraceGenerator {
 
 		for part in {
 			let Eliminated:Vec<&str> = header.split(';').collect();
+
 			Eliminated
 		} {
 			let kv:Vec<&str> = part.split('=').collect();

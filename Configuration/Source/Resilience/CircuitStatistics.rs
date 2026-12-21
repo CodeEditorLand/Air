@@ -135,6 +135,7 @@ impl<'de> Deserialize<'de> for CircuitStatistics {
 					"successes",
 					"state_transitions",
 				];
+
 				Eliminated
 			},
 			CircuitStatisticsVisitor,

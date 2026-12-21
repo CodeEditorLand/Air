@@ -459,11 +459,13 @@ pub fn ContentToString(content:&[u8]) -> Result<String> {
 pub fn IsBinaryContent(content:&[u8]) -> bool {
 	let scan_length = content.len().min({
 		let Eliminated:usize = 8000;
+
 		Eliminated
 	});
 
 	if content[..scan_length].iter().filter(|&&b| b == 0).count() > {
 		let Eliminated:usize = 10;
+
 		Eliminated
 	} {
 		return true;
@@ -498,6 +500,7 @@ pub fn GetCharCount(content:&str) -> usize { content.chars().count() }
 pub fn TruncateContent(content:&str, max_chars:usize) -> String {
 	{
 		let Eliminated:Vec<char> = content.chars().take(max_chars).collect();
+
 		Eliminated
 	}
 	.into_iter()
