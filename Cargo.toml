@@ -1,19 +1,21 @@
-[lints]
-workspace = true
+# Air - the native background daemon for Land.
 
 [package]
-build = "Configuration/Build.rs"
+authors.workspace = true
 autobenches = false
 autobins = false
 autoexamples = false
 autotests = false
+build = "Configuration/Build.rs"
 default-run = "Air"
-description = "Air 🪁 - The Native Background Daemon for Land"
-edition = "2024"
-license-file = "LICENSE"
+description = "Air 🪁 - The Native Background Daemon for Land."
+edition.workspace = true
+license.workspace = true
 name = "Air"
-publish = false
-version = "0.1.0"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
 
 [package.metadata.docs.rs]
 all-features = true
@@ -25,6 +27,9 @@ targets = [
 	"aarch64-apple-darwin",
 ]
 
+[lints]
+workspace = true
+
 [lib]
 name = "Air"
 path = "Configuration/Source/Library.rs"
@@ -33,50 +38,72 @@ path = "Configuration/Source/Library.rs"
 name = "Air"
 path = "Configuration/Source/Binary.rs"
 
+[features]
+default = ["full-services", "mtls"]
+appimage = []
+authentication = []
+deb = []
+downloader = []
+full-services = ["authentication", "updates", "downloader", "indexing"]
+indexing = []
+mtls = []
+rpm = []
+updates = []
+
 [dependencies]
-Store = { workspace = true }
-Lexeme = { workspace = true }
-Connective = { workspace = true }
-Compositional = { workspace = true }
+# --- Workspace crates ---
+Common = { workspace = true }
 Composite = { workspace = true }
+Compositional = { workspace = true }
+Connective = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Mist = { workspace = true }
+Store = { workspace = true }
+Vine = { workspace = true }
 
+# --- External crates ---
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
 bbtree = { workspace = true }
+bytes = { workspace = true, features = ["serde"] }
+chrono = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
-tokio = { workspace = true }
-tonic = { workspace = true }
+config = { workspace = true }
+crc32fast = { workspace = true }
+dirs = { workspace = true }
+flate2 = { workspace = true }
+futures = { workspace = true }
+futures-util = { workspace = true }
+hex = { workspace = true }
+ignore = { workspace = true }
+json5 = { workspace = true }
+log = { workspace = true }
+md5 = { workspace = true }
+notify = { workspace = true }
+prost = { workspace = true }
+rand = { workspace = true }
+regex = { workspace = true }
+reqwest = { workspace = true }
+ring = { workspace = true }
+rustls = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-log = { workspace = true }
-anyhow = { workspace = true }
-thiserror = { workspace = true }
-reqwest = { workspace = true }
-futures = { workspace = true }
-Mist = { workspace = true }
-Common = { workspace = true }
-Vine = { workspace = true }
-futures-util = { workspace = true }
-async-trait = { workspace = true }
-chrono = { workspace = true, features = ["serde"] }
-uuid = { workspace = true, features = ["v4", "serde"] }
-ignore = { workspace = true }
 sha2 = { workspace = true }
-md5 = { workspace = true }
-base64 = { workspace = true }
-crc32fast = { workspace = true }
-ring = { workspace = true }
-rand = { workspace = true }
-zeroize = { workspace = true }
 subtle = { workspace = true }
-tokio-stream = { workspace = true }
-bytes = { workspace = true, features = ["serde"] }
-config = { workspace = true }
-dirs = { workspace = true }
-toml = { workspace = true }
-notify = { workspace = true }
 systemstat = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-rustls = { workspace = true }
+tokio-stream = { workspace = true }
+tokio-tungstenite = { workspace = true }
+toml = { workspace = true }
+tonic = { workspace = true }
+tonic-prost = { workspace = true }
 tracing = { workspace = true }
+tracing-appender = { workspace = true }
 tracing-subscriber = { workspace = true, features = [
 	"json",
 	"env-filter",
@@ -84,17 +111,27 @@ tracing-subscriber = { workspace = true, features = [
 	"time",
 	"ansi",
 ] }
-tracing-appender = { workspace = true }
-tonic-prost = { workspace = true }
-prost = { workspace = true }
-flate2 = { workspace = true }
-hex = { workspace = true }
-json5 = { workspace = true }
-regex = { workspace = true }
-tokio-tungstenite = { workspace = true }
 url = { workspace = true }
-rustls = { workspace = true }
-tokio-rustls = { workspace = true }
+uuid = { workspace = true, features = ["v4", "serde"] }
+zeroize = { workspace = true }
+
+[build-dependencies]
+# --- Workspace crates ---
+Compositional = { workspace = true }
+Connective = { workspace = true }
+Identity = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true, features = ["derive"] }
+toml = { workspace = true }
+tonic-build = { workspace = true }
+tonic-prost-build = { workspace = true }
+
+[dev-dependencies]
+# Test utilities
+futures = { workspace = true }
+tempfile = { workspace = true }
+tokio-test = { workspace = true }
 
 [target."cfg(unix)".dependencies]
 libc = { workspace = true }
@@ -102,35 +139,7 @@ libc = { workspace = true }
 [target."cfg(windows)".dependencies]
 windows = { workspace = true, features = ["Win32_Storage_FileSystem"] }
 
-[build-dependencies]
-Connective = { workspace = true }
-Compositional = { workspace = true }
-Identity = { workspace = true }
-
-tonic-build = { workspace = true }
-tonic-prost-build = { workspace = true }
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
-
-[features]
-default = ["full-services", "mtls"]
-full-services = ["authentication", "updates", "downloader", "indexing"]
-authentication = []
-updates = []
-downloader = []
-indexing = []
-mtls = []
-appimage = []
-deb = []
-rpm = []
-
-[dev-dependencies]
-# Async testing utilities
-tokio-test = { workspace = true }
-# Test utilities
-futures = { workspace = true }
-tempfile = { workspace = true }
-
+# Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]
 name = "Assembly"
 path = "Test/Assembly.rs"
