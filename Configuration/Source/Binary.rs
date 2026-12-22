@@ -10,10 +10,9 @@
 //!   authentication, update, download and indexing services under timeouts,
 //!   registers health checks, serves the Vine gRPC API on the `--Bind` address
 //!   or `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed),
-//!   spawns connection and
-//!   health monitors, then waits for SIGINT/SIGTERM and stops the server with a
-//!   30 s timeout, aborts background tasks, stops services, logs statistics and
-//!   releases the lock.
+//!   spawns connection and health monitors, then waits for SIGINT/SIGTERM and
+//!   stops the server with a 30 s timeout, aborts background tasks, stops
+//!   services, logs statistics and releases the lock.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
@@ -24,17 +23,17 @@
 //!   `HealthCheck`/`GetStatus` and print the daemon's real version, uptime,
 //!   request counters, response time, memory and CPU as text or JSON, returning
 //!   `Err` when the daemon is unreachable; `config get` reads a
-//!   `<section>.<key>` (or searches every section for a bare key), `config
-//!   set` sends one `<section>.<key>` update, `config show` reads every section
-//!   and `config reload` loads the default config file, validates it and
-//!   pushes each section through `UpdateConfiguration`; `logs` reads the last
-//!   `--Tail` lines of `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or
-//!   the configured `Logging.FilePath` (falling back to the newest daily
-//!   `<prefix>.<date>` file beside the prefix), applies the optional filter/service
-//!   substrings and follows appended lines with `--Follow` until Ctrl+C;
-//!   `debug health-check` calls the `HealthCheck` RPC plus `GetStatus`,
-//!   `GetResourceUsage` and the four service `enabled` flags; `config
-//!   validate` loads the file through `ConfigurationManager` (schema and value
+//!   `<section>.<key>` (or searches every section for a bare key), `config set`
+//!   sends one `<section>.<key>` update, `config show` reads every section and
+//!   `config reload` loads the default config file, validates it and pushes
+//!   each section through `UpdateConfiguration`; `logs` reads the last `--Tail`
+//!   lines of `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or the
+//!   configured `Logging.FilePath` (falling back to the newest daily
+//!   `<prefix>.<date>` file beside the prefix), applies the optional
+//!   filter/service substrings and follows appended lines with `--Follow` until
+//!   Ctrl+C; `debug health-check` calls the `HealthCheck` RPC plus `GetStatus`,
+//!   `GetResourceUsage` and the four service `enabled` flags; `config validate`
+//!   loads the file through `ConfigurationManager` (schema and value
 //!   validation) and fails on a missing or invalid file; `debug dump-state` and
 //!   `debug dump-connections` load the configuration, build an
 //!   `ApplicationState` from it and print service statuses, metrics, resources
@@ -66,11 +65,11 @@
 //!   Vine API exposes no per-service status or metrics, so a `service` argument
 //!   only adds a note. `metrics` reads the snapshot from `GetStatus` because
 //!   `AirClient::GetMetrics` maps keys the daemon does not emit.
-//! - `config validate` and the file read/validation step of `config reload`
-//!   run in the CLI process; `debug dump-state` and `debug dump-connections`
-//!   also run there and build a fresh `ApplicationState`, so they report
-//!   initial service statuses, zeroed counters and no connections rather than
-//!   the live daemon's.
+//! - `config validate` and the file read/validation step of `config reload` run
+//!   in the CLI process; `debug dump-state` and `debug dump-connections` also
+//!   run there and build a fresh `ApplicationState`, so they report initial
+//!   service statuses, zeroed counters and no connections rather than the live
+//!   daemon's.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
 //!   `ValidateEnvironment` rejects an empty `HOME` when set and requires the
 //!   platform temporary directory to be writable.
@@ -292,36 +291,39 @@ fn InitializeLogging() {
 	let log_file_path = match log_file_path {
 		Some(Path) => Some(Path),
 
-		None => match std::env::var("AIR_LOG_DIR") {
-			Ok(Directory) if !Directory.is_empty() => {
-				let DirectoryPath = std::path::PathBuf::from(&Directory);
+		None => {
+			match std::env::var("AIR_LOG_DIR") {
+				Ok(Directory) if !Directory.is_empty() => {
+					let DirectoryPath = std::path::PathBuf::from(&Directory);
 
-				if !DirectoryPath.exists() {
-					if let Err(e) = std::fs::create_dir_all(&DirectoryPath) {
-						eprintln!(
-							"Warning: Could not create log directory {}: \
+					if !DirectoryPath.exists() {
+						if let Err(e) = std::fs::create_dir_all(&DirectoryPath)
+						{
+							eprintln!(
+								"Warning: Could not create log directory {}: \
 							 {}. Logging to stdout only.",
-							DirectoryPath.display(),
-							e
-						);
+								DirectoryPath.display(),
+								e
+							);
 
-						None
+							None
+						} else {
+							Some(
+								DirectoryPath
+									.join("Air.log")
+									.display()
+									.to_string(),
+							)
+						}
 					} else {
 						Some(
-							DirectoryPath
-								.join("Air.log")
-								.display()
-								.to_string(),
+							DirectoryPath.join("Air.log").display().to_string(),
 						)
 					}
-				} else {
-					Some(
-						DirectoryPath.join("Air.log").display().to_string(),
-					)
-				}
-			},
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 	};
 
@@ -549,15 +551,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						 RPC"
 					);
 
-					println!("  Workaround: Restart the Air process through its service manager");
+					println!(
+						"  Workaround: Restart the Air process through its service manager"
+					);
 				},
 
 				None => {
 					println!("Restarting all services...");
 
-					println!(
-						"  Note: The Vine API exposes no restart RPC"
-					);
+					println!("  Note: The Vine API exposes no restart RPC");
 
 					println!(
 						"  Workaround: Restart the Air process through its \
@@ -622,11 +624,13 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								})?;
 
 							match Values.get(Field) {
-								Some(Value) => (
-									Section.to_string(),
-									Field.to_string(),
-									Value.clone(),
-								),
+								Some(Value) => {
+									(
+										Section.to_string(),
+										Field.to_string(),
+										Value.clone(),
+									)
+								},
 
 								None => {
 									return Err(format!(
@@ -712,9 +716,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						})?;
 
 					if Section.is_empty() || Field.is_empty() {
-						return Err("Configuration key must name both a section \
+						return Err(
+							"Configuration key must name both a section \
 						            and a key"
-							.into());
+								.into(),
+						);
 					}
 
 					if !ConfigSections.contains(&Section) {
@@ -764,9 +770,12 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				ConfigCommand::Reload { validate } => {
-					let manager = ConfigurationManager::New(None)
-						.map_err(|e| {
-							format!("Cannot create configuration manager: {}", e)
+					let manager =
+						ConfigurationManager::New(None).map_err(|e| {
+							format!(
+								"Cannot create configuration manager: {}",
+								e
+							)
 						})?;
 
 					let ConfigPath = manager.ConfigPath().map_err(|e| {
@@ -799,12 +808,17 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						.await
 						.map_err(|e| format!("Cannot reload config: {}", e))?;
 
-					for (Section, Updates) in ConfigurationSectionUpdates(&Config) {
+					for (Section, Updates) in
+						ConfigurationSectionUpdates(&Config)
+					{
 						provider
 							.UpdateConfiguration(Section.to_string(), Updates)
 							.await
 							.map_err(|e| {
-								format!("Failed to apply section '{}': {}", Section, e)
+								format!(
+									"Failed to apply section '{}': {}",
+									Section, e
+								)
 							})?;
 					}
 
@@ -834,7 +848,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.GetConfiguration(Section.to_string())
 							.await
 							.map_err(|e| {
-								format!("Failed to read section '{}': {}", Section, e)
+								format!(
+									"Failed to read section '{}': {}",
+									Section, e
+								)
 							})?;
 
 						let mut Object = serde_json::Map::new();
@@ -845,7 +862,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								serde_json::Value::String(Value.clone()),
 							);
 
-							Lines.push(format!("{}.{} = {}", Section, Key, Value));
+							Lines.push(format!(
+								"{}.{} = {}",
+								Section, Key, Value
+							));
 						}
 
 						Sections.insert(
@@ -857,7 +877,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if json {
 						println!(
 							"{}",
-							serde_json::to_string_pretty(&serde_json::Value::Object(Sections))?
+							serde_json::to_string_pretty(
+								&serde_json::Value::Object(Sections)
+							)?
 						);
 					} else {
 						for Line in Lines {
@@ -1102,40 +1124,40 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 		},
 
 		Command::Logs { service, tail, filter, follow } => {
-		// Validate inputs
-		match service {
-			Some(ref svc) => {
-				if svc.is_empty() || svc.len() > 64 {
-					return Err(
-						"Service name must be 1-64 characters".into()
-					);
-				}
-			},
+			// Validate inputs
+			match service {
+				Some(ref svc) => {
+					if svc.is_empty() || svc.len() > 64 {
+						return Err(
+							"Service name must be 1-64 characters".into()
+						);
+					}
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
-		match tail {
-			Some(n) => {
-				if n < 1 || n > 10000 {
-					return Err("Tail count must be 1-10000 lines".into());
-				}
-			},
+			match tail {
+				Some(n) => {
+					if n < 1 || n > 10000 {
+						return Err("Tail count must be 1-10000 lines".into());
+					}
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
-		match filter {
-			Some(ref f) => {
-				if f.is_empty() || f.len() > 512 {
-					return Err(
-						"Filter string must be 1-512 characters".into()
-					);
-				}
-			},
+			match filter {
+				Some(ref f) => {
+					if f.is_empty() || f.len() > 512 {
+						return Err(
+							"Filter string must be 1-512 characters".into()
+						);
+					}
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
 			println!("📝 Logs");
 
@@ -1145,8 +1167,12 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				Some(File) => File,
 				None => {
 					println!("  Log file: Not configured");
-					println!("  Set via: AIR_LOG_FILE=/path/to/Air.log or AIR_LOG_DIR=/path/to/logs");
-					println!("  Logs are likely going to stdout/stderr; use journalctl (Linux/macOS) or Event Viewer (Windows)");
+					println!(
+						"  Set via: AIR_LOG_FILE=/path/to/Air.log or AIR_LOG_DIR=/path/to/logs"
+					);
+					println!(
+						"  Logs are likely going to stdout/stderr; use journalctl (Linux/macOS) or Event Viewer (Windows)"
+					);
 					return Err("No log file configured".into());
 				},
 			};
@@ -1155,7 +1181,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			if !log_file.exists() {
 				println!("  Status: ❌ Log file not found");
-				return Err(format!("Log file not found: {}", log_file.display()).into());
+				return Err(format!(
+					"Log file not found: {}",
+					log_file.display()
+				)
+				.into());
 			}
 
 			println!("  Status: ✅ Log file exists");
@@ -1174,8 +1204,12 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			if follow {
 				println!("");
-				println!("Following {} (press Ctrl+C to stop)...", log_file.display());
-				FollowLogFile(&log_file, filter.as_deref(), service.as_deref()).await?;
+				println!(
+					"Following {} (press Ctrl+C to stop)...",
+					log_file.display()
+				);
+				FollowLogFile(&log_file, filter.as_deref(), service.as_deref())
+					.await?;
 			}
 
 			Ok(())
@@ -1201,14 +1235,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					let manager = ConfigurationManager::New(None)
-					.map_err(|e| {
-						format!(
-							"Cannot create configuration \
+					let manager =
+						ConfigurationManager::New(None).map_err(|e| {
+							format!(
+								"Cannot create configuration \
 									 manager: {}",
-							e
-						)
-					})?;
+								e
+							)
+						})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1409,14 +1443,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						None => false,
 					};
 
-					let manager = ConfigurationManager::New(None)
-					.map_err(|e| {
-						format!(
-							"Cannot create configuration \
+					let manager =
+						ConfigurationManager::New(None).map_err(|e| {
+							format!(
+								"Cannot create configuration \
 									 manager: {}",
-							e
-						)
-					})?;
+								e
+							)
+						})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1483,7 +1517,6 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if OutputJSON {
 						println!(
 							"{}",
-
 							serde_json::to_string_pretty(&serde_json::json!({
 								"connections": Connections,
 								"report": Report,
@@ -1498,15 +1531,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								"    {}: type={:?} active={} \
 								 client={} v{} lastHeartbeat={}",
 								Connection.ConnectionID,
-
 								Connection.ConnectionType,
-
 								Connection.IsActive,
-
 								Connection.ClientID,
-
 								Connection.ClientVersion,
-
 								Connection.LastHeartbeat
 							);
 						}
@@ -1515,11 +1543,8 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"  Report: total={} healthy={} stale={} \
 							 lastChecked={}",
 							Report.TotalConnection,
-
 							Report.HealthyConnection,
-
 							Report.StaleConnection,
-
 							Report.LastChecked
 						);
 					}
@@ -1528,18 +1553,18 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				DebugCommand::HealthCheck { verbose, service } => {
-				// Validate input
-				match service {
-					Some(ref svc) => {
-						if svc.is_empty() || svc.len() > 64 {
-							return Err("Service name must be 1-64 \
+					// Validate input
+					match service {
+						Some(ref svc) => {
+							if svc.is_empty() || svc.len() > 64 {
+								return Err("Service name must be 1-64 \
 							            characters"
-								.into());
-						}
-					},
+									.into());
+							}
+						},
 
-					None => {},
-				}
+						None => {},
+					}
 
 					println!("🔧 Debug: Health Check");
 
@@ -1553,38 +1578,42 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 							println!("  Error: {}", e);
 
-							return Err(format!("Health check failed: {}", e).into());
+							return Err(
+								format!("Health check failed: {}", e).into()
+							);
 						},
 					};
 
-					let healthy = provider.Client().HealthCheck().await.map_err(|e| {
-						format!("Health check RPC failed: {}", e)
-					})?;
+					let healthy =
+						provider.Client().HealthCheck().await.map_err(|e| {
+							format!("Health check RPC failed: {}", e)
+						})?;
 
 					let status = provider.GetStatus().await.map_err(|e| {
 						format!("Failed to retrieve daemon status: {}", e)
 					})?;
 
-					let resources = provider.GetResourceUsage().await.map_err(|e| {
-						format!("Failed to retrieve resource usage: {}", e)
-					})?;
+					let resources =
+						provider.GetResourceUsage().await.map_err(|e| {
+							format!("Failed to retrieve resource usage: {}", e)
+						})?;
 
 					let mut Services = Vec::new();
 
 					for (Name, Section) in [
 						("Authentication", "authentication"),
-
 						("Updates", "updates"),
-
 						("Download Manager", "downloader"),
-
 						("File Indexer", "indexing"),
 					] {
 						let Values = provider
 							.GetConfiguration(Section.to_string())
 							.await
 							.map_err(|e| {
-								format!("Failed to read '{}' configuration: {}", Section, e)
+								format!(
+									"Failed to read '{}' configuration: {}",
+									Section, e
+								)
 							})?;
 
 						let Enabled = Values
@@ -1597,7 +1626,6 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!(
 						"  Overall: {}",
-
 						if healthy { "✅ Healthy" } else { "❌ Unhealthy" }
 					);
 
@@ -1609,23 +1637,25 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					if let Some(svc) = service {
 						if svc.eq_ignore_ascii_case("grpc")
-
 							|| svc.eq_ignore_ascii_case("grpc server")
-
 						{
 							println!("  Service: {}", svc);
 
 							println!(
 								"  gRPC Server: {}",
-
-								if healthy { "✅ Responding" } else { "❌ Unhealthy" }
+								if healthy {
+									"✅ Responding"
+								} else {
+									"❌ Unhealthy"
+								}
 							);
 						} else {
-							let entry = Services.iter().find(|(Name, Section, _)| {
-								Name.eq_ignore_ascii_case(svc.as_str())
-
-								|| Section.eq_ignore_ascii_case(svc.as_str())
-							});
+							let entry =
+								Services.iter().find(|(Name, Section, _)| {
+									Name.eq_ignore_ascii_case(svc.as_str())
+										|| Section
+											.eq_ignore_ascii_case(svc.as_str())
+								});
 
 							match entry {
 								Some(Entry) => {
@@ -1635,17 +1665,27 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 									println!("  Configured name: {}", Name);
 
-									println!("  Configuration section: {}", Section);
+									println!(
+										"  Configuration section: {}",
+										Section
+									);
 
 									println!(
 										"  Enabled: {}",
-
-										if Enabled { "✅ Yes" } else { "⏸️  No" }
+										if Enabled {
+											"✅ Yes"
+										} else {
+											"⏸️  No"
+										}
 									);
 								},
 
 								None => {
-									return Err(format!("Unknown service: {}", svc).into());
+									return Err(format!(
+										"Unknown service: {}",
+										svc
+									)
+									.into());
 								},
 							}
 						}
@@ -1654,17 +1694,22 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"    gRPC Server: {}",
-
-							if healthy { "✅ Responding" } else { "❌ Unhealthy" }
+							if healthy {
+								"✅ Responding"
+							} else {
+								"❌ Unhealthy"
+							}
 						);
 
 						for &(Name, _, Enabled) in &Services {
 							println!(
 								"    {}: {}",
-
 								Name,
-
-								if Enabled { "✅ Enabled" } else { "⏸️  Disabled" }
+								if Enabled {
+									"✅ Enabled"
+								} else {
+									"⏸️  Disabled"
+								}
 							);
 						}
 					}
@@ -1676,17 +1721,35 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!("    Address: {}", provider.Address());
 
-						println!("    Memory usage: {:.2} MB", resources.memory_usage_mb);
+						println!(
+							"    Memory usage: {:.2} MB",
+							resources.memory_usage_mb
+						);
 
-						println!("    CPU usage: {:.2} %", resources.cpu_usage_percent);
+						println!(
+							"    CPU usage: {:.2} %",
+							resources.cpu_usage_percent
+						);
 
-						println!("    Disk usage: {:.2} MB", resources.disk_usage_mb);
+						println!(
+							"    Disk usage: {:.2} MB",
+							resources.disk_usage_mb
+						);
 
-						println!("    Network usage: {:.2} Mbps", resources.network_usage_mbps);
+						println!(
+							"    Network usage: {:.2} Mbps",
+							resources.network_usage_mbps
+						);
 
-						println!("    Active requests: {}", status.active_requests);
+						println!(
+							"    Active requests: {}",
+							status.active_requests
+						);
 
-						println!("    Average response time: {:.2} ms", status.average_response_time);
+						println!(
+							"    Average response time: {:.2} ms",
+							status.average_response_time
+						);
 					}
 
 					Ok(())
@@ -1750,17 +1813,11 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 const ConfigSections:&[&str] = &[
 	"grpc",
-
 	"authentication",
-
 	"updates",
-
 	"downloader",
-
 	"indexing",
-
 	"logging",
-
 	"performance",
 ];
 
@@ -1768,26 +1825,19 @@ const ConfigSections:&[&str] = &[
 fn ConfigurationSectionUpdates(
 	Config:&Struct,
 ) -> Vec<(&'static str, HashMap<String, String>)> {
-
 	let mut Sections = Vec::new();
 
 	let mut gRPC = HashMap::new();
 
-	gRPC.insert(
-		"bind_address".to_string(),
-
-		Config.gRPC.BindAddress.clone(),
-	);
+	gRPC.insert("bind_address".to_string(), Config.gRPC.BindAddress.clone());
 
 	gRPC.insert(
 		"max_connections".to_string(),
-
 		Config.gRPC.MaxConnections.to_string(),
 	);
 
 	gRPC.insert(
 		"request_timeout_secs".to_string(),
-
 		Config.gRPC.RequestTimeoutSecs.to_string(),
 	);
 
@@ -1797,25 +1847,21 @@ fn ConfigurationSectionUpdates(
 
 	Authentication.insert(
 		"enabled".to_string(),
-
 		Config.Authentication.Enabled.to_string(),
 	);
 
 	Authentication.insert(
 		"credentials_path".to_string(),
-
 		Config.Authentication.CredentialsPath.clone(),
 	);
 
 	Authentication.insert(
 		"token_expiration_hours".to_string(),
-
 		Config.Authentication.TokenExpirationHours.to_string(),
 	);
 
 	Authentication.insert(
 		"max_sessions".to_string(),
-
 		Config.Authentication.MaxSessions.to_string(),
 	);
 
@@ -1827,25 +1873,21 @@ fn ConfigurationSectionUpdates(
 
 	Updates.insert(
 		"check_interval_hours".to_string(),
-
 		Config.Updates.CheckIntervalHours.to_string(),
 	);
 
 	Updates.insert(
 		"update_server_url".to_string(),
-
 		Config.Updates.UpdateServerURL.clone(),
 	);
 
 	Updates.insert(
 		"auto_download".to_string(),
-
 		Config.Updates.AutoDownload.to_string(),
 	);
 
 	Updates.insert(
 		"auto_install".to_string(),
-
 		Config.Updates.AutoInstall.to_string(),
 	);
 
@@ -1855,33 +1897,26 @@ fn ConfigurationSectionUpdates(
 
 	let mut Downloader = HashMap::new();
 
-	Downloader.insert(
-		"enabled".to_string(),
-
-		Config.Downloader.Enabled.to_string(),
-	);
+	Downloader
+		.insert("enabled".to_string(), Config.Downloader.Enabled.to_string());
 
 	Downloader.insert(
 		"max_concurrent_downloads".to_string(),
-
 		Config.Downloader.MaxConcurrentDownloads.to_string(),
 	);
 
 	Downloader.insert(
 		"download_timeout_secs".to_string(),
-
 		Config.Downloader.DownloadTimeoutSecs.to_string(),
 	);
 
 	Downloader.insert(
 		"max_retries".to_string(),
-
 		Config.Downloader.MaxRetries.to_string(),
 	);
 
 	Downloader.insert(
 		"cache_directory".to_string(),
-
 		Config.Downloader.CacheDirectory.clone(),
 	);
 
@@ -1889,39 +1924,28 @@ fn ConfigurationSectionUpdates(
 
 	let mut Indexing = HashMap::new();
 
-	Indexing.insert(
-		"enabled".to_string(),
-
-		Config.Indexing.Enabled.to_string(),
-	);
+	Indexing.insert("enabled".to_string(), Config.Indexing.Enabled.to_string());
 
 	Indexing.insert(
 		"max_file_size_mb".to_string(),
-
 		Config.Indexing.MaxFileSizeMb.to_string(),
 	);
 
-	Indexing.insert(
-		"file_types".to_string(),
-
-		Config.Indexing.FileTypes.join(","),
-	);
+	Indexing
+		.insert("file_types".to_string(), Config.Indexing.FileTypes.join(","));
 
 	Indexing.insert(
 		"update_interval_minutes".to_string(),
-
 		Config.Indexing.UpdateIntervalMinutes.to_string(),
 	);
 
 	Indexing.insert(
 		"index_directory".to_string(),
-
 		Config.Indexing.IndexDirectory.clone(),
 	);
 
 	Indexing.insert(
 		"max_parallel_indexing".to_string(),
-
 		Config.Indexing.MaxParallelIndexing.to_string(),
 	);
 
@@ -1933,27 +1957,21 @@ fn ConfigurationSectionUpdates(
 
 	Logging.insert(
 		"file_path".to_string(),
-
 		Config.Logging.FilePath.clone().unwrap_or_default(),
 	);
 
 	Logging.insert(
 		"console_enabled".to_string(),
-
 		Config.Logging.ConsoleEnabled.to_string(),
 	);
 
 	Logging.insert(
 		"max_file_size_mb".to_string(),
-
 		Config.Logging.MaxFileSizeMb.to_string(),
 	);
 
-	Logging.insert(
-		"max_files".to_string(),
-
-		Config.Logging.MaxFiles.to_string(),
-	);
+	Logging
+		.insert("max_files".to_string(), Config.Logging.MaxFiles.to_string());
 
 	Sections.push(("logging", Logging));
 
@@ -1961,25 +1979,21 @@ fn ConfigurationSectionUpdates(
 
 	Performance.insert(
 		"memory_limit_mb".to_string(),
-
 		Config.Performance.MemoryLimitMb.to_string(),
 	);
 
 	Performance.insert(
 		"cpu_limit_percent".to_string(),
-
 		Config.Performance.CPULimitPercent.to_string(),
 	);
 
 	Performance.insert(
 		"disk_limit_mb".to_string(),
-
 		Config.Performance.DiskLimitMb.to_string(),
 	);
 
 	Performance.insert(
 		"background_task_interval_secs".to_string(),
-
 		Config.Performance.BackgroundTaskIntervalSecs.to_string(),
 	);
 
@@ -1992,7 +2006,6 @@ fn ConfigurationSectionUpdates(
 /// `AIR_LOG_DIR`, or the configured `Logging.FilePath`, falling back to the
 /// newest daily `<prefix>.<date>` file beside a configured prefix.
 async fn ResolveLogFile() -> Option<PathBuf> {
-
 	if let Ok(File) = env::var("AIR_LOG_FILE") {
 		if !File.is_empty() {
 			let FilePath = PathBuf::from(File);
@@ -2025,14 +2038,12 @@ async fn ResolveLogFile() -> Option<PathBuf> {
 				if !FilePath.is_empty() {
 					if let Ok(Expanded) =
 						ConfigurationManager::ExpandPath(&FilePath)
-
 					{
 						if Expanded.exists() {
 							return Some(Expanded);
 						}
 
 						if let Some(Newest) = NewestLogFileForPrefix(&Expanded)
-
 						{
 							return Some(Newest);
 						}
@@ -2050,7 +2061,6 @@ async fn ResolveLogFile() -> Option<PathBuf> {
 /// Return the newest daily log file beside `FilePath` whose name starts with
 /// its file name.
 fn NewestLogFileForPrefix(FilePath:&Path) -> Option<PathBuf> {
-
 	let Directory = FilePath.parent()?;
 
 	let Prefix = FilePath.file_name()?.to_string_lossy().to_string();
@@ -2063,7 +2073,6 @@ fn NewestLogFileForPrefix(FilePath:&Path) -> Option<PathBuf> {
 /// When `Prefix` is `Some`, only files whose name starts with it are
 /// considered; otherwise only files whose name contains `.log` are.
 fn NewestLogFile(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
-
 	let Entries = std::fs::read_dir(Directory).ok()?;
 
 	let mut Newest:Option<(std::time::SystemTime, PathBuf)> = None;
@@ -2101,12 +2110,7 @@ fn NewestLogFile(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
 			.and_then(|Metadata| Metadata.modified().ok())
 			.unwrap_or(std::time::UNIX_EPOCH);
 
-		if Newest
-			.as_ref()
-			.map(|(Time, _)| Modified > *Time)
-			.unwrap_or(true)
-
-		{
+		if Newest.as_ref().map(|(Time, _)| Modified > *Time).unwrap_or(true) {
 			Newest = Some((Modified, FilePath));
 		}
 	}
@@ -2122,7 +2126,6 @@ fn LogLineMatches(
 
 	ServiceFilter:Option<&str>,
 ) -> bool {
-
 	let Lower = Line.to_ascii_lowercase();
 
 	if let Some(Pattern) = PatternFilter {
@@ -2150,7 +2153,6 @@ async fn PrintLogTail(
 
 	ServiceFilter:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Content = tokio::fs::read_to_string(FilePath).await.map_err(|e| {
 		format!("Failed to read log file '{}': {}", FilePath.display(), e)
 	})?;
@@ -2176,7 +2178,6 @@ async fn FollowLogFile(
 
 	ServiceFilter:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 	let mut File = tokio::fs::File::open(FilePath).await.map_err(|e| {
@@ -2238,7 +2239,6 @@ async fn FollowLogFile(
 
 /// Resolve a `host:port` or `[IPv6]:port` bind address to a socket address.
 fn ResolveBindAddress(Address:&str) -> Result<SocketAddr, String> {
-
 	if let Ok(Parsed) = Address.parse::<SocketAddr>() {
 		return Ok(Parsed);
 	}
@@ -2250,11 +2250,7 @@ fn ResolveBindAddress(Address:&str) -> Result<SocketAddr, String> {
 		.map_err(|e| format!("Invalid bind address '{}': {}", Address, e))?;
 
 	Addresses.next().ok_or_else(|| {
-		format!(
-			"Bind address '{}' resolved to no socket address",
-
-			Address
-		)
+		format!("Bind address '{}' resolved to no socket address", Address)
 	})
 }
 
@@ -2273,7 +2269,6 @@ fn ResolveBindAddress(Address:&str) -> Result<SocketAddr, String> {
 /// - Add rate limit checks for commands
 /// - Implement command permission checks
 fn ValidateCommand(cmd:&Command) -> Result<(), String> {
-
 	match cmd {
 		Command::Status { service, .. } => {
 			if let Some(Service) = service.as_ref() {
@@ -2299,12 +2294,10 @@ fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 /// Returns an error string when the address cannot be parsed, the connection
 /// fails or the attempt exceeds 5 seconds.
 async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
-
 	let address = format!("http://{}", DefaultBindAddress);
 
 	match tokio::time::timeout(
 		Duration::from_secs(5),
-
 		AirServiceProvider::new(address),
 	)
 	.await
@@ -2316,7 +2309,6 @@ async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
 		Err(_) => {
 			Err(format!(
 				"Timed out connecting to daemon at {}",
-
 				DefaultBindAddress
 			))
 		},
@@ -2338,7 +2330,6 @@ async fn AttemptDaemonConnectionWithRetry(
 
 	initial_delay_ms:u64,
 ) -> Result<(), String> {
-
 	use tokio::{
 		net::TcpStream,
 		time::{Duration, timeout},
@@ -2353,11 +2344,8 @@ async fn AttemptDaemonConnectionWithRetry(
 
 		dev_log!(
 			"lifecycle",
-
 			"[DaemonConnection] Attempt {} of {}",
-
 			attempt,
-
 			max_retries + 1
 		);
 
@@ -2371,9 +2359,7 @@ async fn AttemptDaemonConnectionWithRetry(
 			Ok(Ok(_stream)) => {
 				dev_log!(
 					"lifecycle",
-
 					"[DaemonConnection] Connected successfully on attempt {}",
-
 					attempt
 				);
 
@@ -2383,11 +2369,8 @@ async fn AttemptDaemonConnectionWithRetry(
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"[DaemonConnection] Attempt {} failed: {}",
-
 					attempt,
-
 					e
 				);
 			},
@@ -2395,9 +2378,7 @@ async fn AttemptDaemonConnectionWithRetry(
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"[DaemonConnection] Attempt {} timed out",
-
 					attempt
 				);
 			},
@@ -2411,9 +2392,7 @@ async fn AttemptDaemonConnectionWithRetry(
 		// Exponential backoff: wait before next retry
 		dev_log!(
 			"lifecycle",
-
 			"[DaemonConnection] Waiting {}ms before retry...",
-
 			delay_ms
 		);
 
@@ -2428,7 +2407,6 @@ async fn AttemptDaemonConnectionWithRetry(
 /// Attempt to connect to the running daemon with 3 retries and a 500 ms
 /// initial delay.
 async fn AttemptDaemonConnection() -> Result<(), String> {
-
 	// Default: 3 retries with 500ms initial delay
 	AttemptDaemonConnectionWithRetry(3, 500).await
 }
@@ -2446,7 +2424,6 @@ async fn AttemptDaemonConnection() -> Result<(), String> {
 /// - Add histogram quantiles (p50, p95, p99)
 /// - Support both Prometheus and OpenMetrics formats
 fn HandleMetricsRequest() -> String {
-
 	// Defensive: Use a timeout to prevent metrics export from blocking
 	let _timeout_duration = std::time::Duration::from_millis(100);
 
@@ -2464,7 +2441,6 @@ fn HandleMetricsRequest() -> String {
 			if metrics_text.len() > 10_000_000 {
 				dev_log!(
 					"metrics",
-
 					"error: [Metrics] Exported metrics unreasonably large \
 					 (size: {} bytes)",
 					metrics_text.len()
@@ -2479,9 +2455,7 @@ fn HandleMetricsRequest() -> String {
 		Ok(Err(e)) => {
 			dev_log!(
 				"metrics",
-
 				"error: [Metrics] Failed to export metrics: {}",
-
 				e
 			);
 
@@ -2526,7 +2500,6 @@ fn HandleMetricsRequest() -> String {
 /// - Add pre-flight environment checks
 /// - Implement feature flag system
 async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-
 	// -------------------------------------------------------------------------
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry so any
 	// boot error captured from this point lands in the project. No-op in
@@ -2547,29 +2520,21 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Version: {} ({})",
-
 		env!("CARGO_PKG_VERSION"),
-
 		env!("CARGO_PKG_NAME")
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Build: {}",
-
 		env::var("BUILD_TIMESTAMP").unwrap_or_else(|_| "unknown".to_string())
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Target: {}-{}",
-
 		std::env::consts::OS,
-
 		std::env::consts::ARCH
 	);
 
@@ -2582,9 +2547,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Environment validation failed: {}",
-
 				e
 			);
 
@@ -2606,9 +2569,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize metrics: {}",
-
 				e
 			);
 
@@ -2618,7 +2579,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Observability] Metrics system initialized"
 			);
 		},
@@ -2629,9 +2589,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize tracing: {}",
-
 				e
 			);
 
@@ -2641,7 +2599,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Observability] Tracing system initialized"
 			);
 		},
@@ -2649,7 +2606,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Observability] Observability systems initialized"
 	);
 
@@ -2668,7 +2624,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
-
 						"[Boot] CLI command completed successfully"
 					);
 
@@ -2707,15 +2662,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to create configuration manager: {}",
-
 				e
 			);
 
 			return Err(format!(
 				"Configuration manager initialization failed: {}",
-
 				e
 			)
 			.into());
@@ -2725,10 +2677,8 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
 		LibraryAir::Configuration::AirConfiguration::Struct,
-
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
-
 		config_manager.LoadConfiguration(),
 	)
 	.await
@@ -2736,7 +2686,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(config)) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Configuration] Configuration loaded successfully"
 			);
 
@@ -2746,9 +2695,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to load configuration: {}",
-
 				e
 			);
 
@@ -2776,9 +2723,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to create daemon manager: {}",
-
 				e
 			);
 
@@ -2791,7 +2736,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Acquire daemon lock to ensure single instance with timeout
 	match tokio::time::timeout(
 		Duration::from_secs(5),
-
 		daemon_manager.AcquireLock(),
 	)
 	.await
@@ -2799,7 +2743,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(_)) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Daemon] Daemon lock acquired successfully"
 			);
 		},
@@ -2807,15 +2750,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to acquire daemon lock: {}",
-
 				e
 			);
 
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Another instance may already be running"
 			);
 
@@ -2825,7 +2765,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Daemon lock acquisition timed out"
 			);
 
@@ -2850,10 +2789,8 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let AppState:std::sync::Arc<
 		LibraryAir::ApplicationState::ApplicationState::Struct,
-
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
-
 		LibraryAir::ApplicationState::ApplicationState::Struct::New(
 			configuration.clone(),
 		),
@@ -2863,7 +2800,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(state)) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [State] Application state initialized"
 			);
 
@@ -2873,9 +2809,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize application state: {}",
-
 				e
 			);
 
@@ -2884,7 +2818,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 			return Err(format!(
 				"Application state initialization failed: {}",
-
 				e
 			)
 			.into());
@@ -2893,7 +2826,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Application state initialization timed out"
 			);
 
@@ -2916,7 +2848,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let auth_service:std::sync::Arc<AuthenticationService> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			AuthenticationService::New(AppState.clone()),
 		)
 		.await
@@ -2926,7 +2857,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize authentication \
 					 service: {}",
 					e
@@ -2934,7 +2864,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				return Err(format!(
 					"Authentication service initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -2943,7 +2872,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Authentication service initialization \
 					 timed out"
 				);
@@ -2957,7 +2885,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let update_manager:std::sync::Arc<UpdateManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			UpdateManager::new(AppState.clone()),
 		)
 		.await
@@ -2967,15 +2894,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize update manager: {}",
-
 					e
 				);
 
 				return Err(format!(
 					"Update manager initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -2984,7 +2908,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Update manager initialization timed out"
 				);
 
@@ -2995,7 +2918,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let download_manager:std::sync::Arc<DownloadManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			DownloadManager::new(AppState.clone()),
 		)
 		.await
@@ -3005,15 +2927,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize download manager: {}",
-
 					e
 				);
 
 				return Err(format!(
 					"Download manager initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -3022,7 +2941,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Download manager initialization timed out"
 				);
 
@@ -3032,7 +2950,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let file_indexer:std::sync::Arc<FileIndexer> = match tokio::time::timeout(
 		Duration::from_secs(10),
-
 		FileIndexer::New(AppState.clone()),
 	)
 	.await
@@ -3042,9 +2959,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize file indexer: {}",
-
 				e
 			);
 
@@ -3056,7 +2971,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] File indexer initialization timed out"
 			);
 
@@ -3066,7 +2980,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Services] All core services initialized successfully"
 	);
 
@@ -3078,22 +2991,16 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Register each service with validation
 	let service_registrations = vec![
 		("authentication", HealthCheckLevel::Functional),
-
 		("updates", HealthCheckLevel::Functional),
-
 		("downloader", HealthCheckLevel::Functional),
-
 		("indexing", HealthCheckLevel::Functional),
-
 		("grpc", HealthCheckLevel::Responsive),
-
 		("connections", HealthCheckLevel::Alive),
 	];
 
 	for (service_name, level) in service_registrations {
 		match tokio::time::timeout(
 			Duration::from_secs(5),
-
 			health_manager.RegisterService(service_name.to_string(), level),
 		)
 		.await
@@ -3103,9 +3010,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Ok(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"[Boot] [Health] Registered service: {}",
-
 							service_name
 						);
 					},
@@ -3113,11 +3018,8 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] Failed to register service {}: {}",
-
 							service_name,
-
 							e
 						);
 
@@ -3130,9 +3032,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [Boot] Service registration timed out: {}",
-
 					service_name
 				);
 			},
@@ -3141,7 +3041,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Health] Service health monitoring configured"
 	);
 
@@ -3161,9 +3060,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(parsed) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Vine] Using bind address: {}",
-
 				parsed
 			);
 
@@ -3173,11 +3070,8 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Invalid bind address '{}': {}",
-
 				ConfiguredBindAddress,
-
 				e
 			);
 
@@ -3196,15 +3090,11 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	if let Err(Error) =
 		::Vine::Route::Assert_Bind(bind_addr, "Air", &RoutePolicy)
-
 	{
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Vine] Route policy refused bind address {}: {}",
-
 			bind_addr,
-
 			Error
 		);
 
@@ -3213,9 +3103,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Vine] Configuring gRPC server on {}",
-
 		bind_addr
 	);
 
@@ -3237,22 +3125,16 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Vine] Session authentication enabled; TLS={}",
-
 		::Vine::Security::TLSEnabled()
 	);
 
 	// Create gRPC service implementation with all dependencies
 	let vine_service = AirVinegRPCService::new(
 		AppState.clone(),
-
 		auth_service.clone(),
-
 		update_manager.clone(),
-
 		download_manager.clone(),
-
 		file_indexer.clone(),
 	);
 
@@ -3262,7 +3144,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Spawn the tonic gRPC server with panic handling
 	let server_handle:tokio::task::JoinHandle<
 		Result<(), Box<dyn std::error::Error + Send + Sync>>,
-
 	> = tokio::spawn(async move {
 		dev_log!("lifecycle", "[Vine] Starting gRPC server on {}", bind_addr);
 
@@ -3278,7 +3159,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
-
 					"[Vine] Shutdown signal received, stopping server..."
 				);
 			})
@@ -3332,7 +3212,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ConnectionMonitor] Failed to update \
 							 resource usage: {}",
 							e
@@ -3363,7 +3242,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ConnectionMonitor] Failed to cleanup \
 							 stale connections: {}",
 							e
@@ -3379,9 +3257,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ConnectionMonitor] Health check failed: {}",
-
 							e
 						);
 
@@ -3395,9 +3271,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
-
 					"[ConnectionMonitor] Active connections: {}",
-
 					AppState.GetActiveConnectionCount().await
 				);
 			}
@@ -3409,9 +3283,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] Failed to register connection monitor: {}",
-
 				e
 			);
 
@@ -3446,11 +3318,9 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 						Err(e) => {
 							dev_log!(
 								"lifecycle",
-
 								"warn: [HealthMonitor] Health check failed \
 								 for {}: {}",
 								service,
-
 								e
 							);
 						},
@@ -3464,9 +3334,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 				dev_log!(
 					"lifecycle",
-
 					"[HealthMonitor] Overall health: {:?}",
-
 					overall_health
 				);
 			}
@@ -3478,9 +3346,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] Failed to register health monitor: {}",
-
 				e
 			);
 
@@ -3516,9 +3382,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Runtime] Listening on {} for Mountain connections",
-
 		bind_addr
 	);
 
@@ -3551,9 +3415,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Ok(Err(e))) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server stopped with error: {}",
-
 				e
 			);
 		},
@@ -3561,9 +3423,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server task panicked: {:?}",
-
 				e
 			);
 		},
@@ -3571,7 +3431,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server shutdown timed out"
 			);
 		},
@@ -3597,7 +3456,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] Background tasks stop timed out or failed"
 			);
 		},
@@ -3643,9 +3501,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Success rate: {:.2}%",
-
 		metrics_data.SuccessRate()
 	);
 
@@ -3661,19 +3517,14 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Overall: {:.2}%",
-
 		health_stats.OverallHealthPercentage()
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Healthy services: {}/{}",
-
 		health_stats.HealthyServices,
-
 		health_stats.TotalServices
 	);
 
@@ -3686,9 +3537,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] Failed to release daemon lock: {}",
-
 				e
 			);
 		},
@@ -3722,15 +3571,11 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 /// - Verify required executables exist
 /// - Validate system resources (CPU, RAM)
 async fn ValidateEnvironment() -> Result<(), String> {
-
 	// Validate OS and architecture
 	dev_log!(
 		"lifecycle",
-
 		"[Environment] OS: {}, Arch: {}",
-
 		std::env::consts::OS,
-
 		std::env::consts::ARCH
 	);
 
@@ -3755,7 +3600,6 @@ async fn ValidateEnvironment() -> Result<(), String> {
 	if std::fs::write(&lock_path, b"test").is_err() {
 		return Err(format!(
 			"Cannot write to temporary directory {}",
-
 			lock_path.display()
 		));
 	}
@@ -3770,7 +3614,6 @@ async fn ValidateEnvironment() -> Result<(), String> {
 /// Performs no checks: it logs that the configuration passed basic validation
 /// and returns `Ok(())`.
 fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
-
 	// No checks are performed; log only.
 	dev_log!("lifecycle", "[Config] Configuration passed basic validation");
 
@@ -3780,6 +3623,5 @@ fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
 /// Entry point: runs `RunDaemon` on the Tokio runtime and propagates its error.
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-
 	RunDaemon().await
 }

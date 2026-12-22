@@ -19,7 +19,6 @@ use serde::{Deserialize, Serialize};
 /// Span status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-
 	/// Span was created but has not started running.
 	Started,
 

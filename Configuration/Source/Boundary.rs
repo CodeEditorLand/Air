@@ -28,30 +28,25 @@ pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
 
 /// Line-numbered hits of a forbidden token in code lines.
 pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-
 	Common::Boundary::Scan_Text(Text)
 }
 
 /// Forbidden dependency names declared in a Cargo manifest.
 pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-
 	Common::Boundary::Deps_Of(Manifest)
 }
 
 /// `pub use` facade lines found in product source, line-numbered.
 pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-
 	Common::Boundary::Facades_Of(Text)
 }
 
 /// Builds the boundary report for `AirRoot`.
 pub fn Report(AirRoot:&Path) -> Result<Summary, String> {
-
 	Common::Boundary::Report_With(AirRoot, true)
 }
 
 /// Hard boundary gate: returns the exact counts when green, refuses otherwise.
 pub fn Check(AirRoot:&Path) -> Result<String, String> {
-
 	Common::Boundary::Check_Named(AirRoot, "air", true)
 }

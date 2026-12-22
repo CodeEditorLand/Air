@@ -19,7 +19,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Applies the update package at `update_path` and tags it with
 	/// `version` for the daemon's bookkeeping.
 	///
@@ -37,9 +36,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] ApplyUpdate (request_id: {})",
-
 			RequestID
 		);
 

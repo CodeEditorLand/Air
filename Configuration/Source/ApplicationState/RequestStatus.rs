@@ -17,7 +17,6 @@ use crate::ApplicationState::RequestState::Enum as RequestState;
 /// Status record for a tracked request.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Identifier of the request.
 	pub RequestID:String,
 

@@ -44,7 +44,6 @@ mod Test {
 			.expect("Status must parse")
 			.Verb)
 		.expect("Run must map Status")
-
 		{
 			Outcome::Command(Command::Status { service, verbose, json }) => {
 				assert!(verbose);
@@ -65,23 +64,16 @@ mod Test {
 	fn test_parse_config_set() {
 		match Run(Root::Struct::try_parse_from([
 			"Air",
-
 			"Config",
-
 			"Set",
-
 			"--Key",
-
 			"grpc.bind_address",
-
 			"--Value",
-
 			"[::1]:50053",
 		])
 		.expect("Config Set must parse")
 		.Verb)
 		.expect("Run must map Config Set")
-
 		{
 			Outcome::Command(Command::Config(ConfigCommand::Set {
 				key,
@@ -103,21 +95,15 @@ mod Test {
 	fn test_parse_start() {
 		match Run(Root::Struct::try_parse_from([
 			"Air",
-
 			"Start",
-
 			"--Config",
-
 			"air.toml",
-
 			"--Bind",
-
 			"[::1]:50053",
 		])
 		.expect("Start must parse")
 		.Verb)
 		.expect("Run must map Start")
-
 		{
 			Outcome::Daemon { Config, Bind } => {
 				assert_eq!(Config.as_deref(), Some("air.toml"));
@@ -136,7 +122,6 @@ mod Test {
 	fn test_lowercase_verb_is_refused() {
 		assert!(
 			Root::Struct::try_parse_from(["Air", "status"]).is_err(),
-
 			"a lowercase verb must not parse"
 		);
 	}

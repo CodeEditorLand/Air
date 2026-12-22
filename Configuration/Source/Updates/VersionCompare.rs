@@ -28,7 +28,6 @@
 /// sequences (and any `-pre-release` suffixes) are equal; segments that do not
 /// parse as `u32` are dropped.
 pub fn CompareVersions(v1:&str, v2:&str) -> i32 {
-
 	let (v1_core, v1_pre) = Split(Version(v1));
 
 	let (v2_core, v2_pre) = Split(Version(v2));
@@ -62,7 +61,6 @@ pub fn CompareVersions(v1:&str, v2:&str) -> i32 {
 
 /// Strip `+build` metadata and return the version text.
 fn Version(Text:&str) -> &str {
-
 	match Text.find('+') {
 		Some(At) => &Text[..At],
 
@@ -72,7 +70,6 @@ fn Version(Text:&str) -> &str {
 
 /// Split a version into its numeric core and optional pre-release suffix.
 fn Split(Text:&str) -> (&str, Option<&str>) {
-
 	match Text.find('-') {
 		Some(At) => (&Text[..At], Some(&Text[At + 1..])),
 
@@ -82,7 +79,6 @@ fn Split(Text:&str) -> (&str, Option<&str>) {
 
 /// Compare two optional pre-release suffixes per SemVer.
 fn ComparePreRelease(v1:&Option<&str>, v2:&Option<&str>) -> i32 {
-
 	match (v1, v2) {
 		(None, None) => 0,
 

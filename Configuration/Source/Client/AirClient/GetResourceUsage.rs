@@ -22,7 +22,6 @@ use crate::{
 };
 
 impl AirClient {
-
 	/// Gets daemon resource-usage stats.
 	///
 	/// # Errors
@@ -54,15 +53,12 @@ impl AirClient {
 				if !Response.error.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Get resource usage daemon error: {}",
-
 						Response.error
 					);
 
 					return Err(AirError::Network(format!(
 						"Get resource usage daemon error: {}",
-
 						Response.error
 					)));
 				}
@@ -82,15 +78,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get resource usage RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get resource usage RPC error: {}",
-
 					Status
 				)))
 			},

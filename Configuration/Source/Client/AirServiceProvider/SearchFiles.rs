@@ -21,7 +21,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Searches for `query` under `path`. `max_results` of `0` selects the
 	/// daemon's `MaxSearchResultsDefault` (100), and values above 1000 are
 	/// capped.
@@ -42,11 +41,8 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] SearchFiles (request_id: {}, query: {})",
-
 			RequestID,
-
 			query
 		);
 

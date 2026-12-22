@@ -62,13 +62,11 @@ pub async fn IndexFileInternal(
 
 	_patterns:&[String],
 ) -> Result<(FileMetadata, Vec<SymbolInfo>)> {
-
 	let start_time = Instant::now();
 
 	// Get file metadata with error handling
 	let metadata = A!(FileSystem(
 		std::fs::metadata(file_path),
-
 		"Failed to get file metadata"
 	))?;
 
@@ -84,7 +82,6 @@ pub async fn IndexFileInternal(
 	if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024 {
 		return Err(AirError::FileSystem(format!(
 			"File size {} exceeds limit {} MB",
-
 			file_size, config.MaxFileSizeMb
 		)));
 	}
@@ -92,14 +89,12 @@ pub async fn IndexFileInternal(
 	// File read with timeout protection
 	let content = tokio::time::timeout(
 		Duration::from_secs(30),
-
 		tokio::fs::read(file_path),
 	)
 	.await
 	.map_err(|_| {
 		AirError::FileSystem(format!(
 			"Timeout reading file: {} (30s limit)",
-
 			file_path.display()
 		))
 	})?
@@ -140,13 +135,9 @@ pub async fn IndexFileInternal(
 
 	dev_log!(
 		"indexing",
-
 		"indexed {} in {}ms ({} symbols)",
-
 		file_path.display(),
-
 		start_time.elapsed().as_millis(),
-
 		symbols.len()
 	);
 
@@ -165,7 +156,6 @@ pub async fn IndexFileInternal(
 			size:file_size,
 			symbol_count:symbols.len() as u32,
 		},
-
 		symbols,
 	))
 }
@@ -173,7 +163,6 @@ pub async fn IndexFileInternal(
 /// Return whether the file's metadata can be read and the file opened for
 /// reading.
 pub async fn ValidateFileAccess(file_path:&PathBuf) -> bool {
-
 	tokio::task::spawn_blocking({
 		let file_path = file_path.to_path_buf();
 
@@ -195,7 +184,6 @@ pub async fn ValidateFileAccess(file_path:&PathBuf) -> bool {
 
 /// Return the lowercase hex SHA-256 digest of `content`.
 pub fn CalculateChecksum(content:&[u8]) -> String {
-
 	// sha2 0.11 moved `Digest::finalize()` to `hybrid_array::Array`, which has
 	// no `LowerHex` impl (the old `GenericArray` did). `hex::encode` over the
 	// byte output is the drop-in replacement - same lowercase hex string,
@@ -213,7 +201,6 @@ pub fn CalculateChecksum(content:&[u8]) -> String {
 /// file on Unix.
 #[cfg(unix)]
 pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
-
 	use std::os::unix::fs::PermissionsExt;
 
 	let mode = metadata.permissions().mode();
@@ -249,7 +236,6 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 /// Return `--------` on non-Unix systems.
 #[cfg(not(unix))]
 pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
-
 	"--------".to_string()
 }
 
@@ -260,7 +246,6 @@ pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
 /// Returns `AirError::FileSystem` when metadata or modification time cannot
 /// be read.
 pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
-
 	let metadata = std::fs::metadata(file_path).map_err(|e| {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
@@ -269,7 +254,6 @@ pub async fn ScanFileMetadata(file_path:&PathBuf) -> Result<FileMetadata> {
 		metadata.modified().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get modification time: {}",
-
 				e
 			))
 		})?,
@@ -302,7 +286,6 @@ pub fn FileModifiedSince(
 
 	last_indexed:chrono::DateTime<chrono::Utc>,
 ) -> Result<bool> {
-
 	let metadata = std::fs::metadata(file_path).map_err(|e| {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
@@ -311,7 +294,6 @@ pub fn FileModifiedSince(
 		|e| {
 			AirError::FileSystem(format!(
 				"Failed to get modification time: {}",
-
 				e
 			))
 		},
@@ -325,7 +307,6 @@ pub fn FileModifiedSince(
 /// Returns `AirError::FileSystem` when metadata cannot be read, or the
 /// blocking task's join error.
 pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
-
 	tokio::task::spawn_blocking({
 		let file_path = file_path.to_path_buf();
 
@@ -333,7 +314,6 @@ pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
 			let metadata = std::fs::metadata(&file_path).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get file metadata: {}",
-
 					e
 				))
 			})?;
@@ -347,17 +327,11 @@ pub async fn GetFileSize(file_path:&PathBuf) -> Result<u64> {
 /// Return whether the MIME type starts with `text/` or names JSON, XML,
 /// YAML or TOML, or a language was detected.
 pub fn IsTextFile(metadata:&FileMetadata) -> bool {
-
 	metadata.mime_type.starts_with("text/")
-
 		|| metadata.mime_type.contains("json")
-
 		|| metadata.mime_type.contains("xml")
-
 		|| metadata.mime_type.contains("yaml")
-
 		|| metadata.mime_type.contains("toml")
-
 		|| metadata.language.is_some()
 }
 
@@ -365,9 +339,7 @@ pub fn IsTextFile(metadata:&FileMetadata) -> bool {
 /// `application/octet-stream`, `application/zip`, `application/x-tar`,
 /// `application/x-gzip` or `application/x-bzip2`.
 pub fn IsBinaryFile(metadata:&FileMetadata) -> bool {
-
 	!IsTextFile(metadata)
-
 		|| metadata.mime_type == "application/octet-stream"
 		|| metadata.mime_type == "application/zip"
 		|| metadata.mime_type == "application/x-tar"

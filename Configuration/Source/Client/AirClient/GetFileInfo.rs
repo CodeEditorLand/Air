@@ -23,7 +23,6 @@ use crate::{
 };
 
 impl AirClient {
-
 	/// Gets extended file information for `path`.
 	///
 	/// # Errors
@@ -57,26 +56,20 @@ impl AirClient {
 				if !Response.error.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Get file info daemon error: {}",
-
 						Response.error
 					);
 
 					return Err(AirError::Network(format!(
 						"Get file info daemon error: {}",
-
 						Response.error
 					)));
 				}
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] File info retrieved for: {} (exists: {})",
-
 					PathDisplay,
-
 					Response.exists
 				);
 
@@ -92,15 +85,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get file info RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get file info RPC error: {}",
-
 					Status
 				)))
 			},

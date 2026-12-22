@@ -28,7 +28,6 @@ use anyhow::Result;
 /// Returns the Mist DNS port (`Mist::Port()`) with the `MistDNS` feature,
 /// otherwise `0`.
 pub fn DNSPort() -> u16 {
-
 	#[cfg(feature = "MistDNS")]
 	{
 		return Mist::Port();
@@ -69,7 +68,6 @@ pub fn DNSPort() -> u16 {
 /// }
 /// ```
 pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
-
 	#[cfg(feature = "MistDNS")]
 	{
 		if Mist::Enabled() {
@@ -110,7 +108,6 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// }
 /// ```
 pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
-
 	SecuredClientBuilder(dns_port)?
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
@@ -146,7 +143,6 @@ pub fn SecuredClientWithTimeout(
 
 	timeout:Duration,
 ) -> Result<reqwest::Client> {
-
 	SecuredClientBuilder(dns_port)?
 		.timeout(timeout)
 		.build()
@@ -173,7 +169,6 @@ mod Test {
 	fn test_secured_client_builder_creation() {
 		assert!(
 			SecuredClientBuilder(15354).is_ok(),
-
 			"ClientBuilder creation should succeed"
 		);
 	}

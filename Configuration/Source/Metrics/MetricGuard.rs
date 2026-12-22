@@ -22,7 +22,6 @@ use crate::dev_log;
 
 /// Counter with a ceiling that resets to zero on overflow.
 pub(crate) struct MetricGuard {
-
 	/// Current counter value.
 	pub(crate) current:u64,
 
@@ -31,7 +30,6 @@ pub(crate) struct MetricGuard {
 }
 
 impl MetricGuard {
-
 	/// Create a guard with `current` and ceiling `max`.
 	pub(crate) fn new(current:u64, max:u64) -> Self { Self { current, max } }
 
@@ -47,7 +45,6 @@ impl MetricGuard {
 		} else {
 			dev_log!(
 				"metrics",
-
 				"warn: [Metrics] Metric overflow detected, wrapping around"
 			);
 

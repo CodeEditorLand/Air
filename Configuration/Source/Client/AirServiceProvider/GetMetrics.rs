@@ -20,7 +20,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Fetches daemon metrics. `metric_type` of `None` requests all
 	/// counters; the daemon recognizes `""`, `"performance"` and `"requests"`.
 	///
@@ -36,9 +35,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetMetrics (request_id: {})",
-
 			RequestID
 		);
 

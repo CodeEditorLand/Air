@@ -26,7 +26,6 @@ use crate::{Result, dev_log};
 /// Structured log entry for validation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StructuredLogEntry {
-
 	/// Event time as a UNIX epoch value; the unit is not checked.
 	pub Timestamp:u64,
 
@@ -60,7 +59,6 @@ pub struct StructuredLogEntry {
 }
 
 impl StructuredLogEntry {
-
 	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
 	/// `Message` longer than 10000 bytes.
 	///
@@ -78,7 +76,6 @@ impl StructuredLogEntry {
 
 		if !["TRACE", "DEBUG", "INFO", "WARN", "ERROR"]
 			.contains(&self.Level.as_str())
-
 		{
 			return Err(format!("invalid log level: {}", self.Level).into());
 		}

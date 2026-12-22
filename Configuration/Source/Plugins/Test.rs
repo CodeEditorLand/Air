@@ -117,7 +117,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Running
 		);
 
@@ -125,7 +124,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Loaded
 		);
 	}
@@ -152,11 +150,8 @@ mod Test {
 		assert!(
 			PluginMessage::new(
 				"sender".to_string(),
-
 				"receiver".to_string(),
-
 				"action".to_string(),
-
 				serde_json::json!({}),
 			)
 			.validate()

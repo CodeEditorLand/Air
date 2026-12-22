@@ -30,7 +30,6 @@ use serde_json::{Value as JSONValue, json};
 /// Indexing, Logging, Performance) with their types, enums, ranges and
 /// formats, and requires `SchemaVersion` and `Profile`.
 pub fn GenerateSchema() -> JSONValue {
-
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",
 		"description": "Configuration schema for Air daemon",
@@ -213,7 +212,6 @@ pub fn Validate(
 
 	instance:&JSONValue,
 ) -> Result<(), Vec<String>> {
-
 	let mut Errors = Vec::new();
 
 	ValidateInto(schema, instance, "$".to_string(), &mut Errors);
@@ -231,7 +229,6 @@ fn ValidateInto(
 
 	errors:&mut Vec<String>,
 ) {
-
 	let Some(Object) = schema.as_object() else {
 		return;
 	};
@@ -259,9 +256,7 @@ fn ValidateInto(
 		if !Allowed.iter().any(|Each| Each == instance) {
 			errors.push(format!(
 				"{}: value is not one of {}",
-
 				path,
-
 				JSONValue::Array(Allowed.clone())
 			));
 		}
@@ -274,7 +269,6 @@ fn ValidateInto(
 					if !Re.is_match(Text) {
 						errors.push(format!(
 							"{}: '{}' does not match pattern {}",
-
 							path, Text, Pattern
 						));
 					}
@@ -283,7 +277,6 @@ fn ValidateInto(
 				Err(e) => {
 					errors.push(format!(
 						"{}: invalid schema pattern {}: {}",
-
 						path, Pattern, e
 					));
 				},
@@ -296,7 +289,6 @@ fn ValidateInto(
 			if Number < Minimum {
 				errors.push(format!(
 					"{}: {} is below minimum {}",
-
 					path, Number, Minimum
 				));
 			}
@@ -308,7 +300,6 @@ fn ValidateInto(
 			if Number > Maximum {
 				errors.push(format!(
 					"{}: {} is above maximum {}",
-
 					path, Number, Maximum
 				));
 			}
@@ -317,18 +308,15 @@ fn ValidateInto(
 
 	if let Some("hostname-port") =
 		Object.get("format").and_then(JSONValue::as_str)
-
 	{
 		if let Some(Text) = instance.as_str() {
 			if !Text
 				.rsplit_once(':')
 				.map(|(Host, Port)| {
 					!Host.is_empty()
-
 						&& Port.parse::<u16>().map(|P| P > 0).unwrap_or(false)
 				})
 				.unwrap_or(false)
-
 			{
 				errors.push(format!("{}: '{}' is not a host:port", path, Text));
 			}
@@ -336,14 +324,12 @@ fn ValidateInto(
 	}
 
 	if let Some(Required) = Object.get("required").and_then(JSONValue::as_array)
-
 	{
 		if let Some(Map) = instance.as_object() {
 			for Name in Required.iter().filter_map(JSONValue::as_str) {
 				if !Map.contains_key(Name) {
 					errors.push(format!(
 						"{}: missing required property '{}'",
-
 						path, Name
 					));
 				}
@@ -353,7 +339,6 @@ fn ValidateInto(
 
 	if let (Some(Properties), Some(Map)) = (
 		Object.get("properties").and_then(JSONValue::as_object),
-
 		instance.as_object(),
 	) {
 		for (Name, Sub) in Properties {
@@ -365,7 +350,6 @@ fn ValidateInto(
 
 	if let (Some(Items), Some(Array)) =
 		(Object.get("items"), instance.as_array())
-
 	{
 		for (Index, Value) in Array.iter().enumerate() {
 			ValidateInto(Items, Value, format!("{}[{}]", path, Index), errors);
@@ -375,7 +359,6 @@ fn ValidateInto(
 
 /// Report whether `instance` has the JSON type named `Name`.
 fn TypeMatches(Name:&str, instance:&JSONValue) -> bool {
-
 	match Name {
 		"object" => instance.is_object(),
 
@@ -389,9 +372,7 @@ fn TypeMatches(Name:&str, instance:&JSONValue) -> bool {
 
 		"integer" => {
 			instance.is_i64()
-
 				|| instance.is_u64()
-
 				|| instance.as_f64().map(|F| F.fract() == 0.0).unwrap_or(false)
 		},
 

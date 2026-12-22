@@ -29,7 +29,6 @@ use crate::{AirError, Result};
 /// Sampling configuration for trace generation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SamplingConfig {
-
 	/// Sample rate (0.0 to 1.0) - fraction of traces to collect.
 	pub sample_rate:f64,
 
@@ -44,7 +43,6 @@ pub struct SamplingConfig {
 }
 
 impl Default for SamplingConfig {
-
 	fn default() -> Self {
 		Self {
 			critical_sample_rate:1.0,
@@ -59,7 +57,6 @@ impl Default for SamplingConfig {
 }
 
 impl SamplingConfig {
-
 	/// Validate rates and limits.
 	///
 	/// # Errors

@@ -31,26 +31,22 @@
 //! - `get_configuration` serves the `grpc`, `authentication`, `updates`,
 //!   `downloader`, `indexing`, `logging` and `performance` sections as
 //!   snake_case key/value maps; an empty or unknown section returns only
-//!   `_grpc_enabled = "true"`, not all sections. `update_configuration`
-//!   accepts the same section names plus an empty string, and the delegated
+//!   `_grpc_enabled = "true"`, not all sections. `update_configuration` accepts
+//!   the same section names plus an empty string, and the delegated
 //!   `ApplicationState::UpdateConfiguration` validates, persists and swaps the
 //!   live configuration.
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
 	ApplicationState::ConnectionType::Enum as ConnectionType,
 	dev_log,
 };
-
 // Note: Mist is available as a workspace dependency, no extern crate
 // needed
 use crate::{
@@ -106,7 +102,6 @@ use crate::{
 /// active connection metadata.
 #[derive(Clone)]
 pub struct AirVinegRPCService {
-
 	/// Shared application state.
 	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -129,7 +124,6 @@ pub struct AirVinegRPCService {
 /// Connection metadata tracked for a client connection.
 #[derive(Debug, Clone)]
 struct ConnectionMetadata {
-
 	/// Client identifier from the `client-id` header, or `unknown`.
 	pub ClientID:String,
 
@@ -151,7 +145,6 @@ struct ConnectionMetadata {
 }
 
 impl AirVinegRPCService {
-
 	/// Creates a new instance of the Air gRPC service with an empty connection
 	/// map.
 	pub fn new(
@@ -221,7 +214,6 @@ impl AirVinegRPCService {
 		// Update connection tracking
 		let _ = self.ActiveConnections.update_or_insert(
 			ConnectionID.clone(),
-
 			ConnectionMetadata {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
@@ -231,7 +223,6 @@ impl AirVinegRPCService {
 				ProtocolVersion,
 				RequestCount:0,
 			},
-
 			|_, ConnectionMetadata, _| {
 				ConnectionMetadata.LastRequestTime =
 					crate::Utility::CurrentTimestamp();
@@ -275,9 +266,7 @@ impl AirVinegRPCService {
 		if ClientVersion > crate::ProtocolVersion {
 			return Err(Status::failed_precondition(format!(
 				"Client protocol version {} is newer than server version {}",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			)));
 		}
@@ -285,11 +274,8 @@ impl AirVinegRPCService {
 		if ClientVersion < crate::ProtocolVersion {
 			dev_log!(
 				"grpc",
-
 				"warn: Client using older protocol version {} (server: {})",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			);
 		}
@@ -300,7 +286,6 @@ impl AirVinegRPCService {
 
 #[async_trait]
 impl AirService for AirVinegRPCService {
-
 	/// Handle authentication requests from Mountain
 	async fn authenticate(
 		&self,
@@ -317,11 +302,9 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Authentication request received [ID: {}] \
 			 [Connection: {}]",
 			request_id,
-
 			ConnectionID
 		);
 
@@ -332,22 +315,17 @@ impl AirService for AirVinegRPCService {
 
 		// Additional security validation
 		if RequestData.username.is_empty()
-
 			|| RequestData.password.is_empty()
-
 			|| RequestData.provider.is_empty()
-
 		{
 			let ErrorMessage = "Invalid authentication parameters".to_string();
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -378,9 +356,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -389,11 +365,9 @@ impl AirService for AirVinegRPCService {
 				// Log successful authentication
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Authentication successful for user: \
 					 {} [Connection: {}]",
 					username_for_log,
-
 					ConnectionID
 				);
 
@@ -409,11 +383,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -422,13 +394,10 @@ impl AirService for AirVinegRPCService {
 				// Log failed authentication attempt
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Authentication failed for \
 					 user: {} [Connection: {}] - {}",
 					username_for_log,
-
 					ConnectionID,
-
 					e
 				);
 
@@ -454,13 +423,10 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update check request received [ID: {}] - \
 			 Version: {}, Channel: {}",
 			request_id,
-
 			RequestData.current_version,
-
 			RequestData.channel
 		);
 
@@ -478,11 +444,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -503,20 +467,16 @@ impl AirService for AirVinegRPCService {
 		if !ValidChannels.contains(&Channel.as_str()) {
 			let ErrorMessage = format!(
 				"Invalid channel: {}. Valid values are: {}",
-
 				Channel,
-
 				ValidChannels.join(", ")
 			);
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -533,9 +493,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -543,7 +501,6 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update check successful - \
 					 Available: {}",
 					UpdateInfo.is_some()
@@ -572,11 +529,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -584,7 +539,6 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Network error during update \
 					 check: {}",
 					e
@@ -597,11 +551,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -609,9 +561,7 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update check failed: {}",
-
 					e
 				);
 
@@ -639,11 +589,8 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download request received [ID: {}] - URL: {}",
-
 			request_id,
-
 			RequestData.url
 		);
 
@@ -670,11 +617,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -697,11 +642,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -741,7 +684,6 @@ impl AirService for AirVinegRPCService {
 						Ok(_) => {
 							dev_log!(
 								"grpc",
-
 								"[AirVinegRPCService] Created destination \
 								 directory: {}",
 								parent.display()
@@ -751,7 +693,6 @@ impl AirService for AirVinegRPCService {
 						Err(e) => {
 							let error_msg = format!(
 								"Failed to create destination directory: {}",
-
 								e
 							);
 
@@ -791,13 +732,9 @@ impl AirService for AirVinegRPCService {
 		let result = self
 			.DownloadFileWithRetry(
 				&download_request_id,
-
 				RequestData.url.clone(),
-
 				DestinationPath,
-
 				RequestData.checksum,
-
 				Some(Box::new(move |progress:f32| {
 					let state = AppState.clone();
 
@@ -823,9 +760,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -833,11 +768,9 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Download completed [ID: {}] - Size: \
 					 {} bytes",
 					download_request_id,
-
 					file_info.size
 				);
 
@@ -855,11 +788,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -867,11 +798,9 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download failed [ID: {}] - \
 					 Error: {}",
 					download_request_id,
-
 					e
 				);
 
@@ -899,11 +828,8 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Index request received [ID: {}] - Path: {}",
-
 			request_id,
-
 			RequestData.path
 		);
 
@@ -922,9 +848,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -943,11 +867,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -1019,13 +941,10 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download update request received [ID: {}] - \
 			 URL: {}, Destination: {}",
 			request_id,
-
 			RequestData.url,
-
 			RequestData.destination_path
 		);
 
@@ -1042,11 +961,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1057,9 +974,7 @@ impl AirService for AirVinegRPCService {
 
 		// Validate URL format
 		if !RequestData.url.starts_with("http://")
-
 			&& !RequestData.url.starts_with("https://")
-
 		{
 			let error_msg = crate::AirError::Validation(
 				"URL must start with http:// or https://".to_string(),
@@ -1068,11 +983,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1117,10 +1030,8 @@ impl AirService for AirVinegRPCService {
 			Some(parent) => {
 				A!(Guard(
 					parent.exists(),
-
 					Status::failed_precondition(format!(
 						"Destination directory does not exist: {}",
-
 						parent.display()
 					))
 				));
@@ -1130,7 +1041,6 @@ impl AirService for AirVinegRPCService {
 					Err(e) => {
 						let error_msg = crate::AirError::FileSystem(format!(
 							"Destination directory not writeable: {}",
-
 							e
 						));
 
@@ -1166,9 +1076,7 @@ impl AirService for AirVinegRPCService {
 			.DownloadManager
 			.DownloadFile(
 				RequestData.url,
-
 				destination.clone(),
-
 				RequestData.checksum,
 			)
 			.await;
@@ -1178,9 +1086,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -1188,13 +1094,10 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update downloaded successfully - \
 					 Path: {}, Size: {}, Checksum: {}",
 					result.path,
-
 					result.size,
-
 					result.checksum
 				);
 
@@ -1212,11 +1115,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1224,7 +1125,6 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update network \
 					 error: {}",
 					e
@@ -1237,11 +1137,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1249,7 +1147,6 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update filesystem \
 					 error: {}",
 					e
@@ -1262,11 +1159,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -1274,9 +1169,7 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update failed: {}",
-
 					e
 				);
 
@@ -1305,13 +1198,10 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Apply update request received [ID: {}] - \
 			 Version: {}, Path: {}",
 			request_id,
-
 			RequestData.version,
-
 			RequestData.update_path
 		);
 
@@ -1329,11 +1219,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1351,11 +1239,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1370,18 +1256,15 @@ impl AirService for AirVinegRPCService {
 		if !update_path.exists() {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Update file not found: {}",
-
 				RequestData.update_path
 			));
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1394,18 +1277,15 @@ impl AirService for AirVinegRPCService {
 		let metadata = A!(Take_Ok(std::fs::metadata(update_path), m, e, {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Failed to read update file metadata: {}",
-
 				e
 			));
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1421,11 +1301,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1442,7 +1320,6 @@ impl AirService for AirVinegRPCService {
 			Err(ref e) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Failed to prepare rollback \
 					 backup: {}. Proceeding without rollback capability.",
 					e
@@ -1461,7 +1338,6 @@ impl AirService for AirVinegRPCService {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update verification successful, \
 					 preparing for installation"
 				);
@@ -1469,9 +1345,7 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -1490,7 +1364,6 @@ impl AirService for AirVinegRPCService {
 
 					dev_log!(
 						"grpc",
-
 						"[AirVinegRPCService] Initiating graceful shutdown \
 						 for update version {}",
 						version
@@ -1501,7 +1374,6 @@ impl AirService for AirVinegRPCService {
 						Err(e) => {
 							dev_log!(
 								"grpc",
-
 								"error: [AirVinegRPCService] Failed to \
 								 initiate graceful shutdown: {}",
 								e
@@ -1510,7 +1382,6 @@ impl AirService for AirVinegRPCService {
 							// Attempt rollback when graceful shutdown fails
 							dev_log!(
 								"grpc",
-
 								"warn: [AirVinegRPCService] Rollback \
 								 initiated due to graceful shutdown failure"
 							);
@@ -1519,7 +1390,6 @@ impl AirService for AirVinegRPCService {
 								Err(rollback_error) => {
 									dev_log!(
 										"grpc",
-
 										"error: [AirVinegRPCService] Rollback \
 										 failed: {}",
 										rollback_error
@@ -1529,7 +1399,6 @@ impl AirService for AirVinegRPCService {
 								Ok(_) => {
 									dev_log!(
 										"grpc",
-
 										"[AirVinegRPCService] Rollback \
 										 completed successfully"
 									);
@@ -1555,11 +1424,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							error_msg.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1577,11 +1444,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1589,7 +1454,6 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification \
 					 filesystem error: {}",
 					e
@@ -1605,11 +1469,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -1617,9 +1479,7 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification error: {}",
-
 					e
 				);
 
@@ -1640,7 +1500,6 @@ impl AirService for AirVinegRPCService {
 	/// Response stream type used by `download_stream`.
 	type DownloadStreamStream = tokio_stream::wrappers::ReceiverStream<
 		std::result::Result<air_generated::DownloadStreamResponse, Status>,
-
 	>;
 
 	/// Streams a download to the client, flushing buffered chunks at 8 MiB and
@@ -1656,11 +1515,9 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download stream request received [ID: {}] - \
 			 URL: {}",
 			request_id,
-
 			RequestData.url
 		);
 
@@ -1680,11 +1537,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -1700,11 +1555,9 @@ impl AirService for AirVinegRPCService {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -1718,7 +1571,6 @@ impl AirService for AirVinegRPCService {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] URL supports range headers"
 				);
 			},
@@ -1726,7 +1578,6 @@ impl AirService for AirVinegRPCService {
 			Ok(false) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] URL does not support range \
 					 headers, streaming may be inefficient"
 				);
@@ -1739,11 +1590,9 @@ impl AirService for AirVinegRPCService {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							error_msg.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1784,11 +1633,9 @@ impl AirService for AirVinegRPCService {
 				}))
 				.await
 				.is_err()
-
 			{
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Client disconnected before \
 					 streaming started [ID: {}]",
 					download_request_id
@@ -1822,11 +1669,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -1859,11 +1704,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -1887,7 +1730,6 @@ impl AirService for AirVinegRPCService {
 							reqwest::header::HeaderName::from_bytes(
 								key.as_bytes(),
 							),
-
 							reqwest::header::HeaderValue::from_str(&value),
 						) {
 							(Ok(header_name), Ok(header_value)) => {
@@ -1907,7 +1749,6 @@ impl AirService for AirVinegRPCService {
 					if !response.status().is_success() {
 						let error = format!(
 							"Download failed with status: {}",
-
 							response.status()
 						);
 
@@ -1958,7 +1799,6 @@ impl AirService for AirVinegRPCService {
 						{
 							dev_log!(
 								"grpc",
-
 								"[AirVinegRPCService] Download cancelled by \
 								 client [ID: {}]",
 								download_request_id
@@ -1997,7 +1837,6 @@ impl AirService for AirVinegRPCService {
 											if ts > 0 {
 												(total_downloaded as f32
 													/ ts as f32)
-
 													* 100.0
 											} else {
 												0.0
@@ -2034,11 +1873,9 @@ impl AirService for AirVinegRPCService {
 										}))
 										.await
 										.is_err()
-
 									{
 										dev_log!(
 											"grpc",
-
 											"warn: [AirVinegRPCService] \
 											 Client disconnected during \
 											 streaming [ID: {}]",
@@ -2063,13 +1900,10 @@ impl AirService for AirVinegRPCService {
 
 									dev_log!(
 										"grpc",
-
 										"[AirVinegRPCService] Sent chunk of \
 										 {} bytes [ID: {}] - Progress: {:.1}%",
 										buffer.len(),
-
 										download_request_id,
-
 										progress
 									);
 
@@ -2081,11 +1915,9 @@ impl AirService for AirVinegRPCService {
 
 								dev_log!(
 									"grpc",
-
 									"error: [AirVinegRPCService] Stream \
 									 download failed [ID: {}]: {}",
 									download_request_id,
-
 									error
 								);
 
@@ -2131,11 +1963,9 @@ impl AirService for AirVinegRPCService {
 							}))
 							.await
 							.is_err()
-
 						{
 							dev_log!(
 								"grpc",
-
 								"warn: [AirVinegRPCService] Client \
 								 disconnected while sending final chunk [ID: \
 								 {}]",
@@ -2171,11 +2001,9 @@ impl AirService for AirVinegRPCService {
 
 					dev_log!(
 						"grpc",
-
 						"[AirVinegRPCService] Stream download completed [ID: \
 						 {}] - Total: {} bytes",
 						download_request_id,
-
 						total_downloaded
 					);
 				},
@@ -2185,11 +2013,9 @@ impl AirService for AirVinegRPCService {
 
 					dev_log!(
 						"grpc",
-
 						"error: [AirVinegRPCService] Stream download error \
 						 [ID: {}]: {}",
 						download_request_id,
-
 						error
 					);
 
@@ -2207,11 +2033,9 @@ impl AirService for AirVinegRPCService {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -2237,11 +2061,9 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Search files request: query='{}' in \
 			 path='{}'",
 			RequestData.query,
-
 			RequestData.path
 		);
 
@@ -2276,9 +2098,7 @@ impl AirService for AirVinegRPCService {
 					regex:None,
 					whole_word:false,
 				},
-
 				path,
-
 				None,
 			)
 			.await
@@ -2293,7 +2113,6 @@ impl AirService for AirVinegRPCService {
 						Some(first_match) => {
 							(
 								first_match.line_content.clone(),
-
 								first_match.line_number,
 							)
 						},
@@ -2328,9 +2147,7 @@ impl AirService for AirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Search completed: {} results found",
-
 					file_results.len()
 				);
 
@@ -2347,9 +2164,7 @@ impl AirService for AirVinegRPCService {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Search failed: {}",
-
 					e
 				);
 
@@ -2375,9 +2190,7 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get file info request: {}",
-
 			RequestData.path
 		);
 
@@ -2429,7 +2242,6 @@ impl AirService for AirVinegRPCService {
 					CalculateFileChecksum(path).await.unwrap_or_else(|e| {
 						dev_log!(
 							"grpc",
-
 							"warn: [AirVinegRPCService] Failed to calculate \
 							 checksum: {}",
 							e
@@ -2452,7 +2264,6 @@ impl AirService for AirVinegRPCService {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Failed to get file metadata: \
 					 {}",
 					e
@@ -2485,9 +2296,7 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get metrics request: type='{}'",
-
 			RequestData.metric_type
 		);
 
@@ -2497,48 +2306,40 @@ impl AirService for AirVinegRPCService {
 
 		// Performance metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "performance"
 		{
 			metrics_map.insert(
 				"uptime_seconds".to_string(),
-
 				metrics.UptimeSeconds.to_string(),
 			);
 
 			metrics_map.insert(
 				"total_requests".to_string(),
-
 				metrics.TotalRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"successful_requests".to_string(),
-
 				metrics.SuccessfulRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"failed_requests".to_string(),
-
 				metrics.FailedRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"average_response_time_ms".to_string(),
-
 				metrics.AverageResponseTime.to_string(),
 			);
 		}
 
 		// Request metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "requests"
 		{
 			metrics_map.insert(
 				"ActiveRequests".to_string(),
-
 				self.AppState.GetActiveRequestCount().await.to_string(),
 			);
 		}
@@ -2586,13 +2387,10 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Set resource limits: memory={}MB, cpu={}%, \
 			 disk={}MB",
 			RequestData.memory_limit_mb,
-
 			RequestData.cpu_limit_percent,
-
 			RequestData.disk_limit_mb
 		);
 
@@ -2618,9 +2416,7 @@ impl AirService for AirVinegRPCService {
 			.AppState
 			.SetResourceLimits(
 				Some(RequestData.memory_limit_mb as u64),
-
 				Some(RequestData.cpu_limit_percent as f64),
-
 				Some(RequestData.disk_limit_mb as u64),
 			)
 			.await;
@@ -2659,9 +2455,7 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get configuration request: section='{}'",
-
 			RequestData.section
 		);
 
@@ -2675,19 +2469,16 @@ impl AirService for AirVinegRPCService {
 			"grpc" => {
 				config_map.insert(
 					"bind_address".to_string(),
-
 					config.gRPC.BindAddress.clone(),
 				);
 
 				config_map.insert(
 					"max_connections".to_string(),
-
 					config.gRPC.MaxConnections.to_string(),
 				);
 
 				config_map.insert(
 					"request_timeout_secs".to_string(),
-
 					config.gRPC.RequestTimeoutSecs.to_string(),
 				);
 			},
@@ -2695,25 +2486,21 @@ impl AirService for AirVinegRPCService {
 			"authentication" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Authentication.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"credentials_path".to_string(),
-
 					"***REDACTED***".to_string(),
 				);
 
 				config_map.insert(
 					"token_expiration_hours".to_string(),
-
 					config.Authentication.TokenExpirationHours.to_string(),
 				);
 
 				config_map.insert(
 					"max_sessions".to_string(),
-
 					config.Authentication.MaxSessions.to_string(),
 				);
 			},
@@ -2721,37 +2508,31 @@ impl AirService for AirVinegRPCService {
 			"updates" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Updates.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"check_interval_hours".to_string(),
-
 					config.Updates.CheckIntervalHours.to_string(),
 				);
 
 				config_map.insert(
 					"update_server_url".to_string(),
-
 					config.Updates.UpdateServerURL.clone(),
 				);
 
 				config_map.insert(
 					"auto_download".to_string(),
-
 					config.Updates.AutoDownload.to_string(),
 				);
 
 				config_map.insert(
 					"auto_install".to_string(),
-
 					config.Updates.AutoInstall.to_string(),
 				);
 
 				config_map.insert(
 					"channel".to_string(),
-
 					config.Updates.Channel.clone(),
 				);
 			},
@@ -2759,31 +2540,26 @@ impl AirService for AirVinegRPCService {
 			"downloader" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Downloader.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_concurrent_downloads".to_string(),
-
 					config.Downloader.MaxConcurrentDownloads.to_string(),
 				);
 
 				config_map.insert(
 					"download_timeout_secs".to_string(),
-
 					config.Downloader.DownloadTimeoutSecs.to_string(),
 				);
 
 				config_map.insert(
 					"max_retries".to_string(),
-
 					config.Downloader.MaxRetries.to_string(),
 				);
 
 				config_map.insert(
 					"cache_directory".to_string(),
-
 					config.Downloader.CacheDirectory.clone(),
 				);
 			},
@@ -2791,69 +2567,56 @@ impl AirService for AirVinegRPCService {
 			"indexing" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Indexing.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Indexing.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"file_types".to_string(),
-
 					config.Indexing.FileTypes.join(","),
 				);
 
 				config_map.insert(
 					"update_interval_minutes".to_string(),
-
 					config.Indexing.UpdateIntervalMinutes.to_string(),
 				);
 
 				config_map.insert(
 					"index_directory".to_string(),
-
 					config.Indexing.IndexDirectory.clone(),
 				);
 
 				config_map.insert(
 					"max_parallel_indexing".to_string(),
-
 					config.Indexing.MaxParallelIndexing.to_string(),
 				);
 			},
 
 			"logging" => {
-				config_map.insert(
-					"level".to_string(),
-
-					config.Logging.Level.clone(),
-				);
+				config_map
+					.insert("level".to_string(), config.Logging.Level.clone());
 
 				config_map.insert(
 					"file_path".to_string(),
-
 					config.Logging.FilePath.clone().unwrap_or_default(),
 				);
 
 				config_map.insert(
 					"console_enabled".to_string(),
-
 					config.Logging.ConsoleEnabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Logging.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"max_files".to_string(),
-
 					config.Logging.MaxFiles.to_string(),
 				);
 			},
@@ -2861,29 +2624,22 @@ impl AirService for AirVinegRPCService {
 			"performance" => {
 				config_map.insert(
 					"memory_limit_mb".to_string(),
-
 					config.Performance.MemoryLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"cpu_limit_percent".to_string(),
-
 					config.Performance.CPULimitPercent.to_string(),
 				);
 
 				config_map.insert(
 					"disk_limit_mb".to_string(),
-
 					config.Performance.DiskLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"background_task_interval_secs".to_string(),
-
-					config
-						.Performance
-						.BackgroundTaskIntervalSecs
-						.to_string(),
+					config.Performance.BackgroundTaskIntervalSecs.to_string(),
 				);
 			},
 
@@ -2914,32 +2670,22 @@ impl AirService for AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update configuration request: section='{}'",
-
 			RequestData.section
 		);
 
 		// Validate section
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
-
 			"",
 		]
 		.contains(&RequestData.section.as_str())
-
 		{
 			return Ok(Response::new(UpdateConfigurationResponse {
 				error:"Invalid configuration section".to_string(),
@@ -2977,7 +2723,6 @@ impl AirService for AirVinegRPCService {
 // ==================== Helper Methods ====================
 
 impl AirVinegRPCService {
-
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.
 	fn DetectMimeType(&self, path:&std::path::Path) -> String {
@@ -3052,9 +2797,7 @@ impl AirVinegRPCService {
 				.DownloadManager
 				.DownloadFile(
 					url.clone(),
-
 					DestinationPath.clone(),
-
 					checksum.clone(),
 				)
 				.await
@@ -3079,18 +2822,13 @@ impl AirVinegRPCService {
 
 						dev_log!(
 							"grpc",
-
 							"warn: [AirVinegRPCService] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {} - Backing off \
 							 {} seconds",
 							request_id,
-
 							retries,
-
 							config.MaxRetries,
-
 							e,
-
 							backoff_secs
 						);
 
@@ -3114,13 +2852,10 @@ impl AirVinegRPCService {
 					} else {
 						dev_log!(
 							"grpc",
-
 							"error: [AirVinegRPCService] Download failed \
 							 after {} retries [ID: {}]: {}",
 							config.MaxRetries,
-
 							request_id,
-
 							e
 						);
 
@@ -3143,7 +2878,6 @@ impl AirVinegRPCService {
 			.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to create HTTP client builder: {}",
-
 					e
 				))
 			})?
@@ -3152,7 +2886,6 @@ impl AirVinegRPCService {
 			.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to create HTTP client for validation: {}",
-
 					e
 				))
 			})?;
@@ -3161,7 +2894,6 @@ impl AirVinegRPCService {
 			client.head(url).send().await.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to send HEAD request: {}",
-
 					e
 				))
 			})?;
@@ -3194,7 +2926,6 @@ impl AirVinegRPCService {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create rollback directory: {}",
-
 					e
 				)));
 			},
@@ -3208,12 +2939,9 @@ impl AirVinegRPCService {
 
 		match tokio::fs::write(
 			&backup_file,
-
 			format!(
 				"version={}\ntimestamp={}\nrollback_available=true",
-
 				version,
-
 				chrono::Utc::now().to_rfc3339()
 			),
 		)
@@ -3222,7 +2950,6 @@ impl AirVinegRPCService {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create backup marker: {}",
-
 					e
 				)));
 			},
@@ -3232,11 +2959,9 @@ impl AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Rollback backup prepared for version {} at \
 			 {:?}",
 			version,
-
 			backup_file
 		);
 
@@ -3262,7 +2987,6 @@ impl AirVinegRPCService {
 				Err(e) => {
 					return Err(AirError::FileSystem(format!(
 						"Failed to cleanup rollback backup: {}",
-
 						e
 					)));
 				},
@@ -3272,7 +2996,6 @@ impl AirVinegRPCService {
 
 			dev_log!(
 				"grpc",
-
 				"[AirVinegRPCService] Rollback backup cleaned up for version \
 				 {}",
 				version
@@ -3299,19 +3022,15 @@ impl AirVinegRPCService {
 
 		A!(Guard(
 			backup_file.exists(),
-
 			AirError::FileSystem(format!(
 				"Rollback backup not found for version {}",
-
 				version
 			))
 		));
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Starting rollback for version {}",
-
 			version
 		);
 
@@ -3341,7 +3060,6 @@ impl AirVinegRPCService {
 
 		A!(Guard(
 			rollback_available,
-
 			AirError::Validation(
 				"Rollback not available for this version".to_string()
 			)
@@ -3352,11 +3070,9 @@ impl AirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Rollback completed for version {} (backup \
 			 timestamp: {:?})",
 			version,
-
 			timestamp
 		);
 
@@ -3365,7 +3081,6 @@ impl AirVinegRPCService {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Failed to cleanup backup \
 					 marker after rollback: {}",
 					e
@@ -3382,15 +3097,12 @@ impl AirVinegRPCService {
 /// Returns `true` when `url` starts with `http://` or `https://`,
 /// case-insensitively.
 fn MatchURLScheme(url:&str) -> bool {
-
 	url.to_lowercase().starts_with("http://")
-
 		|| url.to_lowercase().starts_with("https://")
 }
 
 /// Returns the hex-encoded SHA-256 of `chunk`.
 fn CalculateChunkChecksum(chunk:&[u8]) -> String {
-
 	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
 	// substitutes for the removed `LowerHex` impl on the digest output.
 	use sha2::{Digest, Sha256};
@@ -3409,9 +3121,7 @@ fn CalculateChunkChecksum(chunk:&[u8]) -> String {
 ///
 /// Returns `AirError::FileSystem` when the file cannot be opened or read.
 async fn CalculateFileChecksum(path:&std::path::Path) -> Result<String> {
-
 	use sha2::{Digest, Sha256};
-
 	use tokio::io::AsyncReadExt;
 
 	let mut file = tokio::fs::File::open(path).await.map_err(|e| {
@@ -3426,7 +3136,6 @@ async fn CalculateFileChecksum(path:&std::path::Path) -> Result<String> {
 		let bytes_read = file.read(&mut buffer).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read file for checksum: {}",
-
 				e
 			))
 		})?;

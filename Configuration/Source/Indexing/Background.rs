@@ -73,7 +73,6 @@ const MaxWatchProcessors:usize = 5;
 /// Shared state for the watcher, debounce processor and periodic re-index
 /// tasks.
 pub struct BackgroundIndexerContext {
-
 	/// Shared application state.
 	pub app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -95,7 +94,6 @@ pub struct BackgroundIndexerContext {
 }
 
 impl BackgroundIndexerContext {
-
 	/// Create a context with a clear corruption flag, empty watcher slot,
 	/// fresh debounce handler and five semaphore permits.
 	pub fn new(
@@ -133,7 +131,6 @@ pub async fn StartFileWatcher(
 
 	paths:Vec<PathBuf>,
 ) -> Result<()> {
-
 	use notify::Watcher;
 
 	let index = context.file_index.clone();
@@ -153,7 +150,6 @@ pub async fn StartFileWatcher(
 					if corruption_flag.load(Ordering::Acquire) {
 						dev_log!(
 							"indexing",
-
 							"warn: [StartWatcher] Skipping file event - index \
 							 marked as corrupted"
 						);
@@ -171,13 +167,11 @@ pub async fn StartFileWatcher(
 								for path in &event.paths {
 									if Watch::ShouldWatchPath(
 										path,
-
 										&Watch::GetDefaultIgnoredPatterns(),
 									) {
 										debounced_handler
 											.AddChange(
 												path.clone(),
-
 												change_type,
 											)
 											.await;
@@ -193,7 +187,6 @@ pub async fn StartFileWatcher(
 				Err(_) => {},
 			}
 		},
-
 		notify::Config::default(),
 	)
 	.map_err(|e| {
@@ -210,18 +203,14 @@ pub async fn StartFileWatcher(
 						.map_err(|e| {
 							AirError::FileSystem(format!(
 								"Failed to watch path {}: {}",
-
 								path.display(),
-
 								e
 							))
 						})?;
 
 					dev_log!(
 						"indexing",
-
 						"[StartWatcher] Watching path: {}",
-
 						path.display()
 					);
 				},
@@ -229,11 +218,9 @@ pub async fn StartFileWatcher(
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"warn: [StartWatcher] Skipping invalid watch path {}: \
 						 {}",
 						path.display(),
-
 						e
 					);
 				},
@@ -245,9 +232,7 @@ pub async fn StartFileWatcher(
 
 	dev_log!(
 		"indexing",
-
 		"[StartWatcher] File watcher started successfully for {} paths",
-
 		paths.len()
 	);
 
@@ -259,7 +244,6 @@ pub async fn StartFileWatcher(
 pub fn StartDebounceProcessor(
 	context:Arc<BackgroundIndexerContext>,
 ) -> JoinHandle<()> {
-
 	tokio::spawn(async move {
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
 
@@ -277,7 +261,6 @@ pub fn StartDebounceProcessor(
 				if context.corruption_detected.load(Ordering::Acquire) {
 					dev_log!(
 						"indexing",
-
 						"warn: [StartWatcher] Index corrupted, pausing \
 						 debounce processing"
 					);
@@ -288,20 +271,14 @@ pub fn StartDebounceProcessor(
 				}
 
 				// Process pending changes
-				let config = context
-					.app_state
-					.GetConfiguration()
-					.await
-					.Indexing
-					.clone();
+				let config =
+					context.app_state.GetConfiguration().await.Indexing.clone();
 
 				match context
 					.debounced_handler
 					.ProcessPendingChanges(
 						debounce_cutoff,
-
 						&context.file_index,
-
 						&config,
 					)
 					.await
@@ -310,9 +287,7 @@ pub fn StartDebounceProcessor(
 						if !changes.is_empty() {
 							dev_log!(
 								"indexing",
-
 								"[StartWatcher] Processed {} debounced changes",
-
 								changes.len()
 							);
 						}
@@ -320,7 +295,6 @@ pub fn StartDebounceProcessor(
 					Err(e) => {
 						dev_log!(
 							"indexing",
-
 							"error: [StartWatcher] Failed to process pending \
 							 changes: {}",
 							e
@@ -340,11 +314,9 @@ pub fn StartDebounceProcessor(
 pub async fn StartBackgroundTasks(
 	context:Arc<BackgroundIndexerContext>,
 ) -> Result<tokio::task::JoinHandle<()>> {
-
 	if !context.app_state.GetConfiguration().await.Indexing.Enabled {
 		dev_log!(
 			"indexing",
-
 			"[StartWatcher] Background indexing disabled in configuration"
 		);
 
@@ -361,14 +333,12 @@ pub async fn StartBackgroundTasks(
 /// Log that background tasks are stopping; it does not cancel the spawned
 /// tasks.
 pub async fn StopBackgroundTasks(_context:&BackgroundIndexerContext) {
-
 	// Dropping a `JoinHandle` detaches a task rather than aborting it.
 	dev_log!("indexing", "[StartWatcher] Stopping background tasks");
 }
 
 /// Take and drop the stored file watcher, if one is running.
 pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
-
 	match context.file_watcher.lock().await.take() {
 		Some(watcher) => {
 			drop(watcher);
@@ -383,7 +353,6 @@ pub async fn StopFileWatcher(context:&BackgroundIndexerContext) {
 /// Loop forever, re-scanning the configured directories every
 /// `UpdateIntervalMinutes` and logging failures.
 async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
-
 	let config = context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let mut interval = tokio::time::interval(Duration::from_secs(
@@ -392,9 +361,7 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 
 	dev_log!(
 		"indexing",
-
 		"[StartWatcher] Background indexing configured for {} minute intervals",
-
 		config.UpdateIntervalMinutes
 	);
 
@@ -406,7 +373,6 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 			if context.corruption_detected.load(Ordering::Acquire) {
 				dev_log!(
 					"indexing",
-
 					"warn: [StartWatcher] Index corrupted, skipping \
 					 background update"
 				);
@@ -416,7 +382,6 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 
 			dev_log!(
 				"indexing",
-
 				"[StartWatcher] Running periodic background index..."
 			);
 
@@ -425,11 +390,8 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 
 			match crate::Indexing::Scan::ScanDirectory::ScanDirectory(
 				&directories,
-
 				vec![],
-
 				&config,
-
 				10,
 			)
 			.await
@@ -437,9 +399,7 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"error: [StartWatcher] Background indexing failed: {}",
-
 						e
 					);
 				},
@@ -455,7 +415,6 @@ async fn BackgroundTask(context:Arc<BackgroundIndexerContext>) {
 pub async fn GetWatcherStatus(
 	context:&BackgroundIndexerContext,
 ) -> WatcherStatus {
-
 	let is_running = context.file_watcher.lock().await.is_some();
 
 	let pending_count = context.debounced_handler.PendingCount().await;
@@ -472,7 +431,6 @@ pub async fn GetWatcherStatus(
 /// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]
 pub struct WatcherStatus {
-
 	/// Whether a watcher is stored on the context.
 	pub is_running:bool,
 
@@ -495,7 +453,6 @@ pub async fn StartAll(
 
 	watch_paths:Vec<PathBuf>,
 ) -> Result<(Option<JoinHandle<()>>, Option<JoinHandle<()>>)> {
-
 	let watcher_handle = if ConfigWatchEnabled(&context) {
 		match StartFileWatcher(&context, watch_paths).await {
 			Ok(()) => {
@@ -506,9 +463,7 @@ pub async fn StartAll(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"error: [StartWatcher] Failed to start file watcher: {}",
-
 					e
 				);
 
@@ -521,16 +476,13 @@ pub async fn StartAll(
 
 	Ok((
 		watcher_handle,
-
 		match StartBackgroundTasks(context.clone()).await {
 			Ok(handle) => Some(handle),
 
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [StartWatcher] Failed to start background tasks: {}",
-
 					e
 				);
 
@@ -542,7 +494,6 @@ pub async fn StartAll(
 
 /// Log the background-task stop and drop the stored watcher.
 pub async fn StopAll(context:&BackgroundIndexerContext) {
-
 	StopBackgroundTasks(context).await;
 
 	StopFileWatcher(context).await;
@@ -550,7 +501,6 @@ pub async fn StopAll(context:&BackgroundIndexerContext) {
 
 /// Return `Indexing.Enabled` from the application configuration.
 fn ConfigWatchEnabled(context:&BackgroundIndexerContext) -> bool {
-
 	context
 		.app_state
 		.Configuration

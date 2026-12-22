@@ -32,7 +32,6 @@ use crate::Result;
 /// Semver-style API version.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct APIVersion {
-
 	/// Major version.
 	pub major:u32,
 
@@ -47,7 +46,6 @@ pub struct APIVersion {
 }
 
 impl APIVersion {
-
 	/// The current host API version: `1.0.0` with no pre-release tag.
 	pub fn current() -> Self {
 		Self { PreRelease:None, major:1, minor:0, patch:0 }
@@ -90,7 +88,6 @@ impl APIVersion {
 
 /// Tracks the current host API version and a set of compatible peer versions.
 pub struct APIVersionManager {
-
 	/// Host version used for compatibility checks.
 	CurrentVersion:APIVersion,
 
@@ -99,7 +96,6 @@ pub struct APIVersionManager {
 }
 
 impl APIVersionManager {
-
 	/// Create a manager at `APIVersion::current()` with that version recorded
 	/// as compatible.
 	pub fn new() -> Self {
@@ -124,9 +120,7 @@ impl APIVersionManager {
 	/// already recorded; an incompatible or duplicate version is ignored.
 	pub fn RegisterCompatible(&mut self, version:APIVersion) {
 		if self.IsCompatible(&version)
-
 			&& !self.CompatibleVersions.contains(&version)
-
 		{
 			self.CompatibleVersions.push(version);
 		}
@@ -134,6 +128,5 @@ impl APIVersionManager {
 }
 
 impl Default for APIVersionManager {
-
 	fn default() -> Self { Self::new() }
 }

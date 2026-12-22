@@ -24,7 +24,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Starts a streaming download from `url`. The returned wrapper
 	/// yields chunks until `chunk.completed == true`.
 	///
@@ -42,11 +41,8 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] DownloadStream (request_id: {}, url: {})",
-
 			RequestID,
-
 			url
 		);
 

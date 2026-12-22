@@ -20,7 +20,6 @@ use crate::{
 };
 
 impl AirServiceProvider {
-
 	/// Checks for an available update on the given channel
 	/// (`"stable"` / `"beta"` / `"nightly"`).
 	///
@@ -41,9 +40,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] CheckForUpdates (request_id: {})",
-
 			RequestID
 		);
 

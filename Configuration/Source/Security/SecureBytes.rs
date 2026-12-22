@@ -21,21 +21,17 @@
 //! - `Zeroize` on drop does not clear copies made through `AsSlice`.
 
 use serde::{Deserialize, Serialize};
-
 use zeroize::Zeroize;
-
 use subtle::ConstantTimeEq;
 
 /// Secure byte array that zeroizes its bytes on drop.
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Struct {
-
 	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
 }
 
 impl Struct {
-
 	/// Create a secure byte array from `Data`.
 	pub fn new(Data:Vec<u8>) -> Self { Self { Data } }
 
@@ -59,7 +55,6 @@ impl Struct {
 }
 
 impl Drop for Struct {
-
 	/// Zeroize the buffer.
 	fn drop(&mut self) { self.Data.zeroize(); }
 }

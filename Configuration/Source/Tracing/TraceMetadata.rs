@@ -21,7 +21,6 @@ use crate::Tracing::TraceStatus::Enum as TraceStatus;
 /// Distributed trace metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Trace identifier.
 	pub trace_id:String,
 

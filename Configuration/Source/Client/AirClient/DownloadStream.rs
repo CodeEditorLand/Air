@@ -25,12 +25,10 @@ use crate::{
 
 /// Async iterator over download stream chunks.
 pub struct Struct {
-
 	inner:tonic::codec::Streaming<DownloadStreamResponse>,
 }
 
 impl Struct {
-
 	/// Wraps a tonic streaming response.
 	pub fn new(Stream:tonic::codec::Streaming<DownloadStreamResponse>) -> Self {
 		Self { inner:Stream }
@@ -59,9 +57,7 @@ impl Struct {
 			Some(Err(Error)) => {
 				dev_log!(
 					"grpc",
-
 					"error: [DownloadStream] Stream error: {}",
-
 					Error
 				);
 

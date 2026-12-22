@@ -22,7 +22,6 @@
 //!   `Logs` with `follow` only appends a note rather than streaming.
 
 use crate::dev_log;
-
 use super::{
 	CommandTypes::{
 		Command::Enum as Command,
@@ -37,7 +36,6 @@ use super::{
 
 /// Main CLI command handler.
 pub struct CLIHandler {
-
 	/// Daemon client used for every sub-command.
 	client:DaemonClient,
 
@@ -46,7 +44,6 @@ pub struct CLIHandler {
 }
 
 impl CLIHandler {
-
 	/// Create a new CLI handler.
 	pub fn new() -> Self {
 		Self {
@@ -73,7 +70,6 @@ impl CLIHandler {
 			// For now, we'll just log a warning
 			dev_log!(
 				"lifecycle",
-
 				"warn: Admin privileges required for command"
 			);
 		}
@@ -164,9 +160,7 @@ impl CLIHandler {
 
 				Ok(format!(
 					"{} = {}",
-
 					A!(response.key |> Default),
-
 					response.value
 				))
 			},
@@ -233,11 +227,8 @@ impl CLIHandler {
 		for entry in logs {
 			output.Line(&format!(
 				"[{}] {} - {}",
-
 				entry.timestamp.format("%Y-%m-%d %H:%M:%S"),
-
 				entry.level,
-
 				entry.message
 			));
 		}
@@ -261,7 +252,6 @@ impl CLIHandler {
 				} else {
 					Ok(format!(
 						"Daemon State Dump\nVersion: {}\nUptime: {}s\n",
-
 						state.version, state.uptime_secs
 					))
 				}
@@ -270,7 +260,6 @@ impl CLIHandler {
 			DebugCommand::DumpConnections { format: _ } => {
 				Ok(format!(
 					"Active connections: {}",
-
 					self.client.ExecuteDebugDumpConnections()?.len()
 				))
 			},
@@ -280,13 +269,11 @@ impl CLIHandler {
 
 				Ok(format!(
 					"Overall Health: {} ({}%)\n",
-
 					if health.overall_healthy {
 						"Healthy"
 					} else {
 						"Unhealthy"
 					},
-
 					health.overall_health_percentage
 				))
 			},

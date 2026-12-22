@@ -28,7 +28,6 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{Result, dev_log};
@@ -36,7 +35,6 @@ use crate::{Result, dev_log};
 /// Configuration for log rotation and management
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LogRotationConfig {
-
 	/// Maximum size of a single log file in bytes before rotation
 	pub MaxFileSizeBytes:u64,
 
@@ -59,7 +57,6 @@ pub struct LogRotationConfig {
 /// Log rotation strategies
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum LogRotation {
-
 	/// Rotate daily
 	Daily,
 
@@ -74,12 +71,10 @@ pub enum LogRotation {
 }
 
 impl Default for LogRotation {
-
 	fn default() -> Self { Self::Daily }
 }
 
 impl Default for LogRotationConfig {
-
 	fn default() -> Self {
 		Self {
 			Compress:true,
@@ -98,7 +93,6 @@ impl Default for LogRotationConfig {
 }
 
 impl LogRotationConfig {
-
 	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
 	/// above 365.
 	///

@@ -48,17 +48,15 @@
 //!   `CheckResourceLimits`; no background task samples or enforces them.
 //! - Services that captured configuration at startup (the downloader's HTTP
 //!   client and cache directory, the updater's channel and interval, the
-//!   authentication credentials path) keep those captured values until
-//!   restart; only reads that go through `GetConfiguration` observe a swap.
+//!   authentication credentials path) keep those captured values until restart;
+//!   only reads that go through `GetConfiguration` observe a swap.
 //! - `UpdateResourceUsage` samples memory and CPU only (CPU sampling sleeps one
 //!   second) and leaves disk and network figures unchanged.
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{
@@ -85,11 +83,11 @@ use crate::{
 /// Application state structure
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Live configuration; `UpdateConfiguration` replaces the stored value.
 	pub Configuration:Arc<RwLock<AirConfig>>,
 
-	/// Explicit configuration file path from `--Config`, when one was supplied.
+	/// Explicit configuration file path from `--Config`, when one was
+	/// supplied.
 	pub ConfigurationPath:Arc<RwLock<Option<String>>>,
 
 	/// Serializes `UpdateConfiguration` read-modify-write cycles.
@@ -127,7 +125,6 @@ pub struct Struct {
 }
 
 impl Struct {
-
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration:Arc<AirConfig>) -> Result<Self> {
 		let State = Self {
@@ -183,15 +180,10 @@ impl Struct {
 	async fn InitializeServiceStatus(&self) -> Result<()> {
 		for Name in [
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"grpc",
-
 			"connections",
 		] {
 			let _ = self
@@ -249,7 +241,6 @@ impl Struct {
 		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
-
 				ConnectionID
 			)));
 		}
@@ -257,7 +248,6 @@ impl Struct {
 		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
-
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
@@ -267,7 +257,6 @@ impl Struct {
 				if c.ClientID == ClientID
 					&& matches!(
 						c.ConnectionType,
-
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
 					) {
@@ -282,7 +271,6 @@ impl Struct {
 			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
-
 					ClientID, MaxConnPerClient
 				)));
 			}
@@ -290,7 +278,6 @@ impl Struct {
 
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
-
 			ConnectionInfo {
 				ClientID:ClientID.clone(),
 				ClientVersion,
@@ -304,13 +291,9 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Connection registered: {} - {} ({:?})",
-
 			ConnectionID,
-
 			ClientID,
-
 			ConnectionType
 		);
 
@@ -347,11 +330,8 @@ impl Struct {
 				{
 					dev_log!(
 						"lifecycle",
-
 						"warn: Long heartbeat interval for connection {}: {}ms",
-
 						ConnectionID,
-
 						CurrentTime - Connection.LastHeartbeat
 					);
 				}
@@ -361,22 +341,17 @@ impl Struct {
 				Connection.IsActive = true;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
-
 				ConnectionID
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
-
 			"Heartbeat updated for connection: {} (client: {})",
-
 			ConnectionID,
-
 			ClientID
 		);
 
@@ -401,13 +376,9 @@ impl Struct {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
-
 					"Connection removed: {} (client: {}, type: {:?})",
-
 					ConnectionID,
-
 					Connection.ClientID,
-
 					Connection.ConnectionType
 				);
 
@@ -418,9 +389,7 @@ impl Struct {
 			None => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Attempted to remove non-existent connection: {}",
-
 					ConnectionID
 				);
 			},
@@ -492,7 +461,6 @@ impl Struct {
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
-
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -536,15 +504,11 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
 					ID,
-
 					Connection.ClientID,
-
 					Connection.ConnectionType,
-
 					CurrentTime - Connection.LastHeartbeat
 				);
 
@@ -567,20 +531,15 @@ impl Struct {
 		if RemovedCount > 0 {
 			dev_log!(
 				"lifecycle",
-
 				"Cleaned up {} stale connections",
-
 				RemovedCount
 			);
 
 			for (ConnType, Count) in RemovedByType {
 				dev_log!(
 					"lifecycle",
-
 					"  - {} connections: {}",
-
 					ConnType,
-
 					Count
 				);
 			}
@@ -601,9 +560,7 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Background task registered. Total tasks: {}",
-
 			BackgroundTask.len()
 		);
 
@@ -652,11 +609,8 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Service status updated: {} -> {:?}",
-
 			Service,
-
 			StatusClone
 		);
 
@@ -708,14 +662,12 @@ impl Struct {
 		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
-
 				RequestID
 			)));
 		}
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
-
 			RequestStatus {
 				Progress:None,
 				RequestID:RequestID.clone(),
@@ -773,11 +725,9 @@ impl Struct {
 				Request.Progress = Progress;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
-
 				RequestID
 			)));
 		}
@@ -828,7 +778,6 @@ impl Struct {
 		let Alpha = 0.1;
 
 		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
-
 			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
 
 		Metrics.LastUpdated = Utility::CurrentTimestamp();
@@ -871,7 +820,6 @@ impl Struct {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: Failed to get CPU usage after sampling"
 						);
 
@@ -883,7 +831,6 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Failed to start CPU load sampling"
 				);
 
@@ -979,9 +926,7 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Updating configuration section: {}",
-
 			Section
 		);
 
@@ -1001,25 +946,17 @@ impl Struct {
 
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
 		]
 		.contains(&Section.as_str())
-
 		{
 			return Err(AirError::Configuration(format!(
 				"Unknown configuration section: {}",
-
 				Section
 			)));
 		}
@@ -1033,7 +970,6 @@ impl Struct {
 		let JSON = serde_json::to_string(&Config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize configuration for validation: {}",
-
 				e
 			))
 		})?;
@@ -1055,11 +991,8 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Configuration section '{}' updated with {} key(s)",
-
 			Section,
-
 			Updates.len()
 		);
 
@@ -1077,212 +1010,226 @@ impl Struct {
 	) -> Result<()> {
 		for (Key, Value) in Updates {
 			match Section {
-				"grpc" => match Key.as_str() {
-					"bind_address" => {
-						Config.gRPC.BindAddress = Value.clone();
-					},
+				"grpc" => {
+					match Key.as_str() {
+						"bind_address" => {
+							Config.gRPC.BindAddress = Value.clone();
+						},
 
-					"max_connections" => {
-						Config.gRPC.MaxConnections =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_connections" => {
+							Config.gRPC.MaxConnections =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"request_timeout_secs" => {
-						Config.gRPC.RequestTimeoutSecs =
-							Self::ParseU64(Key, Value)?;
-					},
+						"request_timeout_secs" => {
+							Config.gRPC.RequestTimeoutSecs =
+								Self::ParseU64(Key, Value)?;
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"authentication" => match Key.as_str() {
-					"enabled" => {
-						Config.Authentication.Enabled =
-							Self::ParseBool(Key, Value)?;
-					},
+				"authentication" => {
+					match Key.as_str() {
+						"enabled" => {
+							Config.Authentication.Enabled =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"credentials_path" => {
-						Config.Authentication.CredentialsPath = Value.clone();
-					},
+						"credentials_path" => {
+							Config.Authentication.CredentialsPath =
+								Value.clone();
+						},
 
-					"token_expiration_hours" => {
-						Config.Authentication.TokenExpirationHours =
-							Self::ParseU32(Key, Value)?;
-					},
+						"token_expiration_hours" => {
+							Config.Authentication.TokenExpirationHours =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"max_sessions" => {
-						Config.Authentication.MaxSessions =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_sessions" => {
+							Config.Authentication.MaxSessions =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"updates" => match Key.as_str() {
-					"enabled" => {
-						Config.Updates.Enabled =
-							Self::ParseBool(Key, Value)?;
-					},
+				"updates" => {
+					match Key.as_str() {
+						"enabled" => {
+							Config.Updates.Enabled =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"check_interval_hours" => {
-						Config.Updates.CheckIntervalHours =
-							Self::ParseU32(Key, Value)?;
-					},
+						"check_interval_hours" => {
+							Config.Updates.CheckIntervalHours =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"update_server_url" => {
-						Config.Updates.UpdateServerURL = Value.clone();
-					},
+						"update_server_url" => {
+							Config.Updates.UpdateServerURL = Value.clone();
+						},
 
-					"auto_download" => {
-						Config.Updates.AutoDownload =
-							Self::ParseBool(Key, Value)?;
-					},
+						"auto_download" => {
+							Config.Updates.AutoDownload =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"auto_install" => {
-						Config.Updates.AutoInstall =
-							Self::ParseBool(Key, Value)?;
-					},
+						"auto_install" => {
+							Config.Updates.AutoInstall =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"channel" => {
-						Config.Updates.Channel = Value.clone();
-					},
+						"channel" => {
+							Config.Updates.Channel = Value.clone();
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"downloader" => match Key.as_str() {
-					"enabled" => {
-						Config.Downloader.Enabled =
-							Self::ParseBool(Key, Value)?;
-					},
+				"downloader" => {
+					match Key.as_str() {
+						"enabled" => {
+							Config.Downloader.Enabled =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"max_concurrent_downloads" => {
-						Config.Downloader.MaxConcurrentDownloads =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_concurrent_downloads" => {
+							Config.Downloader.MaxConcurrentDownloads =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"download_timeout_secs" => {
-						Config.Downloader.DownloadTimeoutSecs =
-							Self::ParseU64(Key, Value)?;
-					},
+						"download_timeout_secs" => {
+							Config.Downloader.DownloadTimeoutSecs =
+								Self::ParseU64(Key, Value)?;
+						},
 
-					"max_retries" => {
-						Config.Downloader.MaxRetries =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_retries" => {
+							Config.Downloader.MaxRetries =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"cache_directory" => {
-						Config.Downloader.CacheDirectory = Value.clone();
-					},
+						"cache_directory" => {
+							Config.Downloader.CacheDirectory = Value.clone();
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"indexing" => match Key.as_str() {
-					"enabled" => {
-						Config.Indexing.Enabled =
-							Self::ParseBool(Key, Value)?;
-					},
+				"indexing" => {
+					match Key.as_str() {
+						"enabled" => {
+							Config.Indexing.Enabled =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"max_file_size_mb" => {
-						Config.Indexing.MaxFileSizeMb =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_file_size_mb" => {
+							Config.Indexing.MaxFileSizeMb =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"file_types" => {
-						let FileTypes:Vec<String> = Value
-							.split(',')
-							.map(|Each| Each.trim().to_string())
-							.filter(|Each| !Each.is_empty())
-							.collect();
+						"file_types" => {
+							let FileTypes:Vec<String> = Value
+								.split(',')
+								.map(|Each| Each.trim().to_string())
+								.filter(|Each| !Each.is_empty())
+								.collect();
 
-						if FileTypes.is_empty() {
-							return Err(AirError::Configuration(format!(
-								"Invalid value for '{}': at least one file \
+							if FileTypes.is_empty() {
+								return Err(AirError::Configuration(format!(
+									"Invalid value for '{}': at least one file \
 								 type is required",
-								Key
-							)));
-						}
+									Key
+								)));
+							}
 
-						Config.Indexing.FileTypes = FileTypes;
-					},
+							Config.Indexing.FileTypes = FileTypes;
+						},
 
-					"update_interval_minutes" => {
-						Config.Indexing.UpdateIntervalMinutes =
-							Self::ParseU32(Key, Value)?;
-					},
+						"update_interval_minutes" => {
+							Config.Indexing.UpdateIntervalMinutes =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"index_directory" => {
-						Config.Indexing.IndexDirectory = Value.clone();
-					},
+						"index_directory" => {
+							Config.Indexing.IndexDirectory = Value.clone();
+						},
 
-					"max_parallel_indexing" => {
-						Config.Indexing.MaxParallelIndexing =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_parallel_indexing" => {
+							Config.Indexing.MaxParallelIndexing =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"logging" => match Key.as_str() {
-					"level" => {
-						Config.Logging.Level = Value.clone();
-					},
+				"logging" => {
+					match Key.as_str() {
+						"level" => {
+							Config.Logging.Level = Value.clone();
+						},
 
-					"file_path" => {
-						Config.Logging.FilePath = if Value.is_empty() {
-							None
-						} else {
-							Some(Value.clone())
-						};
-					},
+						"file_path" => {
+							Config.Logging.FilePath = if Value.is_empty() {
+								None
+							} else {
+								Some(Value.clone())
+							};
+						},
 
-					"console_enabled" => {
-						Config.Logging.ConsoleEnabled =
-							Self::ParseBool(Key, Value)?;
-					},
+						"console_enabled" => {
+							Config.Logging.ConsoleEnabled =
+								Self::ParseBool(Key, Value)?;
+						},
 
-					"max_file_size_mb" => {
-						Config.Logging.MaxFileSizeMb =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_file_size_mb" => {
+							Config.Logging.MaxFileSizeMb =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"max_files" => {
-						Config.Logging.MaxFiles =
-							Self::ParseU32(Key, Value)?;
-					},
+						"max_files" => {
+							Config.Logging.MaxFiles =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
-				"performance" => match Key.as_str() {
-					"memory_limit_mb" => {
-						Config.Performance.MemoryLimitMb =
-							Self::ParseU32(Key, Value)?;
-					},
+				"performance" => {
+					match Key.as_str() {
+						"memory_limit_mb" => {
+							Config.Performance.MemoryLimitMb =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"cpu_limit_percent" => {
-						Config.Performance.CPULimitPercent =
-							Self::ParseU32(Key, Value)?;
-					},
+						"cpu_limit_percent" => {
+							Config.Performance.CPULimitPercent =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"disk_limit_mb" => {
-						Config.Performance.DiskLimitMb =
-							Self::ParseU32(Key, Value)?;
-					},
+						"disk_limit_mb" => {
+							Config.Performance.DiskLimitMb =
+								Self::ParseU32(Key, Value)?;
+						},
 
-					"background_task_interval_secs" => {
-						Config.Performance.BackgroundTaskIntervalSecs =
-							Self::ParseU64(Key, Value)?;
-					},
+						"background_task_interval_secs" => {
+							Config.Performance.BackgroundTaskIntervalSecs =
+								Self::ParseU64(Key, Value)?;
+						},
 
-					_ => return Err(Self::UnknownKey(Section, Key)),
+						_ => return Err(Self::UnknownKey(Section, Key)),
+					}
 				},
 
 				_ => {
 					return Err(AirError::Configuration(format!(
 						"Unknown configuration section: {}",
-
 						Section
 					)));
 				},
@@ -1296,7 +1243,6 @@ impl Struct {
 	fn UnknownKey(Section:&str, Key:&str) -> AirError {
 		AirError::Configuration(format!(
 			"Unknown configuration key '{}' for section '{}'",
-
 			Key, Section
 		))
 	}
@@ -1308,11 +1254,12 @@ impl Struct {
 
 			"false" | "0" | "no" | "off" => Ok(false),
 
-			_ => Err(AirError::Configuration(format!(
-				"Invalid boolean value '{}' for '{}'",
-
-				Value, Key
-			))),
+			_ => {
+				Err(AirError::Configuration(format!(
+					"Invalid boolean value '{}' for '{}'",
+					Value, Key
+				)))
+			},
 		}
 	}
 
@@ -1321,7 +1268,6 @@ impl Struct {
 		Value.parse::<u32>().map_err(|e| {
 			AirError::Configuration(format!(
 				"Invalid integer value '{}' for '{}': {}",
-
 				Value, Key, e
 			))
 		})
@@ -1332,7 +1278,6 @@ impl Struct {
 		Value.parse::<u64>().map_err(|e| {
 			AirError::Configuration(format!(
 				"Invalid integer value '{}' for '{}': {}",
-
 				Value, Key, e
 			))
 		})
@@ -1358,13 +1303,10 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Setting resource limits memory={:?}, \
 			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
-
 			CPULimitPercent,
-
 			DiskLimitMb
 		);
 

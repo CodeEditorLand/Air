@@ -18,7 +18,6 @@ use serde::{Deserialize, Serialize};
 /// Plugin capability and permission descriptor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Capability name.
 	pub name:String,
 

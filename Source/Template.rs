@@ -6,8 +6,8 @@
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders `Emoji` followed
 //!   by ` [**<Name>**](<URL>)` using `Model.Name` and `Model.URL`.
 //! - `MUST` export `Emoji` and `Template` at module scope; `Grammar::Template!`
-//!   expands `LibraryAir::Emoji` and `LibraryAir::Template(Model)` by name (mechanism: macro
-//!   expansion at compile time).
+//!   expands `LibraryAir::Emoji` and `LibraryAir::Template(Model)` by name
+//!   (mechanism: macro expansion at compile time).
 //!
 //! ## Limits
 //!
@@ -33,7 +33,6 @@ pub const Emoji:&str = "🪁";
 
 /// Render this Element's index card from `Model`.
 pub fn Template(Model:&Model) -> impl View + use<'_> {
-
 	let cx = Cx::new();
 
 	view! {

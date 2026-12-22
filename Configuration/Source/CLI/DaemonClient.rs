@@ -45,7 +45,6 @@ use super::{
 
 /// Daemon client for communicating with running Air daemon.
 pub struct DaemonClient {
-
 	/// Target daemon address; stored but not used by the mock methods.
 	address:String,
 
@@ -54,7 +53,6 @@ pub struct DaemonClient {
 }
 
 impl DaemonClient {
-
 	/// Create a new daemon client.
 	pub fn new(address:String) -> Self {
 		Self { address, timeout:Duration::from_secs(30) }
@@ -256,7 +254,6 @@ impl DaemonClient {
 
 		services.insert(
 			"authentication".to_string(),
-
 			ServiceStatus {
 				error:None,
 				health:ServiceHealth::Healthy,
@@ -268,7 +265,6 @@ impl DaemonClient {
 
 		services.insert(
 			"updates".to_string(),
-
 			ServiceStatus {
 				error:None,
 				health:ServiceHealth::Healthy,
@@ -280,7 +276,6 @@ impl DaemonClient {
 
 		services.insert(
 			"plugins".to_string(),
-
 			ServiceStatus {
 				error:None,
 				health:ServiceHealth::Healthy,
@@ -299,7 +294,6 @@ impl DaemonClient {
 
 		metrics.insert(
 			"authentication".to_string(),
-
 			ServiceMetrics {
 				average_latency_ms:12.5,
 				name:"authentication".to_string(),
@@ -312,7 +306,6 @@ impl DaemonClient {
 
 		metrics.insert(
 			"updates".to_string(),
-
 			ServiceMetrics {
 				average_latency_ms:25.0,
 				name:"updates".to_string(),

@@ -16,7 +16,6 @@ use std::path::PathBuf;
 /// Download session for resumable downloads.
 #[derive(Debug, Clone)]
 pub(super) struct DownloadSession {
-
 	/// Session unique identifier.
 	pub(super) session_id:String,
 

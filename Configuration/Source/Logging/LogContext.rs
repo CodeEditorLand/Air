@@ -27,7 +27,6 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{Result, Utility::GenerateRequestID, dev_log};
@@ -36,7 +35,6 @@ use crate::{Result, Utility::GenerateRequestID, dev_log};
 /// optional user, session and metadata fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LogContext {
-
 	/// Request correlation id (serde key `RequestId`).
 	#[serde(rename = "RequestId")]
 	pub RequestID:String,
@@ -65,7 +63,6 @@ pub struct LogContext {
 }
 
 impl LogContext {
-
 	/// Create a context with generated UUID v4 request, trace and span ids,
 	/// empty metadata and no user or session id.
 	pub fn New(Operation:impl Into<String>) -> Self {
@@ -151,14 +148,11 @@ thread_local! {
 /// Validate and store `Context` as the current thread's log context; log an
 /// error and leave the context unchanged when validation fails.
 pub fn SetLogContext(Context:LogContext) {
-
 	match Context.Validate() {
 		Err(e) => {
 			dev_log!(
 				"air",
-
 				"error: [Logging] Invalid log context provided: {:?}",
-
 				e
 			);
 
@@ -175,13 +169,11 @@ pub fn SetLogContext(Context:LogContext) {
 
 /// Clone and return the current thread's log context, if set.
 pub fn GetLogContext() -> Option<LogContext> {
-
 	Current.with(|Context| Context.borrow().clone())
 }
 
 /// Clear the current thread's log context.
 pub fn ClearLogContext() {
-
 	Current.with(|Context| {
 		*Context.borrow_mut() = None;
 	});

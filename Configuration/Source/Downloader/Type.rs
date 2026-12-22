@@ -23,7 +23,6 @@ use serde::{Deserialize, Serialize};
 /// Fine-grained state of a single download.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum DownloadState {
-
 	/// Registered but not yet started.
 	Pending,
 

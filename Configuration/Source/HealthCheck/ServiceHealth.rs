@@ -22,7 +22,6 @@ use super::{
 /// One service's recorded health and the evidence of its last check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name.
 	pub ServiceName:String,
 

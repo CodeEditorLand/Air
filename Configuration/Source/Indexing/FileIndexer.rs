@@ -95,7 +95,6 @@ const MaxParallelIndexing:usize = 10;
 /// File indexer: walks directories into the shared index, answers file and
 /// symbol searches, reports statistics and recovers a corrupted index.
 pub struct FileIndexer {
-
 	/// Shared application state.
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -117,7 +116,6 @@ pub struct FileIndexer {
 }
 
 impl FileIndexer {
-
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service
 	/// `Running`.
@@ -133,9 +131,8 @@ impl FileIndexer {
 		let IndexingConfig = AppState.GetConfiguration().await.Indexing.clone();
 
 		// Expand index directory path with validation
-		let index_directory = Self::ValidateAndExpandPath(
-			&IndexingConfig.IndexDirectory,
-		)?;
+		let index_directory =
+			Self::ValidateAndExpandPath(&IndexingConfig.IndexDirectory)?;
 
 		// Create index directory if it doesn't exist with error handling
 		EnsureIndexDirectory(&index_directory).await?;
@@ -167,7 +164,6 @@ impl FileIndexer {
 			.AppState
 			.UpdateServiceStatus(
 				"indexing",
-
 				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
@@ -175,9 +171,7 @@ impl FileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Initialized with index directory: {}",
-
 			index_directory.display()
 		);
 
@@ -229,16 +223,13 @@ impl FileIndexer {
 		if missing_files > 0 {
 			dev_log!(
 				"indexing",
-
 				"warn: [FileIndexer] Found {} missing files in index",
-
 				missing_files
 			);
 		}
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Index integrity verified successfully"
 		);
 
@@ -265,9 +256,7 @@ impl FileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Starting directory index: {}",
-
 			path
 		);
 
@@ -276,11 +265,8 @@ impl FileIndexer {
 		// Scan directory
 		let (files_to_index, _scan_result) = ScanDirectoriesParallel(
 			vec![path.clone()],
-
 			patterns.clone(),
-
 			&config,
-
 			MaxParallelIndexing,
 		)
 		.await?;
@@ -335,11 +321,9 @@ impl FileIndexer {
 						Err(e) => {
 							dev_log!(
 								"indexing",
-
 								"warn: [FileIndexer] Failed to index content \
 								 for {}: {}",
 								file_path.display(),
-
 								e
 							);
 						},
@@ -379,9 +363,7 @@ impl FileIndexer {
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"error: [FileIndexer] Indexing task failed: {}",
-
 						e
 					);
 
@@ -404,17 +386,12 @@ impl FileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Indexing completed: {} files, {} bytes, {} \
 			 symbols, {} errors in {:.2}s",
 			files_indexed,
-
 			total_size,
-
 			symbols_extracted,
-
 			files_with_errors,
-
 			duration
 		);
 
@@ -558,7 +535,6 @@ impl FileIndexer {
 	pub async fn RecoverFromCorruption(&self) -> Result<()> {
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Recovering from corrupted index..."
 		);
 
@@ -580,7 +556,6 @@ impl FileIndexer {
 }
 
 impl Clone for FileIndexer {
-
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),

@@ -20,7 +20,6 @@ use super::DegradationLevel::Enum as DegradationLevel;
 /// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceIndicators {
-
 	/// 99th percentile response time in milliseconds.
 	pub ResponseTimeP99Ms:f64,
 
@@ -41,7 +40,6 @@ pub struct PerformanceIndicators {
 }
 
 impl Default for PerformanceIndicators {
-
 	fn default() -> Self {
 		Self {
 			BottleneckService:None,
