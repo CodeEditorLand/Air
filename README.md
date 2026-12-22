@@ -221,40 +221,40 @@ graph LR
 
 **Connection paths:**
 
-| Path                                    | Protocol                             | Use Case                                    |
-| --------------------------------------- | ------------------------------------ | ------------------------------------------- |
-| **Mountain** ⛰️ → **Air** 🪁 via `gRPC` | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
+| Path                                    | Protocol                                                  | Use Case                                    |
+| --------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| **Mountain** ⛰️ → **Air** 🪁 via `gRPC` | `protobuf` over `gRPC` on port 50053                      | Delegate updates, downloads, indexing, auth |
 | **Air** 🪁 → External via `HTTP`        | `HTTPS` with optional `Mist` 🌫️ DNS isolation (`MistDNS`) | Update servers, extension registries        |
 
 ---
 
 ## Key Components 🧩
 
-| Component          | Path                                     | Description                                                                                                          |
-| ------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Binary Entry Point | `Configuration/Source/Binary.rs`         | Entry point: argument parsing, logging init, signal handling, server startup, graceful shutdown                      |
-| Library Root       | `Configuration/Source/Library.rs`        | Module declarations, constants (`Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`), `AirError` |
-| Element Assembly   | `Configuration/Source/Assembly.rs`       | `Connective::Element_Assembly!` declaration: 8 materials, requires `clock`/`socket`, provides `daemon`               |
-| Development Log    | `Configuration/Source/DevLog.rs`         | `dev_log!`/`otel_span!` macros delegating to `Console::DevLog` and `Console::Telemetry`                              |
-| Template           | `Configuration/Source/Template.rs`       | Element index card rendered with Topcoat's `view!`                                                                   |
-| Daemon Lifecycle   | `Configuration/Source/Daemon/`           | Singleton enforcement, PID locking, service files, platform-native integration                                       |
-| CLI Interface      | `Configuration/Source/CLI/`              | Command-line parsing, output formatting and daemon client for diagnostics                                            |
-| `gRPC` Client      | `Configuration/Source/Client/`           | Typed `AirClient` methods and `AirServiceProvider` implementations for callers                                       |
-| `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Generated.rs` includes `OUT_DIR/air.rs`; `Server.rs` implements the 16 `AirService` RPCs; `Error.rs`                |
-| Application State  | `Configuration/Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                             |
-| Configuration      | `Configuration/Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                              |
-| Updates            | `Configuration/Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                   |
-| Downloader         | `Configuration/Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                                |
-| Authentication     | `Configuration/Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                                  |
-| Indexing Engine    | `Configuration/Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                                |
-| Health Check       | `Configuration/Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                                     |
-| Logging            | `Configuration/Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                              |
-| Metrics            | `Configuration/Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                              |
-| Resilience         | `Configuration/Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                        |
-| Security           | `Configuration/Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                    |
-| Tracing            | `Configuration/Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                  |
+| Component          | Path                                     | Description                                                                                                                   |
+| ------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Binary Entry Point | `Configuration/Source/Binary.rs`         | Entry point: argument parsing, logging init, signal handling, server startup, graceful shutdown                               |
+| Library Root       | `Configuration/Source/Library.rs`        | Module declarations, constants (`Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`), `AirError`          |
+| Element Assembly   | `Configuration/Source/Assembly.rs`       | `Connective::Element_Assembly!` declaration: 8 materials, requires `clock`/`socket`, provides `daemon`                        |
+| Development Log    | `Configuration/Source/DevLog.rs`         | `dev_log!`/`otel_span!` macros delegating to `Console::DevLog` and `Console::Telemetry`                                       |
+| Template           | `Configuration/Source/Template.rs`       | Element index card rendered with Topcoat's `view!`                                                                            |
+| Daemon Lifecycle   | `Configuration/Source/Daemon/`           | Singleton enforcement, PID locking, service files, platform-native integration                                                |
+| CLI Interface      | `Configuration/Source/CLI/`              | Command-line parsing, output formatting and daemon client for diagnostics                                                     |
+| `gRPC` Client      | `Configuration/Source/Client/`           | Typed `AirClient` methods and `AirServiceProvider` implementations for callers                                                |
+| `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Generated.rs` includes `OUT_DIR/air.rs`; `Server.rs` implements the 16 `AirService` RPCs; `Error.rs`                         |
+| Application State  | `Configuration/Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                                      |
+| Configuration      | `Configuration/Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                                       |
+| Updates            | `Configuration/Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                            |
+| Downloader         | `Configuration/Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                                         |
+| Authentication     | `Configuration/Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                                           |
+| Indexing Engine    | `Configuration/Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                                         |
+| Health Check       | `Configuration/Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                                              |
+| Logging            | `Configuration/Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                                       |
+| Metrics            | `Configuration/Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                                       |
+| Resilience         | `Configuration/Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                                 |
+| Security           | `Configuration/Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                             |
+| Tracing            | `Configuration/Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                           |
 | HTTP Client        | `Configuration/Source/HTTP.rs`           | Secure HTTP client; custom DNS via `Mist` 🌫️ only with the `MistDNS` feature and `MistDNS=Enabled`, `TLS`, timeout management |
-| Plugin System      | `Configuration/Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                          |
+| Plugin System      | `Configuration/Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                                   |
 
 ### Startup, Arguments and Signals ⚙️
 
@@ -617,15 +617,15 @@ feature is compiled and `MistDNS=Enabled` (otherwise plain system DNS).
 
 ### Integration 🔗
 
-| Consumer        | How Air Is Used                                                                                             |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client. |
-| **Vine** 🌿     | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                     |
+| Consumer        | How Air Is Used                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client.    |
+| **Vine** 🌿     | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
 | **Mist** 🌫️     | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
-| **Cocoon** 🦋   | Neighbouring `gRPC` service on port `50052`; Air's startup validation refuses that port.                    |
-| **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                    |
-| **Console**     | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                    |
-| **Connective**  | Build directives (`Configuration/Build.rs`) and `Connective::Element_Assembly!` in `Assembly.rs`.           |
+| **Cocoon** 🦋   | Neighbouring `gRPC` service on port `50052`; Air's startup validation refuses that port.                       |
+| **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                       |
+| **Console**     | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                       |
+| **Connective**  | Build directives (`Configuration/Build.rs`) and `Connective::Element_Assembly!` in `Assembly.rs`.              |
 
 ### Port Allocation 🌐
 
@@ -771,13 +771,13 @@ dev_log!("lifecycle", "Air daemon starting");
 
 ### Available Features ⚙️
 
-| Feature          | Description                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| `default`        | Empty; no optional subsystem is compiled in by default                                     |
-| `appimage`       | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/UpdateManager.rs` |
-| `deb`            | Gates Linux `Debian` package handling in `Configuration/Source/Updates/UpdateManager.rs`   |
-| `rpm`            | Gates Linux `RPM` package handling in `Configuration/Source/Updates/UpdateManager.rs`      |
-| `MistDNS`        | Compiles Mist's `DNS` feature and attaches `Mist::Resolver::Loopback` when `MistDNS=Enabled` |
+| Feature    | Description                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| `default`  | Empty; no optional subsystem is compiled in by default                                       |
+| `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/UpdateManager.rs`   |
+| `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/UpdateManager.rs`     |
+| `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/UpdateManager.rs`        |
+| `MistDNS`  | Compiles Mist's `DNS` feature and attaches `Mist::Resolver::Loopback` when `MistDNS=Enabled` |
 
 ### Build with Features 📦
 
@@ -808,15 +808,14 @@ cargo build --release --features "appimage,deb,rpm"
 | **Connective**, **Composite**                       | Build directives and `Element_Assembly!` declaration            |
 | **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`) |
 | **Lexeme**                                          | Local lexeme and template helpers                               |
-| `reqwest`, `rustls`, `tokio-rustls`                 | `HTTPS` downloads with `TLS` certificate verification           |
+| `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification           |
 | `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
 | `notify`, `ignore`, `walkdir`                       | Filesystem watching and recursive directory traversal           |
 | `ring`, `zeroize`, `subtle`, `sha2`, `md5`          | Cryptographic signing, secure memory, and checksums             |
 | `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
 | `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
-| `config`, `toml`, `json5`, `dirs`                   | Configuration file loading and path discovery                   |
+| `config`, `toml`, `dirs`                            | Configuration file loading and path discovery                   |
 | `systemstat`                                        | System resource monitoring for health checks                    |
-| `tokio-tungstenite`                                 | WebSocket transport                                             |
 
 ---
 
@@ -825,20 +824,20 @@ cargo build --release --features "appimage,deb,rpm"
 **Air** enforces security at multiple layers, isolating sensitive operations
 from the main application process:
 
-| Layer                     | Mechanism                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer     |
+| Layer                     | Mechanism                                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer                        |
 | **Network**               | Loopback-only `gRPC` on `[::1]:50053` and optional `Mist` 🌫️ DNS isolation for outbound HTTP (`MistDNS`) |
-| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                  |
-| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                     |
-| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` / `CRC32` before installation |
-| **Audit Logging**         | Security audit subsystem with severity-classified events                              |
-| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                       |
+| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                                     |
+| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                                        |
+| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` / `CRC32` before installation                    |
+| **Audit Logging**         | Security audit subsystem with severity-classified events                                                 |
+| **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                                          |
 
 > [!NOTE]
 >
-> `rustls` and `tokio-rustls` are available for outbound HTTPS, but no mTLS
-> layer or `TlsConfig` is implemented in the daemon yet.
+> `reqwest` provides outbound HTTPS, but no mTLS layer or `TlsConfig` is
+> implemented in the daemon yet.
 
 ---
 
@@ -846,13 +845,13 @@ from the main application process:
 
 **Air** is designed to be compatible with:
 
-| Target          | Integration                                                                          |
-| --------------- | ------------------------------------------------------------------------------------ |
-| **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth |
-| **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
+| Target          | Integration                                                                               |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth      |
+| **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication               |
 | **Mist** 🌫️     | Optional DNS isolation for outbound HTTP requests (`MistDNS` feature + `MistDNS=Enabled`) |
-| **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053    |
-| **Common** 🧑🏻‍🏭   | Uses shared workspace types and abstractions                                         |
+| **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053         |
+| **Common** 🧑🏻‍🏭   | Uses shared workspace types and abstractions                                              |
 
 ---
 

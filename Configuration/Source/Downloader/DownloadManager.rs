@@ -157,7 +157,7 @@ impl Struct {
 		})?;
 
 		// Create HTTP client with connection pooling and timeouts
-		let dns_port = Mist::Port();
+		let dns_port = crate::HTTP::DNSPort();
 
 		let client = crate::HTTP::SecuredClientBuilder(dns_port)
 			.map_err(|e| {

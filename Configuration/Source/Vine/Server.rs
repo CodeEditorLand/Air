@@ -1635,7 +1635,7 @@ impl AirService for AirVinegRPCService {
 			}
 
 			// Create HTTP client with connection pooling hints
-			let dns_port = Mist::Port();
+			let dns_port = crate::HTTP::DNSPort();
 
 			let client_builder_result =
 				crate::HTTP::SecuredClientBuilder(dns_port);
@@ -2793,7 +2793,7 @@ impl AirVinegRPCService {
 	/// Returns `AirError::Network` when the HTTP client cannot be built or the
 	/// HEAD request fails.
 	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
-		let client = crate::HTTP::SecuredClientBuilder(Mist::Port())
+		let client = crate::HTTP::SecuredClientBuilder(crate::HTTP::DNSPort())
 			.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to create HTTP client builder: {}",

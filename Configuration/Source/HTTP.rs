@@ -9,6 +9,8 @@
 //! - `SecuredClient(<DNSPort>) -> Result<Client>`: builds that client.
 //! - `SecuredClientWithTimeout(<DNSPort>, <Timeout>) -> Result<Client>`: builds
 //!   it with a request timeout.
+//! - `DNSPort() -> u16`: `Mist::Port()` with the `MistDNS` feature, otherwise
+//!   `0` (the Mist dependency is not compiled).
 //! - `MUST NOT` attach the Mist resolver unless the `MistDNS` feature is
 //!   compiled and `Mist::Enabled()` holds (mechanism: `cfg` + `Enabled`).
 //!
@@ -23,8 +25,22 @@ use std::{sync::Arc, time::Duration};
 
 use anyhow::Result;
 
+/// Returns the Mist DNS port (`Mist::Port()`) with the `MistDNS` feature,
+/// otherwise `0`.
+pub fn DNSPort() -> u16 {
+	#[cfg(feature = "MistDNS")]
+	{
+		return Mist::Port();
+	}
+
+	#[cfg(not(feature = "MistDNS"))]
+	{
+		0
+	}
+}
+
 /// Create a secured `reqwest::ClientBuilder` whose resolver is the local
-/// Hickory DNS server on `dns_port` (from `Mist::Port()`).
+/// Hickory DNS server on `dns_port` (from `DNSPort()`).
 ///
 /// The resolver is already set, so callers can add timeouts or other options
 /// before calling `.build()`.
@@ -38,12 +54,11 @@ use anyhow::Result;
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use Air::HTTP::SecuredClientBuilder;
-/// use Mist;
+/// use Air::HTTP::{DNSPort, SecuredClientBuilder};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::Port();
+/// 	let dns_port = DNSPort();
 /// 	let client = SecuredClientBuilder(dns_port)?
 /// 		.timeout(Duration::from_secs(30))
 /// 		.build()?;
@@ -80,12 +95,11 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use Air::HTTP::SecuredClient;
-/// use Mist;
+/// use Air::HTTP::{DNSPort, SecuredClient};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::Port();
+/// 	let dns_port = DNSPort();
 /// 	let client = SecuredClient(dns_port)?;
 ///
 /// 	// All HTTP requests will use the local DNS server
@@ -112,12 +126,11 @@ pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use Air::HTTP::SecuredClientWithTimeout;
-/// use Mist;
+/// use Air::HTTP::{DNSPort, SecuredClientWithTimeout};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
-/// 	let dns_port = Mist::Port();
+/// 	let dns_port = DNSPort();
 /// 	let client =
 /// 		SecuredClientWithTimeout(dns_port, Duration::from_secs(30))?;
 ///
