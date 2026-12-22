@@ -21,7 +21,6 @@ use crate::CLI::CommandTypes::{
 /// Top-level CLI command.
 #[derive(Debug, Clone)]
 pub enum Enum {
-
 	/// Query daemon or service status.
 	Status {
 		/// Optional service name to filter by.
