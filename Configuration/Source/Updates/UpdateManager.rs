@@ -355,6 +355,8 @@ impl UpdateManager {
 			status.last_check = Some(chrono::Utc::now());
 
 			status.last_error = None;
+
+			status.update_channel = Channel;
 		}
 
 		// Check update server with resilience patterns
@@ -365,9 +367,11 @@ impl UpdateManager {
 				e
 			);
 
-			let mut status = self.update_status.write().await;
+			{
+				let mut status = self.update_status.write().await;
 
-			status.last_error = Some(e.to_string());
+				status.last_error = Some(e.to_string());
+			}
 
 			self.RecordTelemetry(
 				"check",
@@ -623,17 +627,20 @@ impl UpdateManager {
 				response.status()
 			);
 
-			let mut status = self.update_status.write().await;
+			{
+				let mut status = self.update_status.write().await;
 
-			status.installation_status = InstallationStatus::Failed(format!(
-				"Download failed with status: {}",
-				response.status()
-			));
+				status.installation_status =
+					InstallationStatus::Failed(format!(
+						"Download failed with status: {}",
+						response.status()
+					));
 
-			status.last_error = Some(format!(
-				"Download failed with status: {}",
-				response.status()
-			));
+				status.last_error = Some(format!(
+					"Download failed with status: {}",
+					response.status()
+				));
+			}
 
 			self.RecordTelemetry(
 				"download",
@@ -787,13 +794,18 @@ impl UpdateManager {
 						e
 					);
 
-					let mut status = self.update_status.write().await;
+					{
+						let mut status = self.update_status.write().await;
 
-					status.installation_status = InstallationStatus::Failed(
-						format!("Network error: {}", e),
-					);
+						status.installation_status =
+							InstallationStatus::Failed(format!(
+								"Network error: {}",
+								e
+							));
 
-					status.last_error = Some(format!("Network error: {}", e));
+						status.last_error =
+							Some(format!("Network error: {}", e));
+					}
 
 					self.RecordTelemetry(
 						"download",
@@ -1094,18 +1106,20 @@ impl UpdateManager {
 						);
 
 						// Critical error - both update and rollback failed
-						let mut status = self.update_status.write().await;
+						{
+							let mut status = self.update_status.write().await;
 
-						status.installation_status =
-							InstallationStatus::Failed(format!(
-								"Installation failed and rollback failed: {} \
-								 / {}",
-								e, rollback_err
+							status.installation_status =
+								InstallationStatus::Failed(format!(
+									"Installation failed and rollback \
+									 failed: {} / {}",
+									e, rollback_err
+								));
+
+							status.last_error = Some(format!(
+								"Installation failed and rollback failed"
 							));
-
-						status.last_error = Some(format!(
-							"Installation failed and rollback failed"
-						));
+						}
 
 						self.RecordTelemetry(
 							"install",
@@ -1131,15 +1145,18 @@ impl UpdateManager {
 							"[UpdateManager] Rollback successful"
 						);
 
-						let mut status = self.update_status.write().await;
+						{
+							let mut status = self.update_status.write().await;
 
-						status.installation_status =
-							InstallationStatus::Failed(format!(
-								"Installation failed, rollback successful: {}",
-								e
-							));
+							status.installation_status =
+								InstallationStatus::Failed(format!(
+									"Installation failed, rollback \
+									 successful: {}",
+									e
+								));
 
-						status.last_error = Some(e.to_string());
+							status.last_error = Some(e.to_string());
+						}
 
 						self.RecordTelemetry(
 							"install",
@@ -2867,6 +2884,12 @@ impl UpdateManager {
 	/// configuration so later reads observe the change.
 	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
 		self.update_channel = channel;
+
+		{
+			let mut Status = self.update_status.write().await;
+
+			Status.update_channel = channel;
+		}
 
 		let mut Updates = std::collections::HashMap::new();
 
