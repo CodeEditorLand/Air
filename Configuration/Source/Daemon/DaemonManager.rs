@@ -693,41 +693,7 @@ impl DaemonManager {
 		let group = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
 		Ok(format!(
-			r#"[Unit]
-Description=Air Daemon - Background service for Land code editor
-Documentation=man:Air(1)
-After=network-online.target
-Wants=network-online.target
-StartLimitIntervalSec=0
-
-[Service]
-Type=notify
-NotifyAccess=all
-ExecStart={}
-ExecStop=/bin/kill -s TERM $MAINPID
-Restart=always
-RestartSec=5
-StartLimitBurst=3
-User={}
-Group={}
-Environment=RUST_LOG=info
-Environment=DAEMON_MODE=systemd
-Nice=-5
-LimitNOFILE=65536
-LimitNPROC=4096
-
-# Security hardening
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadWritePaths=/var/log/Air /var/run/Air
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-RestrictRealtime=true
-
-[Install]
-WantedBy=multi-user.target
-"#,
+			include_str!("DaemonManager/Systemd.service"),
 			std::env::current_exe()
 				.map_err(|e| {
 					AirError::FileSystem(format!(
@@ -747,74 +713,7 @@ WantedBy=multi-user.target
 		let user = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
 		Ok(format!(
-			r#"<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>{}</string>
-
-    <key>ProgramArguments</key>
-    <array>
-        <string>{}</string>
-        <string>--daemon</string>
-        <string>--mode=launchd</string>
-    </array>
-
-    <key>RunAtLoad</key>
-    <true/>
-
-    <key>KeepAlive</key>
-    <dict>
-        <key>SuccessfulExit</key>
-        <false/>
-        <key>Crashed</key>
-        <true/>
-    </dict>
-
-    <key>ThrottleInterval</key>
-    <integer>5</integer>
-
-    <key>UserName</key>
-    <string>{}</string>
-
-    <key>StandardOutPath</key>
-    <string>/var/log/Air/daemon.log</string>
-
-    <key>StandardErrorPath</key>
-    <string>/var/log/Air/daemon.err</string>
-
-    <key>WorkingDirectory</key>
-    <string>/var/lib/Air</string>
-
-    <key>ProcessType</key>
-    <string>Background</string>
-
-    <key>Nice</key>
-    <integer>-5</integer>
-
-    <key>SoftResourceLimits</key>
-    <dict>
-        <key>NumberOfFiles</key>
-        <integer>65536</integer>
-    </dict>
-
-    <key>HardResourceLimits</key>
-    <dict>
-        <key>NumberOfFiles</key>
-        <integer>65536</integer>
-    </dict>
-
-    <key>EnvironmentVariables</key>
-    <dict>
-        <key>RUST_LOG</key>
-        <string>info</string>
-        <key>DAEMON_MODE</key>
-        <string>launchd</string>
-    </dict>
-</dict>
-</plist>
-"#,
+			include_str!("DaemonManager/Launchd.plist"),
 			&self.PlatformInfo.ServiceName,
 			std::env::current_exe()
 				.map(|p| p.display().to_string())
@@ -834,44 +733,7 @@ WantedBy=multi-user.target
 	fn GenerateWindowsService(&self) -> Result<String> {
 		// Generate winsvc-compatible XML configuration
 		let ServiceContent = format!(
-			r#"<service>
-		  <id>{}</id>
-		  <name>{}</name>
-		  <description>{}</description>
-		  <executable>{}</executable>
-
-    <arguments>--daemon --mode=windows</arguments>
-
-    <startmode>Automatic</startmode>
-    <delayedAutoStart>true</delayedAutoStart>
-
-    <log mode="roll">
-        <sizeThreshold>10240</sizeThreshold>
-        <keepFiles>8</keepFiles>
-    </log>
-
-    <onfailure action="restart" delay="10 sec"/>
-    <onfailure action="restart" delay="20 sec"/>
-    <onfailure action="restart" delay="60 sec"/>
-
-    <resetfailure>1 hour</resetfailure>
-
-    <depend>EventLog</depend>
-    <depend>TcpIp</depend>
-
-    <serviceaccount>
-        <domain>.</domain>
-        <user>LocalSystem</user>
-        <password></password>
-        <allowservicelogon>true</allowservicelogon>
-    </serviceaccount>
-
-    <workingdirectory>C:\Program Files\Air</workingdirectory>
-
-    <env name="RUST_LOG" value="info"/>
-    <env name="DAEMON_MODE" value="windows"/>
-</service>
-"#,
+			include_str!("DaemonManager/WindowsService.xml"),
 			&self.PlatformInfo.ServiceName,
 			"Air Daemon Service",
 			"Background service for Land code editor",
