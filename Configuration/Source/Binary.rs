@@ -8,8 +8,11 @@
 //!   environment, parses arguments, loads configuration under a 10 s timeout,
 //!   acquires the daemon lock, initialises application state and the
 //!   authentication, update, download and indexing services under timeouts,
-//!   registers health checks, serves the Vine gRPC API on the `--Bind` address
-//!   or `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed),
+//!   registers health checks, binds the Vine gRPC API on the `--Bind` address
+//!   or `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed)
+//!   through `Vine::Server::SpawnBindTaskWithShutdown::Fn` (route-aware
+//!   `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
+//!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`),
 //!   spawns connection and health monitors, then waits for SIGINT/SIGTERM and
 //!   stops the server with a 30 s timeout, aborts background tasks, stops
 //!   services, logs statistics and releases the lock.
@@ -2488,8 +2491,9 @@ fn HandleMetricsRequest() -> String {
 ///
 /// Returns an error when environment validation, configuration loading or
 /// validation, lock acquisition, state or service initialisation, bind
-/// address parsing, or early gRPC server startup fails. The daemon lock is
-/// released before returning on application-state initialisation failure.
+/// address parsing, route-policy refusal, gRPC bind failure, or early gRPC
+/// server startup fails. The daemon lock is released before returning on
+/// application-state initialisation failure and on a gRPC bind failure.
 ///
 /// # FUTURE Enhancements
 /// - Implement configuration hot-reload signal handling (SIGHUP)
@@ -3141,47 +3145,55 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// Create a oneshot channel to signal server shutdown
 	let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
 
-	// Spawn the tonic gRPC server with panic handling
-	let server_handle:tokio::task::JoinHandle<
-		Result<(), Box<dyn std::error::Error + Send + Sync>>,
-	> = tokio::spawn(async move {
-		dev_log!("lifecycle", "[Vine] Starting gRPC server on {}", bind_addr);
+	let svc = AirServiceServer::with_interceptor(vine_service, interceptor);
 
-		let svc = AirServiceServer::with_interceptor(vine_service, interceptor);
+	let router = builder.add_service(svc);
 
-		dev_log!("lifecycle", "[Vine] gRPC server listening on {}", bind_addr);
+	// Bind through Vine's shared helper: it applies `Route::Assert_Bind`,
+	// wraps the listener with `ConnectionLimit::Limit`
+	// (`Constants::MaxConnections` / `ConnectionTimeout`) and spawns
+	// `serve_with_incoming_shutdown` on the OS-bound endpoint.
+	let server_handle = match ::Vine::Server::SpawnBindTaskWithShutdown::Fn(
+		"Air".to_string(),
+		bind_addr,
+		router,
+		async move {
+			// Wait for shutdown signal from main
+			let _ = shutdown_rx.await;
 
-		match builder
-			.add_service(svc)
-			.serve_with_shutdown(bind_addr, async {
-				// Wait for shutdown signal from main
-				let _ = shutdown_rx.await;
+			dev_log!(
+				"lifecycle",
+				"[Vine] Shutdown signal received, stopping server..."
+			);
+		},
+	) {
+		Ok(Handle) => Handle,
 
-				dev_log!(
-					"lifecycle",
-					"[Vine] Shutdown signal received, stopping server..."
-				);
-			})
-			.await
-		{
-			Ok(_) => {
-				dev_log!("lifecycle", "[Vine] gRPC server stopped cleanly");
+		Err(Error) => {
+			dev_log!(
+				"lifecycle",
+				"error: [Boot] [Vine] Failed to bind gRPC server on {}: {}",
+				bind_addr,
+				Error
+			);
 
-				Ok(())
-			},
-			Err(e) => {
-				dev_log!("grpc", "error: [Vine] gRPC server error: {}", e);
+			let _ = daemon_manager.ReleaseLock().await;
 
-				Err(e.into())
-			},
-		}
-	});
+			return Err(Error.into());
+		},
+	};
+
+	dev_log!(
+		"lifecycle",
+		"[Vine] gRPC server listening on {}",
+		server_handle.Endpoint
+	);
 
 	// Wait a bit for the server to start
 	tokio::time::sleep(Duration::from_millis(100)).await;
 
 	// Check if server task panicked or failed early
-	if server_handle.is_finished() {
+	if server_handle.Completion.is_finished() {
 		dev_log!("lifecycle", "error: [Boot] gRPC server failed to start");
 
 		let _ = daemon_manager.ReleaseLock().await;
@@ -3407,7 +3419,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	let _ = shutdown_tx.send(());
 
 	// Await the server task to finish with timeout
-	match tokio::time::timeout(Duration::from_secs(30), server_handle).await {
+	match tokio::time::timeout(
+		Duration::from_secs(30),
+		server_handle.Completion,
+	)
+	.await
+	{
 		Ok(Ok(Ok(_))) => {
 			dev_log!("lifecycle", "[Shutdown] gRPC server stopped normally");
 		},
