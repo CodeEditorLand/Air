@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Carries no behaviour; `Binary::Main` and `CLIHandler` act on it.
+//! - Carries no behaviour; `Binary::RunDaemon` and `CLIHandler` act on it.
 //!
 //! Because: the daemon start and the client commands are two different
 //! processes, and the dispatcher's answer says which one this invocation is.

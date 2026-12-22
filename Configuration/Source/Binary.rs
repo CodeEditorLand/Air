@@ -3,15 +3,16 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error + Send + Sync>>`: runs
-//!   `Main` on the Tokio runtime.
-//! - `Main()`: initialises telemetry and logging, validates the environment,
-//!   parses arguments, loads configuration under a 10 s timeout, acquires the
-//!   daemon lock, initialises application state and the authentication, update,
-//!   download and indexing services under timeouts, registers health checks,
-//!   serves the Vine gRPC API on `DefaultBindAddress` (port 50053; Cocoon port
-//!   50052 is only printed), spawns connection and health monitors, then waits
-//!   for SIGINT/SIGTERM and stops the server with a 30 s timeout, aborts
-//!   background tasks, stops services, logs statistics and releases the lock.
+//!   `RunDaemon` on the Tokio runtime.
+//! - `RunDaemon()`: initialises telemetry and logging, validates the
+//!   environment, parses arguments, loads configuration under a 10 s timeout,
+//!   acquires the daemon lock, initialises application state and the
+//!   authentication, update, download and indexing services under timeouts,
+//!   registers health checks, serves the Vine gRPC API on `DefaultBindAddress`
+//!   (port 50053; Cocoon port 50052 is only printed), spawns connection and
+//!   health monitors, then waits for SIGINT/SIGTERM and stops the server with a
+//!   30 s timeout, aborts background tasks, stops services, logs statistics and
+//!   releases the lock.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
@@ -57,7 +58,7 @@
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
 //!   `ValidateEnvironment` rejects an empty `HOME` when set and requires `/tmp`
 //!   to be writable.
-//! - `HandleMetricsRequest` is not called from `Main` and no `/metrics`
+//! - `HandleMetricsRequest` is not called from `RunDaemon` and no `/metrics`
 //!   endpoint is started here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -1857,7 +1858,7 @@ fn HandleMetricsRequest() -> String {
 }
 
 // =============================================================================
-// Main Application Entry Point
+// Daemon Application Entry Point
 // =============================================================================
 
 /// Run the Air daemon.
@@ -1885,7 +1886,7 @@ fn HandleMetricsRequest() -> String {
 /// - Implement crash recovery and restart
 /// - Add pre-flight environment checks
 /// - Implement feature flag system
-async fn Main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry so any
 	// boot error captured from this point lands in the project. No-op in
@@ -3006,8 +3007,8 @@ fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
 	Ok(())
 }
 
-/// Entry point: runs `Main` on the Tokio runtime and propagates its error.
+/// Entry point: runs `RunDaemon` on the Tokio runtime and propagates its error.
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-	Main().await
+	RunDaemon().await
 }

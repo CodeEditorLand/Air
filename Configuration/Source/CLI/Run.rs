@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not execute a command or start the daemon; `Binary::Main` and
+//! - Does not execute a command or start the daemon; `Binary::RunDaemon` and
 //!   `CLIHandler` own those.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
