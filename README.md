@@ -224,7 +224,7 @@ graph LR
 | Path                                    | Protocol                             | Use Case                                    |
 | --------------------------------------- | ------------------------------------ | ------------------------------------------- |
 | **Mountain** ⛰️ → **Air** 🪁 via `gRPC` | `protobuf` over `gRPC` on port 50053 | Delegate updates, downloads, indexing, auth |
-| **Air** 🪁 → External via `HTTP`        | `HTTPS` with `Mist` 🌫️ DNS isolation | Update servers, extension registries        |
+| **Air** 🪁 → External via `HTTP`        | `HTTPS` with optional `Mist` 🌫️ DNS isolation (`MistDNS`) | Update servers, extension registries        |
 
 ---
 
@@ -253,7 +253,7 @@ graph LR
 | Resilience         | `Configuration/Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                        |
 | Security           | `Configuration/Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                    |
 | Tracing            | `Configuration/Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                  |
-| HTTP Client        | `Configuration/Source/HTTP.rs`           | Secure HTTP client with custom DNS via `Mist` 🌫️, `TLS`, timeout management                                          |
+| HTTP Client        | `Configuration/Source/HTTP.rs`           | Secure HTTP client; custom DNS via `Mist` 🌫️ only with the `MistDNS` feature and `MistDNS=Enabled`, `TLS`, timeout management |
 | Plugin System      | `Configuration/Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                          |
 
 ### Startup, Arguments and Signals ⚙️
@@ -602,7 +602,8 @@ Element/Air/
 
 **Air** 🪁 is the persistent background daemon for the Land ecosystem. It
 communicates with **Mountain** ⛰️ via **Vine** 🌿 (`gRPC`) on port `[::1]:50053`
-and uses **Mist** 🌫️ for DNS isolation on its HTTP client.
+and uses **Mist** 🌫️ for DNS isolation on its HTTP client when the `MistDNS`
+feature is compiled and `MistDNS=Enabled` (otherwise plain system DNS).
 
 | Role                | Details                                                                                        |
 | ------------------- | ---------------------------------------------------------------------------------------------- |
@@ -620,7 +621,7 @@ and uses **Mist** 🌫️ for DNS isolation on its HTTP client.
 | --------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client. |
 | **Vine** 🌿     | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                     |
-| **Mist** 🌫️     | Provides DNS isolation for the HTTP client in `Configuration/Source/HTTP.rs`.                               |
+| **Mist** 🌫️     | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
 | **Cocoon** 🦋   | Neighbouring `gRPC` service on port `50052`; Air's startup validation refuses that port.                    |
 | **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                    |
 | **Console**     | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                    |
@@ -772,35 +773,28 @@ dev_log!("lifecycle", "Air daemon starting");
 
 | Feature          | Description                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------ |
-| `default`        | Enables `full-services` and `mtls`                                                         |
-| `full-services`  | Enables `authentication`, `updates`, `downloader`, `indexing`                              |
-| `authentication` | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
-| `updates`        | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
-| `downloader`     | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
-| `indexing`       | Declared in `Cargo.toml`; not currently `cfg`-gated in source                              |
-| `mtls`           | Declared in `Cargo.toml`; no TLS/mTLS code path exists in the crate yet                    |
+| `default`        | Empty; no optional subsystem is compiled in by default                                     |
 | `appimage`       | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/UpdateManager.rs` |
 | `deb`            | Gates Linux `Debian` package handling in `Configuration/Source/Updates/UpdateManager.rs`   |
 | `rpm`            | Gates Linux `RPM` package handling in `Configuration/Source/Updates/UpdateManager.rs`      |
+| `MistDNS`        | Compiles Mist's `DNS` feature and attaches `Mist::Resolver::Loopback` when `MistDNS=Enabled` |
 
 ### Build with Features 📦
 
 ```bash
-# Default features (full-services + mtls)
+# Default features (none)
 cargo build --release
-
-# Without default features
-cargo build --release --no-default-features
 
 # All features
 cargo build --release --all-features
+
+# Linux package handling
+cargo build --release --features "appimage,deb,rpm"
 ```
 
 > [!NOTE]
 >
-> Only `appimage`, `deb`, and `rpm` currently change the compiled code. The
-> `authentication`, `updates`, `downloader`, `indexing`, and `mtls` features are
-> declared for workspace compatibility but are not yet used for `cfg` gating.
+> Only `appimage`, `deb`, `rpm` and `MistDNS` change the compiled code.
 
 ### Key Dependencies 🧩
 
@@ -808,7 +802,7 @@ cargo build --release --all-features
 | --------------------------------------------------- | --------------------------------------------------------------- |
 | `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation        |
 | **Vine** 🌿                                         | Workspace `gRPC` protocol layer and transport                   |
-| **Mist** 🌫️                                         | DNS isolation for the HTTP client                               |
+| **Mist** 🌫️                                         | Optional DNS resolver for the HTTP client (`MistDNS` feature)   |
 | **Common** 🧑🏻‍🏭                                       | Shared workspace types and abstractions                         |
 | `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking           |
 | **Connective**, **Composite**                       | Build directives and `Element_Assembly!` declaration            |
@@ -834,7 +828,7 @@ from the main application process:
 | Layer                     | Mechanism                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------- |
 | **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer     |
-| **Network**               | Loopback-only `gRPC` on `[::1]:50053` and `Mist` 🌫️ DNS isolation for outbound HTTP   |
+| **Network**               | Loopback-only `gRPC` on `[::1]:50053` and optional `Mist` 🌫️ DNS isolation for outbound HTTP (`MistDNS`) |
 | **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                  |
 | **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                     |
 | **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` / `CRC32` before installation |
@@ -844,8 +838,7 @@ from the main application process:
 > [!NOTE]
 >
 > `rustls` and `tokio-rustls` are available for outbound HTTPS, but no mTLS
-> layer or `TlsConfig` is implemented in the daemon yet; the `mtls` feature is
-> declared only.
+> layer or `TlsConfig` is implemented in the daemon yet.
 
 ---
 
@@ -857,7 +850,7 @@ from the main application process:
 | --------------- | ------------------------------------------------------------------------------------ |
 | **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth |
 | **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication          |
-| **Mist** 🌫️     | Uses DNS isolation for all outbound HTTP requests                                    |
+| **Mist** 🌫️     | Optional DNS isolation for outbound HTTP requests (`MistDNS` feature + `MistDNS=Enabled`) |
 | **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053    |
 | **Common** 🧑🏻‍🏭   | Uses shared workspace types and abstractions                                         |
 

@@ -39,16 +39,14 @@ name = "Air"
 path = "Configuration/Source/Binary.rs"
 
 [features]
-default = ["full-services", "mtls"]
+default = []
 appimage = []
-authentication = []
 deb = []
-downloader = []
-full-services = ["authentication", "updates", "downloader", "indexing"]
-indexing = []
-mtls = []
+# Opt-in Mist DNS resolver gate: compiles Mist's `DNS` feature and attaches
+# `Mist::Resolver::Loopback` to the secured HTTP clients. Off by default; the
+# resolver is only attached when `MistDNS` enables it at runtime.
+MistDNS = ["Mist/DNS"]
 rpm = []
-updates = []
 
 [dependencies]
 # --- Workspace crates ---

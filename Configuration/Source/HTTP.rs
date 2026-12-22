@@ -2,13 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `SecuredClientBuilder(<DNSPort>) -> Result<ClientBuilder>`: a reqwest
-//!   builder whose resolver is `Mist::Resolver::Loopback` on `<DNSPort>`.
+//! - `SecuredClientBuilder(<DNSPort>) -> Result<ClientBuilder>`: with the
+//!   `MistDNS` feature and `MistDNS` enabled in the environment, a reqwest
+//!   builder whose resolver is `Mist::Resolver::Loopback` on `<DNSPort>`;
+//!   otherwise a plain reqwest builder (default resolver).
 //! - `SecuredClient(<DNSPort>) -> Result<Client>`: builds that client.
 //! - `SecuredClientWithTimeout(<DNSPort>, <Timeout>) -> Result<Client>`: builds
 //!   it with a request timeout.
-//! - `MUST` resolve every host through the local Hickory DNS server (mechanism:
-//!   `dns_resolver` on the builder).
+//! - `MUST NOT` attach the Mist resolver unless the `MistDNS` feature is
+//!   compiled and `Mist::Enabled()` holds (mechanism: `cfg` + `Enabled`).
 //!
 //! ## Limits
 //!
@@ -51,9 +53,19 @@ use anyhow::Result;
 /// }
 /// ```
 pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
-	let resolver = Arc::new(Mist::Resolver::Loopback::Struct::New(dns_port));
+	#[cfg(feature = "MistDNS")]
+	{
+		if Mist::Enabled() {
+			let resolver =
+				Arc::new(Mist::Resolver::Loopback::Struct::New(dns_port));
 
-	Ok(reqwest::Client::builder().dns_resolver(resolver))
+			return Ok(reqwest::Client::builder().dns_resolver(resolver));
+		}
+	}
+
+	let _ = dns_port;
+
+	Ok(reqwest::Client::builder())
 }
 
 /// Create a secured `reqwest::Client` whose resolver is the local DNS server
