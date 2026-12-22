@@ -930,7 +930,7 @@ impl Struct {
 	/// Returns `AirError::Configuration` when serialisation fails, the
 	/// result is not a JSON object, or schema validation reports a
 	/// violation (the violations are joined into the message).
-	fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
+	pub(crate) fn SchemaValidate(&self, config:&AirConfig) -> Result<()> {
 		let Schema = GenerateSchema();
 
 		// Convert config to JSON for validation
@@ -975,7 +975,10 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when a boolean or integer override
 	/// fails to parse.
-	fn ApplyEnvironmentOverrides(&self, config:&mut AirConfig) -> Result<()> {
+	pub(crate) fn ApplyEnvironmentOverrides(
+		&self,
+		config:&mut AirConfig,
+	) -> Result<()> {
 		let mut override_count = 0;
 
 		// gRPC overrides

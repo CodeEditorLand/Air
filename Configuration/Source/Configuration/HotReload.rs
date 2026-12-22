@@ -5,11 +5,13 @@
 //! - `ConfigHotReload::New(<ConfigPath>, <InitialConfig>) -> Result<Self>`:
 //!   stores the initial configuration, hashes it and starts the reload request
 //!   processor.
-//! - `Reload(&self) -> Result<()>`: re-reads the file, validates with every
-//!   registered validator (higher `priority` first), returns early when the
-//!   hash is unchanged, otherwise swaps the active configuration, records the
-//!   diff and broadcasts a `ConfigChangeEvent`; retries up to `max_retries`
-//!   with exponential backoff, then rolls back when auto-rollback is on.
+//! - `Reload(&self) -> Result<()>`: re-reads the file, applies the same
+//!   `AIR_*` environment overrides and schema validation as startup, validates
+//!   with every registered validator (higher `priority` first), returns early
+//!   when the hash is unchanged, otherwise swaps the active configuration,
+//!   records the diff and broadcasts a `ConfigChangeEvent`; retries up to
+//!   `max_retries` with exponential backoff, then rolls back when
+//!   auto-rollback is on.
 //! - `Rollback(&self) -> Result<()>`: validates the previous configuration,
 //!   makes it active again, records the rollback and broadcasts an event.
 //! - `SetValue(&self, <Path>, <Value>) -> Result<()>`: changes one known dotted
@@ -741,8 +743,9 @@ impl ConfigHotReload {
 	}
 
 	/// Watch the configuration file's parent directory (or the path itself
-	/// when it is not a file) and send `ReloadRequest::FileChange` for every
-	/// non-access event naming the file. Sets `enabled` to true.
+	/// when no existing parent is available) and send
+	/// `ReloadRequest::FileChange` for every non-access event naming the file.
+	/// Sets `enabled` to true.
 	///
 	/// # Errors
 	///
@@ -778,9 +781,16 @@ impl ConfigHotReload {
 			))
 		})?;
 
-		// Watch the configuration file's directory
+		// Watch the configuration file's directory; when the file does not
+		// exist yet, watch its existing parent so creation is still detected.
 		let watch_path = if config_path.is_file() {
 			config_path.parent().unwrap_or(&config_path).to_path_buf()
+		} else if let Some(Parent) = config_path.parent() {
+			if Parent.exists() {
+				Parent.to_path_buf()
+			} else {
+				config_path.clone()
+			}
 		} else {
 			config_path.clone()
 		};
@@ -819,7 +829,15 @@ impl ConfigHotReload {
 			}
 		});
 
-		*self.watch_task.lock().await = Some(Handle);
+		{
+			let mut Slot = self.watch_task.lock().await;
+
+			if let Some(Previous) = Slot.take() {
+				Previous.abort();
+			}
+
+			*Slot = Some(Handle);
+		}
 
 		self.enabled.store(true, Ordering::Release);
 
@@ -1077,7 +1095,7 @@ impl ConfigHotReload {
 			}
 		));
 
-		let new_config:Struct =
+		let mut new_config:Struct =
 			A!(Take_Ok(toml::from_str(&content), Config, e, {
 				let mut stats = self.stats.write().await;
 
@@ -1088,6 +1106,16 @@ impl ConfigHotReload {
 					e
 				)));
 			}));
+
+		// Apply the same environment overrides and schema validation the
+		// startup load uses, so a hot reload does not drop runtime overrides
+		// such as `AIR_GRPC_BIND_ADDRESS` or `AIR_LOGGING_LEVEL`.
+		let Manager =
+			crate::Configuration::ConfigurationManager::New(None)?;
+
+		Manager.ApplyEnvironmentOverrides(&mut new_config)?;
+
+		Manager.SchemaValidate(&new_config)?;
 
 		// Validate new configuration
 		self.ValidateConfig(&new_config).await?;

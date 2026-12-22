@@ -66,7 +66,8 @@
 //! - `restart` relaunches the same executable with the same arguments after a
 //!   graceful shutdown; per-service restart is not supported and returns an
 //!   error. The CLI returns once the daemon accepts the request and does not
-//!   wait for the relaunched daemon to become reachable. `config reload` reads
+//!   wait for the relaunched daemon to become reachable, and a failed relaunch
+//!   spawn is only logged (the daemon stays stopped). `config reload` reads
 //!   the config path recorded in the daemon state file (or the default path)
 //!   and re-applies each section through `UpdateConfiguration`; the daemon
 //!   validates and persists each section, so a later section that fails
@@ -592,13 +593,14 @@ fn RemoveDaemonState() {
 ///
 /// Precedence: `AIR_DAEMON_ADDRESS`, the running daemon's state file, the
 /// configured `gRPC.BindAddress` (with the recorded `--Config` path when
-/// available), then `DefaultBindAddress`.
+/// available), then `DefaultBindAddress`. A wildcard bind address (`0.0.0.0`
+/// or `[::]`) is mapped to the matching loopback address for the client.
 async fn ResolveDaemonAddress() -> String {
 	if let Ok(Address) = env::var("AIR_DAEMON_ADDRESS") {
 		let Address = Address.trim();
 
 		if !Address.is_empty() {
-			return Address.to_string();
+			return NormalizeClientAddress(Address);
 		}
 	}
 
@@ -609,7 +611,7 @@ async fn ResolveDaemonAddress() -> String {
 			let Address = Address.trim();
 
 			if !Address.is_empty() {
-				return Address.to_string();
+				return NormalizeClientAddress(Address);
 			}
 		}
 	}
@@ -621,12 +623,26 @@ async fn ResolveDaemonAddress() -> String {
 			let Address = Config.gRPC.BindAddress.trim();
 
 			if !Address.is_empty() {
-				return Address.to_string();
+				return NormalizeClientAddress(Address);
 			}
 		}
 	}
 
 	DefaultBindAddress.to_string()
+}
+
+/// Map a wildcard bind address to loopback for client connections; every other
+/// address is returned trimmed and unchanged.
+fn NormalizeClientAddress(Address:&str) -> String {
+	let Address = Address.trim();
+
+	if let Some(Port) = Address.strip_prefix("0.0.0.0:") {
+		format!("127.0.0.1:{}", Port)
+	} else if let Some(Port) = Address.strip_prefix("[::]:") {
+		format!("[::1]:{}", Port)
+	} else {
+		Address.to_string()
+	}
 }
 
 /// Handle CLI commands and print their output.
@@ -2278,7 +2294,9 @@ fn ConfigurationSectionUpdates(
 
 /// Resolve the log file from `AIR_LOG_FILE`, the newest log file in
 /// `AIR_LOG_DIR`, or the configured `Logging.FilePath`, falling back to the
-/// newest daily `<prefix>.<date>` file beside a configured prefix.
+/// newest daily `<prefix>.<date>` file beside a configured prefix. The
+/// configuration is loaded from the path recorded in the daemon state file
+/// when available, else the default path.
 async fn ResolveLogFile() -> Option<PathBuf> {
 	if let Ok(File) = env::var("AIR_LOG_FILE") {
 		if !File.is_empty() {

@@ -6,8 +6,8 @@
 //!   `ApplicationState`, `Authentication`, `CLI`, `Client`, `Configuration`,
 //!   `Daemon`, `DevLog`, `Downloader`, `HealthCheck`, `HTTP`, `Indexing`,
 //!   `Logging`, `Metrics`, `Resilience`, `Security`, `Tracing`, `Plugins`,
-//!   `Updates` and `Vine`; the Vine gRPC server listens on `[::1]:50053`
-//!   (Cocoon uses 50052).
+//!   `Updates` and `Vine`; the Vine gRPC server listens on the configured
+//!   `gRPC.BindAddress` (default `[::1]:50053`; Cocoon uses 50052).
 //! - `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`
 //!   (`[::1]:50053`) and `ProtocolVersion` (`1`): build and protocol constants.
 //! - `AirError`: the crate error enum with `thiserror` messages and `From`

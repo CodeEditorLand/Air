@@ -4,7 +4,8 @@
 //!
 //! - `LogManager`: holds the rotation policy, the current log path behind
 //!   `Arc<Mutex<Option<PathBuf>>>` and the current size behind
-//!   `Arc<AtomicU64>`; every method is private.
+//!   `Arc<AtomicU64>`; rotation helpers are private except `new`,
+//!   `SetCurrentFile`, `RecordWrite` and `RotateNow`.
 //! - `LogManager::new(<Config>) -> Result<Self>`: validates `<Config>` with
 //!   `LogRotationConfig::Validate` and creates `LogDirectory` with
 //!   `std::fs::create_dir_all`.
@@ -16,8 +17,8 @@
 //! - `RotateNow(&self) -> Result<()>`: public wrapper around `Rotate` used by
 //!   the context logger for time-based rotation.
 //! - `CleanupOldLogs(&self) -> Result<()>`: keeps the `MaxFiles` newest `.log`
-//!   and `.gz` files in `LogDirectory` and removes the rest; returns `Ok(())`
-//!   when the directory does not exist.
+//!   and `.gz` files whose names start with `LogFilePrefix` in `LogDirectory`
+//!   and removes the rest; returns `Ok(())` when the directory does not exist.
 //! - `MUST NOT` create the directory or rename a file when `Validate` fails
 //!   (mechanism: `?` on `Result`).
 //! - Refuses `<Config>` with `MaxFileSizeBytes` of 0 or above 10 GB, or
@@ -210,9 +211,10 @@ impl LogManager {
 		Ok(())
 	}
 
-	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` and remove
-	/// the rest; `.gz` files produced by compression count as rotated logs too.
-	/// Returns `Ok(())` when the directory does not exist.
+	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names
+	/// start with `LogFilePrefix` and remove the rest; `.gz` files produced by
+	/// compression count as rotated logs too. Returns `Ok(())` when the
+	/// directory does not exist.
 	///
 	/// # Errors
 	///
@@ -227,7 +229,16 @@ impl LogManager {
 		let mut log_files:Vec<_> = std::fs::read_dir(log_dir)?
 			.filter_map(|e| e.ok())
 			.filter(|e| {
-				e.path()
+				let Name = e
+					.file_name()
+					.to_string_lossy()
+					.to_string();
+
+				let PrefixMatches = self.Config.LogFilePrefix.is_empty()
+					|| Name.starts_with(&self.Config.LogFilePrefix);
+
+				PrefixMatches
+					&& e.path()
 					.extension()
 					.and_then(|s| s.to_str())
 					.map(|ext| ext == "log" || ext == "gz")

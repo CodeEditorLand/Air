@@ -258,7 +258,7 @@ graph LR
 | Daemon Lifecycle   | `Configuration/Source/Daemon/`           | Singleton enforcement, PID locking, service files, platform-native integration                                                |
 | CLI Interface      | `Configuration/Source/CLI/`              | Command-line parsing, output formatting and daemon client for diagnostics                                                     |
 | `gRPC` Client      | `Configuration/Source/Client/`           | Typed `AirClient` methods and `AirServiceProvider` implementations for callers                                                |
-| `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Generated.rs` includes `OUT_DIR/air.rs`; `Server.rs` implements the 16 `AirService` RPCs; `Error.rs`                         |
+| `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Generated.rs` includes `OUT_DIR/air.rs`; `Server.rs` implements the 17 `AirService` RPCs; `Error.rs`                         |
 | Application State  | `Configuration/Source/ApplicationState/` | Central coordination (connections, service states, telemetry, resources)                                                      |
 | Configuration      | `Configuration/Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                                       |
 | Updates            | `Configuration/Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                            |
@@ -601,7 +601,7 @@ Element/Air/
 │           ├── Generated.rs              # includes OUT_DIR/air.rs
 │           └── Server.rs
 ├── Proto/
-│   └── Air.proto                         # 16 RPCs of AirService
+│   └── Air.proto                         # 17 RPCs of AirService
 ├── Source/
 │   └── Template.rs                       # Element index card source
 ├── Test/
@@ -637,7 +637,7 @@ feature is compiled and `MistDNS=Enabled` (otherwise plain system DNS).
 
 | Consumer          | How Air Is Used                                                                                                |
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️   | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client.    |
+| **Mountain** ⛰️   | Spawns the daemon and calls the 17 `AirService` RPCs over the configured address (default `[::1]:50053`); `Client/` provides a typed client. |
 | **Vine** 🌿        | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
 | **Mist** 🌫️       | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
 | **Cocoon** 🦋      | Neighbouring `gRPC` service on port `50052`; Air logs that port at startup for reference.                      |

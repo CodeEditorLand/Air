@@ -301,7 +301,8 @@ impl Struct {
 	}
 
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when
-	/// non-empty. Delegates to `DownloadFileWithConfig` with default limits.
+	/// non-empty. Delegates to `DownloadFileWithConfig` with the live
+	/// `Downloader.MaxRetries` and `Downloader.DownloadTimeoutSecs`.
 	///
 	/// # Errors
 	///

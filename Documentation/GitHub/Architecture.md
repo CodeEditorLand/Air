@@ -236,7 +236,7 @@ service BackgroundServices {
 
 The schema that actually compiles lives at
 [Proto/Air.proto](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto),
-not under `Source/Vine/`. It declares one service, `AirService`, with sixteen
+not under `Source/Vine/`. It declares one service, `AirService`, with seventeen
 RPCs grouped by domain rather than the seven lifecycle calls sketched above.
 
 | Domain         | RPCs                                                |
@@ -248,6 +248,7 @@ RPCs grouped by domain rather than the seven lifecycle calls sketched above.
 | Monitoring     | `GetStatus`, `HealthCheck`, `GetMetrics`            |
 | Resources      | `GetResourceUsage`, `SetResourceLimits`             |
 | Configuration  | `GetConfiguration`, `UpdateConfiguration`           |
+| Lifecycle      | `Restart`                                           |
 
 `HealthCheck` and `GetStatus` are the two names common to both lists, which is
 why heartbeat-style polling continues to work unchanged.
