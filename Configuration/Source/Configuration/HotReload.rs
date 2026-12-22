@@ -826,7 +826,11 @@ impl ConfigHotReload {
 
 				// Check if the event is for our config file
 				let should_reload = event.paths.iter().any(|p| {
-					p == &config_path_clone || p == config_path_clone.as_path()
+					p == &config_path_clone
+						|| p == config_path_clone.as_path()
+						|| (p.file_name().is_some()
+							&& p.file_name()
+								== config_path_clone.file_name())
 				}) && event.kind
 					!= EventKind::Access(notify::event::AccessKind::Any);
 
