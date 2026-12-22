@@ -20,6 +20,8 @@
 //!   fields when set.
 //! - `GetLogger() -> &'static ContextLogger`: global instance, defaulting to
 //!   text output with no file.
+//! - `ShutdownLogger()`: drops the retained file-writer guard so pending
+//!   non-blocking log lines are flushed before process exit.
 //! - `InitializeLogger`, `InitializeLoggerWithLevel`,
 //!   `InitializeLoggerWithRotation` and
 //!   `InitializeLoggerWithRotationAndLevel`: build, initialize and store the
@@ -43,8 +45,8 @@
 //! - `InitializeLogger` and `InitializeLoggerWithRotation` ignore the result of
 //!   storing the logger, so an already-set global instance stays.
 //! - The `initialized` flag is per `ContextLogger` instance, not global. It is
-//!   claimed before the subscriber is installed, so a panicking install leaves
-//!   it set and a retry returns `Ok` without installing again.
+//!   claimed before the subscriber is installed, so a panicking or failed
+//!   install leaves it set and a retry returns `Ok` without installing again.
 
 use std::{
 	io::Write as _,
@@ -393,6 +395,17 @@ fn RetainFileGuard(Guard:tracing_appender::non_blocking::WorkerGuard) {
 	if let Ok(mut Slot) = FileWriterGuard.lock() {
 		*Slot = Some(Guard);
 	}
+}
+
+/// Drop the retained file-writer guard, flushing pending non-blocking log
+/// lines. Safe to call when no file writer is active.
+pub fn ShutdownLogger() {
+	let Guard = FileWriterGuard
+		.lock()
+		.ok()
+		.and_then(|mut Slot| Slot.take());
+
+	drop(Guard);
 }
 
 /// File writer that appends through `LogManager` so the configured rotation

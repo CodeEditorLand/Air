@@ -739,7 +739,7 @@ cargo run -p Air -- Start --Config ./Air.toml --Bind '[::1]:50053'
 # Status: inspect the running daemon
 cargo run -p Air -- Status [--Service <name>] [--Verbose] [--JSON]
 
-# Restart a service or the whole daemon
+# Restart the whole daemon (a named --Service is refused)
 cargo run -p Air -- Restart [--Service <name>] [--Force]
 
 # Config: read, write, reload, show or validate configuration

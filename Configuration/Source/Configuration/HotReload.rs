@@ -784,15 +784,22 @@ impl ConfigHotReload {
 		// Watch the configuration file's directory; when the file does not
 		// exist yet, watch its existing parent so creation is still detected.
 		let watch_path = if config_path.is_file() {
-			config_path.parent().unwrap_or(&config_path).to_path_buf()
-		} else if let Some(Parent) = config_path.parent() {
+			config_path
+				.parent()
+				.filter(|Parent| !Parent.as_os_str().is_empty())
+				.unwrap_or_else(|| Path::new("."))
+				.to_path_buf()
+		} else if let Some(Parent) = config_path
+			.parent()
+			.filter(|Parent| !Parent.as_os_str().is_empty())
+		{
 			if Parent.exists() {
 				Parent.to_path_buf()
 			} else {
 				config_path.clone()
 			}
 		} else {
-			config_path.clone()
+			Path::new(".").to_path_buf()
 		};
 
 		watcher.watch(&watch_path, RecursiveMode::NonRecursive).map_err(

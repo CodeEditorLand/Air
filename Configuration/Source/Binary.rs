@@ -35,7 +35,8 @@
 //!   `Err` when the daemon is unreachable; `config get` reads a
 //!   `<section>.<key>` (or searches every section for a bare key), `config set`
 //!   sends one `<section>.<key>` update, `config show` reads every section and
-//!   `config reload` loads the default config file, validates it and pushes
+//!   `config reload` loads the config file recorded in the daemon state (or
+//!   the default path), validates it and pushes
 //!   each section through `UpdateConfiguration`; `logs` reads the last `--Tail`
 //!   lines of `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or the
 //!   configured `Logging.FilePath` (falling back to the newest daily
@@ -2474,14 +2475,10 @@ async fn FollowLogFile(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
-	let mut File = tokio::fs::File::open(FilePath).await.map_err(|e| {
-		format!("Failed to open log file '{}': {}", FilePath.display(), e)
-	})?;
-
-	let mut Offset = File
-		.seek(std::io::SeekFrom::End(0))
+	let mut Offset = tokio::fs::metadata(FilePath)
 		.await
-		.map_err(|e| format!("Failed to seek log file: {}", e))?;
+		.map(|Metadata| Metadata.len())
+		.unwrap_or(0);
 
 	let mut CtrlC = Box::pin(signal::ctrl_c());
 
@@ -2499,13 +2496,20 @@ async fn FollowLogFile(
 
 				if Length < Offset {
 					Offset = 0;
-
-					File = tokio::fs::File::open(FilePath).await.map_err(|e| {
-						format!("Failed to reopen log file: {}", e)
-					})?;
 				}
 
 				if Length > Offset {
+					// Reopen on every read so a rotation that renamed the
+					// previous file is followed without reading stale bytes.
+					let mut File = match tokio::fs::File::open(FilePath).await
+					{
+						Ok(File) => File,
+
+						// The file was rotated away between metadata and open;
+						// wait for the next write to recreate it.
+						Err(_) => continue,
+					};
+
 					File.seek(std::io::SeekFrom::Start(Offset))
 						.await
 						.map_err(|e| format!("Failed to seek log file: {}", e))?;
@@ -2831,11 +2835,15 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 						"[Boot] CLI command completed successfully"
 					);
 
+					Logging::ContextLogger::ShutdownLogger();
+
 					std::process::exit(0);
 				},
 
 				Err(e) => {
 					eprintln!("Error: {}", e);
+
+					Logging::ContextLogger::ShutdownLogger();
 
 					std::process::exit(1);
 				},
@@ -2848,6 +2856,8 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			InitializeLogging();
 
 			eprintln!("Error: {}", Cause);
+
+			Logging::ContextLogger::ShutdownLogger();
 
 			std::process::exit(1);
 		},
@@ -4148,5 +4158,9 @@ fn ValidateConfiguration(_config:&Struct) -> Result<(), String> {
 /// Entry point: runs `RunDaemon` on the Tokio runtime and propagates its error.
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-	RunDaemon().await
+	let Outcome = RunDaemon().await;
+
+	Logging::ContextLogger::ShutdownLogger();
+
+	Outcome
 }

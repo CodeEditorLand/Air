@@ -230,12 +230,14 @@ impl LogManager {
 			.filter_map(|e| e.ok())
 			.filter(|e| {
 				let Name = e
+					.path()
 					.file_name()
-					.to_string_lossy()
+					.and_then(|Name| Name.to_str())
+					.unwrap_or("")
 					.to_string();
 
 				let PrefixMatches = self.Config.LogFilePrefix.is_empty()
-					|| Name.starts_with(&self.Config.LogFilePrefix);
+					|| Name.starts_with(self.Config.LogFilePrefix.as_str());
 
 				PrefixMatches
 					&& e.path()
