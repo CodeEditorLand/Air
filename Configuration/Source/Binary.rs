@@ -417,16 +417,16 @@ fn ResolveLoggingSettings(Config:Option<&Struct>) -> LoggingSettings {
 	// available.
 	let rotation = match (Config, log_file_path.as_ref()) {
 		(Some(Config), Some(LogPath)) => {
-			let Path = Path::new(LogPath);
+			let LogPathBuf = Path::new(LogPath);
 
-			let Directory = Path
+			let Directory = LogPathBuf
 				.parent()
 				.filter(|Parent| !Parent.as_os_str().is_empty())
 				.unwrap_or_else(|| Path::new("."))
 				.display()
 				.to_string();
 
-			let Prefix = Path
+			let Prefix = LogPathBuf
 				.file_name()
 				.and_then(|Name| Name.to_str())
 				.unwrap_or("Air.log")
@@ -560,6 +560,20 @@ fn WriteDaemonState(BindAddress:&str, ConfigPath:Option<&str>) {
 			return;
 		}
 	}
+
+	let ConfigPath = ConfigPath.map(|ConfigPath| {
+		let ConfigPath = PathBuf::from(ConfigPath);
+
+		if ConfigPath.is_absolute() {
+			ConfigPath.display().to_string()
+		} else {
+			std::env::current_dir()
+				.map(|Directory| Directory.join(&ConfigPath))
+				.unwrap_or(ConfigPath)
+				.display()
+				.to_string()
+		}
+	});
 
 	let Content = serde_json::json!({
 		"bind_address": BindAddress,
