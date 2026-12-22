@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `AirVinegRPCService`: implements the generated `AirService` trait for the
-//!   16 RPCs `authenticate`, `check_for_updates`, `download_file`,
+//!   17 RPCs `authenticate`, `check_for_updates`, `download_file`,
 //!   `index_files`, `get_status`, `health_check`, `download_update`,
 //!   `apply_update`, `download_stream`, `search_files`, `get_file_info`,
 //!   `get_metrics`, `get_resource_usage`, `set_resource_limits`,
-//!   `get_configuration` and `update_configuration`.
+//!   `get_configuration`, `update_configuration` and `restart`.
 //! - `new(AppState, AuthService, UpdateManager, DownloadManager, FileIndexer)
 //!   -> Self`: stores the five `Arc` services and starts with an empty
 //!   `ActiveConnections` map.
@@ -35,6 +35,9 @@
 //!   the same section names plus an empty string, and the delegated
 //!   `ApplicationState::UpdateConfiguration` validates, persists and swaps the
 //!   live configuration.
+//! - `restart` signals `ApplicationState::RequestRestart` for an empty service
+//!   and refuses a named service with `success: false`; the daemon loop owns
+//!   the graceful shutdown and relaunch.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -85,6 +88,8 @@ use crate::{
 			ResourceLimitsResponse,
 			ResourceUsageRequest,
 			ResourceUsageResponse,
+			RestartRequest,
+			RestartResponse,
 			SearchRequest,
 			SearchResponse,
 			StatusRequest,
@@ -2717,6 +2722,59 @@ impl AirService for AirVinegRPCService {
 				}))
 			},
 		}
+	}
+
+	/// Handle a daemon restart request.
+	///
+	/// An empty `service` signals the daemon loop to shut down and relaunch the
+	/// same executable with the same arguments; a named service is refused
+	/// because the daemon has no per-service restart mechanism.
+	async fn restart(
+		&self,
+
+		request:Request<RestartRequest>,
+	) -> std::result::Result<Response<RestartResponse>, Status> {
+		let RequestData = request.into_inner();
+
+		let request_id = RequestData.request_id.clone();
+
+		if !RequestData.service.is_empty() {
+			let message = format!(
+				"Per-service restart is not supported (service '{}'); \
+				 restart the whole daemon instead",
+				RequestData.service
+			);
+
+			dev_log!(
+				"lifecycle",
+				"[AirVinegRPCService] Restart refused: {}",
+				message
+			);
+
+			return Ok(Response::new(RestartResponse {
+				error:String::new(),
+				message,
+				request_id,
+				success:false,
+			}));
+		}
+
+		dev_log!(
+			"lifecycle",
+			"[AirVinegRPCService] Restart requested (force={})",
+			RequestData.force
+		);
+
+		self.AppState.RequestRestart();
+
+		Ok(Response::new(RestartResponse {
+			error:String::new(),
+			message:"Restart requested; the daemon is shutting down and \
+			         will relaunch"
+				.to_string(),
+			request_id,
+			success:true,
+		}))
 	}
 }
 

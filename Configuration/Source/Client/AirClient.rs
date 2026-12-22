@@ -81,6 +81,8 @@ pub mod GetStatus;
 
 pub mod HealthCheck;
 
+pub mod Restart;
+
 pub mod SetResourceLimits;
 
 // Configuration

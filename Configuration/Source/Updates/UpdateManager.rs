@@ -6,9 +6,10 @@
 //!   and backup directories, loads rollback history (default `max_versions =
 //!   5`), initialises `UpdateStatus` and marks the `updates` service running.
 //! - `CheckForUpdates() -> Result<Option<UpdateInfo>>`: returns `Ok(None)` when
-//!   updates are disabled; fetches the server manifest, rejects versions not
-//!   newer than the running build or below `min_compatible_version`, updates
-//!   status, records telemetry and auto-downloads when configured.
+//!   updates are disabled; fetches the server manifest using the live
+//!   `Updates.Channel`, rejects versions not newer than the running build or
+//!   below `min_compatible_version`, updates status, records telemetry and
+//!   auto-downloads when configured.
 //! - `DownloadUpdate(&UpdateInfo) -> Result<()>`: validates disk space for
 //!   twice the package size, reuses an incomplete matching `DownloadSession`
 //!   (or starts a new one), resumes a partial temp file with a `Range` header,
@@ -57,8 +58,12 @@
 //!   executable.
 //! - Telemetry is serialized and logged only in debug builds; no analytics
 //!   endpoint is called.
-//! - `SetUpdateChannel` mutates only this manager's field and does not persist
-//!   or rewrite the status snapshot.
+//! - `SetUpdateChannel` updates the manager's field and persists the channel
+//!   through `ApplicationState::UpdateConfiguration`; a persistence failure is
+//!   logged and the in-memory field stays changed. The background task polls
+//!   the live `Updates` section at most once per minute so interval and
+//!   enable/disable changes take effect without a restart; the cache, staging
+//!   and backup directories still come from startup configuration.
 
 use std::{
 	path::{Path, PathBuf},
@@ -70,7 +75,7 @@ use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	sync::{Mutex, RwLock},
-	time::{interval, sleep},
+	time::sleep,
 };
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -180,13 +185,7 @@ impl UpdateManager {
 		let PlatformConfigClone = PlatformConfig.clone();
 
 		// Determine update channel from configuration
-		let update_channel = if config.Channel == "insiders" {
-			UpdateChannel::Insiders
-		} else if config.Channel == "preview" {
-			UpdateChannel::Preview
-		} else {
-			UpdateChannel::Stable
-		};
+		let update_channel = Self::ResolveUpdateChannel(&config.Channel);
 
 		// Load or create rollback history
 		let rollback_history_path =
@@ -309,6 +308,18 @@ impl UpdateManager {
 		}
 	}
 
+	/// Map a configured `Updates.Channel` name onto the update channel enum;
+	/// unknown names fall back to `Stable`.
+	fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
+		if Channel == "insiders" {
+			UpdateChannel::Insiders
+		} else if Channel == "preview" {
+			UpdateChannel::Preview
+		} else {
+			UpdateChannel::Stable
+		}
+	}
+
 	/// Check for available updates from the configured update server.
 	///
 	/// Queries the server for the configured channel, skips updates below
@@ -321,6 +332,8 @@ impl UpdateManager {
 	pub async fn CheckForUpdates(&self) -> Result<Option<UpdateInfo>> {
 		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
+		let Channel = Self::ResolveUpdateChannel(&config.Channel);
+
 		let start_time = std::time::Instant::now();
 
 		if !config.Enabled {
@@ -332,7 +345,7 @@ impl UpdateManager {
 		dev_log!(
 			"update",
 			"[UpdateManager] Checking for updates on {} channel",
-			self.update_channel.AsStr()
+			Channel.AsStr()
 		);
 
 		// Update status
@@ -1222,6 +1235,8 @@ impl UpdateManager {
 	async fn FetchUpdateInfo(&self) -> Result<Option<UpdateInfo>> {
 		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
+		let Channel = Self::ResolveUpdateChannel(&config.Channel);
+
 		// Setup resilience patterns
 		let retry_policy = crate::Resilience::Retry::RetryPolicy {
 			BackoffMultiplier:2.0,
@@ -1275,7 +1290,7 @@ impl UpdateManager {
 				current_version,
 				self.platform_config.platform,
 				self.platform_config.arch,
-				self.update_channel.AsStr()
+				Channel.AsStr()
 			);
 
 			let client = crate::HTTP::SecuredClientWithTimeout(
@@ -2538,8 +2553,12 @@ impl UpdateManager {
 
 		error_message:Option<String>,
 	) {
+		let Channel = Self::ResolveUpdateChannel(
+			&self.AppState.GetConfiguration().await.Updates.Channel,
+		);
+
 		let telemetry = UpdateTelemetry {
-			channel:self.update_channel.AsStr().to_string(),
+			channel:Channel.AsStr().to_string(),
 
 			current_version:env!("CARGO_PKG_VERSION").to_string(),
 
@@ -2838,12 +2857,35 @@ impl UpdateManager {
 
 	/// Return the current update channel.
 	pub async fn GetUpdateChannel(&self) -> UpdateChannel {
-		self.update_channel
+		let Channel =
+			self.AppState.GetConfiguration().await.Updates.Channel.clone();
+
+		Self::ResolveUpdateChannel(&Channel)
 	}
 
-	/// Replace this manager's update channel.
+	/// Replace this manager's update channel and persist it through the live
+	/// configuration so later reads observe the change.
 	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
 		self.update_channel = channel;
+
+		let mut Updates = std::collections::HashMap::new();
+
+		Updates.insert(
+			"channel".to_string(),
+			channel.AsStr().to_string(),
+		);
+
+		if let Err(e) = self
+			.AppState
+			.UpdateConfiguration("updates".to_string(), Updates)
+			.await
+		{
+			dev_log!(
+				"update",
+				"warn: [UpdateManager] Failed to persist update channel: {}",
+				e
+			);
+		}
 	}
 
 	/// Recursively copy `<src>` into `<dst>`.
@@ -3051,65 +3093,108 @@ impl UpdateManager {
 		Ok(())
 	}
 
-	/// Check for updates every configured interval, logging errors and
-	/// continuing; returns immediately when updates are disabled.
+	/// Check for updates on the live `Updates.CheckIntervalHours` schedule,
+	/// logging errors and continuing. The configuration is re-read on every
+	/// poll (at most once per minute) so enabling/disabling updates or changing
+	/// the interval takes effect without a restart.
 	async fn BackgroundTask(&self) {
-		let config = self.AppState.GetConfiguration().await.Updates.clone();
+		let mut LastCheck:Option<std::time::Instant> = None;
 
-		if !config.Enabled {
-			dev_log!(
-				"update",
-				"[UpdateManager] Background task: Updates are disabled"
-			);
-
-			return;
-		}
-
-		let mut interval = interval(Duration::from_secs(
-			config.CheckIntervalHours as u64 * 3600,
-		));
-
-		dev_log!(
-			"update",
-			"[UpdateManager] Background task: Checking for updates every {} \
-			 hours",
-			config.CheckIntervalHours
-		);
+		let mut LoggedDisabled = false;
 
 		loop {
-			interval.tick().await;
+			let config = self.AppState.GetConfiguration().await.Updates.clone();
 
-			dev_log!(
-				"update",
-				"[UpdateManager] Background task: Checking for updates..."
-			);
-
-			// Check for updates
-			match self.CheckForUpdates().await {
-				Ok(Some(update_info)) => {
+			if !config.Enabled {
+				if !LoggedDisabled {
 					dev_log!(
 						"update",
-						"[UpdateManager] Background task: Update available: {}",
-						update_info.version
+						"[UpdateManager] Background task: Updates are disabled"
 					);
-				},
 
-				Ok(None) => {
-					dev_log!(
-						"update",
-						"[UpdateManager] Background task: No updates available"
-					);
-				},
+					LoggedDisabled = true;
+				}
 
-				Err(e) => {
-					dev_log!(
-						"update",
-						"error: [UpdateManager] Background task: Update check \
-						 failed: {}",
-						e
-					);
-				},
+				tokio::time::sleep(Duration::from_secs(60)).await;
+
+				continue;
 			}
+
+			LoggedDisabled = false;
+
+			let IntervalSecs = (config.CheckIntervalHours as u64)
+				.saturating_mul(3600)
+				.max(60);
+
+			let Now = std::time::Instant::now();
+
+			let Due = match LastCheck {
+				None => true,
+
+				Some(Last) => {
+					Now.duration_since(Last)
+						>= Duration::from_secs(IntervalSecs)
+				},
+			};
+
+			if Due {
+				LastCheck = Some(Now);
+
+				dev_log!(
+					"update",
+					"[UpdateManager] Background task: Checking for updates \
+					 every {} hours",
+					config.CheckIntervalHours
+				);
+
+				dev_log!(
+					"update",
+					"[UpdateManager] Background task: Checking for updates..."
+				);
+
+				// Check for updates
+				match self.CheckForUpdates().await {
+					Ok(Some(update_info)) => {
+						dev_log!(
+							"update",
+							"[UpdateManager] Background task: Update available: \
+							 {}",
+							update_info.version
+						);
+					},
+
+					Ok(None) => {
+						dev_log!(
+							"update",
+							"[UpdateManager] Background task: No updates \
+							 available"
+						);
+					},
+
+					Err(e) => {
+						dev_log!(
+							"update",
+							"error: [UpdateManager] Background task: Update \
+							 check failed: {}",
+							e
+						);
+					},
+				}
+			}
+
+			// Poll at most once per minute so interval or enable changes are
+			// observed promptly even when the current interval is hours long.
+			let SleepSecs = match LastCheck {
+				Some(Last) => {
+					let Elapsed = Now.duration_since(Last).as_secs();
+
+					IntervalSecs.saturating_sub(Elapsed).clamp(1, 60)
+				},
+
+				None => 1,
+			};
+
+			tokio::time::sleep(Duration::from_secs(SleepSecs)).await;
 		}
 	}
 

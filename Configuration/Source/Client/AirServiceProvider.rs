@@ -67,6 +67,10 @@ pub mod UpdateConfiguration;
 
 pub mod ApplyUpdate;
 
+// --- Restart ---
+
+pub mod Restart;
+
 // --- Provider core ---
 
 use std::sync::Arc;

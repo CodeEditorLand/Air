@@ -13,7 +13,8 @@
 //!   the checksum when configured, and marks the download `Completed` or
 //!   `Failed`.
 //! - `DownloadFile(&self, <Url>, <Destination>, <Checksum>)`: the same path
-//!   with a default `DownloadConfig`.
+//!   with `MaxRetries` and `TimeoutSecs` taken from the live `Downloader`
+//!   section.
 //! - `VerifyChecksum(&self, <File>, <Expected>) -> Result<()>` and
 //!   `CalculateChecksum(&self, <File>) -> Result<String>`: SHA-256 comparison
 //!   (case-insensitive, optional `sha256:` prefix) and computation.
@@ -29,6 +30,10 @@
 //!   `DownloadFile`.
 //! - `MUST NOT` report a failed or unverified download as `Completed`
 //!   (mechanism: `UpdateDownloadStatus(Failed)` on the error branch).
+//! - `MUST` re-read the live `Downloader` section for the cache directory,
+//!   HTTP client timeout and per-download retry/timeout settings; the cache
+//!   directory is expanded and created when missing, and the HTTP client is
+//!   rebuilt when `DownloadTimeoutSecs` changed.
 //! - Refuses a URL whose scheme is not `http`/`https` or that has no host
 //!   (mechanism: `Result` from `ValidateAndSanitizeURL`).
 //!
@@ -47,6 +52,8 @@
 //! - No progress callbacks are invoked; progress is stored on `DownloadStatus`.
 //! - `SetMaxConcurrentDownloads` clamps to `[1, 20]` and `SetBandwidthLimit`
 //!   clamps to `[1, 1000]` MB/s.
+//! - The `ConcurrentLimiter` permit count is still fixed at startup (5) and is
+//!   changed only by `SetMaxConcurrentDownloads`, not by live configuration.
 //! - Localhost and private-range hosts are rejected only in release builds;
 //!   debug builds allow them.
 //! - Implementation detail: `ExpectedChecksumFromConfig` is a private helper
@@ -57,7 +64,10 @@
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
-	sync::Arc,
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
 	time::{Duration, Instant},
 };
 
@@ -101,8 +111,12 @@ pub struct Struct {
 	/// Download cache directory
 	CacheDirectory:PathBuf,
 
-	/// HTTP client with connection pooling
-	client:reqwest::Client,
+	/// HTTP client with connection pooling, rebuilt when the configured
+	/// `Downloader.DownloadTimeoutSecs` changes.
+	client:Arc<RwLock<reqwest::Client>>,
+
+	/// Timeout in seconds used to build `client`.
+	ClientTimeoutSecs:Arc<AtomicU64>,
 
 	/// Checksum verifier helper
 	ChecksumVerifier:Arc<crate::Security::ChecksumVerifier::Struct>,
@@ -157,25 +171,7 @@ impl Struct {
 		})?;
 
 		// Create HTTP client with connection pooling and timeouts
-		let dns_port = crate::HTTP::DNSPort();
-
-		let client = crate::HTTP::SecuredClientBuilder(dns_port)
-			.map_err(|e| {
-				AirError::Network(format!(
-					"Failed to create HTTP client: {}",
-					e
-				))
-			})?
-			.timeout(Duration::from_secs(config.DownloadTimeoutSecs))
-			.connect_timeout(Duration::from_secs(30))
-			.pool_idle_timeout(Duration::from_secs(90))
-			.pool_max_idle_per_host(10)
-			.tcp_keepalive(Duration::from_secs(60))
-			.user_agent("Land-AirDownloader/0.0.1")
-			.build()
-			.map_err(|e| {
-				AirError::Network(format!("Failed to build HTTP client: {}", e))
-			})?;
+		let client = Self::BuildHttpClient(config.DownloadTimeoutSecs)?;
 
 		// Global limit semaphore: not acquired by the transfer path, only
 		// replaced by SetBandwidthLimit.
@@ -209,7 +205,11 @@ impl Struct {
 
 			TokenBucket,
 
-			client,
+			client:Arc::new(RwLock::new(client)),
+
+			ClientTimeoutSecs:Arc::new(AtomicU64::new(
+				config.DownloadTimeoutSecs,
+			)),
 
 			statistics:Arc::new(RwLock::new(DownloadStatistics::default())),
 		};
@@ -233,6 +233,73 @@ impl Struct {
 		Ok(manager)
 	}
 
+	/// Build a secured HTTP client with connection pooling and `TimeoutSecs`
+	/// request timeout.
+	fn BuildHttpClient(TimeoutSecs:u64) -> Result<reqwest::Client> {
+		let dns_port = crate::HTTP::DNSPort();
+
+		crate::HTTP::SecuredClientBuilder(dns_port)
+			.map_err(|e| {
+				AirError::Network(format!(
+					"Failed to create HTTP client: {}",
+					e
+				))
+			})?
+			.timeout(Duration::from_secs(TimeoutSecs))
+			.connect_timeout(Duration::from_secs(30))
+			.pool_idle_timeout(Duration::from_secs(90))
+			.pool_max_idle_per_host(10)
+			.tcp_keepalive(Duration::from_secs(60))
+			.user_agent("Land-AirDownloader/0.0.1")
+			.build()
+			.map_err(|e| {
+				AirError::Network(format!("Failed to build HTTP client: {}", e))
+			})
+	}
+
+	/// Return an HTTP client for the live `Downloader.DownloadTimeoutSecs`,
+	/// rebuilding the cached client when the configured timeout changed.
+	async fn CurrentClient(&self) -> Result<reqwest::Client> {
+		let TimeoutSecs = self
+			.AppState
+			.GetConfiguration()
+			.await
+			.Downloader
+			.DownloadTimeoutSecs;
+
+		if self.ClientTimeoutSecs.load(Ordering::Acquire) == TimeoutSecs {
+			return Ok(self.client.read().await.clone());
+		}
+
+		let NewClient = Self::BuildHttpClient(TimeoutSecs)?;
+
+		*self.client.write().await = NewClient.clone();
+
+		self.ClientTimeoutSecs.store(TimeoutSecs, Ordering::Release);
+
+		Ok(NewClient)
+	}
+
+	/// Return the live downloader cache directory, expanding the configured
+	/// `Downloader.CacheDirectory` and creating it when missing.
+	async fn CurrentCacheDirectory(&self) -> Result<PathBuf> {
+		let config = self.AppState.GetConfiguration().await.Downloader.clone();
+
+		let CacheDirectory =
+			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
+
+		if !CacheDirectory.exists() {
+			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
+				AirError::Configuration(format!(
+					"Failed to create cache directory: {}",
+					e
+				))
+			})?;
+		}
+
+		Ok(CacheDirectory)
+	}
+
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when
 	/// non-empty. Delegates to `DownloadFileWithConfig` with default limits.
 	///
@@ -248,9 +315,13 @@ impl Struct {
 
 		checksum:String,
 	) -> Result<DownloadResult> {
+		let Live = self.AppState.GetConfiguration().await.Downloader.clone();
+
 		self.DownloadFileWithConfig(DownloadConfig {
 			checksum,
 			destination:DestinationPath,
+			MaxRetries:Live.MaxRetries,
+			TimeoutSecs:Live.DownloadTimeoutSecs,
 			url,
 			..Default::default()
 		})
@@ -301,7 +372,7 @@ impl Struct {
 				.and_then(|s| s.split('?').next())
 				.unwrap_or("download.bin");
 
-			self.CacheDirectory.join(Filename)
+			self.CurrentCacheDirectory().await?.join(Filename)
 		} else {
 			ConfigurationManager::Struct::ExpandPath(&config.destination)?
 		};
@@ -1132,8 +1203,9 @@ impl Struct {
 		}
 
 		// Build request with Range header for resume
-		let mut req = self
-			.client
+		let Client = self.CurrentClient().await?;
+
+		let mut req = Client
 			.get(url)
 			.timeout(Duration::from_secs(config.TimeoutSecs));
 
@@ -1853,7 +1925,8 @@ impl Struct {
 		let DownloadID = Utility::GenerateRequestID();
 
 		let destination = if destination.is_empty() {
-			self.CacheDirectory
+			self.CurrentCacheDirectory()
+				.await?
 				.join(url.split('/').last().unwrap_or("download.bin"))
 		} else {
 			ConfigurationManager::Struct::ExpandPath(&destination)?
@@ -1925,8 +1998,17 @@ impl Struct {
 
 				drop(queue); // Release lock before starting download
 
+				let Live = self
+					.AppState
+					.GetConfiguration()
+					.await
+					.Downloader
+					.clone();
+
 				let config = DownloadConfig {
 					MaxFileSize:queued.MaxFileSize,
+
+					MaxRetries:Live.MaxRetries,
 
 					ValidateDiskSpace:queued.ValidateDiskSpace,
 
@@ -1937,6 +2019,9 @@ impl Struct {
 					priority:queued.priority,
 
 					url:queued.url.clone(),
+
+					TimeoutSecs:Live.DownloadTimeoutSecs,
+
 					..Default::default()
 				};
 
@@ -2088,8 +2173,10 @@ impl Struct {
 	async fn CleanupCache(&self) -> Result<()> {
 		let now = chrono::Utc::now();
 
+		let CacheDirectory = self.CurrentCacheDirectory().await?;
+
 		let mut entries =
-			tokio::fs::read_dir(&self.CacheDirectory).await.map_err(|e| {
+			tokio::fs::read_dir(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
 					e
@@ -2286,6 +2373,8 @@ impl Clone for Struct {
 
 			client:self.client.clone(),
 
+			ClientTimeoutSecs:self.ClientTimeoutSecs.clone(),
+
 			statistics:self.statistics.clone(),
 		}
 	}
@@ -2430,7 +2519,8 @@ impl Struct {
 		let DownloadID = Utility::GenerateRequestID();
 
 		let DestinationPath = if destination.is_empty() {
-			self.CacheDirectory
+			self.CurrentCacheDirectory()
+				.await?
 				.join(sanitized_url.split('/').last().unwrap_or("download.bin"))
 		} else {
 			ConfigurationManager::Struct::ExpandPath(&destination)?
@@ -2567,8 +2657,9 @@ impl Struct {
 	/// Returns `AirError::Network` when the request fails, the status is not
 	/// successful, or `Content-Length` is absent.
 	async fn GetRemoteFileSize(&self, url:&str) -> Result<u64> {
-		let response = self
-			.client
+		let Client = self.CurrentClient().await?;
+
+		let response = Client
 			.head(url)
 			.timeout(Duration::from_secs(30))
 			.send()
@@ -2616,8 +2707,9 @@ impl Struct {
 			chunk.end
 		);
 
-		let response = self
-			.client
+		let Client = self.CurrentClient().await?;
+
+		let response = Client
 			.get(url)
 			.header(
 				reqwest::header::RANGE,

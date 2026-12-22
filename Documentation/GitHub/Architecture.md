@@ -670,14 +670,24 @@ variables are these:
 | `AIR_UPDATE_AUTO_DOWNLOAD`                      | `Configuration/ConfigurationManager.rs`                     |
 | `AIR_AUTH_ENABLED`                              | `Configuration/ConfigurationManager.rs`                     |
 | `AIR_AUTH_CREDENTIALS_PATH`                     | `Configuration/ConfigurationManager.rs`                     |
-| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`   | `Initialize/Configure/Log/ConfigureLog.rs`                  |
+| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`   | `Configuration/Source/Binary.rs` (`ResolveLoggingSettings`) |
+| `AIR_DAEMON_ADDRESS`                            | `Configuration/Source/Binary.rs` (`ResolveDaemonAddress`)   |
 | `MOUNTAIN_ADDRESS` and the `MOUNTAIN_*` TLS set | `Mountain/MountainClientConfig.rs`, `Mountain/TlsConfig.rs` |
 | `Trace`                                         | `DevLog.rs`                                                 |
 
 Hot-reload is implemented in `Configuration/HotReload.rs`, validation in
 `Configuration/Schema.rs`, and the typed shape in
 `Configuration/AirConfiguration.rs`. Backups are written to a `.ConfigBackups`
-directory beside the configuration file whenever `EnableBackup` is set.
+directory beside the configuration file whenever `EnableBackup` is set. The
+daemon enables file watching on startup, the reload processor calls `Reload`
+for each debounced request, and the daemon applies successful reloads to
+`ApplicationState` through `ReplaceConfiguration`. The downloader re-reads the
+live cache directory, HTTP timeout and retry/timeout settings; the updater
+re-reads the channel and check interval; the authentication service re-reads
+the credentials path before credentials operations. Logging, bind-address and
+update cache-directory changes still require a daemon restart. `Restart`
+shuts down the daemon gracefully and relaunches the same executable with the
+same arguments; per-service restart is not supported.
 
 ---
 

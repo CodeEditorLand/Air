@@ -8,8 +8,9 @@
 //!   daemon state shared through `Arc`; the configuration, the effective bind
 //!   address and the three resource caps are `RwLock`-guarded, maps are
 //!   `BBTreeMap`, metrics and resources are `RwLock`-guarded,
-//!   `UpdateConfiguration` serializes through a `Mutex`, and background handles
-//!   sit behind a `Mutex<Vec<...>>`.
+//!   `UpdateConfiguration` serializes through a `Mutex`, background handles
+//!   sit behind a `Mutex<Vec<...>>`, and `RestartNotify` carries the restart
+//!   request from the gRPC service to `RunDaemon`.
 //! - `New(Configuration: Arc<AirConfig>) -> Result<Self>`: seeds zeroed metrics
 //!   and resources, empty maps and the six service names in `Starting` state.
 //! - `RegisterConnection`: refuses empty IDs, protocol version 0, duplicate
@@ -40,23 +41,30 @@
 //!   it. `SetResourceLimits` stores the supplied caps (`None` leaves the
 //!   existing cap unchanged) and `CheckResourceLimits` compares those caps
 //!   against the last sampled resource usage.
-//! - `UpdateConfiguration` stores a changed `grpc.bind_address`, but the
-//!   daemon's startup bind selection uses `--Bind` or `DefaultBindAddress`, not
-//!   the configured value; the running gRPC listener is not rebound.
-//!   `BindAddress` records the address the server actually bound and is what
-//!   the gRPC health probe uses. Limits are checked only when a caller asks
-//!   `CheckResourceLimits`; no background task samples or enforces them.
-//! - Services that captured configuration at startup (the downloader's HTTP
-//!   client and cache directory, the updater's channel and interval, the
-//!   authentication credentials path) keep those captured values until restart;
-//!   only reads that go through `GetConfiguration` observe a swap.
+//! - `ReplaceConfiguration` validates a configuration loaded by the hot-reload
+//!   manager through `ConfigurationManager::ImportFromJSON` and swaps it into
+//!   the live state without writing the file (the hot-reload manager already
+//!   read the changed file).
+//! - `UpdateConfiguration` stores a changed `grpc.bind_address`, and the
+//!   daemon's startup bind selection uses `--Bind` when given, else the
+//!   configured `gRPC.BindAddress`, else `DefaultBindAddress`; the running
+//!   gRPC listener is not rebound, so a bind-address change takes effect on
+//!   restart. `BindAddress` records the address the server actually bound and
+//!   is what the gRPC health probe uses. Limits are checked only when a caller
+//!   asks `CheckResourceLimits`; no background task samples or enforces them.
+//! - The downloader re-reads the live `Downloader` section for its cache
+//!   directory, HTTP timeout and per-download retry/timeout settings; the
+//!   updater re-reads `Updates.Channel` and the check interval; the
+//!   authentication service re-reads `Authentication.CredentialsPath` before
+//!   credentials operations. Logging, the update cache/staging directories and
+//!   the downloader concurrency limiter still use their startup values.
 //! - `UpdateResourceUsage` samples memory and CPU only (CPU sampling sleeps one
 //!   second) and leaves disk and network figures unchanged.
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::{Mutex, Notify, RwLock};
 use systemstat::{Platform, System};
 
 use crate::{
@@ -122,6 +130,10 @@ pub struct Struct {
 
 	/// Background task management
 	pub BackgroundTask:Arc<Mutex<Vec<tokio::task::JoinHandle<()>>>>,
+
+	/// Restart request signalled by the gRPC `restart` handler and awaited by
+	/// `RunDaemon` after the graceful shutdown sequence.
+	pub RestartNotify:Arc<Notify>,
 }
 
 impl Struct {
@@ -166,6 +178,8 @@ impl Struct {
 				MemoryUsageMb:0.0,
 				NetworkUsageMbps:0.0,
 			})),
+
+			RestartNotify:Arc::new(Notify::new()),
 
 			ServiceStatus:Arc::new(BBTreeMap::new()),
 		};
@@ -904,6 +918,16 @@ impl Struct {
 		*self.BindAddress.write().await = Address;
 	}
 
+	/// Signal the daemon loop that a restart was requested.
+	pub fn RequestRestart(&self) {
+		self.RestartNotify.notify_one();
+	}
+
+	/// Wait until `RequestRestart` is called.
+	pub async fn WaitForRestartRequest(&self) {
+		self.RestartNotify.notified().await;
+	}
+
 	/// Apply a configuration section update.
 	///
 	/// The updates are applied to a copy of the live configuration, validated
@@ -995,6 +1019,34 @@ impl Struct {
 			Section,
 			Updates.len()
 		);
+
+		Ok(())
+	}
+
+	/// Swap in a configuration that the hot-reload manager already read from
+	/// disk.
+	///
+	/// The configuration is validated through
+	/// `ConfigurationManager::ImportFromJSON`; the file is not written again
+	/// because the hot-reload manager observed the change on disk.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when serialisation or validation
+	/// fails.
+	pub async fn ReplaceConfiguration(&self, NewConfig:AirConfig) -> Result<()> {
+		let _UpdateGuard = self.ConfigurationUpdateLock.lock().await;
+
+		let JSON = serde_json::to_string(&NewConfig).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to serialize reloaded configuration: {}",
+				e
+			))
+		})?;
+
+		let Validated = ConfigurationManager::ImportFromJSON(&JSON)?;
+
+		*self.Configuration.write().await = Validated;
 
 		Ok(())
 	}

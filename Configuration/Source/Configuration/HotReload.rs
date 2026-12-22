@@ -20,6 +20,9 @@
 //!   receiver for change events.
 //! - `EnableFileWatching(&mut self) -> Result<()>`: watches the configuration
 //!   directory and sends `ReloadRequest::FileChange` when the file changes.
+//! - The reload request processor debounces each `Manual`, `Signal`,
+//!   `FileChange` and `Periodic` request and then calls `Reload`, logging a
+//!   failed reload and continuing.
 //! - `MUST` validate a candidate configuration before it becomes active
 //!   (mechanism: `ValidateConfig` in `AttemptReload`).
 //! - `MUST NOT` swap in an unchanged configuration: an equal hash returns early
@@ -30,9 +33,11 @@
 //! ## Limits
 //!
 //! - No signal handler lives here: `ReloadRequest::Signal` is only a request
-//!   variant. The processor spawned by `New` debounces and logs each request
-//!   without calling `Reload`, so `TriggerReload` has no effect beyond that
-//!   log.
+//!   variant. The processor spawned by `New` debounces each request and then
+//!   calls `Reload`; a failed reload is logged and rolled back according to
+//!   `auto_rollback_enabled`.
+//! - `DisableFileWatching` aborts the watcher task and drops its OS watcher;
+//!   re-enabling creates a new watcher and task.
 //! - `SetDebounceDelay` only logs; `debounce_delay` is fixed at 500 ms.
 //! - `SetValue` writes the file before reloading, so a failed reload leaves the
 //!   file changed.
@@ -80,6 +85,11 @@ use crate::{
 // =============================================================================
 
 /// Configuration hot-reload manager with file watching and validation.
+///
+/// Clones share the active/previous configuration, history, statistics,
+/// validators and watcher task handle through `Arc`; the spawned reload
+/// processor holds a clone so it can call `Reload`.
+#[derive(Clone)]
 pub struct ConfigHotReload {
 	/// Current active configuration
 	active_config:Arc<RwLock<Struct>>,
@@ -93,8 +103,8 @@ pub struct ConfigHotReload {
 	/// Configuration file path
 	config_path:PathBuf,
 
-	/// File watcher for monitoring changes
-	watcher:Option<Arc<RwLock<notify::RecommendedWatcher>>>,
+	/// Handle of the file-watching task; aborting it drops the OS watcher.
+	watch_task:Arc<tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>>,
 
 	/// Change notification sender for subscribers
 	change_sender:broadcast::Sender<ConfigChangeEvent>,
@@ -699,7 +709,7 @@ impl ConfigHotReload {
 
 			validators:Arc::new(RwLock::new(Self::DefaultValidators())),
 
-			watcher:None,
+			watch_task:Arc::new(tokio::sync::Mutex::new(None)),
 		};
 
 		// Initialize last config hash
@@ -785,12 +795,15 @@ impl ConfigHotReload {
 			},
 		)?;
 
-		// Start event processing task
+		// Start event processing task. The watcher is moved into the task so it
+		// stays alive with the task and `ConfigHotReload` remains `Send`.
 		let reload_tx = self.reload_tx.clone();
 
 		let config_path_clone = config_path.clone();
 
-		tokio::spawn(async move {
+		let Handle = tokio::spawn(async move {
+			let _Watcher = watcher;
+
 			while let Some(event) = rx.recv().await {
 				dev_log!("config", "file event detected: {:?}", event.kind);
 
@@ -806,7 +819,7 @@ impl ConfigHotReload {
 			}
 		});
 
-		self.watcher = Some(Arc::new(RwLock::new(watcher)));
+		*self.watch_task.lock().await = Some(Handle);
 
 		self.enabled.store(true, Ordering::Release);
 
@@ -819,7 +832,7 @@ impl ConfigHotReload {
 		Ok(())
 	}
 
-	/// Set `enabled` to false and drop the watcher, if any.
+	/// Set `enabled` to false and abort the file-watching task, if any.
 	///
 	/// # Errors
 	///
@@ -827,12 +840,8 @@ impl ConfigHotReload {
 	pub async fn DisableFileWatching(&mut self) -> Result<()> {
 		self.enabled.store(false, Ordering::Release);
 
-		match self.watcher.take() {
-			Some(watcher) => {
-				drop(watcher);
-			},
-
-			None => {},
+		if let Some(Handle) = self.watch_task.lock().await.take() {
+			Handle.abort();
 		}
 
 		dev_log!("config", "[HotReload] File watching disabled");
@@ -841,22 +850,17 @@ impl ConfigHotReload {
 	}
 
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces
-	/// requests by 500 ms and logs which kind arrived. It does not call
-	/// `Reload`.
+	/// requests by 500 ms, logs which kind arrived and calls `Reload`.
 	fn StartReloadProcessor(
 		&self,
 
 		mut reload_rx:mpsc::Receiver<ReloadRequest>,
 	) {
-		let enabled = self.enabled.clone();
-
-		let debounce_delay = self.debounce_delay;
-
-		let last_change_time = self.last_change_time.clone();
+		let manager = self.clone();
 
 		tokio::spawn(async move {
 			while let Some(request) = reload_rx.recv().await {
-				if !enabled.load(Ordering::Acquire) {
+				if !manager.enabled.load(Ordering::Acquire) {
 					continue;
 				}
 
@@ -864,11 +868,14 @@ impl ConfigHotReload {
 				let now = Instant::now();
 
 				{
-					let mut last_change = last_change_time.write().await;
+					let mut last_change =
+						manager.last_change_time.write().await;
 
 					match *last_change {
 						Some(last) => {
-							if now.duration_since(last) < debounce_delay {
+							if now.duration_since(last)
+								< manager.debounce_delay
+							{
 								continue; // Skip, too soon since last change
 							}
 						},
@@ -879,7 +886,7 @@ impl ConfigHotReload {
 					*last_change = Some(now);
 				}
 
-				sleep(debounce_delay).await;
+				sleep(manager.debounce_delay).await;
 
 				// Process the reload
 				match request {
@@ -904,6 +911,24 @@ impl ConfigHotReload {
 					},
 					ReloadRequest::Periodic => {
 						dev_log!("config", "processing periodic reload check");
+					},
+				}
+
+				match manager.Reload().await {
+					Ok(()) => {
+						dev_log!(
+							"config",
+							"[HotReload] Request processed and configuration \
+							 reloaded"
+						);
+					},
+
+					Err(e) => {
+						dev_log!(
+							"config",
+							"error: [HotReload] Reload request failed: {}",
+							e
+						);
 					},
 				}
 			}
@@ -1154,7 +1179,7 @@ impl ConfigHotReload {
 
 	/// Send `ReloadRequest::Manual` to the request channel.
 	///
-	/// The request processor only logs it; this does not itself reload.
+	/// The request processor debounces the request and calls `Reload`.
 	///
 	/// # Errors
 	///

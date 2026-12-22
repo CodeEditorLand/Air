@@ -13,9 +13,11 @@
 //! - `Rotate(&self) -> Result<()>`: renames the current file to
 //!   `<Path>.<Epoch>.log`, calls `CompressFile` when `Compress` is set, calls
 //!   `CleanupOldLogs`, and stores `0` in `CurrentSize`.
+//! - `RotateNow(&self) -> Result<()>`: public wrapper around `Rotate` used by
+//!   the context logger for time-based rotation.
 //! - `CleanupOldLogs(&self) -> Result<()>`: keeps the `MaxFiles` newest `.log`
-//!   files in `LogDirectory` and removes the rest; returns `Ok(())` when the
-//!   directory does not exist.
+//!   and `.gz` files in `LogDirectory` and removes the rest; returns `Ok(())`
+//!   when the directory does not exist.
 //! - `MUST NOT` create the directory or rename a file when `Validate` fails
 //!   (mechanism: `?` on `Result`).
 //! - Refuses `<Config>` with `MaxFileSizeBytes` of 0 or above 10 GB, or
@@ -153,6 +155,15 @@ impl LogManager {
 		Ok(())
 	}
 
+	/// Public entry point for callers that rotate on a schedule (for example
+	/// the context logger's daily rotation); renames and cleans up the current
+	/// file exactly like `Rotate`.
+	///
+	/// # Errors
+	///
+	/// Returns the same errors as `Rotate`.
+	pub fn RotateNow(&self) -> Result<()> { self.Rotate() }
+
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	fn CompressFile(&self, path:&str) -> crate::Result<()> {
 		let Source = std::fs::File::open(path).map_err(|e| {
@@ -200,7 +211,8 @@ impl LogManager {
 	}
 
 	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` and remove
-	/// the rest; returns `Ok(())` when the directory does not exist.
+	/// the rest; `.gz` files produced by compression count as rotated logs too.
+	/// Returns `Ok(())` when the directory does not exist.
 	///
 	/// # Errors
 	///
@@ -218,7 +230,7 @@ impl LogManager {
 				e.path()
 					.extension()
 					.and_then(|s| s.to_str())
-					.map(|ext| ext == "log")
+					.map(|ext| ext == "log" || ext == "gz")
 					.unwrap_or(false)
 			})
 			.collect();

@@ -4,18 +4,25 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error + Send + Sync>>`: runs
 //!   `RunDaemon` on the Tokio runtime.
-//! - `RunDaemon()`: initialises telemetry and logging, validates the
-//!   environment, parses arguments, loads configuration under a 10 s timeout,
-//!   acquires the daemon lock, initialises application state and the
-//!   authentication, update, download and indexing services under timeouts,
-//!   registers health checks, binds the Vine gRPC API on the `--Bind` address
-//!   or `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed)
-//!   through `Vine::Server::SpawnBindTaskWithShutdown::Fn` (route-aware
-//!   `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
+//! - `RunDaemon()`: initialises telemetry, parses arguments first (CLI
+//!   commands initialise environment-only logging and exit), validates the
+//!   environment, initialises metrics/tracing, loads configuration under a
+//!   10 s timeout, initialises logging from `Logging.FilePath`, `Logging.Level`
+//!   and rotation settings, acquires the daemon lock, initialises application
+//!   state and the authentication, update, download and indexing services
+//!   under timeouts, starts `ConfigHotReload` file watching and applies live
+//!   reloads to `ApplicationState`, registers health checks, binds the Vine
+//!   gRPC API on `--Bind` when given, else the configured `gRPC.BindAddress`,
+//!   else `DefaultBindAddress` (port 50053; Cocoon port 50052 is only
+//!   printed) through `Vine::Server::SpawnBindTaskWithShutdown::Fn`
+//!   (route-aware `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
 //!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`),
-//!   spawns connection and health monitors, then waits for SIGINT/SIGTERM and
-//!   stops the server with a 30 s timeout, aborts background tasks, stops
-//!   services, logs statistics and releases the lock.
+//!   spawns connection and health monitors, writes the daemon state file
+//!   (`<config_dir>/Air/daemon-state.json` with bind address and config path),
+//!   then waits for SIGINT/SIGTERM or a restart request and stops the server
+//!   with a 30 s timeout, aborts background tasks, stops services, logs
+//!   statistics, releases the lock, removes the state file and, after a
+//!   restart request, spawns the same executable with the same arguments.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
@@ -41,11 +48,12 @@
 //!   `debug dump-connections` load the configuration, build an
 //!   `ApplicationState` from it and print service statuses, metrics, resources
 //!   and the connection report or connection list as text or JSON
-//!   (`dump-connections` accepts only `json` or `text`); `restart` prints
-//!   guidance and returns an error because the Vine API has no restart RPC
+//!   (`dump-connections` accepts only `json` or `text`); `restart` calls the
+//!   `Restart` RPC: an empty service asks the daemon to shut down and relaunch
+//!   and returns success, while a named service is refused by the daemon
 //!   (mechanism: `Result`).
 //! - `AttemptDaemonConnectionWithRetry(max_retries, initial_delay_ms)`: tries a
-//!   5 s-timeout TCP connect to `DefaultBindAddress` up to `max_retries + 1`
+//!   5 s-timeout TCP connect to `ResolveDaemonAddress` up to `max_retries + 1`
 //!   times with exponential backoff; refuses with `Err` when all attempts fail
 //!   (mechanism: `Result`).
 //! - `HandleMetricsRequest() -> String`: exports `Metrics::GetMetrics` output
@@ -55,11 +63,12 @@
 //! ## Limits
 //!
 //! - No circuit breakers: retry applies only to the daemon connection check.
-//! - `restart` is not implemented: the Vine API has no restart RPC and the
-//!   daemon's startup flags are not persisted, so the command prints guidance
-//!   and returns `Err`. `config reload` reads the default config path (the
-//!   daemon's explicit `--Config` path is not discoverable from the CLI) and
-//!   re-applies each section through `UpdateConfiguration`; the daemon
+//! - `restart` relaunches the same executable with the same arguments after a
+//!   graceful shutdown; per-service restart is not supported and returns an
+//!   error. The CLI returns once the daemon accepts the request and does not
+//!   wait for the relaunched daemon to become reachable. `config reload` reads
+//!   the config path recorded in the daemon state file (or the default path)
+//!   and re-applies each section through `UpdateConfiguration`; the daemon
 //!   validates and persists each section, so a later section that fails
 //!   validation aborts the reload after earlier sections were applied.
 //! - `logs` treats `--Service` as a case-insensitive substring filter on the
@@ -73,6 +82,18 @@
 //!   run there and build a fresh `ApplicationState`, so they report initial
 //!   service statuses, zeroed counters and no connections rather than the live
 //!   daemon's.
+//! - CLI commands resolve the daemon address from `AIR_DAEMON_ADDRESS`, then
+//!   the state file written by the running daemon, then the configured
+//!   `gRPC.BindAddress` (with the recorded `--Config` path), then
+//!   `DefaultBindAddress`. The state file is removed on shutdown, so a stale
+//!   state file from a crashed daemon can point CLI commands at the old
+//!   address until the next daemon start or `AIR_DAEMON_ADDRESS` override.
+//! - Logging settings are applied at startup only: `Logging.FilePath`,
+//!   `Logging.Level` and rotation changes made through hot reload require a
+//!   daemon restart. `AIR_LOG_FILE`, `AIR_LOG_DIR` and `RUST_LOG` remain
+//!   explicit environment overrides; configured rotation is daily with
+//!   compression disabled and size/retention limits from
+//!   `Logging.MaxFileSizeMb`/`MaxFiles`.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
 //!   `ValidateEnvironment` rejects an empty `HOME` when set and requires the
 //!   platform temporary directory to be writable.
@@ -123,7 +144,11 @@ use LibraryAir::{
 	CLI::Run::Fn as RunCli,
 	CLI::Run::Outcome::Enum as CliOutcome,
 	Client::AirServiceProvider::AirServiceProvider,
-	Configuration::{AirConfiguration::Struct, ConfigurationManager},
+	Configuration::{
+		AirConfiguration::Struct,
+		ConfigurationManager,
+		HotReload::ConfigHotReload,
+	},
 	Daemon::DaemonManager::DaemonManager,
 	DefaultBindAddress,
 	DefaultConfigFile,
@@ -133,6 +158,7 @@ use LibraryAir::{
 	HealthCheck::HealthStatistics::HealthStatistics,
 	Indexing::FileIndexer::FileIndexer,
 	Logging,
+	Logging::LogRotationConfig::{LogRotation, LogRotationConfig},
 	Metrics,
 	ProtocolVersion,
 	Tracing,
@@ -221,22 +247,31 @@ async fn WaitForShutdownSignal() {
 	);
 }
 
-/// Initialize logging based on environment variables.
+/// Resolved logging settings for one process.
+struct LoggingSettings {
+	/// Whether to use the JSON tracing format.
+	json_output:bool,
+
+	/// Resolved log file path, if any.
+	file_path:Option<String>,
+
+	/// Configured log level; `None` falls back to `RUST_LOG` plus `INFO`.
+	level:Option<String>,
+
+	/// Rotation policy derived from the configuration, when a file path is
+	/// resolved.
+	rotation:Option<LogRotationConfig>,
+}
+
+/// Resolve logging settings from the environment and, when available, the
+/// loaded configuration.
 ///
-/// Reads `AIR_LOG_JSON` (case-insensitive `true`/`false`) and `AIR_LOG_FILE`
-/// (used only when non-empty and its parent directory exists) or, when that is
-/// unset, `AIR_LOG_DIR` (writes `Air.log` there, creating the directory when
-/// missing), then installs the structured logger through
-/// `Logging::ContextLogger::InitializeLogger`. `RUST_LOG` is consumed by the
-/// logger's environment filter.
-///
-/// # FUTURE Enhancements
-/// - Add log rotation support
-/// - Implement log file size limits
-/// - Add structured log correlation IDs
-/// - Support syslog integration on Unix
-/// - Add Windows Event Log integration
-fn InitializeLogging() {
+/// File path precedence is `AIR_LOG_FILE`, then `AIR_LOG_DIR`, then the
+/// configured `Logging.FilePath` (expanded and with its parent directory
+/// created). `RUST_LOG` wins over `Logging.Level`; the rotation policy uses
+/// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
+/// so rotated files stay readable by the `Logs` command.
+fn ResolveLoggingSettings(Config:Option<&Struct>) -> LoggingSettings {
 	// Validate environment variables
 	let json_output = match std::env::var("AIR_LOG_JSON") {
 		Ok(val) if !val.is_empty() => {
@@ -261,88 +296,205 @@ fn InitializeLogging() {
 	};
 
 	// Validate log file path exists and is writable
-	let log_file_path = std::env::var("AIR_LOG_FILE").ok().and_then(|path| {
-		if path.is_empty() {
-			None
-		} else {
-			// Check if directory exists for the log file
-			match std::path::PathBuf::from(&path).parent() {
-				Some(parent) => {
-					if parent.as_os_str().is_empty() {
-						// No parent directory, use current directory
-						Some(path)
-					} else if parent.exists() {
-						Some(path)
-					} else {
-						eprintln!(
-							"Warning: Log file directory does not exist: {}. \
-							 Logging to stdout only.",
-							parent.display()
-						);
-
-						None
-					}
-				},
-
-				None => Some(path),
-			}
-		}
-	});
-
-	// Mountain passes AIR_LOG_DIR rather than AIR_LOG_FILE. When no explicit
-	// file is configured, write the daily log under that directory.
-	let log_file_path = match log_file_path {
-		Some(Path) => Some(Path),
-
-		None => {
-			match std::env::var("AIR_LOG_DIR") {
-				Ok(Directory) if !Directory.is_empty() => {
-					let DirectoryPath = std::path::PathBuf::from(&Directory);
-
-					if !DirectoryPath.exists() {
-						if let Err(e) = std::fs::create_dir_all(&DirectoryPath)
-						{
+	let mut log_file_path =
+		std::env::var("AIR_LOG_FILE").ok().and_then(|path| {
+			if path.is_empty() {
+				None
+			} else {
+				// Check if directory exists for the log file
+				match std::path::PathBuf::from(&path).parent() {
+					Some(parent) => {
+						if parent.as_os_str().is_empty() {
+							// No parent directory, use current directory
+							Some(path)
+						} else if parent.exists() {
+							Some(path)
+						} else {
 							eprintln!(
-								"Warning: Could not create log directory {}: \
-							 {}. Logging to stdout only.",
-								DirectoryPath.display(),
-								e
+								"Warning: Log file directory does not exist: \
+								 {}. Logging to stdout only.",
+								parent.display()
 							);
 
 							None
-						} else {
-							Some(
-								DirectoryPath
-									.join("Air.log")
-									.display()
-									.to_string(),
-							)
 						}
-					} else {
-						Some(
-							DirectoryPath.join("Air.log").display().to_string(),
-						)
-					}
-				},
+					},
 
-				_ => None,
+					None => Some(path),
+				}
 			}
-		},
+		});
+
+	// Mountain passes AIR_LOG_DIR rather than AIR_LOG_FILE. When no explicit
+	// file is configured, write the daily log under that directory.
+	if log_file_path.is_none() {
+		if let Ok(Directory) = std::env::var("AIR_LOG_DIR") {
+			if !Directory.is_empty() {
+				let DirectoryPath = std::path::PathBuf::from(&Directory);
+
+				if !DirectoryPath.exists() {
+					if let Err(e) = std::fs::create_dir_all(&DirectoryPath) {
+						eprintln!(
+							"Warning: Could not create log directory {}: \
+							 {}. Logging to stdout only.",
+							DirectoryPath.display(),
+							e
+						);
+					} else {
+						log_file_path = Some(
+							DirectoryPath.join("Air.log").display().to_string(),
+						);
+					}
+				} else {
+					log_file_path = Some(
+						DirectoryPath.join("Air.log").display().to_string(),
+					);
+				}
+			}
+		}
+	}
+
+	// Fall back to the configured Logging.FilePath when the environment does
+	// not name a log file. Create its parent directory so the configured
+	// default (`~/.Air/logs/Air.log`) works on a fresh profile.
+	if log_file_path.is_none() {
+		if let Some(Config) = Config {
+			if let Some(ConfiguredPath) = Config.Logging.FilePath.as_ref() {
+				let ConfiguredPath = ConfiguredPath.trim();
+
+				if !ConfiguredPath.is_empty() {
+					match ConfigurationManager::ExpandPath(ConfiguredPath) {
+						Ok(Expanded) => {
+							if let Some(Parent) = Expanded.parent() {
+								if !Parent.as_os_str().is_empty() {
+									if let Err(e) =
+										std::fs::create_dir_all(Parent)
+									{
+										eprintln!(
+											"Warning: Could not create log \
+											 directory {}: {}",
+											Parent.display(),
+											e
+										);
+									}
+								}
+							}
+
+							log_file_path =
+								Some(Expanded.display().to_string());
+						},
+
+						Err(e) => {
+							eprintln!(
+								"Warning: Invalid Logging.FilePath '{}': \
+								 {}. Logging to stdout only.",
+								ConfiguredPath, e
+							);
+						},
+					}
+				}
+			}
+		}
+	}
+
+	// An explicit RUST_LOG keeps the environment-filter behavior; otherwise
+	// apply the configured level.
+	let level = if std::env::var("RUST_LOG")
+		.ok()
+		.map(|Value| !Value.trim().is_empty())
+		.unwrap_or(false)
+	{
+		None
+	} else {
+		Config
+			.map(|Config| Config.Logging.Level.clone())
+			.filter(|Level| !Level.trim().is_empty())
 	};
 
-	// Initialize structured logging with defensive error handling
-	let log_result = Logging::ContextLogger::InitializeLogger(
-		json_output,
-		log_file_path.clone(),
-	);
+	// Build a rotation policy only when a configuration and a file path are
+	// available.
+	let rotation = match (Config, log_file_path.as_ref()) {
+		(Some(Config), Some(LogPath)) => {
+			let Path = Path::new(LogPath);
+
+			let Directory = Path
+				.parent()
+				.filter(|Parent| !Parent.as_os_str().is_empty())
+				.unwrap_or_else(|| Path::new("."))
+				.display()
+				.to_string();
+
+			let Prefix = Path
+				.file_name()
+				.and_then(|Name| Name.to_str())
+				.unwrap_or("Air.log")
+				.to_string();
+
+			Some(LogRotationConfig {
+				Compress:false,
+
+				LogDirectory:Directory,
+
+				LogFilePrefix:Prefix,
+
+				MaxFileSizeBytes:(Config.Logging.MaxFileSizeMb as u64)
+					.max(1)
+					.saturating_mul(1024 * 1024),
+
+				MaxFiles:Config.Logging.MaxFiles as usize,
+
+				Rotation:LogRotation::Daily,
+			})
+		},
+
+		_ => None,
+	};
+
+	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
+}
+
+/// Initialize logging from the environment only; used for CLI commands and as
+/// the fallback when no configuration is available.
+fn InitializeLogging() { InitializeLoggingWithConfig(None); }
+
+/// Initialize logging from the environment and, when supplied, the loaded
+/// configuration.
+///
+/// The configured `Logging.FilePath`, `Logging.Level` and rotation settings
+/// are applied through the context logger; `AIR_LOG_FILE`, `AIR_LOG_DIR` and
+/// `RUST_LOG` remain explicit environment overrides.
+fn InitializeLoggingWithConfig(Config:Option<&Struct>) {
+	let Settings = ResolveLoggingSettings(Config);
+
+	let log_result = match Settings.rotation.clone() {
+		Some(Rotation) => {
+			Logging::ContextLogger::InitializeLoggerWithRotationAndLevel(
+				Settings.json_output,
+				Settings.file_path.clone(),
+				Rotation,
+				Settings.level.clone(),
+				None,
+			)
+		},
+
+		None => Logging::ContextLogger::InitializeLoggerWithLevel(
+			Settings.json_output,
+			Settings.file_path.clone(),
+			Settings.level.clone(),
+		),
+	};
 
 	match log_result {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-				"[Boot] Logging initialized - JSON: {}, Output: {}",
-				json_output,
-				(match &log_file_path {
+				"[Boot] Logging initialized - JSON: {}, Level: {}, Output: {}",
+				Settings.json_output,
+				Settings
+					.level
+					.clone()
+					.unwrap_or_else(|| "env/default".to_string()),
+				(match &Settings.file_path {
 					Some(path) => format!("file: {}", path),
 
 					None => "stdout/stderr".to_string(),
@@ -359,6 +511,124 @@ fn InitializeLogging() {
 	}
 }
 
+/// Path of the daemon runtime state file, `<config_dir>/Air/daemon-state.json`.
+fn DaemonStateFilePath() -> Option<PathBuf> {
+	dirs::config_dir().map(|Directory| {
+		Directory.join("Air").join("daemon-state.json")
+	})
+}
+
+/// Read and parse the daemon state file, returning `None` when it is missing
+/// or malformed.
+fn ReadDaemonState() -> Option<serde_json::Value> {
+	let Path = DaemonStateFilePath()?;
+
+	let Content = std::fs::read_to_string(&Path).ok()?;
+
+	serde_json::from_str(&Content).ok()
+}
+
+/// Return the configuration path recorded by the running daemon, if any.
+fn DaemonConfigPathFromState() -> Option<String> {
+	ReadDaemonState().and_then(|State| {
+		State
+			.get("config_path")
+			.and_then(|Value| Value.as_str())
+			.map(|Value| Value.trim().to_string())
+			.filter(|Value| !Value.is_empty())
+	})
+}
+
+/// Record the daemon's effective bind address and configuration path so CLI
+/// invocations can find a daemon started with `--Bind` or `--Config`.
+fn WriteDaemonState(BindAddress:&str, ConfigPath:Option<&str>) {
+	let Some(Path) = DaemonStateFilePath() else {
+		return;
+	};
+
+	if let Some(Parent) = Path.parent() {
+		if let Err(e) = std::fs::create_dir_all(Parent) {
+			dev_log!(
+				"lifecycle",
+				"warn: [State] Failed to create state directory {}: {}",
+				Parent.display(),
+				e
+			);
+
+			return;
+		}
+	}
+
+	let Content = serde_json::json!({
+		"bind_address": BindAddress,
+		"config_path": ConfigPath,
+		"pid": std::process::id(),
+		"started_at": chrono::Utc::now().to_rfc3339(),
+	});
+
+	if let Err(e) = std::fs::write(
+		&Path,
+		serde_json::to_string_pretty(&Content)
+			.unwrap_or_else(|_| "{}".to_string()),
+	) {
+		dev_log!(
+			"lifecycle",
+			"warn: [State] Failed to write daemon state {}: {}",
+			Path.display(),
+			e
+		);
+	}
+}
+
+/// Remove the daemon runtime state file on shutdown; missing files are
+/// ignored.
+fn RemoveDaemonState() {
+	if let Some(Path) = DaemonStateFilePath() {
+		let _ = std::fs::remove_file(Path);
+	}
+}
+
+/// Resolve the address CLI commands should connect to.
+///
+/// Precedence: `AIR_DAEMON_ADDRESS`, the running daemon's state file, the
+/// configured `gRPC.BindAddress` (with the recorded `--Config` path when
+/// available), then `DefaultBindAddress`.
+async fn ResolveDaemonAddress() -> String {
+	if let Ok(Address) = env::var("AIR_DAEMON_ADDRESS") {
+		let Address = Address.trim();
+
+		if !Address.is_empty() {
+			return Address.to_string();
+		}
+	}
+
+	if let Some(State) = ReadDaemonState() {
+		if let Some(Address) =
+			State.get("bind_address").and_then(|Value| Value.as_str())
+		{
+			let Address = Address.trim();
+
+			if !Address.is_empty() {
+				return Address.to_string();
+			}
+		}
+	}
+
+	if let Ok(Manager) =
+		ConfigurationManager::New(DaemonConfigPathFromState())
+	{
+		if let Ok(Config) = Manager.LoadConfiguration().await {
+			let Address = Config.gRPC.BindAddress.trim();
+
+			if !Address.is_empty() {
+				return Address.to_string();
+			}
+		}
+	}
+
+	DefaultBindAddress.to_string()
+}
+
 /// Handle CLI commands and print their output.
 ///
 /// `Status` and `Metrics` connect to the daemon's Vine gRPC endpoint through
@@ -368,8 +638,8 @@ fn InitializeLogging() {
 /// `Debug::HealthCheck` calls the `HealthCheck` RPC and the status/resource
 /// RPCs; `Debug::DumpState` and `Debug::DumpConnections` build a local
 /// `ApplicationState` from the configuration file; `Debug::Diagnostics` runs a
-/// basic TCP reachability check; `Restart` returns an error until a restart RPC
-/// exists.
+/// basic TCP reachability check; `Restart` calls the daemon's `Restart` RPC
+/// (whole-daemon restart only).
 ///
 /// # Errors
 ///
@@ -514,7 +784,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("🔍 Verbose Information:");
 
-					println!("  gRPC address: http://{}", DefaultBindAddress);
+					println!("  gRPC address: {}", provider.Address());
 
 					println!("  Healthy: {}", healthy);
 
@@ -539,36 +809,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				None => {},
 			}
 
-			// The Vine API has no restart RPC, so this command can only report
-			// the gap and point at the service manager.
 			println!("🔄 Restart Command");
 
 			println!("");
 
-			match service {
-				Some(svc) => {
-					println!("Restarting service: {}", svc);
-
-					println!(
-						"  Note: The Vine API exposes no per-service restart \
-						 RPC"
-					);
-
-					println!(
-						"  Workaround: Restart the Air process through its service manager"
-					);
-				},
-
-				None => {
-					println!("Restarting all services...");
-
-					println!("  Note: The Vine API exposes no restart RPC");
-
-					println!(
-						"  Workaround: Restart the Air process through its \
-						 service manager"
-					);
-				},
+			if let Some(ref svc) = service {
+				println!("Restarting service: {}", svc);
+			} else {
+				println!("Restarting daemon...");
 			}
 
 			if force {
@@ -582,8 +830,23 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				);
 			}
 
-			Err("Restart is not supported: the Vine API has no restart RPC"
-				.into())
+			let provider = ConnectDaemonProvider()
+				.await
+				.map_err(|e| format!("Cannot restart daemon: {}", e))?;
+
+			match provider.Restart(service, force).await {
+				Ok(Message) => {
+					println!("  ✅ {}", Message);
+
+					Ok(())
+				},
+
+				Err(e) => {
+					println!("  ❌ Restart failed: {}", e);
+
+					Err(format!("Restart failed: {}", e).into())
+				},
+			}
 		},
 
 		Command::Config(config_cmd) => {
@@ -763,9 +1026,9 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					if Section == "grpc" && Field == "bind_address" {
 						println!(
-							"  Note: the daemon binds --Bind or \
-							 DefaultBindAddress at startup; launch with --Bind \
-							 to change the listener."
+							"  Note: the running daemon keeps its current \
+							 listener; the configured address is used on the \
+							 next daemon start unless --Bind overrides it."
 						);
 					}
 
@@ -773,8 +1036,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				ConfigCommand::Reload { validate } => {
-					let manager =
-						ConfigurationManager::New(None).map_err(|e| {
+					let manager = ConfigurationManager::New(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
 							format!(
 								"Cannot create configuration manager: {}",
 								e
@@ -932,8 +1197,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						Some(Path) => Path,
 
 						None => {
-							let Manager = ConfigurationManager::New(None)
-								.map_err(|e| {
+							let Manager = ConfigurationManager::New(
+								DaemonConfigPathFromState(),
+							)
+							.map_err(|e| {
 									format!(
 										"Cannot create configuration \
 										 manager: {}",
@@ -1171,7 +1438,7 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				None => {
 					println!("  Log file: Not configured");
 					println!(
-						"  Set via: AIR_LOG_FILE=/path/to/Air.log or AIR_LOG_DIR=/path/to/logs"
+						"  Set via: Logging.FilePath, AIR_LOG_FILE=/path/to/Air.log or AIR_LOG_DIR=/path/to/logs"
 					);
 					println!(
 						"  Logs are likely going to stdout/stderr; use journalctl (Linux/macOS) or Event Viewer (Windows)"
@@ -1238,8 +1505,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					let manager =
-						ConfigurationManager::New(None).map_err(|e| {
+					let manager = ConfigurationManager::New(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
 							format!(
 								"Cannot create configuration \
 									 manager: {}",
@@ -1446,8 +1715,10 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						None => false,
 					};
 
-					let manager =
-						ConfigurationManager::New(None).map_err(|e| {
+					let manager = ConfigurationManager::New(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
 							format!(
 								"Cannot create configuration \
 									 manager: {}",
@@ -2035,7 +2306,9 @@ async fn ResolveLogFile() -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Manager) = ConfigurationManager::New(None) {
+	if let Ok(Manager) =
+		ConfigurationManager::New(DaemonConfigPathFromState())
+	{
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			if let Some(FilePath) = Config.Logging.FilePath {
 				if !FilePath.is_empty() {
@@ -2290,14 +2563,18 @@ fn ValidateCommand(cmd:&Command) -> Result<(), String> {
 }
 
 /// Connect to the running daemon's Vine gRPC endpoint through the Air
-/// client facade, with a 5 s connection timeout.
+/// client facade, with a 5 s connection timeout. The address comes from
+/// `ResolveDaemonAddress` so a daemon started with `--Bind` or a configured
+/// `gRPC.BindAddress` is reachable.
 ///
 /// # Errors
 ///
 /// Returns an error string when the address cannot be parsed, the connection
 /// fails or the attempt exceeds 5 seconds.
 async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
-	let address = format!("http://{}", DefaultBindAddress);
+	let BindAddress = ResolveDaemonAddress().await;
+
+	let address = format!("http://{}", BindAddress);
 
 	match tokio::time::timeout(
 		Duration::from_secs(5),
@@ -2310,19 +2587,17 @@ async fn ConnectDaemonProvider() -> Result<AirServiceProvider, String> {
 		Ok(Err(e)) => Err(e.to_string()),
 
 		Err(_) => {
-			Err(format!(
-				"Timed out connecting to daemon at {}",
-				DefaultBindAddress
-			))
+			Err(format!("Timed out connecting to daemon at {}", BindAddress))
 		},
 	}
 }
 
 /// Attempt to connect to the running daemon with retry logic.
 ///
-/// Creates a TCP connection to `DefaultBindAddress` with a 5 s timeout per
-/// attempt, retrying up to `max_retries` times with exponential backoff
-/// starting at `initial_delay_ms`.
+/// Creates a TCP connection to the address resolved by
+/// `ResolveDaemonAddress` with a 5 s timeout per attempt, retrying up to
+/// `max_retries` times with exponential backoff starting at
+/// `initial_delay_ms`.
 ///
 /// # Errors
 ///
@@ -2342,6 +2617,8 @@ async fn AttemptDaemonConnectionWithRetry(
 
 	let mut delay_ms = initial_delay_ms;
 
+	let BindAddress = ResolveDaemonAddress().await;
+
 	loop {
 		attempt += 1;
 
@@ -2354,7 +2631,7 @@ async fn AttemptDaemonConnectionWithRetry(
 
 		// Timeout: 5 seconds per attempt
 		let connection_result = timeout(Duration::from_secs(5), async {
-			TcpStream::connect(DefaultBindAddress).await
+			TcpStream::connect(BindAddress.as_str()).await
 		})
 		.await;
 
@@ -2479,13 +2756,16 @@ fn HandleMetricsRequest() -> String {
 
 /// Run the Air daemon.
 ///
-/// Initialises telemetry, logging and observability, validates the
-/// environment, parses arguments (CLI commands exit the process), loads and
-/// validates configuration under a 10 s timeout, acquires the daemon lock,
-/// initialises health, application state and the core services, registers
-/// health checks, starts the Vine gRPC server on `DefaultBindAddress`, spawns
-/// connection and health monitors, then waits for SIGINT/SIGTERM and shuts
-/// down.
+/// Initialises telemetry, parses arguments (CLI commands initialise
+/// environment-only logging, run and exit the process), validates the
+/// environment and observability, loads and validates configuration under a
+/// 10 s timeout, initialises logging from the configuration, acquires the
+/// daemon lock, initialises health, application state, hot reload and the core
+/// services, registers health checks, starts the Vine gRPC server on `--Bind`,
+/// the configured `gRPC.BindAddress` or `DefaultBindAddress`, spawns
+/// connection and health monitors, writes the daemon state file, then waits
+/// for SIGINT/SIGTERM or a restart request and shuts down (relaunching the
+/// same executable with the same arguments after a restart request).
 ///
 /// # Errors
 ///
@@ -2512,9 +2792,48 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Air).await;
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Logging] Initialize logging system
+	// [Boot] [Args] Parse command line arguments before logging setup so a
+	// daemon start can apply the configured `Logging.*` settings. CLI commands
+	// keep the environment-only logging setup.
 	// -------------------------------------------------------------------------
-	InitializeLogging();
+	Trace!("[Boot] [Args] Parsing command line arguments...");
+
+	let Parsed = CliRoot::parse();
+
+	let (config_path, bind_address) = match RunCli(Parsed.Verb) {
+		Ok(CliOutcome::Command(cmd)) => {
+			InitializeLogging();
+
+			dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
+
+			match HandleCommand(cmd).await {
+				Ok(()) => {
+					dev_log!(
+						"lifecycle",
+						"[Boot] CLI command completed successfully"
+					);
+
+					std::process::exit(0);
+				},
+
+				Err(e) => {
+					eprintln!("Error: {}", e);
+
+					std::process::exit(1);
+				},
+			}
+		},
+
+		Ok(CliOutcome::Daemon { Config, Bind }) => (Config, Bind),
+
+		Err(Cause) => {
+			InitializeLogging();
+
+			eprintln!("Error: {}", Cause);
+
+			std::process::exit(1);
+		},
+	};
 
 	dev_log!("lifecycle", "[Boot] ===========================================");
 
@@ -2614,44 +2933,6 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	);
 
 	// -------------------------------------------------------------------------
-	// [Boot] [Args] Parse command line arguments
-	// -------------------------------------------------------------------------
-	Trace!("[Boot] [Args] Parsing command line arguments...");
-
-	let Parsed = CliRoot::parse();
-
-	let (config_path, bind_address) = match RunCli(Parsed.Verb) {
-		Ok(CliOutcome::Command(cmd)) => {
-			dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
-
-			match HandleCommand(cmd).await {
-				Ok(()) => {
-					dev_log!(
-						"lifecycle",
-						"[Boot] CLI command completed successfully"
-					);
-
-					std::process::exit(0);
-				},
-
-				Err(e) => {
-					eprintln!("Error: {}", e);
-
-					std::process::exit(1);
-				},
-			}
-		},
-
-		Ok(CliOutcome::Daemon { Config, Bind }) => (Config, Bind),
-
-		Err(Cause) => {
-			eprintln!("Error: {}", Cause);
-
-			std::process::exit(1);
-		},
-	};
-
-	// -------------------------------------------------------------------------
 	// [Boot] [Configuration] Load configuration
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Configuration] Loading configuration...");
@@ -2715,6 +2996,12 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	// Validate critical configuration values
 	ValidateConfiguration(&configuration)?;
+
+	// -------------------------------------------------------------------------
+	// [Boot] [Logging] Initialize logging with the loaded configuration so
+	// `Logging.FilePath`, `Logging.Level` and rotation take effect at startup.
+	// -------------------------------------------------------------------------
+	InitializeLoggingWithConfig(Some(configuration.as_ref()));
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Daemon] Initialize daemon lifecycle management
@@ -2841,7 +3128,124 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	health_manager.AttachApplicationState(AppState.clone());
 
-	AppState.SetConfigurationPath(state_config_path).await;
+	AppState.SetConfigurationPath(state_config_path.clone()).await;
+
+	// -------------------------------------------------------------------------
+	// [Boot] [HotReload] Wire configuration file watching and live config swap
+	// -------------------------------------------------------------------------
+	Trace!("[Boot] [HotReload] Starting configuration hot reload...");
+
+	let HotReloadManager = match config_manager.ConfigPath() {
+		Ok(ConfigPath) => {
+			match ConfigHotReload::New(ConfigPath, configuration.as_ref().clone())
+				.await
+			{
+				Ok(mut Manager) => {
+					if let Err(e) = Manager.EnableFileWatching().await {
+						dev_log!(
+							"config",
+							"warn: [HotReload] File watching unavailable: {}",
+							e
+						);
+					}
+
+					Some(Arc::new(Manager))
+				},
+
+				Err(e) => {
+					dev_log!(
+						"config",
+						"warn: [HotReload] Initialization failed: {}",
+						e
+					);
+
+					None
+				},
+			}
+		},
+
+		Err(e) => {
+			dev_log!(
+				"config",
+				"warn: [HotReload] Cannot resolve configuration path: {}",
+				e
+			);
+
+			None
+		},
+	};
+
+	if let Some(HotReloadManager) = HotReloadManager {
+		let mut Changes = HotReloadManager.SubscribeChanges();
+
+		let ReloadHandle = {
+			let HotReloadManager = HotReloadManager.clone();
+
+			let AppStateForReload = AppState.clone();
+
+			tokio::spawn(async move {
+				loop {
+					match Changes.recv().await {
+						Ok(Event) => {
+							if Event.success {
+								let NewConfig =
+									HotReloadManager.GetConfig().await;
+
+								match AppStateForReload
+									.ReplaceConfiguration(NewConfig)
+									.await
+								{
+									Ok(()) => {
+										dev_log!(
+											"config",
+											"[HotReload] Applied live \
+											 configuration ({} change(s))",
+											Event.changes.len()
+										);
+									},
+
+									Err(e) => {
+										dev_log!(
+											"config",
+											"error: [HotReload] Failed to \
+											 apply live configuration: {}",
+											e
+										);
+									},
+								}
+							}
+						},
+
+						Err(tokio::sync::broadcast::error::RecvError::Lagged(
+							Skipped,
+						)) => {
+							dev_log!(
+								"config",
+								"warn: [HotReload] Missed {} change event(s)",
+								Skipped
+							);
+						},
+
+						Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+							break;
+						},
+					}
+				}
+			})
+		};
+
+		match AppState.RegisterBackgroundTask(ReloadHandle).await {
+			Err(e) => {
+				dev_log!(
+					"config",
+					"warn: [HotReload] Failed to register reload task: {}",
+					e
+				);
+			},
+
+			Ok(_) => {},
+		}
+	}
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Services] Initialize core services
@@ -3053,11 +3457,35 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Vine] Initializing gRPC server...");
 
-	// Parse bind address with validation
+	// Parse bind address with validation. An explicit `--Bind` wins; otherwise
+	// the configured `gRPC.BindAddress` is used and `DefaultBindAddress` is the
+	// final fallback.
 	let ConfiguredBindAddress = match bind_address {
-		Some(Address) => Address,
+		Some(Address) => {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Vine] Using --Bind override: {}",
+				Address
+			);
 
-		None => DefaultBindAddress.to_string(),
+			Address
+		},
+
+		None => {
+			let Configured = configuration.gRPC.BindAddress.trim();
+
+			if Configured.is_empty() {
+				DefaultBindAddress.to_string()
+			} else {
+				dev_log!(
+					"lifecycle",
+					"[Boot] [Vine] Using configured gRPC.BindAddress: {}",
+					Configured
+				);
+
+				Configured.to_string()
+			}
+		},
 	};
 
 	let bind_addr = match ResolveBindAddress(&ConfiguredBindAddress) {
@@ -3383,6 +3811,13 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// FileIndexer does not have background tasks, it's used directly
 	let _indexing_handle = None::<tokio::task::JoinHandle<()>>;
 
+	// Publish the effective bind address and config path for CLI invocations
+	// (the CLI may be a separate process started with `--Bind`/`--Config`).
+	WriteDaemonState(
+		&bind_addr.to_string(),
+		state_config_path.as_deref(),
+	);
+
 	dev_log!("lifecycle", "[Boot] [Startup] All services started successfully");
 
 	// -------------------------------------------------------------------------
@@ -3410,8 +3845,22 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	dev_log!("lifecycle", "");
 
-	// Wait for shutdown signal
-	WaitForShutdownSignal().await;
+	// Wait for a shutdown signal or a restart request from the gRPC service.
+	let mut RestartAfterShutdown = false;
+
+	tokio::select! {
+		_ = WaitForShutdownSignal() => {},
+
+		_ = AppState.WaitForRestartRequest() => {
+			RestartAfterShutdown = true;
+
+			dev_log!(
+				"lifecycle",
+				"[Shutdown] Restart requested via gRPC; shutting down for \
+				 relaunch"
+			);
+		},
+	}
 
 	// Signal gRPC server to shut down
 	dev_log!("lifecycle", "[Shutdown] Signaling gRPC server to stop...");
@@ -3567,6 +4016,47 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	dev_log!("lifecycle", "[Shutdown] Air Daemon has shut down gracefully");
 
 	dev_log!("lifecycle", "===========================================");
+
+	// Remove the state file before any relaunch so a new daemon starts clean.
+	RemoveDaemonState();
+
+	if RestartAfterShutdown {
+		match std::env::current_exe() {
+			Ok(Executable) => {
+				let Args:Vec<std::ffi::OsString> =
+					std::env::args_os().skip(1).collect();
+
+				match std::process::Command::new(&Executable)
+					.args(&Args)
+					.spawn()
+				{
+					Ok(Child) => {
+						dev_log!(
+							"lifecycle",
+							"[Restart] Relaunched Air daemon (PID {})",
+							Child.id()
+						);
+					},
+
+					Err(e) => {
+						dev_log!(
+							"lifecycle",
+							"error: [Restart] Failed to relaunch daemon: {}",
+							e
+						);
+					},
+				}
+			},
+
+			Err(e) => {
+				dev_log!(
+					"lifecycle",
+					"error: [Restart] Cannot resolve current executable: {}",
+					e
+				);
+			},
+		}
+	}
 
 	Ok(())
 }

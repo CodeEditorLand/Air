@@ -34,6 +34,9 @@ service AirService {
   // Configuration management
   rpc GetConfiguration(ConfigurationRequest) returns (ConfigurationResponse);
   rpc UpdateConfiguration(UpdateConfigurationRequest) returns (UpdateConfigurationResponse);
+
+  // Daemon lifecycle
+  rpc Restart(RestartRequest) returns (RestartResponse);
 }
 
 // Authentication Messages
@@ -256,4 +259,19 @@ message UpdateConfigurationResponse {
   string RequestId = 1;
   bool Success = 2;
   string Error = 3;
+}
+
+// Restart Messages
+message RestartRequest {
+  string RequestId = 1;
+  // Empty restarts the whole daemon; a named service is not supported.
+  string Service = 2;
+  bool Force = 3;
+}
+
+message RestartResponse {
+  string RequestId = 1;
+  bool Success = 2;
+  string Message = 3;
+  string Error = 4;
 }

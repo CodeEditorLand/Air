@@ -11,6 +11,9 @@
 //!   refuses empty input, missing or invalid credentials, returns a URL-safe
 //!   base64 token, inserts an expiring session into `Sessions` and updates
 //!   `LastUsed`.
+//! - `SyncCredentialsPath(&self) -> Result<()>`: re-reads the live
+//!   `Authentication.CredentialsPath` and reloads the credentials store when
+//!   the configured path changed.
 //! - `StartBackgroundTasks() -> Result<JoinHandle<()>>`: spawns a 300-second
 //!   loop that removes expired or invalid sessions and saves the credentials
 //!   store.
@@ -27,6 +30,9 @@
 //!   credentials are stored as plain JSON at `FilePath`.
 //! - `Sessions` is a shared `Arc<BBTreeMap>`; no transaction spans sessions and
 //!   credentials.
+//! - `AuthenticateUser` and the periodic save call `SyncCredentialsPath`, so a
+//!   credentials-path change takes effect on the next authentication or save;
+//!   the store is not hot-swapped while a credentials operation is in flight.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -147,6 +153,9 @@ impl AuthenticationService {
 			));
 		}
 
+		// Pick up a credentials-path change before reading the store.
+		self.SyncCredentialsPath().await?;
+
 		// Check credentials
 		let _UserCredentials =
 			self.ValidateCredentials(&Username, &Password, &Provider).await?;
@@ -190,6 +199,40 @@ impl AuthenticationService {
 		self.UpdateCredentialsUsage(&Username, &Provider).await?;
 
 		Ok(Token)
+	}
+
+	/// Reload the credentials store when the live
+	/// `Authentication.CredentialsPath` differs from the loaded store's path.
+	///
+	/// # Errors
+	///
+	/// Returns the error from expanding the configured path or from reading
+	/// and parsing the credentials file at the new path.
+	async fn SyncCredentialsPath(&self) -> Result<()> {
+		let AuthenticationConfig =
+			self.AppState.GetConfiguration().await.Authentication.clone();
+
+		let ConfiguredPath = ConfigurationManager::Struct::ExpandPath(
+			&AuthenticationConfig.CredentialsPath,
+		)?;
+
+		let ConfiguredPathString = ConfiguredPath.display().to_string();
+
+		let mut Store = self.Credentials.lock().await;
+
+		if Store.FilePath != ConfiguredPathString {
+			let NewStore = Self::LoadCredentialsStore(&ConfiguredPath).await?;
+
+			*Store = NewStore;
+
+			dev_log!(
+				"lifecycle",
+				"[Authentication] Credentials path updated to {}",
+				ConfiguredPathString
+			);
+		}
+
+		Ok(())
 	}
 
 	/// Validate user credentials
@@ -592,6 +635,8 @@ impl AuthenticationService {
 
 	/// Save credentials periodically
 	async fn SaveCredentialsPeriodically(&self) -> Result<()> {
+		self.SyncCredentialsPath().await?;
+
 		let CredentialsStore = self.Credentials.lock().await;
 
 		self.SaveCredentialsStore(&CredentialsStore).await

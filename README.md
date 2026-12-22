@@ -152,8 +152,17 @@ receives a token.
 
     The `Air` binary exposes `Start`, `Status`, `Restart`, `Config`, `Metrics`,
     `Logs` and `Debug` verbs, with `Config`/`Debug` operations and JSON output
-    where supported. `Configuration/` loads TOML with schema validation, env
-    overrides and hot reload. `ApplicationState` tracks `ResourceUsage` and
+    where supported. `Start` honors `--Bind` first, then the configured
+    `gRPC.BindAddress`, then `[::1]:50053`; the daemon writes a state file
+    (`<config_dir>/Air/daemon-state.json`) so CLI commands find a daemon started
+    with custom flags. `Restart` calls the `Restart` RPC, which asks the daemon
+    to shut down and relaunch the same executable; per-service restart is not
+    supported. `Configuration/` loads TOML with schema validation, env
+    overrides and hot reload: the daemon watches the configuration file and
+    applies live changes to `ApplicationState` and to the services that re-read
+    it (downloader cache/HTTP timeout, updater channel/interval, authentication
+    credentials path). Logging and bind-address changes take effect on restart.
+    `ApplicationState` tracks `ResourceUsage` and
     stored resource limits; `SetResourceLimits` keeps an omitted cap unchanged,
     `CheckResourceLimits` compares the current usage with the caps (including a
     10-connection Mountain-client ceiling), and limits are checked only when
@@ -274,14 +283,15 @@ loading, logging initialization and signal handling all live in
 | Unit                             | Entry point               | Responsibility                                                                                      |
 | -------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/Binary.rs` | `ParseArguments()`        | Parses daemon flags (`--Config`/`-c`, `--Bind`/`-b`) or dispatches a CLI subcommand                 |
-| `Configuration/Source/Binary.rs` | `InitializeLogging()`     | Installs the structured logger from `AIR_LOG_JSON` and `AIR_LOG_FILE`; `RUST_LOG` filters tracing   |
+| `Configuration/Source/Binary.rs` | `InitializeLogging()`     | Installs the structured logger from `AIR_LOG_JSON`/`AIR_LOG_FILE`/`AIR_LOG_DIR`, `RUST_LOG`, and the configured `Logging.FilePath`/`Level`/rotation settings |
 | `Configuration/Source/Binary.rs` | `WaitForShutdownSignal()` | Awaits `SIGINT`/`SIGTERM`, then drains in-flight work, stops services, releases the daemon lock     |
-| `Configuration/Source/Binary.rs` | bind-address validation   | Defaults to `DefaultBindAddress` (`[::1]:50053`) and logs **Cocoon**'s port (`50052`) for reference |
+| `Configuration/Source/Binary.rs` | bind-address validation   | Uses `--Bind`, then configured `gRPC.BindAddress`, then `DefaultBindAddress` (`[::1]:50053`); logs **Cocoon**'s port (`50052`) for reference |
 
 > [!NOTE]
 >
-> The daemon binds `[::1]:50053` by default; port `50052` belongs to **Cocoon**
-> and is only logged for reference.
+> The daemon binds the configured `gRPC.BindAddress` (default `[::1]:50053`)
+> unless `--Bind` overrides it; port `50052` belongs to **Cocoon** and is only
+> logged for reference.
 
 ### Development Logging 🔍
 
@@ -754,10 +764,13 @@ cargo run -p Air -- --help
 cargo run -p Air -- --version
 ```
 
-`Start`, `Status`, `Metrics`, `Config Validate`, `Debug DumpState`,
-`Debug DumpConnections` and `Debug Diagnostics` are wired. `Restart`,
-`Config Get`/`Set`/`Reload`/`Show`, `Logs` and `Debug HealthCheck` parse and
-print guidance until `gRPC` integration lands.
+All verbs are wired: `Status`, `Metrics`, `Config Get`/`Set`/`Reload`/`Show`,
+`Logs` and `Debug HealthCheck` call the daemon over `gRPC`, while
+`Config Validate`, `Debug DumpState`, `Debug DumpConnections` and
+`Debug Diagnostics` run locally. CLI commands connect to `AIR_DAEMON_ADDRESS`,
+then the running daemon's state file, then the configured `gRPC.BindAddress`.
+`Restart` calls the `Restart` RPC: it relaunches the whole daemon with the same
+arguments; a named `--Service` is refused with an honest error.
 
 ### As a Library 📦
 
