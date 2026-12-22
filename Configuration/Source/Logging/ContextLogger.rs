@@ -429,16 +429,16 @@ impl RotatingFileWriter {
 	/// rotation settings; the directory and file name come from `LogPath` so
 	/// the configured `Logging.FilePath` wins over `Config`'s defaults.
 	fn New(LogPath:&str, Config:&LogRotationConfig) -> Result<Self> {
-		let Path = PathBuf::from(LogPath);
+		let LogPathBuf = PathBuf::from(LogPath);
 
-		let Directory = Path
+		let Directory = LogPathBuf
 			.parent()
 			.filter(|Parent| !Parent.as_os_str().is_empty())
 			.unwrap_or_else(|| Path::new("."))
 			.display()
 			.to_string();
 
-		let Prefix = Path
+		let Prefix = LogPathBuf
 			.file_name()
 			.and_then(|Name| Name.to_str())
 			.unwrap_or("Air.log")
@@ -460,14 +460,14 @@ impl RotatingFileWriter {
 
 		let Manager = Arc::new(LogManager::new(ManagerConfig)?);
 
-		Manager.SetCurrentFile(&Path);
+		Manager.SetCurrentFile(&LogPathBuf);
 
 		Ok(Self {
 			LastPeriod:Self::CurrentPeriod(Config.Rotation),
 
 			Manager,
 
-			Path,
+			Path:LogPathBuf,
 
 			Rotation:Config.Rotation,
 		})
