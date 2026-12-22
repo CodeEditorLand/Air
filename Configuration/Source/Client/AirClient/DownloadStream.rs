@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::DownloadStream: async download stream wrapper
+//! # LibraryAir::Client::AirClient::DownloadStream: async download stream wrapper
 //!
 //! ## Contract
 //!

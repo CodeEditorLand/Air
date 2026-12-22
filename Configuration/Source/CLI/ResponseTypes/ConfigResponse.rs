@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ConfigResponse: configuration read result
+//! # LibraryAir::CLI::ResponseTypes::ConfigResponse: configuration read result
 //!
 //! ## Contract
 //!

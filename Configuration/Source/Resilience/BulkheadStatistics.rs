@@ -1,4 +1,4 @@
-//! # Air::Resilience::BulkheadStatistics: bulkhead counters
+//! # LibraryAir::Resilience::BulkheadStatistics: bulkhead counters
 //!
 //! ## Contract
 //!

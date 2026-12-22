@@ -1,4 +1,4 @@
-//! # Air::Indexing::State::UpdateState: update index state
+//! # LibraryAir::Indexing::State::UpdateState: update index state
 //!
 //! ## Contract
 //!

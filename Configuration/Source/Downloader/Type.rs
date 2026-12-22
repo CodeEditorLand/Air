@@ -1,4 +1,4 @@
-//! # Air::Downloader::Type: download lifecycle value types
+//! # LibraryAir::Downloader::Type: download lifecycle value types
 //!
 //! ## Contract
 //!

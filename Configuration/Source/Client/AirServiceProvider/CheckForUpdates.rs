@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider::CheckForUpdates: probe for an update
+//! # LibraryAir::Client::AirServiceProvider::CheckForUpdates: probe for an update
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::IndexInfo: indexing summary
+//! # LibraryAir::Client::AirClient::IndexInfo: indexing summary
 //!
 //! ## Contract
 //!

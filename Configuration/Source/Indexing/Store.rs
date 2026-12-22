@@ -1,4 +1,4 @@
-//! # Air::Indexing::Store: storage for file indexing
+//! # LibraryAir::Indexing::Store: storage for file indexing
 //!
 //! ## Contract
 //!

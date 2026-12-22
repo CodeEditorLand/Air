@@ -1,4 +1,4 @@
-//! # Air::Resilience::Retry: backoff retry with jitter and budgets
+//! # LibraryAir::Resilience::Retry: backoff retry with jitter and budgets
 //!
 //! ## Contract
 //!

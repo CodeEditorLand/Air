@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginDiscoveryResult: one discovered plugin
+//! # LibraryAir::Plugins::PluginDiscoveryResult: one discovered plugin
 //!
 //! ## Contract
 //!

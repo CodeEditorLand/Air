@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginManager: plugin lifecycle authority
+//! # LibraryAir::Plugins::PluginManager: plugin lifecycle authority
 //!
 //! ## Contract
 //!

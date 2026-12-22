@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::HealthCheck: liveness probe
+//! # LibraryAir::Client::AirClient::HealthCheck: liveness probe
 //!
 //! ## Contract
 //!

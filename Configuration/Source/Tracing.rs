@@ -1,4 +1,4 @@
-//! # Air::Tracing: distributed tracing module interface
+//! # LibraryAir::Tracing: distributed tracing module interface
 //!
 //! ## Contract
 //!

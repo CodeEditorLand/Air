@@ -1,4 +1,4 @@
-//! # Air::Indexing::Process::ExtractSymbols: symbol extraction
+//! # LibraryAir::Indexing::Process::ExtractSymbols: symbol extraction
 //!
 //! ## Contract
 //!

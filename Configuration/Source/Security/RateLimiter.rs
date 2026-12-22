@@ -1,4 +1,4 @@
-//! # Air::Security::RateLimiter: per-IP and per-client buckets
+//! # LibraryAir::Security::RateLimiter: per-IP and per-client buckets
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Resilience::Test: resilience unit tests
+//! # LibraryAir::Resilience::Test: resilience unit tests
 //!
 //! ## Contract
 //!

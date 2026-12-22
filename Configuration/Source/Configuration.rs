@@ -1,4 +1,4 @@
-//! # Air::Configuration: central Air daemon configuration
+//! # LibraryAir::Configuration: central Air daemon configuration
 //!
 //! ## Contract
 //!

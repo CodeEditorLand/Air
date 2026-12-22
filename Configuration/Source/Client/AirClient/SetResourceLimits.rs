@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::SetResourceLimits: advisory daemon ceilings
+//! # LibraryAir::Client::AirClient::SetResourceLimits: advisory daemon ceilings
 //!
 //! ## Contract
 //!

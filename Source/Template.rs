@@ -6,7 +6,7 @@
 //! - `Template(Model: &Model) -> impl View + use<'_>`: renders `Emoji` followed
 //!   by ` [**<Name>**](<URL>)` using `Model.Name` and `Model.URL`.
 //! - `MUST` export `Emoji` and `Template` at module scope; `Grammar::Template!`
-//!   expands `Air::Emoji` and `Air::Template(Model)` by name (mechanism: macro
+//!   expands `LibraryAir::Emoji` and `LibraryAir::Template(Model)` by name (mechanism: macro
 //!   expansion at compile time).
 //!
 //! ## Limits

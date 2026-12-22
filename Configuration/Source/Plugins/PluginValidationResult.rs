@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginValidationResult: plugin validation outcome
+//! # LibraryAir::Plugins::PluginValidationResult: plugin validation outcome
 //!
 //! ## Contract
 //!

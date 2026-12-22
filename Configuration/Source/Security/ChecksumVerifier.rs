@@ -1,4 +1,4 @@
-//! # Air::Security::ChecksumVerifier: verify a file against its digest
+//! # LibraryAir::Security::ChecksumVerifier: verify a file against its digest
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Resilience::BulkheadConfig: bulkhead limits
+//! # LibraryAir::Resilience::BulkheadConfig: bulkhead limits
 //!
 //! ## Contract
 //!

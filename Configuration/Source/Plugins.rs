@@ -1,4 +1,4 @@
-//! # Air::Plugins: the Air plugin system
+//! # LibraryAir::Plugins: the Air plugin system
 //!
 //! ## Contract
 //!

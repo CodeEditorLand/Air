@@ -1,4 +1,4 @@
-//! # Air::Updates::DownloadSession: a resumable download
+//! # LibraryAir::Updates::DownloadSession: a resumable download
 //!
 //! ## Contract
 //!

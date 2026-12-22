@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider: high-level client facade
+//! # LibraryAir::Client::AirServiceProvider: high-level client facade
 //!
 //! ## Contract
 //!

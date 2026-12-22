@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginInfo: a listed plugin
+//! # LibraryAir::Plugins::PluginInfo: a listed plugin
 //!
 //! ## Contract
 //!

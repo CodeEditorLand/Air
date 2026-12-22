@@ -1,4 +1,4 @@
-//! # Air::Indexing::Process::ProcessContent: encoding, MIME and tokens
+//! # LibraryAir::Indexing::Process::ProcessContent: encoding, MIME and tokens
 //!
 //! ## Contract
 //!

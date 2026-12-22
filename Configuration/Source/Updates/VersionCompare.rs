@@ -1,4 +1,4 @@
-//! # Air::Updates::VersionCompare: dot-separated numeric version comparison
+//! # LibraryAir::Updates::VersionCompare: dot-separated numeric version comparison
 //!
 //! ## Contract
 //!

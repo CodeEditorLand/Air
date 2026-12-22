@@ -1,4 +1,4 @@
-//! # Air::Security::SecureStorage: credential store with derived-key XOR
+//! # LibraryAir::Security::SecureStorage: credential store with derived-key XOR
 //!
 //! ## Contract
 //!

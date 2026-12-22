@@ -1,4 +1,4 @@
-//! # Air::HealthCheck: health monitoring and recovery
+//! # LibraryAir::HealthCheck: health monitoring and recovery
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Client: client-side gRPC wrappers for Air
+//! # LibraryAir::Client: client-side gRPC wrappers for Air
 //!
 //! ## Contract
 //!

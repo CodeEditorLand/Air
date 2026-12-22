@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::MetricsResponse: aggregated metrics snapshot
+//! # LibraryAir::CLI::ResponseTypes::MetricsResponse: aggregated metrics snapshot
 //!
 //! ## Contract
 //!

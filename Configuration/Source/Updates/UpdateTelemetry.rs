@@ -1,4 +1,4 @@
-//! # Air::Updates::UpdateTelemetry: update operation telemetry record
+//! # LibraryAir::Updates::UpdateTelemetry: update operation telemetry record
 //!
 //! ## Contract
 //!

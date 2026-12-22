@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider::GetResourceUsage: resource snapshot
+//! # LibraryAir::Client::AirServiceProvider::GetResourceUsage: resource snapshot
 //!
 //! ## Contract
 //!

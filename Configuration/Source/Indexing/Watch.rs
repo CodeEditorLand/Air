@@ -1,4 +1,4 @@
-//! # Air::Indexing::Watch: incremental watch events
+//! # LibraryAir::Indexing::Watch: incremental watch events
 //!
 //! ## Contract
 //!

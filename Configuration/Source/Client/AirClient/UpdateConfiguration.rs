@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::UpdateConfiguration: patch a section
+//! # LibraryAir::Client::AirClient::UpdateConfiguration: patch a section
 //!
 //! ## Contract
 //!

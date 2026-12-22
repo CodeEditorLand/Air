@@ -1,4 +1,4 @@
-//! # Air::Plugins::Plugin: the plugin trait
+//! # LibraryAir::Plugins::Plugin: the plugin trait
 //!
 //! ## Contract
 //!

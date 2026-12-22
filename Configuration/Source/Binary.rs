@@ -1,4 +1,4 @@
-//! # Air::Binary: Air daemon entry point
+//! # LibraryAir::Binary: Air daemon entry point
 //!
 //! ## Contract
 //!
@@ -56,8 +56,8 @@
 //!   `dump-state` and `dump-connections` report initial service statuses,
 //!   zeroed counters and no connections rather than the live daemon's.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
-//!   `ValidateEnvironment` rejects an empty `HOME` when set and requires `/tmp`
-//!   to be writable.
+//!   `ValidateEnvironment` rejects an empty `HOME` when set and requires the
+//!   platform temporary directory to be writable.
 //! - `HandleMetricsRequest` is not called from `RunDaemon` and no `/metrics`
 //!   endpoint is started here.
 
@@ -82,11 +82,11 @@
 
 use std::{env, net::SocketAddr, sync::Arc, time::Duration};
 
-use Air::dev_log;
+use LibraryAir::dev_log;
 use clap::Parser;
 use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
-use Air::{
+use LibraryAir::{
 	ApplicationState::ApplicationState::Struct as AppState,
 	ApplicationState::ConnectionType::Enum as ConnectionType,
 	Authentication::AuthenticationService::AuthenticationService,
@@ -823,7 +823,12 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("  Default config file: {}", DefaultConfigFile);
 
-					println!("  Config directory: ~/.config/Air/");
+					println!(
+						"  Config directory: {}",
+						dirs::config_dir()
+							.map(|Each| Each.join("Air").display().to_string())
+							.unwrap_or_else(|| "<config_dir>/Air".to_string())
+					);
 
 					Err("Config 'show' command requires gRPC integration"
 						.into())
@@ -2059,7 +2064,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
-		Air::Configuration::AirConfiguration::Struct,
+		LibraryAir::Configuration::AirConfiguration::Struct,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
 		config_manager.LoadConfiguration(),
@@ -2171,10 +2176,10 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Trace!("[Boot] [State] Initializing application state...");
 
 	let AppState:std::sync::Arc<
-		Air::ApplicationState::ApplicationState::Struct,
+		LibraryAir::ApplicationState::ApplicationState::Struct,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
-		Air::ApplicationState::ApplicationState::Struct::New(
+		LibraryAir::ApplicationState::ApplicationState::Struct::New(
 			configuration.clone(),
 		),
 	)
@@ -2950,13 +2955,13 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 /// Validate the runtime environment before starting the daemon.
 ///
-/// Rejects an empty `HOME` when the variable is set and checks that `/tmp` is
-/// writable with a temporary probe file.
+/// Rejects an empty `HOME` when the variable is set and checks that the
+/// platform temporary directory is writable with a temporary probe file.
 ///
 /// # Errors
 ///
-/// Returns an error string when `HOME` is empty or the `/tmp` probe write
-/// fails.
+/// Returns an error string when `HOME` is empty or the temporary-directory
+/// probe write fails.
 ///
 /// # FUTURE Enhancements
 /// - Check disk space availability
@@ -2984,14 +2989,21 @@ async fn ValidateEnvironment() -> Result<(), String> {
 		Err(_) => {},
 	}
 
-	// Verify /tmp is writable with a probe file.
-	let lock_path = "/tmp/Air-test-lock.tmp";
+	// Verify the platform temporary directory is writable with a probe file.
+	// `std::env::temp_dir()` is `/tmp` (or `$TMPDIR`) on Unix and `%TEMP%` on
+	// Windows, so the probe follows the platform instead of assuming a POSIX
+	// root.
+	let lock_path = std::env::temp_dir()
+		.join(format!("Air-test-lock-{}.tmp", std::process::id()));
 
-	if std::fs::write(lock_path, b"test").is_err() {
-		return Err("Cannot write to /tmp directory".to_string());
+	if std::fs::write(&lock_path, b"test").is_err() {
+		return Err(format!(
+			"Cannot write to temporary directory {}",
+			lock_path.display()
+		));
 	}
 
-	let _ = std::fs::remove_file(lock_path);
+	let _ = std::fs::remove_file(&lock_path);
 
 	Ok(())
 }

@@ -1,4 +1,4 @@
-//! # Air::Logging::LogRotationConfig: log rotation policy
+//! # LibraryAir::Logging::LogRotationConfig: log rotation policy
 //!
 //! ## Contract
 //!

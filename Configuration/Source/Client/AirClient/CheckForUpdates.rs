@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::CheckForUpdates: query for updates
+//! # LibraryAir::Client::AirClient::CheckForUpdates: query for updates
 //!
 //! ## Contract
 //!

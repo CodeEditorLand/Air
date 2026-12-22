@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider::DownloadFile: generic URL download
+//! # LibraryAir::Client::AirServiceProvider::DownloadFile: generic URL download
 //!
 //! ## Contract
 //!

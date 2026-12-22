@@ -1,4 +1,4 @@
-//! # Air::Indexing::State::CreateState: construct index state
+//! # LibraryAir::Indexing::State::CreateState: construct index state
 //!
 //! ## Contract
 //!

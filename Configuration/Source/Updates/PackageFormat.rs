@@ -1,4 +1,4 @@
-//! # Air::Updates::PackageFormat: platform-native package formats
+//! # LibraryAir::Updates::PackageFormat: platform-native package formats
 //!
 //! ## Contract
 //!

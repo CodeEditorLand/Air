@@ -1,9 +1,9 @@
-//! # Air::Test::Assembly: Element assembly declaration test
+//! # LibraryAir::Test::Assembly: Element assembly declaration test
 //!
 //! ## Contract
 //!
 //! - `Assembly_Graph_Validates()`: `Compositional::Element_Assembly_Test!`
-//!   expands one test that asserts `Air::Assembly::Graph()` folds and
+//!   expands one test that asserts `LibraryAir::Assembly::Graph()` folds and
 //!   validates, the graph and `Materials()`/`Addresses()` are non-empty,
 //!   `Declaration().Check()` passes, and the assembly closure contains every
 //!   declared material, declared provider and material provider.

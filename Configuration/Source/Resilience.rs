@@ -1,4 +1,4 @@
-//! # Air::Resilience: resilience patterns for service calls
+//! # LibraryAir::Resilience: resilience patterns for service calls
 //!
 //! ## Contract
 //!

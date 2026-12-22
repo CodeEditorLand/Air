@@ -1,4 +1,4 @@
-//! # Air::Updates::UpdateStatus: update lifecycle snapshot
+//! # LibraryAir::Updates::UpdateStatus: update lifecycle snapshot
 //!
 //! ## Contract
 //!

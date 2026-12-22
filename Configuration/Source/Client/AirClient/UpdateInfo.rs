@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::UpdateInfo: an available update
+//! # LibraryAir::Client::AirClient::UpdateInfo: an available update
 //!
 //! ## Contract
 //!

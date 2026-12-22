@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::FileResult: one file search hit
+//! # LibraryAir::Client::AirClient::FileResult: one file search hit
 //!
 //! ## Contract
 //!

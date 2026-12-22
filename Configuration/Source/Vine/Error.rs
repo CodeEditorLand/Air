@@ -1,4 +1,4 @@
-//! # Air::Vine::Error: Air's Vine error aliases and constructors
+//! # LibraryAir::Vine::Error: Air's Vine error aliases and constructors
 //!
 //! ## Contract
 //!

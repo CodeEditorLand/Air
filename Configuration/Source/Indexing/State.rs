@@ -1,4 +1,4 @@
-//! # Air::Indexing::State: file indexer state management
+//! # LibraryAir::Indexing::State: file indexer state management
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Configuration::AirConfiguration: the configuration schema
+//! # LibraryAir::Configuration::AirConfiguration: the configuration schema
 //!
 //! ## Contract
 //!

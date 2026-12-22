@@ -1,4 +1,4 @@
-//! # Air::Indexing::Language::ParseRust: Rust symbol extraction
+//! # LibraryAir::Indexing::Language::ParseRust: Rust symbol extraction
 //!
 //! ## Contract
 //!

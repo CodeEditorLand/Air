@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginMetadata: a plugin's identity and requirements
+//! # LibraryAir::Plugins::PluginMetadata: a plugin's identity and requirements
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Configuration::HotReload: live configuration reload
+//! # LibraryAir::Configuration::HotReload: live configuration reload
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Vine: Air's Vine protocol surface
+//! # LibraryAir::Vine: Air's Vine protocol surface
 //!
 //! ## Contract
 //!

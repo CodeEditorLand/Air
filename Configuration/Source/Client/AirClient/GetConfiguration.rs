@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::GetConfiguration: read a section
+//! # LibraryAir::Client::AirClient::GetConfiguration: read a section
 //!
 //! ## Contract
 //!

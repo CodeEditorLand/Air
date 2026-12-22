@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ServiceHealth: service health classification
+//! # LibraryAir::CLI::ResponseTypes::ServiceHealth: service health classification
 //!
 //! ## Contract
 //!

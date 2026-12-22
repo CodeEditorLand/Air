@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ConnectionInfo: active IPC connection metadata
+//! # LibraryAir::CLI::ResponseTypes::ConnectionInfo: active IPC connection metadata
 //!
 //! ## Contract
 //!

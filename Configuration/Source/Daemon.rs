@@ -1,4 +1,4 @@
-//! # Air::Daemon: the daemon subsystem
+//! # LibraryAir::Daemon: the daemon subsystem
 //!
 //! ## Contract
 //!

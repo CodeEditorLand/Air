@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes: response schema index
+//! # LibraryAir::CLI::ResponseTypes: response schema index
 //!
 //! ## Contract
 //!

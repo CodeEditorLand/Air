@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginDependency: a plugin dependency
+//! # LibraryAir::Plugins::PluginDependency: a plugin dependency
 //!
 //! ## Contract
 //!

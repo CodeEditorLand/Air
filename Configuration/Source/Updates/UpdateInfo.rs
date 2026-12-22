@@ -1,4 +1,4 @@
-//! # Air::Updates::UpdateInfo: an available release manifest
+//! # LibraryAir::Updates::UpdateInfo: an available release manifest
 //!
 //! ## Contract
 //!

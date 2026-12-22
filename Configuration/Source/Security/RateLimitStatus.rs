@@ -1,4 +1,4 @@
-//! # Air::Security::RateLimitStatus: how much allowance is left
+//! # LibraryAir::Security::RateLimitStatus: how much allowance is left
 //!
 //! ## Contract
 //!

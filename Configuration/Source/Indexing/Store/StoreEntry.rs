@@ -1,4 +1,4 @@
-//! # Air::Indexing::Store::StoreEntry: persist the file index
+//! # LibraryAir::Indexing::Store::StoreEntry: persist the file index
 //!
 //! ## Contract
 //!

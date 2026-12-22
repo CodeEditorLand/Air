@@ -1,4 +1,4 @@
-//! # Air::Plugins::Test: plugin module unit tests
+//! # LibraryAir::Plugins::Test: plugin module unit tests
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Downloader: the download manager service
+//! # LibraryAir::Downloader: the download manager service
 //!
 //! ## Contract
 //!

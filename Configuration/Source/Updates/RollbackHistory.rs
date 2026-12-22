@@ -1,4 +1,4 @@
-//! # Air::Updates::RollbackHistory: bounded rollback list
+//! # LibraryAir::Updates::RollbackHistory: bounded rollback list
 //!
 //! ## Contract
 //!

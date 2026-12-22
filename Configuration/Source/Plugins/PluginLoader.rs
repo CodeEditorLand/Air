@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginLoader: plugin discovery and loading
+//! # LibraryAir::Plugins::PluginLoader: plugin discovery and loading
 //!
 //! ## Contract
 //!
@@ -9,12 +9,13 @@
 //!   `DiscoverInPath` for each path, logs a warning on tag `extensions` when
 //!   one fails, and returns the collected results.
 //! - `DiscoverInPath(&self, <Path>) -> Result<Vec<PluginDiscoveryResult>>`:
-//!   expands a leading `~` to `$HOME`, scans each subdirectory for a
-//!   `plugin.json` manifest, parses it as `PluginManifest` and returns one
-//!   result per manifest with `plugin_id` = `metadata.id`, `enabled: true`; a
-//!   missing directory yields an empty list, an unreadable or invalid manifest
-//!   is skipped, and an unreadable directory is an `AirError::FileSystem`
-//!   error.
+//!   expands a leading `~` through `ConfigurationManager::ExpandPath` (the
+//!   platform home directory, accepting both `/` and `\` after `~`), scans
+//!   each subdirectory for a `plugin.json` manifest, parses it as
+//!   `PluginManifest` and returns one result per manifest with `plugin_id` =
+//!   `metadata.id`, `enabled: true`, in manifest-path order; a missing
+//!   directory yields an empty list, an unreadable or invalid manifest is
+//!   skipped, and an unreadable directory is an `AirError::FileSystem` error.
 //! - `LoadFromDiscovery(&self, <Discovery>) -> Result<Arc<Box<dyn Plugin>>>`:
 //!   reads `<Discovery>.ManifestPath`, parses the manifest, refuses a manifest
 //!   whose `plugin.id` differs from `<Discovery>.plugin_id`, refuses an empty
@@ -137,16 +138,20 @@ impl PluginLoader {
 			path
 		);
 
-		let Expanded = match path.strip_prefix("~/") {
-			Some(Rest) => {
-				match std::env::var("HOME") {
-					Ok(Home) => PathBuf::from(Home).join(Rest),
-
-					Err(_) => PathBuf::from(path),
-				}
-			},
-
-			None => PathBuf::from(path),
+		// Use the shared expansion so `~/` and `~\` resolve against the
+		// platform home directory (`dirs::home_dir()`, which is `$HOME` on
+		// Unix and `%USERPROFILE%` on Windows) instead of reading `HOME`
+		// directly. A `~name` form is not a home-relative path and stays
+		// literal, as before.
+		let Expanded = if path.is_empty() {
+			PathBuf::from(path)
+		} else if path == "~"
+			|| path.starts_with("~/")
+			|| path.starts_with("~\\")
+		{
+			crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?
+		} else {
+			PathBuf::from(path)
 		};
 
 		if !Expanded.exists() {
@@ -211,6 +216,10 @@ impl PluginLoader {
 				plugin_id,
 			});
 		}
+
+		// `read_dir` yields entries in filesystem order; sort so discovery
+		// output is stable across filesystems and operating systems.
+		Results.sort_by(|A, B| A.ManifestPath.cmp(&B.ManifestPath));
 
 		Ok(Results)
 	}

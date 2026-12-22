@@ -1,4 +1,4 @@
-//! # Air::Updates::PlatformConfig: platform-specific update configuration
+//! # LibraryAir::Updates::PlatformConfig: platform-specific update configuration
 //!
 //! ## Contract
 //!

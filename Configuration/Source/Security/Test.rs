@@ -1,4 +1,4 @@
-//! # Air::Security::Test: the security tests
+//! # LibraryAir::Security::Test: the security tests
 //!
 //! ## Contract
 //!

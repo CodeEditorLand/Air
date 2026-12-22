@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::DownloadStreamRPC: start a streaming download
+//! # LibraryAir::Client::AirClient::DownloadStreamRPC: start a streaming download
 //!
 //! ## Contract
 //!

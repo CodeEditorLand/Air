@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::DownloadFile: download a file to disk
+//! # LibraryAir::Client::AirClient::DownloadFile: download a file to disk
 //!
 //! ## Contract
 //!

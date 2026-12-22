@@ -1,4 +1,4 @@
-//! # Air::Resilience::CircuitBreakerConfig: breaker thresholds
+//! # LibraryAir::Resilience::CircuitBreakerConfig: breaker thresholds
 //!
 //! ## Contract
 //!

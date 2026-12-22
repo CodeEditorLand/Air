@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider::SetResourceLimits: constrain the daemon
+//! # LibraryAir::Client::AirServiceProvider::SetResourceLimits: constrain the daemon
 //!
 //! ## Contract
 //!

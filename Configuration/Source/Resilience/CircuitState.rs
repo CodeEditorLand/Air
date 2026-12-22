@@ -1,4 +1,4 @@
-//! # Air::Resilience::CircuitState: circuit breaker states
+//! # LibraryAir::Resilience::CircuitState: circuit breaker states
 //!
 //! ## Contract
 //!

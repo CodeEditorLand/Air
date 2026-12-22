@@ -1,4 +1,4 @@
-//! # Air::Indexing::Language::ParseTypeScript: TS/JS symbol extraction
+//! # LibraryAir::Indexing::Language::ParseTypeScript: TS/JS symbol extraction
 //!
 //! ## Contract
 //!

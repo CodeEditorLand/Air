@@ -1,4 +1,4 @@
-//! # Air::Indexing::Process: content processing and symbol extraction
+//! # LibraryAir::Indexing::Process: content processing and symbol extraction
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Resilience::CircuitEvent: circuit transition event
+//! # LibraryAir::Resilience::CircuitEvent: circuit transition event
 //!
 //! ## Contract
 //!

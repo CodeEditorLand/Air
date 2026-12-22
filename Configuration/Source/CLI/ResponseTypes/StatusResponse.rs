@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::StatusResponse: overall daemon and service status
+//! # LibraryAir::CLI::ResponseTypes::StatusResponse: overall daemon and service status
 //!
 //! ## Contract
 //!

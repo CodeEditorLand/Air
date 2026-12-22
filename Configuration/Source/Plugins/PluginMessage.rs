@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginMessage: an inter-plugin message
+//! # LibraryAir::Plugins::PluginMessage: an inter-plugin message
 //!
 //! ## Contract
 //!

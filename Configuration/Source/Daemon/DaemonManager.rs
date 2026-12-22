@@ -1,4 +1,4 @@
-//! # Air::Daemon::DaemonManager: daemon lifecycle
+//! # LibraryAir::Daemon::DaemonManager: daemon lifecycle
 //!
 //! ## Contract
 //!
@@ -203,8 +203,14 @@ impl DaemonManager {
 		}
 
 		// Create PID directory with secure permissions if it doesn't exist
-		let TempDir =
-			PathBuf::from(format!("{}.tmp", self.PIDFilePath.display()));
+		// Append the suffix to the OS string instead of round-tripping
+		// through `Path::display()`, which would lossily rewrite a non-UTF-8
+		// PID path.
+		let mut TempName = self.PIDFilePath.as_os_str().to_owned();
+
+		TempName.push(".tmp");
+
+		let TempDir = PathBuf::from(TempName);
 
 		match self.PIDFilePath.parent() {
 			Some(parent) => {
@@ -572,8 +578,11 @@ impl DaemonManager {
 		}
 
 		// Try to clean up any temporary files
-		let TempDir =
-			PathBuf::from(format!("{}.tmp", self.PIDFilePath.display()));
+		let mut TempName = self.PIDFilePath.as_os_str().to_owned();
+
+		TempName.push(".tmp");
+
+		let TempDir = PathBuf::from(TempName);
 
 		if TempDir.exists() {
 			let _ = fs::remove_file(&TempDir);

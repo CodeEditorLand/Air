@@ -1,4 +1,4 @@
-//! # Air::Logging::SensitiveDataConfig: log redaction settings
+//! # LibraryAir::Logging::SensitiveDataConfig: log redaction settings
 //!
 //! ## Contract
 //!

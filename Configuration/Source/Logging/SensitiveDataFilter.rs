@@ -1,4 +1,4 @@
-//! # Air::Logging::SensitiveDataFilter: log sanitization
+//! # LibraryAir::Logging::SensitiveDataFilter: log sanitization
 //!
 //! ## Contract
 //!

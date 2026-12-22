@@ -1,4 +1,4 @@
-//! # Air::Security::RateLimitConfig: the limiter's thresholds
+//! # LibraryAir::Security::RateLimitConfig: the limiter's thresholds
 //!
 //! ## Contract
 //!

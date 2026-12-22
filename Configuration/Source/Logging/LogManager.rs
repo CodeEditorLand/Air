@@ -1,4 +1,4 @@
-//! # Air::Logging::LogManager: log file rotation and cleanup
+//! # LibraryAir::Logging::LogManager: log file rotation and cleanup
 //!
 //! ## Contract
 //!

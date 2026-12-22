@@ -1,4 +1,4 @@
-//! # Air::Boundary: the product-plane boundary gate
+//! # LibraryAir::Boundary: the product-plane boundary gate
 //!
 //! ## Contract
 //!

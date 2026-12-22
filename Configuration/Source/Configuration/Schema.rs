@@ -1,4 +1,4 @@
-//! # Air::Configuration::Schema: JSON Schema generation and validation
+//! # LibraryAir::Configuration::Schema: JSON Schema generation and validation
 //!
 //! ## Contract
 //!

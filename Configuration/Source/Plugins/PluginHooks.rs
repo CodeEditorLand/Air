@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginHooks: plugin lifecycle hooks
+//! # LibraryAir::Plugins::PluginHooks: plugin lifecycle hooks
 //!
 //! ## Contract
 //!

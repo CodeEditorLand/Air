@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::SearchFiles: search the index
+//! # LibraryAir::Client::AirClient::SearchFiles: search the index
 //!
 //! ## Contract
 //!

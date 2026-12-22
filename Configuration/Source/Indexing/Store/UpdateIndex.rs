@@ -1,4 +1,4 @@
-//! # Air::Indexing::Store::UpdateIndex: incremental index updates
+//! # LibraryAir::Indexing::Store::UpdateIndex: incremental index updates
 //!
 //! ## Contract
 //!

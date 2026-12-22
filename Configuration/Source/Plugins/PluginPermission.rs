@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginPermission: plugin permission variants
+//! # LibraryAir::Plugins::PluginPermission: plugin permission variants
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginSandboxConfig: sandbox limits and access
+//! # LibraryAir::Plugins::PluginSandboxConfig: sandbox limits and access
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Logging: structured logging
+//! # LibraryAir::Logging: structured logging
 //!
 //! ## Contract
 //!

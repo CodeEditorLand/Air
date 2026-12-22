@@ -1,4 +1,4 @@
-//! # Air::Downloader::DownloadManager: download queue authority
+//! # LibraryAir::Downloader::DownloadManager: download queue authority
 //!
 //! ## Contract
 //!
@@ -634,7 +634,7 @@ impl Struct {
 						return Err(AirError::FileSystem(format!(
 							"Insufficient disk space: {} bytes available, {} \
 							 bytes required",
-							available_bytes, RequiredBytes
+							AvailableBytes, RequiredBytes
 						)));
 					}
 
@@ -642,7 +642,7 @@ impl Struct {
 						"update",
 						"[DownloadManager] Sufficient disk space: {} bytes \
 						 available, {} bytes required",
-						available_bytes,
+						AvailableBytes,
 						RequiredBytes
 					);
 				},
@@ -757,16 +757,16 @@ impl Struct {
 		let result = unsafe {
 			GetDiskFreeSpaceExW(
 				windows::core::PCWSTR(path_str.as_ptr()),
-				&mut free_bytes_available as *mut _ as _,
-				&mut total_bytes as *mut _ as _,
-				&mut total_free_bytes as *mut _ as _,
+				Some(&mut free_bytes_available as *mut u64),
+				Some(&mut total_bytes as *mut u64),
+				Some(&mut total_free_bytes as *mut u64),
 			)
 		};
 
-		if !result.as_bool() {
+		if let Err(error) = result {
 			return Err(AirError::FileSystem(format!(
 				"Failed to get disk space: {}",
-				std::io::Error::last_os_error()
+				error
 			)));
 		}
 

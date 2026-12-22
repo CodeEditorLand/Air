@@ -1,4 +1,4 @@
-//! # Air::Indexing::Scan::ScanFile: scan one file for indexing
+//! # LibraryAir::Indexing::Scan::ScanFile: scan one file for indexing
 //!
 //! ## Contract
 //!

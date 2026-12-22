@@ -1,4 +1,4 @@
-//! # Air::DevLog: tag-filtered development logging
+//! # LibraryAir::DevLog: tag-filtered development logging
 //!
 //! ## Contract
 //!

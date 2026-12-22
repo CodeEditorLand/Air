@@ -1,4 +1,4 @@
-//! # Air::Security: rate limiting, credentials and audit
+//! # LibraryAir::Security: rate limiting, credentials and audit
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::ExtendedFileInfo: extended file info
+//! # LibraryAir::Client::AirClient::ExtendedFileInfo: extended file info
 //!
 //! ## Contract
 //!

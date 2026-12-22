@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginSandboxManager: sandbox registry
+//! # LibraryAir::Plugins::PluginSandboxManager: sandbox registry
 //!
 //! ## Contract
 //!

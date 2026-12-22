@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::ResourceUsage: daemon resource usage
+//! # LibraryAir::Client::AirClient::ResourceUsage: daemon resource usage
 //!
 //! ## Contract
 //!

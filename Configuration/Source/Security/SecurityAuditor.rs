@@ -1,4 +1,4 @@
-//! # Air::Security::SecurityAuditor: the audit log
+//! # LibraryAir::Security::SecurityAuditor: the audit log
 //!
 //! ## Contract
 //!

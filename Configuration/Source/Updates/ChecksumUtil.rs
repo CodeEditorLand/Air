@@ -1,4 +1,4 @@
-//! # Air::Updates::ChecksumUtil: standalone checksum helpers
+//! # LibraryAir::Updates::ChecksumUtil: standalone checksum helpers
 //!
 //! ## Contract
 //!

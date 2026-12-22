@@ -1,4 +1,4 @@
-//! # Air::HTTP: secured HTTP clients with DNS override
+//! # LibraryAir::HTTP: secured HTTP clients with DNS override
 //!
 //! ## Contract
 //!
@@ -54,7 +54,7 @@ pub fn DNSPort() -> u16 {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use Air::HTTP::{DNSPort, SecuredClientBuilder};
+/// use LibraryAir::HTTP::{DNSPort, SecuredClientBuilder};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
@@ -95,7 +95,7 @@ pub fn SecuredClientBuilder(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 /// # Examples
 ///
 /// ```rust,no_run
-/// use Air::HTTP::{DNSPort, SecuredClient};
+/// use LibraryAir::HTTP::{DNSPort, SecuredClient};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {
@@ -126,7 +126,7 @@ pub fn SecuredClient(dns_port:u16) -> Result<reqwest::Client> {
 /// ```rust,no_run
 /// use std::time::Duration;
 ///
-/// use Air::HTTP::{DNSPort, SecuredClientWithTimeout};
+/// use LibraryAir::HTTP::{DNSPort, SecuredClientWithTimeout};
 ///
 /// #[tokio::main]
 /// async fn main() -> anyhow::Result<()> {

@@ -1,4 +1,4 @@
-//! # Air::CLI::OutputFormatter: render status and metrics text
+//! # LibraryAir::CLI::OutputFormatter: render status and metrics text
 //!
 //! ## Contract
 //!

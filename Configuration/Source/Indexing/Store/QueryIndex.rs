@@ -1,4 +1,4 @@
-//! # Air::Indexing::Store::QueryIndex: query the file index
+//! # LibraryAir::Indexing::Store::QueryIndex: query the file index
 //!
 //! ## Contract
 //!
@@ -280,8 +280,14 @@ pub async fn QueryIndexSearch(
 		},
 	}
 
-	// Rank results by relevance
-	all_results.sort_by(|a, b| b.relevance.total_cmp(&a.relevance));
+	// Rank results by relevance, breaking ties by path so equal-scoring
+	// matches from the unordered index maps always come out in the same
+	// order.
+	all_results.sort_by(|a, b| {
+		b.relevance
+			.total_cmp(&a.relevance)
+			.then_with(|| a.path.cmp(&b.path))
+	});
 
 	// Calculate pagination
 	let total_count = all_results.len() as u32;
@@ -396,8 +402,15 @@ async fn QueryIndexLiteral(
 		None => {},
 	}
 
-	// Also search in file names
-	for (file_path, metadata) in &index.files {
+	// Also search in file names. The index map is unordered, so iterate a
+	// sorted view: the 1000-result cap and the emitted order must not depend
+	// on hash iteration order.
+	let mut IndexedPaths:Vec<(&PathBuf, &FileMetadata)> =
+		index.files.iter().collect();
+
+	IndexedPaths.sort_by(|A, B| A.0.cmp(B.0));
+
+	for (file_path, metadata) in IndexedPaths {
 		if results.len() >= 1000 {
 			break;
 		}
@@ -838,6 +851,10 @@ fn CalculateRelevance(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 /// Return whether the file path contains `path_filter` and the metadata's
 /// language equals `language_filter` (exact, case-sensitive) when either is
 /// given.
+///
+/// On Windows both sides are matched with `/` separators, so a filter written
+/// as `src/test` matches the native `src\test` path. Unix matching is
+/// unchanged (a backslash there is an ordinary filename character).
 pub fn MatchesFilters(
 	file_path:&PathBuf,
 
@@ -850,7 +867,17 @@ pub fn MatchesFilters(
 	// Check path filter
 	match path_filter {
 		Some(search_path) => {
-			if !file_path.to_string_lossy().contains(search_path) {
+			let path_text = file_path.to_string_lossy();
+
+			let matched = if cfg!(windows) {
+				let filter_text = search_path.replace('\\', "/");
+
+				path_text.replace('\\', "/").contains(filter_text.as_str())
+			} else {
+				path_text.contains(search_path)
+			};
+
+			if !matched {
 				return false;
 			}
 		},

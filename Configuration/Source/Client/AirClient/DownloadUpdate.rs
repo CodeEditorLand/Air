@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::DownloadUpdate: download an update package
+//! # LibraryAir::Client::AirClient::DownloadUpdate: download an update package
 //!
 //! ## Contract
 //!

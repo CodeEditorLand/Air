@@ -1,4 +1,4 @@
-//! # Air::Security::SecurityEvent: one audit entry
+//! # LibraryAir::Security::SecurityEvent: one audit entry
 //!
 //! ## Contract
 //!

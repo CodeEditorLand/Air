@@ -1,4 +1,4 @@
-//! # Air::Updates::PlatformMetadata: platform-specific update metadata
+//! # LibraryAir::Updates::PlatformMetadata: platform-specific update metadata
 //!
 //! ## Contract
 //!

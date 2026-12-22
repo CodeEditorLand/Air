@@ -1,4 +1,4 @@
-//! # Air::Indexing: file indexing and search service
+//! # LibraryAir::Indexing: file indexing and search service
 //!
 //! ## Contract
 //!

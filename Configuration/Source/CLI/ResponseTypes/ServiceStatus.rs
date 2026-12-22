@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ServiceStatus: per-service status entry
+//! # LibraryAir::CLI::ResponseTypes::ServiceStatus: per-service status entry
 //!
 //! ## Contract
 //!

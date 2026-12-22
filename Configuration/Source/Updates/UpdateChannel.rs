@@ -1,4 +1,4 @@
-//! # Air::Updates::UpdateChannel: release channel
+//! # LibraryAir::Updates::UpdateChannel: release channel
 //!
 //! ## Contract
 //!

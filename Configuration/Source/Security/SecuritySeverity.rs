@@ -1,4 +1,4 @@
-//! # Air::Security::SecuritySeverity: how serious a security event is
+//! # LibraryAir::Security::SecuritySeverity: how serious a security event is
 //!
 //! ## Contract
 //!

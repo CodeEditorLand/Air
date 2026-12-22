@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginRegistry: one registered plugin
+//! # LibraryAir::Plugins::PluginRegistry: one registered plugin
 //!
 //! ## Contract
 //!

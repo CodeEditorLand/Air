@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::HealthCheckResponse: health-check sweep result
+//! # LibraryAir::CLI::ResponseTypes::HealthCheckResponse: health-check sweep result
 //!
 //! ## Contract
 //!

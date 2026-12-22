@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginState: plugin lifecycle state
+//! # LibraryAir::Plugins::PluginState: plugin lifecycle state
 //!
 //! ## Contract
 //!

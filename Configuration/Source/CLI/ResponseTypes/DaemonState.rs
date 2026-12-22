@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::DaemonState: full daemon state snapshot
+//! # LibraryAir::CLI::ResponseTypes::DaemonState: full daemon state snapshot
 //!
 //! ## Contract
 //!

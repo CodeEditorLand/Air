@@ -1,4 +1,4 @@
-//! # Air::Library: background daemon for Land
+//! # LibraryAir::Library: background daemon for Land
 //!
 //! ## Contract
 //!
@@ -273,7 +273,7 @@ pub mod Utility {
 	/// # Examples
 	///
 	/// ```
-	/// # use Air::Utility::GenerateRequestIDWithPrefix;
+	/// # use LibraryAir::Utility::GenerateRequestIDWithPrefix;
 	/// let id = GenerateRequestIDWithPrefix("auth");
 	/// assert!(id.starts_with("auth-"));
 	/// ```

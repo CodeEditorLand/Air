@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::GetMetrics: metrics snapshot
+//! # LibraryAir::Client::AirClient::GetMetrics: metrics snapshot
 //!
 //! ## Contract
 //!

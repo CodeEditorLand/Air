@@ -1,4 +1,4 @@
-//! # Air::Vine::Generated: generated gRPC code for the Air service
+//! # LibraryAir::Vine::Generated: generated gRPC code for the Air service
 //!
 //! ## Contract
 //!

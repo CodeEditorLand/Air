@@ -1,4 +1,4 @@
-//! # Air::Updates::UpdateManager: update lifecycle authority
+//! # LibraryAir::Updates::UpdateManager: update lifecycle authority
 //!
 //! ## Contract
 //!
@@ -1006,7 +1006,15 @@ impl UpdateManager {
 				))
 			},
 
+			#[cfg(target_os = "macos")]
 			PackageFormat::MacOSDmg => self.ApplyMacOSUpdate(&file_path).await,
+
+			#[cfg(not(target_os = "macos"))]
+			PackageFormat::MacOSDmg => {
+				Err(AirError::Internal(
+					"macOS update not available on this platform".to_string(),
+				))
+			},
 
 			#[cfg(all(target_os = "linux", feature = "appimage"))]
 			PackageFormat::LinuxAppImage => {
@@ -1914,13 +1922,13 @@ impl UpdateManager {
 			})?;
 
 		if cfg!(target_os = "windows") {
-			// Windows: use std::os::windows::fs::MetadataExt
+			// Windows validation is advisory: only log the warning, as
+			// documented above. Reading `volume_serial_number` required the
+			// unstable `windows_by_handle` feature and was never a free-space
+			// measurement.
 			#[cfg(target_os = "windows")]
 			{
-				use std::os::windows::fs::MetadataExt;
-
-				// This isn't correct, just placeholder
-				let free_space = metadata.volume_serial_number() as u64;
+				let _ = &metadata;
 
 				dev_log!(
 					"update",
@@ -1932,25 +1940,34 @@ impl UpdateManager {
 			// Unix-like systems
 			#[cfg(not(target_os = "windows"))]
 			{
+				use std::{ffi::CString, os::unix::ffi::OsStrExt};
+
 				use std::os::unix::fs::MetadataExt;
 
 				let _device_id = metadata.dev();
 
-				// Get free space on Unix-like systems using statvfs
-				let cache_path = self.cache_directory.to_string_lossy();
+				// Get free space on Unix-like systems using statvfs. The
+				// path must be a NUL-terminated C string: a Rust string's
+				// buffer has no terminator, so passing its pointer directly
+				// read past the end of the allocation. Use the OS string
+				// bytes so a non-UTF-8 cache directory is not lossily
+				// rewritten.
+				let CacheCString = CString::new(
+					self.cache_directory.as_os_str().as_bytes(),
+				);
 
-				let free_space = unsafe {
-					let mut stat:libc::statvfs = std::mem::zeroed();
+				let free_space = match CacheCString {
+					Ok(CachePath) => unsafe {
+						let mut stat:libc::statvfs = std::mem::zeroed();
 
-					if libc::statvfs(
-						cache_path.as_ptr() as *const i8,
-						&mut stat,
-					) == 0
-					{
-						stat.f_bavail as u64 * stat.f_bsize as u64
-					} else {
-						u64::MAX // Default to unlimited if statvfs fails
-					}
+						if libc::statvfs(CachePath.as_ptr(), &mut stat) == 0 {
+							stat.f_bavail as u64 * stat.f_bsize as u64
+						} else {
+							u64::MAX // Default to unlimited if statvfs fails
+						}
+					},
+
+					Err(_) => u64::MAX,
 				};
 
 				if free_space < required_bytes {

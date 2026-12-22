@@ -1,4 +1,4 @@
-//! # Air::Metrics: metrics collection and export
+//! # LibraryAir::Metrics: metrics collection and export
 //!
 //! ## Contract
 //!

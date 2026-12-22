@@ -1,4 +1,4 @@
-//! # Air::Build: bake the version and compile the gRPC surface
+//! # LibraryAir::Build: bake the version and compile the gRPC surface
 //!
 //! ## Contract
 //!

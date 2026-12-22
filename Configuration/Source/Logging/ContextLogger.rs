@@ -1,4 +1,4 @@
-//! # Air::Logging::ContextLogger: context-aware structured logger
+//! # LibraryAir::Logging::ContextLogger: context-aware structured logger
 //!
 //! ## Contract
 //!

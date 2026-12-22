@@ -1,4 +1,4 @@
-//! # Air::Security::SecureBytes: a buffer that wipes itself
+//! # LibraryAir::Security::SecureBytes: a buffer that wipes itself
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::LogEntry: single structured log line
+//! # LibraryAir::CLI::ResponseTypes::LogEntry: single structured log line
 //!
 //! ## Contract
 //!

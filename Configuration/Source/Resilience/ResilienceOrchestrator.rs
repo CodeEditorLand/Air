@@ -1,4 +1,4 @@
-//! # Air::Resilience::ResilienceOrchestrator: combined resilience
+//! # LibraryAir::Resilience::ResilienceOrchestrator: combined resilience
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Indexing::Language: language-specific parsing modules
+//! # LibraryAir::Indexing::Language: language-specific parsing modules
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Indexing::Scan::ScanDirectory: recursive directory scan
+//! # LibraryAir::Indexing::Scan::ScanDirectory: recursive directory scan
 //!
 //! ## Contract
 //!

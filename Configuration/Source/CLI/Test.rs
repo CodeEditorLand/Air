@@ -1,4 +1,4 @@
-//! # Air::CLI::Test: command-line parsing tests
+//! # LibraryAir::CLI::Test: command-line parsing tests
 //!
 //! ## Contract
 //!

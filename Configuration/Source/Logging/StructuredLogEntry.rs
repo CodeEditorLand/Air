@@ -1,4 +1,4 @@
-//! # Air::Logging::StructuredLogEntry: a validated log record
+//! # LibraryAir::Logging::StructuredLogEntry: a validated log record
 //!
 //! ## Contract
 //!

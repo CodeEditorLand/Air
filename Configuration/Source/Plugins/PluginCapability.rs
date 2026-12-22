@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginCapability: a plugin's declared capability
+//! # LibraryAir::Plugins::PluginCapability: a plugin's declared capability
 //!
 //! ## Contract
 //!

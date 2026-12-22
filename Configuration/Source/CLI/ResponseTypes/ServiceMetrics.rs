@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ServiceMetrics: per-service request metrics
+//! # LibraryAir::CLI::ResponseTypes::ServiceMetrics: per-service request metrics
 //!
 //! ## Contract
 //!

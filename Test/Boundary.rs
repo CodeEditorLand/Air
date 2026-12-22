@@ -1,4 +1,4 @@
-//! # Air::Test::Boundary: product-plane boundary gate tests
+//! # LibraryAir::Test::Boundary: product-plane boundary gate tests
 //!
 //! ## Contract
 //!

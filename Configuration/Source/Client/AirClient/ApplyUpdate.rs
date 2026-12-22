@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::ApplyUpdate: apply a downloaded update
+//! # LibraryAir::Client::AirClient::ApplyUpdate: apply a downloaded update
 //!
 //! ## Contract
 //!

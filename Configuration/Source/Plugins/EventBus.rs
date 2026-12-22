@@ -1,4 +1,4 @@
-//! # Air::Plugins::EventBus: plugin lifecycle pub/sub
+//! # LibraryAir::Plugins::EventBus: plugin lifecycle pub/sub
 //!
 //! ## Contract
 //!

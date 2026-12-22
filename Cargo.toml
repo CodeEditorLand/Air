@@ -31,7 +31,7 @@ targets = [
 workspace = true
 
 [lib]
-name = "Air"
+name = "LibraryAir"
 path = "Configuration/Source/Library.rs"
 
 [[bin]]

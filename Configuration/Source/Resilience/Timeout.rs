@@ -1,4 +1,4 @@
-//! # Air::Resilience::Timeout: cascading deadline management
+//! # LibraryAir::Resilience::Timeout: cascading deadline management
 //!
 //! ## Contract
 //!

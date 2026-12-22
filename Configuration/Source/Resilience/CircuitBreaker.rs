@@ -1,4 +1,4 @@
-//! # Air::Resilience::CircuitBreaker: fault isolation
+//! # LibraryAir::Resilience::CircuitBreaker: fault isolation
 //!
 //! ## Contract
 //!

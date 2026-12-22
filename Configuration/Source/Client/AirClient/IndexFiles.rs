@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::IndexFiles: index a directory tree
+//! # LibraryAir::Client::AirClient::IndexFiles: index a directory tree
 //!
 //! ## Contract
 //!

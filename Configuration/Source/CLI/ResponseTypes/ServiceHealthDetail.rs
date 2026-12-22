@@ -1,4 +1,4 @@
-//! # Air::CLI::ResponseTypes::ServiceHealthDetail: one service health detail
+//! # LibraryAir::CLI::ResponseTypes::ServiceHealthDetail: one service health detail
 //!
 //! ## Contract
 //!

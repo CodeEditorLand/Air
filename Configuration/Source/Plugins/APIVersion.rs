@@ -1,4 +1,4 @@
-//! # Air::Plugins::APIVersion: plugin API version compatibility
+//! # LibraryAir::Plugins::APIVersion: plugin API version compatibility
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Security::SecurityEventType: what kind of security event happened
+//! # LibraryAir::Security::SecurityEventType: what kind of security event happened
 //!
 //! ## Contract
 //!

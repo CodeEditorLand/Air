@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::DownloadStreamChunk: one download chunk
+//! # LibraryAir::Client::AirClient::DownloadStreamChunk: one download chunk
 //!
 //! ## Contract
 //!

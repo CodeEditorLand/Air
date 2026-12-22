@@ -1,4 +1,4 @@
-//! # Air::Vine::Server: Air's Vine gRPC service
+//! # LibraryAir::Vine::Server: Air's Vine gRPC service
 //!
 //! ## Contract
 //!

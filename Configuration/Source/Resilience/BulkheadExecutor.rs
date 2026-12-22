@@ -1,4 +1,4 @@
-//! # Air::Resilience::BulkheadExecutor: concurrency limiter
+//! # LibraryAir::Resilience::BulkheadExecutor: concurrency limiter
 //!
 //! ## Contract
 //!

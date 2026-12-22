@@ -1,4 +1,4 @@
-//! # Air::Logging::LogContext: structured log context
+//! # LibraryAir::Logging::LogContext: structured log context
 //!
 //! ## Contract
 //!

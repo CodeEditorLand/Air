@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient: gRPC client for the Air daemon
+//! # LibraryAir::Client::AirClient: gRPC client for the Air daemon
 //!
 //! ## Contract
 //!

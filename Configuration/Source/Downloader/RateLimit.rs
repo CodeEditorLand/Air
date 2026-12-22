@@ -1,4 +1,4 @@
-//! # Air::Downloader::RateLimit: token-bucket bandwidth throttling
+//! # LibraryAir::Downloader::RateLimit: token-bucket bandwidth throttling
 //!
 //! ## Contract
 //!

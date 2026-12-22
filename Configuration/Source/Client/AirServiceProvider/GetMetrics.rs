@@ -1,4 +1,4 @@
-//! # Air::Client::AirServiceProvider::GetMetrics: daemon metrics
+//! # LibraryAir::Client::AirServiceProvider::GetMetrics: daemon metrics
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Air::Indexing::Background: watcher and re-index tasks
+//! # LibraryAir::Indexing::Background: watcher and re-index tasks
 //!
 //! ## Contract
 //!

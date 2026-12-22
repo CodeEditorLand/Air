@@ -1,4 +1,4 @@
-//! # Air::Plugins::PluginManifest: a plugin manifest
+//! # LibraryAir::Plugins::PluginManifest: a plugin manifest
 //!
 //! ## Contract
 //!

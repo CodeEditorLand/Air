@@ -1,4 +1,4 @@
-//! # Air::Resilience::CircuitStatistics: breaker counters
+//! # LibraryAir::Resilience::CircuitStatistics: breaker counters
 //!
 //! ## Contract
 //!

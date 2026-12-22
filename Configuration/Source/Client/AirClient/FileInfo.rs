@@ -1,4 +1,4 @@
-//! # Air::Client::AirClient::FileInfo: one downloaded file
+//! # LibraryAir::Client::AirClient::FileInfo: one downloaded file
 //!
 //! ## Contract
 //!

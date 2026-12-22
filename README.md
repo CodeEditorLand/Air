@@ -68,93 +68,87 @@ update. The main window never blocks waiting for a download."_
 
 **Air** is the lightweight, persistent daemon that powers the background
 capabilities of the **Land** Code Editor. While **Mountain** ⛰️ handles the core
-application logic and UI, **Air** operates as a specialized sidecar process
-dedicated to heavy lifting, network operations, and system maintenance. It
-ensures that the main editor remains responsive by offloading resource-intensive
-tasks such as updates, large downloads, cryptographic signing, and file
-indexing.
+application logic and UI, **Air** runs beside it as a `Rust` sidecar process. It
+keeps the main editor responsive by offloading updates, large downloads,
+cryptographic signing and file indexing.
 
-`VS Code` cold-starts slowly because everything initializes fresh each launch,
-and updates require a full restart. **Air** solves this by running as a
-persistent background process that survives window closures, pre-stages updates,
-and keeps a warm file index across sessions - so the editor is always ready the
-moment you launch it.
+`VS Code` cold-starts slowly because everything initializes fresh each launch.
+Updates require a full restart. **Air** runs as a persistent background process
+that survives window closures. It pre-stages updates and keeps a warm file index
+across sessions, so the editor is ready the moment you launch it.
 
 **Air is engineered to:**
 
 1. **Serve as the Persistent Background Daemon** - Run as a standalone process
-   alongside **Mountain** ⛰️, surviving window closures and maintaining
-   background services across sessions via `Configuration/Source/Daemon/`
-   singleton enforcement and platform-native daemonization.
-2. **Own the Update Lifecycle** - Take full ownership of downloading, verifying,
-   and applying patches for **Land** without user interruption or restart
-   prompts, with staged installation and automatic rollback via
-   `Configuration/Source/Updates/`.
-3. **Offload Heavy Network Operations** - Act as the traffic manager for large
-   downloads (extensions, language servers, dependencies) with resilient,
-   resume-capable transfers through `Configuration/Source/Downloader/` and
-   `Configuration/Source/Resilience/`.
-4. **Isolate Security-Critical Operations** - Manage cryptographic signing,
-   secure credential storage, and authentication token lifecycle via
-   `Configuration/Source/Security/` and `Configuration/Source/Authentication/`,
-   keeping sensitive logic isolated from the main application process.
+   alongside **Mountain** ⛰️. It survives window closures and keeps background
+   services alive across sessions.
+2. **Own the Update Lifecycle** - Download, verify and apply updates for
+   **Land** without interrupting the user. Updates are staged for the next
+   start, with rollback when an install fails.
+3. **Offload Heavy Network Operations** - Manage large downloads for extensions,
+   language servers and dependencies. Transfers resume after interruption and
+   report progress as they run.
+4. **Isolate Security-Critical Operations** - Keep signing, secure credential
+   storage and authentication token handling inside the daemon. Sensitive logic
+   never runs in the main application process.
+
+**Updates arrive before you ask.** **Air** checks the release channels,
+downloads and verifies the next version, and stages it. The main window never
+blocks waiting for a download.
+
+**Heavy work stays off the main window.** Large downloads resume after a pause
+or a dropped connection. The workspace index stays warm between sessions, so
+search is ready when the editor opens.
+
+**Sign-in and credentials stay in the daemon.** **Air** owns authentication
+sessions, signing keys and stored credentials. The editor asks for a sign-in and
+receives a token.
 
 ---
 
 ## Key Features 🪁
 
-**`gRPC` Native Communication** - All inter-process communication with
-**Mountain** ⛰️ travels over a **Vine** 🌿 (`tonic`-based `gRPC`) channel on
-`[::1]:50053`, providing strongly-typed `protobuf` contracts, streaming for
-progress events, and a well-defined API surface produced from
-[`Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto).
+- **`gRPC` Native Communication.**
 
-**Self-Contained Daemon Lifecycle** - Runs as an independent process with
-singleton enforcement via PID locking in `Configuration/Source/Daemon/`,
-graceful shutdown on `SIGTERM`/`SIGINT` handled by `WaitForShutdownSignal` in
-`Configuration/Source/Binary.rs`, and platform-native daemonization on `macOS`,
-`Linux`, and `Windows`. Survives window closures and persists across editor
-sessions.
+    All communication with **Mountain** ⛰️ travels over a **Vine** 🌿 `gRPC`
+    channel on `[::1]:50053`. The protocol is strongly typed with `protobuf`
+    contracts and streams progress events.
 
-**Resilient Update Engine** - Full ownership of the update lifecycle: version
-checking against the `Stable`, `Insiders`, and `Preview` channels in
-`Configuration/Source/Updates/UpdateChannel.rs`, concurrent chunked downloads
-with resume capability in `Configuration/Source/Downloader/`, cryptographic
-checksum verification via `Configuration/Source/Security/ChecksumVerifier.rs`,
-staged installation, and automatic rollback on failure via
-`Configuration/Source/Updates/RollbackState.rs`.
+- **Self-Contained Daemon Lifecycle.**
 
-**Isolated Security Boundaries** - Cryptographic signing with `ring`, AEAD
-encrypted credential storage with `zeroize` in
-`Configuration/Source/Security/SecureStorage.rs`, token lifecycle management in
-`Configuration/Source/Authentication/`, rate limiting via token bucket in
-`Configuration/Source/Security/TokenBucket.rs`, and a security audit subsystem
-in `Configuration/Source/Security/SecurityAuditor.rs` - all isolated from the
-main application process.
+    **Air** runs as an independent process with a PID-file singleton check. It
+    shuts down gracefully on `SIGTERM`/`SIGINT`, survives window closures and
+    can generate systemd, launchd and Windows service files.
 
-**Real-Time File Indexing** - Persistent file index with `Rust` and `TypeScript`
-symbol extraction in `Configuration/Source/Indexing/Language/`, recursive
-directory scanning via `Configuration/Source/Indexing/Scan/`, `notify`-based
-file system watching for live updates in
-`Configuration/Source/Indexing/Watch.rs`, background startup in
-`Configuration/Source/Indexing/Background.rs`, and a query engine with fuzzy
-search across the entire workspace in `Configuration/Source/Indexing/Store/`.
+- **Resilient Update Engine.**
 
-**Observability by Default** - Structured `JSON` logging with trace-ID
-propagation in `Configuration/Source/Logging/`, `OpenTelemetry`-compatible
-distributed tracing with configurable sampling in
-`Configuration/Source/Tracing/`, and `Prometheus`-compatible metrics for
-latency, success rates, and resource utilization across every service in
-`Configuration/Source/Metrics/`.
+    **Air** checks the `Stable`, `Insiders` and `Preview` channels, downloads
+    updates in resumable chunks and verifies checksums and optional signatures.
+    A staged install rolls back when the platform install fails.
 
-**Resilience Everywhere** - All network operations are wrapped in retry-with-
-exponential-backoff via `Configuration/Source/Resilience/Retry.rs`, circuit
-breakers with half-open probing in
-`Configuration/Source/Resilience/CircuitBreaker.rs`, bulkhead executors for
-service isolation in `Configuration/Source/Resilience/BulkheadExecutor.rs`, and
-configurable timeouts via `Configuration/Source/Resilience/Timeout.rs`. Counters
-are atomics (`AtomicU32`/`AtomicU64`) and concurrency is bounded by a
-`tokio::sync::Semaphore`.
+- **Isolated Security Boundaries.**
+
+    Signing, authentication and credential storage run inside the daemon. Stored
+    passwords are encrypted with AES-256-GCM, and the security module adds rate
+    limiting, checksum verification and an audit log.
+
+- **Real-Time File Indexing.**
+
+    The daemon keeps a persistent index of files and symbols. Symbol extraction
+    covers `Rust` and `TypeScript`, file-system watching updates it as you work,
+    and fuzzy search queries the whole workspace.
+
+- **Observability by Default.**
+
+    Structured `JSON` logs carry trace IDs. `OpenTelemetry`-compatible tracing
+    and `Prometheus`-compatible metrics report latency, success rates and
+    resource use.
+
+- **Resilience Everywhere.**
+
+    Network calls retry with exponential backoff and can be isolated by circuit
+    breakers, bulkheads and timeouts. Concurrency stays bounded so one slow
+    service cannot starve the rest.
 
 ---
 
@@ -234,9 +228,9 @@ graph LR
 | ------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Binary Entry Point | `Configuration/Source/Binary.rs`         | Entry point: argument parsing, logging init, signal handling, server startup, graceful shutdown                               |
 | Library Root       | `Configuration/Source/Library.rs`        | Module declarations, constants (`Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`), `AirError`          |
-| Element Assembly   | `Configuration/Source/Assembly.rs`       | `Connective::Element_Assembly!` declaration: 8 materials, requires `clock`/`socket`, provides `daemon`                        |
+| Element Assembly   | `Configuration/Source/Assembly.rs`       | `Compositional::Element_Assembly!` declaration: 8 materials, requires `clock`/`socket`, provides `daemon`                     |
 | Development Log    | `Configuration/Source/DevLog.rs`         | `dev_log!`/`otel_span!` macros delegating to `Console::DevLog` and `Console::Telemetry`                                       |
-| Template           | `Configuration/Source/Template.rs`       | Element index card rendered with Topcoat's `view!`                                                                            |
+| Template           | `Source/Template.rs`                     | Element index card rendered with Topcoat's `view!`                                                                            |
 | Daemon Lifecycle   | `Configuration/Source/Daemon/`           | Singleton enforcement, PID locking, service files, platform-native integration                                                |
 | CLI Interface      | `Configuration/Source/CLI/`              | Command-line parsing, output formatting and daemon client for diagnostics                                                     |
 | `gRPC` Client      | `Configuration/Source/Client/`           | Typed `AirClient` methods and `AirServiceProvider` implementations for callers                                                |
@@ -245,13 +239,13 @@ graph LR
 | Configuration      | `Configuration/Source/Configuration/`    | `TOML` config loading with schema validation, env overrides, hot reload                                                       |
 | Updates            | `Configuration/Source/Updates/`          | Version checking, download, verification, staged install, rollback                                                            |
 | Downloader         | `Configuration/Source/Downloader/`       | Parallel downloads, chunk transfers, rate limiting, resume capability                                                         |
-| Authentication     | `Configuration/Source/Authentication/`   | Token management, credential storage, AEAD encryption, key rotation                                                           |
+| Authentication     | `Configuration/Source/Authentication/`   | Token management, credential storage and AES-256-GCM encryption                                                               |
 | Indexing Engine    | `Configuration/Source/Indexing/`         | File index, symbol extraction, scanning, persistent storage, FS watch                                                         |
 | Health Check       | `Configuration/Source/HealthCheck/`      | Multi-level health monitoring (alive, responsive, functional) with auto-recovery                                              |
 | Logging            | `Configuration/Source/Logging/`          | Structured `JSON` logging with trace-ID propagation, rotation, sensitive data filtering                                       |
 | Metrics            | `Configuration/Source/Metrics/`          | `Prometheus`-compatible metrics (latency, success rate, resource usage)                                                       |
 | Resilience         | `Configuration/Source/Resilience/`       | Retry with exponential backoff, circuit breaker, bulkhead, timeout management                                                 |
-| Security           | `Configuration/Source/Security/`         | Checksum verification, AES-GCM credential storage, rate limiting, audit subsystem                                             |
+| Security           | `Configuration/Source/Security/`         | Checksum verification, rate limiting, audit subsystem                                                                         |
 | Tracing            | `Configuration/Source/Tracing/`          | Distributed tracing with sampling, span events, context propagation                                                           |
 | HTTP Client        | `Configuration/Source/HTTP.rs`           | Secure HTTP client; custom DNS via `Mist` 🌫️ only with the `MistDNS` feature and `MistDNS=Enabled`, `TLS`, timeout management |
 | Plugin System      | `Configuration/Source/Plugins/`          | Plugin discovery, loading, sandboxing, event bus, and capability management                                                   |
@@ -262,18 +256,17 @@ There is no separate `Initialize/` module: startup, argument parsing, config
 loading, logging initialization and signal handling all live in
 [`Configuration/Source/Binary.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Binary.rs).
 
-| Unit                             | Entry point               | Responsibility                                                                                  |
-| -------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `Configuration/Source/Binary.rs` | `ParseArguments()`        | Parses daemon flags (`--config`/`-c`, `--bind`/`-b`) or dispatches a CLI subcommand             |
-| `Configuration/Source/Binary.rs` | `InitializeLogging()`     | Installs the structured logger from `AIR_LOG_JSON`, `AIR_LOG_LEVEL`, and `AIR_LOG_FILE`         |
-| `Configuration/Source/Binary.rs` | `WaitForShutdownSignal()` | Awaits `SIGINT`/`SIGTERM`, then drains in-flight work, stops services, releases the daemon lock |
-| `Configuration/Source/Binary.rs` | bind-address validation   | Defaults to `DefaultBindAddress` (`[::1]:50053`) and rejects the port **Cocoon** owns (`50052`) |
+| Unit                             | Entry point               | Responsibility                                                                                      |
+| -------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/Binary.rs` | `ParseArguments()`        | Parses daemon flags (`--Config`/`-c`, `--Bind`/`-b`) or dispatches a CLI subcommand                 |
+| `Configuration/Source/Binary.rs` | `InitializeLogging()`     | Installs the structured logger from `AIR_LOG_JSON` and `AIR_LOG_FILE`; `RUST_LOG` filters tracing   |
+| `Configuration/Source/Binary.rs` | `WaitForShutdownSignal()` | Awaits `SIGINT`/`SIGTERM`, then drains in-flight work, stops services, releases the daemon lock     |
+| `Configuration/Source/Binary.rs` | bind-address validation   | Defaults to `DefaultBindAddress` (`[::1]:50053`) and logs **Cocoon**'s port (`50052`) for reference |
 
 > [!NOTE]
 >
-> The daemon binds `[::1]:50053` by default; port `50052` belongs to **Cocoon**,
-> and the startup path refuses that conflict so a misconfigured daemon fails at
-> startup rather than mid-session.
+> The daemon binds `[::1]:50053` by default; port `50052` belongs to **Cocoon**
+> and is only logged for reference.
 
 ### Development Logging 🔍
 
@@ -342,9 +335,9 @@ Element/Air/
 │   └── Source/
 │       ├── Library.rs                    # Crate root, constants, AirError, Utility
 │       ├── Binary.rs                     # Daemon entry: args, logging, signals, startup
-│       ├── Assembly.rs                   # Connective::Element_Assembly! declaration
+│       ├── Assembly.rs                   # Compositional::Element_Assembly! declaration
 │       ├── DevLog.rs                     # dev_log! / otel_span! over Console
-│       ├── Template.rs                   # Element index card
+│       ├── Template.rs                   # Crate-specific lexemes
 │       ├── HTTP.rs                       # Mist-backed HTTP client builders
 │       ├── ApplicationState.rs
 │       │   ├── ApplicationState.rs
@@ -587,7 +580,7 @@ Element/Air/
 ├── Source/
 │   └── Template.rs                       # Element index card source
 ├── Test/
-│   └── Assembly.rs                       # Connective::Element_Assembly_Test!
+│   └── Assembly.rs                       # Compositional::Element_Assembly_Test!
 └── Documentation/
     ├── GitHub/
     │   ├── Architecture.md
@@ -617,15 +610,15 @@ feature is compiled and `MistDNS=Enabled` (otherwise plain system DNS).
 
 ### Integration 🔗
 
-| Consumer        | How Air Is Used                                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Mountain** ⛰️ | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client.    |
-| **Vine** 🌿     | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
-| **Mist** 🌫️     | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
-| **Cocoon** 🦋   | Neighbouring `gRPC` service on port `50052`; Air's startup validation refuses that port.                       |
-| **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                       |
-| **Console**     | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                       |
-| **Connective**  | Build directives (`Configuration/Build.rs`) and `Connective::Element_Assembly!` in `Assembly.rs`.              |
+| Consumer          | How Air Is Used                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Mountain** ⛰️   | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client.    |
+| **Vine** 🌿       | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
+| **Mist** 🌫️       | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
+| **Cocoon** 🦋     | Neighbouring `gRPC` service on port `50052`; Air logs that port at startup for reference.                      |
+| **Common** 🧑🏻‍🏭     | Shared workspace types and abstractions.                                                                       |
+| **Console**       | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                       |
+| **Compositional** | Build directives (`Configuration/Build.rs`) and `Compositional::Element_Assembly!` in `Assembly.rs`.           |
 
 ### Port Allocation 🌐
 
@@ -681,7 +674,7 @@ Typical usage flow:
 
 ### Prerequisites 📦
 
-- **`Rust`** 1.95.0 or later (edition 2024)
+- **`Rust`** 1.85 or later (edition 2024)
 - A Protocol Buffer compiler (`protoc`) for `tonic-prost-build` in
   `Configuration/Build.rs`
 
@@ -746,6 +739,11 @@ cargo run -p Air -- --help
 cargo run -p Air -- --version
 ```
 
+`Start`, `Status`, `Metrics`, `Config Validate`, `Debug DumpState`,
+`Debug DumpConnections` and `Debug Diagnostics` are wired. `Restart`,
+`Config Get`/`Set`/`Reload`/`Show`, `Logs` and `Debug HealthCheck` parse and
+print guidance until `gRPC` integration lands.
+
 ### As a Library 📦
 
 ```rust
@@ -805,12 +803,12 @@ cargo build --release --features "appimage,deb,rpm"
 | **Mist** 🌫️                                         | Optional DNS resolver for the HTTP client (`MistDNS` feature)   |
 | **Common** 🧑🏻‍🏭                                       | Shared workspace types and abstractions                         |
 | `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking           |
-| **Connective**, **Composite**                       | Build directives and `Element_Assembly!` declaration            |
+| **Compositional**, **Composite**                    | Build directives and `Element_Assembly!` declaration            |
 | **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`) |
 | **Lexeme**                                          | Local lexeme and template helpers                               |
 | `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification           |
 | `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
-| `notify`, `ignore`, `walkdir`                       | Filesystem watching and recursive directory traversal           |
+| `notify`, `ignore`                                  | Filesystem watching and recursive directory traversal           |
 | `ring`, `zeroize`, `subtle`, `sha2`, `md5`          | Cryptographic signing, secure memory, and checksums             |
 | `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
 | `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
@@ -828,9 +826,9 @@ from the main application process:
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
 | **Process Isolation**     | Separate daemon process - cryptographic and auth logic never runs in the renderer                        |
 | **Network**               | Loopback-only `gRPC` on `[::1]:50053` and optional `Mist` 🌫️ DNS isolation for outbound HTTP (`MistDNS`) |
-| **Credentials**           | AEAD encryption via `ring`, `zeroize`-protected memory, key rotation                                     |
-| **Rate Limiting**         | Token bucket algorithm per-endpoint rate limiting                                                        |
-| **Checksum Verification** | All downloaded artifacts verified via `SHA-256` / `MD5` / `CRC32` before installation                    |
+| **Credentials**           | Stored passwords encrypted with AES-256-GCM                                                              |
+| **Rate Limiting**         | Token bucket rate limiting by IP or client                                                               |
+| **Checksum Verification** | Downloaded artifacts verified with `SHA-256`, `SHA-512`, `MD5` or `CRC32` when checksums are provided    |
 | **Audit Logging**         | Security audit subsystem with severity-classified events                                                 |
 | **Singleton Enforcement** | PID locking prevents duplicate daemon instances                                                          |
 

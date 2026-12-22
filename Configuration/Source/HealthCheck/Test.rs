@@ -1,4 +1,4 @@
-//! # Air::HealthCheck::Test: health check manager unit tests
+//! # LibraryAir::HealthCheck::Test: health check manager unit tests
 //!
 //! ## Contract
 //!

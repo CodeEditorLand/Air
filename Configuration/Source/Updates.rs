@@ -1,4 +1,4 @@
-//! # Air::Updates: update management module interface
+//! # LibraryAir::Updates: update management module interface
 //!
 //! ## Contract
 //!
