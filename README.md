@@ -142,7 +142,22 @@ receives a token.
 
     Structured `JSON` logs carry trace IDs. `OpenTelemetry`-compatible tracing
     and `Prometheus`-compatible metrics report latency, success rates and
-    resource use.
+    resource use. `Logging/` adds structured entries, rotation configuration,
+    sensitive-data filtering and a context logger. Health checks use
+    `HealthCheckConfig` thresholds (30 s interval, 100 history records, 3
+    consecutive failures, 5000 ms response threshold, auto recovery on, 60 s
+    recovery timeout), four degradation levels and resource warnings.
+
+- **CLI, Configuration and Resource Limits.**
+
+    The `Air` binary exposes `Start`, `Status`, `Restart`, `Config`, `Metrics`,
+    `Logs` and `Debug` verbs, with `Config`/`Debug` operations and JSON output
+    where supported. `Configuration/` loads TOML with schema validation, env
+    overrides and hot reload. `ApplicationState` tracks `ResourceUsage` and
+    stored resource limits; `SetResourceLimits` keeps an omitted cap unchanged,
+    `CheckResourceLimits` compares the current usage with the caps (including a
+    10-connection Mountain-client ceiling), and limits are checked only when
+    asked - no background sampler enforces them.
 
 - **Resilience Everywhere.**
 
