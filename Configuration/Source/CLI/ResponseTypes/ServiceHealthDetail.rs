@@ -17,7 +17,6 @@ use serde::{Deserialize, Serialize};
 /// Fine-grained health detail for one service.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name.
 	pub name:String,
 
