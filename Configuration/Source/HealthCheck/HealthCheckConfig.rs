@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 /// Health check configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCheckConfig {
+
 	/// Default check interval in seconds.
 	pub DefaultCheckInterval:u64,
 
@@ -38,6 +39,7 @@ pub struct HealthCheckConfig {
 }
 
 impl Default for HealthCheckConfig {
+
 	fn default() -> Self {
 		Self {
 			ConsecutiveFailuresThreshold:3,

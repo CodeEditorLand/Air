@@ -27,6 +27,7 @@
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
+
 use subtle::ConstantTimeEq;
 
 use crate::{AirError, Result};
@@ -35,6 +36,7 @@ use crate::{AirError, Result};
 pub struct Struct;
 
 impl Struct {
+
 	/// Create a stateless verifier.
 	pub fn New() -> Self { Self }
 
@@ -98,6 +100,7 @@ impl Struct {
 	pub async fn CalculateMd5(&self, file_path:&Path) -> Result<String> {
 		Ok(format!(
 			"{:x}",
+
 			md5::compute(&tokio::fs::read(file_path).await.map_err(|e| {
 				AirError::FileSystem(format!("Failed to read file: {}", e))
 			})?)

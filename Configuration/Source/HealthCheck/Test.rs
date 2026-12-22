@@ -44,6 +44,7 @@ mod Test {
 		manager
 			.RegisterService(
 				"authentication".to_string(),
+
 				HealthCheckLevel::Alive,
 			)
 			.await
@@ -51,6 +52,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
+
 			HealthStatus::Unhealthy
 		);
 	}
@@ -67,6 +69,7 @@ mod Test {
 		manager
 			.RegisterService(
 				"authentication".to_string(),
+
 				HealthCheckLevel::Functional,
 			)
 			.await
@@ -74,6 +77,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
+
 			HealthStatus::Degraded
 		);
 
@@ -84,12 +88,14 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
+
 			HealthStatus::Healthy
 		);
 
 		state
 			.UpdateServiceStatus(
 				"authentication",
+
 				ServiceStatus::Error("boom".to_string()),
 			)
 			.await
@@ -97,6 +103,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
+
 			HealthStatus::Unhealthy
 		);
 	}
@@ -126,6 +133,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("grpc").await.unwrap(),
+
 			HealthStatus::Healthy
 		);
 
@@ -133,6 +141,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("grpc").await.unwrap(),
+
 			HealthStatus::Unhealthy
 		);
 	}
@@ -150,6 +159,7 @@ mod Test {
 		manager
 			.RegisterService(
 				"connections".to_string(),
+
 				HealthCheckLevel::Responsive,
 			)
 			.await
@@ -157,11 +167,13 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("connections").await.unwrap(),
+
 			HealthStatus::Healthy
 		);
 
 		let _ = state.Connection.insert(
 			"conn-1".to_string(),
+
 			ConnectionInfo {
 				ClientID:"client".to_string(),
 				ClientVersion:"1.0.0".to_string(),
@@ -175,6 +187,7 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("connections").await.unwrap(),
+
 			HealthStatus::Degraded
 		);
 	}

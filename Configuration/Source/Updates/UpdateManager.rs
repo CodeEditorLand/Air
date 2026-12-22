@@ -67,13 +67,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::{interval, sleep},
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{
@@ -83,6 +88,7 @@ use crate::{
 	Result,
 	dev_log,
 };
+
 use super::{
 	DownloadSession::DownloadSession,
 	InstallationStatus::InstallationStatus,
@@ -99,6 +105,7 @@ use super::{
 
 /// Update manager implementation with full lifecycle support
 pub struct UpdateManager {
+
 	/// Application state
 	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -131,6 +138,7 @@ pub struct UpdateManager {
 }
 
 impl UpdateManager {
+
 	/// Create a new update manager with the directories, rollback history and
 	/// status initialised.
 	///
@@ -143,16 +151,19 @@ impl UpdateManager {
 	pub async fn new(
 		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 	) -> Result<Self> {
-		let config = &AppState.Configuration.Updates;
+		let ConfigurationSnapshot = AppState.GetConfiguration().await;
+
+		let config = &ConfigurationSnapshot.Updates;
 
 		// Expand cache directory path
 		let cache_directory = ConfigurationManager::Struct::ExpandPath(
-			&AppState.Configuration.Downloader.CacheDirectory,
+			&ConfigurationSnapshot.Downloader.CacheDirectory,
 		)?;
 
 		// Create cache directory if it doesn't exist
 		A!(Configuration(
 			tokio::fs::create_dir_all(&cache_directory).await,
+
 			"Failed to create cache directory"
 		))?;
 
@@ -161,6 +172,7 @@ impl UpdateManager {
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&staging_directory).await,
+
 			"Failed to create staging directory"
 		))?;
 
@@ -169,6 +181,7 @@ impl UpdateManager {
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&backup_directory).await,
+
 			"Failed to create backup directory"
 		))?;
 
@@ -197,6 +210,7 @@ impl UpdateManager {
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to read rollback history: {}",
+
 							e
 						))
 					})?,
@@ -249,6 +263,7 @@ impl UpdateManager {
 			.AppState
 			.UpdateServiceStatus(
 				"updates",
+
 				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
@@ -256,8 +271,11 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update service initialized for platform: {}/{}",
+
 			PlatformConfig.platform,
+
 			PlatformConfig.arch
 		);
 
@@ -317,7 +335,7 @@ impl UpdateManager {
 	///
 	/// Returns a network error when the fetch fails after retries.
 	pub async fn CheckForUpdates(&self) -> Result<Option<UpdateInfo>> {
-		let config = &self.AppState.Configuration.Updates;
+		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
 		let start_time = std::time::Instant::now();
 
@@ -329,7 +347,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Checking for updates on {} channel",
+
 			self.update_channel.AsStr()
 		);
 
@@ -346,7 +366,9 @@ impl UpdateManager {
 		let update_info = A!(Take_Ok(self.FetchUpdateInfo().await, info, e, {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] Failed to fetch update info: {}",
+
 				e
 			);
 
@@ -356,9 +378,13 @@ impl UpdateManager {
 
 			self.RecordTelemetry(
 				"check",
+
 				false,
+
 				start_time.elapsed().as_millis() as u64,
+
 				None,
+
 				Some(e.to_string()),
 			)
 			.await;
@@ -375,15 +401,18 @@ impl UpdateManager {
 
 						if UpdateManager::CompareVersions(
 							current_version,
+
 							min_version,
 						) < 0
 						{
 							dev_log!(
 								"update",
+
 								"warn: [UpdateManager] Update requires \
 								 minimum version {} but current is {}. \
 								 Skipping.",
 								min_version,
+
 								current_version
 							);
 
@@ -391,6 +420,7 @@ impl UpdateManager {
 
 							status.last_error = Some(format!(
 								"Update requires minimum version {}",
+
 								min_version
 							));
 
@@ -403,8 +433,11 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Update available: {} ({})",
+
 					info.version,
+
 					self.FormatSize(info.size as f64)
 				);
 
@@ -427,15 +460,20 @@ impl UpdateManager {
 				// This would typically be done via event bus or gRPC
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Notifying frontend about available update"
 				);
 
 				// Record telemetry
 				self.RecordTelemetry(
 					"check",
+
 					true,
+
 					start_time.elapsed().as_millis() as u64,
+
 					None,
+
 					None,
 				)
 				.await;
@@ -446,6 +484,7 @@ impl UpdateManager {
 						Err(e) => {
 							dev_log!(
 								"update",
+
 								"error: [UpdateManager] Auto-download failed: \
 								 {}",
 								e
@@ -476,9 +515,13 @@ impl UpdateManager {
 				// Record telemetry
 				self.RecordTelemetry(
 					"check",
+
 					true,
+
 					start_time.elapsed().as_millis() as u64,
+
 					None,
+
 					None,
 				)
 				.await;
@@ -510,8 +553,11 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Starting download for version {} (session: {})",
+
 			update_info.version,
+
 			session_id
 		);
 
@@ -545,12 +591,14 @@ impl UpdateManager {
 				tokio::fs::metadata(&temp_path).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to check temp file: {}",
+
 						e
 					))
 				})?;
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Found partial download, resuming from {} \
 				 bytes",
 				metadata.len()
@@ -565,6 +613,7 @@ impl UpdateManager {
 		{
 			let _ = self.download_sessions.insert(
 				session_id.clone(),
+
 				DownloadSession {
 					cancelled:false,
 					complete:false,
@@ -582,6 +631,7 @@ impl UpdateManager {
 
 		let client = crate::HTTP::SecuredClientWithTimeout(
 			dns_port,
+
 			Duration::from_secs(300),
 		)
 		.map_err(|e| {
@@ -604,7 +654,9 @@ impl UpdateManager {
 		if !response.status().is_success() && response.status() != 206 {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] Download failed with status: {}",
+
 				response.status()
 			);
 
@@ -612,25 +664,32 @@ impl UpdateManager {
 
 			status.installation_status = InstallationStatus::Failed(format!(
 				"Download failed with status: {}",
+
 				response.status()
 			));
 
 			status.last_error = Some(format!(
 				"Download failed with status: {}",
+
 				response.status()
 			));
 
 			self.RecordTelemetry(
 				"download",
+
 				false,
+
 				start_time.elapsed().as_millis() as u64,
+
 				None,
+
 				Some("Download failed".to_string()),
 			)
 			.await;
 
 			return Err(AirError::Network(format!(
 				"Download failed with status: {}",
+
 				response.status()
 			)));
 		}
@@ -662,6 +721,7 @@ impl UpdateManager {
 			tokio::fs::File::create(&temp_path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create update file: {}",
+
 					e
 				))
 			})?
@@ -674,12 +734,14 @@ impl UpdateManager {
 				.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to open update file for resume: {}",
+
 						e
 					))
 				})?
 		};
 
 		use tokio::io::AsyncWriteExt;
+
 		use futures_util::StreamExt;
 
 		let mut byte_stream = response.bytes_stream();
@@ -698,6 +760,7 @@ impl UpdateManager {
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to write update file: {}",
+
 							e
 						))
 					})?;
@@ -711,6 +774,7 @@ impl UpdateManager {
 						let mut last_bytes_guard = last_bytes.lock().await;
 
 						if last_update_guard.elapsed() >= Duration::from_secs(1)
+
 						{
 							let download_speed =
 								(downloaded - *last_bytes_guard) as f64;
@@ -742,10 +806,13 @@ impl UpdateManager {
 
 							dev_log!(
 								"update",
+
 								"[UpdateManager] Download progress: {:.1}% \
 								 ({}/s, ETA: {:?})",
 								progress,
+
 								self.FormatSize(download_speed),
+
 								eta_seconds
 							);
 
@@ -758,6 +825,7 @@ impl UpdateManager {
 					{
 						self.download_sessions.update(
 							&session_id,
+
 							|_, session| {
 								session.downloaded_bytes = downloaded;
 							},
@@ -768,7 +836,9 @@ impl UpdateManager {
 				Err(e) => {
 					dev_log!(
 						"update",
+
 						"error: [UpdateManager] Download error: {}",
+
 						e
 					);
 
@@ -782,15 +852,20 @@ impl UpdateManager {
 
 					self.RecordTelemetry(
 						"download",
+
 						false,
+
 						start_time.elapsed().as_millis() as u64,
+
 						None,
+
 						Some(e.to_string()),
 					)
 					.await;
 
 					return Err(AirError::Network(format!(
 						"Download error: {}",
+
 						e
 					)));
 				},
@@ -808,8 +883,11 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Download completed: {} bytes in {:.2}s",
+
 			downloaded,
+
 			start_time.elapsed().as_secs_f64()
 		);
 
@@ -826,7 +904,9 @@ impl UpdateManager {
 		for (algorithm, expected_checksum) in &update_info.checksums {
 			self.VerifyChecksumWithAlgorithm(
 				&temp_path,
+
 				algorithm,
+
 				expected_checksum,
 			)
 			.await?;
@@ -853,6 +933,7 @@ impl UpdateManager {
 			tokio::fs::rename(&temp_path, &final_path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to finalize download: {}",
+
 					e
 				))
 			})?;
@@ -876,16 +957,22 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update {} downloaded and verified successfully",
+
 			update_info.version
 		);
 
 		// Record telemetry
 		self.RecordTelemetry(
 			"download",
+
 			true,
+
 			start_time.elapsed().as_millis() as u64,
+
 			Some(downloaded),
+
 			None,
 		)
 		.await;
@@ -912,8 +999,11 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Applying update: {} (from {})",
+
 			update_info.version,
+
 			current_version
 		);
 
@@ -925,7 +1015,9 @@ impl UpdateManager {
 		if !file_path.exists() {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] Update file not found: {:?}",
+
 				file_path
 			);
 
@@ -950,7 +1042,9 @@ impl UpdateManager {
 		for (algorithm, expected_checksum) in &update_info.checksums {
 			self.VerifyChecksumWithAlgorithm(
 				&file_path,
+
 				algorithm,
+
 				expected_checksum,
 			)
 			.await?;
@@ -983,7 +1077,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Backup created: {:?}",
+
 			backup_info.backup_path
 		);
 
@@ -1056,6 +1152,7 @@ impl UpdateManager {
 			Err(e) => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] Installation failed, initiating \
 					 rollback: {}",
 					e
@@ -1074,7 +1171,9 @@ impl UpdateManager {
 					Err(rollback_err) => {
 						dev_log!(
 							"update",
+
 							"error: [UpdateManager] Rollback also failed: {}",
+
 							rollback_err
 						);
 
@@ -1094,11 +1193,16 @@ impl UpdateManager {
 
 						self.RecordTelemetry(
 							"install",
+
 							false,
+
 							start_time.elapsed().as_millis() as u64,
+
 							None,
+
 							Some(format!(
 								"Update and rollback failed: {}",
+
 								rollback_err
 							)),
 						)
@@ -1106,6 +1210,7 @@ impl UpdateManager {
 
 						return Err(AirError::Internal(format!(
 							"Installation failed and rollback failed: {} / {}",
+
 							e, rollback_err
 						)));
 					},
@@ -1113,6 +1218,7 @@ impl UpdateManager {
 					Ok(_) => {
 						dev_log!(
 							"update",
+
 							"[UpdateManager] Rollback successful"
 						);
 
@@ -1121,6 +1227,7 @@ impl UpdateManager {
 						status.installation_status =
 							InstallationStatus::Failed(format!(
 								"Installation failed, rollback successful: {}",
+
 								e
 							));
 
@@ -1128,15 +1235,20 @@ impl UpdateManager {
 
 						self.RecordTelemetry(
 							"install",
+
 							false,
+
 							start_time.elapsed().as_millis() as u64,
+
 							None,
+
 							Some(e.to_string()),
 						)
 						.await;
 
 						return Err(AirError::Internal(format!(
 							"Installation failed, rollback successful: {}",
+
 							e
 						)));
 					},
@@ -1169,6 +1281,7 @@ impl UpdateManager {
 		let history_json = serde_json::to_string(&*history).map_err(|e| {
 			AirError::Internal(format!(
 				"Failed to serialize rollback history: {}",
+
 				e
 			))
 		})?;
@@ -1178,6 +1291,7 @@ impl UpdateManager {
 		tokio::fs::write(&history_path, history_json).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to save rollback history: {}",
+
 				e
 			))
 		})?;
@@ -1193,17 +1307,24 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update {} applied successfully in {:.2}s",
+
 			update_info.version,
+
 			start_time.elapsed().as_secs_f64()
 		);
 
 		// Record telemetry
 		self.RecordTelemetry(
 			"install",
+
 			true,
+
 			start_time.elapsed().as_millis() as u64,
+
 			Some(update_info.size),
+
 			None,
 		)
 		.await;
@@ -1218,7 +1339,7 @@ impl UpdateManager {
 	/// `Ok(Some)` only when the manifest version is newer than the running
 	/// build.
 	async fn FetchUpdateInfo(&self) -> Result<Option<UpdateInfo>> {
-		let config = &self.AppState.Configuration.Updates;
+		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
 		// Setup resilience patterns
 		let retry_policy = crate::Resilience::Retry::RetryPolicy {
@@ -1258,6 +1379,7 @@ impl UpdateManager {
 				if !circuit_breaker.AttemptRecovery().await {
 					dev_log!(
 						"update",
+
 						"warn: [UpdateManager] Circuit breaker is open, \
 						 skipping update check"
 					);
@@ -1269,20 +1391,27 @@ impl UpdateManager {
 			// Build request URL with all necessary parameters
 			let update_url = format!(
 				"{}/check?version={}&platform={}&arch={}&channel={}",
+
 				config.UpdateServerURL,
+
 				current_version,
+
 				self.platform_config.platform,
+
 				self.platform_config.arch,
+
 				self.update_channel.AsStr()
 			);
 
 			let client = crate::HTTP::SecuredClientWithTimeout(
 				crate::HTTP::DNSPort(),
+
 				Duration::from_secs(30),
 			)
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",
+
 					e
 				))
 			})?;
@@ -1298,6 +1427,7 @@ impl UpdateManager {
 
 							dev_log!(
 								"update",
+
 								"[UpdateManager] Server reports no updates \
 								 available"
 							);
@@ -1314,14 +1444,17 @@ impl UpdateManager {
 									// Check if update is actually newer
 									if UpdateManager::CompareVersions(
 										current_version,
+
 										&update_info.version,
 									) < 0
 									{
 										dev_log!(
 											"update",
+
 											"[UpdateManager] Update \
 											 available: {} -> {}",
 											current_version,
+
 											update_info.version
 										);
 
@@ -1329,6 +1462,7 @@ impl UpdateManager {
 									} else {
 										dev_log!(
 											"update",
+
 											"[UpdateManager] Server returned \
 											 same or older version: {}",
 											update_info.version
@@ -1343,6 +1477,7 @@ impl UpdateManager {
 
 									dev_log!(
 										"update",
+
 										"error: [UpdateManager] Failed to \
 										 parse update info: {}",
 										e
@@ -1377,6 +1512,7 @@ impl UpdateManager {
 
 							dev_log!(
 								"update",
+
 								"warn: [UpdateManager] Update server returned \
 								 status: {}",
 								status
@@ -1404,7 +1540,9 @@ impl UpdateManager {
 
 					dev_log!(
 						"update",
+
 						"warn: [UpdateManager] Failed to check for updates: {}",
+
 						e
 					);
 
@@ -1443,6 +1581,7 @@ impl UpdateManager {
 		let content = tokio::fs::read(file_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file for checksum: {}",
+
 				e
 			))
 		})?;
@@ -1452,9 +1591,11 @@ impl UpdateManager {
 		if actual_checksum.to_lowercase() != expected_checksum.to_lowercase() {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] Checksum verification failed: \
 				 expected {}, got {}",
 				expected_checksum,
+
 				actual_checksum
 			);
 
@@ -1465,7 +1606,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Checksum verified: {}",
+
 			actual_checksum
 		);
 
@@ -1493,6 +1636,7 @@ impl UpdateManager {
 		let content = tokio::fs::read(file_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file for {} checksum: {}",
+
 				algorithm, e
 			))
 		})?;
@@ -1509,12 +1653,15 @@ impl UpdateManager {
 			_ => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] Unknown checksum algorithm: {}",
+
 					algorithm
 				);
 
 				return Err(AirError::Configuration(format!(
 					"Unknown checksum algorithm: {}",
+
 					algorithm
 				)));
 			},
@@ -1523,23 +1670,30 @@ impl UpdateManager {
 		if actual_checksum.to_lowercase() != expected_checksum.to_lowercase() {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] {} checksum verification failed: \
 				 expected {}, got {}",
 				algorithm,
+
 				expected_checksum,
+
 				actual_checksum
 			);
 
 			return Err(AirError::Network(format!(
 				"{} checksum verification failed",
+
 				algorithm
 			)));
 		}
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] {} checksum verified: {}",
+
 			algorithm,
+
 			actual_checksum
 		);
 
@@ -1572,6 +1726,7 @@ impl UpdateManager {
 			A!(Take_Ok(std::env::var("LAND_UPDATE_PUBLIC_KEY"), Key, _, {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
 					 signature verification is disabled"
 				);
@@ -1584,6 +1739,7 @@ impl UpdateManager {
 		let PublicKey = Decode.decode(EncodedKey.trim()).map_err(|Error| {
 			AirError::Configuration(format!(
 				"Invalid LAND_UPDATE_PUBLIC_KEY (base64): {}",
+
 				Error
 			))
 		})?;
@@ -1592,6 +1748,7 @@ impl UpdateManager {
 			Decode.decode(signature.trim()).map_err(|Error| {
 				AirError::Validation(format!(
 					"Invalid update signature encoding: {}",
+
 					Error
 				))
 			})?;
@@ -1599,18 +1756,21 @@ impl UpdateManager {
 		let Contents = tokio::fs::read(file_path).await.map_err(|Error| {
 			AirError::FileSystem(format!(
 				"Cannot read update package for signature verification: {}",
+
 				Error
 			))
 		})?;
 
 		ring::signature::UnparsedPublicKey::new(
 			&ring::signature::ED25519,
+
 			&PublicKey,
 		)
 		.verify(&Contents, &SignatureBytes)
 		.map_err(|_| {
 			AirError::Validation(format!(
 				"Update signature did not verify for {:?}",
+
 				file_path
 			))
 		})
@@ -1634,7 +1794,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Creating backup: {}",
+
 			backup_dir_name
 		);
 
@@ -1642,6 +1804,7 @@ impl UpdateManager {
 		tokio::fs::create_dir_all(&backup_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create backup directory: {}",
+
 				e
 			))
 		})?;
@@ -1650,6 +1813,7 @@ impl UpdateManager {
 		let exe_path = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get executable path: {}",
+
 				e
 			))
 		})?;
@@ -1665,6 +1829,7 @@ impl UpdateManager {
 		// Configuration files
 		let config_dirs = vec![
 			A!(dirs::config_dir() |> Default).join("FIDDEE"),
+
 			A!(dirs::home_dir() |> Default).join(".config/land"),
 		];
 
@@ -1680,7 +1845,9 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Backed up config directory: {:?}",
+
 					config_dir
 				);
 			}
@@ -1689,6 +1856,7 @@ impl UpdateManager {
 		// Data directories
 		let data_dirs = vec![
 			A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+
 			A!(dirs::home_dir() |> Default).join(".local/share/land"),
 		];
 
@@ -1703,7 +1871,9 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Backed up data directory: {:?}",
+
 					data_dir
 				);
 			}
@@ -1714,7 +1884,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Backup created at: {:?}",
+
 			backup_path
 		);
 
@@ -1744,8 +1916,11 @@ impl UpdateManager {
 	) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Rolling back to version: {} from: {:?}",
+
 			backup_info.version,
+
 			backup_info.backup_path
 		);
 
@@ -1756,6 +1931,7 @@ impl UpdateManager {
 		if current_checksum != backup_info.checksum {
 			return Err(AirError::Internal(format!(
 				"Backup integrity check failed: expected {}, got {}",
+
 				backup_info.checksum, current_checksum
 			)));
 		}
@@ -1764,6 +1940,7 @@ impl UpdateManager {
 		let exe_path = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get executable path: {}",
+
 				e
 			))
 		})?;
@@ -1773,6 +1950,7 @@ impl UpdateManager {
 
 		A!(Guard(
 			backup_exe.exists(),
+
 			AirError::FileSystem("Backup executable not found".to_string())
 		));
 
@@ -1784,6 +1962,7 @@ impl UpdateManager {
 			Ok(_) => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Executable restored from backup"
 				);
 			},
@@ -1791,12 +1970,15 @@ impl UpdateManager {
 			Err(e) => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] Failed to restore executable: {}",
+
 					e
 				);
 
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] Rollback may require manual \
 					 intervention"
 				);
@@ -1809,6 +1991,7 @@ impl UpdateManager {
 		if backup_config.exists() {
 			let config_dirs = vec![
 				A!(dirs::config_dir() |> Default).join("FIDDEE"),
+
 				A!(dirs::home_dir() |> Default).join(".config/land"),
 			];
 
@@ -1824,7 +2007,9 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Restored config directory: {:?}",
+
 					config_dir
 				);
 			}
@@ -1836,6 +2021,7 @@ impl UpdateManager {
 		if backup_data.exists() {
 			let data_dirs = vec![
 				A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
+
 				A!(dirs::home_dir() |> Default).join(".local/share/land"),
 			];
 
@@ -1850,7 +2036,9 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Restored data directory: {:?}",
+
 					data_dir
 				);
 			}
@@ -1858,7 +2046,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Rollback to version {} completed",
+
 			backup_info.version
 		);
 
@@ -1881,6 +2071,7 @@ impl UpdateManager {
 			.ok_or_else(|| {
 				AirError::FileSystem(format!(
 					"No backup found for version {}",
+
 					version
 				))
 			})?;
@@ -1917,6 +2108,7 @@ impl UpdateManager {
 			tokio::fs::metadata(&self.cache_directory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get cache directory info: {}",
+
 					e
 				))
 			})?;
@@ -1932,6 +2124,7 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] Disk space validation not fully \
 					 implemented on Windows"
 				);
@@ -1980,9 +2173,11 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Disk space check passed: {} bytes \
 					 available, {} bytes required",
 					free_space,
+
 					required_bytes
 				);
 			}
@@ -1990,6 +2185,7 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Disk space validation passed for required {} \
 			 bytes",
 			self.FormatSize(required_bytes as f64)
@@ -2022,6 +2218,7 @@ impl UpdateManager {
 		let metadata = tokio::fs::metadata(&path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file metadata: {}",
+
 				e
 			))
 		})?;
@@ -2040,6 +2237,7 @@ impl UpdateManager {
 					if actual_checksum != info.checksum {
 						return Err(AirError::Configuration(format!(
 							"Checksum verification failed: expected {}, got {}",
+
 							info.checksum, actual_checksum
 						)));
 					}
@@ -2049,7 +2247,9 @@ impl UpdateManager {
 				for (algorithm, expected_checksum) in &info.checksums {
 					self.VerifyChecksumWithAlgorithm(
 						&path,
+
 						algorithm,
+
 						expected_checksum,
 					)
 					.await?;
@@ -2061,7 +2261,9 @@ impl UpdateManager {
 						if metadata.len() != expected_size {
 							return Err(AirError::Configuration(format!(
 								"File size mismatch: expected {}, got {}",
+
 								expected_size,
+
 								metadata.len()
 							)));
 						}
@@ -2082,19 +2284,24 @@ impl UpdateManager {
 	async fn ApplyWindowsUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing Windows update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] Windows update package is missing: {:?}",
+
 				file_path
 			);
 
 			return Err(AirError::FileSystem(format!(
 				"Windows update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -2108,11 +2315,14 @@ impl UpdateManager {
 			.arg("--install")
 			.arg(file_path)
 			.spawn()
+
 		{
 			Ok(mut Child) => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Windows updater started (pid {:?})",
+
 					Child.id()
 				);
 
@@ -2122,10 +2332,13 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] cannot start '{}' ({}); update \
 					 package staged at {:?} for manual installation",
 					Updater,
+
 					Error,
+
 					file_path
 				);
 
@@ -2139,19 +2352,24 @@ impl UpdateManager {
 	async fn ApplyMacOSUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing macOS update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] macOS update package is missing: {:?}",
+
 				file_path
 			);
 
 			return Err(AirError::FileSystem(format!(
 				"macOS update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -2171,7 +2389,9 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] hdiutil attach failed: {}",
+
 					String::from_utf8_lossy(&Output.stderr)
 				);
 
@@ -2181,9 +2401,11 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] hdiutil is unavailable ({}); \
 					 update package staged at {:?} for manual installation",
 					Error,
+
 					file_path
 				);
 
@@ -2202,6 +2424,7 @@ impl UpdateManager {
 		if MountPoint.is_empty() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] hdiutil reported no mount point; \
 				 update package left staged"
 			);
@@ -2217,6 +2440,7 @@ impl UpdateManager {
 			.and_then(|Entries| {
 				Entries.filter_map(|Entry| Entry.ok()).find(|Entry| {
 					Entry.path().extension().and_then(|E| E.to_str())
+
 						== Some("app")
 				})
 			})
@@ -2225,7 +2449,9 @@ impl UpdateManager {
 		let Bundle = A!(Take_Some_Or(Bundle, Path, {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] no .app bundle found at {:?}",
+
 				MountPoint
 			);
 
@@ -2248,8 +2474,11 @@ impl UpdateManager {
 			Ok(Output) if Output.status.success() => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] installed {:?} into {}",
+
 					Bundle,
+
 					Destination
 				);
 			},
@@ -2257,8 +2486,11 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] copying {:?} failed: {}",
+
 					Bundle,
+
 					String::from_utf8_lossy(&Output.stderr)
 				);
 			},
@@ -2266,9 +2498,11 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] cp failed ({}); update package \
 					 staged at {:?}",
 					Error,
+
 					file_path
 				);
 			},
@@ -2283,8 +2517,11 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] could not detach {:?}: {}",
+
 					MountPoint,
+
 					Error
 				);
 			},
@@ -2300,13 +2537,16 @@ impl UpdateManager {
 	async fn ApplyLinuxAppImageUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing Linux AppImage update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] AppImage update package is missing: \
 				 {:?}",
 				file_path
@@ -2314,6 +2554,7 @@ impl UpdateManager {
 
 			return Err(AirError::FileSystem(format!(
 				"AppImage update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -2324,6 +2565,7 @@ impl UpdateManager {
 			Err(_) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] LAND_APPIMAGE_PATH is not set; \
 					 cannot replace the running AppImage, package staged at \
 					 {:?}",
@@ -2338,14 +2580,17 @@ impl UpdateManager {
 
 		match std::fs::set_permissions(
 			file_path,
+
 			std::fs::Permissions::from_mode(0o755),
 		) {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] cannot make {:?} executable ({}); \
 					 manual installation required",
 					file_path,
+
 					Error
 				);
 
@@ -2359,7 +2604,9 @@ impl UpdateManager {
 			Ok(()) => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] AppImage replaced at {:?}",
+
 					Current
 				);
 
@@ -2369,10 +2616,13 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] cannot replace {:?} with {:?} \
 					 ({}); manual installation required",
 					Current,
+
 					file_path,
+
 					Error
 				);
 
@@ -2386,19 +2636,24 @@ impl UpdateManager {
 	async fn ApplyLinuxDebUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing Linux DEB update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] DEB update package is missing: {:?}",
+
 				file_path
 			);
 
 			return Err(AirError::FileSystem(format!(
 				"DEB update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -2416,7 +2671,9 @@ impl UpdateManager {
 			Ok(Output) if Output.status.success() => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] DEB update installed: {:?}",
+
 					file_path
 				);
 
@@ -2426,10 +2683,13 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] '{} dpkg -i' failed: {}; package \
 					 staged at {:?}",
 					Installer,
+
 					String::from_utf8_lossy(&Output.stderr),
+
 					file_path
 				);
 
@@ -2439,10 +2699,13 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] '{}' is unavailable ({}); package \
 					 staged at {:?} for manual installation",
 					Installer,
+
 					Error,
+
 					file_path
 				);
 
@@ -2456,19 +2719,24 @@ impl UpdateManager {
 	async fn ApplyLinuxRpmUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing Linux RPM update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] RPM update package is missing: {:?}",
+
 				file_path
 			);
 
 			return Err(AirError::FileSystem(format!(
 				"RPM update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -2487,7 +2755,9 @@ impl UpdateManager {
 			Ok(Output) if Output.status.success() => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] RPM update installed: {:?}",
+
 					file_path
 				);
 
@@ -2497,10 +2767,13 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] '{} rpm -Uvh' failed: {}; package \
 					 staged at {:?}",
 					Installer,
+
 					String::from_utf8_lossy(&Output.stderr),
+
 					file_path
 				);
 
@@ -2510,10 +2783,13 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"warn: [UpdateManager] '{}' is unavailable ({}); package \
 					 staged at {:?} for manual installation",
 					Installer,
+
 					Error,
+
 					file_path
 				);
 
@@ -2553,6 +2829,7 @@ impl UpdateManager {
 
 			platform:format!(
 				"{}/{}",
+
 				self.platform_config.platform, self.platform_config.arch
 			),
 
@@ -2571,12 +2848,17 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Telemetry: {} {} in {}ms - size: {:?}, success: \
 			 {}",
 			operation,
+
 			if success { "succeeded" } else { "failed" },
+
 			duration_ms,
+
 			download_size.map(|s| self.FormatSize(s as f64)),
+
 			success
 		);
 
@@ -2588,7 +2870,9 @@ impl UpdateManager {
 				Ok(telemetry_json) => {
 					dev_log!(
 						"update",
+
 						"[UpdateManager] Telemetry data: {}",
+
 						telemetry_json
 					); // In development, we log telemetry data
 
@@ -2599,6 +2883,7 @@ impl UpdateManager {
 				Err(_) => {
 					dev_log!(
 						"update",
+
 						"error: [UpdateManager] Failed to serialize telemetry"
 					);
 				},
@@ -2656,6 +2941,7 @@ impl UpdateManager {
 		let content = tokio::fs::read(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read file for checksum: {}",
+
 				e
 			))
 		})?;
@@ -2741,6 +3027,7 @@ impl UpdateManager {
 					Err(e) => {
 						dev_log!(
 							"update",
+
 							"warn: [UpdateManager] Failed to remove partial \
 							 file: {}",
 							e
@@ -2752,7 +3039,9 @@ impl UpdateManager {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Removed partial file: {:?}",
+
 					temp_path
 				);
 			}
@@ -2812,6 +3101,7 @@ impl UpdateManager {
 		drop(Status);
 
 		if let Some(session) = self.ResumableSession(&update_info.download_url)
+
 		{
 			self.download_sessions.update(&session.session_id, |_, current| {
 				current.cancelled = false;
@@ -2819,15 +3109,20 @@ impl UpdateManager {
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Resuming download session {} for {}",
+
 				session.session_id,
+
 				update_info.version
 			);
 		}
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Resuming download for version {}",
+
 			update_info.version
 		);
 
@@ -2854,6 +3149,7 @@ impl UpdateManager {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",
+
 				src, e
 			))
 		})?;
@@ -2861,6 +3157,7 @@ impl UpdateManager {
 		tokio::fs::create_dir_all(dst).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create directory {:?}: {}",
+
 				dst, e
 			))
 		})?;
@@ -2880,6 +3177,7 @@ impl UpdateManager {
 				tokio::fs::copy(&src_path, &dst_path).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to copy file {:?}: {}",
+
 						src_path, e
 					))
 				})?;
@@ -2903,7 +3201,9 @@ impl UpdateManager {
 	pub async fn StageUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Staging update for version {}",
+
 			update_info.version
 		);
 
@@ -2919,6 +3219,7 @@ impl UpdateManager {
 
 		A!(Guard(
 			file_path.exists(),
+
 			AirError::FileSystem(
 				"Update file not found. Download first.".to_string()
 			)
@@ -2930,6 +3231,7 @@ impl UpdateManager {
 		tokio::fs::create_dir_all(&stage_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create staging directory: {}",
+
 				e
 			))
 		})?;
@@ -2940,6 +3242,7 @@ impl UpdateManager {
 		tokio::fs::copy(&file_path, &staged_file).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to stage update package: {}",
+
 				e
 			))
 		})?;
@@ -2949,7 +3252,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update staged successfully in: {:?}",
+
 			stage_dir
 		);
 
@@ -2969,6 +3274,7 @@ impl UpdateManager {
 			tokio::fs::read_dir(&self.cache_directory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
+
 					e
 				))
 			})?;
@@ -2980,6 +3286,7 @@ impl UpdateManager {
 		while let Some(entry) = entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory entry: {}",
+
 				e
 			))
 		})? {
@@ -2991,24 +3298,31 @@ impl UpdateManager {
 
 			// Skip directories and recent files (within 7 days)
 			if path.is_dir()
+
 				|| metadata.modified().unwrap_or(now)
+
 					> now
 						.checked_sub(Duration::from_secs(7 * 24 * 3600))
 						.unwrap_or(now)
+
 			{
 				continue;
 			}
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Removing old update file: {:?}",
+
 				path
 			);
 
 			tokio::fs::remove_file(&path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to remove {}: {}",
+
 					path.display(),
+
 					e
 				))
 			})?;
@@ -3018,7 +3332,9 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Cleaned up {} old update files",
+
 			cleaned_count
 		);
 
@@ -3043,6 +3359,7 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Background update checking started"
 		);
 
@@ -3052,11 +3369,12 @@ impl UpdateManager {
 	/// Check for updates every configured interval, logging errors and
 	/// continuing; returns immediately when updates are disabled.
 	async fn BackgroundTask(&self) {
-		let config = &self.AppState.Configuration.Updates;
+		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
 		if !config.Enabled {
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Background task: Updates are disabled"
 			);
 
@@ -3069,6 +3387,7 @@ impl UpdateManager {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Background task: Checking for updates every {} \
 			 hours",
 			config.CheckIntervalHours
@@ -3079,6 +3398,7 @@ impl UpdateManager {
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Background task: Checking for updates..."
 			);
 
@@ -3087,7 +3407,9 @@ impl UpdateManager {
 				Ok(Some(update_info)) => {
 					dev_log!(
 						"update",
+
 						"[UpdateManager] Background task: Update available: {}",
+
 						update_info.version
 					);
 				},
@@ -3095,6 +3417,7 @@ impl UpdateManager {
 				Ok(None) => {
 					dev_log!(
 						"update",
+
 						"[UpdateManager] Background task: No updates available"
 					);
 				},
@@ -3102,6 +3425,7 @@ impl UpdateManager {
 				Err(e) => {
 					dev_log!(
 						"update",
+
 						"error: [UpdateManager] Background task: Update check \
 						 failed: {}",
 						e
@@ -3128,6 +3452,7 @@ impl UpdateManager {
 			None => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] No background task to stop"
 				);
 			},
@@ -3155,6 +3480,7 @@ impl UpdateManager {
 }
 
 impl Clone for UpdateManager {
+
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),
@@ -3189,6 +3515,7 @@ fn SelectResumableSession<'a, I>(
 ) -> Option<&'a DownloadSession>
 where
 	I: IntoIterator<Item = &'a DownloadSession>, {
+
 	sessions.into_iter().find(|session| {
 		!session.complete
 			&& !session.cancelled
@@ -3230,20 +3557,25 @@ mod tests {
 	fn selects_incomplete_non_cancelled_matching_session() {
 		let sessions = vec![
 			Session("done", "https://example.test/a", true, false),
+
 			Session("cancelled", "https://example.test/a", false, true),
+
 			Session("other", "https://example.test/b", false, false),
+
 			Session("live", "https://example.test/a", false, false),
 		];
 
 		assert_eq!(
 			SelectResumableSession(sessions.iter(), "https://example.test/a")
 				.map(|session| session.session_id.as_str()),
+
 			Some("live")
 		);
 
 		assert!(
 			SelectResumableSession(
 				sessions.iter(),
+
 				"https://example.test/missing"
 			)
 			.is_none()

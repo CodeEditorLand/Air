@@ -33,6 +33,7 @@ use super::ResponseTypes::{
 pub struct OutputFormatter;
 
 impl OutputFormatter {
+
 	/// Renders a status response as pretty JSON, a detailed box or a compact
 	/// list.
 	pub fn FormatStatus(
@@ -74,6 +75,7 @@ impl OutputFormatter {
 		for (name, status) in &response.services {
 			output.Line(&format!(
 				"  {} {} - {} (uptime: {}s)",
+
 				(match status.health {
 					ServiceHealth::Healthy => "🟢",
 
@@ -83,8 +85,11 @@ impl OutputFormatter {
 
 					ServiceHealth::Unknown => "⚪",
 				}),
+
 				name,
+
 				if status.running { "Running" } else { "Stopped" },
+
 				status.uptime_secs
 			));
 		}
@@ -103,6 +108,7 @@ impl OutputFormatter {
 
 		output.Line(&format!(
 			"║ Status:   {}",
+
 			if response.daemon_running { "Running" } else { "Stopped" }
 		));
 
@@ -129,12 +135,15 @@ impl OutputFormatter {
 
 			output.Line(&format!(
 				"║   • {} ({})",
+
 				name,
+
 				if status.running { "running" } else { "stopped" }
 			));
 
 			output.Line(&format!(
 				"║     Status: {}",
+
 				if status.running { "Active" } else { "Inactive" }
 			));
 
@@ -178,6 +187,7 @@ impl OutputFormatter {
 
 		output.Line(&format!(
 			"║ Memory:     {:.1}MB / {:.1}MB",
+
 			response.memory_used_mb, response.memory_available_mb
 		));
 
@@ -186,6 +196,7 @@ impl OutputFormatter {
 
 		output.Line(&format!(
 			"║ Disk:       {}MB / {}MB",
+
 			response.disk_used_mb, response.disk_available_mb
 		));
 
@@ -193,6 +204,7 @@ impl OutputFormatter {
 
 		output.Line(&format!(
 			"║ Requests:   {} success, {} failed",
+
 			response.processed_requests, response.failed_requests
 		));
 

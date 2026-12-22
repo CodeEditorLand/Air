@@ -35,6 +35,7 @@ use serde::{Deserialize, Serialize};
 /// Main configuration structure; every field has a serde default.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Configuration schema version for migration tracking (default
 	/// `"1.0.0"`).
 	#[serde(default = "DefaultSchemaVersion")]
@@ -75,6 +76,7 @@ fn DefaultProfile() -> String { "dev".to_string() }
 /// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct gRPCConfig {
+
 	/// Bind address for gRPC server
 	/// Validation: Must be a valid IP:port or hostname:port combination
 	/// Format: `[IPv6]`:port or IPv4:port or hostname:port
@@ -107,6 +109,7 @@ fn DefaultGRPCRequestTimeout() -> u64 { 30 }
 /// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthConfig {
+
 	/// Enable authentication service.
 	#[serde(default = "DefaultAuthEnabled")]
 	pub Enabled:bool,
@@ -146,6 +149,7 @@ fn DefaultAuthMaxSessions() -> u32 { 10 }
 /// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateConfig {
+
 	/// Enable update service.
 	#[serde(default = "DefaultUpdateEnabled")]
 	pub Enabled:bool,
@@ -184,6 +188,7 @@ fn DefaultUpdateCheckInterval() -> u32 { 6 }
 
 /// Returns the default update server URL.
 fn DefaultUpdateServerURL() -> String {
+
 	"https://update.editor.land".to_string()
 }
 
@@ -199,6 +204,7 @@ fn DefaultUpdateChannel() -> String { "stable".to_string() }
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadConfig {
+
 	/// Enable download service.
 	#[serde(default = "DefaultDownloadEnabled")]
 	pub Enabled:bool,
@@ -247,6 +253,7 @@ fn DefaultDownloadCacheDir() -> String { "~/.Air/cache".to_string() }
 /// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexingConfig {
+
 	/// Enable indexing service.
 	#[serde(default = "DefaultIndexingEnabled")]
 	pub Enabled:bool,
@@ -290,12 +297,18 @@ fn DefaultIndexingMaxFileSize() -> u32 { 10 }
 
 /// Returns the default list of file-type globs.
 fn DefaultIndexingFileTypes() -> Vec<String> {
+
 	vec![
 		"*.rs".to_string(),
+
 		"*.ts".to_string(),
+
 		"*.js".to_string(),
+
 		"*.json".to_string(),
+
 		"*.toml".to_string(),
+
 		"*.md".to_string(),
 	]
 }
@@ -312,6 +325,7 @@ fn DefaultMaxParallelIndexing() -> u32 { 10 }
 /// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoggingConfig {
+
 	/// Log level
 	/// Validation: Must be one of: "trace", "debug", "info", "warn", "error"
 	/// Default: "info"
@@ -347,6 +361,7 @@ fn DefaultLoggingLevel() -> String { "info".to_string() }
 
 /// Returns the default log file path.
 fn DefaultLoggingFilePath() -> Option<String> {
+
 	Some("~/.Air/logs/Air.log".to_string())
 }
 
@@ -362,6 +377,7 @@ fn DefaultLoggingMaxFiles() -> u32 { 5 }
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceConfig {
+
 	/// Memory usage limit (MB)
 	/// Validation: Range [64, 16384] (64MB to 16GB)
 	/// Default: 512
@@ -400,6 +416,7 @@ fn DefaultPerfDiskLimit() -> u32 { 1024 }
 fn DefaultPerfTaskInterval() -> u64 { 60 }
 
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Authentication:AuthConfig {

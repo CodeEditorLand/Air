@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// The lifecycle state of a supervised service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Service is starting up.
 	Starting,
 

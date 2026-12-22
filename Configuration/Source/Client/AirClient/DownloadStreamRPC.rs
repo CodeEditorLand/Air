@@ -27,6 +27,7 @@ use crate::{
 };
 
 impl AirClient {
+
 	/// Starts a streaming download.
 	///
 	/// # Arguments
@@ -67,6 +68,7 @@ impl AirClient {
 			Ok(Response) => {
 				dev_log!(
 					"grpc",
+
 					"[AirClient] Stream download initiated successfully"
 				);
 
@@ -76,12 +78,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Download stream RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download stream RPC error: {}",
+
 					Status
 				)))
 			},

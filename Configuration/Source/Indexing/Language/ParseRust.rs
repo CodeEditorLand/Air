@@ -26,6 +26,7 @@ use crate::Indexing::State::CreateState::{SymbolInfo, SymbolKind};
 /// Record one symbol per matching line of Rust source, skipping comment
 /// lines.
 pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
+
 	let mut symbols = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -35,8 +36,11 @@ pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 
 		// Check for comments and skip them
 		if line_content.starts_with("//")
+
 			|| line_content.starts_with("/*")
+
 			|| line_content.starts_with("*")
+
 		{
 			continue;
 		}
@@ -44,8 +48,11 @@ pub fn ExtractRustSymbols(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 		// Extract symbols from this line
 		symbols.extend(ExtractRustSymbolsFromLine(
 			line_content,
+
 			line_idx as u32 + 1,
+
 			line,
+
 			file_path,
 		));
 	}
@@ -64,6 +71,7 @@ fn ExtractRustSymbolsFromLine(
 
 	file_path:&PathBuf,
 ) -> Vec<SymbolInfo> {
+
 	let mut symbols = Vec::new();
 
 	// Struct
@@ -82,7 +90,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Struct,
@@ -115,7 +125,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Method,
@@ -148,7 +160,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Function,
@@ -181,7 +195,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Module,
@@ -214,7 +230,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Enum,
@@ -247,7 +265,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Interface,
@@ -281,7 +301,9 @@ fn ExtractRustSymbolsFromLine(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::TypeParameter,
@@ -315,7 +337,9 @@ fn ExtractRustSymbolsFromLine(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
+
 									file_path.display(),
+
 									name
 								),
 								kind:SymbolKind::Constant,
@@ -350,7 +374,9 @@ fn ExtractRustSymbolsFromLine(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
+
 									file_path.display(),
+
 									name
 								),
 								kind:SymbolKind::Variable,
@@ -374,6 +400,7 @@ fn ExtractRustSymbolsFromLine(
 /// Return whether the line, after stripping one `pub `, `unsafe ` or
 /// `pub(crate) ` prefix, begins with `struct `.
 pub fn IsRustStruct(line:&str) -> bool {
+
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -388,6 +415,7 @@ pub fn IsRustStruct(line:&str) -> bool {
 /// Return whether the line, after stripping one `pub `, `pub(crate) `,
 /// `unsafe ` or `async ` prefix, begins with `fn `.
 pub fn IsRustFunction(line:&str) -> bool {
+
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -403,6 +431,7 @@ pub fn IsRustFunction(line:&str) -> bool {
 /// Return whether the line, after stripping one `pub ` or `unsafe ` prefix,
 /// begins with `impl `.
 pub fn IsRustImpl(line:&str) -> bool {
+
 	// Handle variations: impl, pub impl, unsafe impl
 	let trimmed = line.trim();
 
@@ -417,6 +446,7 @@ pub fn IsRustImpl(line:&str) -> bool {
 /// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
 /// `pub(in <path>)`) when the line starts with one.
 pub fn ExtractVisibilityModifier(line:&str) -> Option<&str> {
+
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("pub ") {

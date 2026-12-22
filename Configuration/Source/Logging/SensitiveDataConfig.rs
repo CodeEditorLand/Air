@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SensitiveDataConfig {
+
 	/// Enable automatic sensitive data redaction.
 	pub Enabled:bool,
 
@@ -32,6 +33,7 @@ pub struct SensitiveDataConfig {
 }
 
 impl Default for SensitiveDataConfig {
+
 	fn default() -> Self {
 		Self {
 			CustomPatterns:Vec::new(),

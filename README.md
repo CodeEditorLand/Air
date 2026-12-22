@@ -154,13 +154,13 @@ receives a token.
 
 ## Core Architecture Principles 🏗️
 
-| Principle                      | Description                                                                                                                          | Key Components                                                             |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.       | `Configuration/Source/Daemon/`, `Configuration/Source/Binary.rs`, PID lock |
+| Principle                      | Description                                                                                                                         | Key Components                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Sidecar Isolation**          | Run as a standalone daemon process, surviving independently of the main window lifecycle for persistent background operations.      | `Configuration/Source/Daemon/`, `Configuration/Source/Binary.rs`, PID lock |
 | **`gRPC` IPC Boundary**        | Use **Vine** 🌿 (`tonic`-based `gRPC`) for all communication with **Mountain** ⛰️, ensuring a high-performance and well-defined API. | `Configuration/Source/Vine/`, `Proto/Air.proto`, `OUT_DIR/air.rs` bindings |
-| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.         | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/` under `Source/`  |
-| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.   | `Configuration/Source/Resilience/`, `Configuration/Source/HealthCheck/`    |
-| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.               | `Configuration/Source/Security/`, `Configuration/Source/Authentication/`   |
+| **Service Modularity**         | Each capability (updates, downloads, auth, indexing) lives in its own module with independent startup and health monitoring.        | `Updates/`, `Downloader/`, `Authentication/`, `Indexing/` under `Source/`  |
+| **Resilience by Default**      | Wrap all network operations in retry-with-backoff, circuit breakers, bulkheads, and timeouts via the shared `Resilience/` library.  | `Configuration/Source/Resilience/`, `Configuration/Source/HealthCheck/`    |
+| **Secure Credential Handling** | Never expose raw secrets; store credentials with AEAD encryption (`ring`), enforce key rotation, and audit all access.              | `Configuration/Source/Security/`, `Configuration/Source/Authentication/`   |
 
 ---
 
@@ -215,8 +215,8 @@ graph LR
 
 **Connection paths:**
 
-| Path                                    | Protocol                                                  | Use Case                                    |
-| --------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| Path                                   | Protocol                                                  | Use Case                                    |
+| -------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
 | **Mountain** ⛰️ → **Air** 🪁 via `gRPC` | `protobuf` over `gRPC` on port 50053                      | Delegate updates, downloads, indexing, auth |
 | **Air** 🪁 → External via `HTTP`        | `HTTPS` with optional `Mist` 🌫️ DNS isolation (`MistDNS`) | Update servers, extension registries        |
 
@@ -613,19 +613,19 @@ feature is compiled and `MistDNS=Enabled` (otherwise plain system DNS).
 | Consumer          | How Air Is Used                                                                                                |
 | ----------------- | -------------------------------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️   | Spawns the daemon and calls the 16 `AirService` RPCs over `[::1]:50053`; `Client/` provides a typed client.    |
-| **Vine** 🌿       | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
+| **Vine** 🌿        | Supplies the `tonic` `gRPC` layer; `Proto/Air.proto` is this repository's own contract.                        |
 | **Mist** 🌫️       | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`). |
-| **Cocoon** 🦋     | Neighbouring `gRPC` service on port `50052`; Air logs that port at startup for reference.                      |
-| **Common** 🧑🏻‍🏭     | Shared workspace types and abstractions.                                                                       |
+| **Cocoon** 🦋      | Neighbouring `gRPC` service on port `50052`; Air logs that port at startup for reference.                      |
+| **Common** 🧑🏻‍🏭   | Shared workspace types and abstractions.                                                                       |
 | **Console**       | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                       |
 | **Compositional** | Build directives (`Configuration/Build.rs`) and `Compositional::Element_Assembly!` in `Assembly.rs`.           |
 
 ### Port Allocation 🌐
 
-| Process       | Port    | Protocol                                 | Purpose                                        |
-| ------------- | ------- | ---------------------------------------- | ---------------------------------------------- |
+| Process      | Port    | Protocol                                | Purpose                                        |
+| ------------ | ------- | --------------------------------------- | ---------------------------------------------- |
 | **Air** 🪁    | `50053` | **Vine** 🌿 / `Proto/Air.proto` (`gRPC`) | Daemon services - updates, downloads, indexing |
-| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)              | VS Code extension hosting                      |
+| **Cocoon** 🦋 | `50052` | `Proto/Vine.proto` (`gRPC`)             | VS Code extension hosting                      |
 
 `Proto/Air.proto` is this repository's own contract and generates the daemon's
 service surface. `Proto/Vine.proto` is **not** a file in this repository - it
@@ -642,14 +642,14 @@ The remaining Elements sit outside the daemon's runtime path. **Air** neither
 imports them nor opens a socket to them, and they are listed here so the
 boundary is explicit rather than merely unmentioned:
 
-| Element         | Responsibility                                                 | Relationship to **Air** 🪁                                      |
+| Element         | Responsibility                                                 | Relationship to **Air** 🪁                                       |
 | --------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-| **Cache** 📦    | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
+| **Cache** 📦     | Process-wide caching primitives                                | Runs inside **Mountain** ⛰️, not the daemon                     |
 | **Maintain** 💪🏻 | Build system, dead-code eliminator and development runner      | Build-time only - never linked into the daemon binary           |
 | **Rest** ⛱️     | `JS` bundler configuration                                     | Build-time only - no runtime surface                            |
-| **Sky** 🌌      | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
-| **Wind** 🍃     | `Electron`→`Tauri` compatibility layer                         | Peer layer on the `TypeScript` side                             |
-| **Worker** 🍩   | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
+| **Sky** 🌌       | `Astro`-based UI component layer                               | Renders in the window; reaches **Air** only via **Mountain** ⛰️ |
+| **Wind** 🍃      | `Electron`→`Tauri` compatibility layer                         | Peer layer on the `TypeScript` side                             |
+| **Worker** 🍩    | Service worker - asset caching, offline support, dynamic `CSS` | Browser-context worker, unrelated to the native daemon          |
 
 > [!NOTE]
 >
@@ -799,9 +799,9 @@ cargo build --release --features "appimage,deb,rpm"
 | Crate / Package                                     | Purpose                                                         |
 | --------------------------------------------------- | --------------------------------------------------------------- |
 | `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation        |
-| **Vine** 🌿                                         | Workspace `gRPC` protocol layer and transport                   |
+| **Vine** 🌿                                          | Workspace `gRPC` protocol layer and transport                   |
 | **Mist** 🌫️                                         | Optional DNS resolver for the HTTP client (`MistDNS` feature)   |
-| **Common** 🧑🏻‍🏭                                       | Shared workspace types and abstractions                         |
+| **Common** 🧑🏻‍🏭                                     | Shared workspace types and abstractions                         |
 | `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking           |
 | **Compositional**, **Composite**                    | Build directives and `Element_Assembly!` declaration            |
 | **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`) |
@@ -846,10 +846,10 @@ from the main application process:
 | Target          | Integration                                                                               |
 | --------------- | ----------------------------------------------------------------------------------------- |
 | **Mountain** ⛰️ | Communicates via `gRPC` on port 50053 - delegates updates, downloads, indexing, auth      |
-| **Vine** 🌿     | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication               |
+| **Vine** 🌿      | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication               |
 | **Mist** 🌫️     | Optional DNS isolation for outbound HTTP requests (`MistDNS` feature + `MistDNS=Enabled`) |
-| **Cocoon** 🦋   | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053         |
-| **Common** 🧑🏻‍🏭   | Uses shared workspace types and abstractions                                              |
+| **Cocoon** 🦋    | Shares port allocation awareness - Cocoon occupies port 50052, Air occupies 50053         |
+| **Common** 🧑🏻‍🏭 | Uses shared workspace types and abstractions                                              |
 
 ---
 

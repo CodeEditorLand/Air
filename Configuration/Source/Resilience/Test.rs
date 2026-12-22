@@ -69,21 +69,25 @@ mod Test {
 
 		assert_eq!(
 			manager.ClassifyError("connection timeout"),
+
 			ErrorClass::Transient
 		);
 
 		assert_eq!(
 			manager.ClassifyError("rate limit exceeded"),
+
 			ErrorClass::RateLimited
 		);
 
 		assert_eq!(
 			manager.ClassifyError("unauthorized"),
+
 			ErrorClass::NonRetryable
 		);
 
 		assert_eq!(
 			manager.ClassifyError("server error"),
+
 			ErrorClass::ServerError
 		);
 	}
@@ -112,6 +116,7 @@ mod Test {
 	async fn test_circuit_breaker_state_transitions() {
 		let breaker = CircuitBreaker::new(
 			"test".to_string(),
+
 			CircuitBreakerConfig {
 				FailureThreshold:2,
 
@@ -151,6 +156,7 @@ mod Test {
 	async fn test_circuit_breaker_validation() {
 		let breaker = CircuitBreaker::new(
 			"test".to_string(),
+
 			CircuitBreakerConfig {
 				FailureThreshold:2,
 
@@ -198,6 +204,7 @@ mod Test {
 	async fn test_bulkhead_resource_isolation() {
 		let bulkhead = BulkheadExecutor::new(
 			"test".to_string(),
+
 			BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 },
 		);
 
@@ -224,6 +231,7 @@ mod Test {
 		assert_eq!(
 			BulkheadExecutor::new(
 				"test".to_string(),
+
 				BulkheadConfig {
 					max_concurrent:10,
 
@@ -234,6 +242,7 @@ mod Test {
 			)
 			.GetUtilization()
 			.await,
+
 			0.0
 		);
 	}
@@ -281,6 +290,7 @@ mod Test {
 	fn test_timeout_manager_with_deadline() {
 		let manager = TimeoutManager::WithDeadline(
 			Instant::now() + Duration::from_secs(60),
+
 			Duration::from_secs(30),
 		);
 

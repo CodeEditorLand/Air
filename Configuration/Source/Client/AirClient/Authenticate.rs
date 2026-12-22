@@ -24,6 +24,7 @@ use crate::{
 };
 
 impl AirClient {
+
 	/// Authenticates a user with the Air daemon.
 	///
 	/// # Arguments
@@ -55,8 +56,11 @@ impl AirClient {
 	) -> Result<String, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Authenticating user '{}' with provider '{}'",
+
 			username,
+
 			provider
 		);
 
@@ -83,7 +87,9 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
+
 						"[AirClient] Authentication successful for user '{}'",
+
 						UsernameDisplay
 					);
 
@@ -91,9 +97,11 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Authentication failed for user \
 						 '{}': {}",
 						UsernameDisplay,
+
 						Response.error
 					);
 
@@ -104,12 +112,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Authentication RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Authentication RPC error: {}",
+
 					Status
 				)))
 			},

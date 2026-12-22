@@ -22,6 +22,7 @@ use crate::{
 };
 
 impl AirServiceProvider {
+
 	/// Writes the key/value pairs in `updates` to the named
 	/// configuration section. Keys not in `updates` are left
 	/// untouched.
@@ -41,9 +42,11 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] UpdateConfiguration (request_id: {}, \
 			 section: {})",
 			RequestID,
+
 			section
 		);
 

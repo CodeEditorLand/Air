@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 /// Rate limit status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Tokens currently available.
 	pub remaining_tokens:u32,
 

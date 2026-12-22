@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { Configuration, ServiceStatus, ActiveRequest, Metrics, Resources,
-//!   Connection, BackgroundTask }`: the live daemon state shared through `Arc`;
-//!   maps are `BBTreeMap`, metrics and resources are `RwLock`-guarded, and
-//!   background handles sit behind a `Mutex<Vec<...>>`.
+//! - `Struct { Configuration, ConfigurationPath, ConfigurationUpdateLock,
+//!   BindAddress, MemoryLimitMb, CPULimitPercent, DiskLimitMb, ServiceStatus,
+//!   ActiveRequest, Metrics, Resources, Connection, BackgroundTask }`: the live
+//!   daemon state shared through `Arc`; the configuration, the effective bind
+//!   address and the three resource caps are `RwLock`-guarded, maps are
+//!   `BBTreeMap`, metrics and resources are `RwLock`-guarded,
+//!   `UpdateConfiguration` serializes through a `Mutex`, and background handles
+//!   sit behind a `Mutex<Vec<...>>`.
 //! - `New(Configuration: Arc<AirConfig>) -> Result<Self>`: seeds zeroed metrics
 //!   and resources, empty maps and the six service names in `Starting` state.
 //! - `RegisterConnection`: refuses empty IDs, protocol version 0, duplicate
@@ -17,6 +21,8 @@
 //!   `Result`, `AirError::Configuration`/`ResourceLimit`).
 //! - `StopAllBackgroundTasks`: aborts and drains every stored `JoinHandle`;
 //!   `RegisterBackgroundTask` stores handles so they can be aborted.
+//! - `GetBindAddress`/`SetBindAddress`: read and record the effective gRPC bind
+//!   address the server bound.
 //! - `MUST` advance request counters only in `UpdateMetrics`; the counters
 //!   start at zero.
 //!
@@ -26,16 +32,33 @@
 //!   not a snapshot across maps.
 //! - `GetNextMountainConnection` returns the first active Mountain entry, not a
 //!   round-robin choice.
-//! - `UpdateConfiguration` only validates and logs; it does not write
-//!   configuration. `SetResourceLimits` only validates and logs, and
-//!   `CheckResourceLimits` always returns `Ok(false)`.
+//! - `UpdateConfiguration` validates the patched configuration through
+//!   `ConfigurationManager::ImportFromJSON`, persists it through
+//!   `ConfigurationManager::SaveConfiguration` (to the explicit `--Config` path
+//!   when one was recorded, else the default config path) and swaps the live
+//!   configuration so later `GetConfiguration` calls and service reads observe
+//!   it. `SetResourceLimits` stores the supplied caps (`None` leaves the
+//!   existing cap unchanged) and `CheckResourceLimits` compares those caps
+//!   against the last sampled resource usage.
+//! - `UpdateConfiguration` stores a changed `grpc.bind_address`, but the
+//!   daemon's startup bind selection uses `--Bind` or `DefaultBindAddress`, not
+//!   the configured value; the running gRPC listener is not rebound.
+//!   `BindAddress` records the address the server actually bound and is what
+//!   the gRPC health probe uses. Limits are checked only when a caller asks
+//!   `CheckResourceLimits`; no background task samples or enforces them.
+//! - Services that captured configuration at startup (the downloader's HTTP
+//!   client and cache directory, the updater's channel and interval, the
+//!   authentication credentials path) keep those captured values until
+//!   restart; only reads that go through `GetConfiguration` observe a swap.
 //! - `UpdateResourceUsage` samples memory and CPU only (CPU sampling sleeps one
 //!   second) and leaves disk and network figures unchanged.
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{
@@ -50,7 +73,10 @@ use crate::{
 		ResourceUsage::Struct as ResourceUsage,
 		ServiceStatus::Enum as ServiceStatus,
 	},
-	Configuration::AirConfiguration::Struct as AirConfig,
+	Configuration::{
+		AirConfiguration::Struct as AirConfig,
+		ConfigurationManager,
+	},
 	Result,
 	Utility,
 	dev_log,
@@ -59,8 +85,27 @@ use crate::{
 /// Application state structure
 #[derive(Debug)]
 pub struct Struct {
-	/// Current configuration
-	pub Configuration:Arc<AirConfig>,
+
+	/// Live configuration; `UpdateConfiguration` replaces the stored value.
+	pub Configuration:Arc<RwLock<AirConfig>>,
+
+	/// Explicit configuration file path from `--Config`, when one was supplied.
+	pub ConfigurationPath:Arc<RwLock<Option<String>>>,
+
+	/// Serializes `UpdateConfiguration` read-modify-write cycles.
+	pub ConfigurationUpdateLock:Arc<Mutex<()>>,
+
+	/// Effective gRPC bind address the server actually bound.
+	pub BindAddress:Arc<RwLock<String>>,
+
+	/// Configured memory cap in MB; `None` means unlimited.
+	pub MemoryLimitMb:Arc<RwLock<Option<u64>>>,
+
+	/// Configured CPU cap as a percentage; `None` means unlimited.
+	pub CPULimitPercent:Arc<RwLock<Option<f64>>>,
+
+	/// Configured disk cap in MB; `None` means unlimited.
+	pub DiskLimitMb:Arc<RwLock<Option<u64>>>,
 
 	/// Service status tracking
 	pub ServiceStatus:Arc<BBTreeMap<String, ServiceStatus>>,
@@ -82,6 +127,7 @@ pub struct Struct {
 }
 
 impl Struct {
+
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration:Arc<AirConfig>) -> Result<Self> {
 		let State = Self {
@@ -89,9 +135,23 @@ impl Struct {
 
 			BackgroundTask:Arc::new(Mutex::new(Vec::new())),
 
-			Configuration,
+			Configuration:Arc::new(RwLock::new(Configuration.as_ref().clone())),
+
+			ConfigurationPath:Arc::new(RwLock::new(None)),
+
+			ConfigurationUpdateLock:Arc::new(Mutex::new(())),
+
+			BindAddress:Arc::new(RwLock::new(
+				Configuration.as_ref().gRPC.BindAddress.clone(),
+			)),
+
+			CPULimitPercent:Arc::new(RwLock::new(None)),
 
 			Connection:Arc::new(BBTreeMap::new()),
+
+			DiskLimitMb:Arc::new(RwLock::new(None)),
+
+			MemoryLimitMb:Arc::new(RwLock::new(None)),
 
 			Metrics:Arc::new(RwLock::new(PerformanceMetrics {
 				AverageResponseTime:0.0,
@@ -123,10 +183,15 @@ impl Struct {
 	async fn InitializeServiceStatus(&self) -> Result<()> {
 		for Name in [
 			"authentication",
+
 			"updates",
+
 			"downloader",
+
 			"indexing",
+
 			"grpc",
+
 			"connections",
 		] {
 			let _ = self
@@ -184,6 +249,7 @@ impl Struct {
 		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
+
 				ConnectionID
 			)));
 		}
@@ -191,6 +257,7 @@ impl Struct {
 		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
+
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
@@ -200,6 +267,7 @@ impl Struct {
 				if c.ClientID == ClientID
 					&& matches!(
 						c.ConnectionType,
+
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
 					) {
@@ -214,6 +282,7 @@ impl Struct {
 			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
+
 					ClientID, MaxConnPerClient
 				)));
 			}
@@ -221,6 +290,7 @@ impl Struct {
 
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
+
 			ConnectionInfo {
 				ClientID:ClientID.clone(),
 				ClientVersion,
@@ -234,9 +304,13 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Connection registered: {} - {} ({:?})",
+
 			ConnectionID,
+
 			ClientID,
+
 			ConnectionType
 		);
 
@@ -273,8 +347,11 @@ impl Struct {
 				{
 					dev_log!(
 						"lifecycle",
+
 						"warn: Long heartbeat interval for connection {}: {}ms",
+
 						ConnectionID,
+
 						CurrentTime - Connection.LastHeartbeat
 					);
 				}
@@ -284,17 +361,22 @@ impl Struct {
 				Connection.IsActive = true;
 			})
 			.is_none()
+
 		{
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
+
 				ConnectionID
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
+
 			"Heartbeat updated for connection: {} (client: {})",
+
 			ConnectionID,
+
 			ClientID
 		);
 
@@ -319,9 +401,13 @@ impl Struct {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
+
 					"Connection removed: {} (client: {}, type: {:?})",
+
 					ConnectionID,
+
 					Connection.ClientID,
+
 					Connection.ConnectionType
 				);
 
@@ -332,7 +418,9 @@ impl Struct {
 			None => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Attempted to remove non-existent connection: {}",
+
 					ConnectionID
 				);
 			},
@@ -404,6 +492,7 @@ impl Struct {
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
+
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -447,11 +536,15 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
 					ID,
+
 					Connection.ClientID,
+
 					Connection.ConnectionType,
+
 					CurrentTime - Connection.LastHeartbeat
 				);
 
@@ -474,15 +567,20 @@ impl Struct {
 		if RemovedCount > 0 {
 			dev_log!(
 				"lifecycle",
+
 				"Cleaned up {} stale connections",
+
 				RemovedCount
 			);
 
 			for (ConnType, Count) in RemovedByType {
 				dev_log!(
 					"lifecycle",
+
 					"  - {} connections: {}",
+
 					ConnType,
+
 					Count
 				);
 			}
@@ -503,7 +601,9 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Background task registered. Total tasks: {}",
+
 			BackgroundTask.len()
 		);
 
@@ -552,8 +652,11 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Service status updated: {} -> {:?}",
+
 			Service,
+
 			StatusClone
 		);
 
@@ -605,12 +708,14 @@ impl Struct {
 		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
+
 				RequestID
 			)));
 		}
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
+
 			RequestStatus {
 				Progress:None,
 				RequestID:RequestID.clone(),
@@ -668,9 +773,11 @@ impl Struct {
 				Request.Progress = Progress;
 			})
 			.is_none()
+
 		{
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
+
 				RequestID
 			)));
 		}
@@ -721,6 +828,7 @@ impl Struct {
 		let Alpha = 0.1;
 
 		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
+
 			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
 
 		Metrics.LastUpdated = Utility::CurrentTimestamp();
@@ -763,6 +871,7 @@ impl Struct {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: Failed to get CPU usage after sampling"
 						);
 
@@ -774,6 +883,7 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Failed to start CPU load sampling"
 				);
 
@@ -827,17 +937,39 @@ impl Struct {
 
 	/// Get current configuration
 	pub async fn GetConfiguration(&self) -> Arc<AirConfig> {
-		self.Configuration.clone()
+		Arc::new(self.Configuration.read().await.clone())
 	}
 
-	/// Validate a configuration section update and log it.
+	/// Record the configuration file path the daemon was started with.
 	///
-	/// No configuration is written or applied.
+	/// `None` makes `UpdateConfiguration` persist to the default config path.
+	pub async fn SetConfigurationPath(&self, Path:Option<String>) {
+		*self.ConfigurationPath.write().await = Path;
+	}
+
+	/// Return the effective gRPC bind address the server bound.
+	pub async fn GetBindAddress(&self) -> String {
+		self.BindAddress.read().await.clone()
+	}
+
+	/// Record the effective gRPC bind address the server bound.
+	pub async fn SetBindAddress(&self, Address:String) {
+		*self.BindAddress.write().await = Address;
+	}
+
+	/// Apply a configuration section update.
+	///
+	/// The updates are applied to a copy of the live configuration, validated
+	/// through `ConfigurationManager::ImportFromJSON`, persisted with
+	/// `ConfigurationManager::SaveConfiguration` and then swapped into the live
+	/// configuration.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for an empty section, empty updates
-	/// or an unknown section name.
+	/// or an unknown section name, an unknown key, a value that does not parse
+	/// as the key's type, a configuration that fails validation, or a
+	/// persistence failure.
 	pub async fn UpdateConfiguration(
 		&self,
 
@@ -847,7 +979,9 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationState] Updating configuration section: {}",
+
 			Section
 		);
 
@@ -865,68 +999,349 @@ impl Struct {
 			));
 		}
 
-		// For now, just log the update
-		// In a real implementation, this would:
-		// 1. Validate the updates against schema
-		// 2. Create a temporary config file
-		// 3. Atomic replace the old config
-		// 4. Notify affected services to reload
+		if ![
+			"grpc",
 
-		match Section.as_str() {
-			"grpc" => {
-				dev_log!(
-					"lifecycle",
-					"Updating gRPC configuration: {:?}",
-					Updates
-				);
-			},
+			"authentication",
 
-			"updates" => {
-				dev_log!(
-					"lifecycle",
-					"Updating updates configuration: {:?}",
-					Updates
-				);
-			},
+			"updates",
 
-			"downloader" => {
-				dev_log!(
-					"lifecycle",
-					"Updating downloader configuration: {:?}",
-					Updates
-				);
-			},
+			"downloader",
 
-			"indexing" => {
-				dev_log!(
-					"lifecycle",
-					"Updating indexing configuration: {:?}",
-					Updates
-				);
-			},
+			"indexing",
 
-			"daemon" => {
-				dev_log!(
-					"lifecycle",
-					"Updating daemon configuration: {:?}",
-					Updates
-				);
-			},
+			"logging",
 
-			_ => {
-				return Err(AirError::Configuration(format!(
-					"Unknown configuration section: {}",
-					Section
-				)));
-			},
+			"performance",
+		]
+		.contains(&Section.as_str())
+
+		{
+			return Err(AirError::Configuration(format!(
+				"Unknown configuration section: {}",
+
+				Section
+			)));
+		}
+
+		let _UpdateGuard = self.ConfigurationUpdateLock.lock().await;
+
+		let mut Config = (*self.GetConfiguration().await).clone();
+
+		Self::ApplyConfigurationUpdates(&mut Config, &Section, &Updates)?;
+
+		let JSON = serde_json::to_string(&Config).map_err(|e| {
+			AirError::Configuration(format!(
+				"Failed to serialize configuration for validation: {}",
+
+				e
+			))
+		})?;
+
+		let Validated = ConfigurationManager::ImportFromJSON(&JSON)?;
+
+		let ConfigPath = self
+			.ConfigurationPath
+			.read()
+			.await
+			.clone()
+			.filter(|Path| !Path.is_empty());
+
+		let Manager = ConfigurationManager::New(ConfigPath)?;
+
+		Manager.SaveConfiguration(&Validated).await?;
+
+		*self.Configuration.write().await = Validated;
+
+		dev_log!(
+			"lifecycle",
+
+			"Configuration section '{}' updated with {} key(s)",
+
+			Section,
+
+			Updates.len()
+		);
+
+		Ok(())
+	}
+
+	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
+	/// values are refused with `AirError::Configuration`.
+	fn ApplyConfigurationUpdates(
+		Config:&mut AirConfig,
+
+		Section:&str,
+
+		Updates:&std::collections::HashMap<String, String>,
+	) -> Result<()> {
+		for (Key, Value) in Updates {
+			match Section {
+				"grpc" => match Key.as_str() {
+					"bind_address" => {
+						Config.gRPC.BindAddress = Value.clone();
+					},
+
+					"max_connections" => {
+						Config.gRPC.MaxConnections =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"request_timeout_secs" => {
+						Config.gRPC.RequestTimeoutSecs =
+							Self::ParseU64(Key, Value)?;
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"authentication" => match Key.as_str() {
+					"enabled" => {
+						Config.Authentication.Enabled =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"credentials_path" => {
+						Config.Authentication.CredentialsPath = Value.clone();
+					},
+
+					"token_expiration_hours" => {
+						Config.Authentication.TokenExpirationHours =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"max_sessions" => {
+						Config.Authentication.MaxSessions =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"updates" => match Key.as_str() {
+					"enabled" => {
+						Config.Updates.Enabled =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"check_interval_hours" => {
+						Config.Updates.CheckIntervalHours =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"update_server_url" => {
+						Config.Updates.UpdateServerURL = Value.clone();
+					},
+
+					"auto_download" => {
+						Config.Updates.AutoDownload =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"auto_install" => {
+						Config.Updates.AutoInstall =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"channel" => {
+						Config.Updates.Channel = Value.clone();
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"downloader" => match Key.as_str() {
+					"enabled" => {
+						Config.Downloader.Enabled =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"max_concurrent_downloads" => {
+						Config.Downloader.MaxConcurrentDownloads =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"download_timeout_secs" => {
+						Config.Downloader.DownloadTimeoutSecs =
+							Self::ParseU64(Key, Value)?;
+					},
+
+					"max_retries" => {
+						Config.Downloader.MaxRetries =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"cache_directory" => {
+						Config.Downloader.CacheDirectory = Value.clone();
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"indexing" => match Key.as_str() {
+					"enabled" => {
+						Config.Indexing.Enabled =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"max_file_size_mb" => {
+						Config.Indexing.MaxFileSizeMb =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"file_types" => {
+						let FileTypes:Vec<String> = Value
+							.split(',')
+							.map(|Each| Each.trim().to_string())
+							.filter(|Each| !Each.is_empty())
+							.collect();
+
+						if FileTypes.is_empty() {
+							return Err(AirError::Configuration(format!(
+								"Invalid value for '{}': at least one file \
+								 type is required",
+								Key
+							)));
+						}
+
+						Config.Indexing.FileTypes = FileTypes;
+					},
+
+					"update_interval_minutes" => {
+						Config.Indexing.UpdateIntervalMinutes =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"index_directory" => {
+						Config.Indexing.IndexDirectory = Value.clone();
+					},
+
+					"max_parallel_indexing" => {
+						Config.Indexing.MaxParallelIndexing =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"logging" => match Key.as_str() {
+					"level" => {
+						Config.Logging.Level = Value.clone();
+					},
+
+					"file_path" => {
+						Config.Logging.FilePath = if Value.is_empty() {
+							None
+						} else {
+							Some(Value.clone())
+						};
+					},
+
+					"console_enabled" => {
+						Config.Logging.ConsoleEnabled =
+							Self::ParseBool(Key, Value)?;
+					},
+
+					"max_file_size_mb" => {
+						Config.Logging.MaxFileSizeMb =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"max_files" => {
+						Config.Logging.MaxFiles =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				"performance" => match Key.as_str() {
+					"memory_limit_mb" => {
+						Config.Performance.MemoryLimitMb =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"cpu_limit_percent" => {
+						Config.Performance.CPULimitPercent =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"disk_limit_mb" => {
+						Config.Performance.DiskLimitMb =
+							Self::ParseU32(Key, Value)?;
+					},
+
+					"background_task_interval_secs" => {
+						Config.Performance.BackgroundTaskIntervalSecs =
+							Self::ParseU64(Key, Value)?;
+					},
+
+					_ => return Err(Self::UnknownKey(Section, Key)),
+				},
+
+				_ => {
+					return Err(AirError::Configuration(format!(
+						"Unknown configuration section: {}",
+
+						Section
+					)));
+				},
+			}
 		}
 
 		Ok(())
 	}
 
-	/// Validate resource limits and log them.
+	/// Build the error for a key the section does not define.
+	fn UnknownKey(Section:&str, Key:&str) -> AirError {
+		AirError::Configuration(format!(
+			"Unknown configuration key '{}' for section '{}'",
+
+			Key, Section
+		))
+	}
+
+	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
+	fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
+		match Value.to_ascii_lowercase().as_str() {
+			"true" | "1" | "yes" | "on" => Ok(true),
+
+			"false" | "0" | "no" | "off" => Ok(false),
+
+			_ => Err(AirError::Configuration(format!(
+				"Invalid boolean value '{}' for '{}'",
+
+				Value, Key
+			))),
+		}
+	}
+
+	/// Parse an unsigned 32-bit integer.
+	fn ParseU32(Key:&str, Value:&str) -> Result<u32> {
+		Value.parse::<u32>().map_err(|e| {
+			AirError::Configuration(format!(
+				"Invalid integer value '{}' for '{}': {}",
+
+				Value, Key, e
+			))
+		})
+	}
+
+	/// Parse an unsigned 64-bit integer.
+	fn ParseU64(Key:&str, Value:&str) -> Result<u64> {
+		Value.parse::<u64>().map_err(|e| {
+			AirError::Configuration(format!(
+				"Invalid integer value '{}' for '{}': {}",
+
+				Value, Key, e
+			))
+		})
+	}
+
+	/// Validate and store resource limits.
 	///
-	/// No limit is stored or enforced.
+	/// Each `Some` value replaces the stored cap; `None` leaves the existing
+	/// cap unchanged.
 	///
 	/// # Errors
 	///
@@ -943,10 +1358,13 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationState] Setting resource limits memory={:?}, \
 			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
+
 			CPULimitPercent,
+
 			DiskLimitMb
 		);
 
@@ -989,50 +1407,58 @@ impl Struct {
 			None => {},
 		}
 
-		// Apply limits - this would affect how services operate
-		// For now, just log and return success
-		// In a real implementation, this would:
-		// 1. Store limits in configuration
-		// 2. Monitor resource usage against limits
-		// 3. Throttle or stop services that exceed limits
-		// 4. Alert on limit violations
-		// 5. Implement graceful degradation
+		if let Some(MemoryLimitMb) = MemoryLimitMb {
+			*self.MemoryLimitMb.write().await = Some(MemoryLimitMb);
 
-		match MemoryLimitMb {
-			Some(MemoryLimitMb) => {
-				dev_log!("lifecycle", "Memory limit set: {} MB", MemoryLimitMb);
-			},
-
-			None => {},
+			dev_log!("lifecycle", "Memory limit set: {} MB", MemoryLimitMb);
 		}
 
-		match CPULimitPercent {
-			Some(CPULimitPercent) => {
-				dev_log!("lifecycle", "CPU limit set: {}%", CPULimitPercent);
-			},
+		if let Some(CPULimitPercent) = CPULimitPercent {
+			*self.CPULimitPercent.write().await = Some(CPULimitPercent);
 
-			None => {},
+			dev_log!("lifecycle", "CPU limit set: {}%", CPULimitPercent);
 		}
 
-		match DiskLimitMb {
-			Some(DiskLimitMb) => {
-				dev_log!("lifecycle", "Disk limit set: {} MB", DiskLimitMb);
-			},
+		if let Some(DiskLimitMb) = DiskLimitMb {
+			*self.DiskLimitMb.write().await = Some(DiskLimitMb);
 
-			None => {},
+			dev_log!("lifecycle", "Disk limit set: {} MB", DiskLimitMb);
 		}
 
 		Ok(())
 	}
 
-	/// Check whether resource limits are exceeded.
+	/// Check whether the stored resource caps are exceeded by the last sampled
+	/// resource usage.
 	///
-	/// Always returns `Ok(false)`; no comparison is implemented.
+	/// Returns `Ok(true)` when any stored cap is exceeded and `Ok(false)` when
+	/// all caps are absent or satisfied.
 	pub async fn CheckResourceLimits(&self) -> Result<bool> {
-		let _Resources = self.Resources.read().await;
+		let Resources = self.Resources.read().await.clone();
 
-		// In a real implementation, compare against configured limits
-		// For now, just return false
+		let MemoryLimitMb = *self.MemoryLimitMb.read().await;
+
+		if let Some(Limit) = MemoryLimitMb {
+			if Resources.MemoryUsageMb > Limit as f64 {
+				return Ok(true);
+			}
+		}
+
+		let CPULimitPercent = *self.CPULimitPercent.read().await;
+
+		if let Some(Limit) = CPULimitPercent {
+			if Resources.CPUUsagePercent > Limit {
+				return Ok(true);
+			}
+		}
+
+		let DiskLimitMb = *self.DiskLimitMb.read().await;
+
+		if let Some(Limit) = DiskLimitMb {
+			if Resources.DiskUsageMb > Limit as f64 {
+				return Ok(true);
+			}
+		}
 
 		Ok(false)
 	}

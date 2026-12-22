@@ -33,6 +33,7 @@ use crate::Result;
 /// Return an encoding label from the leading BOM, `ASCII` when all bytes are
 /// ASCII, or `UTF-8` otherwise; `None` for empty content.
 pub fn DetectEncoding(content:&[u8]) -> Option<String> {
+
 	if content.is_empty() {
 		return None;
 	}
@@ -70,6 +71,7 @@ pub fn DetectEncoding(content:&[u8]) -> Option<String> {
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.
 pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			Compositional::Lookup! {
@@ -198,6 +200,7 @@ pub fn DetectMIMEType(file_path:&PathBuf, content:&[u8]) -> String {
 
 /// Guess a MIME type from the first bytes of `content`.
 fn DetectMIMETypeFromContent(content:&[u8]) -> String {
+
 	if content.is_empty() {
 		return "application/octet-stream".to_string();
 	}
@@ -209,12 +212,15 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 	} else if content.starts_with(b"<?xml") {
 		"application/xml".to_string()
 	} else if content.starts_with(b"<!DOCTYPE") || content.starts_with(b"<html")
+
 	{
 		"text/html".to_string()
 	} else if content.starts_with(b"---") {
 		"text/x-yaml".to_string()
 	} else if content.is_ascii()
+
 		&& !content.windows(4).any(|w| w.starts_with(&[0u8]))
+
 	{
 		"text/plain".to_string()
 	} else {
@@ -225,6 +231,7 @@ fn DetectMIMETypeFromContent(content:&[u8]) -> String {
 /// Return a language name from the file extension, or from the shebang when
 /// the path has no extension.
 pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			return Some(Compositional::Lookup! {
@@ -409,6 +416,7 @@ pub fn DetectLanguage(file_path:&PathBuf) -> Option<String> {
 /// Split `content` on characters other than alphanumerics and `_`,
 /// lowercasing each non-empty token.
 pub fn TokenizeContent(content:&str) -> Vec<String> {
+
 	let mut tokens = Vec::new();
 
 	let mut current_token = String::new();
@@ -440,6 +448,7 @@ pub fn TokenizeContent(content:&str) -> Vec<String> {
 
 /// Remove NUL and control characters from `content`.
 pub fn SanitizeContent(content:&str) -> String {
+
 	content.chars().filter(|c| *c != '\0' && !c.is_control()).collect()
 }
 
@@ -449,6 +458,7 @@ pub fn SanitizeContent(content:&str) -> String {
 ///
 /// Returns `AirError::FileSystem` when `content` is not valid UTF-8.
 pub fn ContentToString(content:&[u8]) -> Result<String> {
+
 	String::from_utf8(content.to_vec()).map_err(|e| {
 		crate::AirError::FileSystem(format!("Invalid UTF-8 content: {}", e))
 	})
@@ -457,6 +467,7 @@ pub fn ContentToString(content:&[u8]) -> Result<String> {
 /// Return whether the first 8000 bytes contain more than ten NUL bytes or
 /// have a text-byte ratio below 0.7.
 pub fn IsBinaryContent(content:&[u8]) -> bool {
+
 	let scan_length = content.len().min({
 		let Eliminated:usize = 8000;
 
@@ -481,11 +492,13 @@ pub fn IsBinaryContent(content:&[u8]) -> bool {
 		})
 		.count() as f64
 		/ scan_length as f64)
+
 		< 0.7
 }
 
 /// Count lines with `str::lines`, returning 0 for empty content.
 pub fn GetLineCount(content:&str) -> u32 {
+
 	if content.is_empty() {
 		return 0;
 	}
@@ -498,6 +511,7 @@ pub fn GetCharCount(content:&str) -> usize { content.chars().count() }
 
 /// Keep the first `max_chars` Unicode scalar values of `content`.
 pub fn TruncateContent(content:&str, max_chars:usize) -> String {
+
 	{
 		let Eliminated:Vec<char> = content.chars().take(max_chars).collect();
 

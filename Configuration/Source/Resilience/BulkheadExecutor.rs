@@ -32,6 +32,7 @@ use std::{
 };
 
 use crate::dev_log;
+
 use super::{
 	BulkheadConfig::BulkheadConfig,
 	BulkheadStatistics::Struct as BulkheadStatistics,
@@ -40,6 +41,7 @@ use super::{
 /// Bulkhead semaphore for resource isolation with metrics.
 #[derive(Debug)]
 pub struct BulkheadExecutor {
+
 	/// Bulkhead name used in logs and statistics.
 	name:String,
 
@@ -66,6 +68,7 @@ pub struct BulkheadExecutor {
 }
 
 impl BulkheadExecutor {
+
 	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
 	/// zeroed counters.
 	pub fn new(name:String, config:BulkheadConfig) -> Self {
@@ -138,7 +141,9 @@ impl BulkheadExecutor {
 
 				dev_log!(
 					"resilience",
+
 					"warn: [Bulkhead] Queue full for {}, rejecting request",
+
 					self.name
 				);
 
@@ -151,6 +156,7 @@ impl BulkheadExecutor {
 			// Acquire permit with timeout; hold it until execution finishes
 			let _Permit = match tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
+
 				self.semaphore.acquire(),
 			)
 			.await
@@ -175,7 +181,9 @@ impl BulkheadExecutor {
 
 					dev_log!(
 						"resilience",
+
 						"warn: [Bulkhead] Timeout waiting for permit for {}",
+
 						self.name
 					);
 
@@ -193,6 +201,7 @@ impl BulkheadExecutor {
 			// mutability issues)
 			let execution_result = tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
+
 				f,
 			)
 			.await;
@@ -224,6 +233,7 @@ impl BulkheadExecutor {
 	pub async fn GetLoad(&self) -> (u32, u32) {
 		(
 			self.current_requests.load(Ordering::Acquire),
+
 			self.queue_size.load(Ordering::Acquire),
 		)
 	}
@@ -263,6 +273,7 @@ impl BulkheadExecutor {
 }
 
 impl Clone for BulkheadExecutor {
+
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
 		Self {

@@ -54,6 +54,7 @@ use crate::{
 /// Log file manager holding the rotation policy and the shared current file
 /// path and size.
 pub struct LogManager {
+
 	/// Rotation policy and log directory.
 	Config:LogRotationConfig,
 
@@ -66,6 +67,7 @@ pub struct LogManager {
 }
 
 impl LogManager {
+
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
 	/// # Errors
@@ -103,6 +105,7 @@ impl LogManager {
 	pub fn RecordWrite(&self, bytes:usize) -> Result<()> {
 		if (self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
 			+ bytes as u64)
+
 			>= self.Config.MaxFileSizeBytes
 		{
 			self.Rotate()?;
@@ -158,6 +161,7 @@ impl LogManager {
 		let Source = std::fs::File::open(path).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to open rotated log {}: {}",
+
 				path, e
 			))
 		})?;
@@ -168,9 +172,11 @@ impl LogManager {
 			std::fs::File::create(&TargetPath).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create compressed log {}: {}",
+
 					TargetPath, e
 				))
 			})?,
+
 			flate2::Compression::default(),
 		);
 
@@ -178,6 +184,7 @@ impl LogManager {
 			.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to compress rotated log {}: {}",
+
 					path, e
 				))
 			})?;
@@ -185,6 +192,7 @@ impl LogManager {
 		Encoder.finish().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to finish compressed log {}: {}",
+
 				TargetPath, e
 			))
 		})?;
@@ -192,6 +200,7 @@ impl LogManager {
 		std::fs::remove_file(path).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to remove rotated log {}: {}",
+
 				path, e
 			))
 		})?;

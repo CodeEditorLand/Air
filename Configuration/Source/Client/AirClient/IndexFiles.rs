@@ -26,6 +26,7 @@ use crate::{
 };
 
 impl AirClient {
+
 	/// Indexes files in a directory.
 	///
 	/// `exclude_patterns` and `max_depth` are forwarded to the daemon, which
@@ -84,20 +85,26 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Index files daemon error: {}",
+
 						Message
 					);
 
 					return Err(AirError::Network(format!(
 						"Index files daemon error: {}",
+
 						Message
 					)));
 				}
 
 				dev_log!(
 					"grpc",
+
 					"[AirClient] Files indexed: {} (total size: {} bytes)",
+
 					Response.files_indexed,
+
 					Response.total_size
 				);
 
@@ -110,12 +117,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Index files RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Index files RPC error: {}",
+
 					Status
 				)))
 			},

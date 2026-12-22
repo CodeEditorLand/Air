@@ -19,6 +19,7 @@ use crate::Plugins::PluginDependency::Struct as PluginDependency;
 /// Plugin metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Unique plugin id; alphanumeric, `-` and `_`, at most 100 bytes.
 	pub id:String,
 

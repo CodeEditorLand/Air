@@ -53,6 +53,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{
@@ -66,6 +67,7 @@ use crate::{
 /// Counters from one directory scan.
 #[derive(Debug, Clone)]
 pub struct ScanDirectoryResult {
+
 	/// Number of files accepted for indexing.
 	pub files_found:u32,
 
@@ -81,6 +83,7 @@ pub struct ScanDirectoryResult {
 
 /// What one candidate file's blocking validation decided.
 enum Verdict {
+
 	/// Readable, within size limit and matching patterns, with its size.
 	Indexed(std::path::PathBuf, u64),
 
@@ -114,17 +117,20 @@ pub async fn ScanDirectory(
 
 	_max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
+
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	A!(Guard(
 		directory_path.exists(),
+
 		AirError::FileSystem(format!("Directory does not exist: {}", path))
 	));
 
 	A!(Guard(
 		directory_path.is_dir(),
+
 		AirError::FileSystem(format!("Path is not a directory: {}", path))
 	));
 
@@ -163,6 +169,7 @@ pub async fn ScanDirectory(
 				Ok(entry) => {
 					// Only index regular files (not directories or symlinks)
 					if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false)
+
 					{
 						let file_path = entry.path().to_path_buf();
 
@@ -170,7 +177,9 @@ pub async fn ScanDirectory(
 						if entry.path_is_symlink() {
 							dev_log!(
 								"indexing",
+
 								"[ScanDirectory] Skipping symlink: {}",
+
 								file_path.display()
 							);
 
@@ -190,7 +199,9 @@ pub async fn ScanDirectory(
 				Err(e) => {
 					dev_log!(
 						"indexing",
+
 						"warn: [ScanDirectory] Error walking directory: {}",
+
 						e
 					);
 
@@ -280,9 +291,11 @@ pub async fn ScanDirectory(
 			Verdict::Oversized(Path, Size) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [ScanDirectory] Skipping oversized file: {} ({} \
 					 bytes)",
 					Path.display(),
+
 					Size
 				);
 
@@ -292,6 +305,7 @@ pub async fn ScanDirectory(
 			Verdict::Denied(Path) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [ScanDirectory] Cannot access file (permission \
 					 denied): {}",
 					Path.display()
@@ -312,16 +326,21 @@ pub async fn ScanDirectory(
 
 	dev_log!(
 		"indexing",
+
 		"[ScanDirectory] Directory scan completed: {} files, {} skipped, {} \
 		 errors, {} bytes",
 		files_found,
+
 		files_skipped,
+
 		errors,
+
 		total_size
 	);
 
 	Ok((
 		files_to_scan,
+
 		ScanDirectoryResult { errors, files_found, files_skipped, total_size },
 	))
 }
@@ -338,6 +357,7 @@ pub async fn ScanAndRemoveDeleted(
 
 	directory_path:&Path,
 ) -> Result<u32> {
+
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -393,6 +413,7 @@ pub async fn ScanAndRemoveDeleted(
 /// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
 /// task's join error.
 async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
+
 	tokio::task::spawn_blocking({
 		let path = path.to_path_buf();
 
@@ -400,7 +421,9 @@ async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
 			std::fs::read_dir(&path).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Cannot read directory {}: {}",
+
 					path.display(),
+
 					e
 				))
 			})?;
@@ -414,6 +437,7 @@ async fn CheckDirectoryPermissions(path:&Path) -> Result<()> {
 /// Return whether the file name matches any pattern, or `true` when
 /// `patterns` is empty.
 pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
+
 	if patterns.is_empty() {
 		return true;
 	}
@@ -432,6 +456,7 @@ pub fn MatchesPatterns(file_path:&std::path::Path, patterns:&[String]) -> bool {
 /// Match `filename` against `pattern`: a `*.ext` pattern checks
 /// `ends_with(ext)`, any other pattern checks equality.
 pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
+
 	if pattern.starts_with("*.") {
 		filename.ends_with(&pattern[2..])
 	} else {
@@ -442,6 +467,7 @@ pub fn MatchesPattern(filename:&str, pattern:&str) -> bool {
 /// Return the default exclude-name list from `Common::Probe::Ignore::Scan`;
 /// `ScanDirectory` does not consult it.
 pub fn GetDefaultExcludePatterns() -> Vec<String> {
+
 	Common::Probe::Ignore::Scan
 		.iter()
 		.map(|pattern| (*pattern).to_string())
@@ -463,6 +489,7 @@ pub async fn ScanDirectoriesParallel(
 
 	max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
+
 	let semaphore = Arc::new(Semaphore::new(max_parallel));
 
 	let mut all_files = Vec::new();
@@ -493,8 +520,11 @@ pub async fn ScanDirectoriesParallel(
 
 			ScanDirectory(
 				&directory,
+
 				patterns_clone,
+
 				&config_clone,
+
 				max_parallel,
 			)
 			.await
@@ -519,7 +549,9 @@ pub async fn ScanDirectoriesParallel(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
+
 					"error: [ScanDirectory] Parallel scan failed: {}",
+
 					e
 				);
 
@@ -529,7 +561,9 @@ pub async fn ScanDirectoriesParallel(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"error: [ScanDirectory] Parallel task panicked: {}",
+
 					e
 				);
 
@@ -553,11 +587,13 @@ pub async fn GetDirectoryStatistics(
 
 	max_depth:Option<usize>,
 ) -> Result<DirectoryStatistics> {
+
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	A!(Guard(
 		directory_path.exists() && directory_path.is_dir(),
+
 		AirError::FileSystem(format!("Invalid directory: {}", path))
 	));
 
@@ -601,6 +637,7 @@ pub async fn GetDirectoryStatistics(
 					Ok(metadata) => {
 						TotalSize.fetch_add(
 							metadata.len(),
+
 							std::sync::atomic::Ordering::Relaxed,
 						);
 					},
@@ -617,6 +654,7 @@ pub async fn GetDirectoryStatistics(
 					.path()
 					.components()
 					.any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+
 			{
 				HiddenCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 			}
@@ -641,6 +679,7 @@ pub async fn GetDirectoryStatistics(
 /// Counts from one directory walk.
 #[derive(Debug, Clone)]
 pub struct DirectoryStatistics {
+
 	/// Number of regular files encountered.
 	pub file_count:u64,
 

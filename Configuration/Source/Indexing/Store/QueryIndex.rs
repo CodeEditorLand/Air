@@ -54,6 +54,7 @@ pub const MaxSearchResultsDefault:u32 = 100;
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct SearchQuery {
+
 	/// Search text
 	pub query:String,
 
@@ -79,6 +80,7 @@ pub struct SearchQuery {
 /// How the query text is matched against files.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SearchMode {
+
 	/// Literal text search
 	Literal,
 
@@ -95,6 +97,7 @@ pub enum SearchMode {
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct SearchResult {
+
 	/// File path
 	pub path:String,
 
@@ -114,6 +117,7 @@ pub struct SearchResult {
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
 pub struct SearchMatch {
+
 	/// Line number (1-indexed)
 	pub line_number:u32,
 
@@ -136,6 +140,7 @@ pub struct SearchMatch {
 /// One page of ranked search results and the total count.
 #[derive(Debug, Clone)]
 pub struct PaginatedSearchResults {
+
 	/// Current page of results
 	pub results:Vec<SearchResult>,
 
@@ -153,6 +158,7 @@ pub struct PaginatedSearchResults {
 }
 
 impl IntoIterator for PaginatedSearchResults {
+
 	type Item = SearchResult;
 
 	type IntoIter = std::vec::IntoIter<SearchResult>;
@@ -161,6 +167,7 @@ impl IntoIterator for PaginatedSearchResults {
 }
 
 impl<'a> IntoIterator for &'a PaginatedSearchResults {
+
 	type Item = &'a SearchResult;
 
 	type IntoIter = std::slice::Iter<'a, SearchResult>;
@@ -184,10 +191,14 @@ pub async fn QueryIndexSearch(
 
 	language_filter:Option<String>,
 ) -> Result<PaginatedSearchResults> {
+
 	dev_log!(
 		"indexing",
+
 		"[QueryIndex] Searching for: '{}' (mode: {:?})",
+
 		query.query,
+
 		query.mode
 	);
 
@@ -212,11 +223,17 @@ pub async fn QueryIndexSearch(
 		SearchMode::Literal => {
 			QueryIndexLiteral(
 				&sanitized_query,
+
 				case_sensitive,
+
 				whole_word,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -227,9 +244,13 @@ pub async fn QueryIndexSearch(
 				Some(regex) => {
 					QueryIndexRegex(
 						regex,
+
 						path_filter.as_deref(),
+
 						language_filter.as_deref(),
+
 						index,
+
 						&mut all_results,
 					)
 					.await;
@@ -241,9 +262,13 @@ pub async fn QueryIndexSearch(
 						Ok(regex) => {
 							QueryIndexRegex(
 								&regex,
+
 								path_filter.as_deref(),
+
 								language_filter.as_deref(),
+
 								index,
+
 								&mut all_results,
 							)
 							.await;
@@ -258,10 +283,15 @@ pub async fn QueryIndexSearch(
 		SearchMode::Fuzzy => {
 			QueryIndexFuzzy(
 				&sanitized_query,
+
 				case_sensitive,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -270,10 +300,15 @@ pub async fn QueryIndexSearch(
 		SearchMode::Exact => {
 			QueryIndexExact(
 				&sanitized_query,
+
 				case_sensitive,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -305,9 +340,13 @@ pub async fn QueryIndexSearch(
 
 	dev_log!(
 		"indexing",
+
 		"[QueryIndex] Search completed: {} total results, page {} of {}",
+
 		total_count,
+
 		page + 1,
+
 		total_pages
 	);
 
@@ -327,6 +366,7 @@ pub async fn QueryIndexSearch(
 /// Returns `AirError::Validation` when the sanitized query is longer than
 /// 1000 bytes.
 pub fn SanitizeSearchQuery(query:&str) -> Result<String> {
+
 	// Remove null bytes and control characters
 	let sanitized:String =
 		query.chars().filter(|c| *c != '\0' && !c.is_control()).collect();
@@ -359,6 +399,7 @@ async fn QueryIndexLiteral(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	let search_query =
 		if case_sensitive { query.to_string() } else { query.to_lowercase() };
 
@@ -370,15 +411,22 @@ async fn QueryIndexLiteral(
 					Some(metadata) => {
 						if MatchesFilters(
 							file_path,
+
 							metadata,
+
 							path_filter,
+
 							language_filter,
 						) {
 							match FindMatchesInFile(
 								file_path,
+
 								&search_query,
+
 								case_sensitive,
+
 								whole_word,
+
 								index,
 							)
 							.await
@@ -425,6 +473,7 @@ async fn QueryIndexLiteral(
 
 		if name_to_search.contains(&search_query) {
 			if MatchesFilters(file_path, metadata, path_filter, language_filter)
+
 			{
 				// Filename match has lower relevance than content match
 				results.push(SearchResult {
@@ -451,6 +500,7 @@ async fn QueryIndexRegex(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	for (file_path, metadata) in &index.files {
 		if results.len() >= 1000 {
 			break;
@@ -497,6 +547,7 @@ async fn QueryIndexFuzzy(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	let query_lower = query.to_lowercase();
 
 	for (file_path, metadata) in &index.files {
@@ -550,6 +601,7 @@ async fn QueryIndexExact(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	for (file_path, metadata) in &index.files {
 		if results.len() >= 1000 {
 			break;
@@ -594,6 +646,7 @@ async fn FindMatchesInFile(
 
 	index:&FileIndex,
 ) -> Result<SearchResult> {
+
 	let content = tokio::fs::read_to_string(file_path).await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to read file: {}", e))
 	})?;
@@ -626,6 +679,7 @@ fn FindMatchesWithContext(
 
 	whole_word:bool,
 ) -> Vec<SearchMatch> {
+
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -683,6 +737,7 @@ fn FindMatchesWithContext(
 
 /// Find whole word match with word boundary detection
 fn FindWholeWordMatch(line:&str, word:&str) -> Option<usize> {
+
 	let mut start = 0;
 
 	while let Some(pos) = line[start..].find(word) {
@@ -704,6 +759,7 @@ fn FindWholeWordMatch(line:&str, word:&str) -> Option<usize> {
 					.chars()
 					.nth(match_end)
 					.map_or(true, |c| !c.is_alphanumeric() && c != '_'))
+
 		{
 			return Some(actual_pos);
 		}
@@ -716,6 +772,7 @@ fn FindWholeWordMatch(line:&str, word:&str) -> Option<usize> {
 
 /// Find regex matches in content
 fn FindRegexMatches(content:&str, regex:&Regex) -> Vec<SearchMatch> {
+
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -749,6 +806,7 @@ fn FindFuzzyMatches(
 
 	max_distance:usize,
 ) -> Vec<SearchMatch> {
+
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -763,6 +821,7 @@ fn FindFuzzyMatches(
 				// Check if the match is within the MaxDistance threshold
 				let distance = CalculateLevenshteinDistance(
 					&line_to_search[pos..pos.saturating_add(query.len())],
+
 					query,
 				);
 
@@ -787,11 +846,13 @@ fn FindFuzzyMatches(
 
 /// Find exact matches (word boundary and case-sensitive)
 fn FindExactMatches(content:&str, query:&str) -> Vec<SearchMatch> {
+
 	FindMatchesWithContext(content, query, true, true)
 }
 
 /// Calculate Levenshtein distance between two strings
 fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
+
 	let s1_chars:Vec<char> = s1.chars().collect();
 
 	let s2_chars:Vec<char> = s2.chars().collect();
@@ -829,6 +890,7 @@ fn CalculateLevenshteinDistance(s1:&str, s2:&str) -> usize {
 
 /// Calculate relevance score for search results
 fn CalculateRelevance(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
+
 	let match_count = matches.len();
 
 	// Base relevance: ratio of matching lines to total lines
@@ -864,6 +926,7 @@ pub fn MatchesFilters(
 
 	language_filter:Option<&str>,
 ) -> bool {
+
 	// Check path filter
 	match path_filter {
 		Some(search_path) => {

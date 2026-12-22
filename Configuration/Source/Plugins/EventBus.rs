@@ -25,7 +25,9 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{Result, dev_log};
@@ -33,6 +35,7 @@ use crate::{Result, dev_log};
 /// Events published through the bus during the plugin lifecycle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum PluginEvent {
+
 	/// A plugin finished loading (`plugin_id`).
 	Loaded { plugin_id:String },
 
@@ -58,6 +61,7 @@ pub enum PluginEvent {
 /// Async handler trait for plugin events.
 #[async_trait]
 pub trait PluginEventHandler: Send + Sync {
+
 	/// Handle one emitted `event`; an `Err` is logged by `Emit` and does not
 	/// stop delivery.
 	async fn Event(&self, event:&PluginEvent) -> Result<()>;
@@ -65,11 +69,13 @@ pub trait PluginEventHandler: Send + Sync {
 
 /// Fan-out event bus: each `Emit` delivers to all registered handlers.
 pub struct PluginEventBus {
+
 	/// Registered handlers, awaited in order by `Emit`.
 	handlers:Arc<RwLock<Vec<Box<dyn PluginEventHandler>>>>,
 }
 
 impl PluginEventBus {
+
 	/// Create a bus with no registered handlers.
 	pub fn new() -> Self { Self { handlers:Arc::new(RwLock::new(vec![])) } }
 
@@ -88,7 +94,9 @@ impl PluginEventBus {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
+
 						"error: [PluginEventBus] Event handler error: {}",
+
 						Error
 					);
 				},
@@ -100,5 +108,6 @@ impl PluginEventBus {
 }
 
 impl Default for PluginEventBus {
+
 	fn default() -> Self { Self::new() }
 }

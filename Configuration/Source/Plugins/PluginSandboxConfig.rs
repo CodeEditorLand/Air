@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 /// Sandbox configuration for a plugin; the host, not this struct, enforces it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginSandboxConfig {
+
 	/// Whether the sandbox is enabled for the plugin; default `true`.
 	pub enabled:bool,
 
@@ -44,6 +45,7 @@ pub struct PluginSandboxConfig {
 }
 
 impl Default for PluginSandboxConfig {
+
 	/// Return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network
 	/// or filesystem, no allowed paths.
 	fn default() -> Self {

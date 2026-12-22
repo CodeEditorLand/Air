@@ -18,6 +18,7 @@ use crate::{
 };
 
 impl AirServiceProvider {
+
 	/// Fetches the daemon's runtime status snapshot.
 	///
 	/// # Errors
@@ -28,7 +29,9 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] GetStatus (request_id: {})",
+
 			RequestID
 		);
 

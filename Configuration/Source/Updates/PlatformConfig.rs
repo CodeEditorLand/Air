@@ -14,6 +14,7 @@ use super::PackageFormat::PackageFormat;
 /// Platform-specific update configuration.
 #[derive(Debug, Clone)]
 pub(super) struct PlatformConfig {
+
 	/// Operating system name (`windows`, `macos`, `linux` or `unknown`).
 	pub(super) platform:String,
 

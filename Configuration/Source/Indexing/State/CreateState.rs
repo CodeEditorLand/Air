@@ -32,10 +32,12 @@
 //!   `symbol_index`.
 
 use std::{collections::HashMap, path::PathBuf};
+
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 
 use serde::{Deserialize, Serialize};
+
 use sha2::{Digest, Sha256};
 
 use crate::{AirError, Result};
@@ -47,6 +49,7 @@ pub const MaxFileSizeBytes:u64 = 100 * 1024 * 1024;
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SymbolInfo {
+
 	/// Symbol name (function, class, variable, etc.).
 	pub name:String,
 
@@ -66,6 +69,7 @@ pub struct SymbolInfo {
 /// Symbol kind using the VS Code `SymbolKind` numbering 0-25.
 #[derive(Debug, Clone, Serialize, Deserialize, Hash, Eq, PartialEq)]
 pub enum SymbolKind {
+
 	/// File symbol kind (0).
 	File = 0,
 
@@ -148,6 +152,7 @@ pub enum SymbolKind {
 /// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SymbolLocation {
+
 	/// File containing the symbol.
 	pub file_path:PathBuf,
 
@@ -161,6 +166,7 @@ pub struct SymbolLocation {
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileMetadata {
+
 	/// File path.
 	pub path:PathBuf,
 
@@ -201,6 +207,7 @@ pub struct FileMetadata {
 /// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileIndex {
+
 	/// Indexed files with complete metadata.
 	pub files:HashMap<PathBuf, FileMetadata>,
 
@@ -228,6 +235,7 @@ pub struct FileIndex {
 /// Create a new empty index with a generated version, current update time
 /// and an empty checksum.
 pub fn CreateNewIndex() -> FileIndex {
+
 	FileIndex {
 		content_index:HashMap::new(),
 
@@ -247,6 +255,7 @@ pub fn CreateNewIndex() -> FileIndex {
 
 /// Return `{CARGO_PKG_VERSION}-{unix seconds}`.
 pub fn GenerateIndexVersion() -> String {
+
 	format!("{}-{}", env!("CARGO_PKG_VERSION"), chrono::Utc::now().timestamp())
 }
 
@@ -257,11 +266,16 @@ pub fn GenerateIndexVersion() -> String {
 ///
 /// Never returns `Err`; the `Result` matches the store call surface.
 pub fn CalculateIndexChecksum(index:&FileIndex) -> Result<String> {
+
 	let checksum_input = format!(
 		"{}:{}:{}:{}",
+
 		index.files.len(),
+
 		index.content_index.len(),
+
 		index.symbol_index.len(),
+
 		index.last_updated.timestamp()
 	);
 
@@ -299,6 +313,7 @@ pub fn CreateFileMetadata(
 
 	symbol_count:u32,
 ) -> FileMetadata {
+
 	FileMetadata {
 		checksum,
 
@@ -338,6 +353,7 @@ pub fn CreateSymbolInfo(
 
 	full_path:String,
 ) -> SymbolInfo {
+
 	SymbolInfo { column, full_path, kind, line, name }
 }
 
@@ -349,6 +365,7 @@ pub fn CreateSymbolLocation(
 
 	symbol:SymbolInfo,
 ) -> SymbolLocation {
+
 	SymbolLocation { file_path, line, symbol }
 }
 
@@ -356,6 +373,7 @@ pub fn CreateSymbolLocation(
 /// file on Unix.
 #[cfg(unix)]
 pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
+
 	let mode = metadata.permissions().mode();
 
 	let mut perms = String::new();
@@ -389,6 +407,7 @@ pub fn GetPermissionsString(metadata:&std::fs::Metadata) -> String {
 /// Return `--------` on non-Unix systems.
 #[cfg(not(unix))]
 pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
+
 	"--------".to_string()
 }
 
@@ -398,9 +417,11 @@ pub fn GetPermissionsString(_metadata:&std::fs::Metadata) -> String {
 ///
 /// Returns `AirError::FileSystem` when `size` exceeds `MaxFileSizeBytes`.
 pub fn ValidateFileSize(size:u64) -> Result<()> {
+
 	if size > MaxFileSizeBytes {
 		return Err(AirError::FileSystem(format!(
 			"File size {} exceeds maximum allowed size of {} bytes",
+
 			size, MaxFileSizeBytes
 		)));
 	}
@@ -415,6 +436,7 @@ pub fn ValidateFileSize(size:u64) -> Result<()> {
 ///
 /// Returns `AirError::Internal` when either count exceeds its limit.
 pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
+
 	const MaxIndexedFiles:usize = 1_000_000;
 
 	const MaxSymbols:usize = 10_000_000;
@@ -422,7 +444,9 @@ pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
 	if index.files.len() > MaxIndexedFiles {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum file count: {} > {}",
+
 			index.files.len(),
+
 			MaxIndexedFiles
 		)));
 	}
@@ -433,6 +457,7 @@ pub fn ValidateIndexSize(index:&FileIndex) -> Result<()> {
 	if total_symbols > MaxSymbols {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum symbol count: {} > {}",
+
 			total_symbols, MaxSymbols
 		)));
 	}

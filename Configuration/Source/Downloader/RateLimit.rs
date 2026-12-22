@@ -32,6 +32,7 @@ use crate::Result;
 /// to share across concurrent download tasks.
 #[derive(Debug)]
 pub struct TokenBucket {
+
 	/// Available tokens (bytes).
 	tokens:f64,
 
@@ -46,6 +47,7 @@ pub struct TokenBucket {
 }
 
 impl TokenBucket {
+
 	/// Create a bucket with `bytes_per_sec` sustained throughput and
 	/// a burst buffer of `capacity_factor` seconds' worth of tokens.
 	pub fn new(bytes_per_sec:u64, capacity_factor:f64) -> Self {

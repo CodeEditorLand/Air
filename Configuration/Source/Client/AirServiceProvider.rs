@@ -81,11 +81,13 @@ use crate::{
 /// `Arc` so consumers can share one channel across the application.
 #[derive(Debug, Clone)]
 pub struct AirServiceProvider {
+
 	/// Shared underlying gRPC client.
 	client:Arc<AirClient>,
 }
 
 impl AirServiceProvider {
+
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// provider.
 	///
@@ -97,12 +99,15 @@ impl AirServiceProvider {
 	pub async fn new(address:String) -> Result<Self, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] Creating AirServiceProvider at: {}",
+
 			address
 		);
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] AirServiceProvider created successfully"
 		);
 
@@ -125,6 +130,7 @@ impl AirServiceProvider {
 	pub fn FromClient(Client:Arc<AirClient>) -> Self {
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] Creating AirServiceProvider from existing \
 			 client"
 		);

@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Bulkhead configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BulkheadConfig {
+
 	/// Maximum concurrent requests; default 10.
 	pub max_concurrent:usize,
 
@@ -30,6 +31,7 @@ pub struct BulkheadConfig {
 }
 
 impl Default for BulkheadConfig {
+
 	/// Return the default bulkhead limits: 10 concurrent, 100 queued, 30 s.
 	fn default() -> Self {
 		Self { max_concurrent:10, max_queue:100, timeout_secs:30 }

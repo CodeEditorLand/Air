@@ -25,6 +25,7 @@ use crate::Plugins::{
 
 /// Plugin registry entry.
 pub struct Struct {
+
 	/// Shared plugin instance.
 	pub plugin:Arc<Box<dyn Plugin>>,
 

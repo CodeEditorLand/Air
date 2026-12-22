@@ -17,6 +17,7 @@ use serde::{Deserialize, Serialize};
 /// Per-service request counts and latency measurements.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Service name.
 	pub name:String,
 

@@ -13,11 +13,13 @@
 //!   the `modified` stamp is carried as an opaque string.
 
 use serde::{Deserialize, Serialize};
+
 use serde_json;
 
 /// One configuration key/value read result.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Configuration key, when present.
 	pub key:Option<String>,
 

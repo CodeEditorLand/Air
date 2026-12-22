@@ -25,6 +25,7 @@ use crate::dev_log;
 /// Time of the last accepted sample and the window checked by `validate`.
 #[derive(Debug)]
 pub(crate) struct AggregationValidator {
+
 	/// Time of the last accepted sample.
 	pub(crate) last_timestamp:Instant,
 
@@ -33,6 +34,7 @@ pub(crate) struct AggregationValidator {
 }
 
 impl AggregationValidator {
+
 	/// Create a validator whose window is `validation_window_secs` seconds
 	/// and whose `last_timestamp` is now.
 	pub(crate) fn new(validation_window_secs:u64) -> Self {
@@ -51,6 +53,7 @@ impl AggregationValidator {
 		if now.duration_since(self.last_timestamp) > self.validation_window {
 			dev_log!(
 				"metrics",
+
 				"warn: [Metrics] Aggregation outside validation window, \
 				 resetting"
 			);

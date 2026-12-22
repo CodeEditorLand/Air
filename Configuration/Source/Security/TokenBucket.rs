@@ -24,6 +24,7 @@
 /// Rate limit bucket using the token bucket algorithm.
 #[derive(Debug, Clone)]
 pub(crate) struct TokenBucket {
+
 	/// Tokens currently available for consumption.
 	pub(crate) tokens:f64,
 
@@ -38,6 +39,7 @@ pub(crate) struct TokenBucket {
 }
 
 impl TokenBucket {
+
 	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
 	/// second.
 	pub(crate) fn new(capacity:f64, refill_rate:f64) -> Self {

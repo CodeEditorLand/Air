@@ -73,6 +73,7 @@ mod Test {
 	fn test_path_expansion() {
 		assert_eq!(
 			ConfigurationManager::Struct::ExpandPath("~/test").unwrap(),
+
 			dirs::home_dir()
 				.expect("Cannot determine home directory")
 				.join("test")
@@ -80,6 +81,7 @@ mod Test {
 
 		assert_eq!(
 			ConfigurationManager::Struct::ExpandPath("/tmp/test").unwrap(),
+
 			PathBuf::from("/tmp/test")
 		);
 	}
@@ -164,6 +166,7 @@ mod Test {
 
 		assert_eq!(
 			hash1,
+
 			ConfigurationManager::Struct::ComputeHash(&config).unwrap()
 		);
 
@@ -173,6 +176,7 @@ mod Test {
 
 		assert_ne!(
 			hash1,
+
 			ConfigurationManager::Struct::ComputeHash(&modified).unwrap()
 		);
 	}

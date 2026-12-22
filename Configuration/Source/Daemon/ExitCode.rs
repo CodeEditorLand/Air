@@ -15,6 +15,7 @@
 /// Exit codes for daemon operations.
 #[derive(Debug, Clone)]
 pub enum ExitCode {
+
 	/// The operation succeeded.
 	Success = 0,
 
@@ -50,5 +51,6 @@ pub enum ExitCode {
 }
 
 impl From<ExitCode> for i32 {
+
 	fn from(code:ExitCode) -> i32 { code as i32 }
 }

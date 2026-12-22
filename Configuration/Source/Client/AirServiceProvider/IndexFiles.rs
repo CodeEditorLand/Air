@@ -20,6 +20,7 @@ use crate::{
 };
 
 impl AirServiceProvider {
+
 	/// Indexes files under `path`. `patterns` includes globs to match;
 	/// `exclude_patterns` filters those out. `max_depth` is forwarded to the
 	/// daemon, which currently ignores it and `exclude_patterns`.
@@ -42,8 +43,11 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] IndexFiles (request_id: {}, path: {})",
+
 			RequestID,
+
 			path
 		);
 

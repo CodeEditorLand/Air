@@ -28,6 +28,7 @@ use crate::{
 };
 
 impl AirClient {
+
 	/// Downloads an update package.
 	///
 	/// # Arguments
@@ -83,7 +84,9 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
+
 						"[AirClient] Update downloaded successfully to: {}",
+
 						Response.file_path
 					);
 
@@ -95,7 +98,9 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Update download failed: {}",
+
 						Response.error
 					);
 
@@ -106,12 +111,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Download update RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download update RPC error: {}",
+
 					Status
 				)))
 			},

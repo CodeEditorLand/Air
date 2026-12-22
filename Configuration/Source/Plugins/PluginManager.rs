@@ -64,8 +64,11 @@
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{
@@ -91,6 +94,7 @@ use crate::{
 /// Main plugin manager: registry, lifecycle transitions, validation and
 /// message routing.
 pub struct PluginManager {
+
 	/// Registered plugins keyed by plugin id.
 	plugins:Arc<BBTreeMap<String, PluginRegistry>>,
 
@@ -111,6 +115,7 @@ pub struct PluginManager {
 }
 
 impl PluginManager {
+
 	/// Create a manager for `AirVersion` with sandbox enabled and timeouts of
 	/// 30 s startup and 60 s operation.
 	pub fn new(AirVersion:String) -> Self {
@@ -165,7 +170,9 @@ impl PluginManager {
 	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Discovering plugins in directory: {}",
+
 			directory
 		);
 
@@ -181,13 +188,16 @@ impl PluginManager {
 	pub async fn LoadFromManifest(&self, path:&str) -> Result<String> {
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Loading plugin from manifest: {}",
+
 			path
 		);
 
 		let Text = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read plugin manifest {}: {}",
+
 				path, e
 			))
 		})?;
@@ -196,6 +206,7 @@ impl PluginManager {
 			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
 				AirError::Serialization(format!(
 					"Invalid plugin manifest {}: {}",
+
 					path, e
 				))
 			})?;
@@ -205,6 +216,7 @@ impl PluginManager {
 		if plugin_id.is_empty() {
 			return Err(AirError::Plugin(format!(
 				"Plugin manifest {} has an empty id",
+
 				path
 			)));
 		}
@@ -225,8 +237,11 @@ impl PluginManager {
 
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Registering plugin: {} v{}",
+
 			metadata.name,
+
 			metadata.version
 		);
 
@@ -260,14 +275,18 @@ impl PluginManager {
 			.map_err(|_| {
 				AirError::Plugin(format!(
 					"Plugin {} load timeout after {:?}",
+
 					metadata.name, self.StartupTimeout
 				))
 			})?
 			.map_err(|e| {
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Failed to load plugin {}: {}",
+
 					metadata.name,
+
 					e
 				);
 
@@ -277,6 +296,7 @@ impl PluginManager {
 		// Register in map
 		let _ = self.plugins.insert(
 			metadata.id.clone(),
+
 			PluginRegistry {
 				LoadedAt:Some(Utc::now()),
 				StartedAt:None,
@@ -289,7 +309,9 @@ impl PluginManager {
 
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Plugin registered: {}",
+
 			metadata.name
 		);
 
@@ -323,6 +345,7 @@ impl PluginManager {
 			.id
 			.chars()
 			.all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+
 		{
 			return Err(crate::AirError::Plugin(
 				"Plugin ID contains invalid characters".to_string(),
@@ -367,6 +390,7 @@ impl PluginManager {
 				PluginPermission::Filesystem { write, .. } if *write => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Plugin {} requests filesystem \
 						 write access",
 						plugin.metadata().id
@@ -376,6 +400,7 @@ impl PluginManager {
 				PluginPermission::Network { .. } => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Plugin {} requests network \
 						 access",
 						plugin.metadata().id
@@ -402,8 +427,10 @@ impl PluginManager {
 	) -> Result<()> {
 		A!(Guard(
 			self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion),
+
 			AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
+
 				metadata.MinAirVersion, self.AirVersion
 			))
 		));
@@ -412,6 +439,7 @@ impl PluginManager {
 			Some(max_version) => {
 				A!(Guard(
 					self.VersionSatisfies(max_version, &self.AirVersion),
+
 					AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
 						 supported: {}",
@@ -448,6 +476,7 @@ impl PluginManager {
 			.capabilities
 			.iter()
 			.find_map(|Capability| Capability.strip_prefix("api:"))
+
 		{
 			Some(Version) => {
 				APIVersion::parse(Version).map_err(|e| {
@@ -471,11 +500,17 @@ impl PluginManager {
 				"Plugin {} targets API version {}.{}.{}, incompatible with \
 				 host API {}.{}.{}",
 				Metadata.id,
+
 				PluginAPI.major,
+
 				PluginAPI.minor,
+
 				PluginAPI.patch,
+
 				Current.major,
+
 				Current.minor,
+
 				Current.patch
 			)));
 		}
@@ -502,12 +537,14 @@ impl PluginManager {
 					.read(&dep.PluginID, |_, registry| {
 						(
 							registry.plugin.metadata().version.clone(),
+
 							registry.state,
 						)
 					})
 					.ok_or_else(|| {
 						AirError::Plugin(format!(
 							"Required dependency not found: {}",
+
 							dep.PluginID
 						))
 					})?;
@@ -516,6 +553,7 @@ impl PluginManager {
 
 				A!(Guard(
 					self.VersionSatisfies(DepVersion, &dep.MinVersion),
+
 					AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \
 						 requirement {}",
@@ -527,6 +565,7 @@ impl PluginManager {
 					Some(MaxVersion) => {
 						A!(Guard(
 							self.VersionSatisfies(MaxVersion, DepVersion),
+
 							AirError::Plugin(format!(
 								"Dependency {} version {} exceeds maximum \
 								 requirement {}",
@@ -543,6 +582,7 @@ impl PluginManager {
 				{
 					return Err(AirError::Plugin(format!(
 						"Dependency {} is not ready (state: {:?})",
+
 						dep.PluginID, DepPlugin.1
 					)));
 				}
@@ -566,7 +606,9 @@ impl PluginManager {
 			.read(PluginID, |_, registry| {
 				(
 					registry.state,
+
 					registry.sandbox.enabled,
+
 					registry.plugin.clone(),
 				)
 			})
@@ -577,7 +619,9 @@ impl PluginManager {
 		if CurrentState == PluginState::Running {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Plugin {} already running",
+
 				PluginID
 			);
 
@@ -592,7 +636,9 @@ impl PluginManager {
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Starting plugin {} in sandbox mode",
+
 				PluginID
 			);
 		}
@@ -610,7 +656,9 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin started: {}",
+
 					PluginID
 				);
 
@@ -626,8 +674,11 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin start failed: {}: {}",
+
 					PluginID,
+
 					e
 				);
 
@@ -640,18 +691,22 @@ impl PluginManager {
 
 					registry.error = Some(format!(
 						"Startup timeout after {:?}",
+
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin start timeout: {}",
+
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} startup timeout",
+
 					PluginID
 				)))
 			},
@@ -679,7 +734,9 @@ impl PluginManager {
 		if CurrentState != PluginState::Running {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Plugin {} not running",
+
 				PluginID
 			);
 
@@ -701,7 +758,9 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin stopped: {}",
+
 					PluginID
 				);
 
@@ -717,8 +776,11 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin stop failed: {}: {}",
+
 					PluginID,
+
 					e
 				);
 
@@ -731,18 +793,22 @@ impl PluginManager {
 
 					registry.error = Some(format!(
 						"Stop timeout after {:?}",
+
 						self.OperationTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin stop timeout: {}",
+
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} stop timeout",
+
 					PluginID
 				)))
 			},
@@ -762,7 +828,9 @@ impl PluginManager {
 
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Starting {} plugins",
+
 			PluginIDs.len()
 		);
 
@@ -771,8 +839,11 @@ impl PluginManager {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Failed to start plugin {}: {}",
+
 						PluginID,
+
 						e
 					);
 				},
@@ -797,7 +868,9 @@ impl PluginManager {
 
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Stopping {} plugins",
+
 			PluginIDs.len()
 		);
 
@@ -807,8 +880,11 @@ impl PluginManager {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Failed to stop plugin {}: {}",
+
 						plugin_id,
+
 						e
 					);
 				},
@@ -841,7 +917,9 @@ impl PluginManager {
 		if CurrentState != PluginState::Unloaded {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Plugin {} already loaded",
+
 				plugin_id
 			);
 
@@ -860,7 +938,9 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin loaded: {}",
+
 					plugin_id
 				);
 
@@ -876,8 +956,11 @@ impl PluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin load failed: {}: {}",
+
 					plugin_id,
+
 					e
 				);
 
@@ -890,18 +973,22 @@ impl PluginManager {
 
 					registry.error = Some(format!(
 						"Load timeout after {:?}",
+
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin load timeout: {}",
+
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} load timeout",
+
 					plugin_id
 				)))
 			},
@@ -935,7 +1022,9 @@ impl PluginManager {
 			Ok(Ok(())) => {
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin unloaded: {}",
+
 					plugin_id
 				);
 
@@ -946,8 +1035,11 @@ impl PluginManager {
 				// Plugin is removed from registry even if unload fails
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin unload error: {}: {}",
+
 					plugin_id,
+
 					e
 				);
 
@@ -958,12 +1050,15 @@ impl PluginManager {
 				// Plugin is removed from registry even if timeout occurs
 				dev_log!(
 					"extensions",
+
 					"warn: [PluginManager] Plugin unload timeout: {}",
+
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} unload timeout",
+
 					plugin_id
 				)))
 			},
@@ -992,13 +1087,16 @@ impl PluginManager {
 			.read(&message.to, |_, registry| {
 				(
 					registry.state,
+
 					registry.plugin.clone(),
+
 					registry.plugin.metadata().clone(),
 				)
 			})
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Target plugin not found: {}",
+
 					message.to
 				))
 			})?;
@@ -1006,6 +1104,7 @@ impl PluginManager {
 		if TargetState != PluginState::Running {
 			return Err(AirError::Plugin(format!(
 				"Target plugin not running: {} (state: {:?})",
+
 				message.to, TargetState
 			)));
 		}
@@ -1019,17 +1118,21 @@ impl PluginManager {
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Sender plugin not found: {}",
+
 					message.from
 				))
 			})?;
 
 		if !self.CheckInterPluginPermission(
 			&SenderMetadata,
+
 			&TargetMetadata,
+
 			&message,
 		) {
 			return Err(AirError::Plugin(format!(
 				"Permission denied: {} cannot send to {}",
+
 				message.from, message.to
 			)));
 		}
@@ -1037,6 +1140,7 @@ impl PluginManager {
 		// Send message with timeout
 		let SendResult = tokio::time::timeout(
 			self.OperationTimeout,
+
 			plugin.Message(&message.from, &message),
 		)
 		.await;
@@ -1044,6 +1148,7 @@ impl PluginManager {
 		SendResult.map_err(|_| {
 			AirError::Plugin(format!(
 				"Message send timeout: {} -> {}",
+
 				message.from, message.to
 			))
 		})?
@@ -1169,6 +1274,7 @@ impl PluginManager {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"Version compatibility error: {}",
+
 					e
 				));
 			},
@@ -1181,6 +1287,7 @@ impl PluginManager {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"API version compatibility error: {}",
+
 					e
 				));
 			},
@@ -1239,8 +1346,11 @@ impl PluginManager {
 		for plugin_id in &PluginIDs {
 			self.VisitPluginForLoadOrder(
 				plugin_id,
+
 				&mut visited,
+
 				&mut order,
+
 				&self.plugins,
 			)?;
 		}
@@ -1304,6 +1414,7 @@ impl PluginManager {
 		for (i, required_part) in RequiredParts.iter().enumerate() {
 			match (
 				ActualParts.get(i).unwrap_or(&"0").parse::<u32>(),
+
 				required_part.parse::<u32>(),
 			) {
 				(Ok(a), Ok(r)) => {
