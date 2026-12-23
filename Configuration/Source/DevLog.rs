@@ -13,6 +13,8 @@
 //! - `MUST` honour the `Trace` environment variable (`all`, `short`, or a
 //!   comma-separated tag list such as `lifecycle,grpc`) through
 //!   `Console::DevLog::IsEnabled`.
+//! - `SetConsoleEnabled(<enabled>)` updates the live `Logging.ConsoleEnabled`
+//!   gate: when false, `dev_log!` emits nothing even when the tag is enabled.
 //! - `MUST NOT` print when `Trace` leaves the tag disabled (mechanism: the
 //!   `IsEnabled` guard in `dev_log!`).
 //!
@@ -25,6 +27,19 @@
 //!   `air`, `resilience` and `bootstrap`; an unknown tag is left to
 //!   `Console::DevLog` to reject or ignore.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Live `Logging.ConsoleEnabled` gate for `dev_log!`.
+static ConsoleEnabledState:AtomicBool = AtomicBool::new(true);
+
+/// Update the live console gate from `Logging.ConsoleEnabled`.
+pub fn SetConsoleEnabled(enabled:bool) {
+	ConsoleEnabledState.store(enabled, Ordering::Release);
+}
+
+/// Whether `dev_log!` may write to the console.
+pub fn ConsoleEnabled() -> bool { ConsoleEnabledState.load(Ordering::Acquire) }
+
 /// Log a tagged dev message when `<Tag>` is enabled via `Trace`.
 ///
 /// In `short` mode long paths are aliased and consecutive identical lines are
@@ -33,7 +48,9 @@
 macro_rules! dev_log {
 
 	($Tag:expr, $($Argument:tt)*) => {
-		if Console::DevLog::IsEnabled($Tag) {
+		if $crate::DevLog::ConsoleEnabled()
+			&& Console::DevLog::IsEnabled($Tag)
+		{
 			Console::DevLog::Fn($Tag, &format!($($Argument)*));
 		}
 	};
@@ -83,4 +100,21 @@ macro_rules! otel_span {
 			&[],
 		)
 	};
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{ConsoleEnabled, SetConsoleEnabled};
+
+	/// The live console gate follows `SetConsoleEnabled`.
+	#[test]
+	fn console_gate_toggles() {
+		SetConsoleEnabled(false);
+
+		assert!(!ConsoleEnabled());
+
+		SetConsoleEnabled(true);
+
+		assert!(ConsoleEnabled());
+	}
 }

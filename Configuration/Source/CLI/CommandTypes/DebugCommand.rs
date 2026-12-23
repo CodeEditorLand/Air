@@ -9,7 +9,7 @@
 //! ## Limits
 //!
 //! - Carries no parsing or execution logic: `CLI::Run::Fn` builds it and
-//!   `CLIHandler` dispatches it.
+//!   `Binary::HandleCommand` dispatches it.
 
 use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
 

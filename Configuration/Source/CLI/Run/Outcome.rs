@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - `Enum`: `Daemon { Config, Bind }` starts the daemon with those options,
-//!   and `Command(Command)` executes one CLI command through `CLIHandler`.
+//!   and `Command(Command)` executes one CLI command through
+//!   `Binary::HandleCommand`.
 //! - `MUST` carry the daemon options as owned strings (mechanism:
 //!   `Option<String>`).
 //!
 //! ## Limits
 //!
-//! - Carries no behaviour; `Binary::RunDaemon` and `CLIHandler` act on it.
+//! - Carries no behaviour; `Binary::RunDaemon` and `Binary::HandleCommand`
+//!   act on it.
 //!
 //! Because: the daemon start and the client commands are two different
 //! processes, and the dispatcher's answer says which one this invocation is.

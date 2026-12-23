@@ -65,10 +65,13 @@
 //!
 //! - No circuit breakers: retry applies only to the daemon connection check.
 //! - `restart` relaunches the same executable with the same arguments after a
-//!   graceful shutdown; per-service restart is not supported and returns an
-//!   error. The CLI returns once the daemon accepts the request and does not
+//!   graceful shutdown; a named service restarts that service in place
+//!   (`authentication`/`updates`/`downloader` restart their background task,
+//!   `indexing` recovers the index store) and an unknown service name is
+//!   refused. The CLI returns once the daemon accepts the request and does not
 //!   wait for the relaunched daemon to become reachable, and a failed relaunch
-//!   spawn is only logged (the daemon stays stopped). `config reload` reads
+//!   spawn is logged to stderr, `tracing` and `dev_log` (the daemon stays
+//!   stopped). `config reload` reads
 //!   the config path recorded in the daemon state file (or the default path)
 //!   and re-applies each section through `UpdateConfiguration`; the daemon
 //!   validates and persists each section, so a later section that fails
@@ -87,13 +90,19 @@
 //! - CLI commands resolve the daemon address from `AIR_DAEMON_ADDRESS`, then
 //!   the state file written by the running daemon, then the configured
 //!   `gRPC.BindAddress` (with the recorded `--Config` path), then
-//!   `DefaultBindAddress`. The state file is removed on shutdown, so a stale
-//!   state file from a crashed daemon can point CLI commands at the old
-//!   address until the next daemon start or `AIR_DAEMON_ADDRESS` override.
-//! - Logging settings are applied at startup only: `Logging.FilePath`,
-//!   `Logging.Level` and rotation changes made through hot reload require a
-//!   daemon restart. `AIR_LOG_FILE`, `AIR_LOG_DIR` and `RUST_LOG` remain
-//!   explicit environment overrides; configured rotation is daily with
+//!   `DefaultBindAddress`. The state file is removed on shutdown; a stale
+//!   state file from a crashed daemon is detected by a short TCP
+//!   reachability probe, removed, and the resolution falls through to the
+//!   configured address.
+//! - A hot-reloaded `gRPC.BindAddress` change is applied to the live
+//!   configuration and requests a daemon restart so the gRPC server rebinds
+//!   to the new address; the change is also logged. If the daemon was started
+//!   with an explicit `--Bind`, that CLI argument still wins on relaunch.
+//! - `Logging.ConsoleEnabled` is live: it gates `dev_log!` output immediately
+//!   at startup and after each successful hot reload. `Logging.FilePath`,
+//!   `Logging.Level` and rotation changes made through hot reload still
+//!   require a daemon restart. `AIR_LOG_FILE`, `AIR_LOG_DIR` and `RUST_LOG`
+//!   remain explicit environment overrides; configured rotation is daily with
 //!   compression disabled and size/retention limits from
 //!   `Logging.MaxFileSizeMb`/`MaxFiles`.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
@@ -619,20 +628,39 @@ async fn ResolveDaemonAddress() -> String {
 		}
 	}
 
+	let mut StateConfigPath:Option<String> = None;
+
 	if let Some(State) = ReadDaemonState() {
+		StateConfigPath = State
+			.get("config_path")
+			.and_then(|Value| Value.as_str())
+			.map(|Value| Value.trim().to_string())
+			.filter(|Value| !Value.is_empty());
+
 		if let Some(Address) =
 			State.get("bind_address").and_then(|Value| Value.as_str())
 		{
 			let Address = Address.trim();
 
 			if !Address.is_empty() {
-				return NormalizeClientAddress(Address);
+				let Normalized = NormalizeClientAddress(Address);
+
+				if DaemonReachable(&Normalized).await {
+					return Normalized;
+				}
+
+				// Stale state file from a crashed daemon: drop it so later
+				// invocations do not keep probing the dead address.
+				if let Some(Path) = DaemonStateFilePath() {
+					let _ = std::fs::remove_file(Path);
+				}
 			}
 		}
 	}
 
-	if let Ok(Manager) =
-		ConfigurationManager::New(DaemonConfigPathFromState())
+	let ConfigPath = StateConfigPath.or_else(DaemonConfigPathFromState);
+
+	if let Ok(Manager) = ConfigurationManager::New(ConfigPath)
 	{
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			let Address = Config.gRPC.BindAddress.trim();
@@ -644,6 +672,20 @@ async fn ResolveDaemonAddress() -> String {
 	}
 
 	DefaultBindAddress.to_string()
+}
+
+/// Whether a daemon accepts a TCP connection at `Address` within 300 ms.
+async fn DaemonReachable(Address:&str) -> bool {
+	match tokio::time::timeout(
+		Duration::from_millis(300),
+		tokio::net::TcpStream::connect(Address),
+	)
+	.await
+	{
+		Ok(Ok(_)) => true,
+
+		_ => false,
+	}
 }
 
 /// Map a wildcard bind address to loopback for client connections; every other
@@ -670,7 +712,8 @@ fn NormalizeClientAddress(Address:&str) -> String {
 /// RPCs; `Debug::DumpState` and `Debug::DumpConnections` build a local
 /// `ApplicationState` from the configuration file; `Debug::Diagnostics` runs a
 /// basic TCP reachability check; `Restart` calls the daemon's `Restart` RPC
-/// (whole-daemon restart only).
+/// (whole-daemon when no service is named, per-service for authentication,
+/// updates, downloader and indexing).
 ///
 /// # Errors
 ///
@@ -3045,6 +3088,10 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	// -------------------------------------------------------------------------
 	InitializeLoggingWithConfig(Some(configuration.as_ref()));
 
+	// Live console gate: `Logging.ConsoleEnabled` controls `dev_log!` output
+	// immediately and is updated again on every successful hot reload.
+	LibraryAir::DevLog::SetConsoleEnabled(configuration.Logging.ConsoleEnabled);
+
 	// -------------------------------------------------------------------------
 	// [Boot] [Daemon] Initialize daemon lifecycle management
 	// -------------------------------------------------------------------------
@@ -3233,11 +3280,53 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 								let NewConfig =
 									HotReloadManager.GetConfig().await;
 
+								let OldBind = AppStateForReload
+									.GetConfiguration()
+									.await
+									.gRPC
+									.BindAddress
+									.clone();
+
+								let NewConsole =
+									NewConfig.Logging.ConsoleEnabled;
+
+								let NewBind =
+									NewConfig.gRPC.BindAddress.clone();
+
 								match AppStateForReload
 									.ReplaceConfiguration(NewConfig)
 									.await
 								{
 									Ok(()) => {
+										LibraryAir::DevLog::SetConsoleEnabled(
+											NewConsole,
+										);
+
+										if OldBind != NewBind {
+											eprintln!(
+												"[WARN] [HotReload] \
+												 gRPC.BindAddress changed from \
+												 {} to {}; restarting the \
+												 daemon to rebind",
+												OldBind,
+												NewBind
+											);
+
+											tracing::warn!(
+												"[HotReload] gRPC.BindAddress \
+												 changed from {} to {}; \
+												 requesting daemon restart \
+												 to rebind",
+												OldBind,
+												NewBind
+											);
+
+											// Ask the daemon loop to shut down and
+											// relaunch so the gRPC server binds
+											// the new address.
+											AppStateForReload.RequestRestart();
+										}
+
 										dev_log!(
 											"config",
 											"[HotReload] Applied live \
@@ -4081,6 +4170,16 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 					},
 
 					Err(e) => {
+						eprintln!(
+							"[ERROR] [Restart] Failed to relaunch daemon: {}",
+							e
+						);
+
+						tracing::error!(
+							"[Restart] Failed to relaunch daemon: {}",
+							e
+						);
+
 						dev_log!(
 							"lifecycle",
 							"error: [Restart] Failed to relaunch daemon: {}",
@@ -4091,6 +4190,16 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 			},
 
 			Err(e) => {
+				eprintln!(
+					"[ERROR] [Restart] Cannot resolve current executable: {}",
+					e
+				);
+
+				tracing::error!(
+					"[Restart] Cannot resolve current executable: {}",
+					e
+				);
+
 				dev_log!(
 					"lifecycle",
 					"error: [Restart] Cannot resolve current executable: {}",
@@ -4177,4 +4286,79 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Logging::ContextLogger::ShutdownLogger();
 
 	Outcome
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{ResolveBindAddress, ValidateCommand};
+	use crate::CLI::CommandTypes::Command::Enum as Command;
+
+	/// Literal socket addresses parse directly, including IPv6, and invalid
+	/// addresses return an error naming the input.
+	#[test]
+	fn resolves_literal_bind_addresses() {
+		assert_eq!(
+			ResolveBindAddress("[::1]:50053").map(|Address| Address.to_string()),
+			Ok("[::1]:50053".to_string())
+		);
+
+		assert_eq!(
+			ResolveBindAddress("127.0.0.1:0").map(|Address| Address.to_string()),
+			Ok("127.0.0.1:0".to_string())
+		);
+
+		assert_eq!(
+			ResolveBindAddress("0.0.0.0:50053").map(|Address| Address.to_string()),
+			Ok("0.0.0.0:50053".to_string())
+		);
+
+		let Error = ResolveBindAddress("not a bind address")
+			.expect_err("invalid bind address must be refused");
+
+		assert!(Error.contains("Invalid bind address"), "{Error}");
+	}
+
+	/// Only a `Status` service filter is validated: empty and overlong names
+	/// are refused while other commands pass unchanged.
+	#[test]
+	fn validates_only_status_service_names() {
+		let Valid = Command::Status {
+			service:Some("grpc".to_string()),
+			verbose:false,
+			json:false,
+		};
+
+		assert!(ValidateCommand(&Valid).is_ok());
+
+		let Unfiltered = Command::Status {
+			service:None,
+			verbose:false,
+			json:false,
+		};
+
+		assert!(ValidateCommand(&Unfiltered).is_ok());
+
+		let Empty = Command::Status {
+			service:Some(String::new()),
+			verbose:false,
+			json:false,
+		};
+
+		assert!(ValidateCommand(&Empty).is_err());
+
+		let Overlong = Command::Status {
+			service:Some("x".repeat(65)),
+			verbose:false,
+			json:false,
+		};
+
+		assert!(ValidateCommand(&Overlong).is_err());
+
+		let Metrics = Command::Metrics {
+			json:true,
+			service:Some("x".repeat(65)),
+		};
+
+		assert!(ValidateCommand(&Metrics).is_ok());
+	}
 }

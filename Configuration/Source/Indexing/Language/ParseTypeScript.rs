@@ -15,7 +15,8 @@
 //! - `ExtractTypeAnnotation(<Line>) -> Option<String>`: returns the trimmed
 //!   text after the first `:` up to the first `=`, `{`, `;` or `,`.
 //! - `ExtractGenericParameters(<Line>) -> Vec<String>`: splits the text between
-//!   the first `<` and the last `>` on commas.
+//!   the first `<` and the last `>` on commas; returns an empty list for
+//!   malformed input (no pair, or the last `>` before the first `<`).
 //!
 //! ## Limits
 //!
@@ -466,17 +467,16 @@ pub fn ExtractTypeAnnotation(line:&str) -> Option<String> {
 /// Split the text between the first `<` and the last `>` on commas,
 /// returning the trimmed non-empty parts.
 ///
-/// # Panics
-///
-/// Panics when the last `>` appears before the first `<`, because the slice
-/// bounds invert.
+/// Returns an empty list when there is no `<`, no `>`, or when the last `>`
+/// appears before the first `<` (malformed input) instead of slicing inverted
+/// bounds.
 pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 	let mut generics = Vec::new();
 
 	match line.find('<') {
 		Some(start) => {
 			match line.rfind('>') {
-				Some(end) => {
+				Some(end) if end > start => {
 					let content = &line[start + 1..end];
 
 					// Split by comma and trim
@@ -488,6 +488,8 @@ pub fn ExtractGenericParameters(line:&str) -> Vec<String> {
 						}
 					}
 				},
+
+				Some(_) => {},
 
 				None => {},
 			}

@@ -27,11 +27,13 @@
 //! - `DownloadFileWithChunks(&self, <Url>, <Destination>, <Checksum>,
 //!   <ChunkSizeMb>) -> Result<DownloadResult>`: for files of at least 50 MiB,
 //!   fetches ranges in parallel and reassembles them; smaller files go through
-//!   `DownloadFile`.
+//!   `DownloadFile`; a zero chunk size is refused with `AirError::Validation`.
 //! - `MUST NOT` report a failed or unverified download as `Completed`
 //!   (mechanism: `UpdateDownloadStatus(Failed)` on the error branch).
 //! - `MUST` re-read the live `Downloader` section for the cache directory,
-//!   HTTP client timeout and per-download retry/timeout settings; the cache
+//!   HTTP client timeout, `Enabled` gate and per-download retry/timeout
+//!   settings; a disabled live section refuses new downloads with
+//!   `AirError::Configuration`; the cache
 //!   directory is expanded and created when missing, and the HTTP client is
 //!   rebuilt when `DownloadTimeoutSecs` changed.
 //! - Refuses a URL whose scheme is not `http`/`https` or that has no host
@@ -346,6 +348,14 @@ impl Struct {
 
 		config:DownloadConfig,
 	) -> Result<DownloadResult> {
+		// Honour the live `Downloader.Enabled` gate: a disabled downloader
+		// refuses new work instead of continuing from startup configuration.
+		if !self.AppState.GetConfiguration().await.Downloader.Enabled {
+			return Err(AirError::Configuration(
+				"Downloader is disabled in the live configuration".to_string(),
+			));
+		}
+
 		// Validate and sanitise the URL
 		let SanitizedURL = Self::ValidateAndSanitizeURL(&config.url)?;
 
@@ -1923,6 +1933,12 @@ impl Struct {
 
 		priority:DownloadPriority,
 	) -> Result<String> {
+		if !self.AppState.GetConfiguration().await.Downloader.Enabled {
+			return Err(AirError::Configuration(
+				"Downloader is disabled in the live configuration".to_string(),
+			));
+		}
+
 		let DownloadID = Utility::GenerateRequestID();
 
 		let destination = if destination.is_empty() {
@@ -1991,6 +2007,10 @@ impl Struct {
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub async fn ProcessQueue(&self) -> Result<Option<String>> {
+		if !self.AppState.GetConfiguration().await.Downloader.Enabled {
+			return Ok(None);
+		}
+
 		let mut queue = self.DownloadQueue.write().await;
 
 		match queue.pop_front() {
@@ -2452,12 +2472,9 @@ impl Struct {
 	///
 	/// Returns `AirError::Network` for an invalid URL, a failed HEAD request
 	/// or missing `Content-Length`, a non-206 chunk response or a checksum
-	/// mismatch; `FileSystem` when the chunk directory, a chunk file, the
-	/// destination or the reassembly fails.
-	///
-	/// # Panics
-	///
-	/// Panics on integer division by zero when `chunk_size_mb` is 0.
+	/// mismatch; `AirError::Validation` when `chunk_size_mb` is 0;
+	/// `FileSystem` when the chunk directory, a chunk file, the destination or
+	/// the reassembly fails.
 	pub async fn DownloadFileWithChunks(
 		&self,
 
@@ -2479,6 +2496,13 @@ impl Struct {
 
 		// Defensive: Validate URL first
 		let sanitized_url = Self::ValidateAndSanitizeURL(&url)?;
+
+		// Refuse a zero chunk size instead of dividing by zero below.
+		if chunk_size_mb == 0 {
+			return Err(AirError::Validation(
+				"chunk_size_mb must be greater than 0".to_string(),
+			));
+		}
 
 		// Get file size first using HEAD request
 		let total_size = self.GetRemoteFileSize(&sanitized_url).await?;

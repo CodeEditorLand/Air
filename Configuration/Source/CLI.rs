@@ -3,27 +3,22 @@
 //! ## Contract
 //!
 //! - Declares the parser tree (`Root`, `Verb`, `Run`, `Version`), the command
-//!   model (`CommandTypes`, `CLIHandler`, `DaemonClient`, `OutputFormat`,
-//!   `OutputFormatter`, `ResponseTypes`), and the `cfg(test)` `Test` module.
+//!   model (`CommandTypes`, `OutputFormat`, `OutputFormatter`, `ResponseTypes`),
+//!   and the `cfg(test)` `Test` module.
 //! - `MUST` keep every definition in its own child file; this index owns none.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Root` and `Verb` own the clap
-//!   surface, `Run` maps a verb to its outcome, `CLIHandler` executes and
-//!   formats, and `DaemonClient` owns the transport.
+//!   surface, `Run` maps a verb to its outcome, and `Binary` talks to the
+//!   daemon through `AirServiceProvider` (the legacy `CLIHandler`/
+//!   `DaemonClient` mock facade was removed).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Command dispatch handler.
-pub mod CLIHandler;
-
 /// Command and option types.
 pub mod CommandTypes;
-
-/// CLI-to-daemon client.
-pub mod DaemonClient;
 
 /// Output format enum.
 pub mod OutputFormat;

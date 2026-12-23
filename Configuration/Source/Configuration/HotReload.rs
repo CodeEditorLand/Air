@@ -42,9 +42,15 @@
 //!   re-enabling creates a new watcher and task.
 //! - `SetDebounceDelay` only logs; `debounce_delay` is fixed at 500 ms.
 //! - `SetValue` writes the file before reloading, so a failed reload leaves the
-//!   file changed.
+//!   file changed. A path whose environment variable is set is refused before
+//!   the write: persisting an env-overridden value would be overwritten by the
+//!   next reload anyway, so the caller is told which variable owns it.
 //! - `ComputeChanges` reports only keys present in the new configuration;
 //!   removed fields are not recorded.
+//! - A hot-reloaded `gRPC.BindAddress` is only stored here; `Binary` notices
+//!   the change and requests a daemon restart so the Vine server can rebind.
+//!   The relaunch reuses the original arguments, so an explicit `--Bind` still
+//!   wins over the newly configured address.
 //! - History is capped at 1000 records.
 //! - The validators here are narrower than `ConfigurationManager`: they check
 //!   `..` only, not empty paths or NUL bytes, and the downloader ranges are
@@ -1401,6 +1407,22 @@ impl ConfigHotReload {
 	/// value, failed validation, serialisation or write failure, or a failed
 	/// reload.
 	pub async fn SetValue(&self, path:&str, value:&str) -> Result<()> {
+		// Refuse a path owned by an environment override: the next reload
+		// re-applies the environment value, so persisting the argument would
+		// be silently ignored in memory and leave a misleading file behind.
+		let Manager =
+			crate::Configuration::ConfigurationManager::New(None)?;
+
+		if let Some(EnvName) = Manager.GetEnvironmentMappings().get(path) {
+			if std::env::var(EnvName).is_ok() {
+				return Err(AirError::Configuration(format!(
+					"Configuration path '{}' is overridden by environment \
+					 variable {}; unset it to change this value",
+					path, EnvName
+				)));
+			}
+		}
+
 		let mut config = self.GetConfig().await;
 
 		// Parse and update value

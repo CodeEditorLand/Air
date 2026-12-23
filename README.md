@@ -123,7 +123,13 @@ receives a token.
 - **Resilient Update Engine.**
 
     **Air** checks the `Stable`, `Insiders` and `Preview` channels, downloads
-    updates in resumable chunks and verifies checksums and optional signatures.
+    updates in resumable chunks and verifies checksums and optional Ed25519
+    signatures. `LAND_UPDATE_PUBLIC_KEY` holds the base64 public key: a
+    manifest signature is verified on download, apply and `VerifyUpdate`, and a
+    signed package fails closed when the key is unset and refuses an invalid
+    base64 key or signature; a manifest with no signature skips signature
+    verification. `CheckForUpdates` updates status
+    and logs but emits no push event (callers read the RPC reply/`GetStatus`).
     A staged install rolls back when the platform install fails.
 
 - **Isolated Security Boundaries.**
@@ -380,7 +386,6 @@ Element/Air/
 │       │   ├── CredentialsStore.rs
 │       │   └── CryptoKeys.rs
 │       ├── CLI.rs
-│       │   ├── CLIHandler.rs
 │       │   ├── CommandTypes.rs
 │       │   │   ├── Command.rs
 │       │   │   ├── ConfigCommand.rs
@@ -388,7 +393,6 @@ Element/Air/
 │       │   │   ├── DiagnosticLevel.rs
 │       │   │   ├── PermissionLevel.rs
 │       │   │   └── ValidationResult.rs
-│       │   ├── DaemonClient.rs
 │       │   ├── OutputFormat.rs
 │       │   ├── OutputFormatter.rs
 │       │   ├── ResponseTypes.rs

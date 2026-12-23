@@ -16,15 +16,23 @@
 //!   streams chunks, verifies the primary checksum, every additional checksum
 //!   and the optional signature, then renames the temp file into place.
 //! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
-//!   checksums and signature, creates a backup, dispatches on the platform
-//!   package format, and rolls back to the backup when the install step returns
-//!   `Err`.
+//!   checksums and signature (fails closed when a signature is present and
+//!   `LAND_UPDATE_PUBLIC_KEY` is unset), creates a backup, dispatches on the
+//!   platform package format, and rolls back to the backup when the install
+//!   step returns `Err`.
 //! - `RollbackToBackup(&RollbackState) -> Result<()>` /
 //!   `RollbackToVersion(version) -> Result<()>`: verify the backup checksum and
-//!   restore the executable, config and data directories.
+//!   restore the executable, config and data directories; an executable
+//!   replace, directory removal or directory copy failure is an `Err`, not a
+//!   silently ignored warning.
+//! - `CreateBackup` hashes the whole backup tree (executable, `config/`,
+//!   `data/`) with a deterministic recursive SHA-256, and `RollbackToBackup`
+//!   recomputes that digest before restoring anything; a backup directory or
+//!   copy failure returns `Err` instead of producing an incomplete backup.
 //! - `VerifyUpdate(file_path, Option<&UpdateInfo>) -> Result<bool>`: returns
-//!   `Ok(false)` for a missing or zero-length file; otherwise verifies
-//!   checksums and size.
+//!   `Ok(false)` for a missing or zero-length file; otherwise verifies the
+//!   checksum(s), size and, when the `UpdateInfo` carries one, the Ed25519
+//!   signature (failing closed without `LAND_UPDATE_PUBLIC_KEY`).
 //! - `CancelDownload`, `ResumeDownload`, `StageUpdate`, `CleanupOldUpdates`,
 //!   `GetStatus`, `GetUpdateChannel`, `SetUpdateChannel`, `CompareVersions`,
 //!   `GetAvailableRollbackVersions`, `GetCacheDirectory`,
@@ -36,11 +44,17 @@
 //!   `AirError::Network` or `AirError::Configuration`).
 //! - Refuses an unknown checksum algorithm name in
 //!   `VerifyChecksumWithAlgorithm` (mechanism: `AirError::Configuration`).
-//! - Refuses an invalid Ed25519 signature or key when configured (mechanism:
-//!   `Result` with `AirError::Validation` or `AirError::Configuration`).
+//! - Refuses an invalid Ed25519 signature or key, and refuses a signed package
+//!   when `LAND_UPDATE_PUBLIC_KEY` is unset (mechanism: `Result` with
+//!   `AirError::Validation` or `AirError::Configuration`).
 //! - Refuses a download when the cache directory cannot be read or the platform
 //!   package install fails after backup (mechanism: `Result` plus `match` on
 //!   the install result).
+//! - Update state machine: `InstallationStatus` moves `NotStarted ->
+//!   CheckingPrerequisites -> Downloading -> VerifyingChecksums ->
+//!   VerifyingSignature -> Completed` for a download, and `VerifyingChecksums
+//!   -> VerifyingSignature -> CreatingBackup -> Installing -> Completed` for
+//!   an apply; a failed install moves to `RollingBack` and then `Failed`.
 //!
 //! ## Limits
 //!
@@ -48,22 +62,34 @@
 //!   checksum, signature or backup errors return `Err` without rolling back.
 //! - `VerifyChecksumWithAlgorithm` rejects an unknown algorithm name with
 //!   `AirError::Configuration` instead of skipping it.
-//! - On Windows the disk-space check logs a warning and never rejects; only the
-//!   Unix branch returns `Insufficient disk space`.
-//! - Signature verification is disabled with a warning when
-//!   `LAND_UPDATE_PUBLIC_KEY` is unset.
-//! - Platform install helpers return `Ok(())` when the external tool is missing
-//!   or fails, leaving the package staged for manual installation.
-//! - `RollbackToBackup` logs and ignores a failure to replace the running
-//!   executable.
+//! - Disk space is enforced on Windows through `GetDiskFreeSpaceExW` and on
+//!   Unix through `statvfs`; a failed free-space probe returns
+//!   `AirError::FileSystem`, and a shortfall returns `AirError::Configuration`
+//!   on both platforms.
+//! - Signature verification fails closed when a signature is present and
+//!   `LAND_UPDATE_PUBLIC_KEY` is unset (`AirError::Configuration`). A package
+//!   whose manifest carries no signature skips signature verification.
+//! - Platform install helpers return `Err` when the external tool is missing
+//!   or fails, which triggers `ApplyUpdate`'s rollback instead of leaving the
+//!   package staged. The Windows updater is spawned detached, so its later
+//!   exit status is not observed.
+//! - `RollbackToBackup` propagates an executable-replace, directory-removal or
+//!   directory-copy failure instead of claiming success.
 //! - Telemetry is serialized and logged only in debug builds; no analytics
 //!   endpoint is called.
+//! - `CheckForUpdates` updates `UpdateStatus` and logs that the frontend
+//!   should be notified; it emits no push event or gRPC notification itself.
+//!   Callers observe the result through the `CheckForUpdates` RPC reply or
+//!   `GetStatus`/`update_available`; no event bus subscription exists.
 //! - `SetUpdateChannel` updates the manager's field and persists the channel
 //!   through `ApplicationState::UpdateConfiguration`; a persistence failure is
 //!   logged and the in-memory field stays changed. The background task polls
 //!   the live `Updates` section at most once per minute so interval and
-//!   enable/disable changes take effect without a restart; the cache, staging
-//!   and backup directories still come from startup configuration.
+//!   enable/disable changes take effect without a restart. Cache, staging and
+//!   backup directories are re-read from the live `Downloader.CacheDirectory`
+//!   for each operation (a changed cache directory is expanded and created on
+//!   demand); rollback history is still loaded once at startup from the
+//!   startup backup directory.
 
 use std::{
 	path::{Path, PathBuf},
@@ -922,16 +948,17 @@ impl UpdateManager {
 
 	/// Apply an update, rolling back to a fresh backup if installation fails.
 	///
-	/// Re-verifies checksum, extra checksums and signature, creates a backup,
-	/// dispatches on the platform package format, and rolls back when the
-	/// install step returns an error.
+	/// Re-verifies checksum, extra checksums and signature (fails closed when a
+	/// signature is present and `LAND_UPDATE_PUBLIC_KEY` is unset), creates a
+	/// backup, dispatches on the platform package format, and rolls back when
+	/// the install step returns an error.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::FileSystem` when the package or backup is missing,
-	/// `AirError::Network` or `AirError::Validation` on verification failure,
-	/// and `AirError::Internal` when installation and rollback both fail or
-	/// the platform format is unavailable.
+	/// `AirError::Network`, `AirError::Validation` or `AirError::Configuration`
+	/// on verification failure, and `AirError::Internal` when installation and
+	/// rollback both fail or the platform format is unavailable.
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let start_time = std::time::Instant::now();
 
@@ -1194,7 +1221,9 @@ impl UpdateManager {
 		}
 
 		// Save rollback history
-		let history_path = self.backup_directory.join("rollback_history.json");
+		let BackupDirectory = self.LiveBackupDirectory().await?;
+
+		let history_path = BackupDirectory.join("rollback_history.json");
 
 		let history = self.rollback_history.lock().await;
 
@@ -1583,13 +1612,16 @@ impl UpdateManager {
 	/// Verify an Ed25519 signature of the package against the base64 public
 	/// key in `LAND_UPDATE_PUBLIC_KEY`.
 	///
-	/// When the variable is unset, logs a warning and returns `Ok(())`.
+	/// When the variable is unset, verification fails closed with
+	/// `AirError::Configuration`; a signed package is never accepted without a
+	/// configured key.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Configuration` for an invalid public key,
-	/// `AirError::Validation` for an invalid signature encoding or failed
-	/// verification, and `AirError::FileSystem` when the file cannot be read.
+	/// Returns `AirError::Configuration` when `LAND_UPDATE_PUBLIC_KEY` is unset
+	/// or is not a valid base64 key, `AirError::Validation` for an invalid
+	/// signature encoding or failed verification, and `AirError::FileSystem`
+	/// when the file cannot be read.
 	async fn VerifySignature(
 		&self,
 
@@ -1599,19 +1631,26 @@ impl UpdateManager {
 	) -> Result<()> {
 		use base64::Engine;
 
-		// The Ed25519 public key is deployment configuration, not source:
-		// a missing key disables verification with a visible warning, while a
-		// configured-but-invalid key or signature fails closed.
-		let EncodedKey =
-			A!(Take_Ok(std::env::var("LAND_UPDATE_PUBLIC_KEY"), Key, _, {
+		// The Ed25519 public key is deployment configuration, not source: a
+		// signed package with no configured key must fail closed instead of
+		// being accepted unverified.
+		let EncodedKey = match std::env::var("LAND_UPDATE_PUBLIC_KEY") {
+			Ok(Key) if !Key.trim().is_empty() => Key,
+
+			_ => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
-					 signature verification is disabled"
+					"error: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
+					 refusing to verify a signed update"
 				);
 
-				return Ok(());
-			}));
+				return Err(AirError::Configuration(
+					"LAND_UPDATE_PUBLIC_KEY is not set; update signature \
+					 cannot be verified"
+						.to_string(),
+				));
+			},
+		};
 
 		let Decode = base64::engine::general_purpose::STANDARD;
 
@@ -1664,7 +1703,8 @@ impl UpdateManager {
 		let backup_dir_name =
 			format!("backup-{}-{}", version, timestamp.format("%Y%m%d_%H%M%S"));
 
-		let backup_path = self.backup_directory.join(&backup_dir_name);
+		let backup_path =
+			self.LiveBackupDirectory().await?.join(&backup_dir_name);
 
 		dev_log!(
 			"update",
@@ -1706,11 +1746,17 @@ impl UpdateManager {
 			if config_dir.exists() {
 				let backup_config = backup_path.join("config");
 
-				let _ = tokio::fs::create_dir_all(&backup_config).await;
+				tokio::fs::create_dir_all(&backup_config).await.map_err(
+					|e| {
+						AirError::FileSystem(format!(
+							"Failed to create backup config directory: {}",
+							e
+						))
+					},
+				)?;
 
-				let _ =
-					Self::CopyDirectoryRecursive(&config_dir, &backup_config)
-						.await;
+				Self::CopyDirectoryRecursive(&config_dir, &backup_config)
+					.await?;
 
 				dev_log!(
 					"update",
@@ -1730,10 +1776,16 @@ impl UpdateManager {
 			if data_dir.exists() {
 				let backup_data = backup_path.join("data");
 
-				let _ = tokio::fs::create_dir_all(&backup_data).await;
+				tokio::fs::create_dir_all(&backup_data).await.map_err(
+					|e| {
+						AirError::FileSystem(format!(
+							"Failed to create backup data directory: {}",
+							e
+						))
+					},
+				)?;
 
-				let _ =
-					Self::CopyDirectoryRecursive(&data_dir, &backup_data).await;
+				Self::CopyDirectoryRecursive(&data_dir, &backup_data).await?;
 
 				dev_log!(
 					"update",
@@ -1762,15 +1814,17 @@ impl UpdateManager {
 
 	/// Roll back to the version captured in `<backup_info>`.
 	///
-	/// Verifies the backup checksum, restores the executable (a failure to
-	/// replace it is logged and ignored), then replaces the config and data
-	/// directories from the backup.
+	/// Verifies the backup checksum, restores the executable, then replaces the
+	/// config and data directories from the backup. Every restore step is
+	/// checked: a failure to replace the executable, remove an existing
+	/// directory or copy a directory returns `Err` instead of being ignored.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Internal` when the backup checksum does not match,
-	/// and `AirError::FileSystem` when the current executable path or backup
-	/// executable cannot be resolved.
+	/// Returns `AirError::Internal` when the backup checksum does not match or
+	/// the executable cannot be replaced, and `AirError::FileSystem` when the
+	/// current executable path or backup executable cannot be resolved, or a
+	/// config/data directory cannot be removed or copied.
 	pub async fn RollbackToBackup(
 		&self,
 
@@ -1810,10 +1864,9 @@ impl UpdateManager {
 			AirError::FileSystem("Backup executable not found".to_string())
 		));
 
-		// Restore executable from backup
-		// Note: This may not work on all platforms due to file locks
-		// In production, this would need to be done by a separate updater
-		// process
+		// Restore executable from backup. A failure here must not be reported as
+		// a successful rollback: on Windows the running image may be locked, so
+		// the caller has to know the executable was not restored.
 		match tokio::fs::copy(&backup_exe, &exe_path).await {
 			Ok(_) => {
 				dev_log!(
@@ -1829,11 +1882,10 @@ impl UpdateManager {
 					e
 				);
 
-				dev_log!(
-					"update",
-					"warn: [UpdateManager] Rollback may require manual \
-					 intervention"
-				);
+				return Err(AirError::Internal(format!(
+					"Failed to restore executable {:?} from {:?}: {}",
+					exe_path, backup_exe, e
+				)));
 			},
 		}
 
@@ -1849,12 +1901,18 @@ impl UpdateManager {
 			for config_dir in config_dirs {
 				// Remove existing config and restore from backup
 				if config_dir.exists() {
-					let _ = tokio::fs::remove_dir_all(&config_dir).await;
+					tokio::fs::remove_dir_all(&config_dir)
+						.await
+						.map_err(|e| {
+							AirError::FileSystem(format!(
+								"Failed to remove config directory {:?}: {}",
+								config_dir, e
+							))
+						})?;
 				}
 
-				let _ =
-					Self::CopyDirectoryRecursive(&backup_config, &config_dir)
-						.await;
+				Self::CopyDirectoryRecursive(&backup_config, &config_dir)
+					.await?;
 
 				dev_log!(
 					"update",
@@ -1876,11 +1934,17 @@ impl UpdateManager {
 			for data_dir in data_dirs {
 				// Remove existing data and restore from backup
 				if data_dir.exists() {
-					let _ = tokio::fs::remove_dir_all(&data_dir).await;
+					tokio::fs::remove_dir_all(&data_dir).await.map_err(
+						|e| {
+							AirError::FileSystem(format!(
+								"Failed to remove data directory {:?}: {}",
+								data_dir, e
+							))
+						},
+					)?;
 				}
 
-				let _ =
-					Self::CopyDirectoryRecursive(&backup_data, &data_dir).await;
+				Self::CopyDirectoryRecursive(&backup_data, &data_dir).await?;
 
 				dev_log!(
 					"update",
@@ -1937,109 +2001,142 @@ impl UpdateManager {
 			.collect()
 	}
 
-	/// Validate free disk space against `<required_bytes>` on Unix; on Windows
-	/// only logs a warning.
+	/// Validate free disk space against `<required_bytes>` on Windows
+	/// (`GetDiskFreeSpaceExW`) and Unix (`statvfs`).
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::FileSystem` when cache metadata cannot be read and
-	/// `AirError::Configuration` when Unix free space is below
-	/// `<required_bytes>`.
+	/// Returns `AirError::FileSystem` when cache metadata cannot be read or the
+	/// platform free-space probe fails, and `AirError::Configuration` when free
+	/// space is below `<required_bytes>`.
 	async fn ValidateDiskSpace(&self, required_bytes:u64) -> Result<()> {
 		// Get disk space information
+		let CacheDirectory = self.LiveCacheDirectory().await?;
+
 		let metadata =
-			tokio::fs::metadata(&self.cache_directory).await.map_err(|e| {
+			tokio::fs::metadata(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get cache directory info: {}",
 					e
 				))
 			})?;
 
-		if cfg!(target_os = "windows") {
-			// Windows validation is advisory: only log the warning, as
-			// documented above. Reading `volume_serial_number` required the
-			// unstable `windows_by_handle` feature and was never a free-space
-			// measurement.
-			#[cfg(target_os = "windows")]
-			{
-				let _ = &metadata;
+		let _ = &metadata;
 
-				dev_log!(
-					"update",
-					"warn: [UpdateManager] Disk space validation not fully \
-					 implemented on Windows"
-				);
-			}
-		} else {
-			// Unix-like systems
-			#[cfg(not(target_os = "windows"))]
-			{
-				use std::{
-					ffi::CString,
-					os::unix::{ffi::OsStrExt, fs::MetadataExt},
-				};
+		#[cfg(target_os = "windows")]
+		let free_space = self.GetDiskSpaceWindows(&CacheDirectory)?;
 
-				let _device_id = metadata.dev();
+		#[cfg(not(target_os = "windows"))]
+		let free_space = {
+			use std::{
+				ffi::CString,
+				os::unix::{ffi::OsStrExt, fs::MetadataExt},
+			};
 
-				// Get free space on Unix-like systems using statvfs. The
-				// path must be a NUL-terminated C string: a Rust string's
-				// buffer has no terminator, so passing its pointer directly
-				// read past the end of the allocation. Use the OS string
-				// bytes so a non-UTF-8 cache directory is not lossily
-				// rewritten.
-				let CacheCString =
-					CString::new(self.cache_directory.as_os_str().as_bytes());
+			let _device_id = metadata.dev();
 
-				let free_space = match CacheCString {
-					Ok(CachePath) => unsafe {
-						let mut stat:libc::statvfs = std::mem::zeroed();
-
-						if libc::statvfs(CachePath.as_ptr(), &mut stat) == 0 {
-							stat.f_bavail as u64 * stat.f_bsize as u64
-						} else {
-							u64::MAX // Default to unlimited if statvfs fails
-						}
+			// Get free space on Unix-like systems using statvfs. The path
+			// must be a NUL-terminated C string: a Rust string's buffer has
+			// no terminator, so passing its pointer directly read past the
+			// end of the allocation. Use the OS string bytes so a non-UTF-8
+			// cache directory is not lossily rewritten.
+			let CacheCString =
+				CString::new(CacheDirectory.as_os_str().as_bytes()).map_err(
+					|Error| {
+						AirError::FileSystem(format!(
+							"Failed to convert cache path for statvfs: {}",
+							Error
+						))
 					},
+				)?;
 
-					Err(_) => u64::MAX,
-				};
+			let mut stat:libc::statvfs = unsafe { std::mem::zeroed() };
 
-				if free_space < required_bytes {
-					return Err(AirError::Configuration(format!(
-						"Insufficient disk space: required {} bytes, \
-						 available {} bytes",
-						required_bytes, free_space
-					)));
-				}
+			let result =
+				unsafe { libc::statvfs(CacheCString.as_ptr(), &mut stat) };
 
-				dev_log!(
-					"update",
-					"[UpdateManager] Disk space check passed: {} bytes \
-					 available, {} bytes required",
-					free_space,
-					required_bytes
-				);
+			if result != 0 {
+				return Err(AirError::FileSystem(format!(
+					"Failed to read free disk space at {:?}: {}",
+					CacheDirectory,
+					std::io::Error::last_os_error()
+				)));
 			}
+
+			stat.f_bavail as u64 * stat.f_bsize as u64
+		};
+
+		if free_space < required_bytes {
+			return Err(AirError::Configuration(format!(
+				"Insufficient disk space: required {} bytes, available {} bytes",
+				required_bytes, free_space
+			)));
 		}
 
 		dev_log!(
 			"update",
-			"[UpdateManager] Disk space validation passed for required {} \
-			 bytes",
-			self.FormatSize(required_bytes as f64)
+			"[UpdateManager] Disk space check passed: {} bytes available, {} \
+			 bytes required",
+			free_space,
+			required_bytes
 		);
 
 		Ok(())
 	}
 
+	/// Return the free bytes available on the volume holding `path` through
+	/// `GetDiskFreeSpaceExW`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
+	#[cfg(target_os = "windows")]
+	fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
+		use std::os::windows::ffi::OsStrExt;
+
+		use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+
+		let PathWide:Vec<u16> =
+			path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+
+		let mut FreeBytesAvailable:u64 = 0;
+
+		let mut TotalBytes:u64 = 0;
+
+		let mut TotalFreeBytes:u64 = 0;
+
+		let Result = unsafe {
+			GetDiskFreeSpaceExW(
+				windows::core::PCWSTR(PathWide.as_ptr()),
+				Some(&mut FreeBytesAvailable as *mut u64),
+				Some(&mut TotalBytes as *mut u64),
+				Some(&mut TotalFreeBytes as *mut u64),
+			)
+		};
+
+		if let Err(Error) = Result {
+			return Err(AirError::FileSystem(format!(
+				"Failed to read free disk space at {:?}: {}",
+				path, Error
+			)));
+		}
+
+		let _ = (TotalBytes, TotalFreeBytes);
+
+		Ok(FreeBytesAvailable)
+	}
+
 	/// Verify an update file: returns `Ok(false)` when the file is missing or
-	/// empty, otherwise checks the optional `UpdateInfo` checksum(s) and size.
+	/// empty, otherwise checks the optional `UpdateInfo` checksum(s), size and
+	/// Ed25519 signature.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::FileSystem` when metadata cannot be read,
-	/// `AirError::Configuration` when the checksum or size differs, and
-	/// `AirError::Network` from an additional-checksum mismatch.
+	/// `AirError::Configuration` when the checksum or size differs or a signed
+	/// package has no `LAND_UPDATE_PUBLIC_KEY`, `AirError::Network` from an
+	/// additional-checksum mismatch, and `AirError::Validation` when the
+	/// signature does not verify.
 	pub async fn VerifyUpdate(
 		&self,
 
@@ -2103,6 +2200,12 @@ impl UpdateManager {
 
 					None => {},
 				}
+
+				// Verify the Ed25519 signature when the manifest carries one;
+				// a signed package fails closed without a public key.
+				if let Some(signature) = info.signature.as_ref() {
+					self.VerifySignature(&path, signature).await?;
+				}
 			},
 
 			None => {},
@@ -2156,14 +2259,17 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] cannot start '{}' ({}); update \
-					 package staged at {:?} for manual installation",
+					"error: [UpdateManager] cannot start '{}' ({}); update \
+					 package remains staged at {:?}",
 					Updater,
 					Error,
 					file_path
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"Windows updater '{}' could not be started: {}",
+					Updater, Error
+				)))
 			},
 		}
 	}
@@ -2205,23 +2311,30 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] hdiutil attach failed: {}",
+					"error: [UpdateManager] hdiutil attach failed: {}",
 					String::from_utf8_lossy(&Output.stderr)
 				);
 
-				return Ok(());
+				return Err(AirError::Internal(format!(
+					"hdiutil attach failed for {:?}: {}",
+					file_path,
+					String::from_utf8_lossy(&Output.stderr)
+				)));
 			},
 
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] hdiutil is unavailable ({}); \
-					 update package staged at {:?} for manual installation",
+					"error: [UpdateManager] hdiutil is unavailable ({}); \
+					 update package remains staged at {:?}",
 					Error,
 					file_path
 				);
 
-				return Ok(());
+				return Err(AirError::Internal(format!(
+					"hdiutil is unavailable: {}",
+					Error
+				)));
 			},
 		};
 
@@ -2236,11 +2349,14 @@ impl UpdateManager {
 		if MountPoint.is_empty() {
 			dev_log!(
 				"update",
-				"warn: [UpdateManager] hdiutil reported no mount point; \
-				 update package left staged"
+				"error: [UpdateManager] hdiutil reported no mount point; \
+				 update package remains staged"
 			);
 
-			return Ok(());
+			return Err(AirError::Internal(format!(
+				"hdiutil reported no mount point for {:?}",
+				file_path
+			)));
 		}
 
 		let Destination = std::env::var("LAND_MACOS_INSTALL_DIR")
@@ -2259,7 +2375,7 @@ impl UpdateManager {
 		let Bundle = A!(Take_Some_Or(Bundle, Path, {
 			dev_log!(
 				"update",
-				"warn: [UpdateManager] no .app bundle found at {:?}",
+				"error: [UpdateManager] no .app bundle found at {:?}",
 				MountPoint
 			);
 
@@ -2269,7 +2385,10 @@ impl UpdateManager {
 				.output()
 				.await;
 
-			return Ok(());
+			return Err(AirError::Internal(format!(
+				"no .app bundle found at {:?}",
+				MountPoint
+			)));
 		}));
 
 		match tokio::process::Command::new("cp")
@@ -2289,22 +2408,46 @@ impl UpdateManager {
 			},
 
 			Ok(Output) => {
+				let Detail = String::from_utf8_lossy(&Output.stderr).into_owned();
+
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] copying {:?} failed: {}",
+					"error: [UpdateManager] copying {:?} failed: {}",
 					Bundle,
-					String::from_utf8_lossy(&Output.stderr)
+					Detail
 				);
+
+				let _ = tokio::process::Command::new("hdiutil")
+					.arg("detach")
+					.arg(&MountPoint)
+					.output()
+					.await;
+
+				return Err(AirError::Internal(format!(
+					"copying {:?} into {} failed: {}",
+					Bundle, Destination, Detail
+				)));
 			},
 
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] cp failed ({}); update package \
-					 staged at {:?}",
+					"error: [UpdateManager] cp failed ({}); update package \
+					 remains staged at {:?}",
 					Error,
 					file_path
 				);
+
+				let _ = tokio::process::Command::new("hdiutil")
+					.arg("detach")
+					.arg(&MountPoint)
+					.output()
+					.await;
+
+				return Err(AirError::Internal(format!(
+					"cp is unavailable: {}",
+					Error
+				)));
 			},
 		}
 
@@ -2358,13 +2501,17 @@ impl UpdateManager {
 			Err(_) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] LAND_APPIMAGE_PATH is not set; \
-					 cannot replace the running AppImage, package staged at \
-					 {:?}",
+					"error: [UpdateManager] LAND_APPIMAGE_PATH is not set; \
+					 cannot replace the running AppImage, package remains \
+					 staged at {:?}",
 					file_path
 				);
 
-				return Ok(());
+				return Err(AirError::Configuration(
+					"LAND_APPIMAGE_PATH is not set; cannot replace the running \
+					 AppImage"
+						.to_string(),
+				));
 			},
 		};
 
@@ -2377,13 +2524,16 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] cannot make {:?} executable ({}); \
+					"error: [UpdateManager] cannot make {:?} executable ({}); \
 					 manual installation required",
 					file_path,
 					Error
 				);
 
-				return Ok(());
+				return Err(AirError::Internal(format!(
+					"cannot make {:?} executable: {}",
+					file_path, Error
+				)));
 			},
 
 			Ok(_) => {},
@@ -2403,14 +2553,17 @@ impl UpdateManager {
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] cannot replace {:?} with {:?} \
+					"error: [UpdateManager] cannot replace {:?} with {:?} \
 					 ({}); manual installation required",
 					Current,
 					file_path,
 					Error
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"cannot replace {:?} with {:?}: {}",
+					Current, file_path, Error
+				)))
 			},
 		}
 	}
@@ -2460,27 +2613,34 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] '{} dpkg -i' failed: {}; package \
-					 staged at {:?}",
+					"error: [UpdateManager] '{} dpkg -i' failed: {}; package \
+					 remains staged at {:?}",
 					Installer,
 					String::from_utf8_lossy(&Output.stderr),
 					file_path
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"'{} dpkg -i' failed: {}",
+					Installer,
+					String::from_utf8_lossy(&Output.stderr)
+				)))
 			},
 
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] '{}' is unavailable ({}); package \
-					 staged at {:?} for manual installation",
+					"error: [UpdateManager] '{}' is unavailable ({}); package \
+					 remains staged at {:?}",
 					Installer,
 					Error,
 					file_path
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"'{}' is unavailable: {}",
+					Installer, Error
+				)))
 			},
 		}
 	}
@@ -2531,27 +2691,34 @@ impl UpdateManager {
 			Ok(Output) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] '{} rpm -Uvh' failed: {}; package \
-					 staged at {:?}",
+					"error: [UpdateManager] '{} rpm -Uvh' failed: {}; package \
+					 remains staged at {:?}",
 					Installer,
 					String::from_utf8_lossy(&Output.stderr),
 					file_path
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"'{} rpm -Uvh' failed: {}",
+					Installer,
+					String::from_utf8_lossy(&Output.stderr)
+				)))
 			},
 
 			Err(Error) => {
 				dev_log!(
 					"update",
-					"warn: [UpdateManager] '{}' is unavailable ({}); package \
-					 staged at {:?} for manual installation",
+					"error: [UpdateManager] '{}' is unavailable ({}); package \
+					 remains staged at {:?}",
 					Installer,
 					Error,
 					file_path
 				);
 
-				Ok(())
+				Err(AirError::Internal(format!(
+					"'{}' is unavailable: {}",
+					Installer, Error
+				)))
 			},
 		}
 	}
@@ -2685,12 +2852,25 @@ impl UpdateManager {
 		format!("{:08x}", crc32fast::hash(data))
 	}
 
-	/// Read `<path>` and return its SHA-256 hex digest.
+	/// Read `<path>` and return its SHA-256 hex digest; for a directory return a
+	/// deterministic recursive digest of its entries.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::FileSystem` when the path cannot be read.
+	/// Returns `AirError::FileSystem` when the path or a directory entry cannot
+	/// be read.
 	async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
+		let metadata = tokio::fs::metadata(path).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read path metadata for checksum: {}",
+				e
+			))
+		})?;
+
+		if metadata.is_dir() {
+			return CalculateDirectoryChecksum(path).await;
+		}
+
 		let content = tokio::fs::read(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read file for checksum: {}",
@@ -2992,7 +3172,10 @@ impl UpdateManager {
 		));
 
 		// Create version-specific staging directory
-		let stage_dir = self.staging_directory.join(&update_info.version);
+		let stage_dir = self
+			.LiveStagingDirectory()
+			.await?
+			.join(&update_info.version);
 
 		tokio::fs::create_dir_all(&stage_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -3032,8 +3215,10 @@ impl UpdateManager {
 	pub async fn CleanupOldUpdates(&self) -> Result<()> {
 		dev_log!("update", "[UpdateManager] Cleaning up old update files");
 
+		let CacheDirectory = self.LiveCacheDirectory().await?;
+
 		let mut entries =
-			tokio::fs::read_dir(&self.cache_directory).await.map_err(|e| {
+			tokio::fs::read_dir(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
 					e
@@ -3094,6 +3279,61 @@ impl UpdateManager {
 
 	/// Return the cache directory path.
 	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }
+
+	/// Expand and create the live `Downloader.CacheDirectory`.
+	pub async fn GetLiveCacheDirectory(&self) -> Result<PathBuf> {
+		self.LiveCacheDirectory().await
+	}
+
+	/// Expand and create the live `Downloader.CacheDirectory`.
+	async fn LiveCacheDirectory(&self) -> Result<PathBuf> {
+		let config = self.AppState.GetConfiguration().await.Downloader.clone();
+
+		let CacheDirectory =
+			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
+
+		if !CacheDirectory.exists() {
+			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to create cache directory {}: {}",
+					CacheDirectory.display(),
+					e
+				))
+			})?;
+		}
+
+		Ok(CacheDirectory)
+	}
+
+	/// Live cache directory with the `staging` child created.
+	async fn LiveStagingDirectory(&self) -> Result<PathBuf> {
+		let Directory = self.LiveCacheDirectory().await?.join("staging");
+
+		tokio::fs::create_dir_all(&Directory).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to create staging directory {}: {}",
+				Directory.display(),
+				e
+			))
+		})?;
+
+		Ok(Directory)
+	}
+
+	/// Live cache directory with the `backups` child created.
+	async fn LiveBackupDirectory(&self) -> Result<PathBuf> {
+		let Directory = self.LiveCacheDirectory().await?.join("backups");
+
+		tokio::fs::create_dir_all(&Directory).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to create backup directory {}: {}",
+				Directory.display(),
+				e
+			))
+		})?;
+
+		Ok(Directory)
+	}
 
 	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
@@ -3304,6 +3544,80 @@ where
 			&& !session.cancelled
 			&& session.download_url == download_url
 	})
+}
+
+/// Return a deterministic SHA-256 digest of a directory tree.
+///
+/// Entries are sorted by file name; each entry contributes its name, a
+/// file/directory marker and its content (or child digest), so two identical
+/// backups hash identically regardless of directory iteration order. A backup
+/// directory (executable + `config/` + `data/`) can therefore be verified by
+/// recomputing this digest during rollback.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when a directory entry or file cannot be
+/// read.
+async fn CalculateDirectoryChecksum(path:&Path) -> Result<String> {
+	let mut entries:Vec<(String, PathBuf)> = Vec::new();
+
+	let mut reader = tokio::fs::read_dir(path).await.map_err(|e| {
+		AirError::FileSystem(format!(
+			"Failed to read directory {:?} for checksum: {}",
+			path, e
+		))
+	})?;
+
+	while let Some(entry) = reader.next_entry().await.map_err(|e| {
+		AirError::FileSystem(format!(
+			"Failed to read directory entry in {:?} for checksum: {}",
+			path, e
+		))
+	})? {
+		entries.push((
+			entry.file_name().to_string_lossy().into_owned(),
+			entry.path(),
+		));
+	}
+
+	entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	let mut hasher = Sha256::new();
+
+	for (Name, Child) in entries {
+		let Metadata = tokio::fs::metadata(&Child).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read metadata for {:?} during checksum: {}",
+				Child, e
+			))
+		})?;
+
+		hasher.update(&b"entry:"[..]);
+		hasher.update(Name.as_bytes());
+		hasher.update(&b"\0"[..]);
+
+		if Metadata.is_dir() {
+			hasher.update(&b"dir:"[..]);
+
+			let ChildDigest =
+				Box::pin(CalculateDirectoryChecksum(&Child)).await?;
+
+			hasher.update(ChildDigest.as_bytes());
+		} else {
+			hasher.update(&b"file:"[..]);
+
+			let Content = tokio::fs::read(&Child).await.map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to read {:?} for checksum: {}",
+					Child, e
+				))
+			})?;
+
+			hasher.update(&Content);
+		}
+	}
+
+	Ok(hex::encode(hasher.finalize()))
 }
 
 #[cfg(test)]

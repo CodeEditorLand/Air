@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - Does not dispatch or implement a verb; `CLI::Run::Fn` matches this enum
-//!   and the `CLIHandler` executes the command it builds.
+//!   and `Binary::HandleCommand` executes the command it builds.
 //! - `Config` and `Debug` carry their operation as a positional value enum;
 //!   `--Key`, `--Value`, `--Validate`, `--JSON`, `--Path`, `--Format`,
 //!   `--Verbose` and `--Level` are read only by the operation that needs them.

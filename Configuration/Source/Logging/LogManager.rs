@@ -36,6 +36,11 @@
 //! - `CleanupOldLogs` ignores per-file metadata and removal errors; only a
 //!   `read_dir` failure returns `Err`.
 //! - `new(Config)` is public and validates `Config` and creates the directory.
+//! - The rotation policy is captured at construction: `LogDirectory`,
+//!   `MaxFileSizeBytes`, `MaxFiles`, `Compress` and `LogFilePrefix` cannot be
+//!   changed on a live manager. A hot-reloaded `Logging.FilePath`/`Level` or
+//!   rotation setting is therefore startup-only and needs a daemon restart
+//!   (Air's `Binary` owns the reload decision and logs that limit).
 
 use std::{
 	path::{Path, PathBuf},

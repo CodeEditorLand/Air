@@ -11,7 +11,7 @@
 //! ## Limits
 //!
 //! - Carries no parsing or validation logic: `CLI::Run::Fn` constructs it and
-//!   `CLIHandler` interprets it.
+//!   `Binary::HandleCommand` interprets it.
 
 use crate::CLI::CommandTypes::{
 	ConfigCommand::Enum as ConfigCommand,

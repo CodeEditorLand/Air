@@ -37,10 +37,12 @@
 //!   `Schema::Validate` (type, enum, pattern, minimum, maximum, required,
 //!   properties, items and `format: hostname-port`); keywords outside that set
 //!   (`oneOf`, `allOf`, `$ref`, `additionalProperties`) are not enforced.
-//! - `ApplyEnvironmentOverrides` reads seven variables (`GRPC_BIND_ADDRESS`,
-//!   `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
-//!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `LOGGING_LEVEL`);
-//!   `GetEnvironmentMappings` lists four more that nothing reads.
+//! - `ApplyEnvironmentOverrides` reads every variable
+//!   `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
+//!   `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
+//!   `AUTH_CREDENTIALS_PATH`, `AUTH_TOKEN_EXPIRATION_HOURS`,
+//!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `UPDATE_AUTO_INSTALL`,
+//!   `LOGGING_LEVEL` and `LOGGING_CONSOLE_ENABLED`.
 //! - `GetProfileDefaults` maps `custom` and any unknown name to the `dev`
 //!   preset.
 //! - `New` and `NewWithSettings` never fail today; their `Result` stays.
@@ -961,15 +963,16 @@ impl Struct {
 		Ok(())
 	}
 
-	/// Apply environment overrides to `config` for the seven variables
-	/// `ApplyEnvironmentOverrides` reads: `GRPC_BIND_ADDRESS`,
-	/// `GRPC_MAX_CONNECTIONS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
-	/// `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD` and `LOGGING_LEVEL`, each
-	/// prefixed with `EnvironmentPrefix` (for example `AIR_GRPC_BIND_ADDRESS`
-	/// for `grpc.bind_address`).
+	/// Apply environment overrides to `config` for the eleven variables
+	/// `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
+	/// `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
+	/// `AUTH_CREDENTIALS_PATH`, `AUTH_TOKEN_EXPIRATION_HOURS`,
+	/// `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `UPDATE_AUTO_INSTALL`,
+	/// `LOGGING_LEVEL` and `LOGGING_CONSOLE_ENABLED`, each prefixed with
+	/// `EnvironmentPrefix` (for example `AIR_GRPC_BIND_ADDRESS` for
+	/// `grpc.bind_address`).
 	///
-	/// `LOGGING_LEVEL` is lower-cased before it is stored; the other four
-	/// names in `GetEnvironmentMappings` are not read here.
+	/// `LOGGING_LEVEL` is lower-cased before it is stored.
 	///
 	/// # Errors
 	///
@@ -1011,6 +1014,24 @@ impl Struct {
 			Err(_) => {},
 		}
 
+		match env::var(&format!(
+			"{}GRPC_REQUEST_TIMEOUT_SECS",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
+				config.gRPC.RequestTimeoutSecs = val.parse().map_err(|e| {
+					AirError::Configuration(format!(
+						"Invalid GRPC_REQUEST_TIMEOUT_SECS value: {}",
+						e
+					))
+				})?;
+
+				override_count += 1;
+			},
+
+			Err(_) => {},
+		}
+
 		// Authentication overrides
 		match env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
 			Ok(val) => {
@@ -1033,6 +1054,25 @@ impl Struct {
 		)) {
 			Ok(val) => {
 				config.Authentication.CredentialsPath = val;
+
+				override_count += 1;
+			},
+
+			Err(_) => {},
+		}
+
+		match env::var(&format!(
+			"{}AUTH_TOKEN_EXPIRATION_HOURS",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
+				config.Authentication.TokenExpirationHours =
+					val.parse().map_err(|e| {
+						AirError::Configuration(format!(
+							"Invalid AUTH_TOKEN_EXPIRATION_HOURS value: {}",
+							e
+						))
+					})?;
 
 				override_count += 1;
 			},
@@ -1074,10 +1114,47 @@ impl Struct {
 			Err(_) => {},
 		}
 
+		match env::var(&format!(
+			"{}UPDATE_AUTO_INSTALL",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
+				config.Updates.AutoInstall = val.parse().map_err(|e| {
+					AirError::Configuration(format!(
+						"Invalid UPDATE_AUTO_INSTALL value: {}",
+						e
+					))
+				})?;
+
+				override_count += 1;
+			},
+
+			Err(_) => {},
+		}
+
 		// Logging overrides
 		match env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
 			Ok(val) => {
 				config.Logging.Level = val.to_lowercase();
+
+				override_count += 1;
+			},
+
+			Err(_) => {},
+		}
+
+		match env::var(&format!(
+			"{}LOGGING_CONSOLE_ENABLED",
+			self.EnvironmentPrefix
+		)) {
+			Ok(val) => {
+				config.Logging.ConsoleEnabled =
+					val.parse().map_err(|e| {
+						AirError::Configuration(format!(
+							"Invalid LOGGING_CONSOLE_ENABLED value: {}",
+							e
+						))
+					})?;
 
 				override_count += 1;
 			},
@@ -1416,7 +1493,7 @@ impl Struct {
 	/// variable names that would override them, prefixed with
 	/// `EnvironmentPrefix`.
 	///
-	/// Eleven entries are returned; only seven of those names are read by
+	/// Eleven entries are returned; every one is read by
 	/// `ApplyEnvironmentOverrides`.
 	pub fn GetEnvironmentMappings(&self) -> HashMap<String, String> {
 		let prefix = &self.EnvironmentPrefix;

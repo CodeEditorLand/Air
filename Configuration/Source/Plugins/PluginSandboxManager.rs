@@ -18,6 +18,9 @@
 //!   `Result` return of `CreateSandbox` is always `Ok(())`.
 //! - `IsSandboxed` tests the `enabled` flag, not whether a process is running.
 //! - The async methods perform no `.await`.
+//! - The registry is advisory: a stored config is reported by
+//!   `Plugin::SandboxConfig` and `PluginManager`, but nothing in Air enforces
+//!   its memory, CPU, network, filesystem, allowed-path or timeout limits.
 
 use std::sync::Arc;
 

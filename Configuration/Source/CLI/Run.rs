@@ -13,7 +13,7 @@
 //! ## Limits
 //!
 //! - Does not execute a command or start the daemon; `Binary::RunDaemon` and
-//!   `CLIHandler` own those.
+//!   `Binary::HandleCommand` own those.
 //!
 //! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
 //! cannot be parsed and then silently ignored.

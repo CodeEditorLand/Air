@@ -43,7 +43,19 @@
 //!   logs warnings and returns `Ok(())`, and `CheckInterPluginPermission`
 //!   always returns `true`.
 //! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
-//!   `SandboxConfig` and a log line; no isolation is applied.
+//!   `SandboxConfig` and a log line; no isolation is applied. Every
+//!   `PluginSandboxConfig` field (`MaxMemoryMb`, `MaxCPUPercent`,
+//!   `NetworkAllowed`, `FilesystemAllowed`, `AllowedPaths`, `TimeoutSecs`) is
+//!   advisory: `register` logs a warning that the limits are not enforced, and
+//!   `start` logs that it starts with an advisory sandbox config. A real
+//!   sandbox would need OS-specific primitives (Job Objects on Windows,
+//!   seccomp/cgroups on Linux, `sandbox-exec` on macOS), which this crate does
+//!   not link.
+//! - A spawned plugin child is monitored only through
+//!   `LoadedPlugin::GetState` (`running`, `lastExit`, captured `output` tail)
+//!   and the next `OnStart`/`OnLoad`; the manager has no background watcher,
+//!   so a crashed child leaves the registry state `Running` until one of
+//!   those calls observes the exit.
 //! - `DiscoverPlugins` delegates to `PluginLoader::DiscoverInPath` and
 //!   `LoadFromManifest` parses the manifest and returns its plugin id.
 //! - A plugin declares its API version only through an `api:<version>`
@@ -251,6 +263,16 @@ impl PluginManager {
 		} else {
 			PluginSandboxConfig { enabled:false, ..Default::default() }
 		};
+
+		if sandbox.enabled {
+			dev_log!(
+				"extensions",
+				"warn: [PluginManager] Plugin {} has an advisory sandbox \
+				 config (enabled): Air applies no OS-level \
+				 memory/CPU/network/filesystem/timeout isolation",
+				metadata.id
+			);
+		}
 
 		// Load plugin with timeout
 		let LoadResult =
@@ -588,11 +610,12 @@ impl PluginManager {
 			registry.state = PluginState::Starting;
 		});
 
-		// Log sandbox mode; no isolation is applied.
+		// Log the advisory sandbox mode; no isolation is applied.
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
-				"[PluginManager] Starting plugin {} in sandbox mode",
+				"[PluginManager] Starting plugin {} with advisory sandbox \
+				 config (no OS-level isolation is applied)",
 				PluginID
 			);
 		}

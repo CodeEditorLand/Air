@@ -10,11 +10,18 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the plugin host owns enforcement.
+//! - Nothing at this level: declaration file; the plugin host owns enforcement,
+//!   and Air currently implements none (see below).
 //! - No field is validated: zero caps, percentages above 100 and empty allowed
 //!   paths are accepted as written.
 //! - `enabled` is the only lowercase serde key; the remaining fields keep their
 //!   PascalCase names.
+//! - Enforcement is not implemented in Air: the plugin host stores and logs
+//!   this config, but a sandbox-enabled plugin still runs with the host user's
+//!   rights and no OS-level memory, CPU, network, filesystem or timeout limit
+//!   is applied. The fields are advisory until a platform sandbox (Job
+//!   Objects, seccomp/cgroups, `sandbox-exec`) is wired into
+//!   `PluginLoader::LoadedPlugin::Spawn`.
 
 use serde::{Deserialize, Serialize};
 

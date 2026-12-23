@@ -8,7 +8,7 @@
 //! ## Limits
 //!
 //! - Carries no parsing or execution logic: `CLI::Run::Fn` builds it and
-//!   `CLIHandler` dispatches it.
+//!   `Binary::HandleCommand` dispatches it.
 
 /// Configuration management sub-commands.
 #[derive(Debug, Clone)]

@@ -509,9 +509,11 @@ owns process lifecycle: `DaemonManager.rs` starts, stops and restarts,
 contract, and `Platform.rs` with `PlatformInfo.rs` isolate per-OS behaviour.
 
 [`Source/CLI/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/CLI)
-is the operator interface onto a running daemon: `CLIParser.rs` and
-`CommandTypes.rs` read the invocation, `DaemonClient.rs` connects to it, and
-`OutputFormat.rs` with `OutputFormatter.rs` render the reply.
+is the operator interface onto a running daemon: `Root.rs`, `Verb.rs` and
+`Run.rs` parse and dispatch the invocation, `CommandTypes.rs` carries the
+command model, `Binary.rs` connects through `AirServiceProvider`, and
+`OutputFormat.rs` with `OutputFormatter.rs` render the reply. The legacy
+`CLIHandler.rs`/`DaemonClient.rs` mock facade was removed.
 
 ---
 

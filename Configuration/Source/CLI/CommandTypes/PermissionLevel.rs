@@ -6,8 +6,8 @@
 //!
 //! ## Limits
 //!
-//! - Carries no enforcement: `CLIHandler::CheckPermission` only logs a warning
-//!   for `Admin` and still allows the command.
+//! - Carries no enforcement: the binary does not gate commands on this level;
+//!   `Admin` is advisory metadata for callers.
 
 /// Minimum privilege required to execute a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

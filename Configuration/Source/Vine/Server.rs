@@ -36,8 +36,10 @@
 //!   `ApplicationState::UpdateConfiguration` validates, persists and swaps the
 //!   live configuration.
 //! - `restart` signals `ApplicationState::RequestRestart` for an empty service
-//!   and refuses a named service with `success: false`; the daemon loop owns
-//!   the graceful shutdown and relaunch.
+//!   and restarts a named service in place (`authentication`/`updates`/
+//!   `downloader` stop and restart their background task, `indexing` recovers
+//!   the index store); an unknown service name is refused with `success:
+//!   false`. The daemon loop owns the graceful shutdown and relaunch.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -55,6 +57,7 @@ use crate::{
 use crate::{
 	AirError,
 	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ServiceStatus::Enum as ServiceStatus,
 	Authentication::AuthenticationService::AuthenticationService,
 	Downloader::DownloadManager::Struct as DownloadManager,
 	Indexing::FileIndexer::FileIndexer,
@@ -2727,8 +2730,10 @@ impl AirService for AirVinegRPCService {
 	/// Handle a daemon restart request.
 	///
 	/// An empty `service` signals the daemon loop to shut down and relaunch the
-	/// same executable with the same arguments; a named service is refused
-	/// because the daemon has no per-service restart mechanism.
+	/// same executable with the same arguments. A named service restarts that
+	/// service in place: `authentication`, `updates` and `downloader` stop and
+	/// restart their background task, and `indexing` recovers the index store;
+	/// an unknown service name is refused with the known names.
 	async fn restart(
 		&self,
 
@@ -2738,25 +2743,109 @@ impl AirService for AirVinegRPCService {
 
 		let request_id = RequestData.request_id.clone();
 
-		if !RequestData.service.is_empty() {
-			let message = format!(
-				"Per-service restart is not supported (service '{}'); \
-				 restart the whole daemon instead",
-				RequestData.service
-			);
+		if !RequestData.service.trim().is_empty() {
+			let Canonical = match RequestData.service.trim().to_lowercase().as_str()
+			{
+				"authentication" | "auth" => "authentication",
 
-			dev_log!(
-				"lifecycle",
-				"[AirVinegRPCService] Restart refused: {}",
-				message
-			);
+				"updates" | "update" => "updates",
 
-			return Ok(Response::new(RestartResponse {
-				error:String::new(),
-				message,
-				request_id,
-				success:false,
-			}));
+				"downloader" | "download" | "downloads" => "downloader",
+
+				"indexing" | "index" | "indexer" => "indexing",
+
+				_ => {
+					let message = format!(
+						"Unknown service '{}'; restartable services: \
+						 authentication, updates, downloader, indexing",
+						RequestData.service
+					);
+
+					dev_log!(
+						"lifecycle",
+						"[AirVinegRPCService] Restart refused: {}",
+						message
+					);
+
+					return Ok(Response::new(RestartResponse {
+						error:String::new(),
+						message,
+						request_id,
+						success:false,
+					}));
+				},
+			};
+
+			let _ = self
+				.AppState
+				.UpdateServiceStatus(Canonical, ServiceStatus::Stopping)
+				.await;
+
+			let Outcome:Result<()> = match Canonical {
+				"authentication" => {
+					self.AuthService.StopBackgroundTasks().await;
+
+					self.AuthService
+						.StartBackgroundTasks()
+						.await
+						.map(|_| ())
+				},
+
+				"updates" => {
+					self.UpdateManager.StopBackgroundTasks().await;
+
+					self.UpdateManager.StartBackgroundTasks().await
+				},
+
+				"downloader" => {
+					self.DownloadManager.StopBackgroundTasks().await;
+
+					self.DownloadManager
+						.StartBackgroundTasks()
+						.await
+						.map(|_| ())
+				},
+
+				_ => self.FileIndexer.RecoverFromCorruption().await,
+			};
+
+			return match Outcome {
+				Ok(()) => {
+					let _ = self
+						.AppState
+						.UpdateServiceStatus(Canonical, ServiceStatus::Running)
+						.await;
+
+					Ok(Response::new(RestartResponse {
+						error:String::new(),
+						message:format!("Service '{}' restarted", Canonical),
+						request_id,
+						success:true,
+					}))
+				},
+
+				Err(Why) => {
+					let Message = Why.to_string();
+
+					let _ = self
+						.AppState
+						.UpdateServiceStatus(
+							Canonical,
+							ServiceStatus::Error(Message.clone()),
+						)
+						.await;
+
+					Ok(Response::new(RestartResponse {
+						error:Message.clone(),
+						message:format!(
+							"Service '{}' restart failed: {}",
+							Canonical, Message
+						),
+						request_id,
+						success:false,
+					}))
+				},
+			};
 		}
 
 		dev_log!(
@@ -2975,7 +3064,7 @@ impl AirVinegRPCService {
 	/// Returns `AirError::FileSystem` when the directory or marker cannot be
 	/// created.
 	async fn PrepareRollbackBackup(&self, version:&str) -> Result<()> {
-		let cache_dir = self.UpdateManager.GetCacheDirectory();
+		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
 		let rollback_dir = cache_dir.join("rollback");
 
@@ -3033,7 +3122,7 @@ impl AirVinegRPCService {
 	/// Returns `AirError::FileSystem` when the marker exists but cannot be
 	/// removed.
 	async fn CleanupRollbackBackup(&self, version:&str) -> Result<()> {
-		let cache_dir = self.UpdateManager.GetCacheDirectory();
+		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
 		let rollback_dir = cache_dir.join("rollback");
 
@@ -3071,7 +3160,7 @@ impl AirVinegRPCService {
 	/// Returns an error when the marker is missing, cannot be read, or does
 	/// not contain `rollback_available=true`.
 	async fn PerformRollback(&self, version:&str) -> Result<()> {
-		let cache_dir = self.UpdateManager.GetCacheDirectory();
+		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
 		let rollback_dir = cache_dir.join("rollback");
 
