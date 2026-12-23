@@ -53,8 +53,8 @@
 //! - Update state machine: `InstallationStatus` moves `NotStarted ->
 //!   CheckingPrerequisites -> Downloading -> VerifyingChecksums ->
 //!   VerifyingSignature -> Completed` for a download, and `VerifyingChecksums
-//!   -> VerifyingSignature -> CreatingBackup -> Installing -> Completed` for
-//!   an apply; a failed install moves to `RollingBack` and then `Failed`.
+//!   -> VerifyingSignature -> CreatingBackup -> Installing -> Completed` for an
+//!   apply; a failed install moves to `RollingBack` and then `Failed`.
 //!
 //! ## Limits
 //!
@@ -69,17 +69,17 @@
 //! - Signature verification fails closed when a signature is present and
 //!   `LAND_UPDATE_PUBLIC_KEY` is unset (`AirError::Configuration`). A package
 //!   whose manifest carries no signature skips signature verification.
-//! - Platform install helpers return `Err` when the external tool is missing
-//!   or fails, which triggers `ApplyUpdate`'s rollback instead of leaving the
-//!   package staged. The Windows updater is spawned detached, so its later
-//!   exit status is not observed.
+//! - Platform install helpers return `Err` when the external tool is missing or
+//!   fails, which triggers `ApplyUpdate`'s rollback instead of leaving the
+//!   package staged. The Windows updater is spawned detached, so its later exit
+//!   status is not observed.
 //! - `RollbackToBackup` propagates an executable-replace, directory-removal or
 //!   directory-copy failure instead of claiming success.
 //! - Telemetry is serialized and logged only in debug builds; no analytics
 //!   endpoint is called.
-//! - `CheckForUpdates` updates `UpdateStatus` and logs that the frontend
-//!   should be notified; it emits no push event or gRPC notification itself.
-//!   Callers observe the result through the `CheckForUpdates` RPC reply or
+//! - `CheckForUpdates` updates `UpdateStatus` and logs that the frontend should
+//!   be notified; it emits no push event or gRPC notification itself. Callers
+//!   observe the result through the `CheckForUpdates` RPC reply or
 //!   `GetStatus`/`update_available`; no event bus subscription exists.
 //! - `SetUpdateChannel` updates the manager's field and persists the channel
 //!   through `ApplicationState::UpdateConfiguration`; a persistence failure is
@@ -88,8 +88,8 @@
 //!   enable/disable changes take effect without a restart. Cache, staging and
 //!   backup directories are re-read from the live `Downloader.CacheDirectory`
 //!   for each operation (a changed cache directory is expanded and created on
-//!   demand); rollback history is still loaded once at startup from the
-//!   startup backup directory.
+//!   demand); rollback history is still loaded once at startup from the startup
+//!   backup directory.
 
 use std::{
 	path::{Path, PathBuf},
@@ -823,11 +823,9 @@ impl UpdateManager {
 					{
 						let mut status = self.update_status.write().await;
 
-						status.installation_status =
-							InstallationStatus::Failed(format!(
-								"Network error: {}",
-								e
-							));
+						status.installation_status = InstallationStatus::Failed(
+							format!("Network error: {}", e),
+						);
 
 						status.last_error =
 							Some(format!("Network error: {}", e));
@@ -1776,14 +1774,12 @@ impl UpdateManager {
 			if data_dir.exists() {
 				let backup_data = backup_path.join("data");
 
-				tokio::fs::create_dir_all(&backup_data).await.map_err(
-					|e| {
-						AirError::FileSystem(format!(
-							"Failed to create backup data directory: {}",
-							e
-						))
-					},
-				)?;
+				tokio::fs::create_dir_all(&backup_data).await.map_err(|e| {
+					AirError::FileSystem(format!(
+						"Failed to create backup data directory: {}",
+						e
+					))
+				})?;
 
 				Self::CopyDirectoryRecursive(&data_dir, &backup_data).await?;
 
@@ -1864,9 +1860,9 @@ impl UpdateManager {
 			AirError::FileSystem("Backup executable not found".to_string())
 		));
 
-		// Restore executable from backup. A failure here must not be reported as
-		// a successful rollback: on Windows the running image may be locked, so
-		// the caller has to know the executable was not restored.
+		// Restore executable from backup. A failure here must not be reported
+		// as a successful rollback: on Windows the running image may be locked,
+		// so the caller has to know the executable was not restored.
 		match tokio::fs::copy(&backup_exe, &exe_path).await {
 			Ok(_) => {
 				dev_log!(
@@ -1901,14 +1897,14 @@ impl UpdateManager {
 			for config_dir in config_dirs {
 				// Remove existing config and restore from backup
 				if config_dir.exists() {
-					tokio::fs::remove_dir_all(&config_dir)
-						.await
-						.map_err(|e| {
+					tokio::fs::remove_dir_all(&config_dir).await.map_err(
+						|e| {
 							AirError::FileSystem(format!(
 								"Failed to remove config directory {:?}: {}",
 								config_dir, e
 							))
-						})?;
+						},
+					)?;
 				}
 
 				Self::CopyDirectoryRecursive(&backup_config, &config_dir)
@@ -2040,15 +2036,15 @@ impl UpdateManager {
 			// no terminator, so passing its pointer directly read past the
 			// end of the allocation. Use the OS string bytes so a non-UTF-8
 			// cache directory is not lossily rewritten.
-			let CacheCString =
-				CString::new(CacheDirectory.as_os_str().as_bytes()).map_err(
-					|Error| {
-						AirError::FileSystem(format!(
-							"Failed to convert cache path for statvfs: {}",
-							Error
-						))
-					},
-				)?;
+			let CacheCString = CString::new(
+				CacheDirectory.as_os_str().as_bytes(),
+			)
+			.map_err(|Error| {
+				AirError::FileSystem(format!(
+					"Failed to convert cache path for statvfs: {}",
+					Error
+				))
+			})?;
 
 			let mut stat:libc::statvfs = unsafe { std::mem::zeroed() };
 
@@ -2408,7 +2404,8 @@ impl UpdateManager {
 			},
 
 			Ok(Output) => {
-				let Detail = String::from_utf8_lossy(&Output.stderr).into_owned();
+				let Detail =
+					String::from_utf8_lossy(&Output.stderr).into_owned();
 
 				dev_log!(
 					"update",
@@ -2852,8 +2849,8 @@ impl UpdateManager {
 		format!("{:08x}", crc32fast::hash(data))
 	}
 
-	/// Read `<path>` and return its SHA-256 hex digest; for a directory return a
-	/// deterministic recursive digest of its entries.
+	/// Read `<path>` and return its SHA-256 hex digest; for a directory return
+	/// a deterministic recursive digest of its entries.
 	///
 	/// # Errors
 	///
@@ -3073,10 +3070,7 @@ impl UpdateManager {
 
 		let mut Updates = std::collections::HashMap::new();
 
-		Updates.insert(
-			"channel".to_string(),
-			channel.AsStr().to_string(),
-		);
+		Updates.insert("channel".to_string(), channel.AsStr().to_string());
 
 		if let Err(e) = self
 			.AppState
@@ -3172,10 +3166,8 @@ impl UpdateManager {
 		));
 
 		// Create version-specific staging directory
-		let stage_dir = self
-			.LiveStagingDirectory()
-			.await?
-			.join(&update_info.version);
+		let stage_dir =
+			self.LiveStagingDirectory().await?.join(&update_info.version);
 
 		tokio::fs::create_dir_all(&stage_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -3385,9 +3377,8 @@ impl UpdateManager {
 
 			LoggedDisabled = false;
 
-			let IntervalSecs = (config.CheckIntervalHours as u64)
-				.saturating_mul(3600)
-				.max(60);
+			let IntervalSecs =
+				(config.CheckIntervalHours as u64).saturating_mul(3600).max(60);
 
 			let Now = std::time::Instant::now();
 
@@ -3593,7 +3584,9 @@ async fn CalculateDirectoryChecksum(path:&Path) -> Result<String> {
 		})?;
 
 		hasher.update(&b"entry:"[..]);
+
 		hasher.update(Name.as_bytes());
+
 		hasher.update(&b"\0"[..]);
 
 		if Metadata.is_dir() {

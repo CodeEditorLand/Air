@@ -4,25 +4,25 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error + Send + Sync>>`: runs
 //!   `RunDaemon` on the Tokio runtime.
-//! - `RunDaemon()`: initialises telemetry, parses arguments first (CLI
-//!   commands initialise environment-only logging and exit), validates the
-//!   environment, initialises metrics/tracing, loads configuration under a
-//!   10 s timeout, initialises logging from `Logging.FilePath`, `Logging.Level`
-//!   and rotation settings, acquires the daemon lock, initialises application
-//!   state and the authentication, update, download and indexing services
-//!   under timeouts, starts `ConfigHotReload` file watching and applies live
-//!   reloads to `ApplicationState`, registers health checks, binds the Vine
-//!   gRPC API on `--Bind` when given, else the configured `gRPC.BindAddress`,
-//!   else `DefaultBindAddress` (port 50053; Cocoon port 50052 is only
-//!   printed) through `Vine::Server::SpawnBindTaskWithShutdown::Fn`
-//!   (route-aware `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
-//!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`),
-//!   spawns connection and health monitors, writes the daemon state file
+//! - `RunDaemon()`: initialises telemetry, parses arguments first (CLI commands
+//!   initialise environment-only logging and exit), validates the environment,
+//!   initialises metrics/tracing, loads configuration under a 10 s timeout,
+//!   initialises logging from `Logging.FilePath`, `Logging.Level` and rotation
+//!   settings, acquires the daemon lock, initialises application state and the
+//!   authentication, update, download and indexing services under timeouts,
+//!   starts `ConfigHotReload` file watching and applies live reloads to
+//!   `ApplicationState`, registers health checks, binds the Vine gRPC API on
+//!   `--Bind` when given, else the configured `gRPC.BindAddress`, else
+//!   `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed)
+//!   through `Vine::Server::SpawnBindTaskWithShutdown::Fn` (route-aware
+//!   `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
+//!   `Vine::Server::Constants::MaxConnections` and `ConnectionTimeout`), spawns
+//!   connection and health monitors, writes the daemon state file
 //!   (`<config_dir>/Air/daemon-state.json` with bind address and config path),
 //!   then waits for SIGINT/SIGTERM or a restart request and stops the server
 //!   with a 30 s timeout, aborts background tasks, stops services, logs
-//!   statistics, releases the lock, removes the state file and, after a
-//!   restart request, spawns the same executable with the same arguments.
+//!   statistics, releases the lock, removes the state file and, after a restart
+//!   request, spawns the same executable with the same arguments.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
@@ -35,14 +35,14 @@
 //!   `Err` when the daemon is unreachable; `config get` reads a
 //!   `<section>.<key>` (or searches every section for a bare key), `config set`
 //!   sends one `<section>.<key>` update, `config show` reads every section and
-//!   `config reload` loads the config file recorded in the daemon state (or
-//!   the default path), validates it and pushes
-//!   each section through `UpdateConfiguration`; `logs` reads the last `--Tail`
-//!   lines of `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or the
-//!   configured `Logging.FilePath` (falling back to the newest daily
-//!   `<prefix>.<date>` file beside the prefix), applies the optional
-//!   filter/service substrings and follows appended lines with `--Follow` until
-//!   Ctrl+C; `debug health-check` calls the `HealthCheck` RPC plus `GetStatus`,
+//!   `config reload` loads the config file recorded in the daemon state (or the
+//!   default path), validates it and pushes each section through
+//!   `UpdateConfiguration`; `logs` reads the last `--Tail` lines of
+//!   `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or the configured
+//!   `Logging.FilePath` (falling back to the newest daily `<prefix>.<date>`
+//!   file beside the prefix), applies the optional filter/service substrings
+//!   and follows appended lines with `--Follow` until Ctrl+C; `debug
+//!   health-check` calls the `HealthCheck` RPC plus `GetStatus`,
 //!   `GetResourceUsage` and the four service `enabled` flags; `config validate`
 //!   loads the file through `ConfigurationManager` (schema and value
 //!   validation) and fails on a missing or invalid file; `debug dump-state` and
@@ -71,11 +71,11 @@
 //!   refused. The CLI returns once the daemon accepts the request and does not
 //!   wait for the relaunched daemon to become reachable, and a failed relaunch
 //!   spawn is logged to stderr, `tracing` and `dev_log` (the daemon stays
-//!   stopped). `config reload` reads
-//!   the config path recorded in the daemon state file (or the default path)
-//!   and re-applies each section through `UpdateConfiguration`; the daemon
-//!   validates and persists each section, so a later section that fails
-//!   validation aborts the reload after earlier sections were applied.
+//!   stopped). `config reload` reads the config path recorded in the daemon
+//!   state file (or the default path) and re-applies each section through
+//!   `UpdateConfiguration`; the daemon validates and persists each section, so
+//!   a later section that fails validation aborts the reload after earlier
+//!   sections were applied.
 //! - `logs` treats `--Service` as a case-insensitive substring filter on the
 //!   same log lines; there is no per-service log file or log RPC.
 //! - `status` and `metrics` report the daemon's single global snapshot: the
@@ -90,19 +90,18 @@
 //! - CLI commands resolve the daemon address from `AIR_DAEMON_ADDRESS`, then
 //!   the state file written by the running daemon, then the configured
 //!   `gRPC.BindAddress` (with the recorded `--Config` path), then
-//!   `DefaultBindAddress`. The state file is removed on shutdown; a stale
-//!   state file from a crashed daemon is detected by a short TCP
-//!   reachability probe, removed, and the resolution falls through to the
-//!   configured address.
+//!   `DefaultBindAddress`. The state file is removed on shutdown; a stale state
+//!   file from a crashed daemon is detected by a short TCP reachability probe,
+//!   removed, and the resolution falls through to the configured address.
 //! - A hot-reloaded `gRPC.BindAddress` change is applied to the live
-//!   configuration and requests a daemon restart so the gRPC server rebinds
-//!   to the new address; the change is also logged. If the daemon was started
-//!   with an explicit `--Bind`, that CLI argument still wins on relaunch.
+//!   configuration and requests a daemon restart so the gRPC server rebinds to
+//!   the new address; the change is also logged. If the daemon was started with
+//!   an explicit `--Bind`, that CLI argument still wins on relaunch.
 //! - `Logging.ConsoleEnabled` is live: it gates `dev_log!` output immediately
 //!   at startup and after each successful hot reload. `Logging.FilePath`,
-//!   `Logging.Level` and rotation changes made through hot reload still
-//!   require a daemon restart. `AIR_LOG_FILE`, `AIR_LOG_DIR` and `RUST_LOG`
-//!   remain explicit environment overrides; configured rotation is daily with
+//!   `Logging.Level` and rotation changes made through hot reload still require
+//!   a daemon restart. `AIR_LOG_FILE`, `AIR_LOG_DIR` and `RUST_LOG` remain
+//!   explicit environment overrides; configured rotation is daily with
 //!   compression disabled and size/retention limits from
 //!   `Logging.MaxFileSizeMb`/`MaxFiles`.
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
@@ -374,7 +373,9 @@ fn ResolveLoggingSettings(Config:Option<&Struct>) -> LoggingSettings {
 				let ConfiguredPath = ConfiguredPath.trim();
 
 				if !ConfiguredPath.is_empty() {
-					match ConfigurationManager::Struct::ExpandPath(ConfiguredPath) {
+					match ConfigurationManager::Struct::ExpandPath(
+						ConfiguredPath,
+					) {
 						Ok(Expanded) => {
 							if let Some(Parent) = Expanded.parent() {
 								if !Parent.as_os_str().is_empty() {
@@ -488,11 +489,13 @@ fn InitializeLoggingWithConfig(Config:Option<&Struct>) {
 			)
 		},
 
-		None => Logging::ContextLogger::InitializeLoggerWithLevel(
-			Settings.json_output,
-			Settings.file_path.clone(),
-			Settings.level.clone(),
-		),
+		None => {
+			Logging::ContextLogger::InitializeLoggerWithLevel(
+				Settings.json_output,
+				Settings.file_path.clone(),
+				Settings.level.clone(),
+			)
+		},
 	};
 
 	match log_result {
@@ -524,9 +527,8 @@ fn InitializeLoggingWithConfig(Config:Option<&Struct>) {
 
 /// Path of the daemon runtime state file, `<config_dir>/Air/daemon-state.json`.
 fn DaemonStateFilePath() -> Option<PathBuf> {
-	dirs::config_dir().map(|Directory| {
-		Directory.join("Air").join("daemon-state.json")
-	})
+	dirs::config_dir()
+		.map(|Directory| Directory.join("Air").join("daemon-state.json"))
 }
 
 /// Read and parse the daemon state file, returning `None` when it is missing
@@ -660,8 +662,7 @@ async fn ResolveDaemonAddress() -> String {
 
 	let ConfigPath = StateConfigPath.or_else(DaemonConfigPathFromState);
 
-	if let Ok(Manager) = ConfigurationManager::New(ConfigPath)
-	{
+	if let Ok(Manager) = ConfigurationManager::New(ConfigPath) {
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			let Address = Config.gRPC.BindAddress.trim();
 
@@ -1110,15 +1111,14 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				ConfigCommand::Reload { validate } => {
-					let manager = ConfigurationManager::New(
-						DaemonConfigPathFromState(),
-					)
-					.map_err(|e| {
-							format!(
-								"Cannot create configuration manager: {}",
-								e
-							)
-						})?;
+					let manager =
+						ConfigurationManager::New(DaemonConfigPathFromState())
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration manager: {}",
+									e
+								)
+							})?;
 
 					let ConfigPath = manager.ConfigPath().map_err(|e| {
 						format!("Cannot resolve configuration path: {}", e)
@@ -1275,12 +1275,12 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								DaemonConfigPathFromState(),
 							)
 							.map_err(|e| {
-									format!(
-										"Cannot create configuration \
+								format!(
+									"Cannot create configuration \
 										 manager: {}",
-										e
-									)
-								})?;
+									e
+								)
+							})?;
 
 							Manager
 								.ConfigPath()
@@ -1579,16 +1579,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					let manager = ConfigurationManager::New(
-						DaemonConfigPathFromState(),
-					)
-					.map_err(|e| {
-							format!(
-								"Cannot create configuration \
+					let manager =
+						ConfigurationManager::New(DaemonConfigPathFromState())
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration \
 									 manager: {}",
-								e
-							)
-						})?;
+									e
+								)
+							})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1789,16 +1788,15 @@ async fn HandleCommand(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						None => false,
 					};
 
-					let manager = ConfigurationManager::New(
-						DaemonConfigPathFromState(),
-					)
-					.map_err(|e| {
-							format!(
-								"Cannot create configuration \
+					let manager =
+						ConfigurationManager::New(DaemonConfigPathFromState())
+							.map_err(|e| {
+								format!(
+									"Cannot create configuration \
 									 manager: {}",
-								e
-							)
-						})?;
+									e
+								)
+							})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -2382,8 +2380,7 @@ async fn ResolveLogFile() -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Manager) =
-		ConfigurationManager::New(DaemonConfigPathFromState())
+	if let Ok(Manager) = ConfigurationManager::New(DaemonConfigPathFromState())
 	{
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			if let Some(FilePath) = Config.Logging.FilePath {
@@ -3226,8 +3223,11 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	let HotReloadManager = match config_manager.ConfigPath() {
 		Ok(ConfigPath) => {
-			match ConfigHotReload::New(ConfigPath, configuration.as_ref().clone())
-				.await
+			match ConfigHotReload::New(
+				ConfigPath,
+				configuration.as_ref().clone(),
+			)
+			.await
 			{
 				Ok(mut Manager) => {
 					if let Err(e) = Manager.EnableFileWatching().await {
@@ -3308,8 +3308,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 												 gRPC.BindAddress changed from \
 												 {} to {}; restarting the \
 												 daemon to rebind",
-												OldBind,
-												NewBind
+												OldBind, NewBind
 											);
 
 											tracing::warn!(
@@ -3321,9 +3320,9 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 												NewBind
 											);
 
-											// Ask the daemon loop to shut down and
-											// relaunch so the gRPC server binds
-											// the new address.
+											// Ask the daemon loop to shut down
+											// and relaunch so the gRPC server
+											// binds the new address.
 											AppStateForReload.RequestRestart();
 										}
 
@@ -3347,9 +3346,11 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 							}
 						},
 
-						Err(tokio::sync::broadcast::error::RecvError::Lagged(
-							Skipped,
-						)) => {
+						Err(
+							tokio::sync::broadcast::error::RecvError::Lagged(
+								Skipped,
+							),
+						) => {
 							dev_log!(
 								"config",
 								"warn: [HotReload] Missed {} change event(s)",
@@ -3357,7 +3358,9 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 							);
 						},
 
-						Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+						Err(
+							tokio::sync::broadcast::error::RecvError::Closed,
+						) => {
 							break;
 						},
 					}
@@ -3944,10 +3947,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 	// Publish the effective bind address and config path for CLI invocations
 	// (the CLI may be a separate process started with `--Bind`/`--Config`).
-	WriteDaemonState(
-		&bind_addr.to_string(),
-		state_config_path.as_deref(),
-	);
+	WriteDaemonState(&bind_addr.to_string(), state_config_path.as_deref());
 
 	dev_log!("lifecycle", "[Boot] [Startup] All services started successfully");
 
@@ -3987,6 +3987,7 @@ async fn RunDaemon() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 			dev_log!(
 				"lifecycle",
+
 				"[Shutdown] Restart requested via gRPC; shutting down for \
 				 relaunch"
 			);
@@ -4290,25 +4291,29 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 #[cfg(test)]
 mod Test {
+	use LibraryAir::CLI::CommandTypes::Command::Enum as Command;
+
 	use super::{ResolveBindAddress, ValidateCommand};
-	use crate::CLI::CommandTypes::Command::Enum as Command;
 
 	/// Literal socket addresses parse directly, including IPv6, and invalid
 	/// addresses return an error naming the input.
 	#[test]
 	fn resolves_literal_bind_addresses() {
 		assert_eq!(
-			ResolveBindAddress("[::1]:50053").map(|Address| Address.to_string()),
+			ResolveBindAddress("[::1]:50053")
+				.map(|Address| Address.to_string()),
 			Ok("[::1]:50053".to_string())
 		);
 
 		assert_eq!(
-			ResolveBindAddress("127.0.0.1:0").map(|Address| Address.to_string()),
+			ResolveBindAddress("127.0.0.1:0")
+				.map(|Address| Address.to_string()),
 			Ok("127.0.0.1:0".to_string())
 		);
 
 		assert_eq!(
-			ResolveBindAddress("0.0.0.0:50053").map(|Address| Address.to_string()),
+			ResolveBindAddress("0.0.0.0:50053")
+				.map(|Address| Address.to_string()),
 			Ok("0.0.0.0:50053".to_string())
 		);
 
@@ -4324,23 +4329,24 @@ mod Test {
 	fn validates_only_status_service_names() {
 		let Valid = Command::Status {
 			service:Some("grpc".to_string()),
+
 			verbose:false,
+
 			json:false,
 		};
 
 		assert!(ValidateCommand(&Valid).is_ok());
 
-		let Unfiltered = Command::Status {
-			service:None,
-			verbose:false,
-			json:false,
-		};
+		let Unfiltered =
+			Command::Status { service:None, verbose:false, json:false };
 
 		assert!(ValidateCommand(&Unfiltered).is_ok());
 
 		let Empty = Command::Status {
 			service:Some(String::new()),
+
 			verbose:false,
+
 			json:false,
 		};
 
@@ -4348,16 +4354,16 @@ mod Test {
 
 		let Overlong = Command::Status {
 			service:Some("x".repeat(65)),
+
 			verbose:false,
+
 			json:false,
 		};
 
 		assert!(ValidateCommand(&Overlong).is_err());
 
-		let Metrics = Command::Metrics {
-			json:true,
-			service:Some("x".repeat(65)),
-		};
+		let Metrics =
+			Command::Metrics { json:true, service:Some("x".repeat(65)) };
 
 		assert!(ValidateCommand(&Metrics).is_ok());
 	}

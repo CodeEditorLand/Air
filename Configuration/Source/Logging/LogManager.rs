@@ -246,10 +246,10 @@ impl LogManager {
 
 				PrefixMatches
 					&& e.path()
-					.extension()
-					.and_then(|s| s.to_str())
-					.map(|ext| ext == "log" || ext == "gz")
-					.unwrap_or(false)
+						.extension()
+						.and_then(|s| s.to_str())
+						.map(|ext| ext == "log" || ext == "gz")
+						.unwrap_or(false)
 			})
 			.collect();
 

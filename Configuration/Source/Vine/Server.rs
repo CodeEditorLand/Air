@@ -2744,37 +2744,37 @@ impl AirService for AirVinegRPCService {
 		let request_id = RequestData.request_id.clone();
 
 		if !RequestData.service.trim().is_empty() {
-			let Canonical = match RequestData.service.trim().to_lowercase().as_str()
-			{
-				"authentication" | "auth" => "authentication",
+			let Canonical =
+				match RequestData.service.trim().to_lowercase().as_str() {
+					"authentication" | "auth" => "authentication",
 
-				"updates" | "update" => "updates",
+					"updates" | "update" => "updates",
 
-				"downloader" | "download" | "downloads" => "downloader",
+					"downloader" | "download" | "downloads" => "downloader",
 
-				"indexing" | "index" | "indexer" => "indexing",
+					"indexing" | "index" | "indexer" => "indexing",
 
-				_ => {
-					let message = format!(
-						"Unknown service '{}'; restartable services: \
+					_ => {
+						let message = format!(
+							"Unknown service '{}'; restartable services: \
 						 authentication, updates, downloader, indexing",
-						RequestData.service
-					);
+							RequestData.service
+						);
 
-					dev_log!(
-						"lifecycle",
-						"[AirVinegRPCService] Restart refused: {}",
-						message
-					);
+						dev_log!(
+							"lifecycle",
+							"[AirVinegRPCService] Restart refused: {}",
+							message
+						);
 
-					return Ok(Response::new(RestartResponse {
-						error:String::new(),
-						message,
-						request_id,
-						success:false,
-					}));
-				},
-			};
+						return Ok(Response::new(RestartResponse {
+							error:String::new(),
+							message,
+							request_id,
+							success:false,
+						}));
+					},
+				};
 
 			let _ = self
 				.AppState
@@ -2785,10 +2785,7 @@ impl AirService for AirVinegRPCService {
 				"authentication" => {
 					self.AuthService.StopBackgroundTasks().await;
 
-					self.AuthService
-						.StartBackgroundTasks()
-						.await
-						.map(|_| ())
+					self.AuthService.StartBackgroundTasks().await.map(|_| ())
 				},
 
 				"updates" => {

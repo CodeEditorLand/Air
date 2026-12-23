@@ -30,12 +30,12 @@
 //!   `DownloadFile`; a zero chunk size is refused with `AirError::Validation`.
 //! - `MUST NOT` report a failed or unverified download as `Completed`
 //!   (mechanism: `UpdateDownloadStatus(Failed)` on the error branch).
-//! - `MUST` re-read the live `Downloader` section for the cache directory,
-//!   HTTP client timeout, `Enabled` gate and per-download retry/timeout
-//!   settings; a disabled live section refuses new downloads with
-//!   `AirError::Configuration`; the cache
-//!   directory is expanded and created when missing, and the HTTP client is
-//!   rebuilt when `DownloadTimeoutSecs` changed.
+//! - `MUST` re-read the live `Downloader` section for the cache directory, HTTP
+//!   client timeout, `Enabled` gate and per-download retry/timeout settings; a
+//!   disabled live section refuses new downloads with
+//!   `AirError::Configuration`; the cache directory is expanded and created
+//!   when missing, and the HTTP client is rebuilt when `DownloadTimeoutSecs`
+//!   changed.
 //! - Refuses a URL whose scheme is not `http`/`https` or that has no host
 //!   (mechanism: `Result` from `ValidateAndSanitizeURL`).
 //!
@@ -1216,9 +1216,8 @@ impl Struct {
 		// Build request with Range header for resume
 		let Client = self.CurrentClient().await?;
 
-		let mut req = Client
-			.get(url)
-			.timeout(Duration::from_secs(config.TimeoutSecs));
+		let mut req =
+			Client.get(url).timeout(Duration::from_secs(config.TimeoutSecs));
 
 		if ExistingSize > 0 {
 			req = req.header(
@@ -2019,12 +2018,8 @@ impl Struct {
 
 				drop(queue); // Release lock before starting download
 
-				let Live = self
-					.AppState
-					.GetConfiguration()
-					.await
-					.Downloader
-					.clone();
+				let Live =
+					self.AppState.GetConfiguration().await.Downloader.clone();
 
 				let config = DownloadConfig {
 					MaxFileSize:queued.MaxFileSize,

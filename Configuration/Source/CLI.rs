@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the parser tree (`Root`, `Verb`, `Run`, `Version`), the command
-//!   model (`CommandTypes`, `OutputFormat`, `OutputFormatter`, `ResponseTypes`),
-//!   and the `cfg(test)` `Test` module.
+//!   model (`CommandTypes`, `OutputFormat`, `OutputFormatter`,
+//!   `ResponseTypes`), and the `cfg(test)` `Test` module.
 //! - `MUST` keep every definition in its own child file; this index owns none.
 //!
 //! ## Limits

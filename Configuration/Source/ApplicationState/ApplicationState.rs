@@ -8,8 +8,8 @@
 //!   daemon state shared through `Arc`; the configuration, the effective bind
 //!   address and the three resource caps are `RwLock`-guarded, maps are
 //!   `BBTreeMap`, metrics and resources are `RwLock`-guarded,
-//!   `UpdateConfiguration` serializes through a `Mutex`, background handles
-//!   sit behind a `Mutex<Vec<...>>`, and `RestartNotify` carries the restart
+//!   `UpdateConfiguration` serializes through a `Mutex`, background handles sit
+//!   behind a `Mutex<Vec<...>>`, and `RestartNotify` carries the restart
 //!   request from the gRPC service to `RunDaemon`.
 //! - `New(Configuration: Arc<AirConfig>) -> Result<Self>`: seeds zeroed metrics
 //!   and resources, empty maps and the six service names in `Starting` state.
@@ -47,11 +47,11 @@
 //!   read the changed file).
 //! - `UpdateConfiguration` stores a changed `grpc.bind_address`, and the
 //!   daemon's startup bind selection uses `--Bind` when given, else the
-//!   configured `gRPC.BindAddress`, else `DefaultBindAddress`; the running
-//!   gRPC listener is not rebound, so a bind-address change takes effect on
-//!   restart. `BindAddress` records the address the server actually bound and
-//!   is what the gRPC health probe uses. Limits are checked only when a caller
-//!   asks `CheckResourceLimits`; no background task samples or enforces them.
+//!   configured `gRPC.BindAddress`, else `DefaultBindAddress`; the running gRPC
+//!   listener is not rebound, so a bind-address change takes effect on restart.
+//!   `BindAddress` records the address the server actually bound and is what
+//!   the gRPC health probe uses. Limits are checked only when a caller asks
+//!   `CheckResourceLimits`; no background task samples or enforces them.
 //! - The downloader re-reads the live `Downloader` section for its cache
 //!   directory, HTTP timeout and per-download retry/timeout settings; the
 //!   updater re-reads `Updates.Channel` and the check interval; the
@@ -919,9 +919,7 @@ impl Struct {
 	}
 
 	/// Signal the daemon loop that a restart was requested.
-	pub fn RequestRestart(&self) {
-		self.RestartNotify.notify_one();
-	}
+	pub fn RequestRestart(&self) { self.RestartNotify.notify_one(); }
 
 	/// Wait until `RequestRestart` is called.
 	pub async fn WaitForRestartRequest(&self) {
@@ -1034,7 +1032,11 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when serialisation or validation
 	/// fails.
-	pub async fn ReplaceConfiguration(&self, NewConfig:AirConfig) -> Result<()> {
+	pub async fn ReplaceConfiguration(
+		&self,
+
+		NewConfig:AirConfig,
+	) -> Result<()> {
 		let _UpdateGuard = self.ConfigurationUpdateLock.lock().await;
 
 		let JSON = serde_json::to_string(&NewConfig).map_err(|e| {

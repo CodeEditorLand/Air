@@ -51,11 +51,11 @@
 //!   sandbox would need OS-specific primitives (Job Objects on Windows,
 //!   seccomp/cgroups on Linux, `sandbox-exec` on macOS), which this crate does
 //!   not link.
-//! - A spawned plugin child is monitored only through
-//!   `LoadedPlugin::GetState` (`running`, `lastExit`, captured `output` tail)
-//!   and the next `OnStart`/`OnLoad`; the manager has no background watcher,
-//!   so a crashed child leaves the registry state `Running` until one of
-//!   those calls observes the exit.
+//! - A spawned plugin child is monitored only through `LoadedPlugin::GetState`
+//!   (`running`, `lastExit`, captured `output` tail) and the next
+//!   `OnStart`/`OnLoad`; the manager has no background watcher, so a crashed
+//!   child leaves the registry state `Running` until one of those calls
+//!   observes the exit.
 //! - `DiscoverPlugins` delegates to `PluginLoader::DiscoverInPath` and
 //!   `LoadFromManifest` parses the manifest and returns its plugin id.
 //! - A plugin declares its API version only through an `api:<version>`

@@ -49,7 +49,9 @@ macro_rules! dev_log {
 
 	($Tag:expr, $($Argument:tt)*) => {
 		if $crate::DevLog::ConsoleEnabled()
+
 			&& Console::DevLog::IsEnabled($Tag)
+
 		{
 			Console::DevLog::Fn($Tag, &format!($($Argument)*));
 		}

@@ -19,8 +19,8 @@
 //! - Enforcement is not implemented in Air: the plugin host stores and logs
 //!   this config, but a sandbox-enabled plugin still runs with the host user's
 //!   rights and no OS-level memory, CPU, network, filesystem or timeout limit
-//!   is applied. The fields are advisory until a platform sandbox (Job
-//!   Objects, seccomp/cgroups, `sandbox-exec`) is wired into
+//!   is applied. The fields are advisory until a platform sandbox (Job Objects,
+//!   seccomp/cgroups, `sandbox-exec`) is wired into
 //!   `PluginLoader::LoadedPlugin::Spawn`.
 
 use serde::{Deserialize, Serialize};

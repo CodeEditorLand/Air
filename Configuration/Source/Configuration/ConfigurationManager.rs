@@ -37,12 +37,11 @@
 //!   `Schema::Validate` (type, enum, pattern, minimum, maximum, required,
 //!   properties, items and `format: hostname-port`); keywords outside that set
 //!   (`oneOf`, `allOf`, `$ref`, `additionalProperties`) are not enforced.
-//! - `ApplyEnvironmentOverrides` reads every variable
-//!   `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
-//!   `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
-//!   `AUTH_CREDENTIALS_PATH`, `AUTH_TOKEN_EXPIRATION_HOURS`,
-//!   `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`, `UPDATE_AUTO_INSTALL`,
-//!   `LOGGING_LEVEL` and `LOGGING_CONSOLE_ENABLED`.
+//! - `ApplyEnvironmentOverrides` reads every variable `GetEnvironmentMappings`
+//!   names: `GRPC_BIND_ADDRESS`, `GRPC_MAX_CONNECTIONS`,
+//!   `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`, `AUTH_CREDENTIALS_PATH`,
+//!   `AUTH_TOKEN_EXPIRATION_HOURS`, `UPDATE_ENABLED`, `UPDATE_AUTO_DOWNLOAD`,
+//!   `UPDATE_AUTO_INSTALL`, `LOGGING_LEVEL` and `LOGGING_CONSOLE_ENABLED`.
 //! - `GetProfileDefaults` maps `custom` and any unknown name to the `dev`
 //!   preset.
 //! - `New` and `NewWithSettings` never fail today; their `Result` stays.
@@ -980,6 +979,7 @@ impl Struct {
 	/// fails to parse.
 	pub(crate) fn ApplyEnvironmentOverrides(
 		&self,
+
 		config:&mut AirConfig,
 	) -> Result<()> {
 		let mut override_count = 0;
@@ -1148,13 +1148,12 @@ impl Struct {
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
-				config.Logging.ConsoleEnabled =
-					val.parse().map_err(|e| {
-						AirError::Configuration(format!(
-							"Invalid LOGGING_CONSOLE_ENABLED value: {}",
-							e
-						))
-					})?;
+				config.Logging.ConsoleEnabled = val.parse().map_err(|e| {
+					AirError::Configuration(format!(
+						"Invalid LOGGING_CONSOLE_ENABLED value: {}",
+						e
+					))
+				})?;
 
 				override_count += 1;
 			},

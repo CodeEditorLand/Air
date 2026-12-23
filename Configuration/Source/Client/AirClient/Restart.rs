@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Restart(<RequestID>, <Service>, <Force>) -> Result<String, AirError>`:
-//!   sends a restart request; an empty service asks the daemon to shut down
-//!   and relaunch, while a named service is refused by the daemon with
-//!   `success == false`.
+//!   sends a restart request; an empty service asks the daemon to shut down and
+//!   relaunch, while a named service is refused by the daemon with `success ==
+//!   false`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`,
-//!   and a response with `success == false` with
-//!   `AirError::ServiceUnavailable` carrying the daemon's message (mechanism:
-//!   `Result`, `match`).
+//!   and a response with `success == false` with `AirError::ServiceUnavailable`
+//!   carrying the daemon's message (mechanism: `Result`, `match`).
 //!
 //! ## Limits
 //!
@@ -105,10 +104,7 @@ impl AirClient {
 					Status
 				);
 
-				Err(AirError::Network(format!(
-					"Restart RPC error: {}",
-					Status
-				)))
+				Err(AirError::Network(format!("Restart RPC error: {}", Status)))
 			},
 		}
 	}

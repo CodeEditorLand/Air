@@ -682,15 +682,15 @@ Hot-reload is implemented in `Configuration/HotReload.rs`, validation in
 `Configuration/Schema.rs`, and the typed shape in
 `Configuration/AirConfiguration.rs`. Backups are written to a `.ConfigBackups`
 directory beside the configuration file whenever `EnableBackup` is set. The
-daemon enables file watching on startup, the reload processor calls `Reload`
-for each debounced request, and the daemon applies successful reloads to
+daemon enables file watching on startup, the reload processor calls `Reload` for
+each debounced request, and the daemon applies successful reloads to
 `ApplicationState` through `ReplaceConfiguration`. The downloader re-reads the
 live cache directory, HTTP timeout and retry/timeout settings; the updater
-re-reads the channel and check interval; the authentication service re-reads
-the credentials path before credentials operations. Logging, bind-address and
-update cache-directory changes still require a daemon restart. `Restart`
-shuts down the daemon gracefully and relaunches the same executable with the
-same arguments; per-service restart is not supported.
+re-reads the channel and check interval; the authentication service re-reads the
+credentials path before credentials operations. Logging, bind-address and update
+cache-directory changes still require a daemon restart. `Restart` shuts down the
+daemon gracefully and relaunches the same executable with the same arguments;
+per-service restart is not supported.
 
 ---
 
@@ -711,7 +711,7 @@ same arguments; per-service restart is not supported.
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

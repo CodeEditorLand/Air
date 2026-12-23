@@ -12,9 +12,9 @@
 //!   configured log level (empty values are ignored).
 //! - `ContextLogger::Initialize(&self) -> Result<()>`: installs the global
 //!   `tracing` subscriber once per logger (JSON or text to stderr, plus an
-//!   optional rotating file appender at `LogFilePath`) and logs the result.
-//!   The file appender's `WorkerGuard` is retained in a process-wide static so
-//!   the non-blocking writer keeps running after `Initialize` returns.
+//!   optional rotating file appender at `LogFilePath`) and logs the result. The
+//!   file appender's `WorkerGuard` is retained in a process-wide static so the
+//!   non-blocking writer keeps running after `Initialize` returns.
 //! - `Info`, `Debug`, `Warn` and `Error(&self, <Message>)`: filter the message
 //!   and log it through `dev_log!`, prefixed with the current `LogContext`
 //!   fields when set.
@@ -23,9 +23,8 @@
 //! - `ShutdownLogger()`: drops the retained file-writer guard so pending
 //!   non-blocking log lines are flushed before process exit.
 //! - `InitializeLogger`, `InitializeLoggerWithLevel`,
-//!   `InitializeLoggerWithRotation` and
-//!   `InitializeLoggerWithRotationAndLevel`: build, initialize and store the
-//!   global logger.
+//!   `InitializeLoggerWithRotation` and `InitializeLoggerWithRotationAndLevel`:
+//!   build, initialize and store the global logger.
 //! - Refuses an invalid rotation or sensitive-data configuration:
 //!   `WithRotation` and `WithSensitiveFilter` return `Result` errors
 //!   (mechanism: `Result`).
@@ -33,11 +32,11 @@
 //! ## Limits
 //!
 //! - Without a `rotation_config` the file appender is
-//!   `tracing_appender::rolling::daily`; with one, a `RotatingFileWriter`
-//!   built on `LogManager` applies `MaxFileSizeBytes`, `MaxFiles`, `Compress`
-//!   and the `Daily`/`Hourly`/`Minutely`/`Never` rotation strategy.
-//! - `log_level` is used as an `EnvFilter` directive when set; when it is
-//!   unset the logger falls back to `RUST_LOG` plus an `INFO` directive.
+//!   `tracing_appender::rolling::daily`; with one, a `RotatingFileWriter` built
+//!   on `LogManager` applies `MaxFileSizeBytes`, `MaxFiles`, `Compress` and the
+//!   `Daily`/`Hourly`/`Minutely`/`Never` rotation strategy.
+//! - `log_level` is used as an `EnvFilter` directive when set; when it is unset
+//!   the logger falls back to `RUST_LOG` plus an `INFO` directive.
 //! - `Initialize` calls `registry.init()`, which panics if a global subscriber
 //!   was already installed by another path.
 //! - `Info`, `Debug`, `Warn` and `Error` do not emit `tracing` events and do
@@ -193,10 +192,11 @@ impl ContextLogger {
 				)
 			},
 
-			None => tracing_subscriber::EnvFilter::from_default_env()
-				.add_directive(
+			None => {
+				tracing_subscriber::EnvFilter::from_default_env().add_directive(
 					tracing_subscriber::filter::LevelFilter::INFO.into(),
-				),
+				)
+			},
 		};
 
 		// Build the optional file writer once; the concrete `NonBlocking`
@@ -220,9 +220,7 @@ impl ContextLogger {
 
 						let Directory = LogPath
 							.parent()
-							.filter(|Parent| {
-								!Parent.as_os_str().is_empty()
-							})
+							.filter(|Parent| !Parent.as_os_str().is_empty())
 							.unwrap_or_else(|| Path::new("."));
 
 						let FileName = LogPath
@@ -386,8 +384,9 @@ impl ContextLogger {
 ///
 /// The guard must outlive `Initialize`; dropping it stops the writer worker
 /// and the daemon would stop writing to its log file after startup.
-static FileWriterGuard:Mutex<Option<tracing_appender::non_blocking::WorkerGuard>> =
-	Mutex::new(None);
+static FileWriterGuard:Mutex<
+	Option<tracing_appender::non_blocking::WorkerGuard>,
+> = Mutex::new(None);
 
 /// Store `Guard` in the process-wide slot, replacing and dropping any
 /// previous guard.
@@ -400,10 +399,7 @@ fn RetainFileGuard(Guard:tracing_appender::non_blocking::WorkerGuard) {
 /// Drop the retained file-writer guard, flushing pending non-blocking log
 /// lines. Safe to call when no file writer is active.
 pub fn ShutdownLogger() {
-	let Guard = FileWriterGuard
-		.lock()
-		.ok()
-		.and_then(|mut Slot| Slot.take());
+	let Guard = FileWriterGuard.lock().ok().and_then(|mut Slot| Slot.take());
 
 	drop(Guard);
 }
@@ -568,8 +564,8 @@ pub fn InitializeLoggerWithLevel(
 
 	log_level:Option<String>,
 ) -> Result<()> {
-	let logger = ContextLogger::New(json_output, log_file_path)
-		.WithLevel(log_level);
+	let logger =
+		ContextLogger::New(json_output, log_file_path).WithLevel(log_level);
 
 	logger.Initialize()?;
 
