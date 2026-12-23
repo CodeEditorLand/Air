@@ -174,6 +174,17 @@ receives a token.
     Mountain-client ceiling), and limits are checked only when asked - no
     background sampler enforces them.
 
+- **Plugin Runtime Limits.**
+
+    A plugin is a directory with a `plugin.json` manifest. Native executable
+    entries (a Windows `.exe` or a Unix file with an execute bit) run as child
+    processes; JavaScript/TypeScript (`.js`/`.mjs`/`.cjs`/`.ts`/`.mts`/`.cts`),
+    `.wasm`, batch and other non-executable entries are manifest-only and their
+    lifecycle hooks refuse explicitly, because Air has no script or WASM plugin
+    runtime. A spawned plugin is not OS-sandboxed (`PluginSandboxConfig` is
+    advisory), crash detection is pull-based on `GetState`/`OnLoad`/`OnStart`,
+    and inter-plugin messages are refused by the trait default.
+
 - **Resilience Everywhere.**
 
     Network calls retry with exponential backoff and can be isolated by circuit
