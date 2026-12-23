@@ -374,7 +374,7 @@ fn ResolveLoggingSettings(Config:Option<&Struct>) -> LoggingSettings {
 				let ConfiguredPath = ConfiguredPath.trim();
 
 				if !ConfiguredPath.is_empty() {
-					match ConfigurationManager::ExpandPath(ConfiguredPath) {
+					match ConfigurationManager::Struct::ExpandPath(ConfiguredPath) {
 						Ok(Expanded) => {
 							if let Some(Parent) = Expanded.parent() {
 								if !Parent.as_os_str().is_empty() {
@@ -2389,7 +2389,7 @@ async fn ResolveLogFile() -> Option<PathBuf> {
 			if let Some(FilePath) = Config.Logging.FilePath {
 				if !FilePath.is_empty() {
 					if let Ok(Expanded) =
-						ConfigurationManager::ExpandPath(&FilePath)
+						ConfigurationManager::Struct::ExpandPath(&FilePath)
 					{
 						if Expanded.exists() {
 							return Some(Expanded);
