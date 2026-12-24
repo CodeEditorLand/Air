@@ -21,103 +21,15 @@
 //! Implementation detail: `Config_Command` and `Debug_Command` are private
 //! helpers used by `Fn` alone.
 
-use std::path::PathBuf;
 
-use crate::CLI::{
-	CommandTypes::{
-		Command::Enum as Command,
-		ConfigCommand::Enum as ConfigCommand,
-		DebugCommand::Enum as DebugCommand,
-		DiagnosticLevel::Enum as DiagnosticLevel,
-	},
-	Verb::{
-		ConfigOperation::Enum as ConfigOperation,
-		DebugOperation::Enum as DebugOperation,
-		Enum,
-	},
-};
+use crate::CLI::CommandTypes::Command::Enum as Command;
+use crate::CLI::Verb::Enum;
 
 pub mod Outcome;
 
-/// Map one `Config` operation and its flags to a `ConfigCommand`.
-fn Config_Command(
-	Operation:ConfigOperation,
+pub mod ConfigCommand;
 
-	Key:Option<String>,
-
-	Value:Option<String>,
-
-	Validate:bool,
-
-	JSON:bool,
-
-	Path:Option<PathBuf>,
-) -> Result<ConfigCommand, String> {
-	match Operation {
-		ConfigOperation::Get => {
-			let Key = Key
-				.ok_or_else(|| String::from("Config Get needs --Key <key>"))?;
-
-			Ok(ConfigCommand::Get { key:Key })
-		},
-
-		ConfigOperation::Set => {
-			let Key = Key
-				.ok_or_else(|| String::from("Config Set needs --Key <key>"))?;
-
-			let Value = Value.ok_or_else(|| {
-				String::from("Config Set needs --Value <value>")
-			})?;
-
-			Ok(ConfigCommand::Set { key:Key, value:Value })
-		},
-
-		ConfigOperation::Reload => {
-			Ok(ConfigCommand::Reload { validate:Validate })
-		},
-
-		ConfigOperation::Show => Ok(ConfigCommand::Show { json:JSON }),
-
-		ConfigOperation::Validate => {
-			Ok(ConfigCommand::Validate {
-				path:Path.map(|Each| Each.display().to_string()),
-			})
-		},
-	}
-}
-
-/// Map one `Debug` operation and its flags to a `DebugCommand`.
-fn Debug_Command(
-	Operation:DebugOperation,
-
-	Service:Option<String>,
-
-	JSON:bool,
-
-	Format:Option<String>,
-
-	Verbose:bool,
-
-	Level:DiagnosticLevel,
-) -> DebugCommand {
-	match Operation {
-		DebugOperation::DumpState => {
-			DebugCommand::DumpState { service:Service, json:JSON }
-		},
-
-		DebugOperation::DumpConnections => {
-			DebugCommand::DumpConnections { format:Format }
-		},
-
-		DebugOperation::HealthCheck => {
-			DebugCommand::HealthCheck { verbose:Verbose, service:Service }
-		},
-
-		DebugOperation::Diagnostics => {
-			DebugCommand::Diagnostics { level:Level }
-		},
-	}
-}
+pub mod DebugCommand;
 
 /// Map one parsed verb to the action the binary performs.
 ///
@@ -155,7 +67,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 		},
 
 		Some(Enum::Config { Operation, Key, Value, Validate, JSON, Path }) => {
-			Config_Command(Operation, Key, Value, Validate, JSON, Path)
+			ConfigCommand::Fn(Operation, Key, Value, Validate, JSON, Path)
 				.map(|Each| Outcome::Enum::Command(Command::Config(Each)))
 		},
 
@@ -187,7 +99,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			Verbose,
 			Level,
 		}) => {
-			Ok(Outcome::Enum::Command(Command::Debug(Debug_Command(
+			Ok(Outcome::Enum::Command(Command::Debug(DebugCommand::Fn(
 				Operation, Service, JSON, Format, Verbose, Level,
 			))))
 		},

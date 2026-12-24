@@ -4,6 +4,13 @@
 //!
 //! - `MUST` declare every CLI response type as a child module, one definition
 //!   per file; this index owns no definition.
+//! - Declares the `ResponseTypes` categories `Health` (status response,
+//!   service status, service health, health-check response and service health
+//!   detail), `Operations` (metrics response, service metrics, config
+//!   response, log entry, connection info and daemon state); each category
+//!   router declares its children from `ResponseTypes/<Child>.rs`.
+//! - Public re-export contract: `pub use Health::*;`, `pub use
+//!   Operations::*;` preserve every old path `ResponseTypes::<Child>`.
 //!
 //! ## Limits
 //!
@@ -14,24 +21,10 @@
 //!
 //! Schema index: `ResponseTypes` declares its child modules.
 
-pub mod StatusResponse;
+pub mod Health;
 
-pub mod ServiceStatus;
+pub mod Operations;
 
-pub mod ServiceHealth;
+pub use Health::*;
 
-pub mod MetricsResponse;
-
-pub mod ServiceMetrics;
-
-pub mod HealthCheckResponse;
-
-pub mod ServiceHealthDetail;
-
-pub mod ConfigResponse;
-
-pub mod LogEntry;
-
-pub mod ConnectionInfo;
-
-pub mod DaemonState;
+pub use Operations::*;
