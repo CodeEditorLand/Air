@@ -1,0 +1,19 @@
+use serde::{Deserialize, Serialize};
+use crate::Updates::Lifecycle::InstallationStatus::Enum;
+use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
+
+impl Enum {
+	/// Check if the current status represents progress.
+	pub fn IsInProgress(&self) -> bool {
+		matches!(
+			self,
+			InstallationStatus::CheckingPrerequisites
+				| InstallationStatus::Downloading
+				| InstallationStatus::VerifyingSignature
+				| InstallationStatus::VerifyingChecksums
+				| InstallationStatus::Staging
+				| InstallationStatus::CreatingBackup
+				| InstallationStatus::Installing
+		)
+	}
+}

@@ -1,0 +1,10 @@
+use serde::{Deserialize, Serialize};
+use crate::Updates::Lifecycle::InstallationStatus::Enum;
+use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
+
+impl Enum {
+	/// Check if the current status represents an error.
+	pub fn IsError(&self) -> bool {
+		matches!(self, InstallationStatus::Failed(_))
+	}
+}
