@@ -321,10 +321,10 @@ additionally aliases long app-data paths to `$APP` and collapses consecutive
 duplicates with an `(x14)` suffix.
 
 The macros delegate to the shared **Console** crate: `dev_log!` checks
-`Console::DevLog::IsEnabled(Tag)` before calling
-`Console::DevLog::Fn(Tag, ...)`, and `NowNano()` calls
-`Console::Telemetry::Timestamp()`. `EmitOTLPSpan` calls
-`Console::Telemetry::Span_Gated(...)` but returns immediately outside debug
+`Console::DevLog::Filter::IsEnabled::Fn(Tag)` before calling
+`Console::DevLog::Write::Fn::Fn(Tag, ...)`, and `NowNano()` calls
+`Console::Telemetry::Emit::Timestamp::Fn()`. `EmitOTLPSpan` calls
+`Console::Telemetry::Emit::Traces::Span_Gated::Fn(...)` but returns immediately outside debug
 builds, so OTLP span export is debug-only.
 
 Representative tags include `lifecycle`, `grpc`, `indexing`, `http`, `daemon`,
@@ -341,7 +341,7 @@ Trace=short ./Air              # everything, compressed + deduped
 > [!NOTE]
 >
 > `DevLog` also exposes the `otel_span!` macro, which emits a span through
-> `Console::Telemetry::Span_Gated` in debug builds only.
+> `Console::Telemetry::Emit::Traces::Span_Gated::Fn` in debug builds only.
 
 ### Protocol Bindings 🧬
 
@@ -815,9 +815,9 @@ dev_log!("lifecycle", "Air daemon starting");
 | Feature    | Description                                                                                  |
 | ---------- | -------------------------------------------------------------------------------------------- |
 | `default`  | Empty; no optional subsystem is compiled in by default                                       |
-| `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/UpdateManager.rs`   |
-| `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/UpdateManager.rs`     |
-| `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/UpdateManager.rs`        |
+| `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/Manager/UpdateManager.rs` |
+| `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/Manager/UpdateManager.rs`   |
+| `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/Manager/UpdateManager.rs`      |
 | `MistDNS`  | Compiles Mist's `DNS` feature and attaches `Mist::Resolver::Loopback` when `MistDNS=Enabled` |
 
 ### Build with Features 📦
