@@ -13,10 +13,8 @@
 //! - Carries no parsing or validation logic: `CLI::Run::Fn` constructs it and
 //!   `Binary::HandleCommand` interprets it.
 
-use crate::CLI::CommandTypes::{
-	ConfigCommand::Enum as ConfigCommand,
-	DebugCommand::Enum as DebugCommand,
-};
+use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
+use crate::CLI::CommandTypes::DebugCommand::Enum as DebugCommand;
 
 /// Top-level CLI command.
 #[derive(Debug, Clone)]
