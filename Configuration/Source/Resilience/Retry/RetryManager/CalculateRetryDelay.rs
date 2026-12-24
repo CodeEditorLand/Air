@@ -1,0 +1,32 @@
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::RetryManager::Struct;
+
+impl Struct {
+	/// Exponential backoff with jitter: `base * multiplier^(attempt-1)` capped
+	/// at `MaxIntervalMs`, plus up to `base * JitterFactor` of random jitter;
+	/// attempt 0 returns zero.
+	pub fn CalculateRetryDelay(&self, Attempt:u32) -> Duration {
+		if Attempt == 0 {
+			return Duration::from_millis(0);
+		}
+
+		let BaseDelay = (self.Policy.InitialIntervalMs as f64
+			* self.Policy.BackoffMultiplier.powi(Attempt as i32 - 1))
+		.min(self.Policy.MaxIntervalMs as f64) as u64;
+
+		Duration::from_millis(
+			BaseDelay
+				+ ((rand::random::<f64>()
+					* ((BaseDelay as f64 * self.Policy.JitterFactor) as u64)
+						as f64) as u64),
+		)
+	}
+}
