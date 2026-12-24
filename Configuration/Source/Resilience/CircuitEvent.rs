@@ -14,7 +14,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::CircuitState::Enum as CircuitState;
+use crate::Resilience::CircuitState::Enum as CircuitState;
 
 /// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
