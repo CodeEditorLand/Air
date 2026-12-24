@@ -1,0 +1,54 @@
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+
+/// Load and verify `file_index.json`, requiring a non-empty version and
+/// checksum and a matching recomputed checksum.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file is missing or unreadable, or
+/// `AirError::Serialization` when parsing or checksum verification fails.
+pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
+	let index_file = index_directory.join("file_index.json");
+
+	A!(Guard(
+		index_file.exists(),
+		AirError::FileSystem(format!(
+			"Index file does not exist: {}",
+			index_file.display()
+		))
+	));
+
+	let content =
+		tokio::fs::read_to_string(&index_file).await.map_err(|e| {
+			AirError::FileSystem(format!("Failed to read index file: {}", e))
+		})?;
+
+	let index:FileIndex = serde_json::from_str(&content).map_err(|e| {
+		AirError::Serialization(format!("Failed to parse index file: {}", e))
+	})?;
+
+	// Verify index structure
+	if index.index_version.is_empty() || index.index_checksum.is_empty() {
+		return Err(AirError::Serialization(
+			"Index missing version or checksum".to_string(),
+		));
+	}
+
+	// Verify index checksum
+	use crate::Indexing::State::CreateState::Build::CalculateIndexChecksum::Fn as CalculateIndexChecksum;
+
+	let expected_checksum = CalculateIndexChecksum(&index)?;
+
+	if index.index_checksum != expected_checksum {
+		return Err(AirError::Serialization(format!(
+			"Index checksum mismatch: expected {}, got {}",
+			expected_checksum, index.index_checksum
+		)));
+	}
+
+	Ok(index)
+}
