@@ -1,0 +1,54 @@
+use std::{
+	collections::HashMap,
+	sync::{
+		Arc,
+		RwLock,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use ring::pbkdf2;
+use rand::{Rng, rng};
+use base64::{Engine, engine::general_purpose::STANDARD};
+use crate::AirError;
+use crate::Result;
+use crate::dev_log;
+use crate::Security::SecureBytes::Struct as SecureBytesType;
+use crate::Security::SecurityAuditor::Struct as SecurityAuditorType;
+use crate::Security::SecurityEvent::Struct as SecurityEvent;
+use crate::Security::SecurityEventType::Enum as SecurityEventType;
+use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
+use crate::Security::SecureStorage::SecureStorageStruct::Struct;
+
+impl Struct {
+	/// Derive a 32-byte subkey from the master key and `salt` with
+	/// PBKDF2-HMAC-SHA256 at 10,000 iterations.
+	fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
+		const KeyLength:usize = 32;
+
+		let mut subkey = vec![0u8; KeyLength];
+
+		let Master = self.master_key.read().map_err(|_| {
+			AirError::Internal("Master key lock poisoned".to_string())
+		})?;
+
+		pbkdf2::derive(
+			pbkdf2::PBKDF2_HMAC_SHA256,
+			std::num::NonZeroU32::new(
+				{
+					let Eliminated:u32 = 10_000;
+
+					Eliminated
+				}
+				.max(1),
+			)
+			.unwrap_or(std::num::NonZeroU32::MIN),
+			salt,
+			Master.AsSlice(),
+			&mut subkey,
+		);
+
+		Ok(SecureBytesType::new(subkey))
+	}
+}
