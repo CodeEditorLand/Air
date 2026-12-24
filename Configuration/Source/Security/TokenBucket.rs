@@ -21,9 +21,15 @@
 //! - Does not guarantee monotonic system time; `duration_since` panics if the
 //!   clock jumps backwards.
 
+pub mod New;
+
+pub mod Refill;
+
+pub mod TryConsume;
+
 /// Rate limit bucket using the token bucket algorithm.
 #[derive(Debug, Clone)]
-pub(crate) struct TokenBucket {
+pub(crate) struct Struct {
 	/// Tokens currently available for consumption.
 	pub(crate) tokens:f64,
 
@@ -35,46 +41,4 @@ pub(crate) struct TokenBucket {
 
 	/// Instant at which `tokens` was last refilled.
 	pub(crate) last_refill:std::time::Instant,
-}
-
-impl TokenBucket {
-	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
-	/// second.
-	pub(crate) fn new(capacity:f64, refill_rate:f64) -> Self {
-		Self {
-			capacity,
-
-			last_refill:std::time::Instant::now(),
-
-			refill_rate,
-
-			tokens:capacity,
-		}
-	}
-
-	/// Add tokens for the time elapsed since the last refill, capped at
-	/// `capacity`.
-	pub(crate) fn refill(&mut self) {
-		let now = std::time::Instant::now();
-
-		let elapsed = now.duration_since(self.last_refill).as_secs_f64();
-
-		self.tokens =
-			(self.tokens + elapsed * self.refill_rate).min(self.capacity);
-
-		self.last_refill = now;
-	}
-
-	/// Refill and consume `<tokens>`, returning whether the debit succeeded.
-	pub(crate) fn TryConsume(&mut self, tokens:f64) -> bool {
-		self.refill();
-
-		if self.tokens >= tokens {
-			self.tokens -= tokens;
-
-			true
-		} else {
-			false
-		}
-	}
 }

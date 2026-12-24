@@ -16,6 +16,8 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod ImplDefault;
+
 /// Rate limiting configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,20 +33,4 @@ pub struct Struct {
 	/// Token refill interval in milliseconds; default 100 and not read by
 	/// `RateLimiter`.
 	pub refill_interval_ms:u64,
-}
-
-impl Default for Struct {
-	/// Return the default thresholds: 100/s per IP, 50/s per client, burst 200,
-	/// refill interval 100 ms.
-	fn default() -> Self {
-		Self {
-			burst_capacity:200,
-
-			refill_interval_ms:100,
-
-			requests_per_second_client:50,
-
-			requests_per_second_ip:100,
-		}
-	}
 }

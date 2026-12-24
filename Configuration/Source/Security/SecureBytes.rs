@@ -24,37 +24,13 @@ use serde::{Deserialize, Serialize};
 use zeroize::Zeroize;
 use subtle::ConstantTimeEq;
 
+pub mod New;
+
+pub mod Is;
+
 /// Secure byte array that zeroizes its bytes on drop.
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Struct {
 	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
-}
-
-impl Struct {
-	/// Create a secure byte array from `Data`.
-	pub fn new(Data:Vec<u8>) -> Self { Self { Data } }
-
-	/// Create a secure byte array from the bytes of a string.
-	pub fn FromStr(S:&str) -> Self { Self { Data:S.as_bytes().to_vec() } }
-
-	/// Return the underlying bytes as a slice.
-	pub fn AsSlice(&self) -> &[u8] { &self.Data }
-
-	/// Return the byte length.
-	pub fn len(&self) -> usize { self.Data.len() }
-
-	/// Return whether the buffer is empty.
-	pub fn IsEmpty(&self) -> bool { self.Data.is_empty() }
-
-	/// Compare two buffers in constant time for equal lengths; `false` when
-	/// lengths differ.
-	pub fn ConstantTimeEqual(&self, Other:&Self) -> bool {
-		self.Data.ct_eq(&Other.Data).into()
-	}
-}
-
-impl Drop for Struct {
-	/// Zeroize the buffer.
-	fn drop(&mut self) { self.Data.zeroize(); }
 }
