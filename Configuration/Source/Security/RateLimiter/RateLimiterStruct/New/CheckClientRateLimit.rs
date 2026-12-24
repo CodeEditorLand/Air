@@ -1,0 +1,45 @@
+use std::{sync::Arc, time::Duration};
+use bbtree::BBTreeMap;
+use crate::Result;
+use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
+use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
+use crate::Security::TokenBucket::Struct as TokenBucket;
+use crate::Security::RateLimiter::RateLimiterStruct::Struct;
+
+impl Struct {
+	/// Consume one token from the client bucket and return whether it was
+	/// available; inserts a full bucket when the client is unseen, then
+	/// consumes one token from it.
+	///
+	/// # Errors
+	///
+	/// Currently never returns `Err`.
+	pub async fn CheckClientRateLimit(&self, client_id:&str) -> Result<bool> {
+		let refill_rate = self.config.requests_per_second_client as f64;
+
+		let mut Allowed = false;
+
+		let Inserted = self.client_buckets.update_or_insert(
+			client_id.to_string(),
+			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
+			|_, Bucket, _| {
+				Allowed = Bucket.TryConsume(1.0);
+			},
+		);
+
+		if matches!(Inserted, Ok(None)) {
+			let _ = self.client_buckets.update_or_insert(
+				client_id.to_string(),
+				TokenBucket::new(
+					self.config.burst_capacity as f64,
+					refill_rate,
+				),
+				|_, Bucket, _| {
+					Allowed = Bucket.TryConsume(1.0);
+				},
+			);
+		}
+
+		Ok(Allowed)
+	}
+}
