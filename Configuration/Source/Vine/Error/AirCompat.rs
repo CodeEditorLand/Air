@@ -1,0 +1,21 @@
+use Vine::Error::VineError::Enum as VineError;
+
+pub mod Transport;
+
+pub mod Serialization;
+
+pub mod ClientNotConnected;
+
+pub mod Timeout;
+
+pub mod Authentication;
+
+pub mod Authorization;
+
+pub mod Internal;
+
+/// Air-flavour compatibility constructors for the canonical [`VineError`].
+///
+/// Each method builds a canonical [`VineError`] value under Air's prior
+/// variant name.
+pub struct Struct;
