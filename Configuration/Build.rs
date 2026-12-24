@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error>>`: reads `Cargo.toml`
-//!   through `Compositional::Environment::Package_Boilerplate`, declares
+//!   through `Compositional::Environment::Manifest::Package_Boilerplate::Fn`, declares
 //!   `Proto/Air.proto` as a rerun input, emits the directives, and compiles
 //!   `Proto/Air.proto` into `OUT_DIR` with server and client bindings and
 //!   well-known types enabled.
@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - The manifest read and version emit are delegated to
-//!   `Compositional::Environment::Package_Boilerplate`; this file owns only the
+//!   `Compositional::Environment::Manifest::Package_Boilerplate::Fn`; this file owns only the
 //!   watch, emit and proto compilation.
 //! - No rerun trigger is declared on the generated output; only
 //!   `Proto/Air.proto` triggers regeneration.
@@ -39,13 +39,13 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build;
+use Compositional::Build::Build::Struct as Build;
 
 /// Build script entry point: bakes the version and compiles the gRPC surface.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
-	Compositional::Environment::Package_Boilerplate(&mut Directives)?;
+	Compositional::Environment::Manifest::Package_Boilerplate::Fn(&mut Directives)?;
 
 	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
