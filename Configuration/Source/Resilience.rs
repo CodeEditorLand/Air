@@ -13,30 +13,32 @@
 //! - Nothing at this level: declaration file; the child modules own their
 //!   behaviour and guarantees.
 //!
-//! Schema index: this file declares its children and holds no definition of its
-//! own.
+//! ## Categories
+//!
+//! - `Circuit` groups `CircuitState`, `CircuitBreakerConfig`, `CircuitEvent`,
+//!   `CircuitBreaker` and `CircuitStatistics`.
+//! - `Bulkhead` groups `BulkheadConfig`, `BulkheadStatistics`,
+//!   `BulkheadExecutor` and `ResilienceOrchestrator`.
+//! - `Retries` groups `Retry` and `Timeout`.
+//! - `Tests` is the private `#[cfg(test)]` test module.
+//!
+//! The public categories are re-exported at this root, so every original public
+//! path (`Resilience::<Child>`) remains valid.
+//!
+//! Schema index: this file declares its category routers and holds no
+//! definition of its own.
 
-pub mod Retry;
+pub mod Circuit;
 
-pub mod Timeout;
+pub mod Bulkhead;
 
-pub mod CircuitState;
-
-pub mod CircuitBreakerConfig;
-
-pub mod CircuitEvent;
-
-pub mod CircuitBreaker;
-
-pub mod CircuitStatistics;
-
-pub mod BulkheadConfig;
-
-pub mod BulkheadStatistics;
-
-pub mod BulkheadExecutor;
-
-pub mod ResilienceOrchestrator;
+pub mod Retries;
 
 #[cfg(test)]
-mod Test;
+mod Tests;
+
+pub use Circuit::*;
+
+pub use Bulkhead::*;
+
+pub use Retries::*;

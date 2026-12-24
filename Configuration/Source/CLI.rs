@@ -6,6 +6,14 @@
 //!   model (`CommandTypes`, `OutputFormat`, `OutputFormatter`,
 //!   `ResponseTypes`), and the `cfg(test)` `Test` module.
 //! - `MUST` keep every definition in its own child file; this index owns none.
+//! - Declares the `CLI` categories `Model` (command types, output format,
+//!   output formatter and response types), `Parser` (root, run, verb and
+//!   version); each category router declares its children from
+//!   `CLI/<Child>.rs`.
+//! - Public re-export contract: `pub use Model::*;`, `pub use Parser::*;`
+//!   preserve every old path `CLI::<Child>`.
+//! - The private `SelfTest` category holds the `#[cfg(test)]` `Test` module
+//!   and is not re-exported.
 //!
 //! ## Limits
 //!
@@ -17,29 +25,13 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// Command and option types.
-pub mod CommandTypes;
+pub mod Model;
 
-/// Output format enum.
-pub mod OutputFormat;
-
-/// Output formatting helpers.
-pub mod OutputFormatter;
-
-/// Daemon response types.
-pub mod ResponseTypes;
-
-/// The parser that owns the verb.
-pub mod Root;
-
-/// The one dispatcher.
-pub mod Run;
-
-/// Every verb the binary understands.
-pub mod Verb;
-
-/// The identity this binary was built with.
-pub mod Version;
+pub mod Parser;
 
 #[cfg(test)]
-mod Test;
+mod SelfTest;
+
+pub use Model::*;
+
+pub use Parser::*;

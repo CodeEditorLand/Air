@@ -2,53 +2,31 @@
 //!
 //! ## Contract
 //!
-//! - `DegradationLevel`, `HealthCheckConfig`, `HealthCheckLevel`,
-//!   `HealthCheckManager`, `HealthCheckRecord`, `HealthCheckResponse`,
-//!   `HealthStatistics`, `HealthStatus`, `PerformanceIndicators`,
-//!   `RecoveryAction`, `RecoveryActionType`, `RecoveryTrigger`,
-//!   `ResourceWarning`, `ResourceWarningType`, `ServiceHealth`,
-//!   `WarningSeverity`: the sixteen children this module declares.
+//! - `Contract`, `Record`, `Manager` and `Test`: the category routers for the
+//!   sixteen health children.
+//!   - `Contract`: `DegradationLevel`, `HealthCheckLevel`, `HealthStatus`,
+//!     `RecoveryActionType`, `RecoveryTrigger`, `ResourceWarningType`,
+//!     `WarningSeverity`.
+//!   - `Record`: `HealthCheckConfig`, `HealthCheckRecord`,
+//!     `HealthCheckResponse`, `HealthStatistics`, `PerformanceIndicators`,
+//!     `RecoveryAction`, `ResourceWarning`, `ServiceHealth`.
+//!   - `Manager`: `HealthCheckManager`.
+//!   - `Test`: health check manager unit tests.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `HealthCheckManager` owns the
-//!   checks, history and recovery, and the remaining children own their value
-//!   types.
+//! - Nothing at this level: declaration file; `Manager::HealthCheckManager`
+//!   owns the checks, history and recovery, and the remaining children own
+//!   their value types.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod DegradationLevel;
+pub mod Contract;
 
-pub mod HealthCheckConfig;
+pub mod Record;
 
-pub mod HealthCheckLevel;
-
-pub mod HealthCheckManager;
-
-pub mod HealthCheckRecord;
-
-pub mod HealthCheckResponse;
-
-pub mod HealthStatistics;
-
-pub mod HealthStatus;
-
-pub mod PerformanceIndicators;
-
-pub mod RecoveryAction;
-
-pub mod RecoveryActionType;
-
-pub mod RecoveryTrigger;
-
-pub mod ResourceWarning;
-
-pub mod ResourceWarningType;
-
-pub mod ServiceHealth;
-
-pub mod WarningSeverity;
+pub mod Manager;
 
 #[cfg(test)]
 mod Test;

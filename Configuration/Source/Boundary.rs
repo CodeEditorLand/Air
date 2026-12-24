@@ -3,10 +3,13 @@
 //! ## Contract
 //!
 //! - Delegates every rule to `Common::Boundary`: `FORBIDDEN_TOKENS`,
-//!   `FORBIDDEN_DEPS`, `Scan_Text`, `Deps_Of`, `Facades_Of`, `Summary`,
+//!   `FORBIDDEN_DEPS`, `Summary`, `Scan::{Scan_Text, Deps_Of, Facades_Of}`,
 //!   `Report` and `Check`.
 //! - `Report(AirRoot)` scans the Air tree with the silent-null scan enabled;
 //!   `Check(AirRoot)` refuses as `air_boundary refused: <detail>`.
+//! - Exposes the `Boundary::{Check::Fn, Report::Fn, Scan::{Scan_Text::Fn,
+//!   Deps_Of::Fn, Facades_Of::Fn}}` shape required by
+//!   `Common::Boundary_Tests!` and `Common::Boundary_Helper_Tests!`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits
@@ -17,36 +20,14 @@
 
 use std::path::Path;
 
-/// Product-plane boundary report.
-pub type Summary = Common::Boundary::Summary;
+pub mod Summary;
 
-/// Research/driver artifacts the product plane must never reference.
-pub const FORBIDDEN_TOKENS:[&str; 8] = Common::Boundary::FORBIDDEN_TOKENS;
+pub mod FORBIDDENTOKENS;
 
-/// Research/driver crates a product Element must never depend on.
-pub const FORBIDDEN_DEPS:[&str; 17] = Common::Boundary::FORBIDDEN_DEPS;
+pub mod FORBIDDENDEPS;
 
-/// Line-numbered hits of a forbidden token in code lines.
-pub fn Scan_Text(Text:&str) -> Vec<(usize, &'static str)> {
-	Common::Boundary::Scan_Text(Text)
-}
+pub mod Scan;
 
-/// Forbidden dependency names declared in a Cargo manifest.
-pub fn Deps_Of(Manifest:&str) -> Vec<String> {
-	Common::Boundary::Deps_Of(Manifest)
-}
+pub mod Report;
 
-/// `pub use` facade lines found in product source, line-numbered.
-pub fn Facades_Of(Text:&str) -> Vec<(usize, String)> {
-	Common::Boundary::Facades_Of(Text)
-}
-
-/// Builds the boundary report for `AirRoot`.
-pub fn Report(AirRoot:&Path) -> Result<Summary, String> {
-	Common::Boundary::Report_With(AirRoot, true)
-}
-
-/// Hard boundary gate: returns the exact counts when green, refuses otherwise.
-pub fn Check(AirRoot:&Path) -> Result<String, String> {
-	Common::Boundary::Check_Named(AirRoot, "air", true)
-}
+pub mod Check;

@@ -6,29 +6,25 @@
 //!   `FileIndexer` and `IndexResult`: child modules of Air's file indexing,
 //!   search and content-analysis surface, supporting outline symbols,
 //!   go-to-symbol, content/name search and workspace search.
+//! - Declares the `Core` category (`State`, `Scan`, `Process`, `Language`,
+//!   `Store`, `FileIndexer`) and the `Runtime` category (`Watch`,
+//!   `Background`, `IndexResult`); each category router declares its children
+//!   from `Indexing/<Child>.rs`.
+//! - Public re-export contract: `pub use Core::*;`, `pub use Runtime::*;`
+//!   preserve every old path `Indexing::<Child>`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `FileIndexer` and the scan/store
 //!   children own their behaviour.
 //!
-//! Schema index: this file declares its children and holds no definition of
-//! its own.
+//! Schema index: this file declares its category routers and holds no
+//! definition of its own.
 
-pub mod State;
+pub mod Core;
 
-pub mod Scan;
+pub mod Runtime;
 
-pub mod Process;
+pub use Core::*;
 
-pub mod Language;
-
-pub mod Store;
-
-pub mod Watch;
-
-pub mod Background;
-
-pub mod FileIndexer;
-
-pub mod IndexResult;
+pub use Runtime::*;

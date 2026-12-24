@@ -2,44 +2,29 @@
 //!
 //! ## Contract
 //!
-//! - Declares the update children: checksum helpers, download sessions,
-//!   installation status, package formats, platform configuration and metadata,
-//!   rollback history and state, channels, update info, the update manager,
-//!   status, telemetry and version comparison.
+//! - `Checksum`, `Contract`, `Lifecycle` and `Manager`: the category routers
+//!   for the update children.
+//!   - `Checksum`: `ChecksumUtil` checksum helpers.
+//!   - `Contract`: `PackageFormat`, `PlatformConfig`, `PlatformMetadata`,
+//!     `UpdateChannel`, `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry`,
+//!     `VersionCompare`.
+//!   - `Lifecycle`: `DownloadSession`, `InstallationStatus`,
+//!     `RollbackHistory`, `RollbackState`.
+//!   - `Manager`: `UpdateManager`.
 //! - `MUST NOT` hold any definition of its own.
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `UpdateManager` owns
+//! - Nothing at this level: declaration file; `Manager::UpdateManager` owns
 //!   verification, installation and rollback.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-pub mod ChecksumUtil;
+pub mod Checksum;
 
-pub mod DownloadSession;
+pub mod Contract;
 
-pub mod InstallationStatus;
+pub mod Lifecycle;
 
-pub mod PackageFormat;
-
-pub mod PlatformConfig;
-
-pub mod PlatformMetadata;
-
-pub mod RollbackHistory;
-
-pub mod RollbackState;
-
-pub mod UpdateChannel;
-
-pub mod UpdateInfo;
-
-pub mod UpdateManager;
-
-pub mod UpdateStatus;
-
-pub mod UpdateTelemetry;
-
-pub mod VersionCompare;
+pub mod Manager;
