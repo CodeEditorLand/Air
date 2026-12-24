@@ -1,0 +1,42 @@
+use std::path::PathBuf;
+
+use crate::AirError;
+use crate::Indexing::Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+
+/// Read file metadata without reading content or extracting symbols.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when metadata or modification time cannot
+/// be read.
+pub async fn Fn(file_path:&PathBuf) -> Result<FileMetadata> {
+	let metadata = std::fs::metadata(file_path).map_err(|e| {
+		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
+	})?;
+
+	let modified_time = chrono::DateTime::<chrono::Utc>::from(
+		metadata.modified().map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to get modification time: {}",
+				e
+			))
+		})?,
+	);
+
+	Ok(FileMetadata {
+		checksum:String::new(),
+		encoding:None,
+		indexed_at:chrono::Utc::now(),
+		is_symlink:metadata.file_type().is_symlink(),
+		language:None,
+		line_count:None,
+		mime_type:"application/octet-stream".to_string(),
+		modified:modified_time,
+		path:file_path.clone(),
+		permissions:GetPermissionsString(&metadata),
+		size:metadata.len(),
+		symbol_count:0,
+	})
+}
