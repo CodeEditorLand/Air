@@ -52,13 +52,13 @@ mod Test {
 	/// console logging disabled.
 	#[test]
 	fn test_profile_defaults() {
-		let DevConfig = ConfigurationManager::GetProfileDefaults("dev");
+		let DevConfig = ConfigurationManager::GetProfileDefaults::Fn("dev");
 
 		assert_eq!(DevConfig.Profile, "dev");
 
 		assert_eq!(DevConfig.Logging.Level, "debug");
 
-		let ProdConfig = ConfigurationManager::GetProfileDefaults("prod");
+		let ProdConfig = ConfigurationManager::GetProfileDefaults::Fn("prod");
 
 		assert_eq!(ProdConfig.Profile, "prod");
 
@@ -126,7 +126,7 @@ mod Test {
 	/// `../escaped` and the empty path.
 	#[test]
 	fn test_path_validation() {
-		let manager = ConfigurationManager::New(None).unwrap();
+		let manager = ConfigurationManager::New::Fn(None).unwrap();
 
 		assert!(manager.ValidatePath("~/config").is_ok());
 
@@ -143,9 +143,11 @@ mod Test {
 	async fn test_export_import_json() {
 		let config = AirConfiguration::Struct::default();
 
-		let json_str = ConfigurationManager::ExportToJSON(&config).unwrap();
+		let json_str =
+			ConfigurationManager::ExportToJSON::Fn(&config).unwrap();
 
-		let imported = ConfigurationManager::ImportFromJSON(&json_str).unwrap();
+		let imported =
+			ConfigurationManager::ImportFromJSON::Fn(&json_str).unwrap();
 
 		assert_eq!(imported.SchemaVersion, config.SchemaVersion);
 
@@ -181,7 +183,7 @@ mod Test {
 	/// `properties`.
 	#[test]
 	fn test_generate_schema() {
-		let Schema = Schema::GenerateSchema();
+		let Schema = Schema::GenerateSchema::Fn();
 
 		assert!(Schema.is_object());
 

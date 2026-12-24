@@ -103,6 +103,7 @@ mod Test {
 
 	use crate::Configuration::AirConfiguration;
 	use super::*;
+	use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 	use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
 	use crate::Configuration::HotReload::Config::ConfigHotReload::Struct as ConfigHotReload;
 	use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator;

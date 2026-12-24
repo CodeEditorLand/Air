@@ -24,15 +24,15 @@
 mod Test {
 	use std::time::{Duration, Instant};
 
-	use super::super::super::BulkheadConfig::BulkheadConfig;
-use super::super::super::BulkheadExecutor::BulkheadExecutor;
-use super::super::super::CircuitBreaker::CircuitBreaker;
-use super::super::super::CircuitBreakerConfig::CircuitBreakerConfig;
+	use super::super::super::BulkheadConfig::Struct as BulkheadConfig;
+use super::super::super::BulkheadExecutor::Struct as BulkheadExecutor;
+use super::super::super::CircuitBreaker::Struct as CircuitBreaker;
+use super::super::super::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
 use super::super::super::CircuitState::Enum as CircuitState;
-use super::super::super::Retry::ErrorClass;
-use super::super::super::Retry::RetryManager;
-use super::super::super::Retry::RetryPolicy;
-use super::super::super::Timeout::TimeoutManager;
+use super::super::super::Retry::ErrorClass::Enum as ErrorClass;
+use super::super::super::Retry::RetryManager::Struct as RetryManager;
+use super::super::super::Retry::RetryPolicy::Struct as RetryPolicy;
+use super::super::super::Timeout::Struct as TimeoutManager;
 
 	/// Assertion: a second retry delay is at least the first.
 	#[test]

@@ -27,9 +27,9 @@ use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 	use super::super::super::ChecksumVerifier::Struct as ChecksumVerifier;
 use super::super::super::RateLimitConfig::Struct as RateLimitConfig;
-use super::super::super::RateLimiter::Struct as RateLimiter;
+use super::super::super::RateLimiter::RateLimiterStruct::Struct as RateLimiter;
 use super::super::super::SecureBytes::Struct as SecureBytes;
-use super::super::super::SecureStorage::Struct as SecureStorage;
+use super::super::super::SecureStorage::SecureStorageStruct::Struct as SecureStorage;
 
 	/// Assertion: 50 IP checks are allowed and at least one of the next 200 is
 	/// denied.
