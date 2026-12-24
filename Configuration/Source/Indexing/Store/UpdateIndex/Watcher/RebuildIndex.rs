@@ -1,0 +1,123 @@
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use futures::StreamExt;
+use tokio::{sync::Semaphore, time::Instant};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::UpdateIndex::Update::UpdateBatchResult::Struct as UpdateBatchResult;
+
+/// Clear the four index maps, scan the directories and re-index each file
+/// under `MaxParallelIndexing` permits, then update metadata.
+///
+/// # Errors
+///
+/// Propagates scan and index-mutation errors, which the current helpers do
+/// not produce; per-file indexing failures are logged only.
+pub async fn Fn(
+	index:&mut FileIndex,
+
+	directories:Vec<String>,
+
+	patterns:Vec<String>,
+
+	config:&IndexingConfig,
+) -> Result<UpdateBatchResult> {
+	let start_time = Instant::now();
+
+	// Clear current index
+	index.files.clear();
+
+	index.content_index.clear();
+
+	index.symbol_index.clear();
+
+	index.file_symbols.clear();
+
+	// Scan directories
+	let (files_to_index, scan_result) =
+		crate::Indexing::Scan::ScanDirectory::Matches::ScanDirectoriesParallel::Fn(
+			directories,
+			patterns,
+			config,
+			10,
+		)
+		.await?;
+
+	// Index all files
+	let semaphore =
+		Arc::new(Semaphore::new(config.MaxParallelIndexing as usize));
+
+	let mut tasks = Vec::new();
+
+	for file_path in files_to_index {
+		let Ok(permit) = semaphore.clone().acquire_owned().await else {
+			continue;
+		};
+
+		let config_clone = config.clone();
+
+		tasks.push(tokio::spawn(async move {
+			let _permit = permit;
+
+			crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
+				&file_path,
+				&config_clone,
+				&[],
+			)
+			.await
+		}));
+	}
+
+	let mut updated_count = 0u32;
+
+	let mut total_size = 0u64;
+
+	for task in tasks {
+		match task.await {
+			Ok(Ok((metadata, symbols))) => {
+				let file_size = metadata.size;
+
+				crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
+					index,
+					metadata.path.clone(),
+					metadata,
+					symbols,
+				)?;
+
+				updated_count += 1;
+
+				total_size += file_size;
+			},
+
+			Ok(Err(e)) => {
+				dev_log!(
+					"indexing",
+					"warn: [UpdateIndex] Rebuild task failed: {}",
+					e
+				);
+			},
+
+			Err(e) => {
+				dev_log!(
+					"indexing",
+					"warn: [UpdateIndex] Rebuild task join failed: {}",
+					e
+				);
+			},
+		}
+	}
+
+	// Update index metadata
+	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
+
+	Ok(UpdateBatchResult {
+		duration_seconds:start_time.elapsed().as_secs_f64(),
+		error_count:scan_result.errors,
+		removed_count:0,
+		total_size,
+		updated_count,
+	})
+}
