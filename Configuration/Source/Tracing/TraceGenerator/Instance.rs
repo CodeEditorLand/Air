@@ -16,7 +16,7 @@
 
 use std::sync::OnceLock;
 
-use super::TraceGenerator;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
 
 /// Process-wide trace generator slot; first `set` wins.
 pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();

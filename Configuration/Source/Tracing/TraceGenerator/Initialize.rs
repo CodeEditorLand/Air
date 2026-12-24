@@ -16,7 +16,9 @@
 //!   discarded, and the success log still runs.
 //! - Does not check whether tracing was already initialised.
 
-use super::{Instance, SamplingConfig, TraceGenerator};
+use crate::Tracing::TraceGenerator::Instance;
+use crate::Tracing::TraceGenerator::SamplingConfig;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
 
 /// Build and install the global trace generator, using `<sampling_config>`
 /// when supplied and default sampling otherwise.
