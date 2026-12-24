@@ -1,0 +1,79 @@
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
+
+/// Loop forever, re-scanning the configured directories every
+/// `UpdateIntervalMinutes` and logging failures.
+async fn Fn(context:Arc<BackgroundIndexerContext>) {
+	let config = context.app_state.GetConfiguration().await.Indexing.clone();
+
+	let mut interval = tokio::time::interval(Duration::from_secs(
+		config.UpdateIntervalMinutes as u64 * 60,
+	));
+
+	dev_log!(
+		"indexing",
+		"[StartWatcher] Background indexing configured for {} minute intervals",
+		config.UpdateIntervalMinutes
+	);
+
+	loop {
+		interval.tick().await;
+
+		{
+			// Check corruption flag
+			if context.corruption_detected.load(Ordering::Acquire) {
+				dev_log!(
+					"indexing",
+					"warn: [StartWatcher] Index corrupted, skipping \
+					 background update"
+				);
+
+				continue;
+			}
+
+			dev_log!(
+				"indexing",
+				"[StartWatcher] Running periodic background index..."
+			);
+
+			// Re-index configured directories
+			let directories = config.IndexDirectory.clone();
+
+			match crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn(
+				&directories,
+				vec![],
+				&config,
+				10,
+			)
+			.await
+			{
+				Err(e) => {
+					dev_log!(
+						"indexing",
+						"error: [StartWatcher] Background indexing failed: {}",
+						e
+					);
+				},
+
+				Ok(_) => {},
+			}
+		}
+	}
+}
