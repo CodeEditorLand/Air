@@ -19,9 +19,11 @@
 
 use crate::Daemon::Platform::Enum as Platform;
 
+pub mod StatusDescription;
+
 /// Snapshot of the daemon's liveness and service identity.
 #[derive(Debug, Clone)]
-pub struct DaemonStatus {
+pub struct Struct {
 	/// Whether the manager holds the daemon lock.
 	pub IsRunning:bool,
 
@@ -39,18 +41,4 @@ pub struct DaemonStatus {
 
 	/// Whether a graceful shutdown has been requested.
 	pub ShutdownRequested:bool,
-}
-
-impl DaemonStatus {
-	/// Describe the state as running with its PID, a stale PID file, or not
-	/// running.
-	pub fn StatusDescription(&self) -> String {
-		if self.IsRunning {
-			format!("Running (PID: {})", self.PID.unwrap_or(0))
-		} else if self.PIDFileExists {
-			"Stale PID file exists".to_string()
-		} else {
-			"Not running".to_string()
-		}
-	}
 }

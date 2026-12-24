@@ -12,9 +12,11 @@
 //!
 //! - No code-to-text or code-to-cause lookup; callers match on the variant.
 
+pub mod ImplFromExitCode;
+
 /// Exit codes for daemon operations.
 #[derive(Debug, Clone)]
-pub enum ExitCode {
+pub enum Enum {
 	/// The operation succeeded.
 	Success = 0,
 
@@ -47,8 +49,4 @@ pub enum ExitCode {
 
 	/// The cause is not known.
 	UnknownError = 10,
-}
-
-impl From<ExitCode> for i32 {
-	fn from(code:ExitCode) -> i32 { code as i32 }
 }
