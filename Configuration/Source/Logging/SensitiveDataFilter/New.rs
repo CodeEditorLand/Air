@@ -1,0 +1,39 @@
+use std::sync::Arc;
+use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::SensitiveDataFilter::Struct;
+
+impl Struct {
+	/// Build a filter from `Config`; an invalid custom pattern is logged and
+	/// skipped.
+	///
+	/// Always returns `Ok`; the `Result` is part of the constructor signature.
+	pub fn new(Config:SensitiveDataConfig) -> Result<Self> {
+		let mut filter = Self::default();
+
+		filter.enabled = Config.Enabled;
+
+		if !Config.IncludeStandardPatterns {
+			filter.patterns.clear();
+		}
+
+		// Add custom patterns
+		for pattern in &Config.CustomPatterns {
+			match regex::Regex::new(pattern) {
+				Ok(re) => filter.patterns.push(re),
+
+				Err(e) => {
+					dev_log!(
+						"air",
+						"warn: [Logging] Failed to compile custom regex '{}': \
+						 {}",
+						pattern,
+						e
+					)
+				},
+			}
+		}
+
+		Ok(filter)
+}
