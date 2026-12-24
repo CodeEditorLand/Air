@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -33,7 +32,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 impl Struct {
 	/// Platform-specific update installation for Windows
 	#[cfg(target_os = "windows")]
-	async fn ApplyWindowsUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyWindowsUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing Windows update: {:?}",

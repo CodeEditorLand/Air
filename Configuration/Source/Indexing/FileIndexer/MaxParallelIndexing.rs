@@ -34,4 +34,4 @@ use crate::Result;
 use crate::dev_log;
 
 /// Maximum number of parallel indexing operations
-const Const:usize = 10;
+pub const Const:usize = 10;

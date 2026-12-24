@@ -50,6 +50,8 @@ use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolI
 use crate::Indexing::State::CreateState::Contract::SymbolLocation::Struct as SymbolLocation;
 use crate::Result;
 
+#[path = "UpdateState/Add.rs"]
 pub mod Add;
 
+#[path = "UpdateState/Update.rs"]
 pub mod Update;

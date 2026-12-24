@@ -32,8 +32,10 @@ use subtle::ConstantTimeEq;
 use crate::AirError;
 use crate::Result;
 
+#[path = "ChecksumVerifier/New.rs"]
 pub mod New;
 
+#[path = "ChecksumVerifier/Calculate.rs"]
 pub mod Calculate;
 
 /// Checksum verification for file integrity.

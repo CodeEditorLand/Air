@@ -18,7 +18,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 
 impl Struct {
 	/// Log a critical warning when `status` is `Unhealthy`.
-	async fn HandleCriticalAlerts(
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleCriticalAlerts(
 		&self,
 
 		ServiceName:&str,

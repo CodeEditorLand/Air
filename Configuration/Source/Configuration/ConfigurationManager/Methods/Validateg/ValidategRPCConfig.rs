@@ -30,7 +30,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` for the first out-of-range or
 	/// malformed field.
-	fn ValidategRPCConfig(&self, grpc:&gRPCConfig) -> Result<()> {
+	pub(crate) fn ValidategRPCConfig(&self, grpc:&gRPCConfig) -> Result<()> {
 		// Validate bind address
 		if grpc.BindAddress.is_empty() {
 			return Err(AirError::Configuration(

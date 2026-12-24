@@ -35,7 +35,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Network` when the request fails, the status is not
 	/// successful, or `Content-Length` is absent.
-	async fn GetRemoteFileSize(&self, url:&str) -> Result<u64> {
+	pub async fn GetRemoteFileSize(&self, url:&str) -> Result<u64> {
 		let Client = self.CurrentClient().await?;
 
 		let response = Client

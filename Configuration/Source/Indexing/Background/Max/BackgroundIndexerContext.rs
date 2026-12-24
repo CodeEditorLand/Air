@@ -11,12 +11,12 @@ use tokio::{
 	task::JoinHandle,
 };
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
 use crate::Indexing::Watch;
 use crate::Result;
 use crate::dev_log;
 
+#[path = "BackgroundIndexerContext/New.rs"]
 pub mod New;
 
 /// Shared state for the watcher, debounce processor and periodic re-index

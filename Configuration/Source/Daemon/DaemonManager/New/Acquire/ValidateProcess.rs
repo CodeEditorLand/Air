@@ -22,7 +22,7 @@ impl Struct {
 	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.
 	///
 	/// A failed command or a failed spawn returns `false`.
-	fn ValidateProcess(pid:u32) -> bool {
+	pub fn ValidateProcess(pid:u32) -> bool {
 		#[cfg(unix)]
 		{
 			use std::process::Command;

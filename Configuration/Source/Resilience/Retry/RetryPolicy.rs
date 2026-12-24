@@ -9,6 +9,7 @@ use tokio::sync::broadcast;
 use crate::dev_log;
 use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
 
+#[path = "RetryPolicy/ImplDefault.rs"]
 pub mod ImplDefault;
 
 /// Retry policy configuration - controls all delay and budget parameters.

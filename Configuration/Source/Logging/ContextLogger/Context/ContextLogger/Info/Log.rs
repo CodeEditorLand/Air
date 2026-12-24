@@ -24,7 +24,7 @@ use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
 impl Struct {
 	/// Filter the message and log it under `prefix` with the current context
 	/// fields when set.
-	fn Log(&self, message:impl Into<String>, prefix:&str) {
+	pub fn Log(&self, message:impl Into<String>, prefix:&str) {
 		let msg = self.sensitive_filter.Filter(&message.into());
 
 		match GetLogContext() {

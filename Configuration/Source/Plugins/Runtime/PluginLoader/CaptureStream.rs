@@ -19,7 +19,7 @@ use crate::Plugins::Runtime::PluginLoader::MaxOutputLines::Const as Max_Output_L
 
 /// Forwards one child stream's lines into the bounded capture ring and the
 /// `extensions` dev log until the stream closes.
-fn Fn<R>(
+pub fn Fn<R>(
 	Stream:R,
 
 	Tag:&'static str,

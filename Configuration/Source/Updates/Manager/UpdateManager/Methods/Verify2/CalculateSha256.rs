@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Calculate the SHA-256 hex digest of `<data>`.
-	fn CalculateSha256(&self, data:&[u8]) -> String {
+	pub(crate) fn CalculateSha256(&self, data:&[u8]) -> String {
 		// sha2 0.11 dropped `LowerHex` on digest outputs (moved to
 		// `hybrid_array::Array`). `hex::encode` restores the old
 		// `format!("{:x}", ...)` behaviour byte-for-byte.

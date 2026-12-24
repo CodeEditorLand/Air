@@ -18,7 +18,7 @@ use crate::Plugins::Runtime::PluginLoader::LoadedPlugin::Struct;
 
 impl Struct {
 	/// Kills and reaps the running child, if any.
-	async fn Stop(&self) -> Result<()> {
+	pub async fn Stop(&self) -> Result<()> {
 		let mut Guard = self.child.lock().await;
 
 		if let Some(mut Child) = Guard.take() {

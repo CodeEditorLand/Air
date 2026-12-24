@@ -4,7 +4,7 @@ use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKin
 
 /// Extract the class, interface, type, enum, function, arrow, const/let/var
 /// and namespace symbols declared on one line.
-fn Fn(
+pub fn Fn(
 	line_content:&str,
 
 	line_num:u32,

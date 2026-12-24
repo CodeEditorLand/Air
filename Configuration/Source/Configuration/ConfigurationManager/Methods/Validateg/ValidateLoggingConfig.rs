@@ -29,7 +29,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	fn ValidateLoggingConfig(&self, logging:&LoggingConfig) -> Result<()> {
+	pub(crate) fn ValidateLoggingConfig(&self, logging:&LoggingConfig) -> Result<()> {
 		// Validate log level
 		let ValidLevels = ["trace", "debug", "info", "warn", "error"];
 

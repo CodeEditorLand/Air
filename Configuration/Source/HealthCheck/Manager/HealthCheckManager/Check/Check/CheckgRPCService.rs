@@ -18,7 +18,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 
 impl Struct {
 	/// Probe the gRPC service by connecting to its configured bind address.
-	async fn CheckgRPCService(&self) -> (HealthStatus, Option<String>) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckgRPCService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking gRPC service health");
 
 		let Some(State) = self.State.get() else {

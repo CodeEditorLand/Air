@@ -29,7 +29,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	fn ValidateUpdateConfig(&self, updates:&UpdateConfig) -> Result<()> {
+	pub(crate) fn ValidateUpdateConfig(&self, updates:&UpdateConfig) -> Result<()> {
 		if updates.Enabled {
 			// Validate update server URL
 			if updates.UpdateServerURL.is_empty() {

@@ -5,7 +5,7 @@ use crate::Result;
 use crate::dev_log;
 
 /// Delegate to `CreateState::Build::CreateNewIndex::Fn`.
-fn Fn() -> FileIndex {
+pub fn Fn() -> FileIndex {
 	use crate::Indexing::State::CreateState::Build::CreateNewIndex::Fn as StateCreateNewIndex;
 
 	StateCreateNewIndex()

@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -38,7 +37,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
 	#[cfg(target_os = "windows")]
-	fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
+	pub(crate) fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
 		use std::os::windows::ffi::OsStrExt;
 
 		use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;

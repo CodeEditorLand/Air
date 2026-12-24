@@ -43,7 +43,7 @@ impl Struct {
 	/// Returns `AirError::Network` when the breaker is open and recovery
 	/// fails, the download is cancelled, a checksum mismatch outlasts the
 	/// retries, or the last attempt fails.
-	async fn DownloadWithRetry(
+	pub async fn DownloadWithRetry(
 		&self,
 
 		DownloadID:&str,

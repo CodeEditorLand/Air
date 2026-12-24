@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Format `<bytes>` with a `/s` suffix (for example `"1.50 MB/s"`).
-	fn FormatSize(&self, bytes:f64) -> String {
+	pub(crate) fn FormatSize(&self, bytes:f64) -> String {
 		const KB:f64 = 1024.0;
 
 		const MB:f64 = KB * 1024.0;

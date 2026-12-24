@@ -5,8 +5,10 @@ use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
 use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
 use crate::Security::TokenBucket::Struct as TokenBucket;
 
+#[path = "RateLimiterStruct/New.rs"]
 pub mod New;
 
+#[path = "RateLimiterStruct/Get.rs"]
 pub mod Get;
 
 /// Rate limiter with per-IP and per-client tracking.

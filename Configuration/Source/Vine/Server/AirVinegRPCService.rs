@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;

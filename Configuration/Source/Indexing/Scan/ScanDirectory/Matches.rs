@@ -1,11 +1,16 @@
 //! # Matches: grouped children
 
+#[path = "Matches/MatchesPattern.rs"]
 pub mod MatchesPattern;
 
+#[path = "Matches/GetDefaultExcludePatterns.rs"]
 pub mod GetDefaultExcludePatterns;
 
+#[path = "Matches/ScanDirectoriesParallel.rs"]
 pub mod ScanDirectoriesParallel;
 
+#[path = "Matches/GetDirectoryStatistics.rs"]
 pub mod GetDirectoryStatistics;
 
+#[path = "Matches/DirectoryStatistics.rs"]
 pub mod DirectoryStatistics;

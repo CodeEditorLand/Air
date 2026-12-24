@@ -1,13 +1,19 @@
 //! # Detect: grouped children
 
+#[path = "Detect/DetectEncoding.rs"]
 pub mod DetectEncoding;
 
+#[path = "Detect/DetectMIMEType.rs"]
 pub mod DetectMIMEType;
 
+#[path = "Detect/DetectMIMETypeFromContent.rs"]
 pub mod DetectMIMETypeFromContent;
 
+#[path = "Detect/DetectLanguage.rs"]
 pub mod DetectLanguage;
 
+#[path = "Detect/TokenizeContent.rs"]
 pub mod TokenizeContent;
 
+#[path = "Detect/SanitizeContent.rs"]
 pub mod SanitizeContent;

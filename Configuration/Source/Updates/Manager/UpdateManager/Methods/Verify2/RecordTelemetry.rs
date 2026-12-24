@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Log a telemetry record; in debug builds also serialize it to the log.
-	async fn RecordTelemetry(
+	pub(crate) async fn RecordTelemetry(
 		&self,
 
 		operation:&str,

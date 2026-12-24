@@ -9,6 +9,6 @@ use crate::Indexing::Store::QueryIndex::Query::FindMatchesWithContext::Fn as Fin
 use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
 
 /// Find exact matches (word boundary and case-sensitive)
-fn Fn(content:&str, query:&str) -> Vec<SearchMatch> {
+pub fn Fn(content:&str, query:&str) -> Vec<SearchMatch> {
 	FindMatchesWithContext(content, query, true, true)
 }

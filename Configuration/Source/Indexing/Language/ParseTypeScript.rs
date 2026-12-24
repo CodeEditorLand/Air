@@ -34,18 +34,26 @@ use std::path::PathBuf;
 use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
 use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
 
+#[path = "ParseTypeScript/ExtractTypeScriptSymbols.rs"]
 pub mod ExtractTypeScriptSymbols;
 
+#[path = "ParseTypeScript/ExtractTypeScriptSymbolsFromLine.rs"]
 pub mod ExtractTypeScriptSymbolsFromLine;
 
+#[path = "ParseTypeScript/IsTypeScriptClass.rs"]
 pub mod IsTypeScriptClass;
 
+#[path = "ParseTypeScript/IsTypeScriptInterface.rs"]
 pub mod IsTypeScriptInterface;
 
+#[path = "ParseTypeScript/IsTypeScriptFunction.rs"]
 pub mod IsTypeScriptFunction;
 
+#[path = "ParseTypeScript/ExtractExportModifier.rs"]
 pub mod ExtractExportModifier;
 
+#[path = "ParseTypeScript/ExtractTypeAnnotation.rs"]
 pub mod ExtractTypeAnnotation;
 
+#[path = "ParseTypeScript/ExtractGenericParameters.rs"]
 pub mod ExtractGenericParameters;

@@ -20,7 +20,7 @@ use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as Backgr
 
 /// Loop forever, re-scanning the configured directories every
 /// `UpdateIntervalMinutes` and logging failures.
-async fn Fn(context:Arc<BackgroundIndexerContext>) {
+pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 	let config = context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let mut interval = tokio::time::interval(Duration::from_secs(

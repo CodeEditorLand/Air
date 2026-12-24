@@ -66,6 +66,10 @@ use crate::Indexing::Watch;
 use crate::Result;
 use crate::dev_log;
 
+#[path = "Background/Max.rs"]
 pub mod Max;
 
+#[path = "Background/Background.rs"]
 pub mod Background;
+
+pub use Max::MaxWatchProcessors;

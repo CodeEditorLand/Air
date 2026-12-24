@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -39,7 +38,7 @@ impl Struct {
 	/// Returns `AirError::FileSystem` when a directory cannot be created or
 	/// files cannot be copied, and propagates `CalculateFileChecksum`'s error
 	/// when the backup path cannot be read.
-	async fn CreateBackup(&self, version:&str) -> Result<RollbackState> {
+	pub(crate) async fn CreateBackup(&self, version:&str) -> Result<RollbackState> {
 		let timestamp = chrono::Utc::now();
 
 		let backup_dir_name =

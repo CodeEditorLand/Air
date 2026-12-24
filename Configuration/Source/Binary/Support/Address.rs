@@ -10,10 +10,14 @@
 //!
 //! - Nothing at this level: declaration file; each child owns one helper.
 
+#[path = "Address/ResolveDaemonAddress.rs"]
 pub mod ResolveDaemonAddress;
 
+#[path = "Address/DaemonReachable.rs"]
 pub mod DaemonReachable;
 
+#[path = "Address/NormalizeClientAddress.rs"]
 pub mod NormalizeClientAddress;
 
+#[path = "Address/ResolveBindAddress.rs"]
 pub mod ResolveBindAddress;

@@ -24,8 +24,10 @@ use serde::{Deserialize, Serialize};
 use zeroize::Zeroize;
 use subtle::ConstantTimeEq;
 
+#[path = "SecureBytes/New.rs"]
 pub mod New;
 
+#[path = "SecureBytes/Is.rs"]
 pub mod Is;
 
 /// Secure byte array that zeroizes its bytes on drop.

@@ -19,7 +19,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 impl Struct {
 	/// Probe the authentication service through its recorded application
 	/// state.
-	async fn CheckAuthenticationService(
+	pub(super) async fn CheckAuthenticationService(
 		&self,
 	) -> (HealthStatus, Option<String>) {
 		dev_log!(

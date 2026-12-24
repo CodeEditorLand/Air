@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Resilience::CircuitState::Enum as CircuitState;
 
+#[path = "CircuitStatistics/ImplDeserialize.rs"]
 pub mod ImplDeserialize;
 
 /// Circuit breaker statistics for metrics export.

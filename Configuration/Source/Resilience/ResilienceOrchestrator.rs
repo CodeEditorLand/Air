@@ -58,10 +58,13 @@ use crate::Resilience::Retry::RetryManager::Struct as RetryManager;
 use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
 use crate::Resilience::Timeout::Struct as TimeoutManager;
 
+#[path = "ResilienceOrchestrator/New.rs"]
 pub mod New;
 
+#[path = "ResilienceOrchestrator/Get.rs"]
 pub mod Get;
 
+#[path = "ResilienceOrchestrator/Redact.rs"]
 pub mod Redact;
 
 /// Orchestrator combining retry, circuit breaking and bulkhead limits.

@@ -12,7 +12,7 @@ use crate::Metrics::MetricsCollector::Struct;
 impl Struct {
 	/// Lowercase `ErrorType`; return `sensitive_error` when it contains
 	/// `password`, `token` or `secret`.
-	fn RedactErrorType(&self, ErrorType:&str) -> String {
+	pub(in crate::Metrics::MetricsCollector) fn RedactErrorType(&self, ErrorType:&str) -> String {
 		let Redacted = ErrorType.to_lowercase();
 
 		// Redact common patterns

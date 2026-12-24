@@ -21,7 +21,7 @@ use crate::ApplicationState::ApplicationState::Struct;
 impl Struct {
 	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
 	/// values are refused with `AirError::Configuration`.
-	fn ApplyConfigurationUpdates(
+	pub fn ApplyConfigurationUpdates(
 		Config:&mut AirConfig,
 
 		Section:&str,

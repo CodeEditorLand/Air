@@ -10,7 +10,7 @@ use crate::Indexing::Store::QueryIndex::Query::FindMatchesWithContext::Fn as Fin
 use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
 
 /// Find matches in a single file with context
-async fn Fn(
+pub async fn Fn(
 	file_path:&PathBuf,
 
 	query:&str,

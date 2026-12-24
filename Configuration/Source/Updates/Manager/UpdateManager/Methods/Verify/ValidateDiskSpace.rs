@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -39,7 +38,7 @@ impl Struct {
 	/// Returns `AirError::FileSystem` when cache metadata cannot be read or the
 	/// platform free-space probe fails, and `AirError::Configuration` when free
 	/// space is below `<required_bytes>`.
-	async fn ValidateDiskSpace(&self, required_bytes:u64) -> Result<()> {
+	pub(crate) async fn ValidateDiskSpace(&self, required_bytes:u64) -> Result<()> {
 		// Get disk space information
 		let CacheDirectory = self.LiveCacheDirectory().await?;
 

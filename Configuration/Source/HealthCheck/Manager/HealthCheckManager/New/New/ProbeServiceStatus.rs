@@ -19,7 +19,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 impl Struct {
 	/// Map a service's recorded lifecycle status in `ApplicationState` to a
 	/// health verdict.
-	async fn ProbeServiceStatus(
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn ProbeServiceStatus(
 		&self,
 
 		ServiceName:&str,

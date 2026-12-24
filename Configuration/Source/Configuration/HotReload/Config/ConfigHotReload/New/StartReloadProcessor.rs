@@ -22,7 +22,6 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ReloadRequest::Enum as ReloadRequest;
@@ -31,7 +30,7 @@ use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
 impl Struct {
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces
 	/// requests by 500 ms, logs which kind arrived and calls `Reload`.
-	fn StartReloadProcessor(
+	pub(crate) fn StartReloadProcessor(
 		&self,
 
 		mut reload_rx:mpsc::Receiver<ReloadRequest>,

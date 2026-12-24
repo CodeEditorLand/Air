@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -33,7 +32,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 impl Struct {
 	/// Map a configured `Updates.Channel` name onto the update channel enum;
 	/// unknown names fall back to `Stable`.
-	fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
+	pub(crate) fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
 		if Channel == "insiders" {
 			UpdateChannel::Insiders
 		} else if Channel == "preview" {

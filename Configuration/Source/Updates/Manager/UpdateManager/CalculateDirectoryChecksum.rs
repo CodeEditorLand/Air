@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -41,7 +40,7 @@ use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 ///
 /// Returns `AirError::FileSystem` when a directory entry or file cannot be
 /// read.
-async fn Fn(path:&Path) -> Result<String> {
+pub async fn Fn(path:&Path) -> Result<String> {
 	let mut entries:Vec<(String, PathBuf)> = Vec::new();
 
 	let mut reader = tokio::fs::read_dir(path).await.map_err(|e| {
@@ -84,8 +83,7 @@ async fn Fn(path:&Path) -> Result<String> {
 		if Metadata.is_dir() {
 			hasher.update(&b"dir:"[..]);
 
-			let ChildDigest =
-				Box::pin(CalculateDirectoryChecksum(&Child)).await?;
+			let ChildDigest = Box::pin(Fn(&Child)).await?;
 
 			hasher.update(ChildDigest.as_bytes());
 		} else {

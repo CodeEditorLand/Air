@@ -21,7 +21,7 @@ use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 
 /// Decode standard base64, mapping errors to `AirError::Internal`.
-fn Fn(input:&str) -> Result<Vec<u8>> {
+pub fn Fn(input:&str) -> Result<Vec<u8>> {
 	STANDARD
 		.decode(input)
 		.map_err(|e| AirError::Internal(format!("Base64 decode error: {}", e)))

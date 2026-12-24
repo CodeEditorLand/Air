@@ -21,8 +21,10 @@ use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 use crate::Security::SecureStorage::EncryptedCredential::Struct as EncryptedCredential;
 
+#[path = "SecureStorageStruct/New.rs"]
 pub mod New;
 
+#[path = "SecureStorageStruct/Derive.rs"]
 pub mod Derive;
 
 /// Credential store using a PBKDF2-derived subkey XOR cipher.

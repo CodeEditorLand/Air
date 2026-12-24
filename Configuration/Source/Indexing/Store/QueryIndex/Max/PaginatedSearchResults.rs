@@ -7,6 +7,7 @@ use crate::Result;
 use crate::dev_log;
 use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
 
+#[path = "PaginatedSearchResults/ImplIntoIterator.rs"]
 pub mod ImplIntoIterator;
 
 /// One page of ranked search results and the total count.

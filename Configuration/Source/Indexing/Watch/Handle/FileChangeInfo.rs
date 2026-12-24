@@ -10,16 +10,16 @@ use crate::Indexing::Watch::Handle::FileChangeType::Enum as FileChangeType;
 
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
-struct Struct {
+pub struct Struct {
 	/// Path the change belongs to.
-	path:PathBuf,
+	pub path:PathBuf,
 
 	/// Highest-precedence change type seen since the entry was created.
-	change_type:FileChangeType,
+	pub change_type:FileChangeType,
 
 	/// Time of the most recent change event.
-	last_seen:std::time::Instant,
+	pub last_seen:std::time::Instant,
 
 	/// Number of later events coalesced into this entry.
-	suppressed_count:usize,
+	pub suppressed_count:usize,
 }

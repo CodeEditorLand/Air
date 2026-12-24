@@ -7,6 +7,7 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Result;
 use crate::dev_log;
 
+#[path = "FileChangeType/Max.rs"]
 pub mod Max;
 
 /// Kind of change recorded for a path, ordered `Created < Modified <

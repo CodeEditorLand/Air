@@ -17,7 +17,7 @@ use crate::dev_log;
 
 /// How a plugin's `main` entry can be run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Enum {
+pub enum Enum {
 	/// A native executable spawned as a child process.
 	Executable,
 

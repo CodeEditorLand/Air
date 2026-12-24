@@ -22,7 +22,6 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChange::Struct as ConfigChange;
@@ -32,7 +31,7 @@ impl Struct {
 	/// Walk the new JSON object against the old one, recording changed or
 	/// added leaves under a dotted snake_case `prefix`. Keys present only in
 	/// `old` are not reported.
-	fn DiffJSON(
+	pub(crate) fn DiffJSON(
 		prefix:&str,
 
 		old:&serde_json::Value,

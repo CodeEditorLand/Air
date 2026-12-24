@@ -30,7 +30,7 @@ use crate::Downloader::DownloadManager::Struct;
 impl Struct {
 	/// Remove entries whose state is `Completed`, `Failed` or `Cancelled`
 	/// from the tracking map.
-	async fn CleanupCompletedDownloads(&self) {
+	pub async fn CleanupCompletedDownloads(&self) {
 		let mut Stale:Vec<String> = Vec::new();
 
 		let _ = self.ActiveDownloads.scan::<String, ()>(.., |Key, download| {

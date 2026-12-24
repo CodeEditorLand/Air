@@ -25,7 +25,7 @@ use crate::Security::SecureStorage::SecureStorageStruct::Struct;
 impl Struct {
 	/// Decode base64 `cipher_text` and XOR it with the repeating subkey, nonce
 	/// and salt bytes.
-	fn DecryptCredential(
+	pub fn DecryptCredential(
 		&self,
 
 		cipher_text:&str,

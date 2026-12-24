@@ -35,7 +35,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
 	#[cfg(windows)]
-	fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
+	pub fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
 		use std::os::windows::ffi::OsStrExt;
 
 		use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;

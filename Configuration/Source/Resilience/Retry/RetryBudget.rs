@@ -8,14 +8,16 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 use crate::dev_log;
 
+#[path = "RetryBudget/New.rs"]
 pub mod New;
 
+#[path = "RetryBudget/CanRetry.rs"]
 pub mod CanRetry;
 
 /// Per-service retry budget: tracks attempt timestamps and enforces the
 /// calls-per-minute cap from `RetryPolicy::BudgetPerMinute`.
 #[derive(Debug, Clone)]
-struct Struct {
+pub struct Struct {
 	/// Timestamps of attempts within the last minute.
 	Attempts:Vec<Instant>,
 

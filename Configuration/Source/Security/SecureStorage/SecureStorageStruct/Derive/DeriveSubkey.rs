@@ -24,7 +24,7 @@ use crate::Security::SecureStorage::SecureStorageStruct::Struct;
 impl Struct {
 	/// Derive a 32-byte subkey from the master key and `salt` with
 	/// PBKDF2-HMAC-SHA256 at 10,000 iterations.
-	fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
+	pub fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
 		const KeyLength:usize = 32;
 
 		let mut subkey = vec![0u8; KeyLength];

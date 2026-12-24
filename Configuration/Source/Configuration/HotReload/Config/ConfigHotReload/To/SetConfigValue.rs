@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
@@ -35,7 +35,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` for an unknown path or an
 	/// unparseable value.
-	fn SetConfigValue(config:&mut Struct, path:&str, value:&str) -> Result<()> {
+	pub(crate) fn SetConfigValue(config:&mut AirConfig, path:&str, value:&str) -> Result<()> {
 		let parts:Vec<&str> = path.split('.').collect();
 
 		match parts.as_slice() {

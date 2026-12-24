@@ -15,7 +15,7 @@ use crate::Logging::LogManager::Struct;
 
 impl Struct {
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
-	fn CompressFile(&self, path:&str) -> crate::Result<()> {
+	pub fn CompressFile(&self, path:&str) -> crate::Result<()> {
 		let Source = std::fs::File::open(path).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to open rotated log {}: {}",

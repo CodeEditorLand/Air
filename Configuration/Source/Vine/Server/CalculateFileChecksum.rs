@@ -58,7 +58,7 @@ use crate::Vine::Generated::air::air_service_server::AirService;
 /// # Errors
 ///
 /// Returns `AirError::FileSystem` when the file cannot be opened or read.
-async fn Fn(path:&std::path::Path) -> Result<String> {
+pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 	use sha2::{Digest, Sha256};
 	use tokio::io::AsyncReadExt;
 

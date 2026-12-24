@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;
@@ -54,7 +53,6 @@ use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::CalculateChunkChecksum::Fn as CalculateChunkChecksum;
 use crate::Vine::Server::CalculateFileChecksum::Fn as CalculateFileChecksum;
 use crate::Vine::Server::MatchURLScheme::Fn as MatchURLScheme;
-use crate::Vine::Server::AirVinegRPCService::Struct as AirVinegRPCService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
 
 #[async_trait]

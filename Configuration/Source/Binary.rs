@@ -179,11 +179,14 @@ use LibraryAir::Vine::Server::AirVinegRPCService::Struct as AirVinegRPCService;
 // =============================================================================
 
 #[macro_use]
+#[path = "Binary/Trace.rs"]
 mod Trace;
 
+#[path = "Binary/Support.rs"]
 mod Support;
 
 #[cfg(test)]
+#[path = "Binary/Test.rs"]
 mod Test;
 
 // =============================================================================

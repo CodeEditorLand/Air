@@ -31,7 +31,7 @@ impl Struct {
 	/// Return `CurrentBytes` divided by whole seconds since `StartedAt`, or
 	/// `0` when the entry has no start time or less than one second has
 	/// passed.
-	async fn CalculateDownloadRate(
+	pub async fn CalculateDownloadRate(
 		&self,
 
 		DownloadID:&str,

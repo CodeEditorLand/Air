@@ -34,6 +34,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+#[path = "ScanFile/Check.rs"]
 pub mod Check;
 
+#[path = "ScanFile/Read.rs"]
 pub mod Read;

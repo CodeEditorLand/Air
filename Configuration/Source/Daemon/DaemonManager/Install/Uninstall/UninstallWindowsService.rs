@@ -25,7 +25,7 @@ impl Struct {
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	#[cfg(target_os = "windows")]
-	async fn UninstallWindowsService(&self) -> Result<()> {
+	pub async fn UninstallWindowsService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"C:\\ProgramData\\Air\\{}.xml",
 			self.PlatformInfo.ServiceName

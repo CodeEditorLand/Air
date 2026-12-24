@@ -20,7 +20,7 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct as ContextLogger;
-use crate::Logging::ContextLogger::LoggerInstance::Const as LoggerInstance;
+use crate::Logging::ContextLogger::Context::LoggerInstance::Const as LoggerInstance;
 
 /// Build a logger with validated rotation, an optional configured log level
 /// and optional sensitive-data configuration, initialize it and store it

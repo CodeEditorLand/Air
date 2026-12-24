@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today.
-	async fn RestartgRPCService(&self) -> Result<()> {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn RestartgRPCService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting gRPC server"

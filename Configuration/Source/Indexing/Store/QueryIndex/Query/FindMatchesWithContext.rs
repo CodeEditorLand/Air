@@ -9,7 +9,7 @@ use crate::Indexing::Store::QueryIndex::Query::FindWholeWordMatch::Fn as FindWho
 use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
 
 /// Find matches in content with surrounding context
-fn Fn(
+pub fn Fn(
 	content:&str,
 
 	query:&str,

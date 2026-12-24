@@ -11,7 +11,7 @@ use crate::Resilience::Retry::RetryBudget::Struct;
 
 impl Struct {
 	/// Create an empty budget allowing `MaxPerMinute` attempts per minute.
-	fn new(MaxPerMinute:u32) -> Self {
+	pub fn new(MaxPerMinute:u32) -> Self {
 		Self { Attempts:Vec::new(), MaxPerMinute }
 	}
 }

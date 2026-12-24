@@ -59,12 +59,17 @@ use tokio::sync::broadcast;
 
 use crate::dev_log;
 
+#[path = "Retry/ErrorClass.rs"]
 pub mod ErrorClass;
 
+#[path = "Retry/RetryPolicy.rs"]
 pub mod RetryPolicy;
 
+#[path = "Retry/RetryBudget.rs"]
 pub mod RetryBudget;
 
+#[path = "Retry/RetryEvent.rs"]
 pub mod RetryEvent;
 
+#[path = "Retry/RetryManager.rs"]
 pub mod RetryManager;

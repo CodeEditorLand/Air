@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns the filesystem error when `LogDirectory` cannot be read.
-	fn CleanupOldLogs(&self) -> Result<()> {
+	pub fn CleanupOldLogs(&self) -> Result<()> {
 		let log_dir = Path::new(&self.Config.LogDirectory);
 
 		if !log_dir.exists() {

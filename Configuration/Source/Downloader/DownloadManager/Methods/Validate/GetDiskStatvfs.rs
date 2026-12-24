@@ -35,7 +35,7 @@ impl Struct {
 	/// Returns `AirError::FileSystem` when the path cannot be converted to a C
 	/// string or `statvfs` fails.
 	#[cfg(unix)]
-	fn GetDiskStatvfs(&self, path:&Path) -> Result<(u64, u64)> {
+	pub fn GetDiskStatvfs(&self, path:&Path) -> Result<(u64, u64)> {
 		use std::{ffi::CString, os::unix::ffi::OsStrExt};
 
 		dev_log!(

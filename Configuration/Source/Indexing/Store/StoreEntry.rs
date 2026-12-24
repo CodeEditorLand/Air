@@ -35,6 +35,8 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Result;
 use crate::dev_log;
 
+#[path = "StoreEntry/Save.rs"]
 pub mod Save;
 
+#[path = "StoreEntry/Load.rs"]
 pub mod Load;

@@ -18,4 +18,4 @@ use crate::Result;
 use crate::dev_log;
 
 /// Maximum number of parallel watch event processors.
-const Const:usize = 5;
+pub const Const:usize = 5;

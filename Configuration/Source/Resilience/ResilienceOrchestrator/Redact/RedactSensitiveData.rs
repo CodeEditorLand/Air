@@ -18,7 +18,7 @@ use crate::Resilience::ResilienceOrchestrator::Struct;
 impl Struct {
 	/// Redact password/token/API-key/secret/Authorization/credit-card/SSN
 	/// patterns in an error message.
-	fn RedactSensitiveData(&self, message:&str) -> String {
+	pub fn RedactSensitiveData(&self, message:&str) -> String {
 		let mut redacted = message.to_string();
 
 		// Redact common patterns - simplified to avoid escaping issues

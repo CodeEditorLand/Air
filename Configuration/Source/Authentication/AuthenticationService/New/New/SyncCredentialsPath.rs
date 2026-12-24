@@ -5,7 +5,6 @@ use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use ring::{aead, rand::SecureRandom};
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Authentication::AuthSession;
 use crate::Authentication::CredentialsStore::Struct as CredentialsStore;
 use crate::Authentication::CryptoKeys::Struct as CryptoKeys;
@@ -23,7 +22,7 @@ impl Struct {
 	///
 	/// Returns the error from expanding the configured path or from reading
 	/// and parsing the credentials file at the new path.
-	async fn SyncCredentialsPath(&self) -> Result<()> {
+	pub(in crate::Authentication::AuthenticationService) async fn SyncCredentialsPath(&self) -> Result<()> {
 		let AuthenticationConfig =
 			self.AppState.GetConfiguration().await.Authentication.clone();
 

@@ -43,7 +43,7 @@ impl Struct {
 	/// `Network` for a failed request, non-success status, cancelled state or
 	/// stream error, and `FileSystem` when the temp file cannot be opened,
 	/// written, flushed or renamed.
-	async fn PerformDownload(
+	pub async fn PerformDownload(
 		&self,
 
 		DownloadID:&str,

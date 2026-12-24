@@ -36,7 +36,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when `path` cannot be canonicalised or
 	/// its metadata cannot be read. `canonicalize` requires `path` to exist.
-	fn FindMountPoint(&self, path:&Path) -> Result<PathBuf> {
+	pub fn FindMountPoint(&self, path:&Path) -> Result<PathBuf> {
 		#[cfg(unix)]
 		{
 			let mut current = path.canonicalize().map_err(|e| {

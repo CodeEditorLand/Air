@@ -29,7 +29,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	fn ValidateDownloadConfig(&self, downloader:&DownloadConfig) -> Result<()> {
+	pub(crate) fn ValidateDownloadConfig(&self, downloader:&DownloadConfig) -> Result<()> {
 		if downloader.Enabled {
 			if downloader.CacheDirectory.is_empty() {
 				return Err(AirError::Configuration(

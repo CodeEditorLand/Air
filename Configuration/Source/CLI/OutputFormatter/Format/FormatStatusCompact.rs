@@ -4,7 +4,7 @@ use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
 use crate::CLI::OutputFormatter::Struct;
 
 impl Struct {
-	fn FormatStatusCompact(response:&StatusResponse) -> String {
+	pub(super) fn FormatStatusCompact(response:&StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {
 			"🟢 Running"
 		} else {

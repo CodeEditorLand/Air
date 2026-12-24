@@ -27,6 +27,6 @@ use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 
 /// Helper to extract the expected checksum from a download configuration.
-fn Fn(config:&DownloadConfig) -> Option<&str> {
+pub fn Fn(config:&DownloadConfig) -> Option<&str> {
 	if config.checksum.is_empty() { None } else { Some(&config.checksum) }
 }

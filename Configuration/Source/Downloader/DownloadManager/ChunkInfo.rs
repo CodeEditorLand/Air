@@ -28,17 +28,17 @@ use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 
 /// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
-struct Struct {
+pub struct Struct {
 	/// First byte of the range, inclusive.
-	start:u64,
+	pub start:u64,
 
 	/// Last byte of the range, inclusive.
-	end:u64,
+	pub end:u64,
 
 	/// Bytes downloaded into `temp_path` so far; always 0 in the current
 	/// implementation.
-	downloaded:u64,
+	pub downloaded:u64,
 
 	/// File holding this chunk's bytes.
-	temp_path:PathBuf,
+	pub temp_path:PathBuf,
 }

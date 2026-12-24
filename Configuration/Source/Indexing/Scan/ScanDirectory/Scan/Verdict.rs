@@ -15,7 +15,7 @@ use crate::Result;
 use crate::dev_log;
 
 /// What one candidate file's blocking validation decided.
-enum Enum {
+pub enum Enum {
 	/// Readable, within size limit and matching patterns, with its size.
 	Indexed(std::path::PathBuf, u64),
 

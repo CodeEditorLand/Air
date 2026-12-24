@@ -10,7 +10,7 @@ use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
 
 /// Find the query substring on each line and keep it when its Levenshtein
 /// distance to the query is within `max_distance`.
-fn Fn(
+pub fn Fn(
 	content:&str,
 
 	query:&str,

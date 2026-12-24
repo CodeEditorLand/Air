@@ -5,6 +5,7 @@ use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolI
 use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
 use crate::Result;
 
+#[path = "SymbolStatistics/ImplDisplay.rs"]
 pub mod ImplDisplay;
 
 /// Total and per-kind counts of a symbol list.

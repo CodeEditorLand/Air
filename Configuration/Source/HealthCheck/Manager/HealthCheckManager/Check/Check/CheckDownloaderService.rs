@@ -18,7 +18,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 
 impl Struct {
 	/// Probe the downloader service through its recorded application state.
-	async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Checking downloader service health"

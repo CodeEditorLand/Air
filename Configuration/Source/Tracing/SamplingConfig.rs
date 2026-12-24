@@ -27,8 +27,10 @@ use serde::{Deserialize, Serialize};
 use crate::AirError;
 use crate::Result;
 
+#[path = "SamplingConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
+#[path = "SamplingConfig/Validate.rs"]
 pub mod Validate;
 
 /// Sampling configuration for trace generation.

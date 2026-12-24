@@ -2,7 +2,7 @@ use serde_json::{Value as JSONValue, json};
 use crate::Configuration::Schema::TypeMatches::Fn as TypeMatches;
 
 /// Validate `instance` at `path` against `schema`, collecting violations.
-fn Fn(
+pub(crate) fn Fn(
 	schema:&JSONValue,
 
 	instance:&JSONValue,
@@ -125,7 +125,7 @@ fn Fn(
 	) {
 		for (Name, Sub) in Properties {
 			if let Some(Value) = Map.get(Name) {
-				ValidateInto(Sub, Value, format!("{}.{}", path, Name), errors);
+				Fn(Sub, Value, format!("{}.{}", path, Name), errors);
 			}
 		}
 	}
@@ -134,7 +134,7 @@ fn Fn(
 		(Object.get("items"), instance.as_array())
 	{
 		for (Index, Value) in Array.iter().enumerate() {
-			ValidateInto(Items, Value, format!("{}[{}]", path, Index), errors);
+			Fn(Items, Value, format!("{}[{}]", path, Index), errors);
 		}
 	}
 }

@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Calculate the SHA-512 hex digest of `<data>`.
-	fn CalculateSha512(&self, data:&[u8]) -> String {
+	pub(crate) fn CalculateSha512(&self, data:&[u8]) -> String {
 		use sha2::Sha512;
 
 		let mut hasher = Sha512::new();

@@ -6,7 +6,7 @@ use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
 use crate::Security::TokenBucket::Struct as TokenBucket;
 
 /// Drop every bucket whose last refill is older than `interval`.
-fn Fn(
+pub fn Fn(
 	Buckets:&BBTreeMap<String, TokenBucket>,
 
 	Now:std::time::Instant,

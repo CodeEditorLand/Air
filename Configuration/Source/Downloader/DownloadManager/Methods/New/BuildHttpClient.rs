@@ -30,7 +30,7 @@ use crate::Downloader::DownloadManager::Struct;
 impl Struct {
 	/// Build a secured HTTP client with connection pooling and `TimeoutSecs`
 	/// request timeout.
-	fn BuildHttpClient(TimeoutSecs:u64) -> Result<reqwest::Client> {
+	pub fn BuildHttpClient(TimeoutSecs:u64) -> Result<reqwest::Client> {
 		let dns_port = crate::HTTP::DNSPort::Fn();
 
 		crate::HTTP::SecuredClientBuilder::Fn(dns_port)

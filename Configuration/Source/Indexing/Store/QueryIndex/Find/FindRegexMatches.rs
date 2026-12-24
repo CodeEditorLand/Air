@@ -8,7 +8,7 @@ use crate::dev_log;
 use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
 
 /// Find regex matches in content
-fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
+pub fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();

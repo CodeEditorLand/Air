@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::UpdateConfigValidator::Struct as UpdateConfigValidator;
-use crate::Configuration::HotReload::GRPC::UpdateConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for UpdateConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Updates.Enabled {
 			if config.Updates.UpdateServerURL.is_empty() {

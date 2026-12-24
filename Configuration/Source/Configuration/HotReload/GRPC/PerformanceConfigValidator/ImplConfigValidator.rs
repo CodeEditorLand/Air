@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator;
-use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for PerformanceConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		// Validate range [64, 16384]
 		if config.Performance.MemoryLimitMb < 64

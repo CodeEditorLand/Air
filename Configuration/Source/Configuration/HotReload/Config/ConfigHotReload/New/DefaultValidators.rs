@@ -22,7 +22,6 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
@@ -38,7 +37,7 @@ use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
 impl Struct {
 	/// Return the seven built-in validators: gRPC, auth, update, downloader,
 	/// indexing, logging and performance.
-	fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
+	pub(crate) fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
 		vec![
 			Box::new(gRPCConfigValidator),
 			Box::new(AuthConfigValidator),

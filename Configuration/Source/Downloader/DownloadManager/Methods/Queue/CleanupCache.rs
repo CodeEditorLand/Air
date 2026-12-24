@@ -36,7 +36,7 @@ impl Struct {
 	/// Returns `AirError::FileSystem` when the directory or an entry cannot
 	/// be read or its metadata or modification time is unavailable; a failed
 	/// removal is logged.
-	async fn CleanupCache(&self) -> Result<()> {
+	pub async fn CleanupCache(&self) -> Result<()> {
 		let now = chrono::Utc::now();
 
 		let CacheDirectory = self.CurrentCacheDirectory().await?;

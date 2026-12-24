@@ -69,14 +69,20 @@ pub struct Struct {
 	sampling_config:Arc<RwLock<SamplingConfig>>,
 }
 
+#[path = "TraceGenerator/Methods.rs"]
 pub mod Methods;
 
+#[path = "TraceGenerator/Get.rs"]
 pub mod Get;
 
+#[path = "TraceGenerator/Initialize.rs"]
 pub mod Initialize;
 
+#[path = "TraceGenerator/Instance.rs"]
 pub mod Instance;
 
+#[path = "TraceGenerator/ImplDefault.rs"]
 pub mod ImplDefault;
 
+#[path = "TraceGenerator/InitializeDefault.rs"]
 pub mod InitializeDefault;

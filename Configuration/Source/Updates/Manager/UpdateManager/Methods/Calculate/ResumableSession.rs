@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -34,7 +33,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 impl Struct {
 	/// Return the first incomplete, non-cancelled download session whose URL
 	/// matches `download_url`.
-	fn ResumableSession(&self, download_url:&str) -> Option<DownloadSession> {
+	pub(crate) fn ResumableSession(&self, download_url:&str) -> Option<DownloadSession> {
 		let mut Sessions:Vec<DownloadSession> = Vec::new();
 
 		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {

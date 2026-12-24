@@ -20,7 +20,7 @@ use crate::Daemon::DaemonManager::Struct;
 impl Struct {
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
-	fn DetectPlatformInfo() -> PlatformInfo {
+	pub fn DetectPlatformInfo() -> PlatformInfo {
 		let platform = Self::DetectPlatform();
 
 		// Get current user

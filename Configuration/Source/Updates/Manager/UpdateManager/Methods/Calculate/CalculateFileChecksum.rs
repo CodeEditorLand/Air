@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -39,7 +38,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the path or a directory entry cannot
 	/// be read.
-	async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
+	pub(crate) async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
 		let metadata = tokio::fs::metadata(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read path metadata for checksum: {}",

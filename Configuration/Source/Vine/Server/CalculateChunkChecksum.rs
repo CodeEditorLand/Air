@@ -53,7 +53,7 @@ use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 
 /// Returns the hex-encoded SHA-256 of `chunk`.
-fn Fn(chunk:&[u8]) -> String {
+pub(super) fn Fn(chunk:&[u8]) -> String {
 	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
 	// substitutes for the removed `LowerHex` impl on the digest output.
 	use sha2::{Digest, Sha256};

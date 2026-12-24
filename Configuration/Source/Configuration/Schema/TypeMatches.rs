@@ -1,7 +1,7 @@
 use serde_json::{Value as JSONValue, json};
 
 /// Report whether `instance` has the JSON type named `Name`.
-fn Fn(Name:&str, instance:&JSONValue) -> bool {
+pub(crate) fn Fn(Name:&str, instance:&JSONValue) -> bool {
 	match Name {
 		"object" => instance.is_object(),
 

@@ -27,8 +27,10 @@ use std::path::PathBuf;
 
 use clap::Subcommand;
 
+#[path = "Verb/ConfigOperation.rs"]
 pub mod ConfigOperation;
 
+#[path = "Verb/DebugOperation.rs"]
 pub mod DebugOperation;
 
 /// The Air verbs, one command seam at a time.

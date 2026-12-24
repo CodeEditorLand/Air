@@ -76,6 +76,8 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 
+#[path = "FileIndexer/MaxParallelIndexing.rs"]
 pub mod MaxParallelIndexing;
 
+#[path = "FileIndexer/FileIndexer.rs"]
 pub mod FileIndexer;

@@ -19,8 +19,8 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-use crate::Logging::ContextLogger::RotatingFileWriter::Struct as RotatingFileWriter;
-use crate::Logging::ContextLogger::RotatingFileWriter::Struct;
+use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct as RotatingFileWriter;
+use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct;
 
 impl std::io::Write for Struct {
 	fn write(&mut self, Buf:&[u8]) -> std::io::Result<usize> {

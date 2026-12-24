@@ -21,7 +21,7 @@ use crate::Plugins::Runtime::PluginLoader::LoadedPlugin::Struct;
 impl Struct {
 	/// Spawns `main` when no child is running; an already-running child is
 	/// left alone and an exited child is replaced.
-	async fn Spawn(&self) -> Result<()> {
+	pub async fn Spawn(&self) -> Result<()> {
 		if self.kind != Main_Kind::Executable {
 			return Err(self.Unexecutable());
 		}

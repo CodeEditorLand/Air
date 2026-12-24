@@ -29,7 +29,7 @@ impl Struct {
 	///
 	/// Returns the error from reading the plugin's registry entry or from a
 	/// dependency visit.
-	fn VisitPluginForLoadOrder(
+	pub fn VisitPluginForLoadOrder(
 		&self,
 
 		plugin_id:&str,

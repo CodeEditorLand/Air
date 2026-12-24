@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today.
-	async fn RestartAuthenticationService(&self) -> Result<()> {
+	pub(super) async fn RestartAuthenticationService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting authentication service"

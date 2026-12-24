@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;
@@ -61,7 +60,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Network` when the HTTP client cannot be built or the
 	/// HEAD request fails.
-	async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
+	pub(in crate::Vine::Server::AirVinegRPCService) async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
 		let client = crate::HTTP::SecuredClientBuilder::Fn(crate::HTTP::DNSPort::Fn())
 			.map_err(|e| {
 				crate::AirError::Network(format!(

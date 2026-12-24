@@ -8,7 +8,6 @@ use std::{
 };
 use tokio::sync::{Mutex, RwLock};
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Indexing::IndexResult;
 use crate::Indexing::IndexResult::Statistics;
@@ -33,8 +32,10 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 
+#[path = "FileIndexer/New.rs"]
 pub mod New;
 
+#[path = "FileIndexer/Get.rs"]
 pub mod Get;
 
 /// File indexer: walks directories into the shared index, answers file and

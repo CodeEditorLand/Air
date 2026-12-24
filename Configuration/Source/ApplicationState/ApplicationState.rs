@@ -82,12 +82,16 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 
+#[path = "ApplicationState/New.rs"]
 pub mod New;
 
+#[path = "ApplicationState/Register.rs"]
 pub mod Register;
 
+#[path = "ApplicationState/Get.rs"]
 pub mod Get;
 
+#[path = "ApplicationState/Update.rs"]
 pub mod Update;
 
 /// Application state structure

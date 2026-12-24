@@ -29,7 +29,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first out-of-range field.
-	fn ValidatePerformanceConfig(
+	pub(crate) fn ValidatePerformanceConfig(
 		&self,
 
 		performance:&PerformanceConfig,

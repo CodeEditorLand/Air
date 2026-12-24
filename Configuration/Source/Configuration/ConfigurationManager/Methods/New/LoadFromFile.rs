@@ -28,7 +28,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when the file cannot be read or is
 	/// not valid TOML for `AirConfig`.
-	async fn LoadFromFile(&self, path:&Path) -> Result<AirConfig> {
+	pub(crate) async fn LoadFromFile(&self, path:&Path) -> Result<AirConfig> {
 		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read config file '{}': {}",

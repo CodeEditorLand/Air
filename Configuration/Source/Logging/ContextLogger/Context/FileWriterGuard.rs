@@ -24,6 +24,6 @@ use crate::dev_log;
 ///
 /// The guard must outlive `Initialize`; dropping it stops the writer worker
 /// and the daemon would stop writing to its log file after startup.
-static Const:Mutex<
+pub static Const:Mutex<
 	Option<tracing_appender::non_blocking::WorkerGuard>,
 > = Mutex::new(None);

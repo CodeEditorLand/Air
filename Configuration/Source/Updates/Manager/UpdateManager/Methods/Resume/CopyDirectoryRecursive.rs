@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -37,7 +36,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when a directory or entry cannot be
 	/// read, created or copied.
-	async fn CopyDirectoryRecursive(src:&Path, dst:&Path) -> Result<()> {
+	pub(crate) async fn CopyDirectoryRecursive(src:&Path, dst:&Path) -> Result<()> {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",

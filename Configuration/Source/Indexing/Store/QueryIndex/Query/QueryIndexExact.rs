@@ -11,7 +11,7 @@ use crate::Indexing::Store::QueryIndex::Find::MatchesFilters::Fn as MatchesFilte
 use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
 
 /// Exact match search (whole word, case-sensitive)
-async fn Fn(
+pub async fn Fn(
 	query:&str,
 
 	_case_sensitive:bool,

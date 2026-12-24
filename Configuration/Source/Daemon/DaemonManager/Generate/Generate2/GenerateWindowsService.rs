@@ -26,10 +26,10 @@ impl Struct {
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	#[cfg(target_os = "windows")]
-	fn GenerateWindowsService(&self) -> Result<String> {
+	pub fn GenerateWindowsService(&self) -> Result<String> {
 		// Generate winsvc-compatible XML configuration
 		let ServiceContent = format!(
-			include_str!("DaemonManager/WindowsService.xml"),
+			include_str!("../../WindowsService.xml"),
 			&self.PlatformInfo.ServiceName,
 			"Air Daemon Service",
 			"Background service for Land code editor",

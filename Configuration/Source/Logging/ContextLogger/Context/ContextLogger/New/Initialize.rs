@@ -20,7 +20,7 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::RetainFileGuard::Fn as RetainFileGuard;
-use crate::Logging::ContextLogger::RotatingFileWriter::Struct as RotatingFileWriter;
+use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct as RotatingFileWriter;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
 
 impl Struct {

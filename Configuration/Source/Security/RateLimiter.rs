@@ -36,6 +36,8 @@ use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
 use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
 use crate::Security::TokenBucket::Struct as TokenBucket;
 
+#[path = "RateLimiter/RateLimiterStruct.rs"]
 pub mod RateLimiterStruct;
 
+#[path = "RateLimiter/PruneStale.rs"]
 pub mod PruneStale;

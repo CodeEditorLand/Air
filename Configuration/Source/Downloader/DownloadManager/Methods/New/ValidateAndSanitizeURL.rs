@@ -37,7 +37,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Network` for each rejected form.
-	fn ValidateAndSanitizeURL(url:&str) -> Result<String> {
+	pub fn ValidateAndSanitizeURL(url:&str) -> Result<String> {
 		let url = url.trim();
 
 		// Check for empty URL

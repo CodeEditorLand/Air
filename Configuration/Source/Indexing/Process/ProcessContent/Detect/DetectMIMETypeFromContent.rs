@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use crate::Result;
 
 /// Guess a MIME type from the first bytes of `content`.
-fn Fn(content:&[u8]) -> String {
+pub fn Fn(content:&[u8]) -> String {
 	if content.is_empty() {
 		return "application/octet-stream".to_string();
 	}

@@ -21,7 +21,7 @@ use crate::dev_log;
 ///
 /// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
 /// task's join error.
-async fn Fn(path:&Path) -> Result<()> {
+pub async fn Fn(path:&Path) -> Result<()> {
 	tokio::task::spawn_blocking({
 		let path = path.to_path_buf();
 

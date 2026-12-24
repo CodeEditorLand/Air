@@ -29,7 +29,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when the config directory cannot be
 	/// determined.
-	fn GetDefaultConfigPath() -> Result<PathBuf> {
+	pub(crate) fn GetDefaultConfigPath() -> Result<PathBuf> {
 		let config_dir = dirs::config_dir().ok_or_else(|| {
 			AirError::Configuration(
 				"Cannot determine config directory".to_string(),

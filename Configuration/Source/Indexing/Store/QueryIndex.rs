@@ -47,8 +47,11 @@ use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileM
 use crate::Result;
 use crate::dev_log;
 
+#[path = "QueryIndex/Max.rs"]
 pub mod Max;
 
+#[path = "QueryIndex/Query.rs"]
 pub mod Query;
 
+#[path = "QueryIndex/Find.rs"]
 pub mod Find;

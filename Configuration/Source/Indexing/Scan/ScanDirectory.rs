@@ -61,6 +61,10 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Result;
 use crate::dev_log;
 
+#[path = "ScanDirectory/Scan.rs"]
 pub mod Scan;
 
+#[path = "ScanDirectory/Matches.rs"]
 pub mod Matches;
+
+pub use Scan::Verdict;

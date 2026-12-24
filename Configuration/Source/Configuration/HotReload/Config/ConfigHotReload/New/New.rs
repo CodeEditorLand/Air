@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ReloadStats::Struct as ReloadStats;
@@ -43,7 +43,7 @@ impl Struct {
 	pub async fn New(
 		config_path:PathBuf,
 
-		initial_config:Struct,
+		initial_config:AirConfig,
 	) -> Result<Self> {
 		let (change_sender, _) = broadcast::channel(100);
 

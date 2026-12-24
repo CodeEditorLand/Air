@@ -19,7 +19,7 @@ use crate::Plugins::Runtime::PluginLoader::LoadedPlugin::Struct;
 
 impl Struct {
 	/// The explicit refusal for an entry this host cannot execute.
-	fn Unexecutable(&self) -> AirError {
+	pub fn Unexecutable(&self) -> AirError {
 		AirError::Plugin(format!(
 			"plugin '{}' main '{}' cannot be executed: Air has no {} plugin runtime; only a native executable entry is runnable",
 			self.metadata.id,

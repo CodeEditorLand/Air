@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
-	fn CalculateCrc32(&self, data:&[u8]) -> String {
+	pub(crate) fn CalculateCrc32(&self, data:&[u8]) -> String {
 		format!("{:08x}", crc32fast::hash(data))
 	}
 }

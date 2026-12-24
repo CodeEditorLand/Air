@@ -29,7 +29,7 @@ impl Struct {
 	/// Returns `AirError::Configuration` when `version` contains anything
 	/// other than digits and dots, has a part count other than three, or has
 	/// an empty part.
-	fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
+	pub(crate) fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
 		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
 			AirError::Configuration(format!(

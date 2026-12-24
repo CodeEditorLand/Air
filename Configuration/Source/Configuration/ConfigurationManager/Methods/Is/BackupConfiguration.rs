@@ -29,7 +29,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when `BackupDir` is `None` or the
 	/// directory creation or copy fails.
-	async fn BackupConfiguration(&self, config_path:&Path) -> Result<()> {
+	pub(crate) async fn BackupConfiguration(&self, config_path:&Path) -> Result<()> {
 		let backup_dir = self.BackupDir.as_ref().ok_or_else(|| {
 			AirError::Configuration(
 				"Backup directory not configured".to_string(),

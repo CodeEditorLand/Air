@@ -5,7 +5,6 @@ use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use ring::{aead, rand::SecureRandom};
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Authentication::AuthSession;
 use crate::Authentication::CredentialsStore::Struct as CredentialsStore;
 use crate::Authentication::CryptoKeys::Struct as CryptoKeys;
@@ -17,7 +16,7 @@ use crate::Authentication::AuthenticationService::Struct;
 
 impl Struct {
 	/// Clean up expired sessions
-	async fn CleanupExpiredSessions(&self) {
+	pub(in crate::Authentication::AuthenticationService) async fn CleanupExpiredSessions(&self) {
 		let Now = Utc::now();
 
 		let mut Expired:Vec<String> = Vec::new();

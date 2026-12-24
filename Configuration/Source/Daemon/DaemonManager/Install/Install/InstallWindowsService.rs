@@ -28,7 +28,7 @@ impl Struct {
 	/// `<service>`, and `FileSystem` when the directory, write or rename
 	/// fails.
 	#[cfg(target_os = "windows")]
-	async fn InstallWindowsService(&self) -> Result<()> {
+	pub async fn InstallWindowsService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateWindowsService()?;
 
 		let ServiceDir = "C:\\ProgramData\\Air";

@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
@@ -35,7 +35,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` as `<validator name>: <error>`.
-	async fn ValidateConfig(&self, config:&Struct) -> Result<()> {
+	pub(crate) async fn ValidateConfig(&self, config:&AirConfig) -> Result<()> {
 		let validators = self.validators.read().await;
 
 		// Sort validators by priority (higher first)

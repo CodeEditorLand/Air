@@ -38,7 +38,7 @@ impl Struct {
 	/// Returns `AirError::FileSystem` when the current directory, mount point
 	/// or destination path cannot be resolved, or when free space is below
 	/// `RequiredBytes`.
-	async fn ValidateDiskSpace(
+	pub async fn ValidateDiskSpace(
 		&self,
 
 		url:&str,

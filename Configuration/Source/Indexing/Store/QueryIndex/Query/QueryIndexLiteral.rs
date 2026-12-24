@@ -11,7 +11,7 @@ use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResul
 
 /// Literal search: look up the whole query as a token in `content_index`
 /// and match it as a filename substring.
-async fn Fn(
+pub async fn Fn(
 	query:&str,
 
 	case_sensitive:bool,

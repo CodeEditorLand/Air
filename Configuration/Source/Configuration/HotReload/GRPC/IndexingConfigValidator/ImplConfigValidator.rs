@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::IndexingConfigValidator::Struct as IndexingConfigValidator;
-use crate::Configuration::HotReload::GRPC::IndexingConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for IndexingConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Indexing.Enabled {
 			if config.Indexing.IndexDirectory.is_empty() {

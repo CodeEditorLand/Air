@@ -24,7 +24,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	async fn UninstallSystemdService(&self) -> Result<()> {
+	pub async fn UninstallSystemdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/etc/systemd/system/{}.service",
 			self.PlatformInfo.ServiceName

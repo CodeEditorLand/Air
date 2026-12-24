@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -32,7 +31,7 @@ use crate::Updates::Manager::UpdateManager::Struct;
 
 impl Struct {
 	/// Detect the current platform and configure platform-specific settings.
-	fn DetectPlatform() -> PlatformConfig {
+	pub(crate) fn DetectPlatform() -> PlatformConfig {
 		let platform = if cfg!(target_os = "windows") {
 			"windows"
 		} else if cfg!(target_os = "macos") {

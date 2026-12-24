@@ -26,7 +26,7 @@ impl Struct {
 	/// Returns `AirError::Configuration` when the generated plist lacks the
 	/// XML and DOCTYPE headers, and `FileSystem` when writing or renaming
 	/// fails.
-	async fn InstallLaunchdService(&self) -> Result<()> {
+	pub async fn InstallLaunchdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateLaunchdService()?;
 
 		let ServiceFilePath = format!(

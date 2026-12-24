@@ -20,7 +20,7 @@ use crate::ApplicationState::ApplicationState::Struct;
 
 impl Struct {
 	/// Build the error for a key the section does not define.
-	fn UnknownKey(Section:&str, Key:&str) -> AirError {
+	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
 		AirError::Configuration(format!(
 			"Unknown configuration key '{}' for section '{}'",
 			Key, Section

@@ -19,7 +19,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 impl Struct {
 	/// Append a record with the current timestamp and drop the oldest entry
 	/// when the list exceeds `HistoryRetention`.
-	async fn RecordHealthCheck(
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn RecordHealthCheck(
 		&self,
 
 		ServiceName:&str,

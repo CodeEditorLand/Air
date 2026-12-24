@@ -12,7 +12,7 @@ use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResul
 
 /// Fuzzy search: find the query substring per line, measure its Levenshtein
 /// distance (always 0 for the found substring) and scale relevance by 0.8.
-async fn Fn(
+pub async fn Fn(
 	query:&str,
 
 	case_sensitive:bool,

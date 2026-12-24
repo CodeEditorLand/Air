@@ -19,7 +19,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 impl Struct {
 	/// Probe the connections service from the application's connection health
 	/// report.
-	async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckConnectionsService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Checking connections service health"

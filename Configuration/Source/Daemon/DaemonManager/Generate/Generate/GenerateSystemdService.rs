@@ -25,11 +25,11 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the current executable path cannot
 	/// be read.
-	fn GenerateSystemdService(&self) -> Result<String> {
+	pub fn GenerateSystemdService(&self) -> Result<String> {
 		let group = self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root");
 
 		Ok(format!(
-			include_str!("DaemonManager/Systemd.service"),
+			include_str!("../../Systemd.service"),
 			std::env::current_exe()
 				.map_err(|e| {
 					AirError::FileSystem(format!(

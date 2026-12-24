@@ -29,7 +29,7 @@ use crate::Downloader::DownloadManager::Struct;
 
 impl Struct {
 	/// Store `rate` as `DownloadRateBytesPerSec` on the tracked entry.
-	async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
+	pub async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
 			download.DownloadRateBytesPerSec = rate;
 		});

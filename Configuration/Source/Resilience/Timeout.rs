@@ -33,10 +33,13 @@ use std::time::{Duration, Instant};
 
 use crate::dev_log;
 
+#[path = "Timeout/New.rs"]
 pub mod New;
 
+#[path = "Timeout/Remaining.rs"]
 pub mod Remaining;
 
+#[path = "Timeout/Deadline.rs"]
 pub mod Deadline;
 
 /// Timeout manager with optional cascading global deadline.

@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
@@ -47,10 +47,10 @@ pub mod Get;
 #[derive(Clone)]
 pub struct Struct {
 	/// Current active configuration
-	active_config:Arc<RwLock<Struct>>,
+	active_config:Arc<RwLock<AirConfig>>,
 
 	/// Previous configuration for rollback
-	previous_config:Arc<RwLock<Option<Struct>>>,
+	previous_config:Arc<RwLock<Option<AirConfig>>>,
 
 	/// Last successful configuration hash
 	last_config_hash:Arc<RwLock<Option<String>>>,

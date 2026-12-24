@@ -23,7 +23,7 @@ use crate::Plugins::Runtime::PluginManager::Struct;
 
 impl Struct {
 	/// Always returns `true`; no inter-plugin permission is checked.
-	fn CheckInterPluginPermission(
+	pub fn CheckInterPluginPermission(
 		&self,
 
 		_sender:&PluginMetadata,

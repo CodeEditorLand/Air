@@ -47,3 +47,10 @@ pub struct Struct {
 	/// Extra key-value metadata.
 	pub Metadata:HashMap<String, String>,
 }
+
+thread_local! {
+
+	/// Current thread's log context, if any.
+	pub static Current: std::cell::RefCell<Option<Struct>> =
+		std::cell::RefCell::new(None);
+}

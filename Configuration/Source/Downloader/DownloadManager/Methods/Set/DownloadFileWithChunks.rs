@@ -25,7 +25,7 @@ use crate::Downloader::Type::DownloadStatistics::Struct as DownloadStatistics;
 use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
-use crate::Downloader::DownloadManager::Struct as ChunkInfo;
+use crate::Downloader::DownloadManager::ChunkInfo::Struct as ChunkInfo;
 use crate::Downloader::DownloadManager::Struct;
 
 impl Struct {

@@ -29,7 +29,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	fn ValidateAuthConfig(&self, auth:&AuthConfig) -> Result<()> {
+	pub(crate) fn ValidateAuthConfig(&self, auth:&AuthConfig) -> Result<()> {
 		// If authentication is enabled, validate credentials path
 		if auth.Enabled {
 			if auth.CredentialsPath.is_empty() {

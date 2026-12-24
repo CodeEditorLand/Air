@@ -29,8 +29,10 @@ use crate::Security::SecurityEvent::Struct as SecurityEvent;
 use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 
+#[path = "SecurityAuditor/Events.rs"]
 pub mod Events;
 
+#[path = "SecurityAuditor/ImplClone.rs"]
 pub mod ImplClone;
 
 /// Security auditor for logging security events.

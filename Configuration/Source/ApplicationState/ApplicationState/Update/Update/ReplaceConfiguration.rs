@@ -12,7 +12,7 @@ use crate::ApplicationState::RequestStatus::Struct as RequestStatus;
 use crate::ApplicationState::ResourceUsage::Struct as ResourceUsage;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Configuration::ConfigurationManager;
+use crate::Configuration::ConfigurationManager::ImportFromJSON::Fn as ImportFromJSON;
 use crate::Result;
 use crate::Utility;
 use crate::dev_log;
@@ -44,7 +44,7 @@ impl Struct {
 			))
 		})?;
 
-		let Validated = ConfigurationManager::ImportFromJSON(&JSON)?;
+		let Validated = ImportFromJSON(&JSON)?;
 
 		*self.Configuration.write().await = Validated;
 

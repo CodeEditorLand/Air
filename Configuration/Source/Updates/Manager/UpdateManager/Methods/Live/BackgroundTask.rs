@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -35,7 +34,7 @@ impl Struct {
 	/// logging errors and continuing. The configuration is re-read on every
 	/// poll (at most once per minute) so enabling/disabling updates or changing
 	/// the interval takes effect without a restart.
-	async fn BackgroundTask(&self) {
+	pub(crate) async fn BackgroundTask(&self) {
 		let mut LastCheck:Option<std::time::Instant> = None;
 
 		let mut LoggedDisabled = false;

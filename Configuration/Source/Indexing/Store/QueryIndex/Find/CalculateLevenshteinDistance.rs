@@ -7,7 +7,7 @@ use crate::Result;
 use crate::dev_log;
 
 /// Calculate Levenshtein distance between two strings
-fn Fn(s1:&str, s2:&str) -> usize {
+pub fn Fn(s1:&str, s2:&str) -> usize {
 	let s1_chars:Vec<char> = s1.chars().collect();
 
 	let s2_chars:Vec<char> = s2.chars().collect();

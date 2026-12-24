@@ -19,13 +19,13 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-use crate::Logging::ContextLogger::RotatingFileWriter::Struct;
+use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct;
 
 impl Struct {
 	/// Build a writer for `LogPath` using `Config`'s size, retention and
 	/// rotation settings; the directory and file name come from `LogPath` so
 	/// the configured `Logging.FilePath` wins over `Config`'s defaults.
-	fn New(LogPath:&str, Config:&LogRotationConfig) -> Result<Self> {
+	pub fn New(LogPath:&str, Config:&LogRotationConfig) -> Result<Self> {
 		let LogPathBuf = PathBuf::from(LogPath);
 
 		let Directory = LogPathBuf

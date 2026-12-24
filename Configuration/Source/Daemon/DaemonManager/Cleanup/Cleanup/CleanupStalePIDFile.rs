@@ -25,7 +25,7 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the file exists but cannot be
 	/// removed.
-	async fn CleanupStalePIDFile(&self) -> Result<()> {
+	pub async fn CleanupStalePIDFile(&self) -> Result<()> {
 		if !self.PIDFilePath.exists() {
 			return Ok(());
 		}

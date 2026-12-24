@@ -25,7 +25,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Internal` when `ServiceName` is not registered.
-	async fn UpdateServiceHealth(
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn UpdateServiceHealth(
 		&self,
 
 		ServiceName:&str,

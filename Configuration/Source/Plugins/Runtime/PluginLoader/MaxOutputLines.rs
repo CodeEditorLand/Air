@@ -16,4 +16,4 @@ use crate::Result;
 use crate::dev_log;
 
 /// Maximum captured stdout/stderr lines retained for `GetState`.
-const Const:usize = 200;
+pub const Const:usize = 200;

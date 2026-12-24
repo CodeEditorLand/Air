@@ -13,6 +13,8 @@
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
+#[path = "Scan/ScanDirectory.rs"]
 pub mod ScanDirectory;
 
+#[path = "Scan/ScanFile.rs"]
 pub mod ScanFile;

@@ -27,8 +27,10 @@ use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
 // Output Formatting
 // =============================================================================
 
+#[path = "OutputFormatter/Format.rs"]
 pub mod Format;
 
+#[path = "OutputFormatter/Format2.rs"]
 pub mod Format2;
 
 /// Namespace for CLI response and help formatters; holds no state.

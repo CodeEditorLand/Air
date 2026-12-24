@@ -16,4 +16,4 @@ use crate::Result;
 use crate::dev_log;
 
 /// Maximum characters retained from one captured output line.
-const Const:usize = 4096;
+pub const Const:usize = 4096;

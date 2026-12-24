@@ -4,7 +4,7 @@ use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
 use crate::CLI::OutputFormatter::Struct;
 
 impl Struct {
-	fn FormatStatusVerbose(response:&StatusResponse) -> String {
+	pub(super) fn FormatStatusVerbose(response:&StatusResponse) -> String {
 		let mut output = Hosted::Text::Builder::Struct::New();
 
 		output.Line("╔════════════════════════════════════════╗");

@@ -52,6 +52,8 @@ use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileM
 use crate::Result;
 use crate::dev_log;
 
+#[path = "UpdateIndex/Update.rs"]
 pub mod Update;
 
+#[path = "UpdateIndex/Watcher.rs"]
 pub mod Watcher;

@@ -21,10 +21,13 @@
 //! - Does not guarantee monotonic system time; `duration_since` panics if the
 //!   clock jumps backwards.
 
+#[path = "TokenBucket/New.rs"]
 pub mod New;
 
+#[path = "TokenBucket/Refill.rs"]
 pub mod Refill;
 
+#[path = "TokenBucket/TryConsume.rs"]
 pub mod TryConsume;
 
 /// Rate limit bucket using the token bucket algorithm.

@@ -30,7 +30,7 @@ use crate::Downloader::DownloadManager::Struct;
 impl Struct {
 	/// Return the live downloader cache directory, expanding the configured
 	/// `Downloader.CacheDirectory` and creating it when missing.
-	async fn CurrentCacheDirectory(&self) -> Result<PathBuf> {
+	pub async fn CurrentCacheDirectory(&self) -> Result<PathBuf> {
 		let config = self.AppState.GetConfiguration().await.Downloader.clone();
 
 		let CacheDirectory =

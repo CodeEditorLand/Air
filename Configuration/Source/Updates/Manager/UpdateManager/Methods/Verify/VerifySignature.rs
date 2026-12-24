@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -44,7 +43,7 @@ impl Struct {
 	/// or is not a valid base64 key, `AirError::Validation` for an invalid
 	/// signature encoding or failed verification, and `AirError::FileSystem`
 	/// when the file cannot be read.
-	async fn VerifySignature(
+	pub(crate) async fn VerifySignature(
 		&self,
 
 		file_path:&Path,

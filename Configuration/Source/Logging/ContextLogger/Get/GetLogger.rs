@@ -20,7 +20,7 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct as ContextLogger;
-use crate::Logging::ContextLogger::LoggerInstance::Const as LoggerInstance;
+use crate::Logging::ContextLogger::Context::LoggerInstance::Const as LoggerInstance;
 
 /// Return the global logger, initializing a text logger with no file on
 /// first access.

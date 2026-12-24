@@ -1,7 +1,10 @@
 //! # Get: grouped methods
 
+#[path = "Get/GetStatistics.rs"]
 pub mod GetStatistics;
 
+#[path = "Get/ValidateConfig.rs"]
 pub mod ValidateConfig;
 
+#[path = "Get/ImplClone.rs"]
 pub mod ImplClone;

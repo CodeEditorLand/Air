@@ -27,6 +27,8 @@ use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolI
 use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
 use crate::Result;
 
+#[path = "ExtractSymbols/Extract.rs"]
 pub mod Extract;
 
+#[path = "ExtractSymbols/Symbol.rs"]
 pub mod Symbol;

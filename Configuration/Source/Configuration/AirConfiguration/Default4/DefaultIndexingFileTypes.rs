@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Returns the default list of file-type globs.
-fn Fn() -> Vec<String> {
+pub(crate) fn Fn() -> Vec<String> {
 	vec![
 		"*.rs".to_string(),
 		"*.ts".to_string(),

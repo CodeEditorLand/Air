@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;
@@ -61,7 +60,7 @@ impl Struct {
 	///
 	/// Returns an error when the marker is missing, cannot be read, or does
 	/// not contain `rollback_available=true`.
-	async fn PerformRollback(&self, version:&str) -> Result<()> {
+	pub(in crate::Vine::Server::AirVinegRPCService) async fn PerformRollback(&self, version:&str) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
 		let rollback_dir = cache_dir.join("rollback");

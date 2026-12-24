@@ -30,7 +30,7 @@ use crate::Downloader::DownloadManager::Struct;
 impl Struct {
 	/// Every 60 s: process one queued download, remove finished entries from
 	/// tracking and delete cache files older than seven days.
-	async fn BackgroundTaskLoop(&self) {
+	pub async fn BackgroundTaskLoop(&self) {
 		let mut interval = tokio::time::interval(Duration::from_secs(60));
 
 		loop {

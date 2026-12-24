@@ -25,7 +25,7 @@ use crate::Downloader::Type::DownloadStatistics::Struct as DownloadStatistics;
 use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
-use crate::Downloader::DownloadManager::Struct as ChunkInfo;
+use crate::Downloader::DownloadManager::ChunkInfo::Struct as ChunkInfo;
 use crate::Downloader::DownloadManager::Struct;
 
 impl Struct {
@@ -38,7 +38,7 @@ impl Struct {
 	/// Returns `AirError::Network` when the request fails, the status is not
 	/// `206` or the body cannot be read, and `FileSystem` when the chunk file
 	/// cannot be written.
-	async fn DownloadChunk(
+	pub async fn DownloadChunk(
 		&self,
 
 		url:&str,

@@ -26,7 +26,7 @@ impl Struct {
 	/// Returns `AirError::Configuration` when the generated unit lacks
 	/// `[Unit]` or `[Service]`, and `FileSystem` when writing or renaming
 	/// fails.
-	async fn InstallSystemdService(&self) -> Result<()> {
+	pub async fn InstallSystemdService(&self) -> Result<()> {
 		let ServiceFileContent = self.GenerateSystemdService()?;
 
 		let ServiceFilePath = format!(

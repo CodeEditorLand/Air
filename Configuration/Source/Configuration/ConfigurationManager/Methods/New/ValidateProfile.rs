@@ -27,7 +27,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for any other value.
-	fn ValidateProfile(&self, profile:&str) -> Result<()> {
+	pub(crate) fn ValidateProfile(&self, profile:&str) -> Result<()> {
 		let ValidProfiles = ["dev", "staging", "prod", "custom"];
 
 		A!(Guard(

@@ -18,7 +18,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 
 impl Struct {
 	/// Probe the indexing service through its recorded application state.
-	async fn CheckIndexingService(&self) -> (HealthStatus, Option<String>) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckIndexingService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking indexing service health");
 
 		self.ProbeServiceStatus("indexing", "Indexing").await

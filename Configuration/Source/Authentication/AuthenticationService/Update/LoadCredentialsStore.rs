@@ -1,6 +1,6 @@
 impl Struct {
 	/// Load credentials store from file
-	async fn LoadCredentialsStore(
+	pub(in crate::Authentication::AuthenticationService) async fn LoadCredentialsStore(
 		FilePath:&std::path::Path,
 	) -> Result<CredentialsStore> {
 		if FilePath.exists() {
@@ -48,7 +48,6 @@ use ring::{aead, rand::SecureRandom};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
 	Authentication::{
 		AuthSession,
 		AuthenticationService::Struct,

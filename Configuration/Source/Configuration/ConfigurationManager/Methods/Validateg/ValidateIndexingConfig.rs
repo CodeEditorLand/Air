@@ -32,7 +32,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	fn ValidateIndexingConfig(&self, indexing:&IndexingConfig) -> Result<()> {
+	pub(crate) fn ValidateIndexingConfig(&self, indexing:&IndexingConfig) -> Result<()> {
 		if indexing.Enabled {
 			if indexing.IndexDirectory.is_empty() {
 				return Err(AirError::Configuration(

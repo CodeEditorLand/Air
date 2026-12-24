@@ -28,7 +28,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when the default path cannot be
 	/// resolved (`GetDefaultConfigPath`).
-	fn GetConfigPath(&self) -> Result<PathBuf> {
+	pub(crate) fn GetConfigPath(&self) -> Result<PathBuf> {
 		match self.ConfigPath {
 			Some(ref path) => Ok(path.clone()),
 

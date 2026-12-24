@@ -19,7 +19,7 @@ use crate::Daemon::DaemonManager::Struct;
 
 impl Struct {
 	/// Map `cfg!(target_os)` onto the `Platform` variants.
-	fn DetectPlatform() -> Platform {
+	pub fn DetectPlatform() -> Platform {
 		if cfg!(target_os = "linux") {
 			Platform::Linux
 		} else if cfg!(target_os = "macos") {

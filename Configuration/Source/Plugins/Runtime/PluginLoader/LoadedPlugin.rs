@@ -28,26 +28,26 @@ pub mod ImplPlugin;
 
 /// Plugin loaded from its manifest: manifest metadata, optional sandbox
 /// configuration, resolved entry point and the running child process.
-struct Struct {
-	metadata:PluginMetadata,
+pub struct Struct {
+	pub metadata:PluginMetadata,
 
-	sandbox:Option<PluginSandboxConfig>,
+	pub sandbox:Option<PluginSandboxConfig>,
 
 	/// Resolved `main` entry beside the manifest.
-	main:PathBuf,
+	pub main:PathBuf,
 
 	/// The manifest path, passed to the child as `AIR_PLUGIN_MANIFEST`.
-	manifest:PathBuf,
+	pub manifest:PathBuf,
 
 	/// How `main` can be run.
-	kind:Main_Kind,
+	pub kind:Main_Kind,
 
 	/// The running `main` process, when one was spawned.
-	child:tokio::sync::Mutex<Option<tokio::process::Child>>,
+	pub child:tokio::sync::Mutex<Option<tokio::process::Child>>,
 
 	/// Bounded recent stdout/stderr lines from the running child.
-	output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
+	pub output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
 
 	/// Exit status of the last child that exited on its own.
-	last_exit:Arc<tokio::sync::Mutex<Option<String>>>,
+	pub last_exit:Arc<tokio::sync::Mutex<Option<String>>>,
 }

@@ -20,7 +20,7 @@ use crate::ApplicationState::ApplicationState::Struct;
 
 impl Struct {
 	/// Parse an unsigned 32-bit integer.
-	fn ParseU32(Key:&str, Value:&str) -> Result<u32> {
+	pub fn ParseU32(Key:&str, Value:&str) -> Result<u32> {
 		Value.parse::<u32>().map_err(|e| {
 			AirError::Configuration(format!(
 				"Invalid integer value '{}' for '{}': {}",

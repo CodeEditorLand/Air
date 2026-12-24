@@ -20,7 +20,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `Err` for an invalid transition or a failed `ValidateState`.
-	async fn TransitionState(
+	pub async fn TransitionState(
 		&self,
 
 		NewState:CircuitState,

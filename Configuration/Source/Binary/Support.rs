@@ -9,16 +9,23 @@
 //!
 //! - Nothing at this level: declaration file; each child owns its helpers.
 
+#[path = "Support/Address.rs"]
 pub(super) mod Address;
 
+#[path = "Support/Cli.rs"]
 pub(super) mod Cli;
 
+#[path = "Support/Daemon.rs"]
 pub(super) mod Daemon;
 
+#[path = "Support/Log.rs"]
 pub(super) mod Log;
 
+#[path = "Support/Logging.rs"]
 pub(super) mod Logging;
 
+#[path = "Support/MetricsExport.rs"]
 pub(super) mod MetricsExport;
 
+#[path = "Support/State.rs"]
 pub(super) mod State;

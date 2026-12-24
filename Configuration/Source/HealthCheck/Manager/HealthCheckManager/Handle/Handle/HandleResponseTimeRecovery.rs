@@ -21,7 +21,7 @@ impl Struct {
 	/// `connections` and other services, then fire every registered
 	/// `RecoveryAction` whose trigger is `ResponseTimeExceeds(limit)` with
 	/// `ResponseTime > limit` and `RetryCount < MaxRetries`.
-	async fn HandleResponseTimeRecovery(
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleResponseTimeRecovery(
 		&self,
 
 		ServiceName:&str,

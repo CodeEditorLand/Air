@@ -8,7 +8,6 @@ use std::{
 };
 use tokio::sync::{Mutex, RwLock};
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Indexing::IndexResult;
 use crate::Indexing::IndexResult::Statistics;
@@ -41,7 +40,7 @@ impl Struct {
 	///
 	/// Returns an error when `ExpandPath` fails or the expanded path contains
 	/// `..` (`AirError::FileSystem`).
-	fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
+	pub(crate) fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
 		let expanded = ConfigurationManager::Struct::ExpandPath(path)?;
 
 		// Prevent path traversal attacks

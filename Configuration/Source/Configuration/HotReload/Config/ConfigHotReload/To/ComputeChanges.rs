@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChange::Struct as ConfigChange;
@@ -30,7 +30,7 @@ use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
 
 impl Struct {
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
-	fn ComputeChanges(&self, old:&Struct, new:&Struct) -> Vec<ConfigChange> {
+	pub(crate) fn ComputeChanges(&self, old:&AirConfig, new:&AirConfig) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
 		Self::DiffJSON(

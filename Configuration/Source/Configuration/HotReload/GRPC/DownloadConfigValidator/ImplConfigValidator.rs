@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::DownloadConfigValidator::Struct as DownloadConfigValidator;
-use crate::Configuration::HotReload::GRPC::DownloadConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for DownloadConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Downloader.Enabled {
 			if config.Downloader.CacheDirectory.is_empty() {

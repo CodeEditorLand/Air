@@ -18,7 +18,7 @@ use crate::HealthCheck::Manager::HealthCheckManager::Struct;
 
 impl Struct {
 	/// Probe the updates service through its recorded application state.
-	async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
+	pub(super) async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
 		dev_log!("lifecycle", "[HealthCheck] Checking updates service health");
 
 		self.ProbeServiceStatus("updates", "Updates").await

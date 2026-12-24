@@ -7,7 +7,7 @@ use crate::Result;
 use crate::dev_log;
 
 /// Find whole word match with word boundary detection
-fn Fn(line:&str, word:&str) -> Option<usize> {
+pub fn Fn(line:&str, word:&str) -> Option<usize> {
 	let mut start = 0;
 
 	while let Some(pos) = line[start..].find(word) {

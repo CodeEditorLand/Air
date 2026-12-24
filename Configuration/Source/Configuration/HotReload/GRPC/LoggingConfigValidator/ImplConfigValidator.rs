@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::LoggingConfigValidator::Struct as LoggingConfigValidator;
-use crate::Configuration::HotReload::GRPC::LoggingConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for LoggingConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];
 

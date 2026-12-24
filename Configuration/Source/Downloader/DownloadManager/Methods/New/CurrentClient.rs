@@ -30,7 +30,7 @@ use crate::Downloader::DownloadManager::Struct;
 impl Struct {
 	/// Return an HTTP client for the live `Downloader.DownloadTimeoutSecs`,
 	/// rebuilding the cached client when the configured timeout changed.
-	async fn CurrentClient(&self) -> Result<reqwest::Client> {
+	pub async fn CurrentClient(&self) -> Result<reqwest::Client> {
 		let TimeoutSecs = self
 			.AppState
 			.GetConfiguration()

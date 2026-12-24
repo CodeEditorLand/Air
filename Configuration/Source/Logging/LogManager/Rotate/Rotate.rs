@@ -21,7 +21,7 @@ impl Struct {
 	///
 	/// Returns an error when the mutex cannot be locked, the rename fails, or
 	/// `CleanupOldLogs` cannot read the directory.
-	fn Rotate(&self) -> Result<()> {
+	pub fn Rotate(&self) -> Result<()> {
 		let CurrentFile = A!(Locked(self.CurrentFile));
 
 		match *CurrentFile {

@@ -25,10 +25,13 @@
 use crate::CLI::CommandTypes::Command::Enum as Command;
 use crate::CLI::Verb::Enum;
 
+#[path = "Run/Outcome.rs"]
 pub mod Outcome;
 
+#[path = "Run/ConfigCommand.rs"]
 pub mod ConfigCommand;
 
+#[path = "Run/DebugCommand.rs"]
 pub mod DebugCommand;
 
 /// Map one parsed verb to the action the binary performs.

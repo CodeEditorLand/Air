@@ -21,7 +21,7 @@ impl Struct {
 	/// `PerformRecoveryAction` when the count reaches
 	/// `ConsecutiveFailuresThreshold`, and `HandleResponseTimeRecovery` when
 	/// the response time exceeds `ResponseTimeThresholdMs`.
-	async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn TriggerRecoveryIfNeeded(&self, ServiceName:&str) {
 		let Some((FailureCount, ResponseTimeMs)) =
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
 				(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)

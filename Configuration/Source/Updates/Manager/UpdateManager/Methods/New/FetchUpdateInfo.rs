@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -38,7 +37,7 @@ impl Struct {
 	/// retries up to `MaxRetries` with exponential backoff, and returns
 	/// `Ok(Some)` only when the manifest version is newer than the running
 	/// build.
-	async fn FetchUpdateInfo(&self) -> Result<Option<UpdateInfo>> {
+	pub(crate) async fn FetchUpdateInfo(&self) -> Result<Option<UpdateInfo>> {
 		let config = self.AppState.GetConfiguration().await.Updates.clone();
 
 		let Channel = Self::ResolveUpdateChannel(&config.Channel);

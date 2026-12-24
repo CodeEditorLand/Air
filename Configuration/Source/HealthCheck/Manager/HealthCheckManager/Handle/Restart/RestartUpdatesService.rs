@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today.
-	async fn RestartUpdatesService(&self) -> Result<()> {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager::Handle) async fn RestartUpdatesService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting updates service"

@@ -53,10 +53,13 @@ use crate::Resilience::CircuitEvent::Struct as CircuitEvent;
 use crate::Resilience::CircuitState::Enum as CircuitState;
 use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
 
+#[path = "CircuitBreaker/New.rs"]
 pub mod New;
 
+#[path = "CircuitBreaker/Transition.rs"]
 pub mod Transition;
 
+#[path = "CircuitBreaker/Get.rs"]
 pub mod Get;
 
 /// Circuit breaker for fault isolation with state consistency validation and

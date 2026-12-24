@@ -4,7 +4,7 @@ use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKin
 
 /// Extract the struct, impl, function, module, enum, trait, type, const and
 /// static symbols declared on one line.
-fn Fn(
+pub fn Fn(
 	line_content:&str,
 
 	line_num:u32,

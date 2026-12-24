@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today.
-	async fn ResetConnectionsService(&self) -> Result<()> {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn ResetConnectionsService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Resetting connections service"

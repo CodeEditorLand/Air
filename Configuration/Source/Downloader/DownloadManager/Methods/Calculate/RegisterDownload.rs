@@ -34,7 +34,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	async fn RegisterDownload(
+	pub async fn RegisterDownload(
 		&self,
 
 		DownloadID:&str,

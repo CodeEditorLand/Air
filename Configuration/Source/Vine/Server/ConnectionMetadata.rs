@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;
@@ -54,7 +53,7 @@ use crate::Vine::Generated::air::air_service_server::AirService;
 
 /// Connection metadata tracked for a client connection.
 #[derive(Debug, Clone)]
-struct Struct {
+pub(super) struct Struct {
 	/// Client identifier from the `client-id` header, or `unknown`.
 	pub ClientID:String,
 

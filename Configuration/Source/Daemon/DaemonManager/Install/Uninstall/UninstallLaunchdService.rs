@@ -24,7 +24,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	async fn UninstallLaunchdService(&self) -> Result<()> {
+	pub async fn UninstallLaunchdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/Library/LaunchDaemons/{}.plist",
 			self.PlatformInfo.ServiceName

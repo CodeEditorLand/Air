@@ -21,8 +21,10 @@ use crate::Client::AirClient::Dto::DownloadStreamChunk;
 use crate::Vine::Generated::air::DownloadStreamResponse;
 use crate::dev_log;
 
+#[path = "DownloadStream/New.rs"]
 pub mod New;
 
+#[path = "DownloadStream/Next.rs"]
 pub mod Next;
 
 /// Async iterator over download stream chunks.

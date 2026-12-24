@@ -16,6 +16,7 @@
 
 use serde::{Deserialize, Serialize};
 
+#[path = "BulkheadConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
 /// Bulkhead configuration.

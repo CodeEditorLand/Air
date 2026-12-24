@@ -16,6 +16,7 @@
 
 use serde::{Deserialize, Serialize};
 
+#[path = "RateLimitConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
 /// Rate limiting configuration.

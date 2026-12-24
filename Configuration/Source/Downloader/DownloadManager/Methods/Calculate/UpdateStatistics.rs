@@ -32,7 +32,7 @@ impl Struct {
 	/// and time, recompute `AverageDownloadRate` and raise
 	/// `PeakDownloadRate` when the rate is higher; on failure count a failed
 	/// download. Increment `TotalDownloads` and decrement `ActiveDownloads`.
-	async fn UpdateStatistics(
+	pub async fn UpdateStatistics(
 		&self,
 
 		success:bool,

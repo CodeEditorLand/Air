@@ -28,7 +28,7 @@ pub mod ImplWrite;
 
 /// File writer that appends through `LogManager` so the configured rotation
 /// policy (size, time, compression and retention) applies to tracing output.
-struct Struct {
+pub struct Struct {
 	/// Current log file path.
 	Path:PathBuf,
 

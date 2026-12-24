@@ -54,7 +54,7 @@ use crate::Vine::Generated::air::air_service_server::AirService;
 
 /// Returns `true` when `url` starts with `http://` or `https://`,
 /// case-insensitively.
-fn Fn(url:&str) -> bool {
+pub(super) fn Fn(url:&str) -> bool {
 	url.to_lowercase().starts_with("http://")
 		|| url.to_lowercase().starts_with("https://")
 }

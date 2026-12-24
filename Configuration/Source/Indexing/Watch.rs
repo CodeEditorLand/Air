@@ -45,6 +45,20 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Result;
 use crate::dev_log;
 
+#[path = "Watch/Handle.rs"]
 pub mod Handle;
 
+#[path = "Watch/Processed.rs"]
 pub mod Processed;
+
+pub use Handle::DebouncedEventHandler::Struct as DebouncedEventHandler;
+
+pub use Handle::FileChangeInfo;
+
+pub use Processed::EventKindToChangeType::Fn as EventKindToChangeType;
+
+pub use Processed::ShouldWatchPath::Fn as ShouldWatchPath;
+
+pub use Processed::GetDefaultIgnoredPatterns::Fn as GetDefaultIgnoredPatterns;
+
+pub use Processed::ValidateWatchPath::Fn as ValidateWatchPath;

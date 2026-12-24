@@ -11,7 +11,7 @@ use crate::Indexing::Store::QueryIndex::Find::MatchesFilters::Fn as MatchesFilte
 use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
 
 /// Regex search mode
-async fn Fn(
+pub async fn Fn(
 	regex:&Regex,
 
 	path_filter:Option<&str>,

@@ -30,12 +30,17 @@ use serde::{Deserialize, Serialize};
 use crate::Result;
 use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
 
+#[path = "PropagationContext/PropagationContext.rs"]
 pub mod PropagationContext;
 
+#[path = "PropagationContext/SetPropagationContext.rs"]
 pub mod SetPropagationContext;
 
+#[path = "PropagationContext/GetPropagationContext.rs"]
 pub mod GetPropagationContext;
 
+#[path = "PropagationContext/CreatePropagationContext.rs"]
 pub mod CreatePropagationContext;
 
+#[path = "PropagationContext/CreateTraceContextHeader.rs"]
 pub mod CreateTraceContextHeader;

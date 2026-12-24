@@ -31,7 +31,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` naming the first failing check.
-	fn ValidateConfiguration(&self, config:&AirConfig) -> Result<()> {
+	pub(crate) fn ValidateConfiguration(&self, config:&AirConfig) -> Result<()> {
 		// Schema version validation
 		self.ValidateSchemaVersion(&config.SchemaVersion)?;
 

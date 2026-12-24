@@ -6,7 +6,6 @@ use async_trait::async_trait;
 use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
 use crate::dev_log;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
 use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
 use crate::Downloader::DownloadManager::Struct as DownloadManager;
@@ -56,7 +55,7 @@ use crate::Vine::Server::AirVinegRPCService::Struct;
 impl Struct {
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.
-	fn DetectMimeType(&self, path:&std::path::Path) -> String {
+	pub(super) fn DetectMimeType(&self, path:&std::path::Path) -> String {
 		match path.extension().and_then(|e| e.to_str()) {
 			Some("rs") => "text/x-rust".to_string(),
 

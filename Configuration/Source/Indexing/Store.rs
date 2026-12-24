@@ -13,8 +13,11 @@
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
+#[path = "Store/StoreEntry.rs"]
 pub mod StoreEntry;
 
+#[path = "Store/QueryIndex.rs"]
 pub mod QueryIndex;
 
+#[path = "Store/UpdateIndex.rs"]
 pub mod UpdateIndex;

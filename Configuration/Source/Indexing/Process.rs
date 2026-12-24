@@ -14,6 +14,8 @@
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
+#[path = "Process/ProcessContent.rs"]
 pub mod ProcessContent;
 
+#[path = "Process/ExtractSymbols.rs"]
 pub mod ExtractSymbols;

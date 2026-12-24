@@ -9,4 +9,5 @@
 //!
 //! - Nothing at this level: declaration file; the child owns the export.
 
+#[path = "MetricsExport/HandleMetricsRequest.rs"]
 pub mod HandleMetricsRequest;

@@ -19,11 +19,11 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-use crate::Logging::ContextLogger::FileWriterGuard::Const as FileWriterGuard;
+use crate::Logging::ContextLogger::Context::FileWriterGuard::Const as FileWriterGuard;
 
 /// Store `Guard` in the process-wide slot, replacing and dropping any
 /// previous guard.
-fn Fn(Guard:tracing_appender::non_blocking::WorkerGuard) {
+pub fn Fn(Guard:tracing_appender::non_blocking::WorkerGuard) {
 	if let Ok(mut Slot) = FileWriterGuard.lock() {
 		*Slot = Some(Guard);
 	}

@@ -30,6 +30,8 @@ use std::path::PathBuf;
 
 use crate::Result;
 
+#[path = "ProcessContent/Detect.rs"]
 pub mod Detect;
 
+#[path = "ProcessContent/Content.rs"]
 pub mod Content;

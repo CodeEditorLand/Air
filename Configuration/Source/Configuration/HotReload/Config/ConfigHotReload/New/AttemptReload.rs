@@ -22,7 +22,7 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
@@ -38,7 +38,7 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` when the file cannot be read or
 	/// parsed, validation fails, hashing fails or a status update fails.
-	async fn AttemptReload(&self) -> Result<()> {
+	pub(crate) async fn AttemptReload(&self) -> Result<()> {
 		// Load new configuration
 		let content = A!(Take_Ok(
 			fs::read_to_string(&self.config_path).await,
@@ -56,7 +56,7 @@ impl Struct {
 			}
 		));
 
-		let mut new_config:Struct =
+		let mut new_config:AirConfig =
 			A!(Take_Ok(toml::from_str(&content), Config, e, {
 				let mut stats = self.stats.write().await;
 

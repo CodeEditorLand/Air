@@ -20,7 +20,7 @@ use crate::ApplicationState::ApplicationState::Struct;
 
 impl Struct {
 	/// Initialize service status tracking
-	async fn InitializeServiceStatus(&self) -> Result<()> {
+	pub async fn InitializeServiceStatus(&self) -> Result<()> {
 		for Name in [
 			"authentication",
 			"updates",

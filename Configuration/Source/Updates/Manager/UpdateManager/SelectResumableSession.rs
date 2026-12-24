@@ -13,7 +13,6 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
 use crate::Configuration::ConfigurationManager;
 use crate::Result;
 use crate::dev_log;
@@ -31,7 +30,7 @@ use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 
 /// Pick the first resumable session for `download_url`: incomplete, not
 /// cancelled and matching the URL.
-fn Fn<'a, I>(
+pub fn Fn<'a, I>(
 	sessions:I,
 
 	download_url:&str,

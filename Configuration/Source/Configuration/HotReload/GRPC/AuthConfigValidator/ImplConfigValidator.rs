@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
-use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for AuthConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Authentication.Enabled {
 			if config.Authentication.CredentialsPath.is_empty() {

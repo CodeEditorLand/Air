@@ -27,9 +27,8 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
 use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct as gRPCConfigValidator;
-use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct;
 
-impl ConfigValidator for Struct {
+impl ConfigValidator for gRPCConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.gRPC.BindAddress.is_empty() {
 			return Err(AirError::Configuration(

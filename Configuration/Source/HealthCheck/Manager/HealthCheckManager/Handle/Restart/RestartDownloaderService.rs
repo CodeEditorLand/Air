@@ -22,7 +22,7 @@ impl Struct {
 	/// # Errors
 	///
 	/// Never returns `Err` today.
-	async fn RestartDownloaderService(&self) -> Result<()> {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager::Handle) async fn RestartDownloaderService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
 			"warn: [HealthCheck] Recovery: Restarting downloader service"

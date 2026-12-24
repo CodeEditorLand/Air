@@ -21,7 +21,7 @@ impl Struct {
 	/// `RecoveryTimeoutSec`, logging success, failure or timeout.
 	///
 	/// An unknown service name logs a warning and succeeds.
-	async fn PerformRecoveryAction(&self, ServiceName:&str) {
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn PerformRecoveryAction(&self, ServiceName:&str) {
 		dev_log!(
 			"lifecycle",
 			"[HealthCheck] Performing recovery action for {}",

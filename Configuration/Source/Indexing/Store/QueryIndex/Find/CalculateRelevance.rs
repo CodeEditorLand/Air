@@ -8,7 +8,7 @@ use crate::dev_log;
 use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
 
 /// Calculate relevance score for search results
-fn Fn(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
+pub fn Fn(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 	let match_count = matches.len();
 
 	// Base relevance: ratio of matching lines to total lines

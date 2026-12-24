@@ -22,7 +22,6 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
@@ -31,7 +30,7 @@ impl Struct {
 	/// Convert a serde field name to the dotted configuration-path segment used
 	/// by `GetValue`/`SetConfigValue` (e.g. `gRPC` -> `grpc`, `BindAddress` ->
 	/// `bind_address`).
-	fn ToPathSegment(name:&str) -> String {
+	pub(crate) fn ToPathSegment(name:&str) -> String {
 		// `gRPC` is an acronym word: its whole segment is lower-cased.
 		if name == "gRPC" {
 			return "grpc".to_string();

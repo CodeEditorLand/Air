@@ -1,5 +1,5 @@
 /// Strip `+build` metadata and return the version text.
-fn Fn(Text:&str) -> &str {
+pub fn Fn(Text:&str) -> &str {
 	match Text.find('+') {
 		Some(At) => &Text[..At],
 

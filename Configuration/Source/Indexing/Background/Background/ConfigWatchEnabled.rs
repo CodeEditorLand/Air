@@ -19,7 +19,7 @@ use crate::dev_log;
 use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
 
 /// Return `Indexing.Enabled` from the application configuration.
-fn Fn(context:&BackgroundIndexerContext) -> bool {
+pub fn Fn(context:&BackgroundIndexerContext) -> bool {
 	context
 		.app_state
 		.Configuration

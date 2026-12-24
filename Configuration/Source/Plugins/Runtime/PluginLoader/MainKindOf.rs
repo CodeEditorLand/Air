@@ -17,7 +17,7 @@ use crate::dev_log;
 use crate::Plugins::Runtime::PluginLoader::MainKind::Enum as Main_Kind;
 
 /// Classifies a `main` entry by its extension (and, on Unix, its execute bit).
-fn Fn(Path:&Path) -> Main_Kind {
+pub fn Fn(Path:&Path) -> Main_Kind {
 	let Extension = Path
 		.extension()
 		.and_then(|Each| Each.to_str())

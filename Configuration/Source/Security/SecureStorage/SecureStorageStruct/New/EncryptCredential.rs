@@ -24,7 +24,7 @@ use crate::Security::SecureStorage::SecureStorageStruct::Struct;
 impl Struct {
 	/// Encode `data` as base64 after XOR with the repeating subkey, nonce and
 	/// salt bytes.
-	fn EncryptCredential(
+	pub fn EncryptCredential(
 		&self,
 
 		data:&str,

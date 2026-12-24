@@ -13,6 +13,8 @@
 //! Schema index: this file declares its children and holds no definition of
 //! its own.
 
+#[path = "State/CreateState.rs"]
 pub mod CreateState;
 
+#[path = "State/UpdateState.rs"]
 pub mod UpdateState;

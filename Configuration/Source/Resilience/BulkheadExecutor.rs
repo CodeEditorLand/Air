@@ -35,8 +35,10 @@ use crate::dev_log;
 use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
 use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
 
+#[path = "BulkheadExecutor/New.rs"]
 pub mod New;
 
+#[path = "BulkheadExecutor/Get.rs"]
 pub mod Get;
 
 /// Bulkhead semaphore for resource isolation with metrics.

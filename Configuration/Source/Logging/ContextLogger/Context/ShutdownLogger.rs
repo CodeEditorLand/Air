@@ -19,7 +19,7 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-use crate::Logging::ContextLogger::FileWriterGuard::Const as FileWriterGuard;
+use crate::Logging::ContextLogger::Context::FileWriterGuard::Const as FileWriterGuard;
 
 /// Drop the retained file-writer guard, flushing pending non-blocking log
 /// lines. Safe to call when no file writer is active.

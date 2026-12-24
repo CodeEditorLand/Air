@@ -21,3 +21,10 @@ pub struct Struct {
 	#[serde(rename = "ParentSpanId")]
 	pub ParentSpanID:Option<String>,
 }
+
+thread_local! {
+
+	/// Thread-local slot holding the active propagation context.
+	pub static Current: std::cell::RefCell<Option<Struct>> =
+		std::cell::RefCell::new(None);
+}

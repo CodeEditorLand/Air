@@ -21,8 +21,10 @@
 //!
 //! Schema index: `ResponseTypes` declares its child modules.
 
+#[path = "ResponseTypes/Health.rs"]
 pub mod Health;
 
+#[path = "ResponseTypes/Operations.rs"]
 pub mod Operations;
 
 pub use Health::*;

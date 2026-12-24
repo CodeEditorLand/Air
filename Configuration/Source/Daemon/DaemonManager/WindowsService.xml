@@ -1,0 +1,37 @@
+<service>
+	  <id>{}</id>
+	  <name>{}</name>
+	  <description>{}</description>
+	  <executable>{}</executable>
+
+    <arguments>--daemon --mode=windows</arguments>
+
+    <startmode>Automatic</startmode>
+    <delayedAutoStart>true</delayedAutoStart>
+
+    <log mode="roll">
+        <sizeThreshold>10240</sizeThreshold>
+        <keepFiles>8</keepFiles>
+    </log>
+
+    <onfailure action="restart" delay="10 sec"/>
+    <onfailure action="restart" delay="20 sec"/>
+    <onfailure action="restart" delay="60 sec"/>
+
+    <resetfailure>1 hour</resetfailure>
+
+    <depend>EventLog</depend>
+    <depend>TcpIp</depend>
+
+    <serviceaccount>
+        <domain>.</domain>
+        <user>LocalSystem</user>
+        <password></password>
+        <allowservicelogon>true</allowservicelogon>
+    </serviceaccount>
+
+    <workingdirectory>C:\Program Files\Air</workingdirectory>
+
+    <env name="RUST_LOG" value="info"/>
+    <env name="DAEMON_MODE" value="windows"/>
+</service>

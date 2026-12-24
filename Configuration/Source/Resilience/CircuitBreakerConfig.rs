@@ -16,6 +16,7 @@
 
 use serde::{Deserialize, Serialize};
 
+#[path = "CircuitBreakerConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
 /// Circuit breaker configuration.

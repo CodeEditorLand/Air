@@ -1,4 +1,4 @@
 use serde::{Deserialize, Serialize};
 
 /// Returns the default log level (`"info"`).
-fn Fn() -> String { "info".to_string() }
+pub(crate) fn Fn() -> String { "info".to_string() }
