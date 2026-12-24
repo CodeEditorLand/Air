@@ -277,8 +277,8 @@ The update manager owns the full lifecycle of application updates:
 
 Implementation sits in
 [`Source/Updates/`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Updates),
-where `UpdateManager.rs` drives the phases and `RollbackHistory.rs` plus
-`RollbackState.rs` retain the previous version for the last row.
+where `Manager/UpdateManager.rs` drives the phases and `Lifecycle/RollbackHistory.rs` plus
+`Lifecycle/RollbackState.rs` retain the previous version for the last row.
 
 ### Download Manager 📥
 

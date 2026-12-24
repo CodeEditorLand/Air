@@ -383,8 +383,8 @@ transfer survive a dropped connection instead of restarting.
 
 The Mist integration is not advisory.
 [`Source/HTTP/Client.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/HTTP/Client.rs)
-re-exports `Mist::Resolver::LandDnsResolver` and both the update and download
-paths build their client against `Mist::dns_port()`, so `*.editor.land`
+re-exports `Mist::Resolver::Loopback` and both the update and download
+paths build their client against `Mist::Function::Port::Fn()`, so `*.editor.land`
 resolution stays on the local resolver.
 
 ---
