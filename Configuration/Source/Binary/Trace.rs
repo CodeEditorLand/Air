@@ -1,0 +1,9 @@
+use LibraryAir::dev_log;
+/// Logs a checkpoint message at lifecycle level with context tracking
+macro_rules! Trace {
+
+    ($($arg:tt)*) => {{
+
+        dev_log!("lifecycle", $($arg)*);
+    }};
+}
