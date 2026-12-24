@@ -25,7 +25,7 @@
 //! - `IsValidURL` accepts `http://`; the HTTPS requirement for update servers
 //!   is enforced by the configuration validators, not by URL syntax.
 
-use super::*;
+use crate::Configuration::*;
 
 #[cfg(test)]
 mod Test {
