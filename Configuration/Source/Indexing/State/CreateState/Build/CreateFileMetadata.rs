@@ -1,0 +1,55 @@
+use std::path::PathBuf;
+
+use super::super::Contract::FileMetadata::Struct as FileMetadata;
+
+/// Build a `FileMetadata` from its fields, stamping `indexed_at` with the
+/// current time.
+pub fn Fn(
+	path:PathBuf,
+
+	size:u64,
+
+	modified:chrono::DateTime<chrono::Utc>,
+
+	mime_type:String,
+
+	language:Option<String>,
+
+	line_count:Option<u32>,
+
+	checksum:String,
+
+	is_symlink:bool,
+
+	permissions:String,
+
+	encoding:Option<String>,
+
+	symbol_count:u32,
+) -> FileMetadata {
+	FileMetadata {
+		checksum,
+
+		encoding,
+
+		indexed_at:chrono::Utc::now(),
+
+		is_symlink,
+
+		language,
+
+		line_count,
+
+		mime_type,
+
+		modified,
+
+		path,
+
+		permissions,
+
+		size,
+
+		symbol_count,
+	}
+}
