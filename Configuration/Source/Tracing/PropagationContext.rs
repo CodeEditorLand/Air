@@ -27,67 +27,15 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Result, Tracing::TraceGenerator::TraceGenerator};
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
 
-/// Trace context propagated across service boundaries.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct PropagationContext {
-	/// Trace identifier shared by every span of one trace.
-	#[serde(rename = "TraceId")]
-	pub TraceID:String,
+pub mod PropagationContext;
 
-	/// Span identifier of this request's span.
-	#[serde(rename = "SpanID")]
-	pub SpanID:String,
+pub mod SetPropagationContext;
 
-	/// Correlation identifier minted per request.
-	#[serde(rename = "CorrelationId")]
-	pub CorrelationID:String,
+pub mod GetPropagationContext;
 
-	/// Parent span identifier, or `None` for a root span.
-	#[serde(rename = "ParentSpanId")]
-	pub ParentSpanID:Option<String>,
-}
+pub mod CreatePropagationContext;
 
-thread_local! {
-
-	/// Thread-local slot holding the active propagation context.
-	static Current: std::cell::RefCell<Option<PropagationContext>> = std::cell::RefCell::new(None);
-}
-
-/// Set the propagation context for the current thread.
-pub fn SetPropagationContext(context:PropagationContext) {
-	Current.with(|ctx| {
-		*ctx.borrow_mut() = Some(context);
-	});
-}
-
-/// Get a clone of the current thread's propagation context.
-pub fn GetPropagationContext() -> Option<PropagationContext> {
-	Current.with(|ctx| ctx.borrow().clone())
-}
-
-/// Create a propagation context for `<TraceID>` with an optional parent span,
-/// minting a new span id and correlation id.
-pub async fn CreatePropagationContext(
-	TraceID:String,
-
-	ParentSpanID:Option<String>,
-) -> PropagationContext {
-	let SpanID = TraceGenerator::GenerateSpanID();
-
-	PropagationContext {
-		CorrelationID:crate::Utility::GenerateRequestID(),
-
-		ParentSpanID,
-
-		SpanID,
-
-		TraceID,
-	}
-}
-
-/// Format a W3C `traceparent` header from `<context>`.
-pub fn CreateTraceContextHeader(context:&PropagationContext) -> String {
-	format!("traceparent=00-{}-{}-01", context.TraceID, context.SpanID)
-}
+pub mod CreateTraceContextHeader;

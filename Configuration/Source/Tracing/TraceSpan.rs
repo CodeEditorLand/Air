@@ -19,10 +19,8 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Tracing::{
-	SpanEvent::Struct as SpanEvent,
-	SpanStatus::Enum as SpanStatus,
-};
+use crate::Tracing::SpanEvent::Struct as SpanEvent;
+use crate::Tracing::SpanStatus::Enum as SpanStatus;
 
 /// A single span in a trace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
