@@ -1,0 +1,218 @@
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::{RwLock, Semaphore};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct as AppState;
+use crate::Configuration::ConfigurationManager;
+use crate::Result;
+use crate::Utility;
+use crate::dev_log;
+use crate::Downloader::RateLimit::Struct as TokenBucket;
+use crate::Downloader::Type::DownloadConfig::Struct as DownloadConfig;
+use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
+use crate::Downloader::Type::DownloadResult::Struct as DownloadResult;
+use crate::Downloader::Type::DownloadState::Enum as DownloadState;
+use crate::Downloader::Type::DownloadStatistics::Struct as DownloadStatistics;
+use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
+use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
+use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
+use crate::Downloader::DownloadManager::ExpectedChecksumFromConfig::Fn as ExpectedChecksumFromConfig;
+use crate::Downloader::DownloadManager::Struct;
+
+impl Struct {
+	/// Download with retry and a circuit breaker: build a retry policy from
+	/// `config.MaxRetries`, check the breaker and cancellation state before
+	/// each attempt, run `PerformDownload`, verify the checksum when one is
+	/// configured, and retry on failure or checksum mismatch up to
+	/// `config.MaxRetries` with `RetryManager` delays.
+	///
+	/// The breaker is created per call, so it cannot carry state across
+	/// downloads.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the breaker is open and recovery
+	/// fails, the download is cancelled, a checksum mismatch outlasts the
+	/// retries, or the last attempt fails.
+	async fn DownloadWithRetry(
+		&self,
+
+		DownloadID:&str,
+
+		url:&str,
+
+		destination:&PathBuf,
+
+		config:&DownloadConfig,
+	) -> Result<DownloadResult> {
+		let RetryPolicy = crate::Resilience::Retry::RetryPolicy::Struct {
+			BackoffMultiplier:2.0,
+
+			BudgetPerMinute:100,
+
+			ErrorClassification:std::collections::HashMap::new(),
+
+			InitialIntervalMs:1000,
+
+			JitterFactor:0.1,
+
+			MaxIntervalMs:32000,
+
+			MaxRetries:config.MaxRetries,
+		};
+
+		let RetryManager =
+			crate::Resilience::Retry::RetryManager::Struct::new(RetryPolicy.clone());
+
+		let CircuitBreaker = crate::Resilience::CircuitBreaker::Struct::new(
+			"downloader".to_string(),
+
+			crate::Resilience::CircuitBreakerConfig::Struct::default(),
+		);
+
+		let mut attempt = 0;
+
+		loop {
+			// Check circuit breaker state
+			if CircuitBreaker.GetState().await
+				== crate::Resilience::CircuitState::Enum::Open
+			{
+				A!(Guard(
+					CircuitBreaker.AttemptRecovery().await,
+					AirError::Network(
+						"Circuit breaker is open, too many recent failures"
+							.to_string()
+					)
+				));
+			}
+
+			// Check for cancellation before attempting download
+			match self.GetDownloadStatus(DownloadID).await {
+				Some(status) => {
+					if status.status == DownloadState::Cancelled {
+						return Err(AirError::Network(
+							"Download cancelled".to_string(),
+						));
+					}
+				},
+
+				None => {},
+			}
+
+			match self
+				.PerformDownload(DownloadID, url, destination, config)
+				.await
+			{
+				Ok(file_info) => {
+					// Verify checksum if provided
+					match ExpectedChecksumFromConfig(config) {
+						Some(ref ExpectedChecksum) => {
+							self.UpdateDownloadStatus(
+								DownloadID,
+								DownloadState::Verifying,
+								Some(100.0),
+								None,
+							)
+							.await?;
+
+							match self
+								.VerifyChecksum(destination, ExpectedChecksum)
+								.await
+							{
+								Err(e) => {
+									dev_log!(
+										"update",
+										"warn: [DownloadManager] Checksum \
+										 verification failed [ID: {}]: {}",
+										DownloadID,
+										e
+									);
+
+									CircuitBreaker.RecordFailure().await;
+
+									if attempt < config.MaxRetries
+										&& RetryManager
+											.CanRetry("downloader")
+											.await
+									{
+										attempt += 1;
+
+										let delay = RetryManager
+											.CalculateRetryDelay(attempt);
+
+										dev_log!(
+											"update",
+											"[DownloadManager] Retrying \
+											 download [ID: {}] (attempt \
+											 {}/{}) after {:?}",
+											DownloadID,
+											attempt + 1,
+											config.MaxRetries + 1,
+											delay
+										);
+
+										tokio::time::sleep(delay).await;
+
+										continue;
+									} else {
+										return Err(AirError::Network(
+											format!(
+												"Checksum verification failed \
+												 after {} retries: {}",
+												attempt, e
+											),
+										));
+									}
+								},
+
+								Ok(_) => {},
+							}
+						},
+
+						None => {},
+					}
+
+					CircuitBreaker.RecordSuccess().await;
+
+					return Ok(file_info);
+				},
+
+				Err(e) => {
+					CircuitBreaker.RecordFailure().await;
+
+					if attempt < config.MaxRetries
+						&& RetryManager.CanRetry("downloader").await
+					{
+						attempt += 1;
+
+						dev_log!(
+							"update",
+							"warn: [DownloadManager] Download failed [ID: \
+							 {}], retrying (attempt {}/{}): {}",
+							DownloadID,
+							attempt + 1,
+							config.MaxRetries + 1,
+							e
+						);
+
+						tokio::time::sleep(
+							RetryManager.CalculateRetryDelay(attempt),
+						)
+						.await;
+					} else {
+						return Err(e);
+					}
+				},
+			}
+		}
+	}
+}
