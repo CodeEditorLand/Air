@@ -11,7 +11,8 @@
 //! - Never returns `Err`, although its signature is `Result`.
 //! - Emits a log line only; nothing else is initialised or checked.
 
-use crate::{Result, dev_log};
+use crate::Result;
+use crate::dev_log;
 
 /// Force the process-wide collector into existence and log that it is ready.
 ///

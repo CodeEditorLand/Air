@@ -15,7 +15,7 @@
 
 use std::sync::OnceLock;
 
-use crate::Metrics::MetricsCollector::MetricsCollector;
+use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
 
 /// The process-wide metrics collector, initialised on first use.
 pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();
