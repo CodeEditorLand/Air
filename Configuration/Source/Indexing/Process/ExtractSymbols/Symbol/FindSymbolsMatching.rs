@@ -1,0 +1,57 @@
+use std::path::PathBuf;
+use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
+use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+use crate::Result;
+
+/// Return symbols matching an optional case-insensitive name substring,
+/// kind and inclusive line range.
+pub fn Fn<'a>(
+	symbols:&'a [SymbolInfo],
+
+	name_pattern:Option<&'a str>,
+
+	kind:&Option<SymbolKind>,
+
+	line_range:Option<(u32, u32)>,
+) -> Vec<&'a SymbolInfo> {
+	let pattern_lower = name_pattern.map(|pattern| pattern.to_lowercase());
+
+	symbols
+		.iter()
+		.filter(|s| {
+			match &pattern_lower {
+				Some(pattern) => {
+					if !s.name.to_lowercase().contains(pattern.as_str()) {
+						return false;
+					}
+				},
+
+				None => {},
+			}
+
+			match kind {
+				Some(k) => {
+					if s.kind != *k {
+						return false;
+					}
+				},
+
+				None => {},
+			}
+
+			match line_range {
+				Some((start, end)) => {
+					if s.line < start || s.line > end {
+						return false;
+					}
+				},
+
+				_ => {},
+			}
+
+			true
+		})
+		.collect()
+}
