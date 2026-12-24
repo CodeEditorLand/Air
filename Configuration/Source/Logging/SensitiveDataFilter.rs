@@ -23,91 +23,22 @@
 
 use std::sync::Arc;
 
-use crate::{
-	Logging::SensitiveDataConfig::SensitiveDataConfig,
-	Result,
-	dev_log,
-};
+use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
+use crate::Result;
+use crate::dev_log;
+
+pub mod ImplDefault;
+
+pub mod New;
+
+pub mod Filter;
 
 /// Regex redaction filter for log sanitization.
 #[derive(Debug, Clone)]
-pub struct SensitiveDataFilter {
+pub struct Struct {
 	/// When `false`, `Filter` returns its input unchanged.
 	enabled:bool,
 
 	/// Compiled patterns applied in order by `Filter`.
 	patterns:Vec<regex::Regex>,
-}
-
-impl Default for SensitiveDataFilter {
-	fn default() -> Self {
-		let Patterns = [
-			r"(?i)password[=[:space:]]+\S+",
-			r"(?i)token[=[:space:]]+\S+",
-			r"(?i)secret[=[:space:]]+\S+",
-			r"(?i)(api|private)[_-]?key[=[:space:]]+\S+",
-			r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-			r"(?i)credential[=[:space:]]+\S+",
-		];
-
-		Self {
-			enabled:true,
-
-			patterns:Patterns
-				.iter()
-				.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())
-				.collect(),
-		}
-	}
-}
-
-impl SensitiveDataFilter {
-	/// Build a filter from `Config`; an invalid custom pattern is logged and
-	/// skipped.
-	///
-	/// Always returns `Ok`; the `Result` is part of the constructor signature.
-	pub fn new(Config:SensitiveDataConfig) -> Result<Self> {
-		let mut filter = Self::default();
-
-		filter.enabled = Config.Enabled;
-
-		if !Config.IncludeStandardPatterns {
-			filter.patterns.clear();
-		}
-
-		// Add custom patterns
-		for pattern in &Config.CustomPatterns {
-			match regex::Regex::new(pattern) {
-				Ok(re) => filter.patterns.push(re),
-
-				Err(e) => {
-					dev_log!(
-						"air",
-						"warn: [Logging] Failed to compile custom regex '{}': \
-						 {}",
-						pattern,
-						e
-					)
-				},
-			}
-		}
-
-		Ok(filter)
-	}
-
-	/// Replace every match of each pattern with `[REDACTED]`; return `input`
-	/// unchanged when the filter is disabled.
-	pub fn Filter(&self, input:&str) -> String {
-		if !self.enabled {
-			return input.to_string();
-		}
-
-		let mut filtered = input.to_string();
-
-		for pattern in &self.patterns {
-			filtered = pattern.replace_all(&filtered, "[REDACTED]").to_string();
-		}
-
-		filtered
-	}
 }

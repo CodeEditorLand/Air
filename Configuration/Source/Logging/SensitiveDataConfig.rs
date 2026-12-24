@@ -16,9 +16,11 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod ImplDefault;
+
 /// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct SensitiveDataConfig {
+pub struct Struct {
 	/// Enable automatic sensitive data redaction.
 	pub Enabled:bool,
 
@@ -29,16 +31,4 @@ pub struct SensitiveDataConfig {
 	/// Include the built-in password, token, secret, api/private key,
 	/// Bearer and credential patterns.
 	pub IncludeStandardPatterns:bool,
-}
-
-impl Default for SensitiveDataConfig {
-	fn default() -> Self {
-		Self {
-			CustomPatterns:Vec::new(),
-
-			Enabled:true,
-
-			IncludeStandardPatterns:true,
-		}
-	}
 }
