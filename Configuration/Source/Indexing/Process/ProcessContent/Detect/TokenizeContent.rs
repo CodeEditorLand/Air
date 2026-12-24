@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Split `content` on characters other than alphanumerics and `_`,
 /// lowercasing each non-empty token.
 pub fn Fn(content:&str) -> Vec<String> {
@@ -32,3 +29,6 @@ pub fn Fn(content:&str) -> Vec<String> {
 
 	tokens
 }
+
+use std::path::PathBuf;
+use crate::Result;

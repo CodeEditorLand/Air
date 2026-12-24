@@ -14,8 +14,6 @@
 //! Because: the level is a closed value set on the `Debug` verb, so clap
 //! parses and documents it from this enum.
 
-use clap::ValueEnum;
-
 /// Verbosity level for diagnostic operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -31,3 +29,5 @@ pub enum Enum {
 	#[value(name = "Full")]
 	Full,
 }
+
+use clap::ValueEnum;

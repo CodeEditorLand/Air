@@ -1,3 +1,9 @@
+/// Return the global logger, initializing a text logger with no file on
+/// first access.
+pub fn Fn() -> &'static ContextLogger {
+	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -21,9 +27,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct as ContextLogger;
 use crate::Logging::ContextLogger::Context::LoggerInstance::Const as LoggerInstance;
-
-/// Return the global logger, initializing a text logger with no file on
-/// first access.
-pub fn Fn() -> &'static ContextLogger {
-	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
-}

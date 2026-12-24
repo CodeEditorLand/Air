@@ -1,3 +1,7 @@
+/// Global logger instance, initialized on first access.
+pub static Const:std::sync::OnceLock<ContextLogger> =
+	std::sync::OnceLock::new();
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,7 +24,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct as ContextLogger;
-
-/// Global logger instance, initialized on first access.
-pub static Const:std::sync::OnceLock<ContextLogger> =
-	std::sync::OnceLock::new();

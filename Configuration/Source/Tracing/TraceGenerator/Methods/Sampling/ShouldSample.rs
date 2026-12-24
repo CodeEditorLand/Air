@@ -1,5 +1,3 @@
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Determine if a trace should be sampled based on configuration.
 	pub async fn ShouldSample(&self, is_critical:bool) -> bool {
@@ -14,3 +12,5 @@ impl Struct {
 		rand::random::<f64>() < rate
 	}
 }
+
+use crate::Tracing::TraceGenerator::Struct;

@@ -1,8 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SamplingConfig::Struct;
-
 impl Struct {
 	/// Validate rates and limits.
 	///
@@ -38,3 +33,8 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SamplingConfig::Struct;

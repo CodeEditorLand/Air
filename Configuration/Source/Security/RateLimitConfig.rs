@@ -14,8 +14,6 @@
 //! - `refill_interval_ms` is not read by `RateLimiter`; `TokenBucket` refills
 //!   continuously from elapsed time and the per-second rates.
 
-use serde::{Deserialize, Serialize};
-
 #[path = "RateLimitConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// `RateLimiter`.
 	pub refill_interval_ms:u64,
 }
+
+use serde::{Deserialize, Serialize};

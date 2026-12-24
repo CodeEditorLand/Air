@@ -13,8 +13,6 @@
 //! - A plain record: it validates no range and enforces nothing;
 //!   `HealthCheckManager` reads the fields directly.
 
-use serde::{Deserialize, Serialize};
-
 pub mod ImplDefault;
 
 /// Health check configuration.
@@ -38,3 +36,5 @@ pub struct Struct {
 	/// Recovery timeout in seconds.
 	pub RecoveryTimeoutSec:u64,
 }
+
+use serde::{Deserialize, Serialize};

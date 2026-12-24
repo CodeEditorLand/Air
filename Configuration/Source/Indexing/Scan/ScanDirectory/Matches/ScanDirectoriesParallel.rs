@@ -1,21 +1,3 @@
-use std::{
-	path::Path,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU32, Ordering},
-	},
-};
-use futures::StreamExt;
-use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn as ScanDirectory;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;
-
 /// Run `ScanDirectory` for each directory under a semaphore, merging the
 /// files and counters and logging per-directory failures as errors.
 ///
@@ -108,3 +90,21 @@ pub async fn Fn(
 
 	Ok((all_files, total_result))
 }
+
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use futures::StreamExt;
+use tokio::sync::Semaphore;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn as ScanDirectory;
+use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;

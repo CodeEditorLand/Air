@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Minimum of `operation_timeout` and remaining deadline time.
 	pub fn RemainingTimeout(&self) -> Duration {
@@ -12,3 +8,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

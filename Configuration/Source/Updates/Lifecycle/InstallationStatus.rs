@@ -20,8 +20,6 @@
 //! - `Paused` is cancellable but not in progress; `RollingBack`, `Completed`
 //!   and `Failed(_)` are neither.
 
-use serde::{Deserialize, Serialize};
-
 pub mod IsCancellable;
 
 pub mod IsError;
@@ -67,3 +65,5 @@ pub enum Enum {
 	/// Installation failed with error message.
 	Failed(String),
 }
+
+use serde::{Deserialize, Serialize};

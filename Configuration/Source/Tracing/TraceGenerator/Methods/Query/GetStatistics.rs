@@ -1,7 +1,3 @@
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceStatistics::Struct as TraceStatistics;
-
 impl Struct {
 	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {
@@ -48,3 +44,7 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Tracing::SpanStatus::Enum as SpanStatus;
+use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceStatistics::Struct as TraceStatistics;

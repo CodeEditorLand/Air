@@ -14,14 +14,6 @@
 //! - Does not download or apply the update; it returns the daemon's report
 //!   verbatim.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::UpdateInfo;
-use crate::Vine::Generated::air::UpdateCheckRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Checks for available updates.
 	///
@@ -96,3 +88,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::UpdateInfo;
+use crate::Vine::Generated::air::UpdateCheckRequest;
+use crate::dev_log;

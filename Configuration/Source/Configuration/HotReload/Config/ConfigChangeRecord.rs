@@ -1,3 +1,22 @@
+/// Configuration change record.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// When the change happened.
+	pub timestamp:DateTime<Utc>,
+
+	/// Field-level changes; empty for a rollback.
+	pub changes:Vec<ConfigChange>,
+
+	/// Whether the configuration was validated.
+	pub validated:bool,
+
+	/// `Reload` or `Rollback`.
+	pub reason:String,
+
+	/// Whether a rollback was performed.
+	pub rollback_performed:bool,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,22 +44,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChange::Struct as ConfigChange;
-
-/// Configuration change record.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// When the change happened.
-	pub timestamp:DateTime<Utc>,
-
-	/// Field-level changes; empty for a rollback.
-	pub changes:Vec<ConfigChange>,
-
-	/// Whether the configuration was validated.
-	pub validated:bool,
-
-	/// `Reload` or `Rollback`.
-	pub reason:String,
-
-	/// Whether a rollback was performed.
-	pub rollback_performed:bool,
-}

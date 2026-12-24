@@ -22,10 +22,6 @@
 //! - `SecuredClientBuilder` never fails today; its `Result` stays for the build
 //!   step and for the error mapping in `SecuredClient`.
 
-use std::{sync::Arc, time::Duration};
-
-use anyhow::Result;
-
 pub mod DNSPort;
 
 pub mod SecuredClientBuilder;
@@ -38,9 +34,6 @@ pub mod SecuredClientWithTimeout;
 /// a DNS server running.
 #[cfg(test)]
 mod Test {
-	use super::*;
-	use crate::HTTP::SecuredClient::Fn as SecuredClient;
-	use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;
 
 	/// Assert `SecuredClient` builds against a port with no DNS server.
 	#[test]
@@ -59,4 +52,12 @@ mod Test {
 			"ClientBuilder creation should succeed"
 		);
 	}
+
+	use super::*;
+	use crate::HTTP::SecuredClient::Fn as SecuredClient;
+	use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;
 }
+
+use std::{sync::Arc, time::Duration};
+
+use anyhow::Result;

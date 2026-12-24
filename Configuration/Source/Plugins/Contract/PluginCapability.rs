@@ -13,8 +13,6 @@
 //! - No validation: a capability with an empty name or unknown permission
 //!   string is accepted as written.
 
-use serde::{Deserialize, Serialize};
-
 /// Plugin capability and permission descriptor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	/// Permission names required by the capability.
 	pub RequiredPermissions:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};

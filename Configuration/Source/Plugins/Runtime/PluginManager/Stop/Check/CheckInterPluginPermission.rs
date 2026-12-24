@@ -1,3 +1,19 @@
+impl Struct {
+	/// Always returns `true`; no inter-plugin permission is checked.
+	pub fn CheckInterPluginPermission(
+		&self,
+
+		_sender:&PluginMetadata,
+
+		_target:&PluginMetadata,
+
+		_message:&PluginMessage,
+	) -> bool {
+		// Stub: every sender may message every target.
+		true
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -20,19 +36,3 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginManager::Struct;
-
-impl Struct {
-	/// Always returns `true`; no inter-plugin permission is checked.
-	pub fn CheckInterPluginPermission(
-		&self,
-
-		_sender:&PluginMetadata,
-
-		_target:&PluginMetadata,
-
-		_message:&PluginMessage,
-	) -> bool {
-		// Stub: every sender may message every target.
-		true
-	}
-}

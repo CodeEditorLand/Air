@@ -1,3 +1,10 @@
+impl Struct {
+	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
+	fn ShouldRotate(&self) -> bool {
+		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -12,10 +19,3 @@ use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationC
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::LogManager::Struct;
-
-impl Struct {
-	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
-	fn ShouldRotate(&self) -> bool {
-		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes
-	}
-}

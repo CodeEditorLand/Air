@@ -19,8 +19,6 @@
 //!   `0.0` error rate.
 //! - The struct carries no per-error-type breakdown and validates no field.
 
-use serde::{Deserialize, Serialize};
-
 pub mod SuccessRate;
 
 pub mod DownloadSuccessRate;
@@ -96,3 +94,5 @@ pub struct Struct {
 	/// Maximum request latency in milliseconds.
 	pub latency_max_ms:u64,
 }
+
+use serde::{Deserialize, Serialize};

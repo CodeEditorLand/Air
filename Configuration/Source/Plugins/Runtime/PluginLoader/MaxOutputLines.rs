@@ -1,3 +1,6 @@
+/// Maximum captured stdout/stderr lines retained for `GetState`.
+pub const Const:usize = 200;
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -14,6 +17,3 @@ use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
 use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
-
-/// Maximum captured stdout/stderr lines retained for `GetState`.
-pub const Const:usize = 200;

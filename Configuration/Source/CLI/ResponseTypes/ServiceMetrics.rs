@@ -12,8 +12,6 @@
 //!
 //! - Nothing at this level: data struct; the daemon owns aggregation.
 
-use serde::{Deserialize, Serialize};
-
 /// Per-service request counts and latency measurements.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +33,5 @@ pub struct Struct {
 	/// 99th-percentile latency in milliseconds.
 	pub p99_latency_ms:f64,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,5 +1,3 @@
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.
@@ -31,3 +29,5 @@ impl Struct {
 		sanitized
 	}
 }
+
+use crate::Tracing::TraceGenerator::Struct;

@@ -1,3 +1,20 @@
+impl Struct {
+	/// Send `ReloadRequest::Manual` to the request channel.
+	///
+	/// The request processor debounces the request and calls `Reload`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the request channel is closed.
+	pub async fn TriggerReload(&self) -> Result<()> {
+		self.reload_tx.send(ReloadRequest::Manual).await.map_err(|e| {
+			AirError::Configuration(format!("Failed to trigger reload: {}", e))
+		})?;
+
+		Ok(())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -26,20 +43,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ReloadRequest::Enum as ReloadRequest;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Send `ReloadRequest::Manual` to the request channel.
-	///
-	/// The request processor debounces the request and calls `Reload`.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Configuration` when the request channel is closed.
-	pub async fn TriggerReload(&self) -> Result<()> {
-		self.reload_tx.send(ReloadRequest::Manual).await.map_err(|e| {
-			AirError::Configuration(format!("Failed to trigger reload: {}", e))
-		})?;
-
-		Ok(())
-	}
-}

@@ -12,8 +12,6 @@
 //! - Nothing at this level: declaration file; there is no string mapping beyond
 //!   serde's variant names.
 
-use serde::{Deserialize, Serialize};
-
 /// Security event types.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -47,3 +45,5 @@ pub enum Enum {
 	/// Security policy violation.
 	PolicyViolation,
 }
+
+use serde::{Deserialize, Serialize};

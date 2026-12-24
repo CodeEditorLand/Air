@@ -1,5 +1,3 @@
-use crate::*;
-use super::DaemonStateFilePath::Fn as DaemonStateFilePath;
 /// Remove the daemon runtime state file on shutdown; missing files are
 /// ignored.
 pub(crate) fn Fn() {
@@ -7,3 +5,6 @@ pub(crate) fn Fn() {
 		let _ = std::fs::remove_file(Path);
 	}
 }
+
+use crate::*;
+use super::DaemonStateFilePath::Fn as DaemonStateFilePath;

@@ -263,7 +263,6 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// Defensive helpers for IDs, timestamps, validation, log sanitisation,
 /// backoff, byte formatting and duration parsing.
 pub mod Utility {
-	use super::*;
 
 	/// Generate a UUID v4 string for tracing and correlation.
 	pub fn GenerateRequestID() -> String { uuid::Uuid::new_v4().to_string() }
@@ -498,9 +497,6 @@ pub mod Utility {
 		// Cap at max delay
 		let CappedDelay = ExponentialDelay.min(MaxDelayMs);
 
-		// Add jitter (±25%)
-		use std::time::SystemTime;
-
 		let Seed = A!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)
 			|> Map(|Each| Each.subsec_nanos() as u64)
@@ -508,6 +504,9 @@ pub mod Utility {
 
 		// 25% of delay, at least 1ms
 		let JitterRange = (CappedDelay / 4).max(1);
+
+		// Add jitter (±25%)
+		use std::time::SystemTime;
 
 		// Apply jitter (ensure non-negative)
 		((CappedDelay as i64)
@@ -631,4 +630,6 @@ pub mod Utility {
 
 		Ok(total_millis)
 	}
+
+	use super::*;
 }

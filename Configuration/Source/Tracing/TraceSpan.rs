@@ -15,13 +15,6 @@
 //!   `duration_ms` matches `end_time - start_time`.
 //! - Does not enforce legal status transitions.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Tracing::SpanEvent::Struct as SpanEvent;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-
 /// A single span in a trace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -59,3 +52,10 @@ pub struct Struct {
 	/// Duration in milliseconds, set when the span completes.
 	pub duration_ms:Option<u64>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Tracing::SpanEvent::Struct as SpanEvent;
+use crate::Tracing::SpanStatus::Enum as SpanStatus;

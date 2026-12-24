@@ -1,27 +1,3 @@
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::{
-	sync::{Mutex, RwLock, Semaphore},
-	task::JoinHandle,
-};
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-use crate::Indexing::Background::Background::ConfigWatchEnabled::Fn as ConfigWatchEnabled;
-use crate::Indexing::Background::Max::StartBackgroundTasks::Fn as StartBackgroundTasks;
-use crate::Indexing::Background::Max::StartDebounceProcessor::Fn as StartDebounceProcessor;
-use crate::Indexing::Background::Max::StartFileWatcher::Fn as StartFileWatcher;
-
 /// Start the watcher and debounce processor when indexing is enabled, plus
 /// the periodic task; failures are logged and reported as `None` handles.
 ///
@@ -72,3 +48,27 @@ pub async fn Fn(
 		},
 	))
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
+use crate::Indexing::Background::Background::ConfigWatchEnabled::Fn as ConfigWatchEnabled;
+use crate::Indexing::Background::Max::StartBackgroundTasks::Fn as StartBackgroundTasks;
+use crate::Indexing::Background::Max::StartDebounceProcessor::Fn as StartDebounceProcessor;
+use crate::Indexing::Background::Max::StartFileWatcher::Fn as StartFileWatcher;

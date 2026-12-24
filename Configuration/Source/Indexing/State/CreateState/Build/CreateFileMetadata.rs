@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use super::super::Contract::FileMetadata::Struct as FileMetadata;
-
 /// Build a `FileMetadata` from its fields, stamping `indexed_at` with the
 /// current time.
 pub fn Fn(
@@ -53,3 +49,7 @@ pub fn Fn(
 		symbol_count,
 	}
 }
+
+use std::path::PathBuf;
+
+use super::super::Contract::FileMetadata::Struct as FileMetadata;

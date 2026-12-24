@@ -1,10 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::StoreEntry::Save::LoadOrCreateIndex::Fn as LoadOrCreateIndex;
-
 /// Retry `LoadOrCreateIndex` up to `max_retries` times, sleeping
 /// `100 * (attempt + 1)` ms between attempts.
 ///
@@ -58,3 +51,10 @@ pub async fn Fn(
 		AirError::Internal("Failed to load index after retries".to_string())
 	}))
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::StoreEntry::Save::LoadOrCreateIndex::Fn as LoadOrCreateIndex;

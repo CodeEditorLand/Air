@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Return `Some("export")` when the line starts with `export `, else
 /// `None`; every more specific `export ...` branch below is unreachable.
 pub fn Fn(line:&str) -> Option<&str> {
@@ -25,3 +21,7 @@ pub fn Fn(line:&str) -> Option<&str> {
 		None
 	}
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

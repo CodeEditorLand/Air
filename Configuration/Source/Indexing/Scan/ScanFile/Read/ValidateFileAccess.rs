@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 /// Return whether the file's metadata can be read and the file opened for
 /// reading.
 pub async fn Fn(file_path:&PathBuf) -> bool {
@@ -21,3 +19,5 @@ pub async fn Fn(file_path:&PathBuf) -> bool {
 	.await
 	.unwrap_or(false)
 }
+
+use std::path::PathBuf;

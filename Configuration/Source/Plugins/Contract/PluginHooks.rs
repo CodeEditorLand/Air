@@ -13,10 +13,6 @@
 //!   timeout.
 //! - The default `OnConfigChanged` ignores both configuration values.
 
-use async_trait::async_trait;
-
-use crate::Result;
-
 /// Plugin lifecycle hooks; each defaults to `Ok(())`.
 #[async_trait]
 pub trait Trait: Send + Sync {
@@ -44,3 +40,7 @@ pub trait Trait: Send + Sync {
 		Ok(())
 	}
 }
+
+use async_trait::async_trait;
+
+use crate::Result;

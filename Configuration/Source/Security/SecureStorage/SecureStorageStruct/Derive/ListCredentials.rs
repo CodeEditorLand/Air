@@ -1,3 +1,13 @@
+impl Struct {
+	/// Return all stored credential keys without decrypting them.
+	pub async fn ListCredentials(&self) -> Vec<String> {
+		self.credentials
+			.range_cloned::<String, _>(..)
+			.map(|(Key, _)| Key)
+			.collect()
+	}
+}
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -20,13 +30,3 @@ use crate::Security::SecurityEvent::Struct as SecurityEvent;
 use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 use crate::Security::SecureStorage::SecureStorageStruct::Struct;
-
-impl Struct {
-	/// Return all stored credential keys without decrypting them.
-	pub async fn ListCredentials(&self) -> Vec<String> {
-		self.credentials
-			.range_cloned::<String, _>(..)
-			.map(|(Key, _)| Key)
-			.collect()
-	}
-}

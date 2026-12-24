@@ -1,15 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Find::CalculateRelevance::Fn as CalculateRelevance;
-use crate::Indexing::Store::QueryIndex::Find::FindExactMatches::Fn as FindExactMatches;
-use crate::Indexing::Store::QueryIndex::Find::MatchesFilters::Fn as MatchesFilters;
-use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
-
 /// Exact match search (whole word, case-sensitive)
 pub async fn Fn(
 	query:&str,
@@ -55,3 +43,15 @@ pub async fn Fn(
 		}
 	}
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Find::CalculateRelevance::Fn as CalculateRelevance;
+use crate::Indexing::Store::QueryIndex::Find::FindExactMatches::Fn as FindExactMatches;
+use crate::Indexing::Store::QueryIndex::Find::MatchesFilters::Fn as MatchesFilters;
+use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;

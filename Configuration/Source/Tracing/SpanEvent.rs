@@ -13,10 +13,6 @@
 //!   supplies the value.
 //! - Does not validate attribute keys or redact sensitive values here.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
 /// Event within a span.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +25,7 @@ pub struct Struct {
 	/// Key-value attributes describing the event.
 	pub attributes:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};

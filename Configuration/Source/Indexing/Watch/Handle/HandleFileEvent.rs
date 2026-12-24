@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::RwLock;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Apply one filesystem event to the index: index created or modified
 /// files, remove deleted files, remove indexed paths under a removed
 /// folder, and log folder creation and other kinds.
@@ -174,3 +165,12 @@ pub async fn Fn(
 
 	Ok(())
 }
+
+use std::path::PathBuf;
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::RwLock;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

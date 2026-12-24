@@ -1,9 +1,3 @@
-use std::collections::HashMap;
-use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::StructuredLogEntry::Struct;
-
 impl Struct {
 	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
 	/// `Message` longer than 10000 bytes.
@@ -34,3 +28,9 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::StructuredLogEntry::Struct;

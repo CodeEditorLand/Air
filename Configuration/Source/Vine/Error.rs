@@ -20,8 +20,8 @@
 //!   add no retry, classification or status mapping.
 //! - New code should use the canonical `VineError` constructors directly.
 
-use Vine::Error::VineError::Enum as VineError;
-
 pub mod Result;
 
 pub mod AirCompat;
+
+use Vine::Error::VineError::Enum as VineError;

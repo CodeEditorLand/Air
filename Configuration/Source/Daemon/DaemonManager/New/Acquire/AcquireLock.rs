@@ -1,22 +1,3 @@
-use std::{
-	fs,
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
-use crate::AirError;
-use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
-use crate::Result;
-use crate::dev_log;
-use crate::Daemon::DaemonManager::Struct;
-
 impl Struct {
 	/// Take the PID lock and the single-instance slot: refuse when shutdown
 	/// was requested or `IsAlreadyRunning` is true, then write the PID file
@@ -85,8 +66,6 @@ impl Struct {
 				// Set secure permissions on directory (user only)
 				#[cfg(unix)]
 				{
-					use std::os::unix::fs::PermissionsExt;
-
 					fs::set_permissions(
 						parent,
 						fs::Permissions::from_mode(0o700),
@@ -97,6 +76,8 @@ impl Struct {
 							e
 						))
 					})?;
+
+					use std::os::unix::fs::PermissionsExt;
 				}
 			},
 
@@ -176,3 +157,22 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	fs,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::sync::Mutex;
+use sha2::{Digest, Sha256};
+use crate::AirError;
+use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
+use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
+use crate::Result;
+use crate::dev_log;
+use crate::Daemon::DaemonManager::Struct;

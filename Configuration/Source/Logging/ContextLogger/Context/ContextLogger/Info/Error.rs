@@ -1,3 +1,11 @@
+impl Struct {
+	/// Filter the message and log it through `dev_log!` with an `error: `
+	/// prefix and the current context fields when set.
+	pub fn Error(&self, message:impl Into<String>) {
+		self.Log(message, "error: ");
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,11 +28,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
-
-impl Struct {
-	/// Filter the message and log it through `dev_log!` with an `error: `
-	/// prefix and the current context fields when set.
-	pub fn Error(&self, message:impl Into<String>) {
-		self.Log(message, "error: ");
-	}
-}

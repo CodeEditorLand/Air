@@ -1,3 +1,12 @@
+/// Free-function wrapper for `Struct::ExportToJSON`.
+///
+/// # Errors
+///
+/// Propagates `Struct::ExportToJSON`'s `Result`.
+pub fn Fn(config:&AirConfig) -> Result<String> {
+	Struct::ExportToJSON(config)
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,12 +29,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-/// Free-function wrapper for `Struct::ExportToJSON`.
-///
-/// # Errors
-///
-/// Propagates `Struct::ExportToJSON`'s `Result`.
-pub fn Fn(config:&AirConfig) -> Result<String> {
-	Struct::ExportToJSON(config)
-}

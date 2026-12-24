@@ -1,22 +1,3 @@
-use std::{
-	fs,
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
-use crate::AirError;
-use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
-use crate::Result;
-use crate::dev_log;
-use crate::Daemon::DaemonManager::Struct;
-
 impl Struct {
 	/// Check whether `pid` names a live process whose command line contains
 	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.
@@ -25,10 +6,10 @@ impl Struct {
 	pub fn ValidateProcess(pid:u32) -> bool {
 		#[cfg(unix)]
 		{
-			use std::process::Command;
-
 			let output =
 				Command::new("ps").arg("-p").arg(pid.to_string()).output();
+
+			use std::process::Command;
 
 			match output {
 				Ok(output) => {
@@ -58,14 +39,14 @@ impl Struct {
 
 		#[cfg(windows)]
 		{
-			use std::process::Command;
-
 			let output = Command::new("tasklist")
 				.arg("/FI")
 				.arg(format!("PID eq {}", pid))
 				.arg("/FO")
 				.arg("CSV")
 				.output();
+
+			use std::process::Command;
 
 			match output {
 				Ok(output) => {
@@ -95,3 +76,22 @@ impl Struct {
 		}
 	}
 }
+
+use std::{
+	fs,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::sync::Mutex;
+use sha2::{Digest, Sha256};
+use crate::AirError;
+use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
+use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
+use crate::Result;
+use crate::dev_log;
+use crate::Daemon::DaemonManager::Struct;

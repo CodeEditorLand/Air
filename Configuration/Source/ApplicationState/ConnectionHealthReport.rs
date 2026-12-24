@@ -13,10 +13,6 @@
 //! - Carries no consistency check: healthy plus stale is not verified against
 //!   `TotalConnection`, and `LastChecked` is not checked for freshness.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +31,7 @@ pub struct Struct {
 	/// Unix timestamp of the snapshot.
 	pub LastChecked:u64,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};

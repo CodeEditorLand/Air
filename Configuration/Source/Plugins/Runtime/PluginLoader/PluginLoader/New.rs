@@ -1,3 +1,16 @@
+impl Struct {
+	/// Create a loader with `/usr/local/lib/Air/plugins` and
+	/// `~/.local/share/Air/plugins` as discovery paths.
+	pub fn new() -> Self {
+		Self {
+			PluginPaths:vec![
+				"/usr/local/lib/Air/plugins".to_string(),
+				"~/.local/share/Air/plugins".to_string(),
+			],
+		}
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -15,16 +28,3 @@ use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginLoader::PluginLoader::Struct;
-
-impl Struct {
-	/// Create a loader with `/usr/local/lib/Air/plugins` and
-	/// `~/.local/share/Air/plugins` as discovery paths.
-	pub fn new() -> Self {
-		Self {
-			PluginPaths:vec![
-				"/usr/local/lib/Air/plugins".to_string(),
-				"~/.local/share/Air/plugins".to_string(),
-			],
-		}
-	}
-}

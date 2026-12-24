@@ -1,7 +1,3 @@
-use std::collections::HashMap;
-
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Replace attribute values whose keys contain a sensitive term with
 	/// `[REDACTED]`.
@@ -39,3 +35,7 @@ impl Struct {
 		attributes
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::Tracing::TraceGenerator::Struct;

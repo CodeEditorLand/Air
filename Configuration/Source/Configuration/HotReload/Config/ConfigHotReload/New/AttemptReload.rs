@@ -1,34 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::{Duration, Instant},
-};
-use serde::{Deserialize, Serialize};
-use tokio::{
-	fs,
-	sync::{RwLock, broadcast, mpsc},
-	time::sleep,
-};
-use notify::{
-	Event,
-	EventKind,
-	RecommendedWatcher,
-	RecursiveMode,
-	Result as NotifyResult,
-	Watcher,
-};
-use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
-use crate::Configuration::HotReload::Config::ConfigChangeRecord::Struct as ConfigChangeRecord;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
 impl Struct {
 	/// Perform one reload attempt: read and parse the file, validate it,
 	/// compare its hash with the active one, then swap, record the change and
@@ -157,3 +126,34 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::{Duration, Instant},
+};
+use serde::{Deserialize, Serialize};
+use tokio::{
+	fs,
+	sync::{RwLock, broadcast, mpsc},
+	time::sleep,
+};
+use notify::{
+	Event,
+	EventKind,
+	RecommendedWatcher,
+	RecursiveMode,
+	Result as NotifyResult,
+	Watcher,
+};
+use chrono::{DateTime, Utc};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
+use crate::Configuration::HotReload::Config::ConfigChangeRecord::Struct as ConfigChangeRecord;
+use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;

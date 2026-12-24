@@ -1,3 +1,16 @@
+/// How a plugin's `main` entry can be run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Enum {
+	/// A native executable spawned as a child process.
+	Executable,
+
+	/// A JavaScript/TypeScript module; Air has no script runtime.
+	Script,
+
+	/// Anything else (a `.wasm` module, batch file, data file).
+	Unsupported,
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -14,16 +27,3 @@ use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
 use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
-
-/// How a plugin's `main` entry can be run.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Enum {
-	/// A native executable spawned as a child process.
-	Executable,
-
-	/// A JavaScript/TypeScript module; Air has no script runtime.
-	Script,
-
-	/// Anything else (a `.wasm` module, batch file, data file).
-	Unsupported,
-}

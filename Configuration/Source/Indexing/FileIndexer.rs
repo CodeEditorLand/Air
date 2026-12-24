@@ -39,6 +39,12 @@
 //! - `FileIndexer` never starts the file watcher it holds; `Background` owns
 //!   watching and re-index tasks.
 
+#[path = "FileIndexer/MaxParallelIndexing.rs"]
+pub mod MaxParallelIndexing;
+
+#[path = "FileIndexer/FileIndexer.rs"]
+pub mod FileIndexer;
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -75,9 +81,3 @@ use crate::Indexing::Store::StoreEntry::Save::SaveIndex::Fn as SaveIndex;
 use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as UpdateFileContent;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "FileIndexer/MaxParallelIndexing.rs"]
-pub mod MaxParallelIndexing;
-
-#[path = "FileIndexer/FileIndexer.rs"]
-pub mod FileIndexer;

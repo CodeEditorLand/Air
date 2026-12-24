@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default3::DefaultUpdateChannel::Fn")]
 	pub Channel:String,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,10 +1,3 @@
-use sha2::{Digest, Sha256, Sha512};
-use crate::Updates::Checksum::ChecksumUtil::CRC32Hex::Fn as CRC32Hex;
-use crate::Updates::Checksum::ChecksumUtil::MD5Hex::Fn as MD5Hex;
-use crate::Updates::Checksum::ChecksumUtil::SHA256Hex::Fn as SHA256Hex;
-use crate::Updates::Checksum::ChecksumUtil::SHA512Hex::Fn as SHA512Hex;
-use crate::Updates::Checksum::ChecksumUtil::VerifyOutcome::Enum as VerifyOutcome;
-
 /// Verify `data` against an expected hex digest using the named algorithm,
 /// distinguishing a mismatch from an unknown algorithm.
 ///
@@ -46,3 +39,10 @@ pub fn Fn(
 
 	if Diff == 0 { VerifyOutcome::Match } else { VerifyOutcome::Mismatch }
 }
+
+use sha2::{Digest, Sha256, Sha512};
+use crate::Updates::Checksum::ChecksumUtil::CRC32Hex::Fn as CRC32Hex;
+use crate::Updates::Checksum::ChecksumUtil::MD5Hex::Fn as MD5Hex;
+use crate::Updates::Checksum::ChecksumUtil::SHA256Hex::Fn as SHA256Hex;
+use crate::Updates::Checksum::ChecksumUtil::SHA512Hex::Fn as SHA512Hex;
+use crate::Updates::Checksum::ChecksumUtil::VerifyOutcome::Enum as VerifyOutcome;

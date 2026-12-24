@@ -1,3 +1,8 @@
+impl Struct {
+	/// Return the path of the watched configuration file.
+	pub fn GetConfigPath(&self) -> &Path { &self.config_path }
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,8 +30,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Return the path of the watched configuration file.
-	pub fn GetConfigPath(&self) -> &Path { &self.config_path }
-}

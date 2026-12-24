@@ -1,7 +1,3 @@
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
-
 impl Struct {
 	/// Get all spans for a trace, or an empty list when none exist.
 	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
@@ -18,3 +14,7 @@ impl Struct {
 		Ok(Spans)
 	}
 }
+
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceSpan::Struct as TraceSpan;

@@ -1,10 +1,3 @@
-use std::sync::Arc;
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
-use crate::dev_log;
-use crate::Client::AirServiceProvider::Struct;
-
 impl Struct {
 	/// Connects using [`DefaultAirServerAddress`].
 	///
@@ -16,3 +9,10 @@ impl Struct {
 		Self::new(DefaultAirServerAddress.to_string()).await
 	}
 }
+
+use std::sync::Arc;
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
+use crate::dev_log;
+use crate::Client::AirServiceProvider::Struct;

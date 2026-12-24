@@ -13,8 +13,6 @@
 //! - Holds no sampling or validation logic: the writer supplies every value and
 //!   nothing here checks units or freshness.
 
-use serde::{Deserialize, Serialize};
-
 /// A resource-usage sample for the daemon process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -33,3 +31,5 @@ pub struct Struct {
 	/// Unix timestamp of the last update.
 	pub LastUpdated:u64,
 }
+
+use serde::{Deserialize, Serialize};

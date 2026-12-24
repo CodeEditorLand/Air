@@ -1,3 +1,9 @@
+impl Struct {
+	/// Check that `url` parses with `url::Url`; any scheme is accepted, so
+	/// the HTTPS requirement is left to the callers that need it.
+	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,9 +26,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-impl Struct {
-	/// Check that `url` parses with `url::Url`; any scheme is accepted, so
-	/// the HTTPS requirement is left to the callers that need it.
-	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
-}

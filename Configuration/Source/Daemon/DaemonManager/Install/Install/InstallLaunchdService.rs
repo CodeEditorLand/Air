@@ -1,22 +1,3 @@
-use std::{
-	fs,
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
-use crate::AirError;
-use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
-use crate::Result;
-use crate::dev_log;
-use crate::Daemon::DaemonManager::Struct;
-
 impl Struct {
 	/// Write the launchd plist through a `.tmp` sibling and set mode `0o644`;
 	/// it is not loaded.
@@ -72,8 +53,6 @@ impl Struct {
 		// Set proper permissions
 		#[cfg(unix)]
 		{
-			use std::os::unix::fs::PermissionsExt;
-
 			fs::set_permissions(
 				&ServiceFilePath,
 				fs::Permissions::from_mode(0o644),
@@ -87,6 +66,8 @@ impl Struct {
 				);
 			})
 			.ok();
+
+			use std::os::unix::fs::PermissionsExt;
 		}
 
 		dev_log!(
@@ -102,3 +83,22 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	fs,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::sync::Mutex;
+use sha2::{Digest, Sha256};
+use crate::AirError;
+use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
+use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
+use crate::Result;
+use crate::dev_log;
+use crate::Daemon::DaemonManager::Struct;

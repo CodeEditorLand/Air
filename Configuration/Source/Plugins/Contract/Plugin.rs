@@ -18,16 +18,6 @@
 //! - `HasCapability` and `HasPermission` default to `false`; nothing in this
 //!   trait enforces a permission.
 
-use async_trait::async_trait;
-
-use crate::AirError;
-use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
-use crate::Plugins::Model::PluginMessage::Struct as PluginMessage;
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Contract::PluginPermission::Enum as PluginPermission;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Result;
-
 /// Plugin trait: metadata, sandbox configuration, permissions, message
 /// handling, state and capability checks on top of `PluginHooks`.
 #[async_trait]
@@ -71,3 +61,13 @@ pub trait Trait: PluginHooks + Send + Sync {
 	/// Report whether the plugin has `_permission`; defaults to `false`.
 	fn HasPermission(&self, _permission:&PluginPermission) -> bool { false }
 }
+
+use async_trait::async_trait;
+
+use crate::AirError;
+use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
+use crate::Plugins::Model::PluginMessage::Struct as PluginMessage;
+use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
+use crate::Plugins::Contract::PluginPermission::Enum as PluginPermission;
+use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
+use crate::Result;

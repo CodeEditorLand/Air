@@ -17,13 +17,6 @@
 //! - `Validate` measures `Message` in bytes, not characters.
 //! - `Validate` does not check `Timestamp`, the ids, `Operation` or `Metadata`.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Result;
-use crate::dev_log;
-
 pub mod Validate;
 
 /// Structured log entry for validation.
@@ -60,3 +53,10 @@ pub struct Struct {
 	/// Extra key-value metadata.
 	pub Metadata:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Result;
+use crate::dev_log;

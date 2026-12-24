@@ -9,8 +9,6 @@
 //! - Nothing at this level: plain data struct; `UpdateManager` chooses the
 //!   package format and owns the value.
 
-use crate::Updates::Contract::PackageFormat::PackageFormat;
-
 /// Platform-specific update configuration.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct PlatformConfig {
@@ -23,3 +21,5 @@ pub(in crate::Updates) struct PlatformConfig {
 	/// Package format preferred on this platform.
 	pub(in crate::Updates) package_format:PackageFormat,
 }
+
+use crate::Updates::Contract::PackageFormat::PackageFormat;

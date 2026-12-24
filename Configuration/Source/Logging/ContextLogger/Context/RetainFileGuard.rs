@@ -1,3 +1,11 @@
+/// Store `Guard` in the process-wide slot, replacing and dropping any
+/// previous guard.
+pub fn Fn(Guard:tracing_appender::non_blocking::WorkerGuard) {
+	if let Ok(mut Slot) = FileWriterGuard.lock() {
+		*Slot = Some(Guard);
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,11 +28,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::FileWriterGuard::Const as FileWriterGuard;
-
-/// Store `Guard` in the process-wide slot, replacing and dropping any
-/// previous guard.
-pub fn Fn(Guard:tracing_appender::non_blocking::WorkerGuard) {
-	if let Ok(mut Slot) = FileWriterGuard.lock() {
-		*Slot = Some(Guard);
-	}
-}

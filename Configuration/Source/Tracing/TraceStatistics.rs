@@ -14,8 +14,6 @@
 //!   `Cancelled` spans only in `total_spans`, not in any per-state bucket.
 //! - Does not track spans that were removed by `CleanupOldSpans`.
 
-use serde::{Deserialize, Serialize};
-
 /// Trace statistics for monitoring.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +32,5 @@ pub struct Struct {
 	/// Spans with status `Started` or `Active`.
 	pub in_progress_spans:u64,
 }
+
+use serde::{Deserialize, Serialize};

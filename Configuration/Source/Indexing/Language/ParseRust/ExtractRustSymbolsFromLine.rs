@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Extract the struct, impl, function, module, enum, trait, type, const and
 /// static symbols declared on one line.
 pub fn Fn(
@@ -319,3 +315,7 @@ pub fn Fn(
 
 	symbols
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

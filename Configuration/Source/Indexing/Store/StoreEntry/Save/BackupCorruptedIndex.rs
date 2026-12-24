@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Rename `file_index.json` to `file_index.corrupted.{unix seconds}.json`
 /// when it exists.
 ///
@@ -35,3 +29,9 @@ pub async fn Fn(index_directory:&Path) -> Result<()> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

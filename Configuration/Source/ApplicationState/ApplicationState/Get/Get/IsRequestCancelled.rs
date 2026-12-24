@@ -1,3 +1,14 @@
+impl Struct {
+	/// Check if a request is cancelled
+	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
+		self.ActiveRequest
+			.read(RequestID, |_, Request| {
+				matches!(Request.Status, RequestState::Cancelled)
+			})
+			.unwrap_or(false)
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,14 +28,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Check if a request is cancelled
-	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
-		self.ActiveRequest
-			.read(RequestID, |_, Request| {
-				matches!(Request.Status, RequestState::Cancelled)
-			})
-			.unwrap_or(false)
-	}
-}

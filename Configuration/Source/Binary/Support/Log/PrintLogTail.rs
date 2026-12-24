@@ -1,5 +1,3 @@
-use crate::*;
-use super::LogLineMatches::Fn as LogLineMatches;
 /// Print the last `MaxLines` lines of `FilePath` that match the filters.
 pub(crate) async fn Fn(
 	FilePath:&Path,
@@ -26,3 +24,6 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use crate::*;
+use super::LogLineMatches::Fn as LogLineMatches;

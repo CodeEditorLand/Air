@@ -1,3 +1,19 @@
+/// Pick the first resumable session for `download_url`: incomplete, not
+/// cancelled and matching the URL.
+pub fn Fn<'a, I>(
+	sessions:I,
+
+	download_url:&str,
+) -> Option<&'a DownloadSession>
+where
+	I: IntoIterator<Item = &'a DownloadSession>, {
+	sessions.into_iter().find(|session| {
+		!session.complete
+			&& !session.cancelled
+			&& session.download_url == download_url
+	})
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -27,19 +43,3 @@ use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
 use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
-
-/// Pick the first resumable session for `download_url`: incomplete, not
-/// cancelled and matching the URL.
-pub fn Fn<'a, I>(
-	sessions:I,
-
-	download_url:&str,
-) -> Option<&'a DownloadSession>
-where
-	I: IntoIterator<Item = &'a DownloadSession>, {
-	sessions.into_iter().find(|session| {
-		!session.complete
-			&& !session.cancelled
-			&& session.download_url == download_url
-	})
-}

@@ -1,15 +1,3 @@
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU32, AtomicU64, Ordering},
-	},
-	time::Duration,
-};
-use crate::dev_log;
-use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
-use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
-use crate::Resilience::BulkheadExecutor::Struct;
-
 impl Clone for Struct {
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
@@ -32,3 +20,15 @@ impl Clone for Struct {
 		}
 	}
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU32, AtomicU64, Ordering},
+	},
+	time::Duration,
+};
+use crate::dev_log;
+use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
+use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
+use crate::Resilience::BulkheadExecutor::Struct;

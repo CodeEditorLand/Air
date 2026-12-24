@@ -11,8 +11,6 @@
 //!   from `cfg!(target_os)`, `ServiceName` to `Air-daemon` and `RunAsUser` from
 //!   the `USER` or `USERNAME` environment variable.
 
-use crate::Daemon::Platform::Enum as Platform;
-
 /// Platform-specific daemon information.
 #[derive(Debug)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// User the daemon runs as, when `USER` or `USERNAME` is set.
 	pub RunAsUser:Option<String>,
 }
+
+use crate::Daemon::Platform::Enum as Platform;

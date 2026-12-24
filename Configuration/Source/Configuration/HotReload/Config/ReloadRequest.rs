@@ -1,3 +1,18 @@
+/// Reload request from external sources.
+pub enum Enum {
+	/// Manual reload request.
+	Manual,
+
+	/// Signal-triggered reload request (for example `SIGHUP`).
+	Signal,
+
+	/// File change detected.
+	FileChange,
+
+	/// Periodic health check reload.
+	Periodic,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,18 +40,3 @@ use crate::AirError;
 use crate::Configuration::AirConfiguration::Struct;
 use crate::Result;
 use crate::dev_log;
-
-/// Reload request from external sources.
-pub enum Enum {
-	/// Manual reload request.
-	Manual,
-
-	/// Signal-triggered reload request (for example `SIGHUP`).
-	Signal,
-
-	/// File change detected.
-	FileChange,
-
-	/// Periodic health check reload.
-	Periodic,
-}

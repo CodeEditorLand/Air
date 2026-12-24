@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Extract the class, interface, type, enum, function, arrow, const/let/var
 /// and namespace symbols declared on one line.
 pub fn Fn(
@@ -308,3 +304,7 @@ pub fn Fn(
 
 	symbols
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

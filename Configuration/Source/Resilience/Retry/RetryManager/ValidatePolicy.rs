@@ -1,14 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::RetryManager::Struct;
-
 impl Struct {
 	/// Validate the policy fields.
 	///
@@ -49,3 +38,14 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::RetryManager::Struct;

@@ -1,7 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
-
 pub mod ImplDefault;
 
 /// Per-download configuration including URL, destination, checksum, and limits.
@@ -35,3 +31,7 @@ pub struct Struct {
 	/// Whether to check free space before transfer.
 	pub ValidateDiskSpace:bool,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};
+use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;

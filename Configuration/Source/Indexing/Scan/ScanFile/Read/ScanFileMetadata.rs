@@ -1,10 +1,3 @@
-use std::path::PathBuf;
-
-use crate::AirError;
-use crate::Indexing::Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-
 /// Read file metadata without reading content or extracting symbols.
 ///
 /// # Errors
@@ -40,3 +33,10 @@ pub async fn Fn(file_path:&PathBuf) -> Result<FileMetadata> {
 		symbol_count:0,
 	})
 }
+
+use std::path::PathBuf;
+
+use crate::AirError;
+use crate::Indexing::Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;

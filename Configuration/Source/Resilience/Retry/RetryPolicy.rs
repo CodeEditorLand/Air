@@ -1,14 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
-
 #[path = "RetryPolicy/ImplDefault.rs"]
 pub mod ImplDefault;
 
@@ -36,3 +25,14 @@ pub struct Struct {
 	/// Map from message pattern to error class.
 	pub ErrorClassification:HashMap<String, ErrorClass>,
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;

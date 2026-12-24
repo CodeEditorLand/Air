@@ -16,9 +16,6 @@
 //! - The inline `Credentials` module makes this file hold two definitions.
 //! - Serde keys `SessionId` and `UserId` are external wire names.
 
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-
 /// Stored user credential records.
 pub mod Credentials {
 	//! # Authentication::AuthSession::Credentials: stored user credentials
@@ -35,9 +32,6 @@ pub mod Credentials {
 	//! - Does not encrypt, decrypt or verify anything: the field type is
 	//!   `String`, so encryption is enforced only by the writer.
 	//! - Serde key `UserId` is an external wire name.
-
-	use chrono::{DateTime, Utc};
-	use serde::{Deserialize, Serialize};
 
 	/// A user's stored credential record.
 	#[derive(Debug, Clone, Serialize, Deserialize)]
@@ -58,6 +52,9 @@ pub mod Credentials {
 		/// Whether the credential may still be used.
 		pub IsValid:bool,
 	}
+
+	use chrono::{DateTime, Utc};
+	use serde::{Deserialize, Serialize};
 }
 
 /// An authenticated session record.
@@ -86,3 +83,6 @@ pub struct Struct {
 	/// Stored validity flag.
 	pub IsValid:bool,
 }
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};

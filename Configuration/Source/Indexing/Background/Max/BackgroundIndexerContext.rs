@@ -1,21 +1,3 @@
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::{
-	sync::{Mutex, RwLock, Semaphore},
-	task::JoinHandle,
-};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-
 #[path = "BackgroundIndexerContext/New.rs"]
 pub mod New;
 
@@ -41,3 +23,21 @@ pub struct Struct {
 	/// Debounced handler that coalesces file change events.
 	pub debounced_handler:Arc<Watch::DebouncedEventHandler>,
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;

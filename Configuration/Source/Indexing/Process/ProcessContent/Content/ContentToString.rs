@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Convert bytes to a UTF-8 string.
 ///
 /// # Errors
@@ -11,3 +8,6 @@ pub fn Fn(content:&[u8]) -> Result<String> {
 		crate::AirError::FileSystem(format!("Invalid UTF-8 content: {}", e))
 	})
 }
+
+use std::path::PathBuf;
+use crate::Result;

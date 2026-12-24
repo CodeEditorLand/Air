@@ -12,11 +12,6 @@
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   transitions and writes every field.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
-use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
-
 /// Update status with comprehensive state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -59,3 +54,8 @@ pub struct Struct {
 	/// Last error message (if any).
 	pub last_error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
+use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;

@@ -1,16 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
-use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
-use crate::Resilience::Retry::RetryPolicy::Struct;
-
 impl Default for Struct {
 	/// Return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0,
 	/// 0.1 jitter, 100 attempts/min and the built-in classifications.
@@ -71,3 +58,16 @@ impl Default for Struct {
 		}
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
+use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
+use crate::Resilience::Retry::RetryPolicy::Struct;

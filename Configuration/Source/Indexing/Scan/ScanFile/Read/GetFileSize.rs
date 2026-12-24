@@ -1,8 +1,3 @@
-use std::path::PathBuf;
-
-use crate::AirError;
-use crate::Result;
-
 /// Return the file size in bytes from metadata.
 ///
 /// # Errors
@@ -26,3 +21,8 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 	})
 	.await?
 }
+
+use std::path::PathBuf;
+
+use crate::AirError;
+use crate::Result;

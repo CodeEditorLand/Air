@@ -1,3 +1,32 @@
+impl Struct {
+	/// Roll back to `<version>` by finding its entry in the rollback history.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when no backup exists for `<version>`
+	/// and propagates `RollbackToBackup`'s error.
+	pub async fn RollbackToVersion(&self, version:&str) -> Result<()> {
+		let history = self.rollback_history.lock().await;
+
+		let backup_info = history
+			.versions
+			.iter()
+			.find(|state| state.version == version)
+			.ok_or_else(|| {
+				AirError::FileSystem(format!(
+					"No backup found for version {}",
+					version
+				))
+			})?;
+
+		let info = backup_info.clone();
+
+		drop(history);
+
+		self.RollbackToBackup(&info).await
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,32 +57,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Roll back to `<version>` by finding its entry in the rollback history.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::FileSystem` when no backup exists for `<version>`
-	/// and propagates `RollbackToBackup`'s error.
-	pub async fn RollbackToVersion(&self, version:&str) -> Result<()> {
-		let history = self.rollback_history.lock().await;
-
-		let backup_info = history
-			.versions
-			.iter()
-			.find(|state| state.version == version)
-			.ok_or_else(|| {
-				AirError::FileSystem(format!(
-					"No backup found for version {}",
-					version
-				))
-			})?;
-
-		let info = backup_info.clone();
-
-		drop(history);
-
-		self.RollbackToBackup(&info).await
-	}
-}

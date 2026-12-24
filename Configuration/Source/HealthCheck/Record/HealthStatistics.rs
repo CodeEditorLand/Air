@@ -15,8 +15,6 @@
 //! - `SuccessRate` is counted in healthy records out of all history records,
 //!   not out of checks that ran.
 
-use serde::{Deserialize, Serialize};
-
 pub mod OverallHealthPercentage;
 
 /// Health statistics.
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// Healthy records as a percentage of all history records.
 	pub SuccessRate:f64,
 }
+
+use serde::{Deserialize, Serialize};

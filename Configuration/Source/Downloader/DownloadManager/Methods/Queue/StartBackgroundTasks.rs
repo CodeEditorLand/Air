@@ -1,3 +1,26 @@
+impl Struct {
+	/// Spawn `BackgroundTaskLoop` and return its handle.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
+	pub async fn StartBackgroundTasks(
+		&self,
+	) -> Result<tokio::task::JoinHandle<()>> {
+		let manager = self.clone();
+
+		let handle = tokio::spawn(async move {
+			manager.BackgroundTaskLoop().await;
+		});
+
+		*self.BackgroundTask.write().await = Some(handle.abort_handle());
+
+		dev_log!("update", "[DownloadManager] Background tasks started");
+
+		Ok(handle)
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,26 +49,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Spawn `BackgroundTaskLoop` and return its handle.
-	///
-	/// # Errors
-	///
-	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub async fn StartBackgroundTasks(
-		&self,
-	) -> Result<tokio::task::JoinHandle<()>> {
-		let manager = self.clone();
-
-		let handle = tokio::spawn(async move {
-			manager.BackgroundTaskLoop().await;
-		});
-
-		*self.BackgroundTask.write().await = Some(handle.abort_handle());
-
-		dev_log!("update", "[DownloadManager] Background tasks started");
-
-		Ok(handle)
-	}
-}

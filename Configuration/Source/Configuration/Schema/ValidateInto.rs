@@ -1,6 +1,3 @@
-use serde_json::{Value as JSONValue, json};
-use crate::Configuration::Schema::TypeMatches::Fn as TypeMatches;
-
 /// Validate `instance` at `path` against `schema`, collecting violations.
 pub(crate) fn Fn(
 	schema:&JSONValue,
@@ -138,3 +135,6 @@ pub(crate) fn Fn(
 		}
 	}
 }
+
+use serde_json::{Value as JSONValue, json};
+use crate::Configuration::Schema::TypeMatches::Fn as TypeMatches;

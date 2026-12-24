@@ -1,33 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::{Duration, Instant},
-};
-use serde::{Deserialize, Serialize};
-use tokio::{
-	fs,
-	sync::{RwLock, broadcast, mpsc},
-	time::sleep,
-};
-use notify::{
-	Event,
-	EventKind,
-	RecommendedWatcher,
-	RecursiveMode,
-	Result as NotifyResult,
-	Watcher,
-};
-use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
-use crate::Configuration::HotReload::GRPC::UpdateConfigValidator::Struct as UpdateConfigValidator;
-
 impl ConfigValidator for UpdateConfigValidator {
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Updates.Enabled {
@@ -78,3 +48,33 @@ impl ConfigValidator for UpdateConfigValidator {
 		50 // Medium priority
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::{Duration, Instant},
+};
+use serde::{Deserialize, Serialize};
+use tokio::{
+	fs,
+	sync::{RwLock, broadcast, mpsc},
+	time::sleep,
+};
+use notify::{
+	Event,
+	EventKind,
+	RecommendedWatcher,
+	RecursiveMode,
+	Result as NotifyResult,
+	Watcher,
+};
+use chrono::{DateTime, Utc};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Struct;
+use crate::Result;
+use crate::dev_log;
+use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
+use crate::Configuration::HotReload::GRPC::UpdateConfigValidator::Struct as UpdateConfigValidator;

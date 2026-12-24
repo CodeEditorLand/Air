@@ -1,3 +1,6 @@
+/// Maximum number of parallel indexing operations
+pub const Const:usize = 10;
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,6 +35,3 @@ use crate::Indexing::Store::StoreEntry::Save::SaveIndex::Fn as SaveIndex;
 use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as UpdateFileContent;
 use crate::Result;
 use crate::dev_log;
-
-/// Maximum number of parallel indexing operations
-pub const Const:usize = 10;

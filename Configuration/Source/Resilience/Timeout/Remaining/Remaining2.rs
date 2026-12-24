@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Panic-safe `remaining()`. Returns `None` on panic (fail-open).
 	pub fn Remaining(&self) -> Option<Duration> {
@@ -16,3 +12,7 @@ impl Struct {
 		})
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

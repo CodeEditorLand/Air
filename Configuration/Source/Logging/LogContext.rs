@@ -24,6 +24,14 @@
 //! - `SetLogContext` drops an invalid context after logging the error; it
 //!   returns no error to the caller.
 
+pub mod LogContext;
+
+pub mod SetLogContext;
+
+pub mod GetLogContext;
+
+pub mod ClearLogContext;
+
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
@@ -32,11 +40,3 @@ use uuid::Uuid;
 use crate::Result;
 use crate::Utility::GenerateRequestID;
 use crate::dev_log;
-
-pub mod LogContext;
-
-pub mod SetLogContext;
-
-pub mod GetLogContext;
-
-pub mod ClearLogContext;

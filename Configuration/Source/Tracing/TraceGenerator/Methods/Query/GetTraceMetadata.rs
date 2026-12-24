@@ -1,10 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceMetadata::Struct as TraceMetadata;
-use crate::Tracing::TraceStatus::Enum as TraceStatus;
-
 impl Struct {
 	/// Derive trace metadata from the spans recorded for `<trace_id>`.
 	///
@@ -60,3 +53,10 @@ impl Struct {
 		})
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SpanStatus::Enum as SpanStatus;
+use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceMetadata::Struct as TraceMetadata;
+use crate::Tracing::TraceStatus::Enum as TraceStatus;

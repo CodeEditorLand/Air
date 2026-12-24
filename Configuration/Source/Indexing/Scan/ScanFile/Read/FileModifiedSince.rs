@@ -1,8 +1,3 @@
-use std::path::PathBuf;
-
-use crate::AirError;
-use crate::Result;
-
 /// Return whether the file's modification time is later than `last_indexed`.
 ///
 /// # Errors
@@ -27,3 +22,8 @@ pub fn Fn(
 		},
 	)?) > last_indexed)
 }
+
+use std::path::PathBuf;
+
+use crate::AirError;
+use crate::Result;

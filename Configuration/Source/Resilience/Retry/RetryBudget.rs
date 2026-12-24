@@ -1,13 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-
 #[path = "RetryBudget/New.rs"]
 pub mod New;
 
@@ -24,3 +14,13 @@ pub struct Struct {
 	/// Maximum attempts allowed per minute.
 	MaxPerMinute:u32,
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;

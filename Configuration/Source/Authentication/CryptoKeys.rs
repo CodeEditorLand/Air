@@ -13,8 +13,6 @@
 //!   supplied and used by `AuthenticationService`.
 //! - The encryption key is a plain byte array with no protected wrapper.
 
-use ring::signature;
-
 /// Cryptographic keys used by the authentication service.
 #[derive(Debug)]
 pub struct Struct {
@@ -24,3 +22,5 @@ pub struct Struct {
 	/// 32-byte AES-256-GCM key used to encrypt and decrypt passwords.
 	pub EncryptionKey:[u8; 32],
 }
+
+use ring::signature;

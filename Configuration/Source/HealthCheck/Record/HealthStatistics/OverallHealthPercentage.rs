@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::HealthCheck::Record::HealthStatistics::Struct;
-
 impl Struct {
 	/// Healthy services as a percentage of all services; `0.0` when none are
 	/// registered.
@@ -12,3 +9,6 @@ impl Struct {
 		(self.HealthyServices as f64 / self.TotalServices as f64) * 100.0
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::HealthCheck::Record::HealthStatistics::Struct;

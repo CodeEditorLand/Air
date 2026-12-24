@@ -1,5 +1,3 @@
-use crate::*;
-use LibraryAir::dev_log;
 /// Validate the runtime environment before starting the daemon.
 ///
 /// Rejects an empty `HOME` when the variable is set and checks that the
@@ -54,3 +52,6 @@ pub(crate) async fn Fn() -> Result<(), String> {
 
 	Ok(())
 }
+
+use crate::*;
+use LibraryAir::dev_log;

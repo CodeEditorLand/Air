@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::RwLock;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Return `false` when the lossy path string contains any pattern as a
 /// substring, else `true`.
 pub fn Fn(path:&PathBuf, ignored_patterns:&[String]) -> bool {
@@ -21,3 +12,12 @@ pub fn Fn(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 
 	true
 }
+
+use std::path::PathBuf;
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::RwLock;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

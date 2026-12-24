@@ -1,3 +1,26 @@
+impl Struct {
+	/// Spawn the periodic update-check task and store its handle.
+	pub async fn StartBackgroundTasks(&self) -> Result<()> {
+		let manager = self.clone();
+
+		let handle = tokio::spawn(async move {
+			manager.BackgroundTask().await;
+		});
+
+		// Store the handle for later cancellation
+		let mut task_handle = self.background_task.lock().await;
+
+		*task_handle = Some(handle);
+
+		dev_log!(
+			"update",
+			"[UpdateManager] Background update checking started"
+		);
+
+		Ok(())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,26 +51,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Spawn the periodic update-check task and store its handle.
-	pub async fn StartBackgroundTasks(&self) -> Result<()> {
-		let manager = self.clone();
-
-		let handle = tokio::spawn(async move {
-			manager.BackgroundTask().await;
-		});
-
-		// Store the handle for later cancellation
-		let mut task_handle = self.background_task.lock().await;
-
-		*task_handle = Some(handle);
-
-		dev_log!(
-			"update",
-			"[UpdateManager] Background update checking started"
-		);
-
-		Ok(())
-	}
-}

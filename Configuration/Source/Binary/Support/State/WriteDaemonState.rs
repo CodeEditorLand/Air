@@ -1,6 +1,3 @@
-use LibraryAir::dev_log;
-use crate::*;
-use super::DaemonStateFilePath::Fn as DaemonStateFilePath;
 /// Record the daemon's effective bind address and configuration path so CLI
 /// invocations can find a daemon started with `--Bind` or `--Config`.
 pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
@@ -55,3 +52,7 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 		);
 	}
 }
+
+use LibraryAir::dev_log;
+use crate::*;
+use super::DaemonStateFilePath::Fn as DaemonStateFilePath;

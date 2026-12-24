@@ -1,3 +1,8 @@
+impl Struct {
+	/// Signal the daemon loop that a restart was requested.
+	pub fn RequestRestart(&self) { self.RestartNotify.notify_one(); }
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,8 +22,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Signal the daemon loop that a restart was requested.
-	pub fn RequestRestart(&self) { self.RestartNotify.notify_one(); }
-}

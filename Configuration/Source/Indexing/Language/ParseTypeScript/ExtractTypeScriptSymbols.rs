@@ -1,8 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine::Fn as ExtractTypeScriptSymbolsFromLine;
-
 /// Record one symbol per matching line of TypeScript/JavaScript source,
 /// skipping comment lines.
 pub fn Fn(
@@ -36,3 +31,8 @@ pub fn Fn(
 
 	symbols
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine::Fn as ExtractTypeScriptSymbolsFromLine;

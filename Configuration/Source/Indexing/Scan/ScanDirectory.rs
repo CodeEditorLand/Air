@@ -43,6 +43,12 @@
 //!   on the walker, so hidden entries are skipped and `hidden_count` normally
 //!   stays 0.
 
+#[path = "ScanDirectory/Scan.rs"]
+pub mod Scan;
+
+#[path = "ScanDirectory/Matches.rs"]
+pub mod Matches;
+
 use std::{
 	path::Path,
 	sync::{
@@ -60,11 +66,5 @@ use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as 
 use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "ScanDirectory/Scan.rs"]
-pub mod Scan;
-
-#[path = "ScanDirectory/Matches.rs"]
-pub mod Matches;
 
 pub use Scan::Verdict;

@@ -1,14 +1,3 @@
-use crate::*;
-use LibraryAir::dev_log;
-use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;
-use crate::Support::Cli::HandleCommand::Fn as HandleCommand;
-use crate::Support::Logging::InitializeLogging::Fn as InitializeLogging;
-use crate::Support::Logging::InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig;
-use crate::Support::State::RemoveDaemonState::Fn as RemoveDaemonState;
-use crate::Support::State::WriteDaemonState::Fn as WriteDaemonState;
-use super::ValidateConfiguration::Fn as ValidateConfiguration;
-use super::ValidateEnvironment::Fn as ValidateEnvironment;
-use super::WaitForShutdownSignal::Fn as WaitForShutdownSignal;
 /// Run the Air daemon.
 ///
 /// Initialises telemetry, parses arguments (CLI commands initialise
@@ -1391,3 +1380,15 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	Ok(())
 }
+
+use crate::*;
+use LibraryAir::dev_log;
+use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;
+use crate::Support::Cli::HandleCommand::Fn as HandleCommand;
+use crate::Support::Logging::InitializeLogging::Fn as InitializeLogging;
+use crate::Support::Logging::InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig;
+use crate::Support::State::RemoveDaemonState::Fn as RemoveDaemonState;
+use crate::Support::State::WriteDaemonState::Fn as WriteDaemonState;
+use super::ValidateConfiguration::Fn as ValidateConfiguration;
+use super::ValidateEnvironment::Fn as ValidateEnvironment;
+use super::WaitForShutdownSignal::Fn as WaitForShutdownSignal;

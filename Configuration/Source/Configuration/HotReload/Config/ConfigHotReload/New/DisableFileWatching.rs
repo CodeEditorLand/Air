@@ -1,3 +1,22 @@
+impl Struct {
+	/// Set `enabled` to false and abort the file-watching task, if any.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
+	pub async fn DisableFileWatching(&mut self) -> Result<()> {
+		self.enabled.store(false, Ordering::Release);
+
+		if let Some(Handle) = self.watch_task.lock().await.take() {
+			Handle.abort();
+		}
+
+		dev_log!("config", "[HotReload] File watching disabled");
+
+		Ok(())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,22 +44,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Set `enabled` to false and abort the file-watching task, if any.
-	///
-	/// # Errors
-	///
-	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub async fn DisableFileWatching(&mut self) -> Result<()> {
-		self.enabled.store(false, Ordering::Release);
-
-		if let Some(Handle) = self.watch_task.lock().await.take() {
-			Handle.abort();
-		}
-
-		dev_log!("config", "[HotReload] File watching disabled");
-
-		Ok(())
-	}
-}

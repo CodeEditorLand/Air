@@ -29,11 +29,6 @@
 //!   returns `Some("export")` and the `export default`/`export type`/etc.
 //!   branches are unreachable.
 
-use std::path::PathBuf;
-
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 #[path = "ParseTypeScript/ExtractTypeScriptSymbols.rs"]
 pub mod ExtractTypeScriptSymbols;
 
@@ -57,3 +52,8 @@ pub mod ExtractTypeAnnotation;
 
 #[path = "ParseTypeScript/ExtractGenericParameters.rs"]
 pub mod ExtractGenericParameters;
+
+use std::path::PathBuf;
+
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

@@ -1,7 +1,3 @@
-use crate::Updates::Contract::VersionCompare::ComparePreRelease::Fn as ComparePreRelease;
-use crate::Updates::Contract::VersionCompare::Split::Fn as Split;
-use crate::Updates::Contract::VersionCompare::Version::Fn as Version;
-
 /// Compare two dot-separated numeric version strings.
 ///
 /// Returns `1` when `v1 > v2`, `-1` when `v1 < v2`, and `0` when the numeric
@@ -38,3 +34,7 @@ pub fn Fn(v1:&str, v2:&str) -> i32 {
 
 	ComparePreRelease(&v1_pre, &v2_pre)
 }
+
+use crate::Updates::Contract::VersionCompare::ComparePreRelease::Fn as ComparePreRelease;
+use crate::Updates::Contract::VersionCompare::Split::Fn as Split;
+use crate::Updates::Contract::VersionCompare::Version::Fn as Version;

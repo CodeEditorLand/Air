@@ -13,8 +13,6 @@
 //! - Names the pressure only; it carries no measurement, threshold or severity,
 //!   and nothing here detects pressure.
 
-use serde::{Deserialize, Serialize};
-
 /// Kinds of resource pressure a health check can report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -42,3 +40,5 @@ pub enum Enum {
 	/// The database cannot be reached or is failing.
 	DatabaseConnectivityIssue,
 }
+
+use serde::{Deserialize, Serialize};

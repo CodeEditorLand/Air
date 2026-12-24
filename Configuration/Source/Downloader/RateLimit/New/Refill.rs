@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::Result;
-use crate::Downloader::RateLimit::Struct;
-
 impl Struct {
 	/// Replenish tokens from elapsed wall time, capped at `capacity`.
 	/// `TryConsume` and `consume` call this themselves.
@@ -16,3 +12,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::Result;
+use crate::Downloader::RateLimit::Struct;

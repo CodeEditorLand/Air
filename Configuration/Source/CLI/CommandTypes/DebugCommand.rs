@@ -11,8 +11,6 @@
 //! - Carries no parsing or execution logic: `CLI::Run::Fn` builds it and
 //!   `Binary::HandleCommand` dispatches it.
 
-use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
-
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
 pub enum Enum {
@@ -46,3 +44,5 @@ pub enum Enum {
 		level:DiagnosticLevel,
 	},
 }
+
+use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;

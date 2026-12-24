@@ -1,8 +1,3 @@
-use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
-use crate::CLI::OutputFormatter::Struct;
-
 impl Struct {
 	pub(super) fn FormatStatusCompact(response:&StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {
@@ -44,3 +39,8 @@ impl Struct {
 		output.Finish()
 	}
 }
+
+use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
+use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
+use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
+use crate::CLI::OutputFormatter::Struct;

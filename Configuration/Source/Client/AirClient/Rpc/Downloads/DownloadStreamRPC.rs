@@ -15,16 +15,6 @@
 //!   errors surface only through `DownloadStream::Struct::next`, and
 //!   `completed` is not inspected here.
 
-use std::collections::HashMap;
-
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::DownloadStream;
-use crate::Vine::Generated::air::DownloadStreamRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Starts a streaming download.
 	///
@@ -87,3 +77,13 @@ impl AirClient {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::DownloadStream;
+use crate::Vine::Generated::air::DownloadStreamRequest;
+use crate::dev_log;

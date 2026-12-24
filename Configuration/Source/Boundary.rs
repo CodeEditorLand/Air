@@ -18,8 +18,6 @@
 //!   are stripped.
 //! - Air has no generated tree; the gate does not read Water ledgers.
 
-use std::path::Path;
-
 pub mod Summary;
 
 pub mod FORBIDDENTOKENS;
@@ -31,3 +29,5 @@ pub mod Scan;
 pub mod Report;
 
 pub mod Check;
+
+use std::path::Path;

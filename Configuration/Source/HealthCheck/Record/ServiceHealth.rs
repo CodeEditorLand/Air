@@ -12,11 +12,6 @@
 //!   `LastCheck` or `LastSuccess` is recent; `HealthCheckManager` populates and
 //!   updates it.
 
-use serde::{Deserialize, Serialize};
-
-use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
-
 /// One service's recorded health and the evidence of its last check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -45,3 +40,8 @@ pub struct Struct {
 	/// Depth of the check that produced the status.
 	pub CheckLevel:HealthCheckLevel,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
+use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;

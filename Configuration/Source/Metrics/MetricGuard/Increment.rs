@@ -1,6 +1,3 @@
-use crate::dev_log;
-use crate::Metrics::MetricGuard::Struct;
-
 impl Struct {
 	/// Add 1 while `current < max.saturating_sub(1)`; otherwise log an
 	/// overflow warning and reset `current` to 0.
@@ -23,3 +20,6 @@ impl Struct {
 		}
 	}
 }
+
+use crate::dev_log;
+use crate::Metrics::MetricGuard::Struct;

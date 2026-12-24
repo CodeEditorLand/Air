@@ -37,6 +37,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryAir as Air;
-
 Compositional::Element_Assembly_Test!(Air, "Air");
+
+use LibraryAir as Air;

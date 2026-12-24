@@ -19,11 +19,6 @@
 //!   it never fails: an unmatched line yields no symbol.
 //! - `const` is recorded only when the line has no `=`.
 
-use std::path::PathBuf;
-
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 #[path = "ParseRust/ExtractRustSymbols.rs"]
 pub mod ExtractRustSymbols;
 
@@ -41,3 +36,8 @@ pub mod IsRustImpl;
 
 #[path = "ParseRust/ExtractVisibilityModifier.rs"]
 pub mod ExtractVisibilityModifier;
+
+use std::path::PathBuf;
+
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

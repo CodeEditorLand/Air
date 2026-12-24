@@ -12,10 +12,6 @@
 //! - Nothing at this level: data struct; the daemon owns log capture and
 //!   formatting.
 
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use serde_json;
-
 /// One structured log line.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +30,7 @@ pub struct Struct {
 	/// Optional structured context as JSON.
 	pub context:Option<serde_json::Value>,
 }
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json;

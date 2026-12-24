@@ -1,6 +1,3 @@
-use Vine::Error::VineError::Enum as VineError;
-use crate::Vine::Error::AirCompat::Struct;
-
 impl Struct {
 	/// Builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and
 	/// `TimeoutMilliseconds` set to placeholder defaults; the message is
@@ -15,3 +12,6 @@ impl Struct {
 		}
 	}
 }
+
+use Vine::Error::VineError::Enum as VineError;
+use crate::Vine::Error::AirCompat::Struct;

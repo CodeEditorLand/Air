@@ -1,7 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use anyhow::Result;
-use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;
-
 /// Create a secured `reqwest::Client` whose resolver is the local DNS server
 /// on `dns_port`, so `*.editor.land` queries go through the local Hickory
 /// server instead of system DNS.
@@ -31,3 +27,7 @@ pub fn Fn(dns_port:u16) -> Result<reqwest::Client> {
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
 }
+
+use std::{sync::Arc, time::Duration};
+use anyhow::Result;
+use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;

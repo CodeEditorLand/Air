@@ -1,4 +1,3 @@
-use crate::*;
 /// Return the most recently modified log file in `Directory`.
 ///
 /// When `Prefix` is `Some`, only files whose name starts with it are
@@ -48,3 +47,5 @@ pub(crate) fn Fn(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
 
 	Newest.map(|(_, FilePath)| FilePath)
 }
+
+use crate::*;

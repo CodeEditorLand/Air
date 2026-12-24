@@ -1,8 +1,3 @@
-use serde::{Deserialize, Serialize};
-use zeroize::Zeroize;
-use subtle::ConstantTimeEq;
-use crate::Security::SecureBytes::Struct;
-
 impl Struct {
 	/// Compare two buffers in constant time for equal lengths; `false` when
 	/// lengths differ.
@@ -10,3 +5,8 @@ impl Struct {
 		self.Data.ct_eq(&Other.Data).into()
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use zeroize::Zeroize;
+use subtle::ConstantTimeEq;
+use crate::Security::SecureBytes::Struct;

@@ -1,6 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-
 /// Fine-grained state of a single download.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Enum {
@@ -31,3 +28,6 @@ pub enum Enum {
 	/// Resume requested; the transfer is restarting.
 	Resuming,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};

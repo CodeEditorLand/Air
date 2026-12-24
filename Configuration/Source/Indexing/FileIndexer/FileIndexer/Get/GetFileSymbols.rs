@@ -1,3 +1,21 @@
+impl Struct {
+	/// Return the recorded symbols for one file, or an empty list when the
+	/// file is absent, for the outline view.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err`; the `Result` matches the service call surface.
+	pub async fn GetFileSymbols(
+		&self,
+
+		file_path:&PathBuf,
+	) -> Result<Vec<SymbolInfo>> {
+		let index = self.file_index.read().await;
+
+		Ok(A!(index.file_symbols.get(file_path).cloned() |> Default))
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,21 +50,3 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Struct {
-	/// Return the recorded symbols for one file, or an empty list when the
-	/// file is absent, for the outline view.
-	///
-	/// # Errors
-	///
-	/// Never returns `Err`; the `Result` matches the service call surface.
-	pub async fn GetFileSymbols(
-		&self,
-
-		file_path:&PathBuf,
-	) -> Result<Vec<SymbolInfo>> {
-		let index = self.file_index.read().await;
-
-		Ok(A!(index.file_symbols.get(file_path).cloned() |> Default))
-	}
-}

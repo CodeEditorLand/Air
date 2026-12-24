@@ -1,5 +1,3 @@
-use crate::*;
-use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;
 	/// Literal socket addresses parse directly, including IPv6, and invalid
 	/// addresses return an error naming the input.
 	#[test]
@@ -27,3 +25,6 @@ use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;
 
 		assert!(Error.contains("Invalid bind address"), "{Error}");
 	}
+
+use crate::*;
+use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;

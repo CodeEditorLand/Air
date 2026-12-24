@@ -1,3 +1,12 @@
+impl Struct {
+	/// Log the requested debounce delay. The field is not mutated: the
+	/// processor captured its value when it was spawned, so changing it would
+	/// need shared state.
+	pub async fn SetDebounceDelay(&self, delay:Duration) {
+		dev_log!("config", "[HotReload] Debounce delay set to {:?}", delay);
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,12 +34,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Log the requested debounce delay. The field is not mutated: the
-	/// processor captured its value when it was spawned, so changing it would
-	/// need shared state.
-	pub async fn SetDebounceDelay(&self, delay:Duration) {
-		dev_log!("config", "[HotReload] Debounce delay set to {:?}", delay);
-	}
-}

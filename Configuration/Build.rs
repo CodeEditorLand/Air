@@ -39,8 +39,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use Compositional::Build::Build::Struct as Build;
-
 /// Build script entry point: bakes the version and compiles the gRPC surface.
 fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
@@ -68,3 +66,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Ok(())
 }
+
+use Compositional::Build::Build::Struct as Build;

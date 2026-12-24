@@ -1,8 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
-
 /// Create a propagation context for `<TraceID>` with an optional parent span,
 /// minting a new span id and correlation id.
 pub async fn Fn(
@@ -22,3 +17,8 @@ pub async fn Fn(
 		TraceID,
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
+use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;

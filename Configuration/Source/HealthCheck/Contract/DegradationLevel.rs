@@ -11,8 +11,6 @@
 //!   and the severity order is only the declaration order.
 //! - Carries no threshold logic; `PerformanceIndicators` stores the level.
 
-use serde::{Deserialize, Serialize};
-
 /// How far a service has fallen from optimal.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -28,3 +26,5 @@ pub enum Enum {
 	/// Severe impairment requiring action.
 	Critical,
 }
+
+use serde::{Deserialize, Serialize};

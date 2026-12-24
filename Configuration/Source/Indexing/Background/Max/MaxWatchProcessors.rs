@@ -1,3 +1,6 @@
+/// Maximum number of parallel watch event processors.
+pub const Const:usize = 5;
+
 use std::{
 	path::PathBuf,
 	sync::{
@@ -16,6 +19,3 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Indexing::Watch;
 use crate::Result;
 use crate::dev_log;
-
-/// Maximum number of parallel watch event processors.
-pub const Const:usize = 5;

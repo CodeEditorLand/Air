@@ -1,12 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::StoreEntry::Save::BackupCorruptedIndex::Fn as BackupCorruptedIndex;
-use crate::Indexing::Store::StoreEntry::Save::CreateNewIndex::Fn as CreateNewIndex;
-use crate::Indexing::Store::StoreEntry::Save::LoadIndex::Fn as LoadIndex;
-
 /// Load the index when present, or back up an unreadable one and return a
 /// new empty index; return a new empty index when no file exists.
 ///
@@ -48,3 +39,12 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 		Ok(CreateNewIndex())
 	}
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::StoreEntry::Save::BackupCorruptedIndex::Fn as BackupCorruptedIndex;
+use crate::Indexing::Store::StoreEntry::Save::CreateNewIndex::Fn as CreateNewIndex;
+use crate::Indexing::Store::StoreEntry::Save::LoadIndex::Fn as LoadIndex;

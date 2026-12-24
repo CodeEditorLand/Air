@@ -1,10 +1,3 @@
-use std::path::Path;
-use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
-use crate::AirError;
-use crate::Result;
-use crate::Security::ChecksumVerifier::Struct;
-
 impl Struct {
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.
@@ -16,3 +9,10 @@ impl Struct {
 		a.as_bytes().ct_eq(b.as_bytes()).into()
 	}
 }
+
+use std::path::Path;
+use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
+use crate::AirError;
+use crate::Result;
+use crate::Security::ChecksumVerifier::Struct;

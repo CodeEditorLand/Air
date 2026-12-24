@@ -1,3 +1,12 @@
+/// Free-function wrapper for `Struct::New`.
+///
+/// # Errors
+///
+/// Propagates `Struct::New`'s `Result`; never `Err` today.
+pub fn Fn(ConfigPath:Option<String>) -> Result<Struct> {
+	Struct::New(ConfigPath)
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,12 +29,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-/// Free-function wrapper for `Struct::New`.
-///
-/// # Errors
-///
-/// Propagates `Struct::New`'s `Result`; never `Err` today.
-pub fn Fn(ConfigPath:Option<String>) -> Result<Struct> {
-	Struct::New(ConfigPath)
-}

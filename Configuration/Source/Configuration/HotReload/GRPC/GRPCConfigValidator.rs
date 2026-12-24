@@ -1,3 +1,9 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the gRPC section: bind address form, `MaxConnections` in
+/// `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,9 +30,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the gRPC section: bind address form, `MaxConnections` in
-/// `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`.
-pub struct Struct;

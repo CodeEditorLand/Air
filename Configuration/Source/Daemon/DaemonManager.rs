@@ -38,26 +38,6 @@
 //! - On non-Windows targets the three service methods return
 //!   `ServiceUnavailable` for `Platform::Windows`.
 
-use std::{
-	fs,
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-
-use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
-
-use crate::AirError;
-use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
-use crate::Result;
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Cleanup;
@@ -87,3 +67,23 @@ pub struct Struct {
 	/// Graceful shutdown flag
 	ShutdownRequested:Arc<AtomicBool>,
 }
+
+use std::{
+	fs,
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+
+use tokio::sync::Mutex;
+use sha2::{Digest, Sha256};
+
+use crate::AirError;
+use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
+use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
+use crate::Result;
+use crate::dev_log;

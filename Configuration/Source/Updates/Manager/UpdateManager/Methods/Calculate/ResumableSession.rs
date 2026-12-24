@@ -1,3 +1,19 @@
+impl Struct {
+	/// Return the first incomplete, non-cancelled download session whose URL
+	/// matches `download_url`.
+	pub(crate) fn ResumableSession(&self, download_url:&str) -> Option<DownloadSession> {
+		let mut Sessions:Vec<DownloadSession> = Vec::new();
+
+		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
+			Sessions.push(session.clone());
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		SelectResumableSession(Sessions.iter(), download_url).cloned()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -29,19 +45,3 @@ use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::SelectResumableSession::Fn as SelectResumableSession;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Return the first incomplete, non-cancelled download session whose URL
-	/// matches `download_url`.
-	pub(crate) fn ResumableSession(&self, download_url:&str) -> Option<DownloadSession> {
-		let mut Sessions:Vec<DownloadSession> = Vec::new();
-
-		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
-			Sessions.push(session.clone());
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		SelectResumableSession(Sessions.iter(), download_url).cloned()
-	}
-}

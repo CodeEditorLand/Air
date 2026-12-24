@@ -1,5 +1,3 @@
-use crate::*;
-use crate::Support::Cli::ValidateCommand::Fn as ValidateCommand;
 	/// Only a `Status` service filter is validated: empty and overlong names
 	/// are refused while other commands pass unchanged.
 	#[test]
@@ -44,3 +42,6 @@ use crate::Support::Cli::ValidateCommand::Fn as ValidateCommand;
 
 		assert!(ValidateCommand(&Metrics).is_ok());
 	}
+
+use crate::*;
+use crate::Support::Cli::ValidateCommand::Fn as ValidateCommand;

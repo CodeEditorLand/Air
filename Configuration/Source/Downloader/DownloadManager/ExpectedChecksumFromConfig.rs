@@ -1,3 +1,8 @@
+/// Helper to extract the expected checksum from a download configuration.
+pub fn Fn(config:&DownloadConfig) -> Option<&str> {
+	if config.checksum.is_empty() { None } else { Some(&config.checksum) }
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -25,8 +30,3 @@ use crate::Downloader::Type::DownloadStatistics::Struct as DownloadStatistics;
 use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
-
-/// Helper to extract the expected checksum from a download configuration.
-pub fn Fn(config:&DownloadConfig) -> Option<&str> {
-	if config.checksum.is_empty() { None } else { Some(&config.checksum) }
-}

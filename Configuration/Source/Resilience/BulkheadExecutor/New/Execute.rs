@@ -1,15 +1,3 @@
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU32, AtomicU64, Ordering},
-	},
-	time::Duration,
-};
-use crate::dev_log;
-use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
-use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
-use crate::Resilience::BulkheadExecutor::Struct;
-
 impl Struct {
 	/// Run `f` under the bulkhead's queue, permit and timeout rules.
 	///
@@ -119,3 +107,15 @@ impl Struct {
 		.await
 	}
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU32, AtomicU64, Ordering},
+	},
+	time::Duration,
+};
+use crate::dev_log;
+use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
+use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
+use crate::Resilience::BulkheadExecutor::Struct;

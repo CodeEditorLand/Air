@@ -1,5 +1,3 @@
-use serde_json::{Value as JSONValue, json};
-
 /// Generate the Draft-07 JSON Schema for `AirConfiguration`.
 ///
 /// The returned object describes `SchemaVersion`, `Profile` and every
@@ -181,3 +179,5 @@ pub fn Fn() -> JSONValue {
 		"type": "object"
 	})
 }
+
+use serde_json::{Value as JSONValue, json};

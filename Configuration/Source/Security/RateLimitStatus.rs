@@ -11,8 +11,6 @@
 //!   `RateLimiter::GetClientStatus` build it.
 //! - Values are truncated to `u32` from the bucket's `f64` fields.
 
-use serde::{Deserialize, Serialize};
-
 /// Rate limit status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -25,3 +23,5 @@ pub struct Struct {
 	/// Tokens added per second.
 	pub refill_rate:u32,
 }
+
+use serde::{Deserialize, Serialize};

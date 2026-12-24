@@ -1,23 +1,3 @@
-use std::{
-	path::Path,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU32, Ordering},
-	},
-};
-use futures::StreamExt;
-use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Scan::CheckDirectoryPermissions::Fn as CheckDirectoryPermissions;
-use crate::Indexing::Scan::ScanDirectory::Scan::MatchesPatterns::Fn as MatchesPatterns;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;
-use crate::Indexing::Scan::ScanDirectory::Verdict::Enum as Verdict;
-
 /// Walk a directory and return the files that pass the size, pattern and
 /// readability checks together with the scan counters.
 ///
@@ -246,3 +226,23 @@ pub async fn Fn(
 		ScanDirectoryResult { errors, files_found, files_skipped, total_size },
 	))
 }
+
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use futures::StreamExt;
+use tokio::sync::Semaphore;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Scan::ScanDirectory::Scan::CheckDirectoryPermissions::Fn as CheckDirectoryPermissions;
+use crate::Indexing::Scan::ScanDirectory::Scan::MatchesPatterns::Fn as MatchesPatterns;
+use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;
+use crate::Indexing::Scan::ScanDirectory::Verdict::Enum as Verdict;

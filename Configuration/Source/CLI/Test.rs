@@ -26,13 +26,6 @@
 
 #[cfg(test)]
 mod Test {
-	use clap::Parser;
-
-	use crate::CLI::CommandTypes::Command::Enum as Command;
-use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
-use crate::CLI::Root;
-use crate::CLI::Run::Fn as Run;
-use crate::CLI::Run::Outcome::Enum as Outcome;
 
 	/// Parses `Air Status --Verbose` and asserts the flags and absent service.
 	#[test]
@@ -122,4 +115,12 @@ use crate::CLI::Run::Outcome::Enum as Outcome;
 			"a lowercase verb must not parse"
 		);
 	}
+
+	use clap::Parser;
+
+	use crate::CLI::CommandTypes::Command::Enum as Command;
+use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
+use crate::CLI::Root;
+use crate::CLI::Run::Fn as Run;
+use crate::CLI::Run::Outcome::Enum as Outcome;
 }

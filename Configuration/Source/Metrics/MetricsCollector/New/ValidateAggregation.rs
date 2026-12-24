@@ -1,14 +1,3 @@
-use std::sync::{
-	Arc,
-	atomic::{AtomicI64, AtomicU64, Ordering},
-};
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
-use crate::Metrics::MetricsCollector::Struct;
-
 impl Struct {
 	/// Lock the aggregator and run its validator, mapping its error to
 	/// `AirError::Internal`; a poisoned lock is logged and returns `Ok(())`.
@@ -35,3 +24,14 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicI64, AtomicU64, Ordering},
+};
+use crate::AirError;
+use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
+use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
+use crate::Result;
+use crate::dev_log;
+use crate::Metrics::MetricsCollector::Struct;

@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
-
 /// Find regex matches in content
 pub fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 	let mut matches = Vec::new();
@@ -30,3 +21,12 @@ pub fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 
 	matches
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;

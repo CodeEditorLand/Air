@@ -1,8 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
-
 impl Struct {
 	/// Get a span by ID.
 	///
@@ -15,3 +10,8 @@ impl Struct {
 		)
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceSpan::Struct as TraceSpan;

@@ -37,6 +37,15 @@
 //! - `FindWholeWordMatch` uses byte offsets as character indices, so non-ASCII
 //!   lines can misplace boundaries or panic on a non-char-boundary slice.
 
+#[path = "QueryIndex/Max.rs"]
+pub mod Max;
+
+#[path = "QueryIndex/Query.rs"]
+pub mod Query;
+
+#[path = "QueryIndex/Find.rs"]
+pub mod Find;
+
 use std::path::PathBuf;
 
 use regex::Regex;
@@ -46,12 +55,3 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "QueryIndex/Max.rs"]
-pub mod Max;
-
-#[path = "QueryIndex/Query.rs"]
-pub mod Query;
-
-#[path = "QueryIndex/Find.rs"]
-pub mod Find;

@@ -1,7 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-use crate::Downloader::Type::DownloadState::Enum as DownloadState;
-
 /// Live status snapshot for one active download.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -51,3 +47,7 @@ pub struct Struct {
 	/// Checksum computed from the downloaded file, if any.
 	pub ActualChecksum:Option<String>,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};
+use crate::Downloader::Type::DownloadState::Enum as DownloadState;

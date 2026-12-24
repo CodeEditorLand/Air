@@ -1,9 +1,3 @@
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Add multiple attributes to a span after sanitizing them.
 	///
@@ -32,3 +26,9 @@ impl Struct {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct;

@@ -1,8 +1,3 @@
-use sha2::{Digest, Sha256};
-
-use crate::Result;
-use super::super::Contract::FileIndex::Struct as FileIndex;
-
 /// Hash the file count, content-index length, symbol-index length and
 /// `last_updated` timestamp with SHA-256, returning lowercase hex.
 ///
@@ -26,3 +21,8 @@ pub fn Fn(index:&FileIndex) -> Result<String> {
 	// `LowerHex` impl; `hex::encode` is the 1:1 replacement.
 	Ok(hex::encode(hasher.finalize()))
 }
+
+use sha2::{Digest, Sha256};
+
+use crate::Result;
+use super::super::Contract::FileIndex::Struct as FileIndex;

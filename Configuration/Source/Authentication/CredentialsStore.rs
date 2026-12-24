@@ -13,13 +13,6 @@
 //!   `AuthenticationService`.
 //! - Does not reject an empty owner key or validate the stored records.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Authentication::AuthSession;
-use crate::Authentication::AuthSession::Credentials;
-
 /// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +22,10 @@ pub struct Struct {
 	/// Path the credentials store is persisted to.
 	pub FilePath:String,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Authentication::AuthSession;
+use crate::Authentication::AuthSession::Credentials;

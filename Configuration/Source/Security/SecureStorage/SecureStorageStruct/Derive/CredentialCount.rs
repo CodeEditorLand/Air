@@ -1,3 +1,18 @@
+impl Struct {
+	/// Return the number of stored credentials.
+	pub async fn CredentialCount(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.credentials.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
+}
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -20,18 +35,3 @@ use crate::Security::SecurityEvent::Struct as SecurityEvent;
 use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 use crate::Security::SecureStorage::SecureStorageStruct::Struct;
-
-impl Struct {
-	/// Return the number of stored credentials.
-	pub async fn CredentialCount(&self) -> usize {
-		let mut Count = 0usize;
-
-		let _ = self.credentials.scan::<String, ()>(.., |_, _| {
-			Count += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Count
-	}
-}

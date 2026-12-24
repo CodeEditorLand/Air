@@ -1,13 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use futures::StreamExt;
-use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-
 /// Remove a missing file, skip an unchanged one, or re-scan and replace a
 /// changed one.
 ///
@@ -77,10 +67,6 @@ pub async fn Fn(
 		return Ok(index.files.get(file_path).cloned());
 	}
 
-	// Scan the file
-	use crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn as IndexFileInternal;
-use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata;
-
 	let (metadata, symbols) = IndexFileInternal(file_path, config, &[]).await?;
 
 	// Update the index
@@ -104,5 +90,19 @@ use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateI
 		metadata.symbol_count
 	);
 
+	// Scan the file
+	use crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn as IndexFileInternal;
+use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata;
+
 	Ok(Some(metadata))
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use futures::StreamExt;
+use tokio::{sync::Semaphore, time::Instant};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;

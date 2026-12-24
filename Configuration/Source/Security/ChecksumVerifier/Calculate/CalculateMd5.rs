@@ -1,10 +1,3 @@
-use std::path::Path;
-use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
-use crate::AirError;
-use crate::Result;
-use crate::Security::ChecksumVerifier::Struct;
-
 impl Struct {
 	/// Calculate the legacy MD5 hex digest of a file.
 	///
@@ -20,3 +13,10 @@ impl Struct {
 		))
 	}
 }
+
+use std::path::Path;
+use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
+use crate::AirError;
+use crate::Result;
+use crate::Security::ChecksumVerifier::Struct;

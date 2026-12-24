@@ -16,10 +16,6 @@
 //! - `ProgressCallback` is declared but the current manager registers and
 //!   invokes no callbacks.
 
-use std::{path::PathBuf, sync::Arc, time::Duration};
-
-use serde::{Deserialize, Serialize};
-
 pub mod DownloadState;
 
 pub mod DownloadPriority;
@@ -35,3 +31,7 @@ pub mod DownloadStatistics;
 pub mod ProgressCallback;
 
 pub mod DownloadConfig;
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+
+use serde::{Deserialize, Serialize};

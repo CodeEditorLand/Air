@@ -1,3 +1,10 @@
+impl Struct {
+	/// Clone the current reload statistics.
+	pub async fn GetStats(&self) -> ReloadStats {
+		self.stats.read().await.clone()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -26,10 +33,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ReloadStats::Struct as ReloadStats;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Clone the current reload statistics.
-	pub async fn GetStats(&self) -> ReloadStats {
-		self.stats.read().await.clone()
-	}
-}

@@ -1,6 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use anyhow::Result;
-
 /// Returns the Mist DNS port (`Mist::Function::Port::Fn()`) with the
 /// `MistDNS` feature,
 /// otherwise `0`.
@@ -15,3 +12,6 @@ pub fn Fn() -> u16 {
 		0
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+use anyhow::Result;

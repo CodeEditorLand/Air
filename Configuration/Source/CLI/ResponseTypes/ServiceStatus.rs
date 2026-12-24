@@ -11,11 +11,6 @@
 //!
 //! - Nothing at this level: data struct; the daemon owns service status.
 
-use serde::{Deserialize, Serialize};
-
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
-
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +29,8 @@ pub struct Struct {
 	/// Last error message, when present.
 	pub error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
+use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;

@@ -1,4 +1,3 @@
-use LibraryAir::dev_log;
 /// Logs a checkpoint message at lifecycle level with context tracking
 macro_rules! Trace {
 
@@ -7,3 +6,5 @@ macro_rules! Trace {
         dev_log!("lifecycle", $($arg)*);
     }};
 }
+
+use LibraryAir::dev_log;

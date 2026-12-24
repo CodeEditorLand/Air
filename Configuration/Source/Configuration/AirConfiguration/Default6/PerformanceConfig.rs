@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -27,3 +25,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default6::DefaultPerfTaskInterval::Fn")]
 	pub BackgroundTaskIntervalSecs:u64,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,13 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-
 /// Error classification for adaptive retry policies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -26,3 +16,13 @@ pub enum Enum {
 	/// Unrecognised error pattern.
 	Unknown,
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;

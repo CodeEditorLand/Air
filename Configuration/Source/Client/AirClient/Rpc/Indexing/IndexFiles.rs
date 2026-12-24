@@ -16,14 +16,6 @@
 //!   `exclude_patterns` and `max_depth`, so no exclusion or recursion bound is
 //!   guaranteed by this call.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::IndexInfo;
-use crate::Vine::Generated::air::IndexRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Indexes files in a directory.
 	///
@@ -121,3 +113,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::IndexInfo;
+use crate::Vine::Generated::air::IndexRequest;
+use crate::dev_log;

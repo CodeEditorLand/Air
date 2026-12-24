@@ -1,6 +1,3 @@
-#[cfg(unix)]
-use std::os::unix::fs::PermissionsExt;
-
 /// Return the nine owner/group/other `rwx` permission characters for the
 /// file on Unix.
 #[cfg(unix)]
@@ -40,3 +37,6 @@ pub fn Fn(metadata:&std::fs::Metadata) -> String {
 pub fn Fn(_metadata:&std::fs::Metadata) -> String {
 	"--------".to_string()
 }
+
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;

@@ -22,6 +22,12 @@
 //!   emitter.
 //! - Handlers cannot be removed once registered.
 
+pub mod PluginEvent;
+
+pub mod PluginEventHandler;
+
+pub mod PluginEventBus;
+
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -30,9 +36,3 @@ use tokio::sync::RwLock;
 
 use crate::Result;
 use crate::dev_log;
-
-pub mod PluginEvent;
-
-pub mod PluginEventHandler;
-
-pub mod PluginEventBus;

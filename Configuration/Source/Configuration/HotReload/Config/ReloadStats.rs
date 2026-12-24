@@ -1,3 +1,28 @@
+/// Reload statistics for monitoring.
+#[derive(Debug, Clone, Default)]
+pub struct Struct {
+	/// Every `Reload` call, including retries inside one call.
+	pub(crate) total_attempts:u64,
+
+	/// Reloads that succeeded.
+	pub(crate) successful_reloads:u64,
+
+	/// Reloads that exhausted their retries.
+	pub(crate) failed_reloads:u64,
+
+	/// Validator rejections.
+	pub(crate) validation_errors:u64,
+
+	/// Read or parse failures.
+	pub(crate) parse_errors:u64,
+
+	/// Rollbacks performed.
+	pub(crate) rollback_attempts:u64,
+
+	/// Last error message recorded.
+	pub(crate) last_error:Option<String>,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,28 +49,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-/// Reload statistics for monitoring.
-#[derive(Debug, Clone, Default)]
-pub struct Struct {
-	/// Every `Reload` call, including retries inside one call.
-	pub(crate) total_attempts:u64,
-
-	/// Reloads that succeeded.
-	pub(crate) successful_reloads:u64,
-
-	/// Reloads that exhausted their retries.
-	pub(crate) failed_reloads:u64,
-
-	/// Validator rejections.
-	pub(crate) validation_errors:u64,
-
-	/// Read or parse failures.
-	pub(crate) parse_errors:u64,
-
-	/// Rollbacks performed.
-	pub(crate) rollback_attempts:u64,
-
-	/// Last error message recorded.
-	pub(crate) last_error:Option<String>,
-}

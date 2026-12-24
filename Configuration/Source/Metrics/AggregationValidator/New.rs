@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Metrics::AggregationValidator::Struct;
-
 impl Struct {
 	/// Create a validator whose window is `validation_window_secs` seconds
 	/// and whose `last_timestamp` is now.
@@ -13,3 +9,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Metrics::AggregationValidator::Struct;

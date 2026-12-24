@@ -13,14 +13,6 @@
 //! - `FileInfoResponse.error` is surfaced as `AirError::Network`; no other
 //!   field is validated.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::ExtendedFileInfo;
-use crate::Vine::Generated::air::FileInfoRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Gets extended file information for `path`.
 	///
@@ -96,3 +88,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::ExtendedFileInfo;
+use crate::Vine::Generated::air::FileInfoRequest;
+use crate::dev_log;

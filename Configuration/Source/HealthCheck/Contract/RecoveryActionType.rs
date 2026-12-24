@@ -12,8 +12,6 @@
 //! - Names the remedy only; `HealthCheckManager::PerformRecoveryAction` does
 //!   not read this enum and dispatches by service name instead.
 
-use serde::{Deserialize, Serialize};
-
 /// Recovery action types.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -32,3 +30,5 @@ pub enum Enum {
 	/// Escalate to higher level.
 	Escalate,
 }
+
+use serde::{Deserialize, Serialize};

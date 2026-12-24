@@ -1,4 +1,3 @@
-use crate::*;
 /// Map a wildcard bind address to loopback for client connections; every other
 /// address is returned trimmed and unchanged.
 pub(crate) fn Fn(Address:&str) -> String {
@@ -12,3 +11,5 @@ pub(crate) fn Fn(Address:&str) -> String {
 		Address.to_string()
 	}
 }
+
+use crate::*;

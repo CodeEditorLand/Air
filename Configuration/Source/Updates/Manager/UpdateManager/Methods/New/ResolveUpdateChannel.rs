@@ -1,3 +1,17 @@
+impl Struct {
+	/// Map a configured `Updates.Channel` name onto the update channel enum;
+	/// unknown names fall back to `Stable`.
+	pub(crate) fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
+		if Channel == "insiders" {
+			UpdateChannel::Insiders
+		} else if Channel == "preview" {
+			UpdateChannel::Preview
+		} else {
+			UpdateChannel::Stable
+		}
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,17 +42,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Map a configured `Updates.Channel` name onto the update channel enum;
-	/// unknown names fall back to `Stable`.
-	pub(crate) fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
-		if Channel == "insiders" {
-			UpdateChannel::Insiders
-		} else if Channel == "preview" {
-			UpdateChannel::Preview
-		} else {
-			UpdateChannel::Stable
-		}
-	}
-}

@@ -25,11 +25,6 @@
 //!   validate id length or hex encoding.
 //! - `CreatePropagationContext` is `async` but performs no asynchronous work.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-
 #[path = "PropagationContext/PropagationContext.rs"]
 pub mod PropagationContext;
 
@@ -44,3 +39,8 @@ pub mod CreatePropagationContext;
 
 #[path = "PropagationContext/CreateTraceContextHeader.rs"]
 pub mod CreateTraceContextHeader;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;

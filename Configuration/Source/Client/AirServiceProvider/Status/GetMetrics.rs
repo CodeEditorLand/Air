@@ -13,11 +13,6 @@
 //! - Forwards the client's key mapping, which reads keys the daemon does not
 //!   emit; see `AirClient::GetMetrics`.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::AirMetrics;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Fetches daemon metrics. `metric_type` of `None` requests all
 	/// counters; the daemon recognizes `""`, `"performance"` and `"requests"`.
@@ -41,3 +36,8 @@ impl AirServiceProvider {
 		self.client.GetMetrics(RequestID, metric_type).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::AirMetrics;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

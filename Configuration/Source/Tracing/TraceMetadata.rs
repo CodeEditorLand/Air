@@ -14,10 +14,6 @@
 //! - Does not validate that ids are non-empty or that `end_time` follows
 //!   `start_time`; `TraceGenerator::GetTraceMetadata` derives the values.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Tracing::TraceStatus::Enum as TraceStatus;
-
 /// Distributed trace metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -45,3 +41,7 @@ pub struct Struct {
 	/// Aggregate trace status derived from its spans.
 	pub status:TraceStatus,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Tracing::TraceStatus::Enum as TraceStatus;

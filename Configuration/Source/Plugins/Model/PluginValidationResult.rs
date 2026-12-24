@@ -11,8 +11,6 @@
 //!   that produce it.
 //! - No `Display` or error conversion; callers match the variant.
 
-use serde::{Deserialize, Serialize};
-
 /// Plugin validation outcome.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -25,3 +23,5 @@ pub enum Enum {
 	/// Plugin passed with a warning.
 	Warning(String),
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,10 +1,3 @@
-use std::sync::Arc;
-use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use crate::Result;
-use crate::dev_log;
-
 /// Events published through the bus during the plugin lifecycle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -29,3 +22,10 @@ pub enum Enum {
 	/// A plugin's configuration changed (`old`, `new`).
 	ConfigChanged { old:serde_json::Value, new:serde_json::Value },
 }
+
+use std::sync::Arc;
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use crate::Result;
+use crate::dev_log;

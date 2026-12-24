@@ -1,4 +1,3 @@
-use crate::*;
 /// Whether a log line passes the optional filter and service substrings.
 pub(crate) fn Fn(
 	Line:&str,
@@ -23,3 +22,5 @@ pub(crate) fn Fn(
 
 	true
 }
+
+use crate::*;

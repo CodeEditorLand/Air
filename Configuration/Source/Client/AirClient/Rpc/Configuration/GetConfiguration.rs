@@ -13,15 +13,6 @@
 //! - Returns raw string entries; it does not parse, validate or resolve
 //!   defaults, and does not interpret section names.
 
-use std::collections::HashMap;
-
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::ConfigurationRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Reads a configuration section from the daemon.
 	///
@@ -86,3 +77,12 @@ impl AirClient {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::ConfigurationRequest;
+use crate::dev_log;

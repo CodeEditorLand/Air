@@ -12,8 +12,6 @@
 //! - No validation: empty allowlists and empty `Custom` strings are accepted as
 //!   written.
 
-use serde::{Deserialize, Serialize};
-
 /// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub enum Enum {
@@ -34,3 +32,5 @@ pub enum Enum {
 	/// Custom permission named by the wrapped string.
 	Custom(String),
 }
+
+use serde::{Deserialize, Serialize};

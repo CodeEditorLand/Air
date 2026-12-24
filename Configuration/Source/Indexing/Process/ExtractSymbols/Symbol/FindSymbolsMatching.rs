@@ -1,10 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
-use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Result;
-
 /// Return symbols matching an optional case-insensitive name substring,
 /// kind and inclusive line range.
 pub fn Fn<'a>(
@@ -55,3 +48,10 @@ pub fn Fn<'a>(
 		})
 		.collect()
 }
+
+use std::path::PathBuf;
+use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
+use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+use crate::Result;

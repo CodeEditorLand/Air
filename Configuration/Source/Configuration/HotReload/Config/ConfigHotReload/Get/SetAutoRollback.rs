@@ -1,3 +1,16 @@
+impl Struct {
+	/// Set whether a failed reload attempts `Rollback`.
+	pub async fn SetAutoRollback(&self, enabled:bool) {
+		self.auto_rollback_enabled.store(enabled, Ordering::Release);
+
+		dev_log!(
+			"config",
+			"[HotReload] Auto-rollback {}",
+			if enabled { "enabled" } else { "disabled" }
+		);
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,16 +38,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Set whether a failed reload attempts `Rollback`.
-	pub async fn SetAutoRollback(&self, enabled:bool) {
-		self.auto_rollback_enabled.store(enabled, Ordering::Release);
-
-		dev_log!(
-			"config",
-			"[HotReload] Auto-rollback {}",
-			if enabled { "enabled" } else { "disabled" }
-		);
-	}
-}

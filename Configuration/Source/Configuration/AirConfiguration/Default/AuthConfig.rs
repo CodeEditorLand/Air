@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -26,3 +24,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default2::DefaultAuthMaxSessions::Fn")]
 	pub MaxSessions:u32,
 }
+
+use serde::{Deserialize, Serialize};

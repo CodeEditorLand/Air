@@ -1,3 +1,11 @@
+/// Drop the retained file-writer guard, flushing pending non-blocking log
+/// lines. Safe to call when no file writer is active.
+pub fn Fn() {
+	let Guard = FileWriterGuard.lock().ok().and_then(|mut Slot| Slot.take());
+
+	drop(Guard);
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,11 +28,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::FileWriterGuard::Const as FileWriterGuard;
-
-/// Drop the retained file-writer guard, flushing pending non-blocking log
-/// lines. Safe to call when no file writer is active.
-pub fn Fn() {
-	let Guard = FileWriterGuard.lock().ok().and_then(|mut Slot| Slot.take());
-
-	drop(Guard);
-}

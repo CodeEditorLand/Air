@@ -11,12 +11,6 @@
 //!
 //! - Nothing at this level: data struct; the daemon owns status reporting.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;
-
 /// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +29,9 @@ pub struct Struct {
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;

@@ -21,8 +21,6 @@
 //! - `GenerateSchema` is hand-maintained; it is not derived from the structs,
 //!   so a new field must be added here by hand.
 
-use serde_json::{Value as JSONValue, json};
-
 pub mod GenerateSchema;
 
 pub mod Validate;
@@ -30,3 +28,5 @@ pub mod Validate;
 pub mod ValidateInto;
 
 pub mod TypeMatches;
+
+use serde_json::{Value as JSONValue, json};

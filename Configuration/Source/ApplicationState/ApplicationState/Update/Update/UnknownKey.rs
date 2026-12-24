@@ -1,3 +1,13 @@
+impl Struct {
+	/// Build the error for a key the section does not define.
+	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
+		AirError::Configuration(format!(
+			"Unknown configuration key '{}' for section '{}'",
+			Key, Section
+		))
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,13 +27,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Build the error for a key the section does not define.
-	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
-		AirError::Configuration(format!(
-			"Unknown configuration key '{}' for section '{}'",
-			Key, Section
-		))
-	}
-}

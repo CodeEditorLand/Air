@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Logging::SensitiveDataConfig::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -12,3 +9,6 @@ impl Default for Struct {
 		}
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Logging::SensitiveDataConfig::Struct;

@@ -1,3 +1,8 @@
+impl Struct {
+	/// Append `path` to the discovery paths.
+	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -15,8 +20,3 @@ use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginLoader::PluginLoader::Struct;
-
-impl Struct {
-	/// Append `path` to the discovery paths.
-	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
-}

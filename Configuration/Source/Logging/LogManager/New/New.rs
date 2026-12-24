@@ -1,18 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogManager::Struct;
-
 impl Struct {
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
@@ -35,3 +20,18 @@ impl Struct {
 		})
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use crate::AirError;
+use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::LogManager::Struct;

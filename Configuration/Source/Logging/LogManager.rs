@@ -42,21 +42,6 @@
 //!   rotation setting is therefore startup-only and needs a daemon restart
 //!   (Air's `Binary` owns the reload decision and logs that limit).
 
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Rotate;
@@ -74,3 +59,18 @@ pub struct Struct {
 	/// Bytes written to the current file, shared atomically.
 	CurrentSize:Arc<AtomicU64>,
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use crate::AirError;
+use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use crate::Result;
+use crate::dev_log;

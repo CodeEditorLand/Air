@@ -1,3 +1,10 @@
+impl Struct {
+	/// Subscribe to configuration change notifications.
+	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {
+		self.change_sender.subscribe()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -26,10 +33,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Subscribe to configuration change notifications.
-	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {
-		self.change_sender.subscribe()
-	}
-}

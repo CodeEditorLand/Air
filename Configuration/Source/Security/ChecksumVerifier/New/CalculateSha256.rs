@@ -1,10 +1,3 @@
-use std::path::Path;
-use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
-use crate::AirError;
-use crate::Result;
-use crate::Security::ChecksumVerifier::Struct;
-
 impl Struct {
 	/// Calculate the lowercase SHA-256 hex digest of a file.
 	///
@@ -27,3 +20,10 @@ impl Struct {
 		Ok(checksum)
 	}
 }
+
+use std::path::Path;
+use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
+use crate::AirError;
+use crate::Result;
+use crate::Security::ChecksumVerifier::Struct;

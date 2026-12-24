@@ -13,12 +13,6 @@
 //!
 //! - Nothing at this level: data struct; the daemon owns sampling.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;
-
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -52,3 +46,9 @@ pub struct Struct {
 	/// Per-service metrics keyed by service name.
 	pub service_metrics:HashMap<String, ServiceMetrics>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;

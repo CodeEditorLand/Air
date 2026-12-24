@@ -14,15 +14,6 @@
 //! - Keys not in `<Updates>` are left to the daemon's merge; this call does not
 //!   validate keys or values before sending.
 
-use std::collections::HashMap;
-
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::UpdateConfigurationRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Updates configuration for the given section.
 	///
@@ -100,3 +91,12 @@ impl AirClient {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::UpdateConfigurationRequest;
+use crate::dev_log;

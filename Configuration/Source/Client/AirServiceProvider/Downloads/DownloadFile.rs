@@ -13,13 +13,6 @@
 //! - Always sends an empty header map; an empty `<Checksum>` skips
 //!   verification, and the checksum is not checked locally.
 
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Client::AirClient::Dto::FileInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Downloads `url` to `destination_path`. The optional `checksum`
 	/// is forwarded for server-side verification; an empty string
@@ -56,3 +49,10 @@ impl AirServiceProvider {
 			.await
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::FileInfo;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

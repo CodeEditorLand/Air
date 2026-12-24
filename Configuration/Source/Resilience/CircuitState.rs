@@ -10,8 +10,6 @@
 //! - Nothing at this level: declaration file; `CircuitBreaker` owns
 //!   transitions.
 
-use serde::{Deserialize, Serialize};
-
 /// Circuit breaker states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -24,3 +22,5 @@ pub enum Enum {
 	/// Circuit is half-open (testing recovery).
 	HalfOpen,
 }
+
+use serde::{Deserialize, Serialize};

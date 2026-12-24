@@ -23,8 +23,6 @@
 //!   seccomp/cgroups, `sandbox-exec`) is wired into
 //!   `PluginLoader::LoadedPlugin::Spawn`.
 
-use serde::{Deserialize, Serialize};
-
 pub mod ImplDefault;
 
 /// Sandbox configuration for a plugin; the host, not this struct, enforces it.
@@ -51,3 +49,5 @@ pub struct Struct {
 	/// Timeout in seconds; default `Some(30)`.
 	pub TimeoutSecs:Option<u64>,
 }
+
+use serde::{Deserialize, Serialize};

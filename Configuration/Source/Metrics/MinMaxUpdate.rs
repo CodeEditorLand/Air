@@ -16,8 +16,6 @@
 //! - A reader loading `Min` and `Max` separately can observe values from
 //!   different instants.
 
-use std::sync::atomic::{AtomicU64, Ordering};
-
 /// Lower `MinMetric` to `Value` when it is below, and raise `MaxMetric` to
 /// `Value` when it is above, using independent `Relaxed` CAS retry loops.
 pub(crate) fn MinMaxUpdate(
@@ -57,3 +55,5 @@ pub(crate) fn MinMaxUpdate(
 		}
 	}
 }
+
+use std::sync::atomic::{AtomicU64, Ordering};

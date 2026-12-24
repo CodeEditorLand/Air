@@ -1,3 +1,18 @@
+#[async_trait]
+impl PluginHooks for Struct {
+	async fn OnLoad(&self) -> Result<()> {
+		// Loading a native-executable plugin starts it; a manifest-only plugin
+		// refuses here instead of pretending it loaded.
+		self.Spawn().await
+	}
+
+	async fn OnStart(&self) -> Result<()> { self.Spawn().await }
+
+	async fn OnStop(&self) -> Result<()> { self.Stop().await }
+
+	async fn OnUnload(&self) -> Result<()> { self.Stop().await }
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -16,18 +31,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginLoader::LoadedPlugin::Struct as LoadedPlugin;
 use crate::Plugins::Runtime::PluginLoader::LoadedPlugin::Struct;
-
-#[async_trait]
-impl PluginHooks for Struct {
-	async fn OnLoad(&self) -> Result<()> {
-		// Loading a native-executable plugin starts it; a manifest-only plugin
-		// refuses here instead of pretending it loaded.
-		self.Spawn().await
-	}
-
-	async fn OnStart(&self) -> Result<()> { self.Spawn().await }
-
-	async fn OnStop(&self) -> Result<()> { self.Stop().await }
-
-	async fn OnUnload(&self) -> Result<()> { self.Stop().await }
-}

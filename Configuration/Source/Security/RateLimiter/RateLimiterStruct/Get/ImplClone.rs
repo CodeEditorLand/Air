@@ -1,11 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use bbtree::BBTreeMap;
-use crate::Result;
-use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
-use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
-use crate::Security::TokenBucket::Struct as TokenBucket;
-use crate::Security::RateLimiter::RateLimiterStruct::Struct;
-
 impl Clone for Struct {
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
@@ -20,3 +12,11 @@ impl Clone for Struct {
 		}
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+use bbtree::BBTreeMap;
+use crate::Result;
+use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
+use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
+use crate::Security::TokenBucket::Struct as TokenBucket;
+use crate::Security::RateLimiter::RateLimiterStruct::Struct;

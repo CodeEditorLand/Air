@@ -1,5 +1,3 @@
-use crate::*;
-use crate::Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress;
 /// Connect to the running daemon's Vine gRPC endpoint through the Air
 /// client facade, with a 5 s connection timeout. The address comes from
 /// `ResolveDaemonAddress` so a daemon started with `--Bind` or a configured
@@ -29,3 +27,6 @@ pub(crate) async fn Fn() -> Result<AirServiceProvider, String> {
 		},
 	}
 }
+
+use crate::*;
+use crate::Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress;

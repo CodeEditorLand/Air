@@ -1,3 +1,13 @@
+/// Chunked download result; currently unused.
+#[derive(Debug)]
+struct Struct {
+	/// Chunks that were downloaded.
+	chunks:Vec<ChunkInfo>,
+
+	/// Total size of the reassembled file.
+	total_size:u64,
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,13 +36,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::ChunkInfo::Struct as ChunkInfo;
-
-/// Chunked download result; currently unused.
-#[derive(Debug)]
-struct Struct {
-	/// Chunks that were downloaded.
-	chunks:Vec<ChunkInfo>,
-
-	/// Total size of the reassembled file.
-	total_size:u64,
-}

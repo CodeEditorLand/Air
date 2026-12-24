@@ -1,6 +1,3 @@
-use Vine::Error::VineError::Enum as VineError;
-use crate::Vine::Error::AirCompat::Struct;
-
 impl Struct {
 	/// Builds [`VineError::RPCError`] tagged with a `serialization:`
 	/// prefix. Use [`VineError::SerializationError`] directly when
@@ -9,3 +6,6 @@ impl Struct {
 		VineError::RPCError(format!("serialization: {}", Message.into()))
 	}
 }
+
+use Vine::Error::VineError::Enum as VineError;
+use crate::Vine::Error::AirCompat::Struct;

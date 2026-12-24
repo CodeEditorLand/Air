@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -41,3 +37,7 @@ pub struct Struct {
 	/// Number of symbols extracted.
 	pub symbol_count:u32,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};

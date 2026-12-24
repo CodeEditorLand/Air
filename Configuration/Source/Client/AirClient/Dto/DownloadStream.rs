@@ -16,11 +16,6 @@
 //!
 //! - Does not retry or resume a failed stream; each `next` awaits one message.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::DownloadStreamChunk;
-use crate::Vine::Generated::air::DownloadStreamResponse;
-use crate::dev_log;
-
 #[path = "DownloadStream/New.rs"]
 pub mod New;
 
@@ -31,3 +26,8 @@ pub mod Next;
 pub struct Struct {
 	inner:tonic::codec::Streaming<DownloadStreamResponse>,
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::DownloadStreamChunk;
+use crate::Vine::Generated::air::DownloadStreamResponse;
+use crate::dev_log;

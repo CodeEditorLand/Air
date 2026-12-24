@@ -1,20 +1,3 @@
-use std::{
-	path::Path,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU32, Ordering},
-	},
-};
-use futures::StreamExt;
-use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Matches::DirectoryStatistics::Struct as DirectoryStatistics;
-
 /// Walk a directory and count files, directories, hidden entries and total
 /// bytes without reading file contents.
 ///
@@ -111,3 +94,20 @@ pub async fn Fn(
 		total_size,
 	})
 }
+
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use futures::StreamExt;
+use tokio::sync::Semaphore;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Scan::ScanDirectory::Matches::DirectoryStatistics::Struct as DirectoryStatistics;

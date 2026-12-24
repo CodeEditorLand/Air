@@ -1,3 +1,15 @@
+impl Struct {
+	/// Store the configured log level; an empty or whitespace-only value
+	/// clears it so `Initialize` falls back to the environment filter.
+	pub fn WithLevel(mut self, log_level:Option<String>) -> Self {
+		self.log_level = log_level
+			.map(|Level| Level.trim().to_string())
+			.filter(|Level| !Level.is_empty());
+
+		self
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,15 +32,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
-
-impl Struct {
-	/// Store the configured log level; an empty or whitespace-only value
-	/// clears it so `Initialize` falls back to the environment filter.
-	pub fn WithLevel(mut self, log_level:Option<String>) -> Self {
-		self.log_level = log_level
-			.map(|Level| Level.trim().to_string())
-			.filter(|Level| !Level.is_empty());
-
-		self
-	}
-}

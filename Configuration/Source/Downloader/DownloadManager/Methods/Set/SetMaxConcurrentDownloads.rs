@@ -1,3 +1,17 @@
+impl Struct {
+	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
+	/// The log reports the unclamped value.
+	pub async fn SetMaxConcurrentDownloads(&mut self, max:usize) {
+		self.ConcurrentLimiter = Arc::new(Semaphore::new(max.max(1).min(20)));
+
+		dev_log!(
+			"update",
+			"[DownloadManager] Max concurrent downloads set to {}",
+			max
+		);
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,17 +40,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
-	/// The log reports the unclamped value.
-	pub async fn SetMaxConcurrentDownloads(&mut self, max:usize) {
-		self.ConcurrentLimiter = Arc::new(Semaphore::new(max.max(1).min(20)));
-
-		dev_log!(
-			"update",
-			"[DownloadManager] Max concurrent downloads set to {}",
-			max
-		);
-	}
-}

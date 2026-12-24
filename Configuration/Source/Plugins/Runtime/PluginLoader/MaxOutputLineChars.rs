@@ -1,3 +1,6 @@
+/// Maximum characters retained from one captured output line.
+pub const Const:usize = 4096;
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -14,6 +17,3 @@ use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
 use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
-
-/// Maximum characters retained from one captured output line.
-pub const Const:usize = 4096;

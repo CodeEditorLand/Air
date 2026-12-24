@@ -12,12 +12,6 @@
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   verification and installation.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
-
 /// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -66,3 +60,9 @@ pub struct Struct {
 	/// Platform-specific metadata.
 	pub platform_metadata:Option<PlatformMetadata>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;

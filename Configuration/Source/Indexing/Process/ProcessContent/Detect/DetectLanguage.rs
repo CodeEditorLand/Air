@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Return a language name from the file extension, or from the shebang when
 /// the path has no extension.
 pub fn Fn(file_path:&PathBuf) -> Option<String> {
@@ -184,3 +181,6 @@ pub fn Fn(file_path:&PathBuf) -> Option<String> {
 
 	None
 }
+
+use std::path::PathBuf;
+use crate::Result;

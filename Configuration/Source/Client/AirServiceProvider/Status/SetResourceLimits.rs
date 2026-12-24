@@ -14,10 +14,6 @@
 //! - Daemon-side enforcement is advisory; OS-level cgroups still bound the
 //!   process.
 
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Sets memory / CPU / disk caps on the daemon.
 	///
@@ -56,3 +52,7 @@ impl AirServiceProvider {
 			.await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

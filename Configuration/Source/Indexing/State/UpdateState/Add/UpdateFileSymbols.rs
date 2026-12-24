@@ -1,11 +1,3 @@
-use std::path::PathBuf;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolLocation::Struct as SymbolLocation;
-use crate::Result;
-
 /// Replace a file's symbols, removing its old locations from `symbol_index`
 /// by the names recorded in `file_symbols`, then appending the new ones.
 ///
@@ -61,3 +53,11 @@ pub fn Fn(
 
 	Ok(())
 }
+
+use std::path::PathBuf;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolLocation::Struct as SymbolLocation;
+use crate::Result;

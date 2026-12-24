@@ -1,3 +1,10 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the indexing section when `Enabled`: index directory
+/// non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
+/// `[1, 1024]` and `UpdateIntervalMinutes` in `[1, 1440]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,10 +31,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the indexing section when `Enabled`: index directory
-/// non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
-/// `[1, 1024]` and `UpdateIntervalMinutes` in `[1, 1440]`.
-pub struct Struct;

@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default4::DefaultDownloadCacheDir::Fn")]
 	pub CacheDirectory:String,
 }
+
+use serde::{Deserialize, Serialize};

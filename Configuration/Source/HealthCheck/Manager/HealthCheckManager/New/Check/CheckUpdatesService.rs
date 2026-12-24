@@ -1,3 +1,12 @@
+impl Struct {
+	/// Probe the updates service through its recorded application state.
+	pub(super) async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
+		dev_log!("lifecycle", "[HealthCheck] Checking updates service health");
+
+		self.ProbeServiceStatus("updates", "Updates").await
+	}
+}
+
 use std::sync::{Arc, OnceLock};
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
@@ -15,12 +24,3 @@ use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 use crate::HealthCheck::Record::RecoveryAction::Struct as RecoveryAction;
 use crate::HealthCheck::Record::ServiceHealth::Struct as ServiceHealth;
 use crate::HealthCheck::Manager::HealthCheckManager::Struct;
-
-impl Struct {
-	/// Probe the updates service through its recorded application state.
-	pub(super) async fn CheckUpdatesService(&self) -> (HealthStatus, Option<String>) {
-		dev_log!("lifecycle", "[HealthCheck] Checking updates service health");
-
-		self.ProbeServiceStatus("updates", "Updates").await
-	}
-}

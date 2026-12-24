@@ -1,3 +1,47 @@
+impl Struct {
+	/// Return the free bytes available on the volume holding `path` through
+	/// `GetDiskFreeSpaceExW`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
+	#[cfg(target_os = "windows")]
+	pub(crate) fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
+		let PathWide:Vec<u16> =
+			path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+
+		let mut FreeBytesAvailable:u64 = 0;
+
+		let mut TotalBytes:u64 = 0;
+
+		let mut TotalFreeBytes:u64 = 0;
+
+		let Result = unsafe {
+			GetDiskFreeSpaceExW(
+				windows::core::PCWSTR(PathWide.as_ptr()),
+				Some(&mut FreeBytesAvailable as *mut u64),
+				Some(&mut TotalBytes as *mut u64),
+				Some(&mut TotalFreeBytes as *mut u64),
+			)
+		};
+
+		if let Err(Error) = Result {
+			return Err(AirError::FileSystem(format!(
+				"Failed to read free disk space at {:?}: {}",
+				path, Error
+			)));
+		}
+
+		let _ = (TotalBytes, TotalFreeBytes);
+
+		use std::os::windows::ffi::OsStrExt;
+
+		use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+
+		Ok(FreeBytesAvailable)
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,47 +72,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Return the free bytes available on the volume holding `path` through
-	/// `GetDiskFreeSpaceExW`.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::FileSystem` when the Win32 call reports failure.
-	#[cfg(target_os = "windows")]
-	pub(crate) fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
-		use std::os::windows::ffi::OsStrExt;
-
-		use windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
-
-		let PathWide:Vec<u16> =
-			path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
-
-		let mut FreeBytesAvailable:u64 = 0;
-
-		let mut TotalBytes:u64 = 0;
-
-		let mut TotalFreeBytes:u64 = 0;
-
-		let Result = unsafe {
-			GetDiskFreeSpaceExW(
-				windows::core::PCWSTR(PathWide.as_ptr()),
-				Some(&mut FreeBytesAvailable as *mut u64),
-				Some(&mut TotalBytes as *mut u64),
-				Some(&mut TotalFreeBytes as *mut u64),
-			)
-		};
-
-		if let Err(Error) = Result {
-			return Err(AirError::FileSystem(format!(
-				"Failed to read free disk space at {:?}: {}",
-				path, Error
-			)));
-		}
-
-		let _ = (TotalBytes, TotalFreeBytes);
-
-		Ok(FreeBytesAvailable)
-	}
-}

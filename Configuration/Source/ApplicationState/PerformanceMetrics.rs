@@ -13,8 +13,6 @@
 //! - Holds no validation or arithmetic: it does not check that successful plus
 //!   failed equals total or that `AverageResponseTime` is derived.
 
-use serde::{Deserialize, Serialize};
-
 /// Performance counters for the daemon.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -36,3 +34,5 @@ pub struct Struct {
 	/// Unix timestamp of the last update.
 	pub LastUpdated:u64,
 }
+
+use serde::{Deserialize, Serialize};

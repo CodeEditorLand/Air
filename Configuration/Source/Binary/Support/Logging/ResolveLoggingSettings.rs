@@ -1,5 +1,3 @@
-use crate::*;
-use super::LoggingSettings::Struct as LoggingSettings;
 /// Resolve logging settings from the environment and, when available, the
 /// loaded configuration.
 ///
@@ -191,3 +189,6 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 
 	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
 }
+
+use crate::*;
+use super::LoggingSettings::Struct as LoggingSettings;

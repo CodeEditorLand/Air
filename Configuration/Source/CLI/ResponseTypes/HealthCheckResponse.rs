@@ -12,12 +12,6 @@
 //! - Nothing at this level: data struct; the daemon owns probing services and
 //!   computing the percentage.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetail;
-
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -33,3 +27,9 @@ pub struct Struct {
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetail;

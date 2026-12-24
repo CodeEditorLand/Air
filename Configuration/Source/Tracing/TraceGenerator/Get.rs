@@ -12,11 +12,11 @@
 //!   happened through `Initialize::Fn`, that instance is returned unchanged.
 //! - Does not accept a custom sampling configuration; use `Initialize::Fn`.
 
-use crate::Tracing::TraceGenerator::Instance;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-
 /// Return the process-wide trace generator, creating a default one on first
 /// call.
 pub fn Fn() -> &'static TraceGenerator {
 	Instance::Const.get_or_init(TraceGenerator::new)
 }
+
+use crate::Tracing::TraceGenerator::Instance;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;

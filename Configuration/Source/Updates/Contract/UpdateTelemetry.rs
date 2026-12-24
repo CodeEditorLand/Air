@@ -14,8 +14,6 @@
 //! - A plain data record: it validates nothing, generates no id or timestamp
 //!   itself and emits no events; `UpdateManager` owns construction and logging.
 
-use serde::{Deserialize, Serialize};
-
 /// Serializable record of one update operation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -52,3 +50,5 @@ pub struct Struct {
 	/// Timestamp of the event
 	pub timestamp:chrono::DateTime<chrono::Utc>,
 }
+
+use serde::{Deserialize, Serialize};

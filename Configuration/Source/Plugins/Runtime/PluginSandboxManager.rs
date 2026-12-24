@@ -22,13 +22,6 @@
 //!   `Plugin::SandboxConfig` and `PluginManager`, but nothing in Air enforces
 //!   its memory, CPU, network, filesystem, allowed-path or timeout limits.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Result;
-
 pub mod New;
 
 pub mod Remove;
@@ -38,3 +31,10 @@ pub struct Struct {
 	/// Configurations keyed by plugin id.
 	sandboxes:Arc<BBTreeMap<String, PluginSandboxConfig>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+
+use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
+use crate::Result;

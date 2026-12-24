@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Keep the first `max_chars` Unicode scalar values of `content`.
 pub fn Fn(content:&str, max_chars:usize) -> String {
 	{
@@ -11,3 +8,6 @@ pub fn Fn(content:&str, max_chars:usize) -> String {
 	.into_iter()
 	.collect()
 }
+
+use std::path::PathBuf;
+use crate::Result;

@@ -1,10 +1,3 @@
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanEvent::Struct as SpanEvent;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Add an event to a span.
 	///
@@ -39,3 +32,10 @@ impl Struct {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SpanEvent::Struct as SpanEvent;
+use crate::Tracing::TraceGenerator::Struct;

@@ -1,7 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
-
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -30,3 +26,7 @@ pub struct Struct {
 	/// Whether to check free space before transfer.
 	pub ValidateDiskSpace:bool,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};
+use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;

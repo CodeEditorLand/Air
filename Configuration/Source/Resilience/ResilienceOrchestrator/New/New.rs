@@ -1,3 +1,17 @@
+impl Struct {
+	/// Create an orchestrator with empty maps and a `RetryManager` for
+	/// `retry_policy`.
+	pub fn new(retry_policy:RetryPolicy) -> Self {
+		Self {
+			bulkheads:Arc::new(BBTreeMap::new()),
+
+			circuit_breakers:Arc::new(BBTreeMap::new()),
+
+			retry_manager:Arc::new(RetryManager::new(retry_policy)),
+		}
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use crate::dev_log;
@@ -14,17 +28,3 @@ use crate::Resilience::Retry::RetryManager::Struct as RetryManager;
 use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
 use crate::Resilience::Timeout::Struct as TimeoutManager;
 use crate::Resilience::ResilienceOrchestrator::Struct;
-
-impl Struct {
-	/// Create an orchestrator with empty maps and a `RetryManager` for
-	/// `retry_policy`.
-	pub fn new(retry_policy:RetryPolicy) -> Self {
-		Self {
-			bulkheads:Arc::new(BBTreeMap::new()),
-
-			circuit_breakers:Arc::new(BBTreeMap::new()),
-
-			retry_manager:Arc::new(RetryManager::new(retry_policy)),
-		}
-	}
-}

@@ -1,3 +1,10 @@
+/// Returns `true` when `url` starts with `http://` or `https://`,
+/// case-insensitively.
+pub(super) fn Fn(url:&str) -> bool {
+	url.to_lowercase().starts_with("http://")
+		|| url.to_lowercase().starts_with("https://")
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,10 +58,3 @@ use crate::Vine::Generated::air::UpdateCheckResponse;
 use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
-
-/// Returns `true` when `url` starts with `http://` or `https://`,
-/// case-insensitively.
-pub(super) fn Fn(url:&str) -> bool {
-	url.to_lowercase().starts_with("http://")
-		|| url.to_lowercase().starts_with("https://")
-}

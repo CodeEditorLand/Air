@@ -1,24 +1,3 @@
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::{
-	sync::{Mutex, RwLock, Semaphore},
-	task::JoinHandle,
-};
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-use crate::Indexing::Background::Background::BackgroundTask::Fn as BackgroundTask;
-
 /// Spawn the periodic background re-index task at `UpdateIntervalMinutes`.
 ///
 /// # Errors
@@ -42,3 +21,24 @@ pub async fn Fn(
 
 	Ok(tokio::spawn(BackgroundTask(context)))
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
+use crate::Indexing::Background::Background::BackgroundTask::Fn as BackgroundTask;

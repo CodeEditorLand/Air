@@ -1,3 +1,10 @@
+impl Struct {
+	/// Get performance metrics
+	pub async fn GetMetrics(&self) -> PerformanceMetrics {
+		self.Metrics.read().await.clone()
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,10 +24,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Get performance metrics
-	pub async fn GetMetrics(&self) -> PerformanceMetrics {
-		self.Metrics.read().await.clone()
-	}
-}

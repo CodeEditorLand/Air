@@ -28,15 +28,15 @@
 //! - `ValidateIndexFormat` checks only JSON syntax, not the checksum, and
 //!   `IndexFileExists` checks only existence and metadata access.
 
+#[path = "StoreEntry/Save.rs"]
+pub mod Save;
+
+#[path = "StoreEntry/Load.rs"]
+pub mod Load;
+
 use std::path::{Path, PathBuf};
 
 use crate::AirError;
 use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "StoreEntry/Save.rs"]
-pub mod Save;
-
-#[path = "StoreEntry/Load.rs"]
-pub mod Load;

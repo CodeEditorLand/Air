@@ -13,10 +13,6 @@
 //! - A plain record; `HealthCheckManager::RecordHealthCheck` creates it and
 //!   trims the list.
 
-use serde::{Deserialize, Serialize};
-
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
-
 /// Health check record for history tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -35,3 +31,7 @@ pub struct Struct {
 	/// Error message, if any.
 	pub ErrorMessage:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;

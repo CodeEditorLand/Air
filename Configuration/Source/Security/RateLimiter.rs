@@ -27,6 +27,12 @@
 //! - `GetIpStatus` and `GetClientStatus` truncate the bucket's `f64` capacity,
 //!   refill rate and tokens to `u32`.
 
+#[path = "RateLimiter/RateLimiterStruct.rs"]
+pub mod RateLimiterStruct;
+
+#[path = "RateLimiter/PruneStale.rs"]
+pub mod PruneStale;
+
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
@@ -35,9 +41,3 @@ use crate::Result;
 use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
 use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
 use crate::Security::TokenBucket::Struct as TokenBucket;
-
-#[path = "RateLimiter/RateLimiterStruct.rs"]
-pub mod RateLimiterStruct;
-
-#[path = "RateLimiter/PruneStale.rs"]
-pub mod PruneStale;

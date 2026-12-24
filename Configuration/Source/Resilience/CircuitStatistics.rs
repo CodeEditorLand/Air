@@ -17,12 +17,6 @@
 //!   fills it.
 //! - A deserialized value cannot recover `LastFailureTime`.
 
-use std::time::Instant;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Resilience::CircuitState::Enum as CircuitState;
-
 #[path = "CircuitStatistics/ImplDeserialize.rs"]
 pub mod ImplDeserialize;
 
@@ -48,3 +42,9 @@ pub struct Struct {
 	#[serde(skip_serializing)]
 	pub LastFailureTime:Option<Instant>,
 }
+
+use std::time::Instant;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Resilience::CircuitState::Enum as CircuitState;

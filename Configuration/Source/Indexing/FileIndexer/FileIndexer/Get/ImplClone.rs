@@ -1,3 +1,21 @@
+impl Clone for Struct {
+	fn clone(&self) -> Self {
+		Self {
+			AppState:self.AppState.clone(),
+
+			corruption_detected:self.corruption_detected.clone(),
+
+			file_index:self.file_index.clone(),
+
+			file_watcher:self.file_watcher.clone(),
+
+			index_directory:self.index_directory.clone(),
+
+			indexing_semaphore:self.indexing_semaphore.clone(),
+		}
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -33,21 +51,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct as FileIndexer;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Clone for Struct {
-	fn clone(&self) -> Self {
-		Self {
-			AppState:self.AppState.clone(),
-
-			corruption_detected:self.corruption_detected.clone(),
-
-			file_index:self.file_index.clone(),
-
-			file_watcher:self.file_watcher.clone(),
-
-			index_directory:self.index_directory.clone(),
-
-			indexing_semaphore:self.indexing_semaphore.clone(),
-		}
-	}
-}

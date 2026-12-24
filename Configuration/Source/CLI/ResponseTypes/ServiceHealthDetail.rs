@@ -12,8 +12,6 @@
 //! - Nothing at this level: data struct; the daemon owns probing and populating
 //!   the detail.
 
-use serde::{Deserialize, Serialize};
-
 /// Fine-grained health detail for one service.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Free-form detail text.
 	pub details:String,
 }
+
+use serde::{Deserialize, Serialize};

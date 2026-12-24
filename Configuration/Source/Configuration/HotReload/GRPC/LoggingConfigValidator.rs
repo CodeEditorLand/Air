@@ -1,3 +1,9 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the logging section: `Level` in `trace|debug|info|warn|error`,
+/// `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,9 +30,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the logging section: `Level` in `trace|debug|info|warn|error`,
-/// `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`.
-pub struct Struct;

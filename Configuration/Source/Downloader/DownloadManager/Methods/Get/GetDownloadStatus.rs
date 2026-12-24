@@ -1,3 +1,14 @@
+impl Struct {
+	/// Clone the tracked status for `DownloadID`, if present.
+	pub async fn GetDownloadStatus(
+		&self,
+
+		DownloadID:&str,
+	) -> Option<DownloadStatus> {
+		self.ActiveDownloads.get_cloned(DownloadID)
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,14 +37,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Clone the tracked status for `DownloadID`, if present.
-	pub async fn GetDownloadStatus(
-		&self,
-
-		DownloadID:&str,
-	) -> Option<DownloadStatus> {
-		self.ActiveDownloads.get_cloned(DownloadID)
-	}
-}

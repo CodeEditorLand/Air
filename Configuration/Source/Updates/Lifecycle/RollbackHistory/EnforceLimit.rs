@@ -1,7 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
-use crate::Updates::Lifecycle::RollbackHistory::Struct;
-
 impl Struct {
 	/// Evict entries beyond `max_versions`, returning them oldest-first.
 	pub(in crate::Updates) fn EnforceLimit(&mut self) -> Vec<RollbackState> {
@@ -18,3 +14,7 @@ impl Struct {
 		Evicted
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
+use crate::Updates::Lifecycle::RollbackHistory::Struct;

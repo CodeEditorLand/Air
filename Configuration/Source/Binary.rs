@@ -130,6 +130,36 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+// =============================================================================
+// Module tree
+// =============================================================================
+
+#[macro_use]
+#[path = "Binary/Trace.rs"]
+mod Trace;
+
+#[path = "Binary/Support.rs"]
+mod Support;
+
+#[cfg(test)]
+#[path = "Binary/Test.rs"]
+mod Test;
+
+// =============================================================================
+// Daemon Application Entry Point
+// =============================================================================
+
+/// Entry point: runs `Daemon::RunDaemon::Fn` on the Tokio runtime and
+/// propagates its error.
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+	let Outcome = Support::Daemon::RunDaemon::Fn().await;
+
+	LibraryAir::Logging::ContextLogger::Context::ShutdownLogger::Fn();
+
+	Outcome
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -174,32 +204,3 @@ use LibraryAir::Updates::Manager::UpdateManager::Struct as UpdateManager;
 use LibraryAir::Version;
 use LibraryAir::Vine::Generated::air::air_service_server::AirServiceServer;
 use LibraryAir::Vine::Server::AirVinegRPCService::Struct as AirVinegRPCService;
-// =============================================================================
-// Module tree
-// =============================================================================
-
-#[macro_use]
-#[path = "Binary/Trace.rs"]
-mod Trace;
-
-#[path = "Binary/Support.rs"]
-mod Support;
-
-#[cfg(test)]
-#[path = "Binary/Test.rs"]
-mod Test;
-
-// =============================================================================
-// Daemon Application Entry Point
-// =============================================================================
-
-/// Entry point: runs `Daemon::RunDaemon::Fn` on the Tokio runtime and
-/// propagates its error.
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-	let Outcome = Support::Daemon::RunDaemon::Fn().await;
-
-	LibraryAir::Logging::ContextLogger::Context::ShutdownLogger::Fn();
-
-	Outcome
-}

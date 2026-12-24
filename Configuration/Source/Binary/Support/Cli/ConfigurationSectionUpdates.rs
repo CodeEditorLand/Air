@@ -1,4 +1,3 @@
-use crate::*;
 /// Build one key/value update map per configuration section from `Config`.
 pub(crate) fn Fn(
 	Config:&Struct,
@@ -179,3 +178,5 @@ pub(crate) fn Fn(
 
 	Sections
 }
+
+use crate::*;

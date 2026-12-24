@@ -1,3 +1,47 @@
+impl Struct {
+	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
+	/// `bytes`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Network` when the HTTP client cannot be built or the
+	/// HEAD request fails.
+	pub(in crate::Vine::Server::AirVinegRPCService) async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
+		let client = crate::HTTP::SecuredClientBuilder::Fn(crate::HTTP::DNSPort::Fn())
+			.map_err(|e| {
+				crate::AirError::Network(format!(
+					"Failed to create HTTP client builder: {}",
+					e
+				))
+			})?
+			.timeout(std::time::Duration::from_secs(10))
+			.build()
+			.map_err(|e| {
+				crate::AirError::Network(format!(
+					"Failed to create HTTP client for validation: {}",
+					e
+				))
+			})?;
+
+		let response:reqwest::Response =
+			client.head(url).send().await.map_err(|e| {
+				crate::AirError::Network(format!(
+					"Failed to send HEAD request: {}",
+					e
+				))
+			})?;
+
+		// Check if server supports range requests
+		let accepts_ranges = response
+			.headers()
+			.get("accept-ranges")
+			.map(|v:&reqwest::header::HeaderValue| v.to_str().unwrap_or("none"))
+			.unwrap_or("none");
+
+		Ok(accepts_ranges == "bytes")
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,47 +95,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
-
-impl Struct {
-	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
-	/// `bytes`.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Network` when the HTTP client cannot be built or the
-	/// HEAD request fails.
-	pub(in crate::Vine::Server::AirVinegRPCService) async fn ValidateRangeSupport(&self, url:&str) -> Result<bool> {
-		let client = crate::HTTP::SecuredClientBuilder::Fn(crate::HTTP::DNSPort::Fn())
-			.map_err(|e| {
-				crate::AirError::Network(format!(
-					"Failed to create HTTP client builder: {}",
-					e
-				))
-			})?
-			.timeout(std::time::Duration::from_secs(10))
-			.build()
-			.map_err(|e| {
-				crate::AirError::Network(format!(
-					"Failed to create HTTP client for validation: {}",
-					e
-				))
-			})?;
-
-		let response:reqwest::Response =
-			client.head(url).send().await.map_err(|e| {
-				crate::AirError::Network(format!(
-					"Failed to send HEAD request: {}",
-					e
-				))
-			})?;
-
-		// Check if server supports range requests
-		let accepts_ranges = response
-			.headers()
-			.get("accept-ranges")
-			.map(|v:&reqwest::header::HeaderValue| v.to_str().unwrap_or("none"))
-			.unwrap_or("none");
-
-		Ok(accepts_ranges == "bytes")
-	}
-}

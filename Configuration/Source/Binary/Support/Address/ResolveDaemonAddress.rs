@@ -1,9 +1,3 @@
-use crate::*;
-use super::DaemonReachable::Fn as DaemonReachable;
-use super::NormalizeClientAddress::Fn as NormalizeClientAddress;
-use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
-use crate::Support::State::DaemonStateFilePath::Fn as DaemonStateFilePath;
-use crate::Support::State::ReadDaemonState::Fn as ReadDaemonState;
 /// Resolve the address CLI commands should connect to.
 ///
 /// Precedence: `AIR_DAEMON_ADDRESS`, the running daemon's state file, the
@@ -63,3 +57,10 @@ pub(crate) async fn Fn() -> String {
 
 	DefaultBindAddress.to_string()
 }
+
+use crate::*;
+use super::DaemonReachable::Fn as DaemonReachable;
+use super::NormalizeClientAddress::Fn as NormalizeClientAddress;
+use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
+use crate::Support::State::DaemonStateFilePath::Fn as DaemonStateFilePath;
+use crate::Support::State::ReadDaemonState::Fn as ReadDaemonState;

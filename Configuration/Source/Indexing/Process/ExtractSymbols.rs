@@ -19,6 +19,12 @@
 //! - `ExtractSymbols` never returns `Err`; invalid UTF-8 bytes are replaced
 //!   with U+FFFD before extraction.
 
+#[path = "ExtractSymbols/Extract.rs"]
+pub mod Extract;
+
+#[path = "ExtractSymbols/Symbol.rs"]
+pub mod Symbol;
+
 use std::path::PathBuf;
 
 use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
@@ -26,9 +32,3 @@ use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as 
 use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
 use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
 use crate::Result;
-
-#[path = "ExtractSymbols/Extract.rs"]
-pub mod Extract;
-
-#[path = "ExtractSymbols/Symbol.rs"]
-pub mod Symbol;

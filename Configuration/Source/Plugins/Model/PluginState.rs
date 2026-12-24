@@ -11,8 +11,6 @@
 //! - Nothing at this level: declaration file; the plugin host owns transitions.
 //! - No transition rules are encoded; every variant is constructible directly.
 
-use serde::{Deserialize, Serialize};
-
 /// Plugin lifecycle state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
@@ -40,3 +38,5 @@ pub enum Enum {
 	#[serde(rename = "error")]
 	Error,
 }
+
+use serde::{Deserialize, Serialize};

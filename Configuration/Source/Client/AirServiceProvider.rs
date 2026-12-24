@@ -23,13 +23,6 @@
 //! the single `Arc<AirClient>` channel; splitting the core from its methods
 //! would separate the handle from the type they extend.
 
-use std::sync::Arc;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
-use crate::dev_log;
-
 pub mod Auth;
 
 pub mod Updates;
@@ -51,3 +44,10 @@ pub struct Struct {
 	/// Shared underlying gRPC client.
 	client:Arc<AirClient>,
 }
+
+use std::sync::Arc;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
+use crate::dev_log;

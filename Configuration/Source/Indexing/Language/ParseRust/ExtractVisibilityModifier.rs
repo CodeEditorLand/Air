@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
 /// `pub(in <path>)`) when the line starts with one.
 pub fn Fn(line:&str) -> Option<&str> {
@@ -28,3 +24,7 @@ pub fn Fn(line:&str) -> Option<&str> {
 		None
 	}
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

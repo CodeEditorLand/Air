@@ -22,9 +22,6 @@
 //! helpers used by `Fn` alone.
 
 
-use crate::CLI::CommandTypes::Command::Enum as Command;
-use crate::CLI::Verb::Enum;
-
 #[path = "Run/Outcome.rs"]
 pub mod Outcome;
 
@@ -108,3 +105,6 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 		},
 	}
 }
+
+use crate::CLI::CommandTypes::Command::Enum as Command;
+use crate::CLI::Verb::Enum;

@@ -22,19 +22,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::sync::Arc;
-
-	use async_trait::async_trait;
-
-	use crate::Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion;
-use crate::Plugins::Contract::Plugin::Trait as Plugin;
-use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
-use crate::Plugins::Runtime::PluginManager::Struct as PluginManager;
-use crate::Plugins::Model::PluginMessage::Struct as PluginMessage;
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Plugins::Model::PluginState::Enum as PluginState;
-use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResult;
 
 	/// Test fixture implementing `Plugin` and `PluginHooks`; its metadata comes
 	/// from the leaked `test_metadata` value.
@@ -241,4 +228,18 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 
 		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_err());
 	}
+
+	use std::sync::Arc;
+
+	use async_trait::async_trait;
+
+	use crate::Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion;
+use crate::Plugins::Contract::Plugin::Trait as Plugin;
+use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
+use crate::Plugins::Runtime::PluginManager::Struct as PluginManager;
+use crate::Plugins::Model::PluginMessage::Struct as PluginMessage;
+use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
+use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
+use crate::Plugins::Model::PluginState::Enum as PluginState;
+use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResult;
 }

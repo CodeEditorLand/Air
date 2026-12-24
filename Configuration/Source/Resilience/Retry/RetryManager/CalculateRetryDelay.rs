@@ -1,14 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::RetryManager::Struct;
-
 impl Struct {
 	/// Exponential backoff with jitter: `base * multiplier^(attempt-1)` capped
 	/// at `MaxIntervalMs`, plus up to `base * JitterFactor` of random jitter;
@@ -30,3 +19,14 @@ impl Struct {
 		)
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::RetryManager::Struct;

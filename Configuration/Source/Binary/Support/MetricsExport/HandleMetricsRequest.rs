@@ -1,5 +1,3 @@
-use crate::*;
-use LibraryAir::dev_log;
 /// Export the collector's metrics in Prometheus text format.
 ///
 /// Wraps `ExportMetrics` in `catch_unwind` and returns a `# ERROR:` line when
@@ -58,3 +56,6 @@ pub(crate) fn Fn() -> String {
 		},
 	}
 }
+
+use crate::*;
+use LibraryAir::dev_log;

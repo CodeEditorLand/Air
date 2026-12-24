@@ -14,13 +14,6 @@
 //! - Daemon-side enforcement is advisory; OS-level cgroups still bound the
 //!   process.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::ResourceLimitsRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Sets daemon resource ceilings.
 	///
@@ -102,3 +95,10 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::ResourceLimitsRequest;
+use crate::dev_log;

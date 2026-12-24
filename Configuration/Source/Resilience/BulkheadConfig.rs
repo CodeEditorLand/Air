@@ -14,8 +14,6 @@
 //! - No value is validated here; zero limits are accepted by construction and
 //!   only rejected by `BulkheadExecutor::ValidateConfig`.
 
-use serde::{Deserialize, Serialize};
-
 #[path = "BulkheadConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
@@ -31,3 +29,5 @@ pub struct Struct {
 	/// Timeout in seconds for permit acquisition and execution; default 30.
 	pub timeout_secs:u64,
 }
+
+use serde::{Deserialize, Serialize};

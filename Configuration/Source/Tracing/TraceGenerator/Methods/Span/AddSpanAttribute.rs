@@ -1,9 +1,3 @@
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Add one attribute to a span.
 	///
@@ -22,3 +16,9 @@ impl Struct {
 		self.AddSpanAttributes(span_id, HashMap::from([(key, value)])).await
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct;

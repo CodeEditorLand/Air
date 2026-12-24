@@ -1,3 +1,16 @@
+impl Clone for Struct {
+	/// Clone shares the breaker and bulkhead maps and the retry manager.
+	fn clone(&self) -> Self {
+		Self {
+			bulkheads:self.bulkheads.clone(),
+
+			circuit_breakers:self.circuit_breakers.clone(),
+
+			retry_manager:self.retry_manager.clone(),
+		}
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use crate::dev_log;
@@ -14,16 +27,3 @@ use crate::Resilience::Retry::RetryManager::Struct as RetryManager;
 use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
 use crate::Resilience::Timeout::Struct as TimeoutManager;
 use crate::Resilience::ResilienceOrchestrator::Struct;
-
-impl Clone for Struct {
-	/// Clone shares the breaker and bulkhead maps and the retry manager.
-	fn clone(&self) -> Self {
-		Self {
-			bulkheads:self.bulkheads.clone(),
-
-			circuit_breakers:self.circuit_breakers.clone(),
-
-			retry_manager:self.retry_manager.clone(),
-		}
-	}
-}

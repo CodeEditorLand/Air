@@ -1,4 +1,3 @@
-use crate::*;
 /// Validate command parameters before execution.
 ///
 /// Only checks the optional `Status` service name length (max 64 characters);
@@ -30,3 +29,5 @@ pub(crate) fn Fn(cmd:&Command) -> Result<(), String> {
 
 	Ok(())
 }
+
+use crate::*;

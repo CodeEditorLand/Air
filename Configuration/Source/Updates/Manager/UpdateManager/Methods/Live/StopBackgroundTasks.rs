@@ -1,3 +1,28 @@
+impl Struct {
+	/// Abort the stored background task handle, if any.
+	pub async fn StopBackgroundTasks(&self) {
+		dev_log!("update", "[UpdateManager] Stopping background tasks");
+
+		// Cancel the stored task handle if it exists
+		let mut task_handle = self.background_task.lock().await;
+
+		match task_handle.take() {
+			Some(handle) => {
+				handle.abort();
+
+				dev_log!("update", "[UpdateManager] Background task aborted");
+			},
+
+			None => {
+				dev_log!(
+					"update",
+					"[UpdateManager] No background task to stop"
+				);
+			},
+		}
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,28 +53,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Abort the stored background task handle, if any.
-	pub async fn StopBackgroundTasks(&self) {
-		dev_log!("update", "[UpdateManager] Stopping background tasks");
-
-		// Cancel the stored task handle if it exists
-		let mut task_handle = self.background_task.lock().await;
-
-		match task_handle.take() {
-			Some(handle) => {
-				handle.abort();
-
-				dev_log!("update", "[UpdateManager] Background task aborted");
-			},
-
-			None => {
-				dev_log!(
-					"update",
-					"[UpdateManager] No background task to stop"
-				);
-			},
-		}
-	}
-}

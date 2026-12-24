@@ -12,14 +12,6 @@
 //! - Nothing at this level: data struct; `services` and `plugin_state` are
 //!   opaque JSON values and the daemon owns capturing them.
 
-use std::collections::HashMap;
-
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use serde_json;
-
-use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;
-
 /// Full daemon state snapshot for debug dumps.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -41,3 +33,11 @@ pub struct Struct {
 	/// Plugin state as opaque JSON.
 	pub plugin_state:serde_json::Value,
 }
+
+use std::collections::HashMap;
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;

@@ -20,15 +20,6 @@
 //!   can return fewer than `Limit` critical events even when older ones exist.
 //! - Events are kept in memory only; `dev_log!` is the only external output.
 
-use std::sync::Arc;
-
-use tokio::sync::RwLock;
-
-use crate::dev_log;
-use crate::Security::SecurityEvent::Struct as SecurityEvent;
-use crate::Security::SecurityEventType::Enum as SecurityEventType;
-use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
-
 #[path = "SecurityAuditor/Events.rs"]
 pub mod Events;
 
@@ -43,3 +34,12 @@ pub struct Struct {
 	/// Event retention count.
 	retention:usize,
 }
+
+use std::sync::Arc;
+
+use tokio::sync::RwLock;
+
+use crate::dev_log;
+use crate::Security::SecurityEvent::Struct as SecurityEvent;
+use crate::Security::SecurityEventType::Enum as SecurityEventType;
+use crate::Security::SecuritySeverity::Enum as SecuritySeverity;

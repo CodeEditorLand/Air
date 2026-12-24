@@ -24,10 +24,6 @@
 //! - `SetRate` does not clamp the tokens already held; they are capped on the
 //!   next `refill`.
 
-use std::time::{Duration, Instant};
-
-use crate::Result;
-
 pub mod New;
 
 pub mod Consume;
@@ -48,3 +44,7 @@ pub struct Struct {
 	/// Monotonic timestamp of the last refill.
 	last_refill:Instant,
 }
+
+use std::time::{Duration, Instant};
+
+use crate::Result;

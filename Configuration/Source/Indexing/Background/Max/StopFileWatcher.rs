@@ -1,3 +1,16 @@
+/// Take and drop the stored file watcher, if one is running.
+pub async fn Fn(context:&BackgroundIndexerContext) {
+	match context.file_watcher.lock().await.take() {
+		Some(watcher) => {
+			drop(watcher);
+
+			dev_log!("indexing", "[StartWatcher] File watcher stopped");
+		},
+
+		None => {},
+	}
+}
+
 use std::{
 	path::PathBuf,
 	sync::{
@@ -17,16 +30,3 @@ use crate::Indexing::Watch;
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-
-/// Take and drop the stored file watcher, if one is running.
-pub async fn Fn(context:&BackgroundIndexerContext) {
-	match context.file_watcher.lock().await.take() {
-		Some(watcher) => {
-			drop(watcher);
-
-			dev_log!("indexing", "[StartWatcher] File watcher stopped");
-		},
-
-		None => {},
-	}
-}

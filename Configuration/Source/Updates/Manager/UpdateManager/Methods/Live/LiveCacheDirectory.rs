@@ -1,3 +1,25 @@
+impl Struct {
+	/// Expand and create the live `Downloader.CacheDirectory`.
+	pub(crate) async fn LiveCacheDirectory(&self) -> Result<PathBuf> {
+		let config = self.AppState.GetConfiguration().await.Downloader.clone();
+
+		let CacheDirectory =
+			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
+
+		if !CacheDirectory.exists() {
+			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
+				AirError::FileSystem(format!(
+					"Failed to create cache directory {}: {}",
+					CacheDirectory.display(),
+					e
+				))
+			})?;
+		}
+
+		Ok(CacheDirectory)
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,25 +50,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Expand and create the live `Downloader.CacheDirectory`.
-	pub(crate) async fn LiveCacheDirectory(&self) -> Result<PathBuf> {
-		let config = self.AppState.GetConfiguration().await.Downloader.clone();
-
-		let CacheDirectory =
-			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
-
-		if !CacheDirectory.exists() {
-			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
-				AirError::FileSystem(format!(
-					"Failed to create cache directory {}: {}",
-					CacheDirectory.display(),
-					e
-				))
-			})?;
-		}
-
-		Ok(CacheDirectory)
-	}
-}

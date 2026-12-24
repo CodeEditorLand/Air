@@ -26,19 +26,9 @@
 //! by the field or section beside it and is kept there to keep defaults in one
 //! place.
 
-use serde::{Deserialize, Serialize};
-
 // =============================================================================
 // Configuration Main Structure
 // =============================================================================
-
-use crate::Configuration::AirConfiguration::Default::AuthConfig::Struct as AuthConfig;
-use crate::Configuration::AirConfiguration::Default3::DownloadConfig::Struct as DownloadConfig;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Configuration::AirConfiguration::Default5::LoggingConfig::Struct as LoggingConfig;
-use crate::Configuration::AirConfiguration::Default6::PerformanceConfig::Struct as PerformanceConfig;
-use crate::Configuration::AirConfiguration::Default2::UpdateConfig::Struct as UpdateConfig;
-use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCConfig;
 
 pub mod Methods;
 
@@ -87,3 +77,13 @@ pub struct Struct {
 	/// Performance configuration
 	pub Performance:PerformanceConfig,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Configuration::AirConfiguration::Default::AuthConfig::Struct as AuthConfig;
+use crate::Configuration::AirConfiguration::Default3::DownloadConfig::Struct as DownloadConfig;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Configuration::AirConfiguration::Default5::LoggingConfig::Struct as LoggingConfig;
+use crate::Configuration::AirConfiguration::Default6::PerformanceConfig::Struct as PerformanceConfig;
+use crate::Configuration::AirConfiguration::Default2::UpdateConfig::Struct as UpdateConfig;
+use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCConfig;

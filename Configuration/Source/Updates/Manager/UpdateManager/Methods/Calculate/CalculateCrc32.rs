@@ -1,3 +1,10 @@
+impl Struct {
+	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
+	pub(crate) fn CalculateCrc32(&self, data:&[u8]) -> String {
+		format!("{:08x}", crc32fast::hash(data))
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,10 +35,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
-	pub(crate) fn CalculateCrc32(&self, data:&[u8]) -> String {
-		format!("{:08x}", crc32fast::hash(data))
-	}
-}

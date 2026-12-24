@@ -1,11 +1,3 @@
-use std::sync::Arc;
-use tokio::sync::RwLock;
-use crate::dev_log;
-use crate::Security::SecurityEvent::Struct as SecurityEvent;
-use crate::Security::SecurityEventType::Enum as SecurityEventType;
-use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
-use crate::Security::SecurityAuditor::Struct;
-
 impl Struct {
 	/// Return events newest first, optionally filtered by `event_type` and
 	/// truncated to `limit`.
@@ -45,3 +37,11 @@ impl Struct {
 		filtered
 	}
 }
+
+use std::sync::Arc;
+use tokio::sync::RwLock;
+use crate::dev_log;
+use crate::Security::SecurityEvent::Struct as SecurityEvent;
+use crate::Security::SecurityEventType::Enum as SecurityEventType;
+use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
+use crate::Security::SecurityAuditor::Struct;

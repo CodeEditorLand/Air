@@ -34,6 +34,12 @@
 //! - A folder-remove event removes indexed paths by `starts_with`, so a sibling
 //!   path sharing the prefix is also removed.
 
+#[path = "Watch/Handle.rs"]
+pub mod Handle;
+
+#[path = "Watch/Processed.rs"]
+pub mod Processed;
+
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
@@ -44,12 +50,6 @@ use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as 
 use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "Watch/Handle.rs"]
-pub mod Handle;
-
-#[path = "Watch/Processed.rs"]
-pub mod Processed;
 
 pub use Handle::DebouncedEventHandler::Struct as DebouncedEventHandler;
 

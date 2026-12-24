@@ -13,11 +13,6 @@
 //! - `MaxRetries` and `RetryCount` are plain fields; nothing reads or updates
 //!   them.
 
-use serde::{Deserialize, Serialize};
-
-use crate::HealthCheck::Contract::RecoveryActionType::Enum as RecoveryActionType;
-use crate::HealthCheck::Contract::RecoveryTrigger::Enum as RecoveryTrigger;
-
 /// Recovery action configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -39,3 +34,8 @@ pub struct Struct {
 	/// Current retry count.
 	pub RetryCount:u32,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::HealthCheck::Contract::RecoveryActionType::Enum as RecoveryActionType;
+use crate::HealthCheck::Contract::RecoveryTrigger::Enum as RecoveryTrigger;

@@ -9,8 +9,6 @@
 //!
 //! - Nothing at this level: declaration file; no ordering or `Display` impl.
 
-use serde::{Deserialize, Serialize};
-
 /// Security severity levels.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -26,3 +24,5 @@ pub enum Enum {
 	/// Critical security event.
 	Critical,
 }
+
+use serde::{Deserialize, Serialize};

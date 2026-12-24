@@ -13,11 +13,6 @@
 //!
 //! - Channel spelling is forwarded to the daemon without local validation.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::UpdateInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Checks for an available update on the given channel
 	/// (`"stable"` / `"beta"` / `"nightly"`).
@@ -51,3 +46,8 @@ impl AirServiceProvider {
 		if Info.update_available { Ok(Some(Info)) } else { Ok(None) }
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::UpdateInfo;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

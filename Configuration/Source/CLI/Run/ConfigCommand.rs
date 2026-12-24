@@ -1,10 +1,5 @@
 //! # CLI::Run::ConfigCommand: map a config operation
 
-use std::path::PathBuf;
-
-use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
-use crate::CLI::Verb::ConfigOperation::Enum as ConfigOperation;
-
 /// Map one `Config` operation and its flags to a `ConfigCommand`.
 pub(super) fn Fn(
 	Operation:ConfigOperation,
@@ -51,3 +46,8 @@ pub(super) fn Fn(
 		},
 	}
 }
+
+use std::path::PathBuf;
+
+use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
+use crate::CLI::Verb::ConfigOperation::Enum as ConfigOperation;

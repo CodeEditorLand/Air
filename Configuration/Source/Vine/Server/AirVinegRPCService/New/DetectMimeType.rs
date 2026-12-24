@@ -1,3 +1,51 @@
+impl Struct {
+	/// Returns the MIME type for `path`'s extension, or
+	/// `application/octet-stream` when the extension is unknown.
+	pub(super) fn DetectMimeType(&self, path:&std::path::Path) -> String {
+		match path.extension().and_then(|e| e.to_str()) {
+			Some("rs") => "text/x-rust".to_string(),
+
+			Some("ts") => "application/typescript".to_string(),
+
+			Some("js") => "application/javascript".to_string(),
+
+			Some("json") => "application/json".to_string(),
+
+			Some("toml") => "application/toml".to_string(),
+
+			Some("md") => "text/markdown".to_string(),
+
+			Some("txt") => "text/plain".to_string(),
+
+			Some("yaml") | Some("yml") => "application/x-yaml".to_string(),
+
+			Some("html") => "text/html".to_string(),
+
+			Some("css") => "text/css".to_string(),
+
+			Some("xml") => "application/xml".to_string(),
+
+			Some("png") => "image/png".to_string(),
+
+			Some("jpg") | Some("jpeg") => "image/jpeg".to_string(),
+
+			Some("gif") => "image/gif".to_string(),
+
+			Some("svg") => "image/svg+xml".to_string(),
+
+			Some("pdf") => "application/pdf".to_string(),
+
+			Some("zip") => "application/zip".to_string(),
+
+			Some("tar") | Some("gz") => "application/x-tar".to_string(),
+
+			Some("proto") => "application/x-protobuf".to_string(),
+
+			_ => "application/octet-stream".to_string(),
+		}
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,51 +99,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
-
-impl Struct {
-	/// Returns the MIME type for `path`'s extension, or
-	/// `application/octet-stream` when the extension is unknown.
-	pub(super) fn DetectMimeType(&self, path:&std::path::Path) -> String {
-		match path.extension().and_then(|e| e.to_str()) {
-			Some("rs") => "text/x-rust".to_string(),
-
-			Some("ts") => "application/typescript".to_string(),
-
-			Some("js") => "application/javascript".to_string(),
-
-			Some("json") => "application/json".to_string(),
-
-			Some("toml") => "application/toml".to_string(),
-
-			Some("md") => "text/markdown".to_string(),
-
-			Some("txt") => "text/plain".to_string(),
-
-			Some("yaml") | Some("yml") => "application/x-yaml".to_string(),
-
-			Some("html") => "text/html".to_string(),
-
-			Some("css") => "text/css".to_string(),
-
-			Some("xml") => "application/xml".to_string(),
-
-			Some("png") => "image/png".to_string(),
-
-			Some("jpg") | Some("jpeg") => "image/jpeg".to_string(),
-
-			Some("gif") => "image/gif".to_string(),
-
-			Some("svg") => "image/svg+xml".to_string(),
-
-			Some("pdf") => "application/pdf".to_string(),
-
-			Some("zip") => "application/zip".to_string(),
-
-			Some("tar") | Some("gz") => "application/x-tar".to_string(),
-
-			Some("proto") => "application/x-protobuf".to_string(),
-
-			_ => "application/octet-stream".to_string(),
-		}
-	}
-}

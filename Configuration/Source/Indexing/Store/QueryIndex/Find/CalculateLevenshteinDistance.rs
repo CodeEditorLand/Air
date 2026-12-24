@@ -1,11 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-
 /// Calculate Levenshtein distance between two strings
 pub fn Fn(s1:&str, s2:&str) -> usize {
 	let s1_chars:Vec<char> = s1.chars().collect();
@@ -42,3 +34,11 @@ pub fn Fn(s1:&str, s2:&str) -> usize {
 
 	dp[len1][len2]
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;

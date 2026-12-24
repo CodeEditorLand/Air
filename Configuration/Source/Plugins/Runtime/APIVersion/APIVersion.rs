@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Result;
-
 pub mod Current;
 
 pub mod Parse;
@@ -22,3 +19,6 @@ pub struct Struct {
 	/// Optional pre-release tag; ignored by `IsCompatible`.
 	pub PreRelease:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Result;

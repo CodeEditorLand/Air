@@ -11,11 +11,6 @@
 //! - Adds only request-id generation and logging; the client owns the response
 //!   mapping.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::AirStatus;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Fetches the daemon's runtime status snapshot.
 	///
@@ -34,3 +29,8 @@ impl AirServiceProvider {
 		self.client.GetStatus(RequestID).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::AirStatus;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

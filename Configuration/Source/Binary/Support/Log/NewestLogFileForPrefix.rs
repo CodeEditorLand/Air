@@ -1,5 +1,3 @@
-use crate::*;
-use super::NewestLogFile::Fn as NewestLogFile;
 /// Return the newest daily log file beside `FilePath` whose name starts with
 /// its file name.
 pub(crate) fn Fn(FilePath:&Path) -> Option<PathBuf> {
@@ -9,3 +7,6 @@ pub(crate) fn Fn(FilePath:&Path) -> Option<PathBuf> {
 
 	NewestLogFile(Directory, Some(&Prefix))
 }
+
+use crate::*;
+use super::NewestLogFile::Fn as NewestLogFile;

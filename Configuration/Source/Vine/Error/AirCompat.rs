@@ -1,5 +1,3 @@
-use Vine::Error::VineError::Enum as VineError;
-
 pub mod Transport;
 
 pub mod Serialization;
@@ -19,3 +17,5 @@ pub mod Internal;
 /// Each method builds a canonical [`VineError`] value under Air's prior
 /// variant name.
 pub struct Struct;
+
+use Vine::Error::VineError::Enum as VineError;

@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default6::DefaultLoggingMaxFiles::Fn")]
 	pub MaxFiles:u32,
 }
+
+use serde::{Deserialize, Serialize};

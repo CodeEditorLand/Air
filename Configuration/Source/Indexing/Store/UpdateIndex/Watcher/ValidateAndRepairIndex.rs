@@ -1,14 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use futures::StreamExt;
-use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::UpdateIndex::Watcher::RepairResult::Struct as RepairResult;
-
 /// Log a consistency error, drop empty index entries and update metadata.
 ///
 /// # Errors
@@ -52,3 +41,14 @@ pub async fn Fn(
 		repaired_files,
 	})
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use futures::StreamExt;
+use tokio::{sync::Semaphore, time::Instant};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::UpdateIndex::Watcher::RepairResult::Struct as RepairResult;

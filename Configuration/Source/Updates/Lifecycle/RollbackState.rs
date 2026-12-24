@@ -10,10 +10,6 @@
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   verification and restoration.
 
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
 /// Rollback point created before applying an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -29,3 +25,7 @@ pub struct Struct {
 	/// SHA-256 checksum of the backup directory contents.
 	pub checksum:String,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};

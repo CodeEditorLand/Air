@@ -1,10 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use bbtree::BBTreeMap;
-use crate::Result;
-use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
-use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
-use crate::Security::TokenBucket::Struct as TokenBucket;
-
 /// Drop every bucket whose last refill is older than `interval`.
 pub fn Fn(
 	Buckets:&BBTreeMap<String, TokenBucket>,
@@ -27,3 +20,10 @@ pub fn Fn(
 		Buckets.remove(&Key);
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+use bbtree::BBTreeMap;
+use crate::Result;
+use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
+use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
+use crate::Security::TokenBucket::Struct as TokenBucket;

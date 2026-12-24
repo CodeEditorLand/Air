@@ -13,9 +13,9 @@
 //! - Initialised with `MetricsCollector::default`, which sets a 3600-second
 //!   aggregation window.
 
+/// The process-wide metrics collector, initialised on first use.
+pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();
+
 use std::sync::OnceLock;
 
 use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
-
-/// The process-wide metrics collector, initialised on first use.
-pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();

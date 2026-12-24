@@ -1,5 +1,3 @@
-use serde_json::{Value as JSONValue, json};
-
 /// Report whether `instance` has the JSON type named `Name`.
 pub(crate) fn Fn(Name:&str, instance:&JSONValue) -> bool {
 	match Name {
@@ -24,3 +22,5 @@ pub(crate) fn Fn(Name:&str, instance:&JSONValue) -> bool {
 		_ => true,
 	}
 }
+
+use serde_json::{Value as JSONValue, json};

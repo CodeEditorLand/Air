@@ -1,34 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::Arc,
-	time::Duration,
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::{
-	sync::{Mutex, RwLock},
-	time::sleep,
-};
-use sha2::{Digest, Sha256};
-use uuid::Uuid;
-use md5;
-use crate::AirError;
-use crate::Configuration::ConfigurationManager;
-use crate::Result;
-use crate::dev_log;
-use crate::Updates::Lifecycle::DownloadSession::DownloadSession;
-use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
-use crate::Updates::Contract::PackageFormat::PackageFormat;
-use crate::Updates::Contract::PlatformConfig::PlatformConfig;
-use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
-use crate::Updates::Lifecycle::RollbackHistory::Struct as RollbackHistory;
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
-use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
-use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
-use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
-use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
-use crate::Updates::Manager::UpdateManager::Struct;
-
 impl Struct {
 	/// Verify an Ed25519 signature of the package against the base64 public
 	/// key in `LAND_UPDATE_PUBLIC_KEY`.
@@ -50,8 +19,6 @@ impl Struct {
 
 		signature:&str,
 	) -> Result<()> {
-		use base64::Engine;
-
 		// The Ed25519 public key is deployment configuration, not source: a
 		// signed package with no configured key must fail closed instead of
 		// being accepted unverified.
@@ -97,6 +64,8 @@ impl Struct {
 			))
 		})?;
 
+		use base64::Engine;
+
 		ring::signature::UnparsedPublicKey::new(
 			&ring::signature::ED25519,
 			&PublicKey,
@@ -110,3 +79,34 @@ impl Struct {
 		})
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::Arc,
+	time::Duration,
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::{
+	sync::{Mutex, RwLock},
+	time::sleep,
+};
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+use md5;
+use crate::AirError;
+use crate::Configuration::ConfigurationManager;
+use crate::Result;
+use crate::dev_log;
+use crate::Updates::Lifecycle::DownloadSession::DownloadSession;
+use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
+use crate::Updates::Contract::PackageFormat::PackageFormat;
+use crate::Updates::Contract::PlatformConfig::PlatformConfig;
+use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
+use crate::Updates::Lifecycle::RollbackHistory::Struct as RollbackHistory;
+use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
+use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
+use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
+use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
+use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
+use crate::Updates::Manager::UpdateManager::Struct;

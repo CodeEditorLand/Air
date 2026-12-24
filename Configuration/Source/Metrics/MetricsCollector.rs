@@ -39,17 +39,6 @@
 //! - `Reset` exists only under `#[cfg(test)]` and leaves `errors_by_type` and
 //!   the aggregator untouched.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicI64, AtomicU64, Ordering},
-};
-
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Update;
@@ -135,3 +124,14 @@ pub struct Struct {
 	/// Aggregation validator behind a mutex; `ValidateAggregation` runs it.
 	pub(crate) aggregator:Arc<std::sync::Mutex<AggregationValidator>>,
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicI64, AtomicU64, Ordering},
+};
+
+use crate::AirError;
+use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
+use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
+use crate::Result;
+use crate::dev_log;

@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Count lines with `str::lines`, returning 0 for empty content.
 pub fn Fn(content:&str) -> u32 {
 	if content.is_empty() {
@@ -9,3 +6,6 @@ pub fn Fn(content:&str) -> u32 {
 
 	content.lines().count() as u32
 }
+
+use std::path::PathBuf;
+use crate::Result;

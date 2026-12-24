@@ -1,3 +1,10 @@
+impl Struct {
+	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
+	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
+		(*self.EventTx).clone()
+	}
+}
+
 use std::{
 	sync::{
 		Arc,
@@ -12,10 +19,3 @@ use crate::Resilience::CircuitEvent::Struct as CircuitEvent;
 use crate::Resilience::CircuitState::Enum as CircuitState;
 use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
 use crate::Resilience::CircuitBreaker::Struct;
-
-impl Struct {
-	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
-	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
-		(*self.EventTx).clone()
-	}
-}

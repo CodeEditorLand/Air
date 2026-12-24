@@ -1,3 +1,14 @@
+impl Struct {
+	/// Clone the stored status for `service_name`, if registered.
+	pub async fn GetServiceHealth(
+		&self,
+
+		service_name:&str,
+	) -> Option<ServiceHealth> {
+		self.ServiceHealth.get_cloned(service_name)
+	}
+}
+
 use std::sync::{Arc, OnceLock};
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
@@ -15,14 +26,3 @@ use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 use crate::HealthCheck::Record::RecoveryAction::Struct as RecoveryAction;
 use crate::HealthCheck::Record::ServiceHealth::Struct as ServiceHealth;
 use crate::HealthCheck::Manager::HealthCheckManager::Struct;
-
-impl Struct {
-	/// Clone the stored status for `service_name`, if registered.
-	pub async fn GetServiceHealth(
-		&self,
-
-		service_name:&str,
-	) -> Option<ServiceHealth> {
-		self.ServiceHealth.get_cloned(service_name)
-	}
-}

@@ -11,9 +11,6 @@
 //!
 //! - Nothing at this level: data struct; the daemon owns connection tracking.
 
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-
 /// One active IPC connection.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
@@ -32,3 +29,6 @@ pub struct Struct {
 	/// Whether the connection is currently active.
 	pub active:bool,
 }
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};

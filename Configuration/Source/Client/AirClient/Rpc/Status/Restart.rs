@@ -15,13 +15,6 @@
 //! - Returns as soon as the daemon accepts the request; the caller does not
 //!   wait for the relaunched daemon to become reachable.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::RestartRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Ask the daemon to restart.
 	///
@@ -107,3 +100,10 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::RestartRequest;
+use crate::dev_log;

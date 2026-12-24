@@ -21,12 +21,6 @@
 //! - Patterns are applied in order; a later pattern can match text left by an
 //!   earlier replacement.
 
-use std::sync::Arc;
-
-use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
-use crate::Result;
-use crate::dev_log;
-
 pub mod ImplDefault;
 
 pub mod New;
@@ -42,3 +36,9 @@ pub struct Struct {
 	/// Compiled patterns applied in order by `Filter`.
 	patterns:Vec<regex::Regex>,
 }
+
+use std::sync::Arc;
+
+use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
+use crate::Result;
+use crate::dev_log;

@@ -1,3 +1,16 @@
+impl Struct {
+	/// Calculate the SHA-512 hex digest of `<data>`.
+	pub(crate) fn CalculateSha512(&self, data:&[u8]) -> String {
+		let mut hasher = Sha512::new();
+
+		hasher.update(data);
+
+		use sha2::Sha512;
+
+		hex::encode(hasher.finalize())
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,16 +41,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Calculate the SHA-512 hex digest of `<data>`.
-	pub(crate) fn CalculateSha512(&self, data:&[u8]) -> String {
-		use sha2::Sha512;
-
-		let mut hasher = Sha512::new();
-
-		hasher.update(data);
-
-		hex::encode(hasher.finalize())
-	}
-}

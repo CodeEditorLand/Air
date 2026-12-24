@@ -14,8 +14,6 @@
 //!   span at any time.
 //! - `PartialEq` compares variants only; there is no ordering.
 
-use serde::{Deserialize, Serialize};
-
 /// Span status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -34,3 +32,5 @@ pub enum Enum {
 	/// Span was cancelled before completion.
 	Cancelled,
 }
+
+use serde::{Deserialize, Serialize};

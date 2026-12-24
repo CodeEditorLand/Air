@@ -1,10 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
-use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Result;
-
 /// Return symbols extracted from `content` for `rust`, `typescript` or
 /// `javascript` (case-insensitive), or an empty list for any other language.
 ///
@@ -32,3 +25,10 @@ pub async fn Fn(
 
 	Ok(symbols)
 }
+
+use std::path::PathBuf;
+use crate::Indexing::Language::ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols;
+use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+use crate::Result;

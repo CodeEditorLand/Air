@@ -1,3 +1,8 @@
+impl Struct {
+	/// Filter and log the message exactly like `Info` (no level prefix).
+	pub fn Debug(&self, message:impl Into<String>) { self.Log(message, ""); }
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,8 +25,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
-
-impl Struct {
-	/// Filter and log the message exactly like `Info` (no level prefix).
-	pub fn Debug(&self, message:impl Into<String>) { self.Log(message, ""); }
-}

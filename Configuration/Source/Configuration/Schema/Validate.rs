@@ -1,6 +1,3 @@
-use serde_json::{Value as JSONValue, json};
-use crate::Configuration::Schema::ValidateInto::Fn as ValidateInto;
-
 /// Validate `instance` against a Draft-07 `schema`; returns every violation
 /// with its JSON path, or `Ok(())` when the instance conforms.
 pub fn Fn(
@@ -14,3 +11,6 @@ pub fn Fn(
 
 	if Errors.is_empty() { Ok(()) } else { Err(Errors) }
 }
+
+use serde_json::{Value as JSONValue, json};
+use crate::Configuration::Schema::ValidateInto::Fn as ValidateInto;

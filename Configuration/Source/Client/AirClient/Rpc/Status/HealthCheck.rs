@@ -13,13 +13,6 @@
 //! - Reports only the daemon's boolean answer; use `GetStatus` for runtime
 //!   detail.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::HealthCheckRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Performs a health check on the Air daemon.
 	///
@@ -67,3 +60,10 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::HealthCheckRequest;
+use crate::dev_log;

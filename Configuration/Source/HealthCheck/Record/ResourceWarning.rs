@@ -11,11 +11,6 @@
 //! - A plain record: no comparison of `CurrentValue` against `Threshold` and
 //!   nothing in Air constructs one; `HealthCheckResponse` carries the list.
 
-use serde::{Deserialize, Serialize};
-
-use crate::HealthCheck::Contract::ResourceWarningType::Enum as ResourceWarningType;
-use crate::HealthCheck::Contract::WarningSeverity::Enum as WarningSeverity;
-
 /// One resource measurement over its threshold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +32,8 @@ pub struct Struct {
 	/// Time of the measurement in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::HealthCheck::Contract::ResourceWarningType::Enum as ResourceWarningType;
+use crate::HealthCheck::Contract::WarningSeverity::Enum as WarningSeverity;

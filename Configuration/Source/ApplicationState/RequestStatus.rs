@@ -12,8 +12,6 @@
 //! - Does not validate the progress range or state transitions; bounds checking
 //!   is done by the state owner when updating.
 
-use crate::ApplicationState::RequestState::Enum as RequestState;
-
 /// Status record for a tracked request.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Fractional progress in `0.0..=1.0`, or `None` when indeterminate.
 	pub Progress:Option<f32>,
 }
+
+use crate::ApplicationState::RequestState::Enum as RequestState;

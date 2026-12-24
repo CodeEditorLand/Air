@@ -12,10 +12,6 @@
 //! - `timestamp` is a `u64` from `crate::Utility::CurrentTimestamp`; no value
 //!   is validated.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Resilience::CircuitState::Enum as CircuitState;
-
 /// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +30,7 @@ pub struct Struct {
 	/// Human-readable transition reason.
 	pub reason:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Resilience::CircuitState::Enum as CircuitState;

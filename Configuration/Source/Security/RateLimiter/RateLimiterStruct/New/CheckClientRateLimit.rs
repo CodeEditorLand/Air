@@ -1,11 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use bbtree::BBTreeMap;
-use crate::Result;
-use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
-use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
-use crate::Security::TokenBucket::Struct as TokenBucket;
-use crate::Security::RateLimiter::RateLimiterStruct::Struct;
-
 impl Struct {
 	/// Consume one token from the client bucket and return whether it was
 	/// available; inserts a full bucket when the client is unseen, then
@@ -43,3 +35,11 @@ impl Struct {
 		Ok(Allowed)
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+use bbtree::BBTreeMap;
+use crate::Result;
+use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
+use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
+use crate::Security::TokenBucket::Struct as TokenBucket;
+use crate::Security::RateLimiter::RateLimiterStruct::Struct;

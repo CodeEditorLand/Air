@@ -1,5 +1,3 @@
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-
 /// Return whether the MIME type starts with `text/` or names JSON, XML,
 /// YAML or TOML, or a language was detected.
 pub fn Fn(metadata:&FileMetadata) -> bool {
@@ -10,3 +8,5 @@ pub fn Fn(metadata:&FileMetadata) -> bool {
 		|| metadata.mime_type.contains("toml")
 		|| metadata.language.is_some()
 }
+
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;

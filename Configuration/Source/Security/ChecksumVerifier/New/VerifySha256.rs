@@ -1,10 +1,3 @@
-use std::path::Path;
-use sha2::{Digest, Sha256};
-use subtle::ConstantTimeEq;
-use crate::AirError;
-use crate::Result;
-use crate::Security::ChecksumVerifier::Struct;
-
 impl Struct {
 	/// Verify a file against `expected_checksum` with constant-time comparison.
 	///
@@ -28,3 +21,10 @@ impl Struct {
 		Ok(result.into())
 	}
 }
+
+use std::path::Path;
+use sha2::{Digest, Sha256};
+use subtle::ConstantTimeEq;
+use crate::AirError;
+use crate::Result;
+use crate::Security::ChecksumVerifier::Struct;

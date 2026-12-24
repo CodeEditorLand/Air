@@ -12,13 +12,6 @@
 //! - Returns the wrapper only; chunk iteration and completion (`chunk.completed
 //!   == true`) belong to `AirClient::DownloadStream::Struct`.
 
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Client::AirClient::Dto::DownloadStream as DownloadStreamDTO;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Starts a streaming download from `url`. The returned wrapper
 	/// yields chunks until `chunk.completed == true`.
@@ -45,3 +38,10 @@ impl AirServiceProvider {
 		self.client.DownloadStream(RequestID, url, headers).await
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::DownloadStream as DownloadStreamDTO;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

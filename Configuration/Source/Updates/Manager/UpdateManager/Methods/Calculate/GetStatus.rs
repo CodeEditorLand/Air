@@ -1,3 +1,10 @@
+impl Struct {
+	/// Clone the current update status.
+	pub async fn GetStatus(&self) -> UpdateStatus {
+		self.update_status.read().await.clone()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,10 +35,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Clone the current update status.
-	pub async fn GetStatus(&self) -> UpdateStatus {
-		self.update_status.read().await.clone()
-	}
-}

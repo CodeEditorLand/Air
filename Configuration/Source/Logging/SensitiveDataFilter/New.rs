@@ -1,9 +1,3 @@
-use std::sync::Arc;
-use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::SensitiveDataFilter::Struct;
-
 impl Struct {
 	/// Build a filter from `Config`; an invalid custom pattern is logged and
 	/// skipped.
@@ -38,3 +32,9 @@ impl Struct {
 		Ok(filter)
 }
 }
+
+use std::sync::Arc;
+use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::SensitiveDataFilter::Struct;

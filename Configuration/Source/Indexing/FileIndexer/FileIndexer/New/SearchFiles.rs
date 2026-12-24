@@ -1,3 +1,25 @@
+impl Struct {
+	/// Search the index by delegating to `QueryIndexSearch` under a read
+	/// lock.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `QueryIndexSearch`.
+	pub async fn SearchFiles(
+		&self,
+
+		query:SearchQuery,
+
+		path:Option<String>,
+
+		language:Option<String>,
+	) -> Result<PaginatedSearchResults> {
+		let index = self.file_index.read().await;
+
+		QueryIndexSearch(&index, query, path, language).await
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,25 +54,3 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Struct {
-	/// Search the index by delegating to `QueryIndexSearch` under a read
-	/// lock.
-	///
-	/// # Errors
-	///
-	/// Returns the error from `QueryIndexSearch`.
-	pub async fn SearchFiles(
-		&self,
-
-		query:SearchQuery,
-
-		path:Option<String>,
-
-		language:Option<String>,
-	) -> Result<PaginatedSearchResults> {
-		let index = self.file_index.read().await;
-
-		QueryIndexSearch(&index, query, path, language).await
-	}
-}

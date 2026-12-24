@@ -1,3 +1,29 @@
+impl Struct {
+	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
+	/// resumed or cancelled.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today; the `Result` is kept for the call site.
+	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
+		self.UpdateDownloadStatus(
+			DownloadID,
+			DownloadState::Paused,
+			None,
+			None,
+		)
+		.await?;
+
+		dev_log!(
+			"update",
+			"[DownloadManager] Download paused [ID: {}]",
+			DownloadID
+		);
+
+		Ok(())
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,29 +52,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
-	/// resumed or cancelled.
-	///
-	/// # Errors
-	///
-	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
-		self.UpdateDownloadStatus(
-			DownloadID,
-			DownloadState::Paused,
-			None,
-			None,
-		)
-		.await?;
-
-		dev_log!(
-			"update",
-			"[DownloadManager] Download paused [ID: {}]",
-			DownloadID
-		);
-
-		Ok(())
-	}
-}

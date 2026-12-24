@@ -55,36 +55,6 @@
 //!   `..` only, not empty paths or NUL bytes, and the downloader ranges are
 //!   checked only when `Enabled`.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use serde::{Deserialize, Serialize};
-use tokio::{
-	fs,
-	sync::{RwLock, broadcast, mpsc},
-	time::sleep,
-};
-use notify::{
-	Event,
-	EventKind,
-	RecommendedWatcher,
-	RecursiveMode,
-	Result as NotifyResult,
-	Watcher,
-};
-use chrono::{DateTime, Utc};
-
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
-use crate::Result;
-use crate::dev_log;
-
 // =============================================================================
 // Configuration Hot-Reload Manager
 // =============================================================================
@@ -99,15 +69,6 @@ pub mod GRPC;
 /// `grpc.bind_address`.
 #[cfg(test)]
 mod Test {
-	use tempfile::NamedTempFile;
-
-	use crate::Configuration::AirConfiguration;
-	use super::*;
-	use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
-	use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
-	use crate::Configuration::HotReload::Config::ConfigHotReload::Struct as ConfigHotReload;
-	use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator;
-	use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct as gRPCConfigValidator;
 
 	/// Assert a fresh manager has no last-reload timestamp.
 	#[tokio::test]
@@ -187,4 +148,44 @@ mod Test {
 
 		assert!(changes.iter().any(|c| c.path == "grpc.bind_address"));
 	}
+
+	use tempfile::NamedTempFile;
+
+	use crate::Configuration::AirConfiguration;
+	use super::*;
+	use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
+	use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
+	use crate::Configuration::HotReload::Config::ConfigHotReload::Struct as ConfigHotReload;
+	use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator;
+	use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct as gRPCConfigValidator;
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::{Duration, Instant},
+};
+
+use serde::{Deserialize, Serialize};
+use tokio::{
+	fs,
+	sync::{RwLock, broadcast, mpsc},
+	time::sleep,
+};
+use notify::{
+	Event,
+	EventKind,
+	RecommendedWatcher,
+	RecursiveMode,
+	Result as NotifyResult,
+	Watcher,
+};
+use chrono::{DateTime, Utc};
+
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Struct;
+use crate::Result;
+use crate::dev_log;

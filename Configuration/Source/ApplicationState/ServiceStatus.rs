@@ -11,8 +11,6 @@
 //!
 //! - Carries no transition validation: any variant may be stored at any time.
 
-use serde::{Deserialize, Serialize};
-
 /// The lifecycle state of a supervised service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -31,3 +29,5 @@ pub enum Enum {
 	/// Service stopped with the given error reason.
 	Error(String),
 }
+
+use serde::{Deserialize, Serialize};

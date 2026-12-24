@@ -1,3 +1,19 @@
+impl Struct {
+	/// Log that the connections service would be reset and succeed.
+	///
+	/// # Errors
+	///
+	/// Never returns `Err` today.
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn ResetConnectionsService(&self) -> Result<()> {
+		dev_log!(
+			"lifecycle",
+			"warn: [HealthCheck] Recovery: Resetting connections service"
+		);
+
+		Ok(())
+	}
+}
+
 use std::sync::{Arc, OnceLock};
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
@@ -15,19 +31,3 @@ use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 use crate::HealthCheck::Record::RecoveryAction::Struct as RecoveryAction;
 use crate::HealthCheck::Record::ServiceHealth::Struct as ServiceHealth;
 use crate::HealthCheck::Manager::HealthCheckManager::Struct;
-
-impl Struct {
-	/// Log that the connections service would be reset and succeed.
-	///
-	/// # Errors
-	///
-	/// Never returns `Err` today.
-	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn ResetConnectionsService(&self) -> Result<()> {
-		dev_log!(
-			"lifecycle",
-			"warn: [HealthCheck] Recovery: Resetting connections service"
-		);
-
-		Ok(())
-	}
-}

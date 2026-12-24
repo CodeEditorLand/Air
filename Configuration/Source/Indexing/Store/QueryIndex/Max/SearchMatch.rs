@@ -1,11 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -27,3 +19,11 @@ pub struct Struct {
 	/// Lines after match for context
 	pub context_after:Vec<String>,
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;

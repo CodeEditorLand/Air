@@ -13,13 +13,6 @@
 //! - `Timestamp` is a plain `u64` and is not validated; a caller can pass any
 //!   value, including zero.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
-use crate::Security::SecurityEventType::Enum as SecurityEventType;
-use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
-
 /// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -45,3 +38,10 @@ pub struct Struct {
 	/// Additional metadata.
 	pub Metadata:HashMap<String, String>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Security::SecurityEventType::Enum as SecurityEventType;
+use crate::Security::SecuritySeverity::Enum as SecuritySeverity;

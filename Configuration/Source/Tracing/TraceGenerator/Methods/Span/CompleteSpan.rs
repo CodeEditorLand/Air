@@ -1,8 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Complete a span, recording `<error>` and marking it `Failed` when
 	/// present, and return its duration in milliseconds.
@@ -42,3 +37,8 @@ impl Struct {
 		}
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SpanStatus::Enum as SpanStatus;
+use crate::Tracing::TraceGenerator::Struct;

@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Split the text between the first `<` and the last `>` on commas,
 /// returning the trimmed non-empty parts.
 ///
@@ -38,3 +34,7 @@ pub fn Fn(line:&str) -> Vec<String> {
 
 	generics
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

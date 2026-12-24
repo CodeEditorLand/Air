@@ -1,3 +1,26 @@
+impl Struct {
+	/// Count tracked entries whose state is `Downloading`, `Verifying` or
+	/// `Resuming`.
+	pub async fn GetActiveDownloadCount(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.ActiveDownloads.scan::<String, ()>(.., |_, s| {
+			if matches!(
+				s.status,
+				DownloadState::Downloading
+					| DownloadState::Verifying
+					| DownloadState::Resuming
+			) {
+				Count += 1;
+			}
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,26 +49,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Count tracked entries whose state is `Downloading`, `Verifying` or
-	/// `Resuming`.
-	pub async fn GetActiveDownloadCount(&self) -> usize {
-		let mut Count = 0usize;
-
-		let _ = self.ActiveDownloads.scan::<String, ()>(.., |_, s| {
-			if matches!(
-				s.status,
-				DownloadState::Downloading
-					| DownloadState::Verifying
-					| DownloadState::Resuming
-			) {
-				Count += 1;
-			}
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Count
-	}
-}

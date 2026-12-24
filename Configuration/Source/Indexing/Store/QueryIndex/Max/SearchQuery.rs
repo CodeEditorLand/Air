@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
-
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -31,3 +22,12 @@ pub struct Struct {
 	/// Page number for pagination
 	pub page:u32,
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;

@@ -1,13 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Find::CalculateLevenshteinDistance::Fn as CalculateLevenshteinDistance;
-use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
-
 /// Find the query substring on each line and keep it when its Levenshtein
 /// distance to the query is within `max_distance`.
 pub fn Fn(
@@ -54,3 +44,13 @@ pub fn Fn(
 
 	matches
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Find::CalculateLevenshteinDistance::Fn as CalculateLevenshteinDistance;
+use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;

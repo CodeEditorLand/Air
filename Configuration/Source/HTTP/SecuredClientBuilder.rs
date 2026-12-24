@@ -1,6 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use anyhow::Result;
-
 /// Create a secured `reqwest::ClientBuilder` whose resolver is the local
 /// Hickory DNS server on `dns_port` (from `DNSPort()`).
 ///
@@ -44,3 +41,6 @@ pub fn Fn(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 
 	Ok(reqwest::Client::builder())
 }
+
+use std::{sync::Arc, time::Duration};
+use anyhow::Result;

@@ -1,4 +1,3 @@
-use crate::*;
 /// Whether a daemon accepts a TCP connection at `Address` within 300 ms.
 pub(crate) async fn Fn(Address:&str) -> bool {
 	match tokio::time::timeout(
@@ -12,3 +11,5 @@ pub(crate) async fn Fn(Address:&str) -> bool {
 		_ => false,
 	}
 }
+
+use crate::*;

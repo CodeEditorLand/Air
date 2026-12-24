@@ -1,14 +1,3 @@
-use std::sync::{
-	Arc,
-	atomic::{AtomicI64, AtomicU64, Ordering},
-};
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
-use crate::Metrics::MetricsCollector::Struct;
-
 impl Struct {
 	/// Zero every counter and restore `request_latency_min_ms` to
 	/// `u64::MAX`; `errors_by_type` and the aggregator are not cleared.
@@ -59,3 +48,14 @@ impl Struct {
 		self.updates_applied.store(0, Ordering::Relaxed);
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicI64, AtomicU64, Ordering},
+};
+use crate::AirError;
+use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
+use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
+use crate::Result;
+use crate::dev_log;
+use crate::Metrics::MetricsCollector::Struct;

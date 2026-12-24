@@ -1,3 +1,12 @@
+impl Struct {
+	/// Record the configuration file path the daemon was started with.
+	///
+	/// `None` makes `UpdateConfiguration` persist to the default config path.
+	pub async fn SetConfigurationPath(&self, Path:Option<String>) {
+		*self.ConfigurationPath.write().await = Path;
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,12 +26,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Record the configuration file path the daemon was started with.
-	///
-	/// `None` makes `UpdateConfiguration` persist to the default config path.
-	pub async fn SetConfigurationPath(&self, Path:Option<String>) {
-		*self.ConfigurationPath.write().await = Path;
-	}
-}

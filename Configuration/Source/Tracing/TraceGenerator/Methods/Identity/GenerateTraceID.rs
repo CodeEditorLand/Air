@@ -1,6 +1,3 @@
-use crate::Tracing::TraceGenerator::Struct;
-use crate::dev_log;
-
 impl Struct {
 	/// Generate a new trace ID with panic recovery
 	pub fn GenerateTraceID() -> String {
@@ -17,3 +14,6 @@ impl Struct {
 			})
 	}
 }
+
+use crate::Tracing::TraceGenerator::Struct;
+use crate::dev_log;

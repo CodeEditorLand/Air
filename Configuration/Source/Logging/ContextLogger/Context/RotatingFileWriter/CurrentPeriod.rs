@@ -1,3 +1,23 @@
+impl Struct {
+	/// Return the current period index for `Rotation`; `Never` returns `0`.
+	pub fn CurrentPeriod(Rotation:LogRotation) -> u64 {
+		let Seconds = SystemTime::now()
+			.duration_since(UNIX_EPOCH)
+			.map(|Elapsed| Elapsed.as_secs())
+			.unwrap_or(0);
+
+		match Rotation {
+			LogRotation::Minutely => Seconds / 60,
+
+			LogRotation::Hourly => Seconds / 3_600,
+
+			LogRotation::Daily => Seconds / 86_400,
+
+			LogRotation::Never => 0,
+		}
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,23 +40,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct;
-
-impl Struct {
-	/// Return the current period index for `Rotation`; `Never` returns `0`.
-	pub fn CurrentPeriod(Rotation:LogRotation) -> u64 {
-		let Seconds = SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			.map(|Elapsed| Elapsed.as_secs())
-			.unwrap_or(0);
-
-		match Rotation {
-			LogRotation::Minutely => Seconds / 60,
-
-			LogRotation::Hourly => Seconds / 3_600,
-
-			LogRotation::Daily => Seconds / 86_400,
-
-			LogRotation::Never => 0,
-		}
-	}
-}

@@ -37,22 +37,6 @@
 //! - Transition events are sent with `let _ = EventTx.send`, so a full channel
 //!   or missing subscriber does not fail the transition.
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use tokio::sync::{RwLock, broadcast};
-
-use crate::dev_log;
-use crate::Resilience::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
-use crate::Resilience::CircuitEvent::Struct as CircuitEvent;
-use crate::Resilience::CircuitState::Enum as CircuitState;
-use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
-
 #[path = "CircuitBreaker/New.rs"]
 pub mod New;
 
@@ -93,3 +77,19 @@ pub struct Struct {
 	/// Number of completed state transitions.
 	StateTransitionCounter:Arc<AtomicU32>,
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU32, Ordering},
+	},
+	time::{Duration, Instant},
+};
+
+use tokio::sync::{RwLock, broadcast};
+
+use crate::dev_log;
+use crate::Resilience::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
+use crate::Resilience::CircuitEvent::Struct as CircuitEvent;
+use crate::Resilience::CircuitState::Enum as CircuitState;
+use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;

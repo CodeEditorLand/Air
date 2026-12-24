@@ -20,14 +20,6 @@
 //! - The `metric_type` filter only recognizes `""` (all), `"performance"` and
 //!   `"requests"`; any other value yields an empty map.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::AirMetrics;
-use crate::Vine::Generated::air::MetricsRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Gets metrics from the Air daemon.
 	///
@@ -109,3 +101,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::AirMetrics;
+use crate::Vine::Generated::air::MetricsRequest;
+use crate::dev_log;

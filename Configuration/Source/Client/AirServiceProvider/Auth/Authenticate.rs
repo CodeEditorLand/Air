@@ -13,10 +13,6 @@
 //! - Adds only request-id generation and logging; credential checking belongs
 //!   to the daemon.
 
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Authenticates a user against the named provider (`"github"`,
 	/// `"gitlab"`, `"microsoft"`, ...) and returns the session token on
@@ -45,3 +41,7 @@ impl AirServiceProvider {
 		self.client.Authenticate(RequestID, username, password, provider).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

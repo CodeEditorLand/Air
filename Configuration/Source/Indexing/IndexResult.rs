@@ -26,8 +26,6 @@ pub mod Statistics {
 	//!   match `last_updated` or `index_version`; `FileIndexer` fills it from
 	//!   the in-memory index.
 
-	use std::collections::HashMap;
-
 	/// Counts and totals describing an index at one update.
 	#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 	pub struct Struct {
@@ -49,6 +47,8 @@ pub mod Statistics {
 		/// Version string of the index format.
 		pub index_version:String,
 	}
+
+	use std::collections::HashMap;
 }
 
 /// Counters from one `IndexDirectory` run.

@@ -1,5 +1,3 @@
-use crate::Security::TokenBucket::Struct;
-
 impl Struct {
 	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
 	/// second.
@@ -15,3 +13,5 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Security::TokenBucket::Struct;

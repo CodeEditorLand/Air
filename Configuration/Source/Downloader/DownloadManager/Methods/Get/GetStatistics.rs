@@ -1,3 +1,10 @@
+impl Struct {
+	/// Clone the aggregate statistics.
+	pub async fn GetStatistics(&self) -> DownloadStatistics {
+		self.statistics.read().await.clone()
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,10 +33,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Clone the aggregate statistics.
-	pub async fn GetStatistics(&self) -> DownloadStatistics {
-		self.statistics.read().await.clone()
-	}
-}

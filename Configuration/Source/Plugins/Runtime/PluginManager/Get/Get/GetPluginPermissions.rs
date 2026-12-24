@@ -1,3 +1,22 @@
+impl Struct {
+	/// Return the plugin's `permissions`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Plugin` for an unknown id.
+	pub async fn GetPluginPermissions(
+		&self,
+
+		plugin_id:&str,
+	) -> Result<Vec<PluginPermission>> {
+		self.plugins
+			.read(plugin_id, |_, registry| registry.plugin.permissions())
+			.ok_or_else(|| {
+				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
+			})
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -20,22 +39,3 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginManager::Struct;
-
-impl Struct {
-	/// Return the plugin's `permissions`.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Plugin` for an unknown id.
-	pub async fn GetPluginPermissions(
-		&self,
-
-		plugin_id:&str,
-	) -> Result<Vec<PluginPermission>> {
-		self.plugins
-			.read(plugin_id, |_, registry| registry.plugin.permissions())
-			.ok_or_else(|| {
-				AirError::Plugin(format!("Plugin not found: {}", plugin_id))
-			})
-	}
-}

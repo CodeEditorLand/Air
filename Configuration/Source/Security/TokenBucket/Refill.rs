@@ -1,5 +1,3 @@
-use crate::Security::TokenBucket::Struct;
-
 impl Struct {
 	/// Add tokens for the time elapsed since the last refill, capped at
 	/// `capacity`.
@@ -14,3 +12,5 @@ impl Struct {
 		self.last_refill = now;
 	}
 }
+
+use crate::Security::TokenBucket::Struct;

@@ -1,7 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-
 /// Trace context propagated across service boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +24,7 @@ thread_local! {
 	pub static Current: std::cell::RefCell<Option<Struct>> =
 		std::cell::RefCell::new(None);
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct as TraceGenerator;

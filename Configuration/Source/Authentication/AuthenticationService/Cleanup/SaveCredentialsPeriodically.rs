@@ -1,3 +1,14 @@
+impl Struct {
+	/// Save credentials periodically
+	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsPeriodically(&self) -> Result<()> {
+		self.SyncCredentialsPath().await?;
+
+		let CredentialsStore = self.Credentials.lock().await;
+
+		self.SaveCredentialsStore(&CredentialsStore).await
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -13,14 +24,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::Authentication::AuthenticationService::Struct;
-
-impl Struct {
-	/// Save credentials periodically
-	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsPeriodically(&self) -> Result<()> {
-		self.SyncCredentialsPath().await?;
-
-		let CredentialsStore = self.Credentials.lock().await;
-
-		self.SaveCredentialsStore(&CredentialsStore).await
-	}
-}

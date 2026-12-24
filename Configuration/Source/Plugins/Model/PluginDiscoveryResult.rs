@@ -11,10 +11,6 @@
 //!   `PluginManager` owns state transitions.
 //! - No validation: an empty id or manifest path is accepted as written.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-
 /// Plugin discovery result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -30,3 +26,7 @@ pub struct Struct {
 	/// Whether the plugin is enabled.
 	pub enabled:bool,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;

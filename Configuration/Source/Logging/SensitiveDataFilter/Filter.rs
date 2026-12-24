@@ -1,9 +1,3 @@
-use std::sync::Arc;
-use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::SensitiveDataFilter::Struct;
-
 impl Struct {
 	/// Replace every match of each pattern with `[REDACTED]`; return `input`
 	/// unchanged when the filter is disabled.
@@ -21,3 +15,9 @@ impl Struct {
 		filtered
 }
 }
+
+use std::sync::Arc;
+use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::SensitiveDataFilter::Struct;

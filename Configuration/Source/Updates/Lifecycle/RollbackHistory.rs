@@ -17,10 +17,6 @@
 //! - `max_versions` is not clamped on load; a corrupted or hand-edited `0`
 //!   evicts every entry on the next `Record`/`EnforceLimit`.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
-
 pub mod Record;
 
 pub mod EnforceLimit;
@@ -37,8 +33,6 @@ pub(in crate::Updates) struct Struct {
 
 #[cfg(test)]
 mod tests {
-	use super::Struct as RollbackHistory;
-	use super::*;
 
 	fn State(version:&str) -> RollbackState {
 		RollbackState {
@@ -94,4 +88,11 @@ mod tests {
 
 		assert!(history.versions.is_empty());
 	}
+
+	use super::Struct as RollbackHistory;
+	use super::*;
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;

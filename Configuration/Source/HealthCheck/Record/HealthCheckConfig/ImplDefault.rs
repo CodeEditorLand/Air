@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::HealthCheck::Record::HealthCheckConfig::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -18,3 +15,6 @@ impl Default for Struct {
 		}
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::HealthCheck::Record::HealthCheckConfig::Struct;

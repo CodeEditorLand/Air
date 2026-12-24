@@ -20,10 +20,6 @@
 //!   is dropped.
 //! - `Zeroize` on drop does not clear copies made through `AsSlice`.
 
-use serde::{Deserialize, Serialize};
-use zeroize::Zeroize;
-use subtle::ConstantTimeEq;
-
 #[path = "SecureBytes/New.rs"]
 pub mod New;
 
@@ -36,3 +32,7 @@ pub struct Struct {
 	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
 }
+
+use serde::{Deserialize, Serialize};
+use zeroize::Zeroize;
+use subtle::ConstantTimeEq;

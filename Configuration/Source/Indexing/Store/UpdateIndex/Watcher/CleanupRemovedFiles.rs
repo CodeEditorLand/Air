@@ -1,13 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use futures::StreamExt;
-use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-
 /// Remove every indexed path that no longer exists and update index
 /// metadata; existence-check errors are treated as still existing.
 ///
@@ -55,3 +45,13 @@ pub async fn Fn(index:&mut FileIndex) -> Result<u32> {
 
 	Ok(paths_to_remove.len() as u32)
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use futures::StreamExt;
+use tokio::{sync::Semaphore, time::Instant};
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;

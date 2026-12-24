@@ -19,17 +19,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::collections::HashMap;
-
-	use crate::Security::SecurityAuditor::Struct as SecurityAuditor;
-use crate::Security::SecurityEvent::Struct as SecurityEvent;
-use crate::Security::SecurityEventType::Enum as SecurityEventType;
-use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
-	use super::super::super::ChecksumVerifier::Struct as ChecksumVerifier;
-use super::super::super::RateLimitConfig::Struct as RateLimitConfig;
-use super::super::super::RateLimiter::RateLimiterStruct::Struct as RateLimiter;
-use super::super::super::SecureBytes::Struct as SecureBytes;
-use super::super::super::SecureStorage::SecureStorageStruct::Struct as SecureStorage;
 
 	/// Assertion: 50 IP checks are allowed and at least one of the next 200 is
 	/// denied.
@@ -164,4 +153,16 @@ use super::super::super::SecureStorage::SecureStorageStruct::Struct as SecureSto
 
 		assert!(limiter.GetClientStatus("client_1").await.remaining_tokens > 0);
 	}
+
+	use std::collections::HashMap;
+
+	use crate::Security::SecurityAuditor::Struct as SecurityAuditor;
+use crate::Security::SecurityEvent::Struct as SecurityEvent;
+use crate::Security::SecurityEventType::Enum as SecurityEventType;
+use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
+	use super::super::super::ChecksumVerifier::Struct as ChecksumVerifier;
+use super::super::super::RateLimitConfig::Struct as RateLimitConfig;
+use super::super::super::RateLimiter::RateLimiterStruct::Struct as RateLimiter;
+use super::super::super::SecureBytes::Struct as SecureBytes;
+use super::super::super::SecureStorage::SecureStorageStruct::Struct as SecureStorage;
 }

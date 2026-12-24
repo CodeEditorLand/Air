@@ -2,8 +2,6 @@
 /// file on Unix.
 #[cfg(unix)]
 pub fn Fn(metadata:&std::fs::Metadata) -> String {
-	use std::os::unix::fs::PermissionsExt;
-
 	let mode = metadata.permissions().mode();
 
 	let mut perms = String::new();
@@ -30,6 +28,8 @@ pub fn Fn(metadata:&std::fs::Metadata) -> String {
 	perms.push(if mode & 0o002 != 0 { 'w' } else { '-' });
 
 	perms.push(if mode & 0o001 != 0 { 'x' } else { '-' });
+
+	use std::os::unix::fs::PermissionsExt;
 
 	perms
 }

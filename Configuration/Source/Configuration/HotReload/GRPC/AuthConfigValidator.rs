@@ -1,3 +1,10 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the authentication section: credentials path non-empty and
+/// free of `..` when enabled; `TokenExpirationHours` in `[1, 8760]` and
+/// `MaxSessions` in `[1, 1000]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,10 +31,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the authentication section: credentials path non-empty and
-/// free of `..` when enabled; `TokenExpirationHours` in `[1, 8760]` and
-/// `MaxSessions` in `[1, 1000]`.
-pub struct Struct;

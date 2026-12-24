@@ -1,3 +1,20 @@
+impl Struct {
+	/// Live cache directory with the `backups` child created.
+	pub(crate) async fn LiveBackupDirectory(&self) -> Result<PathBuf> {
+		let Directory = self.LiveCacheDirectory().await?.join("backups");
+
+		tokio::fs::create_dir_all(&Directory).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to create backup directory {}: {}",
+				Directory.display(),
+				e
+			))
+		})?;
+
+		Ok(Directory)
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,20 +45,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Live cache directory with the `backups` child created.
-	pub(crate) async fn LiveBackupDirectory(&self) -> Result<PathBuf> {
-		let Directory = self.LiveCacheDirectory().await?.join("backups");
-
-		tokio::fs::create_dir_all(&Directory).await.map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to create backup directory {}: {}",
-				Directory.display(),
-				e
-			))
-		})?;
-
-		Ok(Directory)
-	}
-}

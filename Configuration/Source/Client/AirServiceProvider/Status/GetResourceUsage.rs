@@ -11,11 +11,6 @@
 //! - Forwards the client's response mapping, where `thread_count` and
 //!   `open_file_handles` are always `0`.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::ResourceUsage;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Returns the daemon's current resource-usage snapshot.
 	///
@@ -36,3 +31,8 @@ impl AirServiceProvider {
 		self.client.GetResourceUsage(RequestID).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::ResourceUsage;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

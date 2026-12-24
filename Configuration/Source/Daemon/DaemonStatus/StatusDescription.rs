@@ -1,6 +1,3 @@
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::DaemonStatus::Struct;
-
 impl Struct {
 	/// Describe the state as running with its PID, a stale PID file, or not
 	/// running.
@@ -14,3 +11,6 @@ impl Struct {
 		}
 	}
 }
+
+use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::DaemonStatus::Struct;

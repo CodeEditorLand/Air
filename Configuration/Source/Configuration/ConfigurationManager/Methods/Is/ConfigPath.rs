@@ -1,3 +1,14 @@
+impl Struct {
+	/// Return the configuration path this manager reads and writes: the
+	/// explicit path when one was set, else `<config_dir>/Air/Air.toml`.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the default path cannot be
+	/// resolved.
+	pub fn ConfigPath(&self) -> Result<PathBuf> { self.GetConfigPath() }
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,14 +31,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-impl Struct {
-	/// Return the configuration path this manager reads and writes: the
-	/// explicit path when one was set, else `<config_dir>/Air/Air.toml`.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Configuration` when the default path cannot be
-	/// resolved.
-	pub fn ConfigPath(&self) -> Result<PathBuf> { self.GetConfigPath() }
-}

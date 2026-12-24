@@ -1,14 +1,3 @@
-use std::sync::{
-	Arc,
-	atomic::{AtomicI64, AtomicU64, Ordering},
-};
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
-use crate::Metrics::MetricsCollector::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -64,3 +53,14 @@ impl Default for Struct {
 		}
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicI64, AtomicU64, Ordering},
+};
+use crate::AirError;
+use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
+use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
+use crate::Result;
+use crate::dev_log;
+use crate::Metrics::MetricsCollector::Struct;

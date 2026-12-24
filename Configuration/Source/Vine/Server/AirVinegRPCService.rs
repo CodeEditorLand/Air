@@ -1,3 +1,30 @@
+pub mod New;
+
+pub mod Download;
+
+/// The concrete `AirService` implementation holding shared service handles and
+/// active connection metadata.
+#[derive(Clone)]
+pub struct Struct {
+	/// Shared application state.
+	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+
+	/// Authentication service used by `authenticate`.
+	AuthService:Arc<AuthenticationService>,
+
+	/// Update manager used by the update RPCs.
+	UpdateManager:Arc<UpdateManager>,
+
+	/// Download manager used by `download_update`.
+	DownloadManager:Arc<DownloadManager>,
+
+	/// File indexer used by `index_files`, `search_files` and `get_file_info`.
+	FileIndexer:Arc<FileIndexer>,
+
+	/// Active connections keyed by connection id.
+	ActiveConnections:Arc<BBTreeMap<String, ConnectionMetadata>>,
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,30 +78,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::ConnectionMetadata::Struct as ConnectionMetadata;
-
-pub mod New;
-
-pub mod Download;
-
-/// The concrete `AirService` implementation holding shared service handles and
-/// active connection metadata.
-#[derive(Clone)]
-pub struct Struct {
-	/// Shared application state.
-	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
-
-	/// Authentication service used by `authenticate`.
-	AuthService:Arc<AuthenticationService>,
-
-	/// Update manager used by the update RPCs.
-	UpdateManager:Arc<UpdateManager>,
-
-	/// Download manager used by `download_update`.
-	DownloadManager:Arc<DownloadManager>,
-
-	/// File indexer used by `index_files`, `search_files` and `get_file_info`.
-	FileIndexer:Arc<FileIndexer>,
-
-	/// Active connections keyed by connection id.
-	ActiveConnections:Arc<BBTreeMap<String, ConnectionMetadata>>,
-}

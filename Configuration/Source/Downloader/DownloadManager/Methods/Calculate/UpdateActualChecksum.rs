@@ -1,3 +1,12 @@
+impl Struct {
+	/// Store `checksum` as `ActualChecksum` on the tracked entry.
+	pub async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
+		self.ActiveDownloads.update(DownloadID, |_, download| {
+			download.ActualChecksum = Some(checksum.to_string());
+		});
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,12 +35,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Store `checksum` as `ActualChecksum` on the tracked entry.
-	pub async fn UpdateActualChecksum(&self, DownloadID:&str, checksum:&str) {
-		self.ActiveDownloads.update(DownloadID, |_, download| {
-			download.ActualChecksum = Some(checksum.to_string());
-		});
-	}
-}

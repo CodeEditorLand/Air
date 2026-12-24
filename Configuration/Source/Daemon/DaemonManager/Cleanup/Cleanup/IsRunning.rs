@@ -1,3 +1,10 @@
+impl Struct {
+	/// Read the `IsRunning` flag.
+	pub async fn IsRunning(&self) -> bool {
+		self.IsRunning.load(Ordering::Acquire)
+	}
+}
+
 use std::{
 	fs,
 	path::PathBuf,
@@ -16,10 +23,3 @@ use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
 use crate::Result;
 use crate::dev_log;
 use crate::Daemon::DaemonManager::Struct;
-
-impl Struct {
-	/// Read the `IsRunning` flag.
-	pub async fn IsRunning(&self) -> bool {
-		self.IsRunning.load(Ordering::Acquire)
-	}
-}

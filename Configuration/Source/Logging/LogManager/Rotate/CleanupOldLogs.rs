@@ -1,18 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogManager::Struct;
-
 impl Struct {
 	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names
 	/// start with `LogFilePrefix` and remove the rest; `.gz` files produced by
@@ -70,3 +55,18 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use crate::AirError;
+use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::LogManager::Struct;

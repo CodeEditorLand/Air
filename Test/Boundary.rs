@@ -35,8 +35,6 @@
 	unused_mut
 )]
 
-use LibraryAir as Air;
-
 Common::Boundary_Tests!(Air);
 
 #[path = "Boundary/UpdateSignatureFailsClosed.rs"]
@@ -44,3 +42,5 @@ mod UpdateSignatureFailsClosed;
 
 #[path = "Boundary/PanicPathsStayContained.rs"]
 mod PanicPathsStayContained;
+
+use LibraryAir as Air;

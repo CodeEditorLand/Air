@@ -11,11 +11,6 @@
 //!   validation.
 //! - No validation: an empty `main` is accepted as written.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-
 /// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -28,3 +23,8 @@ pub struct Struct {
 	/// Optional sandbox configuration; `None` leaves the default.
 	pub sandbox:Option<PluginSandboxConfig>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
+use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;

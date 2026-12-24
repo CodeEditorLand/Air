@@ -13,8 +13,6 @@
 //! - `MetricsCollector::default` is used, not `MetricsCollector::new`, so no
 //!   initialisation log line is emitted here.
 
-use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
-
 pub mod Initialize;
 
 pub mod Instance;
@@ -24,3 +22,5 @@ pub mod Instance;
 pub fn Fn() -> &'static MetricsCollector {
 	Instance::Const.get_or_init(|| MetricsCollector::default())
 }
+
+use crate::Metrics::MetricsCollector::Struct as MetricsCollector;

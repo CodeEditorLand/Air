@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
 	///
@@ -20,3 +16,7 @@ impl Struct {
 		Ok(timeout)
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

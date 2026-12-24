@@ -1,3 +1,8 @@
+/// Free-function wrapper for `Struct::GetProfileDefaults`.
+pub fn Fn(profile:&str) -> AirConfig {
+	Struct::GetProfileDefaults(profile)
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,8 +25,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-/// Free-function wrapper for `Struct::GetProfileDefaults`.
-pub fn Fn(profile:&str) -> AirConfig {
-	Struct::GetProfileDefaults(profile)
-}

@@ -48,6 +48,18 @@
 //! Implementation detail: `StandardDecode` is a private helper used only by
 //! `Struct` methods.
 
+#[path = "SecureStorage/SecureStorageStruct.rs"]
+pub mod SecureStorageStruct;
+
+#[path = "SecureStorage/EncryptedCredential.rs"]
+pub mod EncryptedCredential;
+
+#[path = "SecureStorage/KeyRotationResult.rs"]
+pub mod KeyRotationResult;
+
+#[path = "SecureStorage/StandardDecode.rs"]
+pub mod StandardDecode;
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -71,15 +83,3 @@ use crate::Security::SecurityAuditor::Struct as SecurityAuditorType;
 use crate::Security::SecurityEvent::Struct as SecurityEvent;
 use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
-
-#[path = "SecureStorage/SecureStorageStruct.rs"]
-pub mod SecureStorageStruct;
-
-#[path = "SecureStorage/EncryptedCredential.rs"]
-pub mod EncryptedCredential;
-
-#[path = "SecureStorage/KeyRotationResult.rs"]
-pub mod KeyRotationResult;
-
-#[path = "SecureStorage/StandardDecode.rs"]
-pub mod StandardDecode;

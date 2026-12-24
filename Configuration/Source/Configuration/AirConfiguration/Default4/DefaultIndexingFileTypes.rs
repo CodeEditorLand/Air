@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Returns the default list of file-type globs.
 pub(crate) fn Fn() -> Vec<String> {
 	vec![
@@ -11,3 +9,5 @@ pub(crate) fn Fn() -> Vec<String> {
 		"*.md".to_string(),
 	]
 }
+
+use serde::{Deserialize, Serialize};

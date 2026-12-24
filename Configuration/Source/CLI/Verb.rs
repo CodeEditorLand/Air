@@ -23,10 +23,6 @@
 //! Because: one enum means a verb cannot be added to the parser and
 //! forgotten by the dispatcher.
 
-use std::path::PathBuf;
-
-use clap::Subcommand;
-
 #[path = "Verb/ConfigOperation.rs"]
 pub mod ConfigOperation;
 
@@ -164,3 +160,7 @@ pub enum Enum {
 		Level:crate::CLI::CommandTypes::DiagnosticLevel::Enum,
 	},
 }
+
+use std::path::PathBuf;
+
+use clap::Subcommand;

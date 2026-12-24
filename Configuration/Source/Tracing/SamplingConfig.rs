@@ -22,11 +22,6 @@
 //! - `validate` does not bound `trace_ttl_ms` above or check cross-field
 //!   consistency.
 
-use serde::{Deserialize, Serialize};
-
-use crate::AirError;
-use crate::Result;
-
 #[path = "SamplingConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
@@ -48,3 +43,8 @@ pub struct Struct {
 	/// Trace TTL in milliseconds before cleanup.
 	pub trace_ttl_ms:u64,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::AirError;
+use crate::Result;

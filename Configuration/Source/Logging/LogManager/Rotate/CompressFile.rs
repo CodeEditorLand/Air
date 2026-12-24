@@ -1,18 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogManager::Struct;
-
 impl Struct {
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	pub fn CompressFile(&self, path:&str) -> crate::Result<()> {
@@ -60,3 +45,18 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use crate::AirError;
+use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::LogManager::Struct;

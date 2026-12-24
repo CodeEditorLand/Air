@@ -1,3 +1,10 @@
+impl Struct {
+	/// Return the effective gRPC bind address the server bound.
+	pub async fn GetBindAddress(&self) -> String {
+		self.BindAddress.read().await.clone()
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,10 +24,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Return the effective gRPC bind address the server bound.
-	pub async fn GetBindAddress(&self) -> String {
-		self.BindAddress.read().await.clone()
-	}
-}

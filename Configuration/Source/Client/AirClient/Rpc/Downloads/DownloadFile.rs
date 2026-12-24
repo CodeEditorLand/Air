@@ -14,16 +14,6 @@
 //! - Delegates fetching and writing to the daemon; the call returns only after
 //!   the RPC completes, and `DownloadStream` is the incremental alternative.
 
-use std::collections::HashMap;
-
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::FileInfo;
-use crate::Vine::Generated::air::DownloadRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Downloads a file.
 	///
@@ -115,3 +105,13 @@ impl AirClient {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::FileInfo;
+use crate::Vine::Generated::air::DownloadRequest;
+use crate::dev_log;

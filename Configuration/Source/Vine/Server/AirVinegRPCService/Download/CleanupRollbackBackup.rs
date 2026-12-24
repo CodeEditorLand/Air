@@ -1,3 +1,42 @@
+impl Struct {
+	/// Removes the `backup-<version>.marker` file when it exists.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the marker exists but cannot be
+	/// removed.
+	pub(in crate::Vine::Server::AirVinegRPCService) async fn CleanupRollbackBackup(&self, version:&str) -> Result<()> {
+		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
+
+		let rollback_dir = cache_dir.join("rollback");
+
+		let backup_file =
+			rollback_dir.join(format!("backup-{}.marker", version));
+
+		if backup_file.exists() {
+			match tokio::fs::remove_file(&backup_file).await {
+				Err(e) => {
+					return Err(AirError::FileSystem(format!(
+						"Failed to cleanup rollback backup: {}",
+						e
+					)));
+				},
+
+				Ok(_) => {},
+			}
+
+			dev_log!(
+				"grpc",
+				"[AirVinegRPCService] Rollback backup cleaned up for version \
+				 {}",
+				version
+			);
+		}
+
+		Ok(())
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,42 +90,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
-
-impl Struct {
-	/// Removes the `backup-<version>.marker` file when it exists.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::FileSystem` when the marker exists but cannot be
-	/// removed.
-	pub(in crate::Vine::Server::AirVinegRPCService) async fn CleanupRollbackBackup(&self, version:&str) -> Result<()> {
-		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
-
-		let rollback_dir = cache_dir.join("rollback");
-
-		let backup_file =
-			rollback_dir.join(format!("backup-{}.marker", version));
-
-		if backup_file.exists() {
-			match tokio::fs::remove_file(&backup_file).await {
-				Err(e) => {
-					return Err(AirError::FileSystem(format!(
-						"Failed to cleanup rollback backup: {}",
-						e
-					)));
-				},
-
-				Ok(_) => {},
-			}
-
-			dev_log!(
-				"grpc",
-				"[AirVinegRPCService] Rollback backup cleaned up for version \
-				 {}",
-				version
-			);
-		}
-
-		Ok(())
-	}
-}

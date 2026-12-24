@@ -1,3 +1,19 @@
+impl Struct {
+	/// Return the seven built-in validators: gRPC, auth, update, downloader,
+	/// indexing, logging and performance.
+	pub(crate) fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
+		vec![
+			Box::new(gRPCConfigValidator),
+			Box::new(AuthConfigValidator),
+			Box::new(UpdateConfigValidator),
+			Box::new(DownloadConfigValidator),
+			Box::new(IndexingConfigValidator),
+			Box::new(LoggingConfigValidator),
+			Box::new(PerformanceConfigValidator),
+		]
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -33,19 +49,3 @@ use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as
 use crate::Configuration::HotReload::GRPC::UpdateConfigValidator::Struct as UpdateConfigValidator;
 use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct as gRPCConfigValidator;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Return the seven built-in validators: gRPC, auth, update, downloader,
-	/// indexing, logging and performance.
-	pub(crate) fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
-		vec![
-			Box::new(gRPCConfigValidator),
-			Box::new(AuthConfigValidator),
-			Box::new(UpdateConfigValidator),
-			Box::new(DownloadConfigValidator),
-			Box::new(IndexingConfigValidator),
-			Box::new(LoggingConfigValidator),
-			Box::new(PerformanceConfigValidator),
-		]
-	}
-}

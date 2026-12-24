@@ -1,12 +1,3 @@
-use std::sync::Arc;
-use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
-use tokio::sync::RwLock;
-use crate::Result;
-use crate::dev_log;
-use crate::Plugins::Runtime::EventBus::PluginEvent::Enum as PluginEvent;
-use crate::Plugins::Runtime::EventBus::PluginEventBus::Struct;
-
 impl Struct {
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.
@@ -28,3 +19,12 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::Arc;
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
+use crate::Result;
+use crate::dev_log;
+use crate::Plugins::Runtime::EventBus::PluginEvent::Enum as PluginEvent;
+use crate::Plugins::Runtime::EventBus::PluginEventBus::Struct;

@@ -1,13 +1,3 @@
-use std::path::PathBuf;
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::RwLock;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Watch::FileChangeInfo::Struct as FileChangeInfo;
-
 #[path = "DebouncedEventHandler/New.rs"]
 pub mod New;
 
@@ -32,3 +22,13 @@ pub struct Struct {
 	/// Pending changes keyed by path.
 	pending_changes:std::sync::Mutex<BBTreeMap<PathBuf, FileChangeInfo>>,
 }
+
+use std::path::PathBuf;
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::RwLock;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Watch::FileChangeInfo::Struct as FileChangeInfo;

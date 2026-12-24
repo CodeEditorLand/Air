@@ -1,3 +1,20 @@
+impl Struct {
+	/// Replace the sensitive-data filter with one built from `Config`.
+	///
+	/// # Errors
+	///
+	/// Returns the error from `SensitiveDataFilter::new`.
+	pub fn WithSensitiveFilter(
+		mut self,
+
+		Config:SensitiveDataConfig,
+	) -> Result<Self> {
+		self.sensitive_filter = Arc::new(SensitiveDataFilter::new(Config)?);
+
+		Ok(self)
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,20 +37,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
-
-impl Struct {
-	/// Replace the sensitive-data filter with one built from `Config`.
-	///
-	/// # Errors
-	///
-	/// Returns the error from `SensitiveDataFilter::new`.
-	pub fn WithSensitiveFilter(
-		mut self,
-
-		Config:SensitiveDataConfig,
-	) -> Result<Self> {
-		self.sensitive_filter = Arc::new(SensitiveDataFilter::new(Config)?);
-
-		Ok(self)
-	}
-}

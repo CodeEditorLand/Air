@@ -1,7 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Export a trace as pretty-printed JSON with `metadata` and `spans`.
 	///
@@ -21,3 +17,7 @@ impl Struct {
 		})
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::TraceGenerator::Struct;

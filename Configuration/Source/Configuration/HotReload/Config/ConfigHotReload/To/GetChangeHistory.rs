@@ -1,3 +1,21 @@
+impl Struct {
+	/// Return the change history, newest first, limited to `limit` entries
+	/// when given.
+	pub async fn GetChangeHistory(
+		&self,
+
+		limit:Option<usize>,
+	) -> Vec<ConfigChangeRecord> {
+		let history = self.change_history.read().await;
+
+		match limit {
+			Some(limit) => history.iter().rev().take(limit).cloned().collect(),
+
+			None => history.iter().rev().cloned().collect(),
+		}
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -26,21 +44,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigChangeRecord::Struct as ConfigChangeRecord;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Return the change history, newest first, limited to `limit` entries
-	/// when given.
-	pub async fn GetChangeHistory(
-		&self,
-
-		limit:Option<usize>,
-	) -> Vec<ConfigChangeRecord> {
-		let history = self.change_history.read().await;
-
-		match limit {
-			Some(limit) => history.iter().rev().take(limit).cloned().collect(),
-
-			None => history.iter().rev().cloned().collect(),
-		}
-	}
-}

@@ -13,14 +13,6 @@
 //!   `error`.
 //! - The `sandbox` configuration is stored but not enforced here.
 
-use std::sync::Arc;
-
-use chrono::{DateTime, Utc};
-
-use crate::Plugins::Contract::Plugin::Trait as Plugin;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Plugins::Model::PluginState::Enum as PluginState;
-
 /// Plugin registry entry.
 pub struct Struct {
 	/// Shared plugin instance.
@@ -41,3 +33,11 @@ pub struct Struct {
 	/// Sandbox configuration chosen at registration.
 	pub sandbox:PluginSandboxConfig,
 }
+
+use std::sync::Arc;
+
+use chrono::{DateTime, Utc};
+
+use crate::Plugins::Contract::Plugin::Trait as Plugin;
+use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
+use crate::Plugins::Model::PluginState::Enum as PluginState;

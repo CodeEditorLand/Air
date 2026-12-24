@@ -17,8 +17,6 @@
 //! - When `IsRunning` is set but `PID` is `None`, `StatusDescription` reports
 //!   `Running (PID: 0)`.
 
-use crate::Daemon::Platform::Enum as Platform;
-
 pub mod StatusDescription;
 
 /// Snapshot of the daemon's liveness and service identity.
@@ -42,3 +40,5 @@ pub struct Struct {
 	/// Whether a graceful shutdown has been requested.
 	pub ShutdownRequested:bool,
 }
+
+use crate::Daemon::Platform::Enum as Platform;

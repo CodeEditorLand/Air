@@ -11,9 +11,6 @@
 //! - Never returns `Err`, although its signature is `Result`.
 //! - Emits a log line only; nothing else is initialised or checked.
 
-use crate::Result;
-use crate::dev_log;
-
 /// Force the process-wide collector into existence and log that it is ready.
 ///
 /// Always returns `Ok(())`.
@@ -24,3 +21,6 @@ pub fn Fn() -> Result<()> {
 
 	Ok(())
 }
+
+use crate::Result;
+use crate::dev_log;

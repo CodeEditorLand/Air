@@ -1,9 +1,3 @@
-use std::path::PathBuf;
-
-use serde::{Deserialize, Serialize};
-
-use super::SymbolInfo::Struct as SymbolInfo;
-
 /// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -16,3 +10,9 @@ pub struct Struct {
 	/// Symbol information.
 	pub symbol:SymbolInfo,
 }
+
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+
+use super::SymbolInfo::Struct as SymbolInfo;

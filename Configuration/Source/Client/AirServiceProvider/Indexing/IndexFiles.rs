@@ -13,11 +13,6 @@
 //!   owns their interpretation and currently ignores both, so `max_depth` of
 //!   `0` is not a defined "unlimited" or "root-only" bound here.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::IndexInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Indexes files under `path`. `patterns` includes globs to match;
 	/// `exclude_patterns` filters those out. `max_depth` is forwarded to the
@@ -51,3 +46,8 @@ impl AirServiceProvider {
 			.await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::IndexInfo;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

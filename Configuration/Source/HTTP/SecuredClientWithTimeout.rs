@@ -1,7 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use anyhow::Result;
-use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;
-
 /// Create a secured `reqwest::Client` with a default request timeout and the
 /// local DNS resolver on `dns_port`.
 ///
@@ -37,3 +33,7 @@ pub fn Fn(
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))
 }
+
+use std::{sync::Arc, time::Duration};
+use anyhow::Result;
+use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;

@@ -40,6 +40,12 @@
 //! - A read error during `UpdateSingleFile`'s checksum comparison is treated as
 //!   empty content.
 
+#[path = "UpdateIndex/Update.rs"]
+pub mod Update;
+
+#[path = "UpdateIndex/Watcher.rs"]
+pub mod Watcher;
+
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
@@ -51,9 +57,3 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "UpdateIndex/Update.rs"]
-pub mod Update;
-
-#[path = "UpdateIndex/Watcher.rs"]
-pub mod Watcher;

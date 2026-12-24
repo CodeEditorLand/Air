@@ -59,6 +59,20 @@
 //! - A plugin is a directory with a `plugin.json` manifest; loose files and
 //!   manifests with another name are not discovered.
 
+pub mod MainKind;
+
+pub mod MainKindOf;
+
+pub mod MaxOutputLines;
+
+pub mod MaxOutputLineChars;
+
+pub mod CaptureStream;
+
+pub mod LoadedPlugin;
+
+pub mod PluginLoader;
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -77,17 +91,3 @@ use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
 use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
 use crate::Result;
 use crate::dev_log;
-
-pub mod MainKind;
-
-pub mod MainKindOf;
-
-pub mod MaxOutputLines;
-
-pub mod MaxOutputLineChars;
-
-pub mod CaptureStream;
-
-pub mod LoadedPlugin;
-
-pub mod PluginLoader;

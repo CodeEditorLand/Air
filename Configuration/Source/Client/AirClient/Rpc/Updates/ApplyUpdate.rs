@@ -14,13 +14,6 @@
 //! - Forwards `<Version>` and `<UpdatePath>` verbatim; it does not check that
 //!   the path exists or verify the package.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::ApplyUpdateRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Applies an update package.
 	///
@@ -93,3 +86,10 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::ApplyUpdateRequest;
+use crate::dev_log;

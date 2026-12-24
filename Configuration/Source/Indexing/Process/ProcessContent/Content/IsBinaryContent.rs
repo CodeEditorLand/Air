@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Return whether the first 8000 bytes contain more than ten NUL bytes or
 /// have a text-byte ratio below 0.7.
 pub fn Fn(content:&[u8]) -> bool {
@@ -30,3 +27,6 @@ pub fn Fn(content:&[u8]) -> bool {
 		/ scan_length as f64)
 		< 0.7
 }
+
+use std::path::PathBuf;
+use crate::Result;

@@ -1,3 +1,19 @@
+impl Clone for Struct {
+	/// Clone shares the credential map, auditor, master key and version
+	/// counter with the original.
+	fn clone(&self) -> Self {
+		Self {
+			auditor:self.auditor.clone(),
+
+			credentials:self.credentials.clone(),
+
+			key_version:self.key_version.clone(),
+
+			master_key:self.master_key.clone(),
+		}
+	}
+}
+
 use std::{
 	collections::HashMap,
 	sync::{
@@ -20,19 +36,3 @@ use crate::Security::SecurityEvent::Struct as SecurityEvent;
 use crate::Security::SecurityEventType::Enum as SecurityEventType;
 use crate::Security::SecuritySeverity::Enum as SecuritySeverity;
 use crate::Security::SecureStorage::SecureStorageStruct::Struct;
-
-impl Clone for Struct {
-	/// Clone shares the credential map, auditor, master key and version
-	/// counter with the original.
-	fn clone(&self) -> Self {
-		Self {
-			auditor:self.auditor.clone(),
-
-			credentials:self.credentials.clone(),
-
-			key_version:self.key_version.clone(),
-
-			master_key:self.master_key.clone(),
-		}
-	}
-}

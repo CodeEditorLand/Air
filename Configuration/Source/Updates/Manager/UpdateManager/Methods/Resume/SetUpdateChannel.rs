@@ -1,3 +1,33 @@
+impl Struct {
+	/// Replace this manager's update channel and persist it through the live
+	/// configuration so later reads observe the change.
+	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
+		self.update_channel = channel;
+
+		{
+			let mut Status = self.update_status.write().await;
+
+			Status.update_channel = channel;
+		}
+
+		let mut Updates = std::collections::HashMap::new();
+
+		Updates.insert("channel".to_string(), channel.AsStr().to_string());
+
+		if let Err(e) = self
+			.AppState
+			.UpdateConfiguration("updates".to_string(), Updates)
+			.await
+		{
+			dev_log!(
+				"update",
+				"warn: [UpdateManager] Failed to persist update channel: {}",
+				e
+			);
+		}
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,33 +58,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Replace this manager's update channel and persist it through the live
-	/// configuration so later reads observe the change.
-	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
-		self.update_channel = channel;
-
-		{
-			let mut Status = self.update_status.write().await;
-
-			Status.update_channel = channel;
-		}
-
-		let mut Updates = std::collections::HashMap::new();
-
-		Updates.insert("channel".to_string(), channel.AsStr().to_string());
-
-		if let Err(e) = self
-			.AppState
-			.UpdateConfiguration("updates".to_string(), Updates)
-			.await
-		{
-			dev_log!(
-				"update",
-				"warn: [UpdateManager] Failed to persist update channel: {}",
-				e
-			);
-		}
-	}
-}

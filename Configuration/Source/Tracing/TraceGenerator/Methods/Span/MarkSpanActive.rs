@@ -1,8 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-
 impl Struct {
 	/// Mark a span as active.
 	///
@@ -21,3 +16,8 @@ impl Struct {
 		}
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SpanStatus::Enum as SpanStatus;
+use crate::Tracing::TraceGenerator::Struct;

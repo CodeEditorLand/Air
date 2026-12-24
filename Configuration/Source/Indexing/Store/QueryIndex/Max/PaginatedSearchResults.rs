@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
-
 #[path = "PaginatedSearchResults/ImplIntoIterator.rs"]
 pub mod ImplIntoIterator;
 
@@ -28,3 +19,12 @@ pub struct Struct {
 	/// Results per page
 	pub page_size:u32,
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;

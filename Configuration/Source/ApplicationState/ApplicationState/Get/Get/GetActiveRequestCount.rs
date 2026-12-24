@@ -1,3 +1,18 @@
+impl Struct {
+	/// Get active request count
+	pub async fn GetActiveRequestCount(&self) -> usize {
+		let mut Count = 0usize;
+
+		let _ = self.ActiveRequest.scan::<String, ()>(.., |_, _| {
+			Count += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		Count
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,18 +32,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Get active request count
-	pub async fn GetActiveRequestCount(&self) -> usize {
-		let mut Count = 0usize;
-
-		let _ = self.ActiveRequest.scan::<String, ()>(.., |_, _| {
-			Count += 1;
-
-			std::ops::ControlFlow::Continue(())
-		});
-
-		Count
-	}
-}

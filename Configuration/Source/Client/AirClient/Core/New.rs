@@ -1,12 +1,3 @@
-use std::sync::Arc;
-
-use tokio::sync::Mutex;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct;
-use crate::Vine::Generated::air::air_service_client::AirServiceClient;
-use crate::dev_log;
-
 impl Struct {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// client.
@@ -64,3 +55,12 @@ impl Struct {
 		})
 	}
 }
+
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct;
+use crate::Vine::Generated::air::air_service_client::AirServiceClient;
+use crate::dev_log;

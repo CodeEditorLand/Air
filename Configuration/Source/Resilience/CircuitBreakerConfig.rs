@@ -14,8 +14,6 @@
 //! - Zero values are accepted by construction and rejected only by
 //!   `CircuitBreaker::ValidateConfig`.
 
-use serde::{Deserialize, Serialize};
-
 #[path = "CircuitBreakerConfig/ImplDefault.rs"]
 pub mod ImplDefault;
 
@@ -31,3 +29,5 @@ pub struct Struct {
 	/// Timeout in seconds before attempting recovery; default 60.
 	pub TimeoutSecs:u64,
 }
+
+use serde::{Deserialize, Serialize};

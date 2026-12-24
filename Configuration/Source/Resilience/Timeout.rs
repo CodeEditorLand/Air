@@ -29,10 +29,6 @@
 //! - `catch_unwind` does not catch aborts (`panic = "abort"`).
 //! - `Remaining()` returns `Some(0)` once the deadline has passed.
 
-use std::time::{Duration, Instant};
-
-use crate::dev_log;
-
 #[path = "Timeout/New.rs"]
 pub mod New;
 
@@ -50,3 +46,7 @@ pub struct Struct {
 	/// Per-operation timeout.
 	operation_timeout:Duration,
 }
+
+use std::time::{Duration, Instant};
+
+use crate::dev_log;

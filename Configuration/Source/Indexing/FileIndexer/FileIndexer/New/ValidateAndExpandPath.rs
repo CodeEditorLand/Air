@@ -1,3 +1,26 @@
+impl Struct {
+	/// Expand `path` and reject any result containing `..`.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ExpandPath` fails or the expanded path contains
+	/// `..` (`AirError::FileSystem`).
+	pub(crate) fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
+		let expanded = ConfigurationManager::Struct::ExpandPath(path)?;
+
+		// Prevent path traversal attacks
+		let path_str = expanded.to_string_lossy();
+
+		if path_str.contains("..") {
+			return Err(AirError::FileSystem(
+				"Path contains invalid traversal sequence".to_string(),
+			));
+		}
+
+		Ok(expanded)
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,26 +55,3 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Struct {
-	/// Expand `path` and reject any result containing `..`.
-	///
-	/// # Errors
-	///
-	/// Returns an error when `ExpandPath` fails or the expanded path contains
-	/// `..` (`AirError::FileSystem`).
-	pub(crate) fn ValidateAndExpandPath(path:&str) -> Result<PathBuf> {
-		let expanded = ConfigurationManager::Struct::ExpandPath(path)?;
-
-		// Prevent path traversal attacks
-		let path_str = expanded.to_string_lossy();
-
-		if path_str.contains("..") {
-			return Err(AirError::FileSystem(
-				"Path contains invalid traversal sequence".to_string(),
-			));
-		}
-
-		Ok(expanded)
-	}
-}

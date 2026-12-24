@@ -22,17 +22,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::time::{Duration, Instant};
-
-	use super::super::super::BulkheadConfig::Struct as BulkheadConfig;
-use super::super::super::BulkheadExecutor::Struct as BulkheadExecutor;
-use super::super::super::CircuitBreaker::Struct as CircuitBreaker;
-use super::super::super::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
-use super::super::super::CircuitState::Enum as CircuitState;
-use super::super::super::Retry::ErrorClass::Enum as ErrorClass;
-use super::super::super::Retry::RetryManager::Struct as RetryManager;
-use super::super::super::Retry::RetryPolicy::Struct as RetryPolicy;
-use super::super::super::Timeout::Struct as TimeoutManager;
 
 	/// Assertion: a second retry delay is at least the first.
 	#[test]
@@ -290,4 +279,16 @@ use super::super::super::Timeout::Struct as TimeoutManager;
 
 		assert!(remaining.unwrap() <= Duration::from_secs(60));
 	}
+
+	use std::time::{Duration, Instant};
+
+	use super::super::super::BulkheadConfig::Struct as BulkheadConfig;
+use super::super::super::BulkheadExecutor::Struct as BulkheadExecutor;
+use super::super::super::CircuitBreaker::Struct as CircuitBreaker;
+use super::super::super::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
+use super::super::super::CircuitState::Enum as CircuitState;
+use super::super::super::Retry::ErrorClass::Enum as ErrorClass;
+use super::super::super::Retry::RetryManager::Struct as RetryManager;
+use super::super::super::Retry::RetryPolicy::Struct as RetryPolicy;
+use super::super::super::Timeout::Struct as TimeoutManager;
 }

@@ -11,11 +11,6 @@
 //!   fills the entry and owns state.
 //! - `UptimeSecs` is 0 for a plugin that has never been started.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Model::PluginState::Enum as PluginState;
-
 /// Plugin information for listing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +29,8 @@ pub struct Struct {
 	/// Last recorded error, if any.
 	pub error:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
+use crate::Plugins::Model::PluginState::Enum as PluginState;

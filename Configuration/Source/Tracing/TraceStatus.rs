@@ -13,8 +13,6 @@
 //!   `TraceGenerator::GetTraceMetadata` derives the status from span states.
 //! - `PartialEq` compares variants only; there is no ordering.
 
-use serde::{Deserialize, Serialize};
-
 /// Trace status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -30,3 +28,5 @@ pub enum Enum {
 	/// The trace was cancelled.
 	Cancelled,
 }
+
+use serde::{Deserialize, Serialize};

@@ -18,8 +18,6 @@
 //! - The return value carries no overflow signal, so a caller cannot tell an
 //!   increment from a reset.
 
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Increment;
@@ -32,3 +30,5 @@ pub(crate) struct Struct {
 	/// Ceiling; `increment` resets `current` to 0 when it is reached.
 	pub(crate) max:u64,
 }
+
+use crate::dev_log;

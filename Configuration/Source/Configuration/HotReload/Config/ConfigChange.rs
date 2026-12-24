@@ -1,3 +1,16 @@
+/// Individual configuration change.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Struct {
+	/// Dotted snake_case path of the changed field.
+	pub path:String,
+
+	/// Value before the change; `Null` when the field is new.
+	pub old_value:serde_json::Value,
+
+	/// Value after the change.
+	pub new_value:serde_json::Value,
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,16 +37,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-/// Individual configuration change.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
-	/// Dotted snake_case path of the changed field.
-	pub path:String,
-
-	/// Value before the change; `Null` when the field is new.
-	pub old_value:serde_json::Value,
-
-	/// Value after the change.
-	pub new_value:serde_json::Value,
-}

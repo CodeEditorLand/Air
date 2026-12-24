@@ -1,3 +1,19 @@
+impl Struct {
+	/// Return the configured path, or the default path when none was set.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when the default path cannot be
+	/// resolved (`GetDefaultConfigPath`).
+	pub(crate) fn GetConfigPath(&self) -> Result<PathBuf> {
+		match self.ConfigPath {
+			Some(ref path) => Ok(path.clone()),
+
+			None => Self::GetDefaultConfigPath(),
+		}
+	}
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,19 +36,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-impl Struct {
-	/// Return the configured path, or the default path when none was set.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Configuration` when the default path cannot be
-	/// resolved (`GetDefaultConfigPath`).
-	pub(crate) fn GetConfigPath(&self) -> Result<PathBuf> {
-		match self.ConfigPath {
-			Some(ref path) => Ok(path.clone()),
-
-			None => Self::GetDefaultConfigPath(),
-		}
-	}
-}

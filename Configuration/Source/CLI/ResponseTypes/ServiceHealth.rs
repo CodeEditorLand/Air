@@ -12,8 +12,6 @@
 //! - Nothing at this level: data enum; the daemon owns probing and choosing the
 //!   classification.
 
-use serde::{Deserialize, Serialize};
-
 /// Coarse service health classification.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
@@ -30,3 +28,5 @@ pub enum Enum {
 	/// Service health is unknown.
 	Unknown,
 }
+
+use serde::{Deserialize, Serialize};

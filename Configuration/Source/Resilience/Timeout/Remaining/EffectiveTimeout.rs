@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Panic-safe `RemainingTimeout()`. Falls back to 30 s on invalid/panic.
 	pub fn EffectiveTimeout(&self) -> Duration {
@@ -26,3 +22,7 @@ impl Struct {
 		})
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

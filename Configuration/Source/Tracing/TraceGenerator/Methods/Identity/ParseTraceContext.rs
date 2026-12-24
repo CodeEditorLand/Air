@@ -1,10 +1,3 @@
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
-use crate::Tracing::TraceGenerator::Struct;
-use super::IsHexID::Fn as IsHexID;
-use super::IsValidID::Fn as IsValidID;
-
 impl Struct {
 	/// Parse a W3C `traceparent` value from a trace context header.
 	///
@@ -68,3 +61,10 @@ impl Struct {
 		})
 	}
 }
+
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
+use crate::Tracing::TraceGenerator::Struct;
+use super::IsHexID::Fn as IsHexID;
+use super::IsValidID::Fn as IsValidID;

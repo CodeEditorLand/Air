@@ -12,8 +12,6 @@
 //! - Nothing at this level: plain enum; `UpdateManager` owns channel selection
 //!   and persistence.
 
-use serde::{Deserialize, Serialize};
-
 pub mod AsStr;
 
 /// Update channel configuration.
@@ -28,3 +26,5 @@ pub enum Enum {
 	/// Preview channel.
 	Preview,
 }
+
+use serde::{Deserialize, Serialize};

@@ -1,3 +1,15 @@
+impl Struct {
+	/// Probe the downloader service through its recorded application state.
+	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
+		dev_log!(
+			"lifecycle",
+			"[HealthCheck] Checking downloader service health"
+		);
+
+		self.ProbeServiceStatus("downloader", "Downloader").await
+	}
+}
+
 use std::sync::{Arc, OnceLock};
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
@@ -15,15 +27,3 @@ use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 use crate::HealthCheck::Record::RecoveryAction::Struct as RecoveryAction;
 use crate::HealthCheck::Record::ServiceHealth::Struct as ServiceHealth;
 use crate::HealthCheck::Manager::HealthCheckManager::Struct;
-
-impl Struct {
-	/// Probe the downloader service through its recorded application state.
-	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckDownloaderService(&self) -> (HealthStatus, Option<String>) {
-		dev_log!(
-			"lifecycle",
-			"[HealthCheck] Checking downloader service health"
-		);
-
-		self.ProbeServiceStatus("downloader", "Downloader").await
-	}
-}

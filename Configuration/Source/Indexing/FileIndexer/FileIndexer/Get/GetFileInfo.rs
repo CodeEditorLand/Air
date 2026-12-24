@@ -1,3 +1,23 @@
+impl Struct {
+	/// Return the indexed metadata for `path`, or `None` when the path is not
+	/// indexed.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `ValidateAndExpandPath` rejects `path`.
+	pub async fn GetFileInfo(
+		&self,
+
+		path:String,
+	) -> Result<Option<FileMetadata>> {
+		let file_path = Self::ValidateAndExpandPath(&path)?;
+
+		let index = self.file_index.read().await;
+
+		Ok(index.files.get(&file_path).cloned())
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,23 +52,3 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Struct {
-	/// Return the indexed metadata for `path`, or `None` when the path is not
-	/// indexed.
-	///
-	/// # Errors
-	///
-	/// Returns an error when `ValidateAndExpandPath` rejects `path`.
-	pub async fn GetFileInfo(
-		&self,
-
-		path:String,
-	) -> Result<Option<FileMetadata>> {
-		let file_path = Self::ValidateAndExpandPath(&path)?;
-
-		let index = self.file_index.read().await;
-
-		Ok(index.files.get(&file_path).cloned())
-	}
-}

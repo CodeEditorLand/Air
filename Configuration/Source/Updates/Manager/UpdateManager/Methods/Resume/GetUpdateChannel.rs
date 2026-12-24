@@ -1,3 +1,13 @@
+impl Struct {
+	/// Return the current update channel.
+	pub async fn GetUpdateChannel(&self) -> UpdateChannel {
+		let Channel =
+			self.AppState.GetConfiguration().await.Updates.Channel.clone();
+
+		Self::ResolveUpdateChannel(&Channel)
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,13 +38,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Return the current update channel.
-	pub async fn GetUpdateChannel(&self) -> UpdateChannel {
-		let Channel =
-			self.AppState.GetConfiguration().await.Updates.Channel.clone();
-
-		Self::ResolveUpdateChannel(&Channel)
-	}
-}

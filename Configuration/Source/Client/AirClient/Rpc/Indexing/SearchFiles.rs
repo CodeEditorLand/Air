@@ -16,14 +16,6 @@
 //! - `SearchResponse.total_results` is not forwarded; the returned vector
 //!   length is the client's only hit count.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::FileResult;
-use crate::Vine::Generated::air::SearchRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Searches the index for files matching `query`.
 	///
@@ -123,3 +115,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::FileResult;
+use crate::Vine::Generated::air::SearchRequest;
+use crate::dev_log;

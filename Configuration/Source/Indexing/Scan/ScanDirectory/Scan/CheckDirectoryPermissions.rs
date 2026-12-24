@@ -1,19 +1,3 @@
-use std::{
-	path::Path,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU32, Ordering},
-	},
-};
-use futures::StreamExt;
-use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Verify the directory can be read by opening a `read_dir` handle on a
 /// blocking thread.
 ///
@@ -39,3 +23,19 @@ pub async fn Fn(path:&Path) -> Result<()> {
 	})
 	.await?
 }
+
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use futures::StreamExt;
+use tokio::sync::Semaphore;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

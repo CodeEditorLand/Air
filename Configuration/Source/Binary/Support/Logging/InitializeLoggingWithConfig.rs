@@ -1,7 +1,3 @@
-use LibraryAir::dev_log;
-use crate::*;
-use super::LoggingSettings::Struct as LoggingSettings;
-use super::ResolveLoggingSettings::Fn as ResolveLoggingSettings;
 /// Initialize logging from the environment and, when supplied, the loaded
 /// configuration.
 ///
@@ -57,3 +53,8 @@ pub(crate) fn Fn(Config:Option<&Struct>) {
 		},
 	}
 }
+
+use LibraryAir::dev_log;
+use crate::*;
+use super::LoggingSettings::Struct as LoggingSettings;
+use super::ResolveLoggingSettings::Fn as ResolveLoggingSettings;

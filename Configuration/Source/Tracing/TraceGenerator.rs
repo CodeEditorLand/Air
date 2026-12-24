@@ -53,14 +53,6 @@
 //! Schema index: this file holds the `Struct` declaration and declares its
 //! method and sibling modules.
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use tokio::sync::RwLock;
-
-use crate::Tracing::SamplingConfig::Struct as SamplingConfig;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
-
 /// Trace ID generator and manager with sampling support
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -86,3 +78,11 @@ pub mod ImplDefault;
 
 #[path = "TraceGenerator/InitializeDefault.rs"]
 pub mod InitializeDefault;
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use tokio::sync::RwLock;
+
+use crate::Tracing::SamplingConfig::Struct as SamplingConfig;
+use crate::Tracing::TraceSpan::Struct as TraceSpan;

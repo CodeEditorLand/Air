@@ -47,18 +47,6 @@
 //! Implementation detail: `RetryBudget` is used only by
 //! `RetryManager::CanRetry`.
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-
-use crate::dev_log;
-
 #[path = "Retry/ErrorClass.rs"]
 pub mod ErrorClass;
 
@@ -73,3 +61,15 @@ pub mod RetryEvent;
 
 #[path = "Retry/RetryManager.rs"]
 pub mod RetryManager;
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+
+use crate::dev_log;

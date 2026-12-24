@@ -20,6 +20,10 @@
 //!   check `LogDirectory`, `LogFilePrefix` or the rotation strategy.
 //! - `ToTracingRotation` has no minutely rotation: `Minutely` becomes `NEVER`.
 
+pub mod LogRotationConfig;
+
+pub mod LogRotation;
+
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
@@ -32,7 +36,3 @@ use tracing_appender::rolling::Rotation;
 
 use crate::Result;
 use crate::dev_log;
-
-pub mod LogRotationConfig;
-
-pub mod LogRotation;

@@ -1,14 +1,3 @@
-use std::sync::{
-	Arc,
-	atomic::{AtomicI64, AtomicU64, Ordering},
-};
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
-use crate::Metrics::MetricsCollector::Struct;
-
 impl Struct {
 	/// Increment `updates_checked`, and `updates_applied` when
 	/// `UpdatesAvailable` is `true`.
@@ -20,3 +9,14 @@ impl Struct {
 		}
 	}
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicI64, AtomicU64, Ordering},
+};
+use crate::AirError;
+use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
+use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
+use crate::Result;
+use crate::dev_log;
+use crate::Metrics::MetricsCollector::Struct;

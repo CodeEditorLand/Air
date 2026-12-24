@@ -1,7 +1,3 @@
-use crate::*;
-use super::NewestLogFile::Fn as NewestLogFile;
-use super::NewestLogFileForPrefix::Fn as NewestLogFileForPrefix;
-use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
 /// Resolve the log file from `AIR_LOG_FILE`, the newest log file in
 /// `AIR_LOG_DIR`, or the configured `Logging.FilePath`, falling back to the
 /// newest daily `<prefix>.<date>` file beside a configured prefix. The
@@ -60,3 +56,8 @@ pub(crate) async fn Fn() -> Option<PathBuf> {
 
 	None
 }
+
+use crate::*;
+use super::NewestLogFile::Fn as NewestLogFile;
+use super::NewestLogFileForPrefix::Fn as NewestLogFileForPrefix;
+use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;

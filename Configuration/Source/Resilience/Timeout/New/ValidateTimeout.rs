@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Return an error if `timeout` is zero or exceeds one hour.
 	///
@@ -21,3 +17,7 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

@@ -25,10 +25,10 @@
 //! - `parse` ignores dot-separated parts after the fourth.
 //! - `CompatibleVersions` is private and has no accessor.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Result;
-
 pub mod APIVersion;
 
 pub mod APIVersionManager;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Result;

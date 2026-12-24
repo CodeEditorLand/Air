@@ -27,13 +27,6 @@
 //! Schema index: this file holds the `Struct` declaration and declares its
 //! children.
 
-use std::sync::Arc;
-
-use tokio::sync::Mutex;
-use tonic::transport::Channel;
-
-use crate::Vine::Generated::air::air_service_client::AirServiceClient;
-
 /// Air gRPC client wrapper.
 ///
 /// Thread-safe via `Arc<Mutex<...>>`. Clones share the same underlying
@@ -59,3 +52,10 @@ pub mod Core;
 pub mod DefaultAirServerAddress;
 
 pub mod IntoRequestExt;
+
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+use tonic::transport::Channel;
+
+use crate::Vine::Generated::air::air_service_client::AirServiceClient;

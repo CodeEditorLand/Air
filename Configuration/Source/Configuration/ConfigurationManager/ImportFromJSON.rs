@@ -1,3 +1,12 @@
+/// Free-function wrapper for `Struct::ImportFromJSON`.
+///
+/// # Errors
+///
+/// Propagates `Struct::ImportFromJSON`'s `Result`.
+pub fn Fn(json_str:&str) -> Result<AirConfig> {
+	Struct::ImportFromJSON(json_str)
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -20,12 +29,3 @@ use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCC
 use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::Struct;
-
-/// Free-function wrapper for `Struct::ImportFromJSON`.
-///
-/// # Errors
-///
-/// Propagates `Struct::ImportFromJSON`'s `Result`.
-pub fn Fn(json_str:&str) -> Result<AirConfig> {
-	Struct::ImportFromJSON(json_str)
-}

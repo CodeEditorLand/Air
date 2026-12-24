@@ -12,11 +12,6 @@
 //! - Forwards the client's response handling; a daemon-side `error` is surfaced
 //!   as `AirError::Network`.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::ExtendedFileInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Returns metadata for the file at `path` (size, mime type,
 	/// checksum, modified time).
@@ -41,3 +36,8 @@ impl AirServiceProvider {
 		self.client.GetFileInfo(RequestID, path).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::ExtendedFileInfo;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

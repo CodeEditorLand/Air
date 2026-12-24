@@ -1,3 +1,10 @@
+impl Struct {
+	/// Return when the last successful reload completed, if any.
+	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {
+		*self.last_reload.read().await
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,10 +32,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Return when the last successful reload completed, if any.
-	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {
-		*self.last_reload.read().await
-	}
-}

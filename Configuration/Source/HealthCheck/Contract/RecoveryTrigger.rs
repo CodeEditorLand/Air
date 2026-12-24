@@ -16,8 +16,6 @@
 //! - No unit is attached to the `ResponseTimeExceeds` value; the manager's
 //!   comparison is in milliseconds.
 
-use serde::{Deserialize, Serialize};
-
 /// Recovery trigger conditions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -30,3 +28,5 @@ pub enum Enum {
 	/// Trigger when service becomes unresponsive.
 	ServiceUnresponsive,
 }
+
+use serde::{Deserialize, Serialize};

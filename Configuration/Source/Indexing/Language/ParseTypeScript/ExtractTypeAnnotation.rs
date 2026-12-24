@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Return the trimmed text after the first `:` up to the first `=`, `{`,
 /// `;` or `,`, or `None` when absent or empty.
 pub fn Fn(line:&str) -> Option<String> {
@@ -22,3 +18,7 @@ pub fn Fn(line:&str) -> Option<String> {
 		None => None,
 	}
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

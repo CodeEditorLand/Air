@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Symbol kind using the VS Code `SymbolKind` numbering 0-25.
 #[derive(Debug, Clone, Serialize, Deserialize, Hash, Eq, PartialEq)]
 pub enum Enum {
@@ -81,3 +79,5 @@ pub enum Enum {
 	/// Type parameter symbol kind (25).
 	TypeParameter = 25,
 }
+
+use serde::{Deserialize, Serialize};

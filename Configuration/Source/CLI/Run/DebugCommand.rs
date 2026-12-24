@@ -1,9 +1,5 @@
 //! # CLI::Run::DebugCommand: map a debug operation
 
-use crate::CLI::CommandTypes::DebugCommand::Enum as DebugCommand;
-use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
-use crate::CLI::Verb::DebugOperation::Enum as DebugOperation;
-
 /// Map one `Debug` operation and its flags to a `DebugCommand`.
 pub(super) fn Fn(
 	Operation:DebugOperation,
@@ -36,3 +32,7 @@ pub(super) fn Fn(
 		},
 	}
 }
+
+use crate::CLI::CommandTypes::DebugCommand::Enum as DebugCommand;
+use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
+use crate::CLI::Verb::DebugOperation::Enum as DebugOperation;

@@ -41,6 +41,16 @@
 //!   the index store); an unknown service name is refused with `success:
 //!   false`. The daemon loop owns the graceful shutdown and relaunch.
 
+pub mod AirVinegRPCService;
+
+pub mod ConnectionMetadata;
+
+pub mod MatchURLScheme;
+
+pub mod CalculateChunkChecksum;
+
+pub mod CalculateFileChecksum;
+
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
@@ -98,13 +108,3 @@ use crate::Vine::Generated::air::UpdateCheckResponse;
 use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
-
-pub mod AirVinegRPCService;
-
-pub mod ConnectionMetadata;
-
-pub mod MatchURLScheme;
-
-pub mod CalculateChunkChecksum;
-
-pub mod CalculateFileChecksum;

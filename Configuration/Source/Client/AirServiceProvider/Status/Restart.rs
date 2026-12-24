@@ -12,10 +12,6 @@
 //!
 //! - Does not wait for the relaunched daemon to come back up.
 
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Ask the daemon to restart, optionally naming a service and forcing the
 	/// operation.
@@ -45,3 +41,7 @@ impl AirServiceProvider {
 		self.client.Restart(RequestID, service, force).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

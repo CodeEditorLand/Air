@@ -1,3 +1,13 @@
+impl Struct {
+	/// Clone every tracked download status, ordered by id.
+	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
+		self.ActiveDownloads
+			.range_cloned::<String, _>(..)
+			.map(|(_, Download)| Download)
+			.collect()
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,13 +36,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Clone every tracked download status, ordered by id.
-	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
-		self.ActiveDownloads
-			.range_cloned::<String, _>(..)
-			.map(|(_, Download)| Download)
-			.collect()
-	}
-}

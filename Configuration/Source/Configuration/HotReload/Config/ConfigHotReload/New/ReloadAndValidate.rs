@@ -1,3 +1,13 @@
+impl Struct {
+	/// Call `Reload`; kept as a separate name for callers that expect a
+	/// reload-and-validate entry point.
+	///
+	/// # Errors
+	///
+	/// Propagates `Reload`'s error.
+	pub async fn ReloadAndValidate(&self) -> Result<()> { self.Reload().await }
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,13 +35,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Call `Reload`; kept as a separate name for callers that expect a
-	/// reload-and-validate entry point.
-	///
-	/// # Errors
-	///
-	/// Propagates `Reload`'s error.
-	pub async fn ReloadAndValidate(&self) -> Result<()> { self.Reload().await }
-}

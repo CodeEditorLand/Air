@@ -1,8 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SamplingConfig::Struct;
-
 impl Default for Struct {
 	fn default() -> Self {
 		Self {
@@ -16,3 +11,8 @@ impl Default for Struct {
 		}
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::AirError;
+use crate::Result;
+use crate::Tracing::SamplingConfig::Struct;

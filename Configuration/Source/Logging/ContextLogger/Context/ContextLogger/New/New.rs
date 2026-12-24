@@ -1,3 +1,23 @@
+impl Struct {
+	/// Create a logger with the given output flags and a default
+	/// sensitive-data filter.
+	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
+		Self {
+			initialized:Arc::new(AtomicBool::new(false)),
+
+			json_output,
+
+			log_level:None,
+
+			log_file_path,
+
+			rotation_config:None,
+
+			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
+		}
+	}
+}
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -20,23 +40,3 @@ use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
 use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
-
-impl Struct {
-	/// Create a logger with the given output flags and a default
-	/// sensitive-data filter.
-	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
-		Self {
-			initialized:Arc::new(AtomicBool::new(false)),
-
-			json_output,
-
-			log_level:None,
-
-			log_file_path,
-
-			rotation_config:None,
-
-			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
-		}
-	}
-}

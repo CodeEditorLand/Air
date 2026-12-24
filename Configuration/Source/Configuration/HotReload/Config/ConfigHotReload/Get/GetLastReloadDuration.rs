@@ -1,3 +1,10 @@
+impl Struct {
+	/// Return how long the last successful reload took, if any.
+	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {
+		*self.last_reload_duration.read().await
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,10 +32,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Return how long the last successful reload took, if any.
-	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {
-		*self.last_reload_duration.read().await
-	}
-}

@@ -1,19 +1,3 @@
-use std::{
-	path::Path,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU32, Ordering},
-	},
-};
-use futures::StreamExt;
-use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// What one candidate file's blocking validation decided.
 pub enum Enum {
 	/// Readable, within size limit and matching patterns, with its size.
@@ -31,3 +15,19 @@ pub enum Enum {
 	/// Metadata failed or the blocking task failed.
 	Error,
 }
+
+use std::{
+	path::Path,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU32, Ordering},
+	},
+};
+use futures::StreamExt;
+use tokio::sync::Semaphore;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

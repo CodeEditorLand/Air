@@ -1,5 +1,3 @@
-use crate::*;
-use LibraryAir::dev_log;
 /// Validate critical configuration values.
 ///
 /// Performs no checks: it logs that the configuration passed basic validation
@@ -10,3 +8,6 @@ pub(crate) fn Fn(_config:&Struct) -> Result<(), String> {
 
 	Ok(())
 }
+
+use crate::*;
+use LibraryAir::dev_log;

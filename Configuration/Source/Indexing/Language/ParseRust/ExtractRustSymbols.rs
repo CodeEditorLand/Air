@@ -1,8 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Indexing::Language::ParseRust::ExtractRustSymbolsFromLine::Fn as ExtractRustSymbolsFromLine;
-
 /// Record one symbol per matching line of Rust source, skipping comment
 /// lines.
 pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
@@ -32,3 +27,8 @@ pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 
 	symbols
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+use crate::Indexing::Language::ParseRust::ExtractRustSymbolsFromLine::Fn as ExtractRustSymbolsFromLine;

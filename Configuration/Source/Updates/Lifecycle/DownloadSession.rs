@@ -11,8 +11,6 @@
 //! - Nothing at this level: state struct only; `UpdateManager` owns resuming
 //!   and cancellation and enforces the `cancelled` flag.
 
-use std::path::PathBuf;
-
 /// Download session for resumable downloads.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct DownloadSession {
@@ -37,3 +35,5 @@ pub(in crate::Updates) struct DownloadSession {
 	/// Cancellation flag for download.
 	pub(in crate::Updates) cancelled:bool,
 }
+
+use std::path::PathBuf;

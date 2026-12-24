@@ -14,11 +14,6 @@
 //! - Forwards the client's hit mapping; a daemon-side `error` is returned as
 //!   `AirError::Network`.
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::FileResult;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Searches for `query` under `path`. `max_results` of `0` selects the
 	/// daemon's `MaxSearchResultsDefault` (100), and values above 1000 are
@@ -48,3 +43,8 @@ impl AirServiceProvider {
 		self.client.SearchFiles(RequestID, query, path, max_results).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::FileResult;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

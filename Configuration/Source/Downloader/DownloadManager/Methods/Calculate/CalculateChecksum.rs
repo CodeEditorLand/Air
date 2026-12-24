@@ -1,3 +1,24 @@
+impl Struct {
+	/// Return the SHA-256 hex digest of `FilePath` through the checksum
+	/// verifier.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the file does not exist or cannot
+	/// be hashed.
+	pub async fn CalculateChecksum(&self, FilePath:&PathBuf) -> Result<String> {
+		// Defensive: Validate input file exists
+		let Missing = AirError::FileSystem(format!(
+			"File not found for checksum calculation: {}",
+			FilePath.display()
+		));
+
+		A!(Guard(FilePath.exists(), Missing));
+
+		self.ChecksumVerifier.CalculateSha256(FilePath).await
+	}
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -26,24 +47,3 @@ use crate::Downloader::Type::DownloadStatus::Struct as DownloadStatus;
 use crate::Downloader::Type::ProgressCallback::Type as ProgressCallback;
 use crate::Downloader::Type::QueuedDownload::Struct as QueuedDownload;
 use crate::Downloader::DownloadManager::Struct;
-
-impl Struct {
-	/// Return the SHA-256 hex digest of `FilePath` through the checksum
-	/// verifier.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::FileSystem` when the file does not exist or cannot
-	/// be hashed.
-	pub async fn CalculateChecksum(&self, FilePath:&PathBuf) -> Result<String> {
-		// Defensive: Validate input file exists
-		let Missing = AirError::FileSystem(format!(
-			"File not found for checksum calculation: {}",
-			FilePath.display()
-		));
-
-		A!(Guard(FilePath.exists(), Missing));
-
-		self.ChecksumVerifier.CalculateSha256(FilePath).await
-	}
-}

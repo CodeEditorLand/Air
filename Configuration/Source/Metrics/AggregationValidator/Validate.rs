@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Metrics::AggregationValidator::Struct;
-
 impl Struct {
 	/// Log a warning and reset `last_timestamp` when more than
 	/// `validation_window` has elapsed; always returns `Ok(())`.
@@ -23,3 +19,7 @@ impl Struct {
 		}
 }
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Metrics::AggregationValidator::Struct;

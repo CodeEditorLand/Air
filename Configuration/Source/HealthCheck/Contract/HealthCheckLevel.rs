@@ -11,8 +11,6 @@
 //! - Carries no probe logic; `HealthCheckManager::RegisterService` stores the
 //!   level and `CheckService` does not branch on it.
 
-use serde::{Deserialize, Serialize};
-
 /// Health check level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
@@ -25,3 +23,5 @@ pub enum Enum {
 	/// Service performs its core function.
 	Functional,
 }
+
+use serde::{Deserialize, Serialize};

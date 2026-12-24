@@ -1,16 +1,3 @@
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-};
-
-use serde::{Deserialize, Serialize};
-
-use super::{
-	FileMetadata::Struct as FileMetadata,
-	SymbolInfo::Struct as SymbolInfo,
-	SymbolLocation::Struct as SymbolLocation,
-};
-
 /// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +24,16 @@ pub struct Struct {
 	/// Index checksum for integrity verification.
 	pub index_checksum:String,
 }
+
+use std::{
+	collections::HashMap,
+	path::PathBuf,
+};
+
+use serde::{Deserialize, Serialize};
+
+use super::{
+	FileMetadata::Struct as FileMetadata,
+	SymbolInfo::Struct as SymbolInfo,
+	SymbolLocation::Struct as SymbolLocation,
+};

@@ -1,3 +1,10 @@
+impl Struct {
+	/// Enable or disable sandbox mode
+	pub fn SetSandboxEnabled(&mut self, enabled:bool) {
+		self.EnableSandbox = enabled;
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -20,10 +27,3 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginManager::Struct;
-
-impl Struct {
-	/// Enable or disable sandbox mode
-	pub fn SetSandboxEnabled(&mut self, enabled:bool) {
-		self.EnableSandbox = enabled;
-	}
-}

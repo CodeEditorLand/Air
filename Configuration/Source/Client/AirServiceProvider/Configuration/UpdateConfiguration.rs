@@ -13,12 +13,6 @@
 //!
 //! - Keys and values are forwarded without local validation.
 
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Writes the key/value pairs in `updates` to the named
 	/// configuration section. Keys not in `updates` are left
@@ -48,3 +42,9 @@ impl AirServiceProvider {
 		self.client.UpdateConfiguration(RequestID, section, updates).await
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

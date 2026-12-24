@@ -1,3 +1,10 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the performance section: `MemoryLimitMb` in `[64, 16384]`,
+/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
+/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,10 +31,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the performance section: `MemoryLimitMb` in `[64, 16384]`,
-/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
-/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
-pub struct Struct;

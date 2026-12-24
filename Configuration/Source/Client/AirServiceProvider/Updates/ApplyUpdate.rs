@@ -12,10 +12,6 @@
 //! - Adds only request-id generation and logging; validation belongs to the
 //!   daemon.
 
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Applies the update package at `update_path` and tags it with
 	/// `version` for the daemon's bookkeeping.
@@ -41,3 +37,7 @@ impl AirServiceProvider {
 		self.client.ApplyUpdate(RequestID, version, update_path).await
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

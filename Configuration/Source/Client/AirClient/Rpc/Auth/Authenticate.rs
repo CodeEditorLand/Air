@@ -14,13 +14,6 @@
 //! - Does not validate or store the returned token; the caller owns it.
 //! - `<Provider>` is forwarded verbatim; no provider names are checked here.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::AuthenticationRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Authenticates a user with the Air daemon.
 	///
@@ -114,3 +107,10 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Vine::Generated::air::AuthenticationRequest;
+use crate::dev_log;

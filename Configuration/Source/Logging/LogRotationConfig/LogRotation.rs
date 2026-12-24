@@ -1,14 +1,3 @@
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use serde::{Deserialize, Serialize};
-use tracing_appender::rolling::Rotation;
-use crate::Result;
-use crate::dev_log;
-
 pub mod ImplDefault;
 
 /// Log rotation strategies
@@ -26,3 +15,14 @@ pub enum Enum {
 	/// Never rotate automatically
 	Never,
 }
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{Arc, Mutex},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use serde::{Deserialize, Serialize};
+use tracing_appender::rolling::Rotation;
+use crate::Result;
+use crate::dev_log;

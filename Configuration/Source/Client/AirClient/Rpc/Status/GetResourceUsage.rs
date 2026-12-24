@@ -12,14 +12,6 @@
 //! - `thread_count` and `open_file_handles` are always `0` because
 //!   `ResourceUsageResponse` does not carry them.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::ResourceUsage;
-use crate::Vine::Generated::air::ResourceUsageRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Gets daemon resource-usage stats.
 	///
@@ -89,3 +81,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::ResourceUsage;
+use crate::Vine::Generated::air::ResourceUsageRequest;
+use crate::dev_log;

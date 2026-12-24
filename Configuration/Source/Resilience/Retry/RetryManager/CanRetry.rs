@@ -1,15 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::RetryBudget::Struct as RetryBudget;
-use crate::Resilience::Retry::RetryManager::Struct;
-
 impl Struct {
 	/// Return whether the service budget allows another attempt; inserts a
 	/// budget for an unseen service and returns `false` without recording an
@@ -28,3 +16,15 @@ impl Struct {
 		Allowed
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::RetryBudget::Struct as RetryBudget;
+use crate::Resilience::Retry::RetryManager::Struct;

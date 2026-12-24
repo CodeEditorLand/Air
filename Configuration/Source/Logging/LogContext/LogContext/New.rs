@@ -1,11 +1,3 @@
-use std::collections::HashMap;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-use crate::Result;
-use crate::Utility::GenerateRequestID;
-use crate::dev_log;
-use crate::Logging::LogContext::LogContext::Struct;
-
 impl Struct {
 	/// Create a context with generated UUID v4 request, trace and span ids,
 	/// empty metadata and no user or session id.
@@ -33,3 +25,11 @@ impl Struct {
 		}
 	}
 }
+
+use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+use crate::Result;
+use crate::Utility::GenerateRequestID;
+use crate::dev_log;
+use crate::Logging::LogContext::LogContext::Struct;

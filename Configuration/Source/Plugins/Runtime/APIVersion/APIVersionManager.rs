@@ -1,7 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion;
-
 pub mod New;
 
 pub mod Current;
@@ -20,3 +16,7 @@ pub struct Struct {
 	/// Versions accepted by `RegisterCompatible`; no accessor exposes them.
 	CompatibleVersions:Vec<APIVersion>,
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Result;
+use crate::Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion;

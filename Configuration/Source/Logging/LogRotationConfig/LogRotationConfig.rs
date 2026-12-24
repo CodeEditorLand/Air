@@ -1,15 +1,3 @@
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use serde::{Deserialize, Serialize};
-use tracing_appender::rolling::Rotation;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogRotationConfig::LogRotation::Enum as LogRotation;
-
 pub mod ImplDefault;
 
 pub mod Validate;
@@ -37,3 +25,15 @@ pub struct Struct {
 	/// Log file name prefix
 	pub LogFilePrefix:String,
 }
+
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+	sync::{Arc, Mutex},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use serde::{Deserialize, Serialize};
+use tracing_appender::rolling::Rotation;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::LogRotationConfig::LogRotation::Enum as LogRotation;

@@ -14,9 +14,9 @@
 //! - A second write is rejected by `OnceLock::set`; callers must check the
 //!   result to notice.
 
+/// Process-wide trace generator slot; first `set` wins.
+pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();
+
 use std::sync::OnceLock;
 
 use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-
-/// Process-wide trace generator slot; first `set` wins.
-pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();

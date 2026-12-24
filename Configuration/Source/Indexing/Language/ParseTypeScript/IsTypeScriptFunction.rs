@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Return whether the line, after stripping one `export `, `default `,
 /// `declare ` or `async ` prefix, begins with `function `.
 pub fn Fn(line:&str) -> bool {
@@ -16,3 +12,7 @@ pub fn Fn(line:&str) -> bool {
 
 	after_keywords.starts_with("function ")
 }
+
+use std::path::PathBuf;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;

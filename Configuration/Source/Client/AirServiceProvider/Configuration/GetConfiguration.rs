@@ -11,12 +11,6 @@
 //!
 //! - Section names are forwarded without local validation.
 
-use std::collections::HashMap;
-
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
-
 impl AirServiceProvider {
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
@@ -42,3 +36,9 @@ impl AirServiceProvider {
 		self.client.GetConfiguration(RequestID, section).await
 	}
 }
+
+use std::collections::HashMap;
+
+use crate::AirError;
+use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
+use crate::dev_log;

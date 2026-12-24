@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Remove all but the `keep_count` newest `file_index.corrupted.*.json`
 /// backups, returning the number removed.
 ///
@@ -83,3 +77,9 @@ pub async fn Fn(
 
 	Ok(removed_count)
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

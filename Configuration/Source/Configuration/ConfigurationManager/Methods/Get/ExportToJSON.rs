@@ -1,3 +1,16 @@
+impl Struct {
+	/// Serialise `config` to pretty JSON.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::Configuration` when serialisation fails.
+	pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
+		serde_json::to_string_pretty(config).map_err(|e| {
+			AirError::Configuration(format!("Failed to export to JSON: {}", e))
+		})
+	}
+}
+
 use std::{
 	collections::HashMap,
 	env,
@@ -21,16 +34,3 @@ use crate::Configuration::Schema::GenerateSchema::Fn as GenerateSchema;
 use crate::Configuration::Schema::Validate::Fn as ValidateAgainstSchema;
 use crate::Configuration::ConfigurationManager::ExportToJSON::Fn as ExportToJSON;
 use crate::Configuration::ConfigurationManager::Struct;
-
-impl Struct {
-	/// Serialise `config` to pretty JSON.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::Configuration` when serialisation fails.
-	pub fn ExportToJSON(config:&AirConfig) -> Result<String> {
-		serde_json::to_string_pretty(config).map_err(|e| {
-			AirError::Configuration(format!("Failed to export to JSON: {}", e))
-		})
-	}
-}

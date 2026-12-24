@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
-
 /// Calculate relevance score for search results
 pub fn Fn(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 	let match_count = matches.len();
@@ -27,3 +18,12 @@ pub fn Fn(matches:&[SearchMatch], metadata:&FileMetadata) -> f64 {
 
 	relevance.min(10.0).max(0.0)
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;

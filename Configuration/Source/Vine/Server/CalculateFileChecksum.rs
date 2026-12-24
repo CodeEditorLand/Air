@@ -1,3 +1,39 @@
+/// Returns the hex-encoded SHA-256 of the file at `path`, read in 8192-byte
+/// chunks.
+///
+/// # Errors
+///
+/// Returns `AirError::FileSystem` when the file cannot be opened or read.
+pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
+	let mut file = tokio::fs::File::open(path).await.map_err(|e| {
+		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
+	})?;
+
+	let mut hasher = Sha256::new();
+
+	let mut buffer = vec![0u8; 8192];
+
+	loop {
+		let bytes_read = file.read(&mut buffer).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read file for checksum: {}",
+				e
+			))
+		})?;
+
+		if bytes_read == 0 {
+			break;
+		}
+
+		hasher.update(&buffer[..bytes_read]);
+	}
+
+	use sha2::{Digest, Sha256};
+	use tokio::io::AsyncReadExt;
+
+	Ok(hex::encode(hasher.finalize()))
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,39 +87,3 @@ use crate::Vine::Generated::air::UpdateCheckResponse;
 use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
-
-/// Returns the hex-encoded SHA-256 of the file at `path`, read in 8192-byte
-/// chunks.
-///
-/// # Errors
-///
-/// Returns `AirError::FileSystem` when the file cannot be opened or read.
-pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
-	use sha2::{Digest, Sha256};
-	use tokio::io::AsyncReadExt;
-
-	let mut file = tokio::fs::File::open(path).await.map_err(|e| {
-		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
-	})?;
-
-	let mut hasher = Sha256::new();
-
-	let mut buffer = vec![0u8; 8192];
-
-	loop {
-		let bytes_read = file.read(&mut buffer).await.map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to read file for checksum: {}",
-				e
-			))
-		})?;
-
-		if bytes_read == 0 {
-			break;
-		}
-
-		hasher.update(&buffer[..bytes_read]);
-	}
-
-	Ok(hex::encode(hasher.finalize()))
-}

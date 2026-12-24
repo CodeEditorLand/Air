@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(
@@ -12,3 +8,7 @@ impl Struct {
 		Self { global_deadline:Some(global_deadline), operation_timeout }
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;

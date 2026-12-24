@@ -45,6 +45,12 @@
 //! - The corruption flag is never set to `true` anywhere in Air, so the
 //!   corruption-skip paths are dormant.
 
+#[path = "Background/Max.rs"]
+pub mod Max;
+
+#[path = "Background/Background.rs"]
+pub mod Background;
+
 use std::{
 	path::PathBuf,
 	sync::{
@@ -65,11 +71,5 @@ use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileInde
 use crate::Indexing::Watch;
 use crate::Result;
 use crate::dev_log;
-
-#[path = "Background/Max.rs"]
-pub mod Max;
-
-#[path = "Background/Background.rs"]
-pub mod Background;
 
 pub use Max::MaxWatchProcessors;

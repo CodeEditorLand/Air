@@ -1,6 +1,3 @@
-use crate::*;
-use LibraryAir::dev_log;
-use crate::Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress;
 /// Attempt to connect to the running daemon with retry logic.
 ///
 /// Creates a TCP connection to the address resolved by
@@ -17,11 +14,6 @@ pub(crate) async fn Fn(
 
 	initial_delay_ms:u64,
 ) -> Result<(), String> {
-	use tokio::{
-		net::TcpStream,
-		time::{Duration, timeout},
-	};
-
 	let mut attempt = 0;
 
 	let mut delay_ms = initial_delay_ms;
@@ -90,5 +82,14 @@ pub(crate) async fn Fn(
 		delay_ms = delay_ms * 2; // Double the delay for next attempt
 	}
 
+	use tokio::{
+		net::TcpStream,
+		time::{Duration, timeout},
+	};
+
 	Err(format!("Failed to connect after {} attempts", max_retries + 1))
 }
+
+use crate::*;
+use LibraryAir::dev_log;
+use crate::Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress;

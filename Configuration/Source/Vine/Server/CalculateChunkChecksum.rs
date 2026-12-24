@@ -1,3 +1,16 @@
+/// Returns the hex-encoded SHA-256 of `chunk`.
+pub(super) fn Fn(chunk:&[u8]) -> String {
+	let mut hasher = Sha256::new();
+
+	hasher.update(chunk);
+
+	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
+	// substitutes for the removed `LowerHex` impl on the digest output.
+	use sha2::{Digest, Sha256};
+
+	hex::encode(hasher.finalize())
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,16 +64,3 @@ use crate::Vine::Generated::air::UpdateCheckResponse;
 use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
-
-/// Returns the hex-encoded SHA-256 of `chunk`.
-pub(super) fn Fn(chunk:&[u8]) -> String {
-	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
-	// substitutes for the removed `LowerHex` impl on the digest output.
-	use sha2::{Digest, Sha256};
-
-	let mut hasher = Sha256::new();
-
-	hasher.update(chunk);
-
-	hex::encode(hasher.finalize())
-}

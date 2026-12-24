@@ -1,10 +1,3 @@
-use std::sync::Arc;
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
-use crate::dev_log;
-use crate::Client::AirServiceProvider::Struct;
-
 impl Struct {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// provider.
@@ -29,3 +22,10 @@ impl Struct {
 		Ok(Self { client:Arc::new(AirClient::new(&address).await?) })
 	}
 }
+
+use std::sync::Arc;
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::DefaultAirServerAddress::Const as DefaultAirServerAddress;
+use crate::dev_log;
+use crate::Client::AirServiceProvider::Struct;

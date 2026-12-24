@@ -23,18 +23,6 @@
 //! - `timeout_secs` bounds both the permit wait and the future; a future that
 //!   consumes most of it leaves no separate budget.
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU32, AtomicU64, Ordering},
-	},
-	time::Duration,
-};
-
-use crate::dev_log;
-use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
-use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
-
 #[path = "BulkheadExecutor/New.rs"]
 pub mod New;
 
@@ -68,3 +56,15 @@ pub struct Struct {
 	/// Requests that timed out waiting for a permit or during execution.
 	total_timed_out:Arc<AtomicU64>,
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU32, AtomicU64, Ordering},
+	},
+	time::Duration,
+};
+
+use crate::dev_log;
+use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
+use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;

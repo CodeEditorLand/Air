@@ -1,3 +1,38 @@
+impl Struct {
+	/// Checks a client protocol version against `crate::ProtocolVersion`; a
+	/// newer version returns `Status::failed_precondition`, an older version
+	/// only logs a warning.
+	///
+	/// # Errors
+	///
+	/// Returns `tonic::Status::failed_precondition` when `ClientVersion` is
+	/// greater than `crate::ProtocolVersion`.
+	fn ValidateProtocolVersion(
+		&self,
+
+		ClientVersion:u32,
+	) -> std::result::Result<(), Status> {
+		if ClientVersion > crate::ProtocolVersion {
+			return Err(Status::failed_precondition(format!(
+				"Client protocol version {} is newer than server version {}",
+				ClientVersion,
+				crate::ProtocolVersion
+			)));
+		}
+
+		if ClientVersion < crate::ProtocolVersion {
+			dev_log!(
+				"grpc",
+				"warn: Client using older protocol version {} (server: {})",
+				ClientVersion,
+				crate::ProtocolVersion
+			);
+		}
+
+		Ok(())
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,38 +86,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
-
-impl Struct {
-	/// Checks a client protocol version against `crate::ProtocolVersion`; a
-	/// newer version returns `Status::failed_precondition`, an older version
-	/// only logs a warning.
-	///
-	/// # Errors
-	///
-	/// Returns `tonic::Status::failed_precondition` when `ClientVersion` is
-	/// greater than `crate::ProtocolVersion`.
-	fn ValidateProtocolVersion(
-		&self,
-
-		ClientVersion:u32,
-	) -> std::result::Result<(), Status> {
-		if ClientVersion > crate::ProtocolVersion {
-			return Err(Status::failed_precondition(format!(
-				"Client protocol version {} is newer than server version {}",
-				ClientVersion,
-				crate::ProtocolVersion
-			)));
-		}
-
-		if ClientVersion < crate::ProtocolVersion {
-			dev_log!(
-				"grpc",
-				"warn: Client using older protocol version {} (server: {})",
-				ClientVersion,
-				crate::ProtocolVersion
-			);
-		}
-
-		Ok(())
-	}
-}

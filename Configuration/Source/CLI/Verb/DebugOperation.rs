@@ -17,8 +17,6 @@
 //! Because: the operation is positional and closed, so a free-form string can
 //! never reach the handler.
 
-use clap::ValueEnum;
-
 /// One `Debug` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Enum {
@@ -38,3 +36,5 @@ pub enum Enum {
 	#[value(name = "Diagnostics")]
 	Diagnostics,
 }
+
+use clap::ValueEnum;

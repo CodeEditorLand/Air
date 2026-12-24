@@ -1,18 +1,3 @@
-use std::{
-	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::{SystemTime, UNIX_EPOCH},
-};
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogManager::Struct;
-
 impl Struct {
 	/// Rename the current file to a timestamped name, compress it when
 	/// enabled, clean up old logs and reset the recorded size to `0`.
@@ -51,3 +36,18 @@ impl Struct {
 		Ok(())
 	}
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
+use crate::AirError;
+use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use crate::Result;
+use crate::dev_log;
+use crate::Logging::LogManager::Struct;

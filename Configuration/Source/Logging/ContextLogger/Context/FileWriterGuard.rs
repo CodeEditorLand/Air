@@ -1,3 +1,11 @@
+/// Process-wide holder for the non-blocking file writer's `WorkerGuard`.
+///
+/// The guard must outlive `Initialize`; dropping it stops the writer worker
+/// and the daemon would stop writing to its log file after startup.
+pub static Const:Mutex<
+	Option<tracing_appender::non_blocking::WorkerGuard>,
+> = Mutex::new(None);
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -19,11 +27,3 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-
-/// Process-wide holder for the non-blocking file writer's `WorkerGuard`.
-///
-/// The guard must outlive `Initialize`; dropping it stops the writer worker
-/// and the daemon would stop writing to its log file after startup.
-pub static Const:Mutex<
-	Option<tracing_appender::non_blocking::WorkerGuard>,
-> = Mutex::new(None);

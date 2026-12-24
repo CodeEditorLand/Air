@@ -15,16 +15,6 @@
 
 #[cfg(test)]
 mod Test {
-	use std::sync::Arc;
-
-	use crate::ApplicationState::ApplicationState::Struct as ApplicationState;
-use crate::ApplicationState::ConnectionInfo::Struct as ConnectionInfo;
-use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
-use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
-use crate::HealthCheck::Manager::HealthCheckManager::Struct as HealthCheckManager;
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 
 	async fn TestState(config:AirConfig) -> Arc<ApplicationState> {
 		Arc::new(ApplicationState::New(Arc::new(config)).await.unwrap())
@@ -172,4 +162,15 @@ use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 			HealthStatus::Degraded
 		);
 	}
+
+	use std::sync::Arc;
+
+	use crate::ApplicationState::ApplicationState::Struct as ApplicationState;
+use crate::ApplicationState::ConnectionInfo::Struct as ConnectionInfo;
+use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
+use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
+use crate::Configuration::AirConfiguration::Struct as AirConfig;
+use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
+use crate::HealthCheck::Manager::HealthCheckManager::Struct as HealthCheckManager;
+use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
 }

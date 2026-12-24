@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -22,3 +20,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default::DefaultGRPCRequestTimeout::Fn")]
 	pub RequestTimeoutSecs:u64,
 }
+
+use serde::{Deserialize, Serialize};

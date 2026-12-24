@@ -1,6 +1,3 @@
-use super::super::Contract::SymbolInfo::Struct as SymbolInfo;
-use super::super::Contract::SymbolKind::Enum as SymbolKind;
-
 /// Build a `SymbolInfo` from its fields without validation.
 pub fn Fn(
 	name:String,
@@ -15,3 +12,6 @@ pub fn Fn(
 ) -> SymbolInfo {
 	SymbolInfo { column, full_path, kind, line, name }
 }
+
+use super::super::Contract::SymbolInfo::Struct as SymbolInfo;
+use super::super::Contract::SymbolKind::Enum as SymbolKind;

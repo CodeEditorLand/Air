@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Serialise `index` to `file_index.json` via a temp file and rename.
 ///
 /// # Errors
@@ -42,3 +36,9 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 
 	Ok(())
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

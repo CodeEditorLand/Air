@@ -16,16 +16,6 @@
 //!   metrics is a daemon concern, and the package is not verified beyond the
 //!   forwarded checksum.
 
-use std::collections::HashMap;
-
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::FileInfo;
-use crate::Vine::Generated::air::DownloadRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Downloads an update package.
 	///
@@ -117,3 +107,13 @@ impl AirClient {
 		}
 	}
 }
+
+use std::collections::HashMap;
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::FileInfo;
+use crate::Vine::Generated::air::DownloadRequest;
+use crate::dev_log;

@@ -1,6 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-
 /// Final outcome of a completed download.
 #[derive(Debug, Clone)]
 pub struct Struct {
@@ -19,3 +16,6 @@ pub struct Struct {
 	/// Average bytes per second; 0 when the producer left it unfilled.
 	pub AverageRate:u64,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};

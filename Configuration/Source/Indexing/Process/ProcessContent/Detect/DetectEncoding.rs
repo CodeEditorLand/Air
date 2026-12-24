@@ -1,6 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-
 /// Return an encoding label from the leading BOM, `ASCII` when all bytes are
 /// ASCII, or `UTF-8` otherwise; `None` for empty content.
 pub fn Fn(content:&[u8]) -> Option<String> {
@@ -37,3 +34,6 @@ pub fn Fn(content:&[u8]) -> Option<String> {
 	// Assume UTF-8 for other cases
 	Some("UTF-8".to_string())
 }
+
+use std::path::PathBuf;
+use crate::Result;

@@ -12,10 +12,6 @@
 //!   compatibility and dependency checks.
 //! - No validation: empty required fields are accepted as written.
 
-use serde::{Deserialize, Serialize};
-
-use crate::Plugins::Contract::PluginDependency::Struct as PluginDependency;
-
 /// Plugin metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -46,3 +42,7 @@ pub struct Struct {
 	/// Capability names declared by the plugin.
 	pub capabilities:Vec<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::Plugins::Contract::PluginDependency::Struct as PluginDependency;

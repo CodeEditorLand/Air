@@ -1,13 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Query::FindWholeWordMatch::Fn as FindWholeWordMatch;
-use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
-
 /// Find matches in content with surrounding context
 pub fn Fn(
 	content:&str,
@@ -72,3 +62,13 @@ pub fn Fn(
 
 	matches
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Query::FindWholeWordMatch::Fn as FindWholeWordMatch;
+use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;

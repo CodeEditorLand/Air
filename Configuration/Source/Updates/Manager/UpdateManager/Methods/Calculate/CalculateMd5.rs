@@ -1,3 +1,10 @@
+impl Struct {
+	/// Calculate the MD5 hex digest of `<data>`.
+	pub(crate) fn CalculateMd5(&self, data:&[u8]) -> String {
+		format!("{:x}", md5::compute(data))
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,10 +35,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Calculate the MD5 hex digest of `<data>`.
-	pub(crate) fn CalculateMd5(&self, data:&[u8]) -> String {
-		format!("{:x}", md5::compute(data))
-	}
-}

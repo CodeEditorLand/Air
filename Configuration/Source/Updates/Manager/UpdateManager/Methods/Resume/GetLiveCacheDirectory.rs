@@ -1,3 +1,10 @@
+impl Struct {
+	/// Expand and create the live `Downloader.CacheDirectory`.
+	pub async fn GetLiveCacheDirectory(&self) -> Result<PathBuf> {
+		self.LiveCacheDirectory().await
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,10 +35,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Expand and create the live `Downloader.CacheDirectory`.
-	pub async fn GetLiveCacheDirectory(&self) -> Result<PathBuf> {
-		self.LiveCacheDirectory().await
-	}
-}

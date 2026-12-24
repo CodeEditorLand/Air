@@ -14,8 +14,6 @@
 //! - `CustomPatterns` are regex source strings; this type does not validate
 //!   them.
 
-use serde::{Deserialize, Serialize};
-
 pub mod ImplDefault;
 
 /// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
@@ -32,3 +30,5 @@ pub struct Struct {
 	/// Bearer and credential patterns.
 	pub IncludeStandardPatterns:bool,
 }
+
+use serde::{Deserialize, Serialize};

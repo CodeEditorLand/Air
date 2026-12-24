@@ -1,20 +1,3 @@
-use std::path::PathBuf;
-use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::MaxSearchResultsDefault::Const as MaxSearchResultsDefault;
-use crate::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::Struct as PaginatedSearchResults;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexExact::Fn as QueryIndexExact;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexFuzzy::Fn as QueryIndexFuzzy;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexLiteral::Fn as QueryIndexLiteral;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexRegex::Fn as QueryIndexRegex;
-use crate::Indexing::Store::QueryIndex::Max::SanitizeSearchQuery::Fn as SanitizeSearchQuery;
-use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
-use crate::Indexing::Store::QueryIndex::Max::SearchQuery::Struct as SearchQuery;
-
 /// Run a search in the selected mode, rank the results by relevance and
 /// return the requested page.
 ///
@@ -164,3 +147,20 @@ pub async fn Fn(
 		total_pages,
 	})
 }
+
+use std::path::PathBuf;
+use regex::Regex;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Store::QueryIndex::Max::MaxSearchResultsDefault::Const as MaxSearchResultsDefault;
+use crate::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::Struct as PaginatedSearchResults;
+use crate::Indexing::Store::QueryIndex::Query::QueryIndexExact::Fn as QueryIndexExact;
+use crate::Indexing::Store::QueryIndex::Query::QueryIndexFuzzy::Fn as QueryIndexFuzzy;
+use crate::Indexing::Store::QueryIndex::Query::QueryIndexLiteral::Fn as QueryIndexLiteral;
+use crate::Indexing::Store::QueryIndex::Query::QueryIndexRegex::Fn as QueryIndexRegex;
+use crate::Indexing::Store::QueryIndex::Max::SanitizeSearchQuery::Fn as SanitizeSearchQuery;
+use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
+use crate::Indexing::Store::QueryIndex::Max::SearchQuery::Struct as SearchQuery;

@@ -1,15 +1,3 @@
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-use bbtree::BBTreeMap;
-use serde::{Deserialize, Serialize};
-use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
-use crate::Resilience::Retry::RetryManager::Struct;
-
 impl Struct {
 	/// Return the first `ErrorClassification` entry whose key (with `_` as a
 	/// space) is a case-insensitive substring of `ErrorMessage`, or `Unknown`
@@ -29,3 +17,15 @@ impl Struct {
 		ErrorClass::Unknown
 	}
 }
+
+use std::{
+	collections::HashMap,
+	sync::Arc,
+	time::{Duration, Instant},
+};
+use bbtree::BBTreeMap;
+use serde::{Deserialize, Serialize};
+use tokio::sync::broadcast;
+use crate::dev_log;
+use crate::Resilience::Retry::ErrorClass::Enum as ErrorClass;
+use crate::Resilience::Retry::RetryManager::Struct;

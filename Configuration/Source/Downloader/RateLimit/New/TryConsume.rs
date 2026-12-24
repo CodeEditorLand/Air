@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::Result;
-use crate::Downloader::RateLimit::Struct;
-
 impl Struct {
 	/// Refill, then take up to `bytes` tokens immediately and return how many
 	/// were taken. Never blocks; the caller decides what to do with the
@@ -24,3 +20,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::Result;
+use crate::Downloader::RateLimit::Struct;

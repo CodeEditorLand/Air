@@ -1,10 +1,3 @@
-use std::collections::HashMap;
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-use crate::Result;
-use crate::Utility::GenerateRequestID;
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Validate;
@@ -54,3 +47,10 @@ thread_local! {
 	pub static Current: std::cell::RefCell<Option<Struct>> =
 		std::cell::RefCell::new(None);
 }
+
+use std::collections::HashMap;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+use crate::Result;
+use crate::Utility::GenerateRequestID;
+use crate::dev_log;

@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Security::RateLimitConfig::Struct;
-
 impl Default for Struct {
 	/// Return the default thresholds: 100/s per IP, 50/s per client, burst 200,
 	/// refill interval 100 ms.
@@ -16,3 +13,6 @@ impl Default for Struct {
 		}
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Security::RateLimitConfig::Struct;

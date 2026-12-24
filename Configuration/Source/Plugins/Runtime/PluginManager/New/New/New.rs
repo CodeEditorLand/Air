@@ -1,3 +1,23 @@
+impl Struct {
+	/// Create a manager for `AirVersion` with sandbox enabled and timeouts of
+	/// 30 s startup and 60 s operation.
+	pub fn new(AirVersion:String) -> Self {
+		Self {
+			AirVersion,
+
+			EnableSandbox:true,
+
+			MessageQueue:Arc::new(RwLock::new(Vec::new())),
+
+			OperationTimeout:Duration::from_secs(60),
+
+			StartupTimeout:Duration::from_secs(30),
+
+			plugins:Arc::new(BBTreeMap::new()),
+		}
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -20,23 +40,3 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginManager::Struct;
-
-impl Struct {
-	/// Create a manager for `AirVersion` with sandbox enabled and timeouts of
-	/// 30 s startup and 60 s operation.
-	pub fn new(AirVersion:String) -> Self {
-		Self {
-			AirVersion,
-
-			EnableSandbox:true,
-
-			MessageQueue:Arc::new(RwLock::new(Vec::new())),
-
-			OperationTimeout:Duration::from_secs(60),
-
-			StartupTimeout:Duration::from_secs(30),
-
-			plugins:Arc::new(BBTreeMap::new()),
-		}
-	}
-}

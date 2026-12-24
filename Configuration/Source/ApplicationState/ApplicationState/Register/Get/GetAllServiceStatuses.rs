@@ -1,3 +1,12 @@
+impl Struct {
+	/// Get all service statuses
+	pub async fn GetAllServiceStatuses(
+		&self,
+	) -> HashMap<String, ServiceStatus> {
+		self.ServiceStatus.range_cloned::<String, _>(..).collect()
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,12 +26,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Get all service statuses
-	pub async fn GetAllServiceStatuses(
-		&self,
-	) -> HashMap<String, ServiceStatus> {
-		self.ServiceStatus.range_cloned::<String, _>(..).collect()
-	}
-}

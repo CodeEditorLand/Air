@@ -1,3 +1,8 @@
+impl Struct {
+	/// Return the cache directory path.
+	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,8 +33,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Return the cache directory path.
-	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }
-}

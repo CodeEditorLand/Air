@@ -47,6 +47,10 @@
 //!   claimed before the subscriber is installed, so a panicking or failed
 //!   install leaves it set and a retry returns `Ok` without installing again.
 
+pub mod Context;
+
+pub mod Get;
+
 use std::{
 	io::Write as _,
 	path::{Path, PathBuf},
@@ -70,7 +74,3 @@ use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
 use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
 use crate::Result;
 use crate::dev_log;
-
-pub mod Context;
-
-pub mod Get;

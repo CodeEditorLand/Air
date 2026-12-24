@@ -1,3 +1,21 @@
+impl Struct {
+	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
+	pub fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
+		match Value.to_ascii_lowercase().as_str() {
+			"true" | "1" | "yes" | "on" => Ok(true),
+
+			"false" | "0" | "no" | "off" => Ok(false),
+
+			_ => {
+				Err(AirError::Configuration(format!(
+					"Invalid boolean value '{}' for '{}'",
+					Value, Key
+				)))
+			},
+		}
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
@@ -17,21 +35,3 @@ use crate::Result;
 use crate::Utility;
 use crate::dev_log;
 use crate::ApplicationState::ApplicationState::Struct;
-
-impl Struct {
-	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
-	pub fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
-		match Value.to_ascii_lowercase().as_str() {
-			"true" | "1" | "yes" | "on" => Ok(true),
-
-			"false" | "0" | "no" | "off" => Ok(false),
-
-			_ => {
-				Err(AirError::Configuration(format!(
-					"Invalid boolean value '{}' for '{}'",
-					Value, Key
-				)))
-			},
-		}
-	}
-}

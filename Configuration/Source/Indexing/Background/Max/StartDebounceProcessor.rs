@@ -1,23 +1,3 @@
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::{
-	sync::{Mutex, RwLock, Semaphore},
-	task::JoinHandle,
-};
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-
 /// Spawn the task that drains debounced changes every 100 ms with a 500 ms
 /// age cutoff, pausing five seconds while the corruption flag is set.
 pub fn Fn(
@@ -84,3 +64,23 @@ pub fn Fn(
 		}
 	})
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;

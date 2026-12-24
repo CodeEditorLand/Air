@@ -1,3 +1,10 @@
+impl Struct {
+	/// Whether hot-reload is enabled.
+	pub async fn IsEnabled(&self) -> bool {
+		self.enabled.load(Ordering::Acquire)
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -25,10 +32,3 @@ use crate::AirError;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Whether hot-reload is enabled.
-	pub async fn IsEnabled(&self) -> bool {
-		self.enabled.load(Ordering::Acquire)
-	}
-}

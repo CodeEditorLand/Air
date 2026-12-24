@@ -14,8 +14,6 @@
 //! - A snapshot is a point-in-time copy; it does not update as the executor
 //!   runs.
 
-use serde::{Deserialize, Serialize};
-
 /// Bulkhead statistics for metrics export.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -43,3 +41,5 @@ pub struct Struct {
 	/// Requests that timed out waiting for a permit or during execution.
 	pub total_timed_out:u64,
 }
+
+use serde::{Deserialize, Serialize};

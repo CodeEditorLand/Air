@@ -1,23 +1,3 @@
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicBool, Ordering},
-	},
-	time::Duration,
-};
-use tokio::{
-	sync::{Mutex, RwLock, Semaphore},
-	task::JoinHandle,
-};
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-
 /// Create a recursive watcher over the existing paths that pass
 /// `Watch::ValidateWatchPath` and store it on the context; matching events
 /// are queued in the debounced handler and skipped while the corruption flag
@@ -32,8 +12,6 @@ pub async fn Fn(
 
 	paths:Vec<PathBuf>,
 ) -> Result<()> {
-	use notify::Watcher;
-
 	let index = context.file_index.clone();
 
 	let corruption_flag = context.corruption_detected.clone();
@@ -137,5 +115,27 @@ pub async fn Fn(
 		paths.len()
 	);
 
+	use notify::Watcher;
+
 	Ok(())
 }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
+use tokio::{
+	sync::{Mutex, RwLock, Semaphore},
+	task::JoinHandle,
+};
+use crate::AirError;
+use crate::ApplicationState::ApplicationState::Struct;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::Watch;
+use crate::Result;
+use crate::dev_log;
+use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;

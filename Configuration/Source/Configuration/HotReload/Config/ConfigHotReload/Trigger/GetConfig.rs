@@ -1,3 +1,10 @@
+impl Struct {
+	/// Clone the active configuration.
+	pub async fn GetConfig(&self) -> AirConfig {
+		self.active_config.read().await.clone()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -26,10 +33,3 @@ use crate::Configuration::AirConfiguration::Struct as AirConfig;
 use crate::Result;
 use crate::dev_log;
 use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
-
-impl Struct {
-	/// Clone the active configuration.
-	pub async fn GetConfig(&self) -> AirConfig {
-		self.active_config.read().await.clone()
-	}
-}

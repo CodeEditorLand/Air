@@ -1,6 +1,3 @@
-use std::{path::PathBuf, sync::Arc, time::Duration};
-use serde::{Deserialize, Serialize};
-
 /// Aggregate statistics across all downloads in this session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -34,3 +31,6 @@ pub struct Struct {
 	/// Entries waiting in the queue.
 	pub QueuedDownloads:usize,
 }
+
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use serde::{Deserialize, Serialize};

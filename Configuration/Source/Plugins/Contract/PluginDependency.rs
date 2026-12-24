@@ -13,8 +13,6 @@
 //! - `MaxVersion` is checked by `PluginManager::CheckDependencies`, and
 //!   versions are compared component-wise by `PluginManager::VersionSatisfies`.
 
-use serde::{Deserialize, Serialize};
-
 /// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -31,3 +29,5 @@ pub struct Struct {
 	/// When `true`, a missing dependency does not fail registration.
 	pub optional:bool,
 }
+
+use serde::{Deserialize, Serialize};

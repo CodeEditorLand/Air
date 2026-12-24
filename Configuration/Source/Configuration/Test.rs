@@ -25,13 +25,8 @@
 //! - `IsValidURL` accepts `http://`; the HTTPS requirement for update servers
 //!   is enforced by the configuration validators, not by URL syntax.
 
-use crate::Configuration::*;
-
 #[cfg(test)]
 mod Test {
-	use std::path::PathBuf;
-
-	use super::*;
 
 	/// Assert the default configuration has schema `1.0.0`, profile `dev`
 	/// and authentication and console logging enabled.
@@ -191,4 +186,10 @@ mod Test {
 
 		assert!(Schema.get("properties").is_some());
 	}
+
+	use std::path::PathBuf;
+
+	use super::*;
 }
+
+use crate::Configuration::*;

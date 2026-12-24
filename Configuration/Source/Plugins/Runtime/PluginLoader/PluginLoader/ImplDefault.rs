@@ -1,3 +1,7 @@
+impl Default for Struct {
+	fn default() -> Self { Self::new() }
+}
+
 use std::{
 	collections::VecDeque,
 	path::{Path, PathBuf},
@@ -16,7 +20,3 @@ use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginLoader::PluginLoader::Struct as PluginLoader;
 use crate::Plugins::Runtime::PluginLoader::PluginLoader::Struct;
-
-impl Default for Struct {
-	fn default() -> Self { Self::new() }
-}

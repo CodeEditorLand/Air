@@ -1,6 +1,3 @@
-use serde::{Deserialize, Serialize};
-use crate::Metrics::MetricsData::Struct;
-
 impl Struct {
 	/// `errors_total / requests_total` as a percentage; `0.0` when
 	/// `requests_total` is 0.
@@ -12,3 +9,6 @@ impl Struct {
 		(self.errors_total as f64 / self.requests_total as f64) * 100.0
 	}
 }
+
+use serde::{Deserialize, Serialize};
+use crate::Metrics::MetricsData::Struct;

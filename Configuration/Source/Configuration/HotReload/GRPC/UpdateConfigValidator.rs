@@ -1,3 +1,9 @@
+pub mod ImplConfigValidator;
+
+/// Validator for the updates section: an `https://` server URL that parses
+/// when enabled, and `CheckIntervalHours` in `[1, 168]`.
+pub struct Struct;
+
 use std::{
 	path::{Path, PathBuf},
 	sync::{
@@ -24,9 +30,3 @@ use chrono::{DateTime, Utc};
 use crate::AirError;
 use crate::Result;
 use crate::dev_log;
-
-pub mod ImplConfigValidator;
-
-/// Validator for the updates section: an `https://` server URL that parses
-/// when enabled, and `CheckIntervalHours` in `[1, 168]`.
-pub struct Struct;

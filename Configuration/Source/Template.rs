@@ -31,8 +31,6 @@
 //! `serde_json::Value`, and the gRPC boundary uses `tonic::Status`, so the
 //! shared `Try`/`Context` and `Texted`/`Numbered` lexemes cannot name them.
 
-use Lexeme::L;
-
 L! {
 	local A
 
@@ -76,3 +74,5 @@ L! {
 		(#Value).get(#Key).and_then(|Each| Each.parse::<f64>().ok()).unwrap_or(0.0)
 	};
 }
+
+use Lexeme::L;

@@ -11,10 +11,6 @@
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   applying the package and checking disk space.
 
-use std::collections::HashMap;
-
-use serde::{Deserialize, Serialize};
-
 /// Platform-specific update metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -33,3 +29,7 @@ pub struct Struct {
 	/// Additional platform-specific parameters.
 	pub additional_params:HashMap<String, serde_json::Value>,
 }
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};

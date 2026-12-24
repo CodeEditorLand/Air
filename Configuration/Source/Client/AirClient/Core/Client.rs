@@ -1,11 +1,3 @@
-use std::sync::Arc;
-
-use tokio::sync::Mutex;
-use tonic::transport::Channel;
-
-use crate::Client::AirClient::Struct;
-use crate::Vine::Generated::air::air_service_client::AirServiceClient;
-
 impl Struct {
 	/// Borrow the underlying tonic client for issuing RPCs. Returns
 	/// `None` when the client is disconnected. Per-domain method impls
@@ -17,3 +9,11 @@ impl Struct {
 		self.client.as_ref()
 	}
 }
+
+use std::sync::Arc;
+
+use tokio::sync::Mutex;
+use tonic::transport::Channel;
+
+use crate::Client::AirClient::Struct;
+use crate::Vine::Generated::air::air_service_client::AirServiceClient;

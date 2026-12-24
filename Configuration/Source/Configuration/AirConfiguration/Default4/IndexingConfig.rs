@@ -1,5 +1,3 @@
-use serde::{Deserialize, Serialize};
-
 /// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -37,3 +35,5 @@ pub struct Struct {
 	#[serde(default = "crate::Configuration::AirConfiguration::Default5::DefaultMaxParallelIndexing::Fn")]
 	pub MaxParallelIndexing:u32,
 }
+
+use serde::{Deserialize, Serialize};

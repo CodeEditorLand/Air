@@ -1,3 +1,33 @@
+impl Struct {
+	/// Back up the index file, replace the in-memory index with an empty one
+	/// and clear the corruption flag.
+	///
+	/// # Errors
+	///
+	/// Returns an error when `BackupCorruptedIndex` fails.
+	pub async fn RecoverFromCorruption(&self) -> Result<()> {
+		dev_log!(
+			"indexing",
+			"[FileIndexer] Recovering from corrupted index..."
+		);
+
+		// Backup corrupted index
+		BackupCorruptedIndex(&self.index_directory).await?;
+
+		// Create new index
+		let new_index = CreateNewIndex();
+
+		*self.file_index.write().await = new_index;
+
+		// Clear corruption flag
+		self.corruption_detected.store(false, Ordering::Release);
+
+		dev_log!("indexing", "[FileIndexer] Index recovery completed");
+
+		Ok(())
+	}
+}
+
 use std::{
 	collections::HashMap,
 	path::PathBuf,
@@ -32,33 +62,3 @@ use crate::Indexing::Store::UpdateIndex::Update::UpdateFileContent::Fn as Update
 use crate::Result;
 use crate::dev_log;
 use crate::Indexing::FileIndexer::FileIndexer::Struct;
-
-impl Struct {
-	/// Back up the index file, replace the in-memory index with an empty one
-	/// and clear the corruption flag.
-	///
-	/// # Errors
-	///
-	/// Returns an error when `BackupCorruptedIndex` fails.
-	pub async fn RecoverFromCorruption(&self) -> Result<()> {
-		dev_log!(
-			"indexing",
-			"[FileIndexer] Recovering from corrupted index..."
-		);
-
-		// Backup corrupted index
-		BackupCorruptedIndex(&self.index_directory).await?;
-
-		// Create new index
-		let new_index = CreateNewIndex();
-
-		*self.file_index.write().await = new_index;
-
-		// Clear corruption flag
-		self.corruption_detected.store(false, Ordering::Release);
-
-		dev_log!("indexing", "[FileIndexer] Index recovery completed");
-
-		Ok(())
-	}
-}

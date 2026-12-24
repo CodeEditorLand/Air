@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::Result;
-use crate::Downloader::RateLimit::Struct;
-
 impl Struct {
 	/// Create a bucket with `bytes_per_sec` sustained throughput and
 	/// a burst buffer of `capacity_factor` seconds' worth of tokens.
@@ -21,3 +17,7 @@ impl Struct {
 		}
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::Result;
+use crate::Downloader::RateLimit::Struct;

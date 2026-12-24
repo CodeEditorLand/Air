@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolLocation::Struct as SymbolLocation;
-use crate::Result;
-use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata;
-
 /// Add files absent from `Target`, append `content_index` and
 /// `symbol_index` entries, fill missing `file_symbols` entries, update
 /// metadata and return the number of new files.
@@ -56,3 +47,12 @@ pub fn Fn(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 
 	Ok(merged_files)
 }
+
+use std::path::PathBuf;
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
+use crate::Indexing::State::CreateState::Contract::SymbolLocation::Struct as SymbolLocation;
+use crate::Result;
+use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata;

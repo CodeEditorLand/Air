@@ -14,10 +14,6 @@
 //!   refreshes or expires it.
 //! - Serde keys `ConnectionId` and `ClientId` are external wire names.
 
-use serde::{Deserialize, Serialize};
-
-use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
-
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
@@ -44,3 +40,7 @@ pub struct Struct {
 	/// Kind of peer behind the connection.
 	pub ConnectionType:ConnectionType,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::ApplicationState::ConnectionType::Enum as ConnectionType;

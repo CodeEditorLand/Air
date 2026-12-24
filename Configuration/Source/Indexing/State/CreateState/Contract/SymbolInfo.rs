@@ -1,7 +1,3 @@
-use serde::{Deserialize, Serialize};
-
-use super::SymbolKind::Enum as SymbolKind;
-
 /// Symbol information extracted from files for the outline view and
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -21,3 +17,7 @@ pub struct Struct {
 	/// Fully qualified path built by the parser.
 	pub full_path:String,
 }
+
+use serde::{Deserialize, Serialize};
+
+use super::SymbolKind::Enum as SymbolKind;

@@ -18,12 +18,6 @@
 //! - `action` length is measured in bytes.
 //! - Nothing here delivers the message; `PluginManager::SendMessage` routes it.
 
-use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
-
-use crate::Result;
-
 pub mod New;
 
 pub mod Validate;
@@ -49,3 +43,9 @@ pub struct Struct {
 	/// Creation time in UTC.
 	pub timestamp:DateTime<Utc>,
 }
+
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::Result;

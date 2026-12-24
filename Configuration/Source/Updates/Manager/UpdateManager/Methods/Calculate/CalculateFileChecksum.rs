@@ -1,3 +1,34 @@
+impl Struct {
+	/// Read `<path>` and return its SHA-256 hex digest; for a directory return
+	/// a deterministic recursive digest of its entries.
+	///
+	/// # Errors
+	///
+	/// Returns `AirError::FileSystem` when the path or a directory entry cannot
+	/// be read.
+	pub(crate) async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
+		let metadata = tokio::fs::metadata(path).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read path metadata for checksum: {}",
+				e
+			))
+		})?;
+
+		if metadata.is_dir() {
+			return CalculateDirectoryChecksum(path).await;
+		}
+
+		let content = tokio::fs::read(path).await.map_err(|e| {
+			AirError::FileSystem(format!(
+				"Failed to read file for checksum: {}",
+				e
+			))
+		})?;
+
+		Ok(self.CalculateSha256(&content))
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -29,34 +60,3 @@ use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::CalculateDirectoryChecksum::Fn as CalculateDirectoryChecksum;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Read `<path>` and return its SHA-256 hex digest; for a directory return
-	/// a deterministic recursive digest of its entries.
-	///
-	/// # Errors
-	///
-	/// Returns `AirError::FileSystem` when the path or a directory entry cannot
-	/// be read.
-	pub(crate) async fn CalculateFileChecksum(&self, path:&Path) -> Result<String> {
-		let metadata = tokio::fs::metadata(path).await.map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to read path metadata for checksum: {}",
-				e
-			))
-		})?;
-
-		if metadata.is_dir() {
-			return CalculateDirectoryChecksum(path).await;
-		}
-
-		let content = tokio::fs::read(path).await.map_err(|e| {
-			AirError::FileSystem(format!(
-				"Failed to read file for checksum: {}",
-				e
-			))
-		})?;
-
-		Ok(self.CalculateSha256(&content))
-	}
-}

@@ -1,8 +1,3 @@
-use std::collections::HashMap;
-
-use super::super::Contract::FileIndex::Struct as FileIndex;
-use super::GenerateIndexVersion::Fn as GenerateIndexVersion;
-
 /// Create a new empty index with a generated version, current update time
 /// and an empty checksum.
 pub fn Fn() -> FileIndex {
@@ -22,3 +17,8 @@ pub fn Fn() -> FileIndex {
 		symbol_index:HashMap::new(),
 	}
 }
+
+use std::collections::HashMap;
+
+use super::super::Contract::FileIndex::Struct as FileIndex;
+use super::GenerateIndexVersion::Fn as GenerateIndexVersion;

@@ -1,12 +1,3 @@
-use std::path::PathBuf;
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::RwLock;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 #[path = "FileChangeType/Max.rs"]
 pub mod Max;
 
@@ -23,3 +14,12 @@ pub enum Enum {
 	/// The path was removed.
 	Removed,
 }
+
+use std::path::PathBuf;
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::RwLock;
+use crate::AirError;
+use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

@@ -13,10 +13,6 @@
 //!   `HealthCheckResponse::new` fills the default.
 //! - `BottleneckService` is left to the caller; nothing decides it here.
 
-use serde::{Deserialize, Serialize};
-
-use crate::HealthCheck::Contract::DegradationLevel::Enum as DegradationLevel;
-
 pub mod ImplDefault;
 
 /// Performance degradation indicators.
@@ -40,3 +36,7 @@ pub struct Struct {
 	/// Service identified as the bottleneck, when one is.
 	pub BottleneckService:Option<String>,
 }
+
+use serde::{Deserialize, Serialize};
+
+use crate::HealthCheck::Contract::DegradationLevel::Enum as DegradationLevel;

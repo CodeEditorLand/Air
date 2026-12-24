@@ -1,3 +1,21 @@
+impl Struct {
+	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
+	/// and return their plugin ids.
+	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
+		dev_log!(
+			"extensions",
+			"[PluginManager] Discovering plugins in directory: {}",
+			directory
+		);
+
+		let Loader = PluginLoader::new();
+
+		let Discovered = Loader.DiscoverInPath(directory).await?;
+
+		Ok(Discovered.into_iter().map(|Each| Each.plugin_id).collect())
+	}
+}
+
 use std::{sync::Arc, time::Duration};
 use bbtree::BBTreeMap;
 use chrono::Utc;
@@ -20,21 +38,3 @@ use crate::Plugins::Model::PluginValidationResult::Enum as PluginValidationResul
 use crate::Result;
 use crate::dev_log;
 use crate::Plugins::Runtime::PluginManager::Struct;
-
-impl Struct {
-	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
-	/// and return their plugin ids.
-	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
-		dev_log!(
-			"extensions",
-			"[PluginManager] Discovering plugins in directory: {}",
-			directory
-		);
-
-		let Loader = PluginLoader::new();
-
-		let Discovered = Loader.DiscoverInPath(directory).await?;
-
-		Ok(Discovered.into_iter().map(|Each| Each.plugin_id).collect())
-	}
-}

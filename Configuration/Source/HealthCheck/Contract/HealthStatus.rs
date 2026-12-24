@@ -10,8 +10,6 @@
 //!
 //! - Carries no detection logic; `HealthCheckManager` sets the verdict.
 
-use serde::{Deserialize, Serialize};
-
 /// Health status of one service.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -27,3 +25,5 @@ pub enum Enum {
 	/// Service is unknown or has not been checked.
 	Unknown,
 }
+
+use serde::{Deserialize, Serialize};

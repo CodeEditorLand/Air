@@ -1,3 +1,35 @@
+impl Struct {
+	/// Creates a new instance of the Air gRPC service with an empty connection
+	/// map.
+	pub fn new(
+		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+
+		AuthService:Arc<AuthenticationService>,
+
+		UpdateManager:Arc<UpdateManager>,
+
+		DownloadManager:Arc<DownloadManager>,
+
+		FileIndexer:Arc<FileIndexer>,
+	) -> Self {
+		dev_log!("grpc", "[AirVinegRPCService] New instance created");
+
+		Self {
+			ActiveConnections:Arc::new(BBTreeMap::new()),
+
+			AppState,
+
+			AuthService,
+
+			DownloadManager,
+
+			FileIndexer,
+
+			UpdateManager,
+		}
+	}
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -51,35 +83,3 @@ use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
 use crate::Vine::Server::AirVinegRPCService::Struct;
-
-impl Struct {
-	/// Creates a new instance of the Air gRPC service with an empty connection
-	/// map.
-	pub fn new(
-		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
-
-		AuthService:Arc<AuthenticationService>,
-
-		UpdateManager:Arc<UpdateManager>,
-
-		DownloadManager:Arc<DownloadManager>,
-
-		FileIndexer:Arc<FileIndexer>,
-	) -> Self {
-		dev_log!("grpc", "[AirVinegRPCService] New instance created");
-
-		Self {
-			ActiveConnections:Arc::new(BBTreeMap::new()),
-
-			AppState,
-
-			AuthService,
-
-			DownloadManager,
-
-			FileIndexer,
-
-			UpdateManager,
-		}
-	}
-}

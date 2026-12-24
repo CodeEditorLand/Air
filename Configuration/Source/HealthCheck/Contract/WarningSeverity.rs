@@ -12,8 +12,6 @@
 //! - Orders severity only; it carries no threshold and nothing here decides
 //!   which level a warning receives.
 
-use serde::{Deserialize, Serialize};
-
 /// Severity level of one health warning.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
@@ -29,3 +27,5 @@ pub enum Enum {
 	/// Pressure that needs immediate action.
 	Critical,
 }
+
+use serde::{Deserialize, Serialize};

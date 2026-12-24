@@ -1,3 +1,16 @@
+impl Struct {
+	/// Return the versions currently listed in the rollback history.
+	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
+		self.rollback_history
+			.lock()
+			.await
+			.versions
+			.iter()
+			.map(|state| state.version.clone())
+			.collect()
+	}
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::Arc,
@@ -28,16 +41,3 @@ use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
 use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
 use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
 use crate::Updates::Manager::UpdateManager::Struct;
-
-impl Struct {
-	/// Return the versions currently listed in the rollback history.
-	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
-		self.rollback_history
-			.lock()
-			.await
-			.versions
-			.iter()
-			.map(|state| state.version.clone())
-			.collect()
-	}
-}

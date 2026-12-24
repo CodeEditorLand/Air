@@ -1,11 +1,3 @@
-use std::{sync::Arc, time::Duration};
-use bbtree::BBTreeMap;
-use crate::Result;
-use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
-use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
-use crate::Security::TokenBucket::Struct as TokenBucket;
-use crate::Security::RateLimiter::RateLimiterStruct::Struct;
-
 impl Struct {
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
@@ -24,3 +16,11 @@ impl Struct {
 		}
 	}
 }
+
+use std::{sync::Arc, time::Duration};
+use bbtree::BBTreeMap;
+use crate::Result;
+use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
+use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
+use crate::Security::TokenBucket::Struct as TokenBucket;
+use crate::Security::RateLimiter::RateLimiterStruct::Struct;

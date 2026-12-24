@@ -15,14 +15,6 @@
 //! - `average_response_time` is forwarded as the daemon's raw value without
 //!   unit conversion.
 
-use tonic::Request;
-
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::AirStatus;
-use crate::Vine::Generated::air::StatusRequest;
-use crate::dev_log;
-
 impl AirClient {
 	/// Gets the Air daemon status snapshot.
 	///
@@ -84,3 +76,11 @@ impl AirClient {
 		}
 	}
 }
+
+use tonic::Request;
+
+use crate::AirError;
+use crate::Client::AirClient::Struct as AirClient;
+use crate::Client::AirClient::Dto::AirStatus;
+use crate::Vine::Generated::air::StatusRequest;
+use crate::dev_log;

@@ -1,7 +1,3 @@
-use std::path::PathBuf;
-use crate::Result;
-use crate::Indexing::Process::ProcessContent::Detect::DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent;
-
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
@@ -130,3 +126,7 @@ pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 		},
 	}
 }
+
+use std::path::PathBuf;
+use crate::Result;
+use crate::Indexing::Process::ProcessContent::Detect::DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent;

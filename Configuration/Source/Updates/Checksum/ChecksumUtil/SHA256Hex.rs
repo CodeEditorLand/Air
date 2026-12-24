@@ -1,5 +1,3 @@
-use sha2::{Digest, Sha256, Sha512};
-
 /// SHA-256 hex digest of `data`.
 pub fn Fn(data:&[u8]) -> String {
 	let mut h = Sha256::new();
@@ -8,3 +6,5 @@ pub fn Fn(data:&[u8]) -> String {
 
 	hex::encode(h.finalize())
 }
+
+use sha2::{Digest, Sha256, Sha512};

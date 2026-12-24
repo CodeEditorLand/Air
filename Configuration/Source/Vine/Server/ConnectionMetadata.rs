@@ -1,3 +1,26 @@
+/// Connection metadata tracked for a client connection.
+#[derive(Debug, Clone)]
+pub(super) struct Struct {
+	/// Client identifier from the `client-id` header, or `unknown`.
+	pub ClientID:String,
+
+	/// Client version from the `client-version` header, or `unknown`.
+	pub ClientVersion:String,
+
+	/// Protocol version from the `protocol-version` header, or `1` when
+	/// missing or unparseable.
+	pub ProtocolVersion:u32,
+
+	/// Timestamp of the last request in milliseconds since the UNIX epoch.
+	pub LastRequestTime:u64,
+
+	/// Request count; inserted at `0` and incremented on each update.
+	pub RequestCount:u64,
+
+	/// Connection type; always `ConnectionType::MountainMain` in this file.
+	pub ConnectionType:ConnectionType,
+}
+
 use std::{collections::HashMap, sync::Arc};
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
@@ -50,26 +73,3 @@ use crate::Vine::Generated::air::UpdateCheckResponse;
 use crate::Vine::Generated::air::UpdateConfigurationRequest;
 use crate::Vine::Generated::air::UpdateConfigurationResponse;
 use crate::Vine::Generated::air::air_service_server::AirService;
-
-/// Connection metadata tracked for a client connection.
-#[derive(Debug, Clone)]
-pub(super) struct Struct {
-	/// Client identifier from the `client-id` header, or `unknown`.
-	pub ClientID:String,
-
-	/// Client version from the `client-version` header, or `unknown`.
-	pub ClientVersion:String,
-
-	/// Protocol version from the `protocol-version` header, or `1` when
-	/// missing or unparseable.
-	pub ProtocolVersion:u32,
-
-	/// Timestamp of the last request in milliseconds since the UNIX epoch.
-	pub LastRequestTime:u64,
-
-	/// Request count; inserted at `0` and incremented on each update.
-	pub RequestCount:u64,
-
-	/// Connection type; always `ConnectionType::MountainMain` in this file.
-	pub ConnectionType:ConnectionType,
-}

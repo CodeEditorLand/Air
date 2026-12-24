@@ -1,9 +1,3 @@
-use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-
 /// Load and verify `file_index.json`, requiring a non-empty version and
 /// checksum and a matching recomputed checksum.
 ///
@@ -38,9 +32,6 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 		));
 	}
 
-	// Verify index checksum
-	use crate::Indexing::State::CreateState::Build::CalculateIndexChecksum::Fn as CalculateIndexChecksum;
-
 	let expected_checksum = CalculateIndexChecksum(&index)?;
 
 	if index.index_checksum != expected_checksum {
@@ -50,5 +41,14 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 		)));
 	}
 
+	// Verify index checksum
+	use crate::Indexing::State::CreateState::Build::CalculateIndexChecksum::Fn as CalculateIndexChecksum;
+
 	Ok(index)
 }
+
+use std::path::{Path, PathBuf};
+use crate::AirError;
+use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
+use crate::Result;
+use crate::dev_log;

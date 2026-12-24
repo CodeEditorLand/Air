@@ -1,7 +1,3 @@
-use crate::*;
-use crate::Support::Cli::{AttemptDaemonConnection::Fn as AttemptDaemonConnection, ConfigSections::Const as ConfigSections, ConfigurationSectionUpdates::Fn as ConfigurationSectionUpdates, ConnectDaemonProvider::Fn as ConnectDaemonProvider, ValidateCommand::Fn as ValidateCommand};
-use crate::Support::Log::{FollowLogFile::Fn as FollowLogFile, PrintLogTail::Fn as PrintLogTail, ResolveLogFile::Fn as ResolveLogFile};
-use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
 /// Handle CLI commands and print their output.
 ///
 /// `Status` and `Metrics` connect to the daemon's Vine gRPC endpoint through
@@ -1455,3 +1451,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 		},
 	}
 }
+
+use crate::*;
+use crate::Support::Cli::{AttemptDaemonConnection::Fn as AttemptDaemonConnection, ConfigSections::Const as ConfigSections, ConfigurationSectionUpdates::Fn as ConfigurationSectionUpdates, ConnectDaemonProvider::Fn as ConnectDaemonProvider, ValidateCommand::Fn as ValidateCommand};
+use crate::Support::Log::{FollowLogFile::Fn as FollowLogFile, PrintLogTail::Fn as PrintLogTail, ResolveLogFile::Fn as ResolveLogFile};
+use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;

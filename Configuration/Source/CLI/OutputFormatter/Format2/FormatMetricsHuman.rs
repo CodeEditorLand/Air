@@ -1,8 +1,3 @@
-use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
-use crate::CLI::OutputFormatter::Struct;
-
 impl Struct {
 	pub(super) fn FormatMetricsHuman(response:&MetricsResponse) -> String {
 		let mut output = Hosted::Text::Builder::Struct::New();
@@ -38,3 +33,8 @@ impl Struct {
 		output.Finish()
 	}
 }
+
+use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
+use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
+use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
+use crate::CLI::OutputFormatter::Struct;

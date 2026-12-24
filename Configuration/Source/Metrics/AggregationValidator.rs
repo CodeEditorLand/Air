@@ -18,10 +18,6 @@
 //! - The window is measured from `last_timestamp`, which only `new` and the
 //!   expired-window branch write.
 
-use std::time::{Duration, Instant};
-
-use crate::dev_log;
-
 pub mod New;
 
 pub mod Validate;
@@ -35,3 +31,7 @@ pub(crate) struct Struct {
 	/// Window after which `validate` warns and resets `last_timestamp`.
 	pub(crate) validation_window:Duration,
 }
+
+use std::time::{Duration, Instant};
+
+use crate::dev_log;

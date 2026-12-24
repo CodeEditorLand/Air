@@ -1,9 +1,3 @@
-use crate::AirError;
-use crate::Client::AirClient::Dto::DownloadStreamChunk;
-use crate::Vine::Generated::air::DownloadStreamResponse;
-use crate::dev_log;
-use crate::Client::AirClient::Dto::DownloadStream::Struct;
-
 impl Struct {
 	/// Returns the next chunk from the stream. `None` when the stream ends.
 	///
@@ -39,3 +33,9 @@ impl Struct {
 		}
 	}
 }
+
+use crate::AirError;
+use crate::Client::AirClient::Dto::DownloadStreamChunk;
+use crate::Vine::Generated::air::DownloadStreamResponse;
+use crate::dev_log;
+use crate::Client::AirClient::Dto::DownloadStream::Struct;

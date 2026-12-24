@@ -1,16 +1,8 @@
-use std::time::Instant;
-use serde::{Deserialize, Serialize};
-use crate::Resilience::CircuitState::Enum as CircuitState;
-use crate::Resilience::CircuitStatistics::Struct;
-use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
-
 impl<'de> Deserialize<'de> for Struct {
 	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
 	where
 		D: serde::Deserializer<'de>, {
-		use serde::de::{self, Visitor};
-
 		struct CircuitStatisticsVisitor;
 
 		impl<'de> Visitor<'de> for CircuitStatisticsVisitor {
@@ -83,6 +75,8 @@ impl<'de> Deserialize<'de> for Struct {
 			}
 		}
 
+		use serde::de::{self, Visitor};
+
 		Deserializer.deserialize_struct(
 			"CircuitStatistics",
 			{
@@ -100,3 +94,9 @@ impl<'de> Deserialize<'de> for Struct {
 		)
 	}
 }
+
+use std::time::Instant;
+use serde::{Deserialize, Serialize};
+use crate::Resilience::CircuitState::Enum as CircuitState;
+use crate::Resilience::CircuitStatistics::Struct;
+use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;

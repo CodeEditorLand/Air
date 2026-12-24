@@ -1,8 +1,3 @@
-use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
-use crate::CLI::OutputFormatter::Struct;
-
 impl Struct {
 	/// Renders a status response as pretty JSON, a detailed box or a compact
 	/// list.
@@ -23,3 +18,8 @@ impl Struct {
 		}
 	}
 }
+
+use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
+use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
+use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
+use crate::CLI::OutputFormatter::Struct;

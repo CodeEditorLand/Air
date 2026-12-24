@@ -1,7 +1,3 @@
-use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
-
 impl Struct {
 	/// Panic-safe `DeadlinePassed()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {
@@ -16,3 +12,7 @@ impl Struct {
 		})
 	}
 }
+
+use std::time::{Duration, Instant};
+use crate::dev_log;
+use crate::Resilience::Timeout::Struct;
