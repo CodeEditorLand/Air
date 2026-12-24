@@ -20,37 +20,15 @@
 
 use crate::dev_log;
 
+pub mod New;
+
+pub mod Increment;
+
 /// Counter with a ceiling that resets to zero on overflow.
-pub(crate) struct MetricGuard {
+pub(crate) struct Struct {
 	/// Current counter value.
 	pub(crate) current:u64,
 
 	/// Ceiling; `increment` resets `current` to 0 when it is reached.
 	pub(crate) max:u64,
-}
-
-impl MetricGuard {
-	/// Create a guard with `current` and ceiling `max`.
-	pub(crate) fn new(current:u64, max:u64) -> Self { Self { current, max } }
-
-	/// Add 1 while `current < max.saturating_sub(1)`; otherwise log an
-	/// overflow warning and reset `current` to 0.
-	///
-	/// Always returns `true`.
-	pub(crate) fn increment(&mut self) -> bool {
-		if self.current < self.max.saturating_sub(1) {
-			self.current += 1;
-
-			true
-		} else {
-			dev_log!(
-				"metrics",
-				"warn: [Metrics] Metric overflow detected, wrapping around"
-			);
-
-			self.current = 0;
-
-			true
-		}
-	}
 }

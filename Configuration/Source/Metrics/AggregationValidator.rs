@@ -22,44 +22,16 @@ use std::time::{Duration, Instant};
 
 use crate::dev_log;
 
+pub mod New;
+
+pub mod Validate;
+
 /// Time of the last accepted sample and the window checked by `validate`.
 #[derive(Debug)]
-pub(crate) struct AggregationValidator {
+pub(crate) struct Struct {
 	/// Time of the last accepted sample.
 	pub(crate) last_timestamp:Instant,
 
 	/// Window after which `validate` warns and resets `last_timestamp`.
 	pub(crate) validation_window:Duration,
-}
-
-impl AggregationValidator {
-	/// Create a validator whose window is `validation_window_secs` seconds
-	/// and whose `last_timestamp` is now.
-	pub(crate) fn new(validation_window_secs:u64) -> Self {
-		Self {
-			last_timestamp:Instant::now(),
-
-			validation_window:Duration::from_secs(validation_window_secs),
-		}
-	}
-
-	/// Log a warning and reset `last_timestamp` when more than
-	/// `validation_window` has elapsed; always returns `Ok(())`.
-	pub(crate) fn validate(&mut self) -> std::result::Result<(), String> {
-		let now = Instant::now();
-
-		if now.duration_since(self.last_timestamp) > self.validation_window {
-			dev_log!(
-				"metrics",
-				"warn: [Metrics] Aggregation outside validation window, \
-				 resetting"
-			);
-
-			self.last_timestamp = now;
-
-			Ok(())
-		} else {
-			Ok(())
-		}
-	}
 }
