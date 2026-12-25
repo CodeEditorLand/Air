@@ -30,7 +30,8 @@ pub(crate) async fn Fn() -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Manager) = ConfigurationManager::New::Fn(DaemonConfigPathFromState())
+	if let Ok(Manager) =
+		ConfigurationManager::New::Fn(DaemonConfigPathFromState())
 	{
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			if let Some(FilePath) = Config.Logging.FilePath {
@@ -57,7 +58,11 @@ pub(crate) async fn Fn() -> Option<PathBuf> {
 	None
 }
 
-use crate::*;
-use super::NewestLogFile::Fn as NewestLogFile;
-use super::NewestLogFileForPrefix::Fn as NewestLogFileForPrefix;
-use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
+use crate::{
+	Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState,
+	*,
+};
+use super::{
+	NewestLogFile::Fn as NewestLogFile,
+	NewestLogFileForPrefix::Fn as NewestLogFileForPrefix,
+};

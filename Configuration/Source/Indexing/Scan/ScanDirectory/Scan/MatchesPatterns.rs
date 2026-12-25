@@ -24,11 +24,17 @@ use std::{
 		atomic::{AtomicU32, Ordering},
 	},
 };
+
 use futures::StreamExt;
 use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Matches::MatchesPattern::Fn as MatchesPattern;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		Scan::ScanDirectory::Matches::MatchesPattern::Fn as MatchesPattern,
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	},
+	Result,
+	dev_log,
+};

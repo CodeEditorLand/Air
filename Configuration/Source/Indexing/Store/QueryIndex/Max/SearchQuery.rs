@@ -24,10 +24,18 @@ pub struct Struct {
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::QueryIndex::Max::SearchMode::Enum as SearchMode,
+	},
+	Result,
+	dev_log,
+};

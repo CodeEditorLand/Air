@@ -11,4 +11,5 @@ impl Default for Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::Logging::SensitiveDataConfig::Struct;

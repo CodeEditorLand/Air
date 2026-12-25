@@ -81,9 +81,13 @@ impl Struct {
 
 use std::collections::HashMap;
 
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Result,
+	Tracing::{
+		SpanStatus::Enum as SpanStatus,
+		TraceGenerator::Struct,
+		TraceSpan::Struct as TraceSpan,
+	},
+	dev_log,
+};

@@ -27,5 +27,4 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Authentication::AuthSession;
-use crate::Authentication::AuthSession::Credentials;
+use crate::Authentication::{AuthSession, AuthSession::Credentials};

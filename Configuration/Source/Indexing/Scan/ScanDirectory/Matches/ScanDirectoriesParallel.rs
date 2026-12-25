@@ -99,12 +99,20 @@ use std::{
 		atomic::{AtomicU32, Ordering},
 	},
 };
+
 use futures::StreamExt;
 use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn as ScanDirectory;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		Scan::ScanDirectory::Scan::{
+			ScanDirectory::Fn as ScanDirectory,
+			ScanDirectoryResult::Struct as ScanDirectoryResult,
+		},
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	},
+	Result,
+	dev_log,
+};

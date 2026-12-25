@@ -22,7 +22,8 @@ use std::{
 	sync::{Arc, Mutex},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use serde::{Deserialize, Serialize};
 use tracing_appender::rolling::Rotation;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{Result, dev_log};

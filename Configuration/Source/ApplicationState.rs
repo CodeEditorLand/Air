@@ -7,13 +7,13 @@
 //!   `PerformanceMetrics`, `RequestState`, `RequestStatus`, `ResourceUsage` and
 //!   `ServiceStatus`.
 //! - `MUST` keep every definition in its own child file; this index owns none.
-//! - Declares the `ApplicationState` categories `State` (shared state,
-//!   request state, request status and service status), `Connections`
-//!   (connection health, connection info, connection type, performance
-//!   metrics and resource usage); each category router declares its children
-//!   from `ApplicationState/<Child>.rs`.
-//! - Public re-export contract: `pub use State::*;`, `pub use
-//!   Connections::*;` preserve every old path `ApplicationState::<Child>`.
+//! - Declares the `ApplicationState` categories `State` (shared state, request
+//!   state, request status and service status), `Connections` (connection
+//!   health, connection info, connection type, performance metrics and resource
+//!   usage); each category router declares its children from
+//!   `ApplicationState/<Child>.rs`.
+//! - Public re-export contract: `pub use State::*;`, `pub use Connections::*;`
+//!   preserve every old path `ApplicationState::<Child>`.
 //!
 //! ## Limits
 //!
@@ -28,5 +28,4 @@ pub mod State;
 pub mod Connections;
 
 pub use State::*;
-
 pub use Connections::*;

@@ -32,6 +32,7 @@ fn Panic_Paths_Stay_Contained() {
 
 	let Trace = std::fs::read_to_string(concat!(
 		env!("CARGO_MANIFEST_DIR"),
+
 		"/Configuration/Source/Tracing/TraceGenerator/Methods/Identity/GenerateTraceID.rs"
 	))
 	.expect("read TraceGenerator GenerateTraceID leaf");

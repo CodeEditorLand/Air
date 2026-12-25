@@ -149,18 +149,32 @@ pub async fn Fn(
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::MaxSearchResultsDefault::Const as MaxSearchResultsDefault;
-use crate::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::Struct as PaginatedSearchResults;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexExact::Fn as QueryIndexExact;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexFuzzy::Fn as QueryIndexFuzzy;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexLiteral::Fn as QueryIndexLiteral;
-use crate::Indexing::Store::QueryIndex::Query::QueryIndexRegex::Fn as QueryIndexRegex;
-use crate::Indexing::Store::QueryIndex::Max::SanitizeSearchQuery::Fn as SanitizeSearchQuery;
-use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
-use crate::Indexing::Store::QueryIndex::Max::SearchQuery::Struct as SearchQuery;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::QueryIndex::{
+			Max::{
+				MaxSearchResultsDefault::Const as MaxSearchResultsDefault,
+				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				SanitizeSearchQuery::Fn as SanitizeSearchQuery,
+				SearchMode::Enum as SearchMode,
+				SearchQuery::Struct as SearchQuery,
+			},
+			Query::{
+				QueryIndexExact::Fn as QueryIndexExact,
+				QueryIndexFuzzy::Fn as QueryIndexFuzzy,
+				QueryIndexLiteral::Fn as QueryIndexLiteral,
+				QueryIndexRegex::Fn as QueryIndexRegex,
+			},
+		},
+	},
+	Result,
+	dev_log,
+};

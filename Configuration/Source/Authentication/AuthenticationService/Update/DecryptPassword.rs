@@ -1,6 +1,10 @@
 impl Struct {
 	/// Decrypt password
-	pub(in crate::Authentication::AuthenticationService) async fn DecryptPassword(&self, EncryptedPassword:&str) -> Result<String> {
+	pub(in crate::Authentication::AuthenticationService) async fn DecryptPassword(
+		&self,
+
+		EncryptedPassword:&str,
+	) -> Result<String> {
 		let CryptoKeys = self.CryptoKeys.lock().await;
 
 		let Data = URL_SAFE.decode(EncryptedPassword).map_err(|e| {
@@ -57,17 +61,23 @@ impl Struct {
 }
 
 use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use chrono::Utc;
 use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use ring::{aead, rand::SecureRandom};
-use crate::AirError;
-use crate::Authentication::AuthSession;
-use crate::Authentication::CredentialsStore::Struct as CredentialsStore;
-use crate::Authentication::CryptoKeys::Struct as CryptoKeys;
-use crate::Configuration::ConfigurationManager;
-use crate::Result;
-use crate::Utility;
-use crate::dev_log;
-use crate::Authentication::AuthenticationService::Struct;
+
+use crate::{
+	AirError,
+	Authentication::{
+		AuthSession,
+		AuthenticationService::Struct,
+		CredentialsStore::Struct as CredentialsStore,
+		CryptoKeys::Struct as CryptoKeys,
+	},
+	Configuration::ConfigurationManager,
+	Result,
+	Utility,
+	dev_log,
+};

@@ -6,7 +6,9 @@ impl Struct {
 	///
 	/// Returns the error from expanding the configured path or from reading
 	/// and parsing the credentials file at the new path.
-	pub(in crate::Authentication::AuthenticationService) async fn SyncCredentialsPath(&self) -> Result<()> {
+	pub(in crate::Authentication::AuthenticationService) async fn SyncCredentialsPath(
+		&self,
+	) -> Result<()> {
 		let AuthenticationConfig =
 			self.AppState.GetConfiguration().await.Authentication.clone();
 
@@ -19,9 +21,7 @@ impl Struct {
 		let mut Store = self.Credentials.lock().await;
 
 		if Store.FilePath != ConfiguredPathString {
-			let NewStore = Self::LoadCredentialsStore(&ConfiguredPath).await?;
-
-			*Store = NewStore;
+			*Store = Self::LoadCredentialsStore(&ConfiguredPath).await?;
 
 			dev_log!(
 				"lifecycle",
@@ -35,17 +35,23 @@ impl Struct {
 }
 
 use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use chrono::Utc;
 use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
 use ring::{aead, rand::SecureRandom};
-use crate::AirError;
-use crate::Authentication::AuthSession;
-use crate::Authentication::CredentialsStore::Struct as CredentialsStore;
-use crate::Authentication::CryptoKeys::Struct as CryptoKeys;
-use crate::Configuration::ConfigurationManager;
-use crate::Result;
-use crate::Utility;
-use crate::dev_log;
-use crate::Authentication::AuthenticationService::Struct;
+
+use crate::{
+	AirError,
+	Authentication::{
+		AuthSession,
+		AuthenticationService::Struct,
+		CredentialsStore::Struct as CredentialsStore,
+		CryptoKeys::Struct as CryptoKeys,
+	},
+	Configuration::ConfigurationManager,
+	Result,
+	Utility,
+	dev_log,
+};

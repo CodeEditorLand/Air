@@ -16,5 +16,8 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
-use crate::Updates::Lifecycle::RollbackHistory::Struct;
+
+use crate::Updates::Lifecycle::{
+	RollbackHistory::Struct,
+	RollbackState::Struct as RollbackState,
+};

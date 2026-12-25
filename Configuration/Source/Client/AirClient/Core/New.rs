@@ -60,7 +60,9 @@ use std::sync::Arc;
 
 use tokio::sync::Mutex;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct;
-use crate::Vine::Generated::air::air_service_client::AirServiceClient;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::Struct,
+	Vine::Generated::air::air_service_client::AirServiceClient,
+	dev_log,
+};

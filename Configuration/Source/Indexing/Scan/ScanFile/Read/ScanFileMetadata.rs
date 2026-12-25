@@ -36,7 +36,11 @@ pub async fn Fn(file_path:&PathBuf) -> Result<FileMetadata> {
 
 use std::path::PathBuf;
 
-use crate::AirError;
-use crate::Indexing::Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
+use crate::{
+	AirError,
+	Indexing::{
+		Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString,
+		State::CreateState::Contract::FileMetadata::Struct as FileMetadata,
+	},
+	Result,
+};

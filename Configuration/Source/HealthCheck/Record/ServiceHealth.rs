@@ -43,5 +43,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
+use crate::HealthCheck::Contract::{
+	HealthCheckLevel::Enum as HealthCheckLevel,
+	HealthStatus::Enum as HealthStatus,
+};

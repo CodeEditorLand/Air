@@ -69,7 +69,6 @@ pub mod GRPC;
 /// `grpc.bind_address`.
 #[cfg(test)]
 mod Test {
-
 	/// Assert a fresh manager has no last-reload timestamp.
 	#[tokio::test]
 	async fn test_config_hot_reload_creation() {
@@ -151,13 +150,21 @@ mod Test {
 
 	use tempfile::NamedTempFile;
 
-	use crate::Configuration::AirConfiguration;
+	use crate::Configuration::{
+		AirConfiguration,
+		HotReload::{
+			Config::{
+				ConfigHotReload::Struct as ConfigHotReload,
+				ConfigValidator::Trait as ConfigValidator,
+			},
+			GRPC::{
+				AuthConfigValidator::Struct as AuthConfigValidator,
+				GRPCConfigValidator::Struct as gRPCConfigValidator,
+				PerformanceConfigValidator::Struct as PerformanceConfigValidator,
+			},
+		},
+	};
 	use super::*;
-	use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
-	use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
-	use crate::Configuration::HotReload::Config::ConfigHotReload::Struct as ConfigHotReload;
-	use crate::Configuration::HotReload::GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator;
-	use crate::Configuration::HotReload::GRPC::GRPCConfigValidator::Struct as gRPCConfigValidator;
 }
 
 use std::{
@@ -185,7 +192,9 @@ use notify::{
 };
 use chrono::{DateTime, Utc};
 
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
-use crate::Result;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Struct,
+	Result,
+	dev_log,
+};

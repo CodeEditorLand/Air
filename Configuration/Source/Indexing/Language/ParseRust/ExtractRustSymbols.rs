@@ -29,6 +29,11 @@ pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 }
 
 use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Indexing::Language::ParseRust::ExtractRustSymbolsFromLine::Fn as ExtractRustSymbolsFromLine;
+
+use crate::Indexing::{
+	Language::ParseRust::ExtractRustSymbolsFromLine::Fn as ExtractRustSymbolsFromLine,
+	State::CreateState::Contract::{
+		SymbolInfo::Struct as SymbolInfo,
+		SymbolKind::Enum as SymbolKind,
+	},
+};

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the in-memory span store and sampling configuration; its
-//!   methods live under `Methods` (`Construction`, `Identity`, `Span`, `Query`,
+//! - `Struct`: the in-memory span store and sampling configuration; its methods
+//!   live under `Methods` (`Construction`, `Identity`, `Span`, `Query`,
 //!   `Sampling`, `Sanitize`) and `ImplDefault`.
 //! - `new() -> Self` / `Default`: creates an empty span store with default
 //!   sampling.
@@ -84,5 +84,7 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
-use crate::Tracing::SamplingConfig::Struct as SamplingConfig;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
+use crate::Tracing::{
+	SamplingConfig::Struct as SamplingConfig,
+	TraceSpan::Struct as TraceSpan,
+};

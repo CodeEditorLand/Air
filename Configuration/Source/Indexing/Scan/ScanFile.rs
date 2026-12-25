@@ -8,8 +8,8 @@
 //!   checksum, detects encoding, MIME type and language, extracts symbols for
 //!   detected languages, counts newlines for `text/` MIME types and returns the
 //!   metadata with the symbols.
-//! - `Read::ValidateFileAccess(<FilePath>) -> bool`: checks metadata and open on
-//!   a blocking thread.
+//! - `Read::ValidateFileAccess(<FilePath>) -> bool`: checks metadata and open
+//!   on a blocking thread.
 //! - `Check::CalculateChecksum(<Content>) -> String`: lowercase SHA-256 hex.
 //! - `Check::GetPermissionsString(<Metadata>) -> String`: nine `rwx` characters
 //!   on Unix, `--------` elsewhere.

@@ -52,7 +52,11 @@ impl AirServiceProvider {
 
 use std::collections::HashMap;
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::FileInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::{
+		AirClient::Dto::FileInfo,
+		AirServiceProvider::Struct as AirServiceProvider,
+	},
+	dev_log,
+};

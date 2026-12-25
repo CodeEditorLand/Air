@@ -1,47 +1,56 @@
-	/// Only a `Status` service filter is validated: empty and overlong names
-	/// are refused while other commands pass unchanged.
-	#[test]
-	fn validates_only_status_service_names() {
-		let Valid = Command::Status {
+/// Only a `Status` service filter is validated: empty and overlong names
+/// are refused while other commands pass unchanged.
+#[test]
+fn validates_only_status_service_names() {
+	assert!(
+		ValidateCommand(&Command::Status {
 			service:Some("grpc".to_string()),
 
 			verbose:false,
 
 			json:false,
-		};
+		})
+		.is_ok()
+	);
 
-		assert!(ValidateCommand(&Valid).is_ok());
+	assert!(
+		ValidateCommand(&Command::Status {
+			service:None,
+			verbose:false,
+			json:false
+		})
+		.is_ok()
+	);
 
-		let Unfiltered =
-			Command::Status { service:None, verbose:false, json:false };
-
-		assert!(ValidateCommand(&Unfiltered).is_ok());
-
-		let Empty = Command::Status {
+	assert!(
+		ValidateCommand(&Command::Status {
 			service:Some(String::new()),
 
 			verbose:false,
 
 			json:false,
-		};
+		})
+		.is_err()
+	);
 
-		assert!(ValidateCommand(&Empty).is_err());
-
-		let Overlong = Command::Status {
+	assert!(
+		ValidateCommand(&Command::Status {
 			service:Some("x".repeat(65)),
 
 			verbose:false,
 
 			json:false,
-		};
+		})
+		.is_err()
+	);
 
-		assert!(ValidateCommand(&Overlong).is_err());
+	assert!(
+		ValidateCommand(&Command::Metrics {
+			json:true,
+			service:Some("x".repeat(65))
+		})
+		.is_ok()
+	);
+}
 
-		let Metrics =
-			Command::Metrics { json:true, service:Some("x".repeat(65)) };
-
-		assert!(ValidateCommand(&Metrics).is_ok());
-	}
-
-use crate::*;
-use crate::Support::Cli::ValidateCommand::Fn as ValidateCommand;
+use crate::{Support::Cli::ValidateCommand::Fn as ValidateCommand, *};

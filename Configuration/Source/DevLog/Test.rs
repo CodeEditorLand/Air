@@ -10,5 +10,7 @@ fn console_gate_toggles() {
 	assert!(ConsoleEnabled());
 }
 
-use super::ConsoleEnabled::Fn as ConsoleEnabled;
-use super::SetConsoleEnabled::Fn as SetConsoleEnabled;
+use super::{
+	ConsoleEnabled::Fn as ConsoleEnabled,
+	SetConsoleEnabled::Fn as SetConsoleEnabled,
+};

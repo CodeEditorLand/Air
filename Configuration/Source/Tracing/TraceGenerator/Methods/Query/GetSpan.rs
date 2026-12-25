@@ -11,7 +11,8 @@ impl Struct {
 	}
 }
 
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
+use crate::{
+	AirError,
+	Result,
+	Tracing::{TraceGenerator::Struct, TraceSpan::Struct as TraceSpan},
+};

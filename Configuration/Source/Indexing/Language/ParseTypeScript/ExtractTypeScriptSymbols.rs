@@ -1,10 +1,6 @@
 /// Record one symbol per matching line of TypeScript/JavaScript source,
 /// skipping comment lines.
-pub fn Fn(
-	content:&str,
-
-	file_path:&PathBuf,
-) -> Vec<SymbolInfo> {
+pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 	let mut symbols = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -33,6 +29,11 @@ pub fn Fn(
 }
 
 use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
-use crate::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine::Fn as ExtractTypeScriptSymbolsFromLine;
+
+use crate::Indexing::{
+	Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine::Fn as ExtractTypeScriptSymbolsFromLine,
+	State::CreateState::Contract::{
+		SymbolInfo::Struct as SymbolInfo,
+		SymbolKind::Enum as SymbolKind,
+	},
+};

@@ -1,6 +1,4 @@
 /// Returns the default update server URL.
-pub(crate) fn Fn() -> String {
-	"https://update.editor.land".to_string()
-}
+pub(crate) fn Fn() -> String { "https://update.editor.land".to_string() }
 
 use serde::{Deserialize, Serialize};

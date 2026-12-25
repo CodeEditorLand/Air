@@ -27,7 +27,8 @@
 /// - Implement crash recovery and restart
 /// - Add pre-flight environment checks
 /// - Implement feature flag system
-pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
+{
 	// -------------------------------------------------------------------------
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry so any
 	// boot error captured from this point lands in the project. No-op in
@@ -255,7 +256,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	// Live console gate: `Logging.ConsoleEnabled` controls `dev_log!` output
 	// immediately and is updated again on every successful hot reload.
-	LibraryAir::DevLog::SetConsoleEnabled::Fn(configuration.Logging.ConsoleEnabled);
+	LibraryAir::DevLog::SetConsoleEnabled::Fn(
+		configuration.Logging.ConsoleEnabled,
+	);
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Daemon] Initialize daemon lifecycle management
@@ -845,7 +848,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	let _SessionToken = ::Vine::Security::Token::SessionToken::Fn();
 
 	let interceptor =
-		::Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(&RoutePolicy);
+		::Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(
+			&RoutePolicy,
+		);
 
 	let mut builder = match ::Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
 		Some(tls) => {
@@ -875,9 +880,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// Create a oneshot channel to signal server shutdown
 	let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
 
-	let svc = AirServiceServer::with_interceptor(vine_service, interceptor);
-
-	let router = builder.add_service(svc);
+	let router = builder.add_service(AirServiceServer::with_interceptor(
+		vine_service,
+		interceptor,
+	));
 
 	// Bind through Vine's shared helper: it applies `Route::Assert_Bind`,
 	// wraps the listener with `ConnectionLimit::Limit`
@@ -1381,14 +1387,25 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Ok(())
 }
 
-use crate::*;
 use LibraryAir::dev_log;
-use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;
-use crate::Support::Cli::HandleCommand::Fn as HandleCommand;
-use crate::Support::Logging::InitializeLogging::Fn as InitializeLogging;
-use crate::Support::Logging::InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig;
-use crate::Support::State::RemoveDaemonState::Fn as RemoveDaemonState;
-use crate::Support::State::WriteDaemonState::Fn as WriteDaemonState;
-use super::ValidateConfiguration::Fn as ValidateConfiguration;
-use super::ValidateEnvironment::Fn as ValidateEnvironment;
-use super::WaitForShutdownSignal::Fn as WaitForShutdownSignal;
+
+use crate::{
+	Support::{
+		Address::ResolveBindAddress::Fn as ResolveBindAddress,
+		Cli::HandleCommand::Fn as HandleCommand,
+		Logging::{
+			InitializeLogging::Fn as InitializeLogging,
+			InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig,
+		},
+		State::{
+			RemoveDaemonState::Fn as RemoveDaemonState,
+			WriteDaemonState::Fn as WriteDaemonState,
+		},
+	},
+	*,
+};
+use super::{
+	ValidateConfiguration::Fn as ValidateConfiguration,
+	ValidateEnvironment::Fn as ValidateEnvironment,
+	WaitForShutdownSignal::Fn as WaitForShutdownSignal,
+};

@@ -38,6 +38,8 @@ pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
 	Ok(())
 }
 
-use crate::Tracing::TraceGenerator::Instance;
-use crate::Tracing::TraceGenerator::SamplingConfig;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
+use crate::Tracing::TraceGenerator::{
+	Instance,
+	SamplingConfig,
+	Struct as TraceGenerator,
+};

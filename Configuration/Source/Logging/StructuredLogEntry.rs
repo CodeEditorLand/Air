@@ -58,5 +58,4 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Result;
-use crate::dev_log;
+use crate::{Result, dev_log};

@@ -40,7 +40,8 @@ impl Struct {
 		// Apply the same environment overrides and schema validation the
 		// startup load uses, so a hot reload does not drop runtime overrides
 		// such as `AIR_GRPC_BIND_ADDRESS` or `AIR_LOGGING_LEVEL`.
-		let Manager = crate::Configuration::ConfigurationManager::New::Fn(None)?;
+		let Manager =
+			crate::Configuration::ConfigurationManager::New::Fn(None)?;
 
 		Manager.ApplyEnvironmentOverrides(&mut new_config)?;
 
@@ -135,6 +136,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -150,10 +152,17 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigChangeEvent::Struct as ConfigChangeEvent;
-use crate::Configuration::HotReload::Config::ConfigChangeRecord::Struct as ConfigChangeRecord;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
+
+use crate::{
+	AirError,
+	Configuration::{
+		AirConfiguration::Struct as AirConfig,
+		HotReload::Config::{
+			ConfigChangeEvent::Struct as ConfigChangeEvent,
+			ConfigChangeRecord::Struct as ConfigChangeRecord,
+			ConfigHotReload::Struct,
+		},
+	},
+	Result,
+	dev_log,
+};

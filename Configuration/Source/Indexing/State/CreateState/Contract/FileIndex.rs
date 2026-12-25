@@ -25,10 +25,7 @@ pub struct Struct {
 	pub index_checksum:String,
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-};
+use std::{collections::HashMap, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 

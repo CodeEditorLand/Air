@@ -22,5 +22,4 @@ pub fn Fn() -> Result<()> {
 	Ok(())
 }
 
-use crate::Result;
-use crate::dev_log;
+use crate::{Result, dev_log};

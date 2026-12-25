@@ -118,8 +118,9 @@ impl AirClient {
 
 use tonic::Request;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::FileResult;
-use crate::Vine::Generated::air::SearchRequest;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::{Dto::FileResult, Struct as AirClient},
+	Vine::Generated::air::SearchRequest,
+	dev_log,
+};

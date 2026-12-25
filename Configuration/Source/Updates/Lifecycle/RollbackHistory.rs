@@ -33,7 +33,6 @@ pub(in crate::Updates) struct Struct {
 
 #[cfg(test)]
 mod tests {
-
 	fn State(version:&str) -> RollbackState {
 		RollbackState {
 			version:version.to_string(),
@@ -89,8 +88,7 @@ mod tests {
 		assert!(history.versions.is_empty());
 	}
 
-	use super::Struct as RollbackHistory;
-	use super::*;
+	use super::{Struct as RollbackHistory, *};
 }
 
 use serde::{Deserialize, Serialize};

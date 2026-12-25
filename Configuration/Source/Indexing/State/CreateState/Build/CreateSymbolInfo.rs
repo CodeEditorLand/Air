@@ -13,5 +13,7 @@ pub fn Fn(
 	SymbolInfo { column, full_path, kind, line, name }
 }
 
-use super::super::Contract::SymbolInfo::Struct as SymbolInfo;
-use super::super::Contract::SymbolKind::Enum as SymbolKind;
+use super::super::Contract::{
+	SymbolInfo::Struct as SymbolInfo,
+	SymbolKind::Enum as SymbolKind,
+};

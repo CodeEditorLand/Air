@@ -24,5 +24,4 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 
 use std::path::PathBuf;
 
-use crate::AirError;
-use crate::Result;
+use crate::{AirError, Result};

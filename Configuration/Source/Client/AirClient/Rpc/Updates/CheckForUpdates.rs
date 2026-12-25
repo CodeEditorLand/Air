@@ -91,8 +91,9 @@ impl AirClient {
 
 use tonic::Request;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::UpdateInfo;
-use crate::Vine::Generated::air::UpdateCheckRequest;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::{Dto::UpdateInfo, Struct as AirClient},
+	Vine::Generated::air::UpdateCheckRequest,
+	dev_log,
+};

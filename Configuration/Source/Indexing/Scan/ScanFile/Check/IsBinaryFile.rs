@@ -10,5 +10,7 @@ pub fn Fn(metadata:&FileMetadata) -> bool {
 		|| metadata.mime_type == "application/x-bzip2"
 }
 
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Indexing::Scan::ScanFile::Check::IsTextFile::Fn as IsTextFile;
+use crate::Indexing::{
+	Scan::ScanFile::Check::IsTextFile::Fn as IsTextFile,
+	State::CreateState::Contract::FileMetadata::Struct as FileMetadata,
+};

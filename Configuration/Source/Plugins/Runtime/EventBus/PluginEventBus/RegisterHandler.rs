@@ -6,10 +6,16 @@ impl Struct {
 }
 
 use std::sync::Arc;
+
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
-use crate::Result;
-use crate::dev_log;
-use crate::Plugins::Runtime::EventBus::PluginEventHandler::Trait as PluginEventHandler;
-use crate::Plugins::Runtime::EventBus::PluginEventBus::Struct;
+
+use crate::{
+	Plugins::Runtime::EventBus::{
+		PluginEventBus::Struct,
+		PluginEventHandler::Trait as PluginEventHandler,
+	},
+	Result,
+	dev_log,
+};

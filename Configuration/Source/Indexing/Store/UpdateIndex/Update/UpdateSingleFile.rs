@@ -48,9 +48,10 @@ pub async fn Fn(
 	let needs_update = match index.files.get(file_path) {
 		Some(old_metadata) => {
 			// Update if checksums don't match (content changed)
-			let checksum = crate::Indexing::Scan::ScanFile::Check::CalculateChecksum::Fn(
-				&A!(tokio::fs::read(file_path).await |> Default),
-			);
+			let checksum =
+				crate::Indexing::Scan::ScanFile::Check::CalculateChecksum::Fn(
+					&A!(tokio::fs::read(file_path).await |> Default),
+				);
 
 			old_metadata.checksum != checksum
 		},
@@ -70,7 +71,9 @@ pub async fn Fn(
 	let (metadata, symbols) = IndexFileInternal(file_path, config, &[]).await?;
 
 	// Update the index
-	crate::Indexing::State::UpdateState::Add::RemoveFileFromIndex::Fn(index, file_path)?;
+	crate::Indexing::State::UpdateState::Add::RemoveFileFromIndex::Fn(
+		index, file_path,
+	)?;
 
 	crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
 		index,
@@ -91,18 +94,26 @@ pub async fn Fn(
 	);
 
 	// Scan the file
-	use crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn as IndexFileInternal;
-use crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata;
+	use crate::Indexing::{
+		Scan::ScanFile::Read::IndexFileInternal::Fn as IndexFileInternal,
+		State::UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata,
+	};
 
 	Ok(Some(metadata))
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
+
 use futures::StreamExt;
 use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::State::CreateState::Contract::{
+		FileIndex::Struct as FileIndex,
+		FileMetadata::Struct as FileMetadata,
+	},
+	Result,
+	dev_log,
+};

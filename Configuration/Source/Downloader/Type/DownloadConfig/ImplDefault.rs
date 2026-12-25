@@ -23,7 +23,10 @@ impl Default for Struct {
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
+
 use serde::{Deserialize, Serialize};
-use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
-use crate::Downloader::Type::DownloadConfig::Struct as DownloadConfig;
-use crate::Downloader::Type::DownloadConfig::Struct;
+
+use crate::Downloader::Type::{
+	DownloadConfig::{Struct as DownloadConfig, Struct},
+	DownloadPriority::Enum as DownloadPriority,
+};

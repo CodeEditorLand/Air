@@ -33,12 +33,22 @@ pub async fn Fn(
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Find::CalculateRelevance::Fn as CalculateRelevance;
-use crate::Indexing::Store::QueryIndex::Query::FindMatchesWithContext::Fn as FindMatchesWithContext;
-use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::QueryIndex::{
+			Find::CalculateRelevance::Fn as CalculateRelevance,
+			Max::SearchResult::Struct as SearchResult,
+			Query::FindMatchesWithContext::Fn as FindMatchesWithContext,
+		},
+	},
+	Result,
+	dev_log,
+};

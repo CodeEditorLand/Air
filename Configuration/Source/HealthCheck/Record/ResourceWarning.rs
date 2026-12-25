@@ -35,5 +35,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Contract::ResourceWarningType::Enum as ResourceWarningType;
-use crate::HealthCheck::Contract::WarningSeverity::Enum as WarningSeverity;
+use crate::HealthCheck::Contract::{
+	ResourceWarningType::Enum as ResourceWarningType,
+	WarningSeverity::Enum as WarningSeverity,
+};

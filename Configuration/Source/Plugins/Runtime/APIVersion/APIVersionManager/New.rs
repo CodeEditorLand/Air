@@ -13,6 +13,11 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion;
-use crate::Plugins::Runtime::APIVersion::APIVersionManager::Struct;
+
+use crate::{
+	Plugins::Runtime::APIVersion::{
+		APIVersion::Struct as APIVersion,
+		APIVersionManager::Struct,
+	},
+	Result,
+};

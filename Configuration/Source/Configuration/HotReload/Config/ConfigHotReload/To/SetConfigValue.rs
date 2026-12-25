@@ -6,7 +6,13 @@ impl Struct {
 	///
 	/// Returns `AirError::Configuration` for an unknown path or an
 	/// unparseable value.
-	pub(crate) fn SetConfigValue(config:&mut AirConfig, path:&str, value:&str) -> Result<()> {
+	pub(crate) fn SetConfigValue(
+		config:&mut AirConfig,
+
+		path:&str,
+
+		value:&str,
+	) -> Result<()> {
 		let parts:Vec<&str> = path.split('.').collect();
 
 		match parts.as_slice() {
@@ -108,6 +114,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -123,8 +130,13 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
+
+use crate::{
+	AirError,
+	Configuration::{
+		AirConfiguration::Struct as AirConfig,
+		HotReload::Config::ConfigHotReload::Struct,
+	},
+	Result,
+	dev_log,
+};

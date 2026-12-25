@@ -68,5 +68,7 @@ pub enum Enum {
 	Debug(DebugCommand),
 }
 
-use crate::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
-use crate::CLI::CommandTypes::DebugCommand::Enum as DebugCommand;
+use crate::CLI::CommandTypes::{
+	ConfigCommand::Enum as ConfigCommand,
+	DebugCommand::Enum as DebugCommand,
+};

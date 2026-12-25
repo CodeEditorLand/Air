@@ -29,8 +29,11 @@ pub async fn Fn(
 	let (files_to_index, scan_result) =
 		crate::Indexing::Scan::ScanDirectory::Matches::ScanDirectoriesParallel::Fn(
 			directories,
+
 			patterns,
+
 			config,
+
 			10,
 		)
 		.await?;
@@ -112,12 +115,20 @@ pub async fn Fn(
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
+
 use futures::StreamExt;
 use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::UpdateIndex::Update::UpdateBatchResult::Struct as UpdateBatchResult;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::UpdateIndex::Update::UpdateBatchResult::Struct as UpdateBatchResult,
+	},
+	Result,
+	dev_log,
+};

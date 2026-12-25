@@ -92,14 +92,24 @@ impl Struct {
 }
 
 use std::path::PathBuf;
+
 use bbtree::unsync::BBTreeMap;
 use tokio::sync::RwLock;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Watch::Handle::FileChangeType::Enum as FileChangeType;
-use crate::Indexing::Watch::Processed::ProcessedChange::Struct as ProcessedChange;
-use crate::Indexing::Watch::Handle::ProcessedChangeResult::Enum as ProcessedChangeResult;
-use crate::Indexing::Watch::Handle::DebouncedEventHandler::Struct;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Watch::{
+			Handle::{
+				DebouncedEventHandler::Struct,
+				FileChangeType::Enum as FileChangeType,
+				ProcessedChangeResult::Enum as ProcessedChangeResult,
+			},
+			Processed::ProcessedChange::Struct as ProcessedChange,
+		},
+	},
+	Result,
+	dev_log,
+};

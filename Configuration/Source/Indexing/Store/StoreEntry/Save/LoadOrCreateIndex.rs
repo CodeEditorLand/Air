@@ -41,10 +41,17 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 }
 
 use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::StoreEntry::Save::BackupCorruptedIndex::Fn as BackupCorruptedIndex;
-use crate::Indexing::Store::StoreEntry::Save::CreateNewIndex::Fn as CreateNewIndex;
-use crate::Indexing::Store::StoreEntry::Save::LoadIndex::Fn as LoadIndex;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Store::StoreEntry::Save::{
+			BackupCorruptedIndex::Fn as BackupCorruptedIndex,
+			CreateNewIndex::Fn as CreateNewIndex,
+			LoadIndex::Fn as LoadIndex,
+		},
+	},
+	Result,
+	dev_log,
+};

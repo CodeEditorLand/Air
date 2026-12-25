@@ -48,9 +48,15 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Utility;
-use crate::HealthCheck::Record::HealthStatistics::Struct as HealthStatistics;
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
-use crate::HealthCheck::Record::PerformanceIndicators::Struct as PerformanceIndicators;
-use crate::HealthCheck::Record::ResourceWarning::Struct as ResourceWarning;
-use crate::HealthCheck::Record::ServiceHealth::Struct as ServiceHealth;
+use crate::{
+	HealthCheck::{
+		Contract::HealthStatus::Enum as HealthStatus,
+		Record::{
+			HealthStatistics::Struct as HealthStatistics,
+			PerformanceIndicators::Struct as PerformanceIndicators,
+			ResourceWarning::Struct as ResourceWarning,
+			ServiceHealth::Struct as ServiceHealth,
+		},
+	},
+	Utility,
+};

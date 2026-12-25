@@ -54,9 +54,13 @@ impl Struct {
 	}
 }
 
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceMetadata::Struct as TraceMetadata;
-use crate::Tracing::TraceStatus::Enum as TraceStatus;
+use crate::{
+	AirError,
+	Result,
+	Tracing::{
+		SpanStatus::Enum as SpanStatus,
+		TraceGenerator::Struct,
+		TraceMetadata::Struct as TraceMetadata,
+		TraceStatus::Enum as TraceStatus,
+	},
+};

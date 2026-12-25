@@ -35,6 +35,5 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::SamplingConfig::Struct;
+
+use crate::{AirError, Result, Tracing::SamplingConfig::Struct};

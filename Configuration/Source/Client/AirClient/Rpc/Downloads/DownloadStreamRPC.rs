@@ -82,8 +82,9 @@ use std::collections::HashMap;
 
 use tonic::Request;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::DownloadStream;
-use crate::Vine::Generated::air::DownloadStreamRequest;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::{Dto::DownloadStream, Struct as AirClient},
+	Vine::Generated::air::DownloadStreamRequest,
+	dev_log,
+};

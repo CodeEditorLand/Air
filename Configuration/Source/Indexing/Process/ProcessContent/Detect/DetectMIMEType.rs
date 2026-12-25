@@ -128,5 +128,8 @@ pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 }
 
 use std::path::PathBuf;
-use crate::Result;
-use crate::Indexing::Process::ProcessContent::Detect::DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent;
+
+use crate::{
+	Indexing::Process::ProcessContent::Detect::DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent,
+	Result,
+};

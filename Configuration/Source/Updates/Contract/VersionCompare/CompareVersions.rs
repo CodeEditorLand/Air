@@ -35,6 +35,8 @@ pub fn Fn(v1:&str, v2:&str) -> i32 {
 	ComparePreRelease(&v1_pre, &v2_pre)
 }
 
-use crate::Updates::Contract::VersionCompare::ComparePreRelease::Fn as ComparePreRelease;
-use crate::Updates::Contract::VersionCompare::Split::Fn as Split;
-use crate::Updates::Contract::VersionCompare::Version::Fn as Version;
+use crate::Updates::Contract::VersionCompare::{
+	ComparePreRelease::Fn as ComparePreRelease,
+	Split::Fn as Split,
+	Version::Fn as Version,
+};

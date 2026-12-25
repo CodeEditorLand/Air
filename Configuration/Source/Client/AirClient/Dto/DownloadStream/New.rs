@@ -5,8 +5,9 @@ impl Struct {
 	}
 }
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::DownloadStreamChunk;
-use crate::Vine::Generated::air::DownloadStreamResponse;
-use crate::dev_log;
-use crate::Client::AirClient::Dto::DownloadStream::Struct;
+use crate::{
+	AirError,
+	Client::AirClient::Dto::{DownloadStream::Struct, DownloadStreamChunk},
+	Vine::Generated::air::DownloadStreamResponse,
+	dev_log,
+};

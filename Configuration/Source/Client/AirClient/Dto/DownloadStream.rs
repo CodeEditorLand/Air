@@ -27,7 +27,9 @@ pub struct Struct {
 	inner:tonic::codec::Streaming<DownloadStreamResponse>,
 }
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::DownloadStreamChunk;
-use crate::Vine::Generated::air::DownloadStreamResponse;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::Dto::DownloadStreamChunk,
+	Vine::Generated::air::DownloadStreamResponse,
+	dev_log,
+};

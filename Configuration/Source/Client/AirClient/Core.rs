@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `New`, `IsConnected`, `Address`, `Client` and `ImplDebug`: the
-//!   constructor, accessors and `Debug` implementation for the `Struct`
-//!   client handle.
+//!   constructor, accessors and `Debug` implementation for the `Struct` client
+//!   handle.
 //!
 //! ## Limits
 //!

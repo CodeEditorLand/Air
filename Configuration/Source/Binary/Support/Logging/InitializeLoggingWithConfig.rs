@@ -7,13 +7,17 @@
 pub(crate) fn Fn(Config:Option<&Struct>) {
 	let Settings = ResolveLoggingSettings(Config);
 
-	let log_result = match Settings.rotation.clone() {
+	match match Settings.rotation.clone() {
 		Some(Rotation) => {
 			LibraryAir::Logging::ContextLogger::Get::InitializeLoggerWithRotationAndLevel::Fn(
 				Settings.json_output,
+
 				Settings.file_path.clone(),
+
 				Rotation,
+
 				Settings.level.clone(),
+
 				None,
 			)
 		},
@@ -21,22 +25,26 @@ pub(crate) fn Fn(Config:Option<&Struct>) {
 		None => {
 			LibraryAir::Logging::ContextLogger::Get::InitializeLoggerWithLevel::Fn(
 				Settings.json_output,
+
 				Settings.file_path.clone(),
+
 				Settings.level.clone(),
 			)
 		},
-	};
-
-	match log_result {
+	} {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
+
 				"[Boot] Logging initialized - JSON: {}, Level: {}, Output: {}",
+
 				Settings.json_output,
+
 				Settings
 					.level
 					.clone()
 					.unwrap_or_else(|| "env/default".to_string()),
+
 				(match &Settings.file_path {
 					Some(path) => format!("file: {}", path),
 
@@ -55,6 +63,9 @@ pub(crate) fn Fn(Config:Option<&Struct>) {
 }
 
 use LibraryAir::dev_log;
+
 use crate::*;
-use super::LoggingSettings::Struct as LoggingSettings;
-use super::ResolveLoggingSettings::Fn as ResolveLoggingSettings;
+use super::{
+	LoggingSettings::Struct as LoggingSettings,
+	ResolveLoggingSettings::Fn as ResolveLoggingSettings,
+};

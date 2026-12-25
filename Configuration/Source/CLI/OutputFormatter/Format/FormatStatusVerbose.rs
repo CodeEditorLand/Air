@@ -65,7 +65,11 @@ impl Struct {
 	}
 }
 
-use crate::CLI::ResponseTypes::MetricsResponse::Struct as MetricsResponse;
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
-use crate::CLI::OutputFormatter::Struct;
+use crate::CLI::{
+	OutputFormatter::Struct,
+	ResponseTypes::{
+		MetricsResponse::Struct as MetricsResponse,
+		ServiceHealth::Enum as ServiceHealth,
+		StatusResponse::Struct as StatusResponse,
+	},
+};

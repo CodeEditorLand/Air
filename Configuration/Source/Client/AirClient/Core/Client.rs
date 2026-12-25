@@ -15,5 +15,7 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 use tonic::transport::Channel;
 
-use crate::Client::AirClient::Struct;
-use crate::Vine::Generated::air::air_service_client::AirServiceClient;
+use crate::{
+	Client::AirClient::Struct,
+	Vine::Generated::air::air_service_client::AirServiceClient,
+};

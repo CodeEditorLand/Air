@@ -11,5 +11,5 @@ impl Struct {
 }
 
 use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Resilience::Timeout::Struct;
+
+use crate::{Resilience::Timeout::Struct, dev_log};

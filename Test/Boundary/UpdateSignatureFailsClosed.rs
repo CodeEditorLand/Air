@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Update_Signature_Fails_Closed()`: the update manager's `VerifySignature`
-//!   and its callers keep the `LAND_UPDATE_PUBLIC_KEY` base64 Ed25519
-//!   verifier: a signed package fails closed when the key is unset, an invalid
+//!   and its callers keep the `LAND_UPDATE_PUBLIC_KEY` base64 Ed25519 verifier:
+//!   a signed package fails closed when the key is unset, an invalid
 //!   key/signature is refused, and download, apply and `VerifyUpdate` all call
 //!   `VerifySignature`.
 //!
@@ -22,15 +22,12 @@ fn Update_Signature_Fails_Closed() {
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/New/ApplyUpdate.rs",
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/VerifyUpdate.rs",
 	] {
-		let Text = std::fs::read_to_string(concat!(
-			env!("CARGO_MANIFEST_DIR"),
-			"/"
-		)
-		.to_string()
-			+ Relative)
-		.unwrap_or_else(|Error| panic!("read {Relative}: {Error}"));
-
-		Source.push_str(&Text);
+		Source.push_str(
+			&std::fs::read_to_string(
+				concat!(env!("CARGO_MANIFEST_DIR"), "/").to_string() + Relative,
+			)
+			.unwrap_or_else(|Error| panic!("read {Relative}: {Error}")),
+		);
 	}
 
 	for Marker in [

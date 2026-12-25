@@ -130,8 +130,12 @@ use std::sync::{
 	atomic::{AtomicI64, AtomicU64, Ordering},
 };
 
-use crate::AirError;
-use crate::Metrics::AggregationValidator::Struct as AggregationValidator;
-use crate::Metrics::MinMaxUpdate::MinMaxUpdate;
-use crate::Result;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Metrics::{
+		AggregationValidator::Struct as AggregationValidator,
+		MinMaxUpdate::MinMaxUpdate,
+	},
+	Result,
+	dev_log,
+};

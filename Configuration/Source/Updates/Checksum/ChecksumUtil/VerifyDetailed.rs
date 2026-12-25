@@ -4,13 +4,7 @@
 /// Supported algorithms: `sha256`, `sha512`, `md5`, `crc32`.
 /// The comparison is case-insensitive hex (whitespace trimmed) and runs in
 /// constant time over the digest bytes.
-pub fn Fn(
-	data:&[u8],
-
-	algorithm:&str,
-
-	expected:&str,
-) -> VerifyOutcome {
+pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> VerifyOutcome {
 	let actual = match algorithm.to_lowercase().as_str() {
 		"sha256" => SHA256Hex(data),
 
@@ -41,8 +35,11 @@ pub fn Fn(
 }
 
 use sha2::{Digest, Sha256, Sha512};
-use crate::Updates::Checksum::ChecksumUtil::CRC32Hex::Fn as CRC32Hex;
-use crate::Updates::Checksum::ChecksumUtil::MD5Hex::Fn as MD5Hex;
-use crate::Updates::Checksum::ChecksumUtil::SHA256Hex::Fn as SHA256Hex;
-use crate::Updates::Checksum::ChecksumUtil::SHA512Hex::Fn as SHA512Hex;
-use crate::Updates::Checksum::ChecksumUtil::VerifyOutcome::Enum as VerifyOutcome;
+
+use crate::Updates::Checksum::ChecksumUtil::{
+	CRC32Hex::Fn as CRC32Hex,
+	MD5Hex::Fn as MD5Hex,
+	SHA256Hex::Fn as SHA256Hex,
+	SHA512Hex::Fn as SHA512Hex,
+	VerifyOutcome::Enum as VerifyOutcome,
+};

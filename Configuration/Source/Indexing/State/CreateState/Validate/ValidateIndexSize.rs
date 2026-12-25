@@ -30,6 +30,5 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 	Ok(())
 }
 
-use crate::AirError;
-use crate::Result;
+use crate::{AirError, Result};
 use super::super::Contract::FileIndex::Struct as FileIndex;

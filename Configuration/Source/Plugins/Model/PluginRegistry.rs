@@ -38,6 +38,8 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 
-use crate::Plugins::Contract::Plugin::Trait as Plugin;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Plugins::Model::PluginState::Enum as PluginState;
+use crate::Plugins::{
+	Contract::Plugin::Trait as Plugin,
+	Model::PluginState::Enum as PluginState,
+	Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+};

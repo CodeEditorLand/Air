@@ -9,5 +9,8 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> bool {
 }
 
 use sha2::{Digest, Sha256, Sha512};
-use crate::Updates::Checksum::ChecksumUtil::VerifyOutcome::Enum as VerifyOutcome;
-use crate::Updates::Checksum::ChecksumUtil::VerifyDetailed::Fn as verify_detailed;
+
+use crate::Updates::Checksum::ChecksumUtil::{
+	VerifyDetailed::Fn as verify_detailed,
+	VerifyOutcome::Enum as VerifyOutcome,
+};

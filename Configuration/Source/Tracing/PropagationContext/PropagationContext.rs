@@ -26,5 +26,5 @@ thread_local! {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
+
+use crate::{Result, Tracing::TraceGenerator::Struct as TraceGenerator};

@@ -19,6 +19,11 @@ pub async fn Fn(
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
+
+use crate::{
+	Result,
+	Tracing::{
+		PropagationContext::PropagationContext::Struct as PropagationContext,
+		TraceGenerator::Struct as TraceGenerator,
+	},
+};

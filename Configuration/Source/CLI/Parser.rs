@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the `Parser` children of `CLI`: `Root`, `Run`, `Verb`,
-//!   `Version`; each is read from `CLI/<Child>.rs`.
+//! - Declares the `Parser` children of `CLI`: `Root`, `Run`, `Verb`, `Version`;
+//!   each is read from `CLI/<Child>.rs`.
 //!
 //! ## Limits
 //!

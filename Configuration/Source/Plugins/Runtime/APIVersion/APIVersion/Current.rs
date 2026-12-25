@@ -6,5 +6,5 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Plugins::Runtime::APIVersion::APIVersion::Struct;
+
+use crate::{Plugins::Runtime::APIVersion::APIVersion::Struct, Result};

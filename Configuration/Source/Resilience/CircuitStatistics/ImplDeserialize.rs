@@ -96,7 +96,10 @@ impl<'de> Deserialize<'de> for Struct {
 }
 
 use std::time::Instant;
+
 use serde::{Deserialize, Serialize};
-use crate::Resilience::CircuitState::Enum as CircuitState;
-use crate::Resilience::CircuitStatistics::Struct;
-use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
+
+use crate::Resilience::{
+	CircuitState::Enum as CircuitState,
+	CircuitStatistics::{Struct, Struct as CircuitStatistics},
+};

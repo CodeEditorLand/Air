@@ -39,11 +39,9 @@ impl Struct {
 			Some(ref LogPath) => {
 				match self.rotation_config {
 					Some(ref RotationConfig) => {
-						let Rotating =
-							RotatingFileWriter::New(LogPath, RotationConfig)?;
-
-						let (Writer, Guard) =
-							tracing_appender::non_blocking(Rotating);
+						let (Writer, Guard) = tracing_appender::non_blocking(
+							RotatingFileWriter::New(LogPath, RotationConfig)?,
+						);
 
 						(Some(Writer), Some(Guard))
 					},
@@ -56,16 +54,14 @@ impl Struct {
 							.filter(|Parent| !Parent.as_os_str().is_empty())
 							.unwrap_or_else(|| Path::new("."));
 
-						let FileName = LogPath
-							.file_name()
-							.unwrap_or_else(|| std::ffi::OsStr::new("Air.log"));
-
-						let Appender = tracing_appender::rolling::daily(
-							Directory, FileName,
+						let (Writer, Guard) = tracing_appender::non_blocking(
+							tracing_appender::rolling::daily(
+								Directory,
+								LogPath.file_name().unwrap_or_else(|| {
+									std::ffi::OsStr::new("Air.log")
+								}),
+							),
 						);
-
-						let (Writer, Guard) =
-							tracing_appender::non_blocking(Appender);
 
 						(Some(Writer), Some(Guard))
 					},
@@ -178,17 +174,29 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
+
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
 use tracing_appender::rolling::Rotation;
-use crate::Logging::LogContext::GetLogContext::Fn as GetLogContext;
-use crate::Logging::LogContext::LogContext::Struct as LogContext;
-use crate::Logging::LogManager::Struct as LogManager;
-use crate::Logging::LogRotationConfig::LogRotation::Enum as LogRotation;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
-use crate::Logging::SensitiveDataFilter::Struct as SensitiveDataFilter;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::ContextLogger::Context::RetainFileGuard::Fn as RetainFileGuard;
-use crate::Logging::ContextLogger::Context::RotatingFileWriter::Struct as RotatingFileWriter;
-use crate::Logging::ContextLogger::Context::ContextLogger::Struct;
+
+use crate::{
+	Logging::{
+		ContextLogger::Context::{
+			ContextLogger::Struct,
+			RetainFileGuard::Fn as RetainFileGuard,
+			RotatingFileWriter::Struct as RotatingFileWriter,
+		},
+		LogContext::{
+			GetLogContext::Fn as GetLogContext,
+			LogContext::Struct as LogContext,
+		},
+		LogManager::Struct as LogManager,
+		LogRotationConfig::{
+			LogRotation::Enum as LogRotation,
+			LogRotationConfig::Struct as LogRotationConfig,
+		},
+		SensitiveDataConfig::Struct as SensitiveDataConfig,
+		SensitiveDataFilter::Struct as SensitiveDataFilter,
+	},
+	Result,
+	dev_log,
+};

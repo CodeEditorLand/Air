@@ -57,18 +57,28 @@ use std::{
 	},
 	time::Duration,
 };
+
 use tokio::{
 	sync::{Mutex, RwLock, Semaphore},
 	task::JoinHandle,
 };
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-use crate::Indexing::Background::Background::ConfigWatchEnabled::Fn as ConfigWatchEnabled;
-use crate::Indexing::Background::Max::StartBackgroundTasks::Fn as StartBackgroundTasks;
-use crate::Indexing::Background::Max::StartDebounceProcessor::Fn as StartDebounceProcessor;
-use crate::Indexing::Background::Max::StartFileWatcher::Fn as StartFileWatcher;
+
+use crate::{
+	AirError,
+	ApplicationState::ApplicationState::Struct,
+	Indexing::{
+		Background::{
+			Background::ConfigWatchEnabled::Fn as ConfigWatchEnabled,
+			Max::{
+				BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+				StartBackgroundTasks::Fn as StartBackgroundTasks,
+				StartDebounceProcessor::Fn as StartDebounceProcessor,
+				StartFileWatcher::Fn as StartFileWatcher,
+			},
+		},
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Watch,
+	},
+	Result,
+	dev_log,
+};

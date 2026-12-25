@@ -32,5 +32,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceHealth::Enum as ServiceHealth;
-use crate::CLI::ResponseTypes::StatusResponse::Struct as StatusResponse;
+use crate::CLI::ResponseTypes::{
+	ServiceHealth::Enum as ServiceHealth,
+	StatusResponse::Struct as StatusResponse,
+};

@@ -53,6 +53,8 @@ impl AirServiceProvider {
 	}
 }
 
-use crate::AirError;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirServiceProvider::Struct as AirServiceProvider,
+	dev_log,
+};

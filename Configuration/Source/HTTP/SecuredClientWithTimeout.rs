@@ -23,11 +23,7 @@
 /// 	Ok(())
 /// }
 /// ```
-pub fn Fn(
-	dns_port:u16,
-
-	timeout:Duration,
-) -> Result<reqwest::Client> {
+pub fn Fn(dns_port:u16, timeout:Duration) -> Result<reqwest::Client> {
 	SecuredClientBuilder(dns_port)?
 		.timeout(timeout)
 		.build()
@@ -35,5 +31,7 @@ pub fn Fn(
 }
 
 use std::{sync::Arc, time::Duration};
+
 use anyhow::Result;
+
 use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;

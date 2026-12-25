@@ -14,6 +14,8 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
-use crate::Tracing::SamplingConfig::Struct as SamplingConfig;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
+use crate::Tracing::{
+	SamplingConfig::Struct as SamplingConfig,
+	TraceGenerator::Struct,
+	TraceSpan::Struct as TraceSpan,
+};

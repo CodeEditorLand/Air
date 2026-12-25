@@ -64,10 +64,16 @@ pub trait Trait: PluginHooks + Send + Sync {
 
 use async_trait::async_trait;
 
-use crate::AirError;
-use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
-use crate::Plugins::Model::PluginMessage::Struct as PluginMessage;
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Contract::PluginPermission::Enum as PluginPermission;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Result;
+use crate::{
+	AirError,
+	Plugins::{
+		Contract::{
+			PluginHooks::Trait as PluginHooks,
+			PluginMetadata::Struct as PluginMetadata,
+			PluginPermission::Enum as PluginPermission,
+		},
+		Model::PluginMessage::Struct as PluginMessage,
+		Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	},
+	Result,
+};

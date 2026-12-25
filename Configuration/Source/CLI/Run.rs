@@ -21,7 +21,6 @@
 //! Implementation detail: `Config_Command` and `Debug_Command` are private
 //! helpers used by `Fn` alone.
 
-
 #[path = "Run/Outcome.rs"]
 pub mod Outcome;
 
@@ -106,5 +105,4 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 	}
 }
 
-use crate::CLI::CommandTypes::Command::Enum as Command;
-use crate::CLI::Verb::Enum;
+use crate::CLI::{CommandTypes::Command::Enum as Command, Verb::Enum};

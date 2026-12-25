@@ -1,8 +1,6 @@
 /// Spawn the task that drains debounced changes every 100 ms with a 500 ms
 /// age cutoff, pausing five seconds while the corruption flag is set.
-pub fn Fn(
-	context:Arc<BackgroundIndexerContext>,
-) -> JoinHandle<()> {
+pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 	tokio::spawn(async move {
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
 
@@ -73,14 +71,20 @@ use std::{
 	},
 	time::Duration,
 };
+
 use tokio::{
 	sync::{Mutex, RwLock, Semaphore},
 	task::JoinHandle,
 };
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
+
+use crate::{
+	AirError,
+	ApplicationState::ApplicationState::Struct,
+	Indexing::{
+		Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Watch,
+	},
+	Result,
+	dev_log,
+};

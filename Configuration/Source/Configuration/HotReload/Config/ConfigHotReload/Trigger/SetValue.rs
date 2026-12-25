@@ -13,7 +13,8 @@ impl Struct {
 		// Refuse a path owned by an environment override: the next reload
 		// re-applies the environment value, so persisting the argument would
 		// be silently ignored in memory and leave a misleading file behind.
-		let Manager = crate::Configuration::ConfigurationManager::New::Fn(None)?;
+		let Manager =
+			crate::Configuration::ConfigurationManager::New::Fn(None)?;
 
 		if let Some(EnvName) = Manager.GetEnvironmentMappings().get(path) {
 			if std::env::var(EnvName).is_ok() {
@@ -64,6 +65,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -79,7 +81,10 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
+
+use crate::{
+	AirError,
+	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Result,
+	dev_log,
+};

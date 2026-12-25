@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Address`, `Cli`, `Daemon`, `Log`, `Logging`, `MetricsExport`
-//!   and `State`: the private helpers behind the binary entry point.
+//! - Declares `Address`, `Cli`, `Daemon`, `Log`, `Logging`, `MetricsExport` and
+//!   `State`: the private helpers behind the binary entry point.
 //!
 //! ## Limits
 //!

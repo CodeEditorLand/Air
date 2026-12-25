@@ -19,9 +19,15 @@ use std::{
 	sync::Arc,
 	time::{Duration, Instant},
 };
+
 use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
-use crate::dev_log;
-use crate::Resilience::Retry::RetryPolicy::Struct as RetryPolicy;
-use crate::Resilience::Retry::RetryManager::Struct;
+
+use crate::{
+	Resilience::Retry::{
+		RetryManager::Struct,
+		RetryPolicy::Struct as RetryPolicy,
+	},
+	dev_log,
+};

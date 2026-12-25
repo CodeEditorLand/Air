@@ -15,7 +15,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	async fn TestState(config:AirConfig) -> Arc<ApplicationState> {
 		Arc::new(ApplicationState::New(Arc::new(config)).await.unwrap())
 	}
@@ -165,12 +164,20 @@ mod Test {
 
 	use std::sync::Arc;
 
-	use crate::ApplicationState::ApplicationState::Struct as ApplicationState;
-use crate::ApplicationState::ConnectionInfo::Struct as ConnectionInfo;
-use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
-use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
-use crate::HealthCheck::Manager::HealthCheckManager::Struct as HealthCheckManager;
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
+	use crate::{
+		ApplicationState::{
+			ApplicationState::Struct as ApplicationState,
+			ConnectionInfo::Struct as ConnectionInfo,
+			ConnectionType::Enum as ConnectionType,
+			ServiceStatus::Enum as ServiceStatus,
+		},
+		Configuration::AirConfiguration::Struct as AirConfig,
+		HealthCheck::{
+			Contract::{
+				HealthCheckLevel::Enum as HealthCheckLevel,
+				HealthStatus::Enum as HealthStatus,
+			},
+			Manager::HealthCheckManager::Struct as HealthCheckManager,
+		},
+	};
 }

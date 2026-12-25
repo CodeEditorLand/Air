@@ -30,11 +30,16 @@ impl Struct {
 		}
 
 		Ok(filter)
-}
+	}
 }
 
 use std::sync::Arc;
-use crate::Logging::SensitiveDataConfig::Struct as SensitiveDataConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::SensitiveDataFilter::Struct;
+
+use crate::{
+	Logging::{
+		SensitiveDataConfig::Struct as SensitiveDataConfig,
+		SensitiveDataFilter::Struct,
+	},
+	Result,
+	dev_log,
+};

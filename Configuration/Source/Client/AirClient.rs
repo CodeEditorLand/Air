@@ -7,13 +7,13 @@
 //! - `Struct::new(<Address>) -> Result<Struct, AirError>`: parses `<Address>`
 //!   as a tonic `Endpoint`, connects, and keeps the original string for
 //!   `address()` and `Debug`.
-//! - `Struct::IsConnected() -> bool` and `address() -> &str`: report whether
-//!   a channel is stored and the original address string.
+//! - `Struct::IsConnected() -> bool` and `address() -> &str`: report whether a
+//!   channel is stored and the original address string.
 //! - `Struct::Client() -> Option<&Arc<Mutex<AirServiceClient<Channel>>>>`:
 //!   exposes the shared channel handle to the per-domain RPC blocks.
-//! - `IntoRequestExt::Trait::into_request(self) -> tonic::Request<Self>`:
-//!   wraps a sized value in a `tonic::Request`; blanket-implemented for every
-//!   `T` in `IntoRequestExt::ImplForT`.
+//! - `IntoRequestExt::Trait::into_request(self) -> tonic::Request<Self>`: wraps
+//!   a sized value in a `tonic::Request`; blanket-implemented for every `T` in
+//!   `IntoRequestExt::ImplForT`.
 //! - `MUST` keep clones sharing one `Arc<Mutex<...>>` channel.
 //! - Refuses a malformed address with `AirError::Validation` and a failed
 //!   connection with `AirError::Network` (mechanism: `Result`, `map_err`).

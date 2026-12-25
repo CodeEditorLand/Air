@@ -62,9 +62,12 @@ impl Struct {
 	}
 }
 
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
-use crate::Tracing::TraceGenerator::Struct;
-use super::IsHexID::Fn as IsHexID;
-use super::IsValidID::Fn as IsValidID;
+use crate::{
+	AirError,
+	Result,
+	Tracing::{
+		PropagationContext::PropagationContext::Struct as PropagationContext,
+		TraceGenerator::Struct,
+	},
+};
+use super::{IsHexID::Fn as IsHexID, IsValidID::Fn as IsValidID};

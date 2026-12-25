@@ -96,7 +96,9 @@ use std::collections::HashMap;
 
 use tonic::Request;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Vine::Generated::air::UpdateConfigurationRequest;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::Struct as AirClient,
+	Vine::Generated::air::UpdateConfigurationRequest,
+	dev_log,
+};

@@ -32,5 +32,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Model::PluginState::Enum as PluginState;
+use crate::Plugins::{
+	Contract::PluginMetadata::Struct as PluginMetadata,
+	Model::PluginState::Enum as PluginState,
+};

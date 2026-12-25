@@ -36,6 +36,4 @@ pub fn Fn(metadata:&std::fs::Metadata) -> String {
 
 /// Return `--------` on non-Unix systems.
 #[cfg(not(unix))]
-pub fn Fn(_metadata:&std::fs::Metadata) -> String {
-	"--------".to_string()
-}
+pub fn Fn(_metadata:&std::fs::Metadata) -> String { "--------".to_string() }

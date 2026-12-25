@@ -6,5 +6,8 @@ impl Enum {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Updates::Lifecycle::InstallationStatus::Enum;
-use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
+
+use crate::Updates::Lifecycle::InstallationStatus::{
+	Enum,
+	Enum as InstallationStatus,
+};

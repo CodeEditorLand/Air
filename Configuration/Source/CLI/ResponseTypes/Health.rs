@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `Health` children of `LibraryAir::CLI::ResponseTypes`:
-//!   `StatusResponse`, `ServiceStatus`, `ServiceHealth`,
-//!   `HealthCheckResponse`, `ServiceHealthDetail`; each is read from
-//!   `ResponseTypes/<Child>.rs`.
+//!   `StatusResponse`, `ServiceStatus`, `ServiceHealth`, `HealthCheckResponse`,
+//!   `ServiceHealthDetail`; each is read from `ResponseTypes/<Child>.rs`.
 //!
 //! ## Limits
 //!

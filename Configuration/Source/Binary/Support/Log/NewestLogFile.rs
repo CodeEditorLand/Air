@@ -20,7 +20,7 @@ pub(crate) fn Fn(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
 			.unwrap_or("")
 			.to_string();
 
-		let IsLog = match Prefix {
+		if !(match Prefix {
 			Some(Prefix) => Name.starts_with(Prefix),
 
 			None => {
@@ -28,9 +28,7 @@ pub(crate) fn Fn(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
 
 				Lower.contains(".log") && !Lower.ends_with(".gz")
 			},
-		};
-
-		if !IsLog {
+		}) {
 			continue;
 		}
 

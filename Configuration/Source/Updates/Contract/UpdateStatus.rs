@@ -57,5 +57,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
-use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
+use crate::Updates::{
+	Contract::UpdateChannel::Enum as UpdateChannel,
+	Lifecycle::InstallationStatus::Enum as InstallationStatus,
+};

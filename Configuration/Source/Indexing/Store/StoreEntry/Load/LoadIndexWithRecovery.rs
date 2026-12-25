@@ -5,11 +5,7 @@
 ///
 /// Returns the last load error, or `AirError::Internal` when `max_retries`
 /// is 0.
-pub async fn Fn(
-	index_directory:&Path,
-
-	max_retries:usize,
-) -> Result<FileIndex> {
+pub async fn Fn(index_directory:&Path, max_retries:usize) -> Result<FileIndex> {
 	let mut last_error = None;
 
 	for attempt in 0..max_retries {
@@ -53,8 +49,13 @@ pub async fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::StoreEntry::Save::LoadOrCreateIndex::Fn as LoadOrCreateIndex;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Store::StoreEntry::Save::LoadOrCreateIndex::Fn as LoadOrCreateIndex,
+	},
+	Result,
+	dev_log,
+};

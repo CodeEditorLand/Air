@@ -14,8 +14,8 @@
 //!
 //! ## Categories
 //!
-//! - `Audit` groups `SecurityEvent`, `SecurityEventType`, `SecuritySeverity` and
-//!   `SecurityAuditor`.
+//! - `Audit` groups `SecurityEvent`, `SecurityEventType`, `SecuritySeverity`
+//!   and `SecurityAuditor`.
 //! - `RateLimit` groups `RateLimitConfig`, `TokenBucket` (`pub(crate)`),
 //!   `RateLimiter` and `RateLimitStatus`.
 //! - `Storage` groups `SecureBytes`, `ChecksumVerifier` and `SecureStorage`.
@@ -38,9 +38,6 @@ pub mod Storage;
 mod Tests;
 
 pub use Audit::*;
-
 pub use RateLimit::*;
-
 pub use Storage::*;
-
 pub(crate) use RateLimit::TokenBucket;

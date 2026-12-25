@@ -19,6 +19,4 @@ impl Struct {
 
 use std::collections::HashMap;
 
-use crate::AirError;
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
+use crate::{AirError, Result, Tracing::TraceGenerator::Struct};

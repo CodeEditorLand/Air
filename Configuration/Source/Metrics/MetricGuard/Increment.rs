@@ -21,5 +21,4 @@ impl Struct {
 	}
 }
 
-use crate::dev_log;
-use crate::Metrics::MetricGuard::Struct;
+use crate::{Metrics::MetricGuard::Struct, dev_log};

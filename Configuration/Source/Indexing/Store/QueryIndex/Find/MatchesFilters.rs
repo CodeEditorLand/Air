@@ -19,15 +19,13 @@ pub fn Fn(
 		Some(search_path) => {
 			let path_text = file_path.to_string_lossy();
 
-			let matched = if cfg!(windows) {
+			if !(if cfg!(windows) {
 				let filter_text = search_path.replace('\\', "/");
 
 				path_text.replace('\\', "/").contains(filter_text.as_str())
 			} else {
 				path_text.contains(search_path)
-			};
-
-			if !matched {
+			}) {
 				return false;
 			}
 		},
@@ -50,9 +48,15 @@ pub fn Fn(
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{
+	AirError,
+	Indexing::State::CreateState::Contract::{
+		FileIndex::Struct as FileIndex,
+		FileMetadata::Struct as FileMetadata,
+	},
+	Result,
+	dev_log,
+};

@@ -282,7 +282,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							let mut Found = None;
 
 							for &Candidate in ConfigSections {
-								let Values = provider
+								if let Some(Value) = provider
 									.GetConfiguration(Candidate.to_string())
 									.await
 									.map_err(|e| {
@@ -291,9 +291,9 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 											 {}",
 											Candidate, e
 										)
-									})?;
-
-								if let Some(Value) = Values.get(&key) {
+									})?
+									.get(&key)
+								{
 									Found = Some((
 										Candidate.to_string(),
 										key.clone(),
@@ -406,14 +406,12 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				ConfigCommand::Reload { validate } => {
-					let manager =
-						ConfigurationManager::New::Fn(DaemonConfigPathFromState())
-							.map_err(|e| {
-								format!(
-									"Cannot create configuration manager: {}",
-									e
-								)
-							})?;
+					let manager = ConfigurationManager::New::Fn(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
+						format!("Cannot create configuration manager: {}", e)
+					})?;
 
 					let ConfigPath = manager.ConfigPath().map_err(|e| {
 						format!("Cannot resolve configuration path: {}", e)
@@ -566,7 +564,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						Some(Path) => Path,
 
 						None => {
-							let Manager = ConfigurationManager::New::Fn(
+							ConfigurationManager::New::Fn(
 								DaemonConfigPathFromState(),
 							)
 							.map_err(|e| {
@@ -575,19 +573,17 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 										 manager: {}",
 									e
 								)
-							})?;
-
-							Manager
-								.ConfigPath()
-								.map_err(|e| {
-									format!(
-										"Cannot resolve configuration \
+							})?
+							.ConfigPath()
+							.map_err(|e| {
+								format!(
+									"Cannot resolve configuration \
 										 path: {}",
-										e
-									)
-								})?
-								.display()
-								.to_string()
+									e
+								)
+							})?
+							.display()
+							.to_string()
 						},
 					};
 
@@ -804,14 +800,18 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			let log_file = match ResolveLogFile().await {
 				Some(File) => File,
+
 				None => {
 					println!("  Log file: Not configured");
+
 					println!(
 						"  Set via: Logging.FilePath, AIR_LOG_FILE=/path/to/Air.log or AIR_LOG_DIR=/path/to/logs"
 					);
+
 					println!(
 						"  Logs are likely going to stdout/stderr; use journalctl (Linux/macOS) or Event Viewer (Windows)"
 					);
+
 					return Err("No log file configured".into());
 				},
 			};
@@ -820,6 +820,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			if !log_file.exists() {
 				println!("  Status: ❌ Log file not found");
+
 				return Err(format!(
 					"Log file not found: {}",
 					log_file.display()
@@ -831,11 +832,9 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			println!("");
 
-			let TailCount = tail.unwrap_or(100);
-
 			PrintLogTail(
 				&log_file,
-				TailCount,
+				tail.unwrap_or(100),
 				filter.as_deref(),
 				service.as_deref(),
 			)
@@ -843,10 +842,12 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			if follow {
 				println!("");
+
 				println!(
 					"Following {} (press Ctrl+C to stop)...",
 					log_file.display()
 				);
+
 				FollowLogFile(&log_file, filter.as_deref(), service.as_deref())
 					.await?;
 			}
@@ -874,15 +875,16 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!("");
 
-					let manager =
-						ConfigurationManager::New::Fn(DaemonConfigPathFromState())
-							.map_err(|e| {
-								format!(
-									"Cannot create configuration \
+					let manager = ConfigurationManager::New::Fn(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
+						format!(
+							"Cannot create configuration \
 									 manager: {}",
-									e
-								)
-							})?;
+							e
+						)
+					})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1083,15 +1085,16 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						None => false,
 					};
 
-					let manager =
-						ConfigurationManager::New::Fn(DaemonConfigPathFromState())
-							.map_err(|e| {
-								format!(
-									"Cannot create configuration \
+					let manager = ConfigurationManager::New::Fn(
+						DaemonConfigPathFromState(),
+					)
+					.map_err(|e| {
+						format!(
+							"Cannot create configuration \
 									 manager: {}",
-									e
-								)
-							})?;
+							e
+						)
+					})?;
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
@@ -1257,12 +1260,14 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								)
 							})?;
 
-						let Enabled = Values
-							.get("enabled")
-							.map(|Value| Value.as_str() == "true")
-							.unwrap_or(false);
-
-						Services.push((Name, Section, Enabled));
+						Services.push((
+							Name,
+							Section,
+							Values
+								.get("enabled")
+								.map(|Value| Value.as_str() == "true")
+								.unwrap_or(false),
+						));
 					}
 
 					println!(
@@ -1291,14 +1296,11 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								}
 							);
 						} else {
-							let entry =
-								Services.iter().find(|(Name, Section, _)| {
-									Name.eq_ignore_ascii_case(svc.as_str())
-										|| Section
-											.eq_ignore_ascii_case(svc.as_str())
-								});
-
-							match entry {
+							match Services.iter().find(|(Name, Section, _)| {
+								Name.eq_ignore_ascii_case(svc.as_str())
+									|| Section
+										.eq_ignore_ascii_case(svc.as_str())
+							}) {
 								Some(Entry) => {
 									let (Name, Section, Enabled) = *Entry;
 
@@ -1452,7 +1454,21 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 	}
 }
 
-use crate::*;
-use crate::Support::Cli::{AttemptDaemonConnection::Fn as AttemptDaemonConnection, ConfigSections::Const as ConfigSections, ConfigurationSectionUpdates::Fn as ConfigurationSectionUpdates, ConnectDaemonProvider::Fn as ConnectDaemonProvider, ValidateCommand::Fn as ValidateCommand};
-use crate::Support::Log::{FollowLogFile::Fn as FollowLogFile, PrintLogTail::Fn as PrintLogTail, ResolveLogFile::Fn as ResolveLogFile};
-use crate::Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState;
+use crate::{
+	Support::{
+		Cli::{
+			AttemptDaemonConnection::Fn as AttemptDaemonConnection,
+			ConfigSections::Const as ConfigSections,
+			ConfigurationSectionUpdates::Fn as ConfigurationSectionUpdates,
+			ConnectDaemonProvider::Fn as ConnectDaemonProvider,
+			ValidateCommand::Fn as ValidateCommand,
+		},
+		Log::{
+			FollowLogFile::Fn as FollowLogFile,
+			PrintLogTail::Fn as PrintLogTail,
+			ResolveLogFile::Fn as ResolveLogFile,
+		},
+		State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState,
+	},
+	*,
+};

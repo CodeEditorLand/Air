@@ -22,11 +22,10 @@ pub fn Fn(Path:&Path) -> Main_Kind {
 
 	#[cfg(unix)]
 	{
-		let Executable = std::fs::metadata(Path)
+		return match std::fs::metadata(Path)
 			.map(|Meta| Meta.permissions().mode() & 0o111 != 0)
-			.unwrap_or(false);
-
-		return match Executable {
+			.unwrap_or(false)
+		{
 			true => Main_Kind::Executable,
 
 			false => Main_Kind::Unsupported,
@@ -49,14 +48,24 @@ use std::{
 	process::Stdio,
 	sync::Arc,
 };
+
 use async_trait::async_trait;
-use crate::AirError;
-use crate::Plugins::Contract::Plugin::Trait as Plugin;
-use crate::Plugins::Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult;
-use crate::Plugins::Contract::PluginHooks::Trait as PluginHooks;
-use crate::Plugins::Contract::PluginManifest::Struct as PluginManifest;
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Plugins::Runtime::PluginLoader::MainKind::Enum as Main_Kind;
+
+use crate::{
+	AirError,
+	Plugins::{
+		Contract::{
+			Plugin::Trait as Plugin,
+			PluginHooks::Trait as PluginHooks,
+			PluginManifest::Struct as PluginManifest,
+			PluginMetadata::Struct as PluginMetadata,
+		},
+		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Runtime::{
+			PluginLoader::MainKind::Enum as Main_Kind,
+			PluginSandboxConfig::Struct as PluginSandboxConfig,
+		},
+	},
+	Result,
+	dev_log,
+};

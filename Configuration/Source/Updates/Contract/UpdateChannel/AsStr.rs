@@ -12,5 +12,5 @@ impl Enum {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Updates::Contract::UpdateChannel::Enum;
-use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
+
+use crate::Updates::Contract::UpdateChannel::{Enum, Enum as UpdateChannel};

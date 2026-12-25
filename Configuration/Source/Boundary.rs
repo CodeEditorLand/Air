@@ -8,8 +8,8 @@
 //! - `Report(AirRoot)` scans the Air tree with the silent-null scan enabled;
 //!   `Check(AirRoot)` refuses as `air_boundary refused: <detail>`.
 //! - Exposes the `Boundary::{Check::Fn, Report::Fn, Scan::{Scan_Text::Fn,
-//!   Deps_Of::Fn, Facades_Of::Fn}}` shape required by
-//!   `Common::Boundary_Tests!` and `Common::Boundary_Helper_Tests!`.
+//!   Deps_Of::Fn, Facades_Of::Fn}}` shape required by `Common::Boundary_Tests!`
+//!   and `Common::Boundary_Helper_Tests!`.
 //! - `MUST NOT` read a source key to decide.
 //!
 //! ## Limits

@@ -21,4 +21,5 @@ impl Default for Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::Plugins::Runtime::PluginSandboxConfig::Struct;

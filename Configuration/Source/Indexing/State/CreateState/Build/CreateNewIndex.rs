@@ -20,5 +20,7 @@ pub fn Fn() -> FileIndex {
 
 use std::collections::HashMap;
 
-use super::super::Contract::FileIndex::Struct as FileIndex;
-use super::GenerateIndexVersion::Fn as GenerateIndexVersion;
+use super::{
+	super::Contract::FileIndex::Struct as FileIndex,
+	GenerateIndexVersion::Fn as GenerateIndexVersion,
+};

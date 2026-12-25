@@ -8,8 +8,8 @@
 //!   `<Start>` to now for an Air handler.
 //! - `NowNano() -> u64`: wall-clock nanoseconds since the UNIX epoch.
 //! - `EmitOTLPSpan(<Name>, <StartNano>, <EndNano>, <Attributes>)`: posts a span
-//!   through `Console::Telemetry::Emit::Traces::Span_Gated::Fn` with scope `air`; a no-op when
-//!   `debug_assertions` is off.
+//!   through `Console::Telemetry::Emit::Traces::Span_Gated::Fn` with scope
+//!   `air`; a no-op when `debug_assertions` is off.
 //! - `MUST` honour the `Trace` environment variable (`all`, `short`, or a
 //!   comma-separated tag list such as `lifecycle,grpc`) through
 //!   `Console::DevLog::Filter::IsEnabled::Fn`.

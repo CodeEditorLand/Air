@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ResolveLogFile`, `NewestLogFile`, `NewestLogFileForPrefix`,
-//!   `LogLineMatches`, `PrintLogTail` and `FollowLogFile`: resolve, filter
-//!   and stream daemon log files for the `logs` CLI verb.
+//!   `LogLineMatches`, `PrintLogTail` and `FollowLogFile`: resolve, filter and
+//!   stream daemon log files for the `logs` CLI verb.
 //!
 //! ## Limits
 //!

@@ -13,16 +13,24 @@ use std::{
 	},
 	time::Duration,
 };
+
 use tokio::{
 	sync::{Mutex, RwLock, Semaphore},
 	task::JoinHandle,
 };
-use crate::AirError;
-use crate::ApplicationState::ApplicationState::Struct;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::Watch;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext;
-use crate::Indexing::Background::Max::StopBackgroundTasks::Fn as StopBackgroundTasks;
-use crate::Indexing::Background::Max::StopFileWatcher::Fn as StopFileWatcher;
+
+use crate::{
+	AirError,
+	ApplicationState::ApplicationState::Struct,
+	Indexing::{
+		Background::Max::{
+			BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+			StopBackgroundTasks::Fn as StopBackgroundTasks,
+			StopFileWatcher::Fn as StopFileWatcher,
+		},
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Watch,
+	},
+	Result,
+	dev_log,
+};

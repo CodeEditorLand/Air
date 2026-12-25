@@ -45,6 +45,8 @@ impl Struct {
 	}
 }
 
-use crate::Tracing::SpanStatus::Enum as SpanStatus;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceStatistics::Struct as TraceStatistics;
+use crate::Tracing::{
+	SpanStatus::Enum as SpanStatus,
+	TraceGenerator::Struct,
+	TraceStatistics::Struct as TraceStatistics,
+};

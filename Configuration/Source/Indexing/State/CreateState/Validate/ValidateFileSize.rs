@@ -14,6 +14,5 @@ pub fn Fn(size:u64) -> Result<()> {
 	Ok(())
 }
 
-use crate::AirError;
-use crate::Result;
+use crate::{AirError, Result};
 use super::super::Contract::MaxFileSizeBytes::Const as MaxFileSizeBytes;

@@ -5,11 +5,7 @@
 /// # Errors
 ///
 /// Never returns `Err`; the `Result` matches the service call surface.
-pub async fn Fn(
-	index:&mut FileIndex,
-
-	directory_path:&Path,
-) -> Result<u32> {
+pub async fn Fn(index:&mut FileIndex, directory_path:&Path) -> Result<u32> {
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -65,10 +61,14 @@ use std::{
 		atomic::{AtomicU32, Ordering},
 	},
 };
+
 use futures::StreamExt;
 use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Result,
+	dev_log,
+};

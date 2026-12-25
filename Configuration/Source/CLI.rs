@@ -12,8 +12,8 @@
 //!   `CLI/<Child>.rs`.
 //! - Public re-export contract: `pub use Model::*;`, `pub use Parser::*;`
 //!   preserve every old path `CLI::<Child>`.
-//! - The private `SelfTest` category holds the `#[cfg(test)]` `Test` module
-//!   and is not re-exported.
+//! - The private `SelfTest` category holds the `#[cfg(test)]` `Test` module and
+//!   is not re-exported.
 //!
 //! ## Limits
 //!
@@ -33,5 +33,4 @@ pub mod Parser;
 mod SelfTest;
 
 pub use Model::*;
-
 pub use Parser::*;

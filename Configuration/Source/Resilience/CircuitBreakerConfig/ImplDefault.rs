@@ -6,4 +6,5 @@ impl Default for Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::Resilience::CircuitBreakerConfig::Struct;

@@ -37,5 +37,7 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Contract::RecoveryActionType::Enum as RecoveryActionType;
-use crate::HealthCheck::Contract::RecoveryTrigger::Enum as RecoveryTrigger;
+use crate::HealthCheck::Contract::{
+	RecoveryActionType::Enum as RecoveryActionType,
+	RecoveryTrigger::Enum as RecoveryTrigger,
+};

@@ -24,10 +24,8 @@ impl Struct {
 					.unwrap_or("")
 					.to_string();
 
-				let PrefixMatches = self.Config.LogFilePrefix.is_empty()
-					|| Name.starts_with(self.Config.LogFilePrefix.as_str());
-
-				PrefixMatches
+				(self.Config.LogFilePrefix.is_empty()
+					|| Name.starts_with(self.Config.LogFilePrefix.as_str()))
 					&& e.path()
 						.extension()
 						.and_then(|s| s.to_str())
@@ -65,8 +63,13 @@ use std::{
 	},
 	time::{SystemTime, UNIX_EPOCH},
 };
-use crate::AirError;
-use crate::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::LogManager::Struct;
+
+use crate::{
+	AirError,
+	Logging::{
+		LogManager::Struct,
+		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+	},
+	Result,
+	dev_log,
+};

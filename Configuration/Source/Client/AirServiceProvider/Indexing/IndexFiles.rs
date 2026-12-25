@@ -47,7 +47,11 @@ impl AirServiceProvider {
 	}
 }
 
-use crate::AirError;
-use crate::Client::AirClient::Dto::IndexInfo;
-use crate::Client::AirServiceProvider::Struct as AirServiceProvider;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::{
+		AirClient::Dto::IndexInfo,
+		AirServiceProvider::Struct as AirServiceProvider,
+	},
+	dev_log,
+};

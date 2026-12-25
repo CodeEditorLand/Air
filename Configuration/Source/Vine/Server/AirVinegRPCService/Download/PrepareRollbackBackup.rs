@@ -7,7 +7,11 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the directory or marker cannot be
 	/// created.
-	pub(in crate::Vine::Server::AirVinegRPCService) async fn PrepareRollbackBackup(&self, version:&str) -> Result<()> {
+	pub(in crate::Vine::Server::AirVinegRPCService) async fn PrepareRollbackBackup(
+		&self,
+
+		version:&str,
+	) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
 		let rollback_dir = cache_dir.join("rollback");
@@ -61,55 +65,71 @@ impl Struct {
 }
 
 use std::{collections::HashMap, sync::Arc};
+
 use bbtree::BBTreeMap;
 use tonic::{Request, Response, Status};
 use tokio_stream::StreamExt as TokioStreamExt;
 use async_trait::async_trait;
-use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
-use crate::dev_log;
-use crate::AirError;
-use crate::ApplicationState::ServiceStatus::Enum as ServiceStatus;
-use crate::Authentication::AuthenticationService::Struct as AuthenticationService;
-use crate::Downloader::DownloadManager::Struct as DownloadManager;
-use crate::Indexing::FileIndexer::FileIndexer::Struct as FileIndexer;
-use crate::Indexing::Store::QueryIndex::Max::SearchMode::Enum as SearchMode;
-use crate::Indexing::Store::QueryIndex::Max::SearchQuery::Struct as SearchQuery;
-use crate::Result;
-use crate::Updates::Manager::UpdateManager::Struct as UpdateManager;
-use crate::Utility::CurrentTimestamp;
-use crate::Vine::Generated::air as air_generated;
-use crate::Vine::Generated::air::ApplyUpdateRequest;
-use crate::Vine::Generated::air::ApplyUpdateResponse;
-use crate::Vine::Generated::air::AuthenticationRequest;
-use crate::Vine::Generated::air::AuthenticationResponse;
-use crate::Vine::Generated::air::ConfigurationRequest;
-use crate::Vine::Generated::air::ConfigurationResponse;
-use crate::Vine::Generated::air::DownloadRequest;
-use crate::Vine::Generated::air::DownloadResponse;
-use crate::Vine::Generated::air::DownloadStreamRequest;
-use crate::Vine::Generated::air::DownloadStreamResponse;
-use crate::Vine::Generated::air::FileInfoRequest;
-use crate::Vine::Generated::air::FileInfoResponse;
-use crate::Vine::Generated::air::FileResult;
-use crate::Vine::Generated::air::HealthCheckRequest;
-use crate::Vine::Generated::air::HealthCheckResponse;
-use crate::Vine::Generated::air::IndexRequest;
-use crate::Vine::Generated::air::IndexResponse;
-use crate::Vine::Generated::air::MetricsRequest;
-use crate::Vine::Generated::air::MetricsResponse;
-use crate::Vine::Generated::air::ResourceLimitsRequest;
-use crate::Vine::Generated::air::ResourceLimitsResponse;
-use crate::Vine::Generated::air::ResourceUsageRequest;
-use crate::Vine::Generated::air::ResourceUsageResponse;
-use crate::Vine::Generated::air::RestartRequest;
-use crate::Vine::Generated::air::RestartResponse;
-use crate::Vine::Generated::air::SearchRequest;
-use crate::Vine::Generated::air::SearchResponse;
-use crate::Vine::Generated::air::StatusRequest;
-use crate::Vine::Generated::air::StatusResponse;
-use crate::Vine::Generated::air::UpdateCheckRequest;
-use crate::Vine::Generated::air::UpdateCheckResponse;
-use crate::Vine::Generated::air::UpdateConfigurationRequest;
-use crate::Vine::Generated::air::UpdateConfigurationResponse;
-use crate::Vine::Generated::air::air_service_server::AirService;
-use crate::Vine::Server::AirVinegRPCService::Struct;
+
+use crate::{
+	AirError,
+	ApplicationState::{
+		ConnectionType::Enum as ConnectionType,
+		ServiceStatus::Enum as ServiceStatus,
+	},
+	Authentication::AuthenticationService::Struct as AuthenticationService,
+	Downloader::DownloadManager::Struct as DownloadManager,
+	Indexing::{
+		FileIndexer::FileIndexer::Struct as FileIndexer,
+		Store::QueryIndex::Max::{
+			SearchMode::Enum as SearchMode,
+			SearchQuery::Struct as SearchQuery,
+		},
+	},
+	Result,
+	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Utility::CurrentTimestamp,
+	Vine::{
+		Generated::{
+			air as air_generated,
+			air::{
+				ApplyUpdateRequest,
+				ApplyUpdateResponse,
+				AuthenticationRequest,
+				AuthenticationResponse,
+				ConfigurationRequest,
+				ConfigurationResponse,
+				DownloadRequest,
+				DownloadResponse,
+				DownloadStreamRequest,
+				DownloadStreamResponse,
+				FileInfoRequest,
+				FileInfoResponse,
+				FileResult,
+				HealthCheckRequest,
+				HealthCheckResponse,
+				IndexRequest,
+				IndexResponse,
+				MetricsRequest,
+				MetricsResponse,
+				ResourceLimitsRequest,
+				ResourceLimitsResponse,
+				ResourceUsageRequest,
+				ResourceUsageResponse,
+				RestartRequest,
+				RestartResponse,
+				SearchRequest,
+				SearchResponse,
+				StatusRequest,
+				StatusResponse,
+				UpdateCheckRequest,
+				UpdateCheckResponse,
+				UpdateConfigurationRequest,
+				UpdateConfigurationResponse,
+				air_service_server::AirService,
+			},
+		},
+		Server::AirVinegRPCService::Struct,
+	},
+	dev_log,
+};

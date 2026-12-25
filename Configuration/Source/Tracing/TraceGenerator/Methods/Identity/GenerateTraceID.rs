@@ -15,5 +15,4 @@ impl Struct {
 	}
 }
 
-use crate::Tracing::TraceGenerator::Struct;
-use crate::dev_log;
+use crate::{Tracing::TraceGenerator::Struct, dev_log};

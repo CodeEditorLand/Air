@@ -167,12 +167,18 @@ use std::{
 	},
 	time::Duration,
 };
+
 use tokio::sync::Mutex;
 use sha2::{Digest, Sha256};
-use crate::AirError;
-use crate::Daemon::DaemonStatus::Struct as DaemonStatus;
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::PlatformInfo::Struct as PlatformInfo;
-use crate::Result;
-use crate::dev_log;
-use crate::Daemon::DaemonManager::Struct;
+
+use crate::{
+	AirError,
+	Daemon::{
+		DaemonManager::Struct,
+		DaemonStatus::Struct as DaemonStatus,
+		Platform::Enum as Platform,
+		PlatformInfo::Struct as PlatformInfo,
+	},
+	Result,
+	dev_log,
+};

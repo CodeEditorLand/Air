@@ -29,7 +29,9 @@ pub async fn Fn(
 
 	// Token-based indexing
 	let tokens =
-		crate::Indexing::Process::ProcessContent::Detect::TokenizeContent::Fn(&content);
+		crate::Indexing::Process::ProcessContent::Detect::TokenizeContent::Fn(
+			&content,
+		);
 
 	for token in tokens {
 		if token.len() > 2 {
@@ -46,11 +48,17 @@ pub async fn Fn(
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
+
 use futures::StreamExt;
 use tokio::{sync::Semaphore, time::Instant};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::State::CreateState::Contract::{
+		FileIndex::Struct as FileIndex,
+		FileMetadata::Struct as FileMetadata,
+	},
+	Result,
+	dev_log,
+};

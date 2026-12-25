@@ -28,5 +28,7 @@ pub(crate) async fn Fn() -> Result<AirServiceProvider, String> {
 	}
 }
 
-use crate::*;
-use crate::Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress;
+use crate::{
+	Support::Address::ResolveDaemonAddress::Fn as ResolveDaemonAddress,
+	*,
+};

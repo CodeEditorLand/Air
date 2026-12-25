@@ -22,7 +22,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Assertion: a second retry delay is at least the first.
 	#[test]
 	fn test_retry_delay_calculation() {
@@ -282,13 +281,17 @@ mod Test {
 
 	use std::time::{Duration, Instant};
 
-	use super::super::super::BulkheadConfig::Struct as BulkheadConfig;
-use super::super::super::BulkheadExecutor::Struct as BulkheadExecutor;
-use super::super::super::CircuitBreaker::Struct as CircuitBreaker;
-use super::super::super::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
-use super::super::super::CircuitState::Enum as CircuitState;
-use super::super::super::Retry::ErrorClass::Enum as ErrorClass;
-use super::super::super::Retry::RetryManager::Struct as RetryManager;
-use super::super::super::Retry::RetryPolicy::Struct as RetryPolicy;
-use super::super::super::Timeout::Struct as TimeoutManager;
+	use super::super::super::{
+		BulkheadConfig::Struct as BulkheadConfig,
+		BulkheadExecutor::Struct as BulkheadExecutor,
+		CircuitBreaker::Struct as CircuitBreaker,
+		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
+		CircuitState::Enum as CircuitState,
+		Retry::{
+			ErrorClass::Enum as ErrorClass,
+			RetryManager::Struct as RetryManager,
+			RetryPolicy::Struct as RetryPolicy,
+		},
+		Timeout::Struct as TimeoutManager,
+	};
 }

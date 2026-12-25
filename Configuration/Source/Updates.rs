@@ -8,8 +8,8 @@
 //!   - `Contract`: `PackageFormat`, `PlatformConfig`, `PlatformMetadata`,
 //!     `UpdateChannel`, `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry`,
 //!     `VersionCompare`.
-//!   - `Lifecycle`: `DownloadSession`, `InstallationStatus`,
-//!     `RollbackHistory`, `RollbackState`.
+//!   - `Lifecycle`: `DownloadSession`, `InstallationStatus`, `RollbackHistory`,
+//!     `RollbackState`.
 //!   - `Manager`: `UpdateManager`.
 //! - `MUST NOT` hold any definition of its own.
 //!

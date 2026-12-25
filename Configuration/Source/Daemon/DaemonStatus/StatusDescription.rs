@@ -12,5 +12,4 @@ impl Struct {
 	}
 }
 
-use crate::Daemon::Platform::Enum as Platform;
-use crate::Daemon::DaemonStatus::Struct;
+use crate::Daemon::{DaemonStatus::Struct, Platform::Enum as Platform};

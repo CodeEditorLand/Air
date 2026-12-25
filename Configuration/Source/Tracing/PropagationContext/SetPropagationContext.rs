@@ -6,7 +6,14 @@ pub fn Fn(context:PropagationContext) {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
-use crate::Tracing::PropagationContext::PropagationContext::Struct as PropagationContext;
-use crate::Tracing::PropagationContext::PropagationContext::Current;
+
+use crate::{
+	Result,
+	Tracing::{
+		PropagationContext::PropagationContext::{
+			Current,
+			Struct as PropagationContext,
+		},
+		TraceGenerator::Struct as TraceGenerator,
+	},
+};

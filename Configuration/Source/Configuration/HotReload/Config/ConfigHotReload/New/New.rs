@@ -80,6 +80,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -95,9 +96,16 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ReloadStats::Struct as ReloadStats;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
+
+use crate::{
+	AirError,
+	Configuration::{
+		AirConfiguration::Struct as AirConfig,
+		HotReload::Config::{
+			ConfigHotReload::Struct,
+			ReloadStats::Struct as ReloadStats,
+		},
+	},
+	Result,
+	dev_log,
+};

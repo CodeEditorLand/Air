@@ -1,6 +1,12 @@
 impl Struct {
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
-	pub(crate) fn ComputeChanges(&self, old:&AirConfig, new:&AirConfig) -> Vec<ConfigChange> {
+	pub(crate) fn ComputeChanges(
+		&self,
+
+		old:&AirConfig,
+
+		new:&AirConfig,
+	) -> Vec<ConfigChange> {
 		let mut changes = Vec::new();
 
 		Self::DiffJSON(
@@ -22,6 +28,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -37,9 +44,16 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct as AirConfig;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigChange::Struct as ConfigChange;
-use crate::Configuration::HotReload::Config::ConfigHotReload::Struct;
+
+use crate::{
+	AirError,
+	Configuration::{
+		AirConfiguration::Struct as AirConfig,
+		HotReload::Config::{
+			ConfigChange::Struct as ConfigChange,
+			ConfigHotReload::Struct,
+		},
+	},
+	Result,
+	dev_log,
+};

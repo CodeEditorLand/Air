@@ -45,7 +45,6 @@ pub mod Verify;
 
 #[cfg(test)]
 mod tests {
-
 	const ABC_SHA256:&str =
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
@@ -109,12 +108,14 @@ mod tests {
 	}
 
 	use super::*;
-	use crate::Updates::Checksum::ChecksumUtil::CRC32Hex::Fn as CRC32Hex;
-	use crate::Updates::Checksum::ChecksumUtil::MD5Hex::Fn as MD5Hex;
-	use crate::Updates::Checksum::ChecksumUtil::SHA512Hex::Fn as SHA512Hex;
-	use crate::Updates::Checksum::ChecksumUtil::VerifyOutcome::Enum as VerifyOutcome;
-	use crate::Updates::Checksum::ChecksumUtil::Verify::Fn as verify;
-	use crate::Updates::Checksum::ChecksumUtil::VerifyDetailed::Fn as verify_detailed;
+	use crate::Updates::Checksum::ChecksumUtil::{
+		CRC32Hex::Fn as CRC32Hex,
+		MD5Hex::Fn as MD5Hex,
+		SHA512Hex::Fn as SHA512Hex,
+		Verify::Fn as verify,
+		VerifyDetailed::Fn as verify_detailed,
+		VerifyOutcome::Enum as VerifyOutcome,
+	};
 }
 
 use sha2::{Digest, Sha256, Sha512};

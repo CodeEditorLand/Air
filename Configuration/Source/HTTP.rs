@@ -34,7 +34,6 @@ pub mod SecuredClientWithTimeout;
 /// a DNS server running.
 #[cfg(test)]
 mod Test {
-
 	/// Assert `SecuredClient` builds against a port with no DNS server.
 	#[test]
 	fn test_secured_client_creation() {
@@ -54,8 +53,10 @@ mod Test {
 	}
 
 	use super::*;
-	use crate::HTTP::SecuredClient::Fn as SecuredClient;
-	use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;
+	use crate::HTTP::{
+		SecuredClient::Fn as SecuredClient,
+		SecuredClientBuilder::Fn as SecuredClientBuilder,
+	};
 }
 
 use std::{sync::Arc, time::Duration};

@@ -7,4 +7,5 @@ impl Struct {
 }
 
 use Vine::Error::VineError::Enum as VineError;
+
 use crate::Vine::Error::AirCompat::Struct;

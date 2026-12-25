@@ -235,14 +235,24 @@ use std::{
 		atomic::{AtomicU32, Ordering},
 	},
 };
+
 use futures::StreamExt;
 use tokio::sync::Semaphore;
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Scan::ScanDirectory::Scan::CheckDirectoryPermissions::Fn as CheckDirectoryPermissions;
-use crate::Indexing::Scan::ScanDirectory::Scan::MatchesPatterns::Fn as MatchesPatterns;
-use crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectoryResult::Struct as ScanDirectoryResult;
-use crate::Indexing::Scan::ScanDirectory::Verdict::Enum as Verdict;
+
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		Scan::ScanDirectory::{
+			Scan::{
+				CheckDirectoryPermissions::Fn as CheckDirectoryPermissions,
+				MatchesPatterns::Fn as MatchesPatterns,
+				ScanDirectoryResult::Struct as ScanDirectoryResult,
+			},
+			Verdict::Enum as Verdict,
+		},
+		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	},
+	Result,
+	dev_log,
+};

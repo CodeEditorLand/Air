@@ -30,7 +30,7 @@ impl Struct {
 }
 
 use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
-use crate::Result;
-use crate::dev_log;
-use crate::Logging::StructuredLogEntry::Struct;
+
+use crate::{Logging::StructuredLogEntry::Struct, Result, dev_log};

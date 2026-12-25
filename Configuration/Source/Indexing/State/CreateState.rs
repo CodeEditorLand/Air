@@ -26,8 +26,8 @@
 //! ## Limits
 //!
 //! - `Build::CalculateIndexChecksum` covers only the four values above, not
-//!   file contents, metadata or symbol names; the comparison against it
-//!   happens in `StoreEntry::LoadIndex`, not here.
+//!   file contents, metadata or symbol names; the comparison against it happens
+//!   in `StoreEntry::LoadIndex`, not here.
 //! - `Build::CreateSymbolInfo` and `Build::CreateFileMetadata` validate none of
 //!   their arguments.
 //! - `Validate::ValidateIndexSize` counts symbols from `file_symbols`, not

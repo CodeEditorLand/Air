@@ -7,12 +7,24 @@ impl IntoIterator for Struct {
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Max::SearchResult::Struct as SearchResult;
-use crate::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::Struct as PaginatedSearchResults;
-use crate::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::Struct;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::QueryIndex::Max::{
+			PaginatedSearchResults::{
+				Struct as PaginatedSearchResults,
+				Struct,
+			},
+			SearchResult::Struct as SearchResult,
+		},
+	},
+	Result,
+	dev_log,
+};

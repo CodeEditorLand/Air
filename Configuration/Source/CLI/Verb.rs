@@ -156,7 +156,12 @@ pub enum Enum {
 		Verbose:bool,
 
 		/// The diagnostics level (`Diagnostics`)
-		#[arg(long = "Level", value_enum, default_value = "Basic", alias = "level")]
+		#[arg(
+			long = "Level",
+			value_enum,
+			default_value = "Basic",
+			alias = "level"
+		)]
 		Level:crate::CLI::CommandTypes::DiagnosticLevel::Enum,
 	},
 }

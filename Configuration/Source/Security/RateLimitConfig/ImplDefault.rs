@@ -15,4 +15,5 @@ impl Default for Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::Security::RateLimitConfig::Struct;

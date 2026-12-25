@@ -7,9 +7,9 @@
 //!   search and content-analysis surface, supporting outline symbols,
 //!   go-to-symbol, content/name search and workspace search.
 //! - Declares the `Core` category (`State`, `Scan`, `Process`, `Language`,
-//!   `Store`, `FileIndexer`) and the `Runtime` category (`Watch`,
-//!   `Background`, `IndexResult`); each category router declares its children
-//!   from `Indexing/<Child>.rs`.
+//!   `Store`, `FileIndexer`) and the `Runtime` category (`Watch`, `Background`,
+//!   `IndexResult`); each category router declares its children from
+//!   `Indexing/<Child>.rs`.
 //! - Public re-export contract: `pub use Core::*;`, `pub use Runtime::*;`
 //!   preserve every old path `Indexing::<Child>`.
 //!
@@ -26,5 +26,4 @@ pub mod Core;
 pub mod Runtime;
 
 pub use Core::*;
-
 pub use Runtime::*;

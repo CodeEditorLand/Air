@@ -65,6 +65,10 @@ use std::{
 	time::Duration,
 };
 
-use crate::dev_log;
-use crate::Resilience::BulkheadConfig::Struct as BulkheadConfig;
-use crate::Resilience::BulkheadStatistics::Struct as BulkheadStatistics;
+use crate::{
+	Resilience::{
+		BulkheadConfig::Struct as BulkheadConfig,
+		BulkheadStatistics::Struct as BulkheadStatistics,
+	},
+	dev_log,
+};

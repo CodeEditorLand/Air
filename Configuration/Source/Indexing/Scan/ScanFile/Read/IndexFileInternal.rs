@@ -115,15 +115,27 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Indexing::Process::ExtractSymbols::Extract::ExtractSymbols::Fn as ExtractSymbols;
-use crate::Indexing::Process::ProcessContent::Detect::DetectEncoding::Fn as DetectEncoding;
-use crate::Indexing::Process::ProcessContent::Detect::DetectLanguage::Fn as DetectLanguage;
-use crate::Indexing::Process::ProcessContent::Detect::DetectMIMEType::Fn as DetectMIMEType;
-use crate::Indexing::Scan::ScanFile::Check::CalculateChecksum::Fn as CalculateChecksum;
-use crate::Indexing::Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Result;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Indexing::{
+		Process::{
+			ExtractSymbols::Extract::ExtractSymbols::Fn as ExtractSymbols,
+			ProcessContent::Detect::{
+				DetectEncoding::Fn as DetectEncoding,
+				DetectLanguage::Fn as DetectLanguage,
+				DetectMIMEType::Fn as DetectMIMEType,
+			},
+		},
+		Scan::ScanFile::Check::{
+			CalculateChecksum::Fn as CalculateChecksum,
+			GetPermissionsString::Fn as GetPermissionsString,
+		},
+		State::CreateState::Contract::{
+			FileMetadata::Struct as FileMetadata,
+			SymbolInfo::Struct as SymbolInfo,
+		},
+	},
+	Result,
+	dev_log,
+};

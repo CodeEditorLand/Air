@@ -26,5 +26,8 @@ pub fn Fn(line:&str) -> Option<&str> {
 }
 
 use std::path::PathBuf;
-use crate::Indexing::State::CreateState::Contract::SymbolInfo::Struct as SymbolInfo;
-use crate::Indexing::State::CreateState::Contract::SymbolKind::Enum as SymbolKind;
+
+use crate::Indexing::State::CreateState::Contract::{
+	SymbolInfo::Struct as SymbolInfo,
+	SymbolKind::Enum as SymbolKind,
+};

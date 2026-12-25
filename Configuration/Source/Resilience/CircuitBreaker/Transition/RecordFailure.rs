@@ -49,10 +49,16 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use tokio::sync::{RwLock, broadcast};
-use crate::dev_log;
-use crate::Resilience::CircuitBreakerConfig::Struct as CircuitBreakerConfig;
-use crate::Resilience::CircuitEvent::Struct as CircuitEvent;
-use crate::Resilience::CircuitState::Enum as CircuitState;
-use crate::Resilience::CircuitStatistics::Struct as CircuitStatistics;
-use crate::Resilience::CircuitBreaker::Struct;
+
+use crate::{
+	Resilience::{
+		CircuitBreaker::Struct,
+		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
+		CircuitEvent::Struct as CircuitEvent,
+		CircuitState::Enum as CircuitState,
+		CircuitStatistics::Struct as CircuitStatistics,
+	},
+	dev_log,
+};

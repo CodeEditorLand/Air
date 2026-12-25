@@ -5,11 +5,7 @@
 ///
 /// Returns `AirError::FileSystem` when the directory or an entry cannot be
 /// read; individual removal failures are logged, not returned.
-pub async fn Fn(
-	index_directory:&Path,
-
-	keep_count:usize,
-) -> Result<usize> {
+pub async fn Fn(index_directory:&Path, keep_count:usize) -> Result<usize> {
 	let mut entries =
 		tokio::fs::read_dir(index_directory).await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -79,7 +75,10 @@ pub async fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Result;
-use crate::dev_log;
+
+use crate::{
+	AirError,
+	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Result,
+	dev_log,
+};

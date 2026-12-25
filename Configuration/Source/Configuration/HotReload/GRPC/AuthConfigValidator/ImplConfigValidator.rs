@@ -57,6 +57,7 @@ use std::{
 	},
 	time::{Duration, Instant},
 };
+
 use serde::{Deserialize, Serialize};
 use tokio::{
 	fs,
@@ -72,9 +73,16 @@ use notify::{
 	Watcher,
 };
 use chrono::{DateTime, Utc};
-use crate::AirError;
-use crate::Configuration::AirConfiguration::Struct;
-use crate::Result;
-use crate::dev_log;
-use crate::Configuration::HotReload::Config::ConfigValidator::Trait as ConfigValidator;
-use crate::Configuration::HotReload::GRPC::AuthConfigValidator::Struct as AuthConfigValidator;
+
+use crate::{
+	AirError,
+	Configuration::{
+		AirConfiguration::Struct,
+		HotReload::{
+			Config::ConfigValidator::Trait as ConfigValidator,
+			GRPC::AuthConfigValidator::Struct as AuthConfigValidator,
+		},
+	},
+	Result,
+	dev_log,
+};

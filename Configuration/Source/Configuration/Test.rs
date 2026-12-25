@@ -27,7 +27,6 @@
 
 #[cfg(test)]
 mod Test {
-
 	/// Assert the default configuration has schema `1.0.0`, profile `dev`
 	/// and authentication and console logging enabled.
 	#[test]
@@ -138,8 +137,7 @@ mod Test {
 	async fn test_export_import_json() {
 		let config = AirConfiguration::Struct::default();
 
-		let json_str =
-			ConfigurationManager::ExportToJSON::Fn(&config).unwrap();
+		let json_str = ConfigurationManager::ExportToJSON::Fn(&config).unwrap();
 
 		let imported =
 			ConfigurationManager::ImportFromJSON::Fn(&json_str).unwrap();

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `RunDaemon`, `WaitForShutdownSignal`, `ValidateEnvironment` and
-//!   `ValidateConfiguration`: the daemon boot, signal wait and preflight checks.
+//!   `ValidateConfiguration`: the daemon boot, signal wait and preflight
+//!   checks.
 //!
 //! ## Limits
 //!

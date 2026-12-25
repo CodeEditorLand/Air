@@ -29,5 +29,7 @@ pub fn Fn(dns_port:u16) -> Result<reqwest::Client> {
 }
 
 use std::{sync::Arc, time::Duration};
+
 use anyhow::Result;
+
 use crate::HTTP::SecuredClientBuilder::Fn as SecuredClientBuilder;

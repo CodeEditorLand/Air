@@ -49,11 +49,15 @@ pub mod Default6;
 pub struct Struct {
 	/// Configuration schema version for migration tracking (default
 	/// `"1.0.0"`).
-	#[serde(default = "crate::Configuration::AirConfiguration::Default::DefaultSchemaVersion::Fn")]
+	#[serde(
+		default = "crate::Configuration::AirConfiguration::Default::DefaultSchemaVersion::Fn"
+	)]
 	pub SchemaVersion:String,
 
 	/// Profile name (`dev`, `staging`, `prod`, `custom`; default `"dev"`).
-	#[serde(default = "crate::Configuration::AirConfiguration::Default::DefaultProfile::Fn")]
+	#[serde(
+		default = "crate::Configuration::AirConfiguration::Default::DefaultProfile::Fn"
+	)]
 	pub Profile:String,
 
 	/// gRPC server configuration
@@ -80,10 +84,14 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Configuration::AirConfiguration::Default::AuthConfig::Struct as AuthConfig;
-use crate::Configuration::AirConfiguration::Default3::DownloadConfig::Struct as DownloadConfig;
-use crate::Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig;
-use crate::Configuration::AirConfiguration::Default5::LoggingConfig::Struct as LoggingConfig;
-use crate::Configuration::AirConfiguration::Default6::PerformanceConfig::Struct as PerformanceConfig;
-use crate::Configuration::AirConfiguration::Default2::UpdateConfig::Struct as UpdateConfig;
-use crate::Configuration::AirConfiguration::Default::GRPCConfig::Struct as gRPCConfig;
+use crate::Configuration::AirConfiguration::{
+	Default::{
+		AuthConfig::Struct as AuthConfig,
+		GRPCConfig::Struct as gRPCConfig,
+	},
+	Default2::UpdateConfig::Struct as UpdateConfig,
+	Default3::DownloadConfig::Struct as DownloadConfig,
+	Default4::IndexingConfig::Struct as IndexingConfig,
+	Default5::LoggingConfig::Struct as LoggingConfig,
+	Default6::PerformanceConfig::Struct as PerformanceConfig,
+};

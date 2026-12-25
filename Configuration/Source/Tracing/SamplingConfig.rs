@@ -46,5 +46,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::AirError;
-use crate::Result;
+use crate::{AirError, Result};

@@ -25,5 +25,4 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use crate::AirError;
-use crate::Result;
+use crate::{AirError, Result};

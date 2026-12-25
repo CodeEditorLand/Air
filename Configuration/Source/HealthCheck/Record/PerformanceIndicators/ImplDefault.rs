@@ -17,5 +17,8 @@ impl Default for Struct {
 }
 
 use serde::{Deserialize, Serialize};
-use crate::HealthCheck::Contract::DegradationLevel::Enum as DegradationLevel;
-use crate::HealthCheck::Record::PerformanceIndicators::Struct;
+
+use crate::HealthCheck::{
+	Contract::DegradationLevel::Enum as DegradationLevel,
+	Record::PerformanceIndicators::Struct,
+};

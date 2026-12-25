@@ -11,5 +11,5 @@ impl Struct {
 }
 
 use std::time::{Duration, Instant};
-use crate::dev_log;
-use crate::Metrics::AggregationValidator::Struct;
+
+use crate::{Metrics::AggregationValidator::Struct, dev_log};

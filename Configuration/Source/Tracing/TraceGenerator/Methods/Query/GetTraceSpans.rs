@@ -15,6 +15,7 @@ impl Struct {
 	}
 }
 
-use crate::Result;
-use crate::Tracing::TraceGenerator::Struct;
-use crate::Tracing::TraceSpan::Struct as TraceSpan;
+use crate::{
+	Result,
+	Tracing::{TraceGenerator::Struct, TraceSpan::Struct as TraceSpan},
+};

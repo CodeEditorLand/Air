@@ -5,7 +5,11 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when a directory or entry cannot be
 	/// read, created or copied.
-	pub(crate) async fn CopyDirectoryRecursive(src:&Path, dst:&Path) -> Result<()> {
+	pub(crate) async fn CopyDirectoryRecursive(
+		src:&Path,
+
+		dst:&Path,
+	) -> Result<()> {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",
@@ -53,6 +57,7 @@ use std::{
 	sync::Arc,
 	time::Duration,
 };
+
 use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::{
@@ -62,19 +67,28 @@ use tokio::{
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
-use crate::AirError;
-use crate::Configuration::ConfigurationManager;
-use crate::Result;
-use crate::dev_log;
-use crate::Updates::Lifecycle::DownloadSession::DownloadSession;
-use crate::Updates::Lifecycle::InstallationStatus::Enum as InstallationStatus;
-use crate::Updates::Contract::PackageFormat::PackageFormat;
-use crate::Updates::Contract::PlatformConfig::PlatformConfig;
-use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
-use crate::Updates::Lifecycle::RollbackHistory::Struct as RollbackHistory;
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
-use crate::Updates::Contract::UpdateChannel::Enum as UpdateChannel;
-use crate::Updates::Contract::UpdateInfo::Struct as UpdateInfo;
-use crate::Updates::Contract::UpdateStatus::Struct as UpdateStatus;
-use crate::Updates::Contract::UpdateTelemetry::Struct as UpdateTelemetry;
-use crate::Updates::Manager::UpdateManager::Struct;
+
+use crate::{
+	AirError,
+	Configuration::ConfigurationManager,
+	Result,
+	Updates::{
+		Contract::{
+			PackageFormat::PackageFormat,
+			PlatformConfig::PlatformConfig,
+			PlatformMetadata::Struct as PlatformMetadata,
+			UpdateChannel::Enum as UpdateChannel,
+			UpdateInfo::Struct as UpdateInfo,
+			UpdateStatus::Struct as UpdateStatus,
+			UpdateTelemetry::Struct as UpdateTelemetry,
+		},
+		Lifecycle::{
+			DownloadSession::DownloadSession,
+			InstallationStatus::Enum as InstallationStatus,
+			RollbackHistory::Struct as RollbackHistory,
+			RollbackState::Struct as RollbackState,
+		},
+		Manager::UpdateManager::Struct,
+	},
+	dev_log,
+};

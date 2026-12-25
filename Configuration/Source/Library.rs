@@ -263,7 +263,6 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// Defensive helpers for IDs, timestamps, validation, log sanitisation,
 /// backoff, byte formatting and duration parsing.
 pub mod Utility {
-
 	/// Generate a UUID v4 string for tracing and correlation.
 	pub fn GenerateRequestID() -> String { uuid::Uuid::new_v4().to_string() }
 

@@ -11,4 +11,5 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::HealthCheck::Record::HealthStatistics::Struct;

@@ -161,18 +161,16 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 				.display()
 				.to_string();
 
-			let Prefix = LogPathBuf
-				.file_name()
-				.and_then(|Name| Name.to_str())
-				.unwrap_or("Air.log")
-				.to_string();
-
 			Some(LogRotationConfig {
 				Compress:false,
 
 				LogDirectory:Directory,
 
-				LogFilePrefix:Prefix,
+				LogFilePrefix:LogPathBuf
+					.file_name()
+					.and_then(|Name| Name.to_str())
+					.unwrap_or("Air.log")
+					.to_string(),
 
 				MaxFileSizeBytes:(Config.Logging.MaxFileSizeMb as u64)
 					.max(1)

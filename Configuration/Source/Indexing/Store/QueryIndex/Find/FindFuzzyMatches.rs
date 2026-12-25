@@ -46,11 +46,21 @@ pub fn Fn(
 }
 
 use std::path::PathBuf;
+
 use regex::Regex;
-use crate::AirError;
-use crate::Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex;
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
-use crate::Result;
-use crate::dev_log;
-use crate::Indexing::Store::QueryIndex::Find::CalculateLevenshteinDistance::Fn as CalculateLevenshteinDistance;
-use crate::Indexing::Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch;
+
+use crate::{
+	AirError,
+	Indexing::{
+		State::CreateState::Contract::{
+			FileIndex::Struct as FileIndex,
+			FileMetadata::Struct as FileMetadata,
+		},
+		Store::QueryIndex::{
+			Find::CalculateLevenshteinDistance::Fn as CalculateLevenshteinDistance,
+			Max::SearchMatch::Struct as SearchMatch,
+		},
+	},
+	Result,
+	dev_log,
+};

@@ -91,8 +91,9 @@ impl AirClient {
 
 use tonic::Request;
 
-use crate::AirError;
-use crate::Client::AirClient::Struct as AirClient;
-use crate::Client::AirClient::Dto::ExtendedFileInfo;
-use crate::Vine::Generated::air::FileInfoRequest;
-use crate::dev_log;
+use crate::{
+	AirError,
+	Client::AirClient::{Dto::ExtendedFileInfo, Struct as AirClient},
+	Vine::Generated::air::FileInfoRequest,
+	dev_log,
+};

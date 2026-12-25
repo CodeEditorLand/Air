@@ -21,4 +21,5 @@ pub struct Struct {
 }
 
 use serde::{Deserialize, Serialize};
+
 use crate::Result;

@@ -4,40 +4,40 @@
 //!
 //! - `main() -> Result<(), Box<dyn std::error::Error + Send + Sync>>`: runs
 //!   `Daemon::RunDaemon::Fn` on the Tokio runtime.
-//! - `Daemon::RunDaemon::Fn()`: initialises telemetry, parses arguments first (CLI commands
-//!   initialise environment-only logging and exit), validates the environment,
-//!   initialises metrics/tracing, loads configuration under a 10 s timeout,
-//!   initialises logging from `Logging.FilePath`, `Logging.Level` and rotation
-//!   settings, acquires the daemon lock, initialises application state and the
-//!   authentication, update, download and indexing services under timeouts,
-//!   starts `ConfigHotReload` file watching and applies live reloads to
-//!   `ApplicationState`, registers health checks, binds the Vine gRPC API on
+//! - `Daemon::RunDaemon::Fn()`: initialises telemetry, parses arguments first
+//!   (CLI commands initialise environment-only logging and exit), validates the
+//!   environment, initialises metrics/tracing, loads configuration under a 10 s
+//!   timeout, initialises logging from `Logging.FilePath`, `Logging.Level` and
+//!   rotation settings, acquires the daemon lock, initialises application state
+//!   and the authentication, update, download and indexing services under
+//!   timeouts, starts `ConfigHotReload` file watching and applies live reloads
+//!   to `ApplicationState`, registers health checks, binds the Vine gRPC API on
 //!   `--Bind` when given, else the configured `gRPC.BindAddress`, else
 //!   `DefaultBindAddress` (port 50053; Cocoon port 50052 is only printed)
 //!   through `Vine::Server::SpawnBindTaskWithShutdown::Fn` (route-aware
 //!   `Route::Assert_Bind`, then `ConnectionLimit::Limit` with
 //!   `Vine::Server::Constants::MaxConnections::Const` and
-//!   `ConnectionTimeout::Const`), spawns
-//!   connection and health monitors, writes the daemon state file
-//!   (`<config_dir>/Air/daemon-state.json` with bind address and config path),
-//!   then waits for SIGINT/SIGTERM or a restart request and stops the server
-//!   with a 30 s timeout, aborts background tasks, stops services, logs
-//!   statistics, releases the lock, removes the state file and, after a restart
-//!   request, spawns the same executable with the same arguments.
+//!   `ConnectionTimeout::Const`), spawns connection and health monitors, writes
+//!   the daemon state file (`<config_dir>/Air/daemon-state.json` with bind
+//!   address and config path), then waits for SIGINT/SIGTERM or a restart
+//!   request and stops the server with a 30 s timeout, aborts background tasks,
+//!   stops services, logs statistics, releases the lock, removes the state file
+//!   and, after a restart request, spawns the same executable with the same
+//!   arguments.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
 //!   the daemon options, every other verb yields the command to execute.
-//! - `Cli::HandleCommand::Fn(Command) -> Result<(), Box<dyn std::error::Error>>`:
-//!   validates the command; `status` and `metrics` connect to the Vine gRPC
-//!   endpoint through `AirServiceProvider` with a 5 s timeout, call
-//!   `HealthCheck`/`GetStatus` and print the daemon's real version, uptime,
-//!   request counters, response time, memory and CPU as text or JSON, returning
-//!   `Err` when the daemon is unreachable; `config get` reads a
-//!   `<section>.<key>` (or searches every section for a bare key), `config set`
-//!   sends one `<section>.<key>` update, `config show` reads every section and
-//!   `config reload` loads the config file recorded in the daemon state (or the
-//!   default path), validates it and pushes each section through
+//! - `Cli::HandleCommand::Fn(Command) -> Result<(), Box<dyn
+//!   std::error::Error>>`: validates the command; `status` and `metrics`
+//!   connect to the Vine gRPC endpoint through `AirServiceProvider` with a 5 s
+//!   timeout, call `HealthCheck`/`GetStatus` and print the daemon's real
+//!   version, uptime, request counters, response time, memory and CPU as text
+//!   or JSON, returning `Err` when the daemon is unreachable; `config get`
+//!   reads a `<section>.<key>` (or searches every section for a bare key),
+//!   `config set` sends one `<section>.<key>` update, `config show` reads every
+//!   section and `config reload` loads the config file recorded in the daemon
+//!   state (or the default path), validates it and pushes each section through
 //!   `UpdateConfiguration`; `logs` reads the last `--Tail` lines of
 //!   `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR` or the configured
 //!   `Logging.FilePath` (falling back to the newest daily `<prefix>.<date>`
@@ -54,13 +54,13 @@
 //!   `Restart` RPC: an empty service asks the daemon to shut down and relaunch
 //!   and returns success, while a named service is refused by the daemon
 //!   (mechanism: `Result`).
-//! - `Cli::AttemptDaemonConnectionWithRetry::Fn(max_retries, initial_delay_ms)`: tries a
-//!   5 s-timeout TCP connect to `ResolveDaemonAddress` up to `max_retries + 1`
-//!   times with exponential backoff; refuses with `Err` when all attempts fail
-//!   (mechanism: `Result`).
-//! - `MetricsExport::HandleMetricsRequest::Fn() -> String`: exports `Metrics::GetMetrics` output
-//!   with `catch_unwind`, returning a `# ERROR:` line on failure or output
-//!   larger than 10 MB.
+//! - `Cli::AttemptDaemonConnectionWithRetry::Fn(max_retries,
+//!   initial_delay_ms)`: tries a 5 s-timeout TCP connect to
+//!   `ResolveDaemonAddress` up to `max_retries + 1` times with exponential
+//!   backoff; refuses with `Err` when all attempts fail (mechanism: `Result`).
+//! - `MetricsExport::HandleMetricsRequest::Fn() -> String`: exports
+//!   `Metrics::GetMetrics` output with `catch_unwind`, returning a `# ERROR:`
+//!   line on failure or output larger than 10 MB.
 //!
 //! ## Limits
 //!
@@ -108,8 +108,8 @@
 //! - `ValidateConfiguration` only logs and always returns `Ok(())`;
 //!   `ValidateEnvironment` rejects an empty `HOME` when set and requires the
 //!   platform temporary directory to be writable.
-//! - `MetricsExport::HandleMetricsRequest::Fn` is not called from `RunDaemon` and no `/metrics`
-//!   endpoint is started here.
+//! - `MetricsExport::HandleMetricsRequest::Fn` is not called from `RunDaemon`
+//!   and no `/metrics` endpoint is started here.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -169,38 +169,51 @@ use std::{
 	time::Duration,
 };
 
-use LibraryAir::dev_log;
+use LibraryAir::{
+	ApplicationState::ConnectionType::Enum as ConnectionType,
+	Authentication::AuthenticationService::Struct as AuthenticationService,
+	CLI::{
+		CommandTypes::{
+			Command::Enum as Command,
+			ConfigCommand::Enum as ConfigCommand,
+			DebugCommand::Enum as DebugCommand,
+		},
+		OutputFormatter::Struct as OutputFormatter,
+		Root::Struct as CliRoot,
+		Run::{Fn as RunCli, Outcome::Enum as CliOutcome},
+	},
+	Client::AirServiceProvider::Struct as AirServiceProvider,
+	Configuration::{
+		AirConfiguration::Struct,
+		ConfigurationManager,
+		HotReload::Config::ConfigHotReload::Struct as ConfigHotReload,
+	},
+	Daemon::DaemonManager::Struct as DaemonManager,
+	DefaultBindAddress,
+	DefaultConfigFile,
+	Downloader::DownloadManager::Struct as DownloadManager,
+	HealthCheck::{
+		Contract::HealthCheckLevel::Enum as HealthCheckLevel,
+		Manager::HealthCheckManager::Struct as HealthCheckManager,
+		Record::HealthStatistics::Struct as HealthStatistics,
+	},
+	Indexing::FileIndexer::FileIndexer::Struct as FileIndexer,
+	Logging::LogRotationConfig::{
+		LogRotation::Enum as LogRotation,
+		LogRotationConfig::Struct as LogRotationConfig,
+	},
+	Metrics,
+	ProtocolVersion,
+	Tracing,
+	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Version,
+	Vine::{
+		Generated::air::air_service_server::AirServiceServer,
+		Server::AirVinegRPCService::Struct as AirVinegRPCService,
+	},
+	dev_log,
+};
 use clap::Parser;
 use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
 use LibraryAir::ApplicationState::ApplicationState::Struct as AppState;
-use LibraryAir::ApplicationState::ConnectionType::Enum as ConnectionType;
-use LibraryAir::Authentication::AuthenticationService::Struct as AuthenticationService;
-use LibraryAir::CLI::CommandTypes::Command::Enum as Command;
-use LibraryAir::CLI::CommandTypes::ConfigCommand::Enum as ConfigCommand;
-use LibraryAir::CLI::CommandTypes::DebugCommand::Enum as DebugCommand;
-use LibraryAir::CLI::OutputFormatter::Struct as OutputFormatter;
-use LibraryAir::CLI::Root::Struct as CliRoot;
-use LibraryAir::CLI::Run::Fn as RunCli;
-use LibraryAir::CLI::Run::Outcome::Enum as CliOutcome;
-use LibraryAir::Client::AirServiceProvider::Struct as AirServiceProvider;
-use LibraryAir::Configuration::AirConfiguration::Struct;
-use LibraryAir::Configuration::ConfigurationManager;
-use LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Struct as ConfigHotReload;
-use LibraryAir::Daemon::DaemonManager::Struct as DaemonManager;
-use LibraryAir::DefaultBindAddress;
-use LibraryAir::DefaultConfigFile;
-use LibraryAir::Downloader::DownloadManager::Struct as DownloadManager;
-use LibraryAir::HealthCheck::Contract::HealthCheckLevel::Enum as HealthCheckLevel;
-use LibraryAir::HealthCheck::Manager::HealthCheckManager::Struct as HealthCheckManager;
-use LibraryAir::HealthCheck::Record::HealthStatistics::Struct as HealthStatistics;
-use LibraryAir::Indexing::FileIndexer::FileIndexer::Struct as FileIndexer;
-use LibraryAir::Logging::LogRotationConfig::LogRotation::Enum as LogRotation;
-use LibraryAir::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
-use LibraryAir::Metrics;
-use LibraryAir::ProtocolVersion;
-use LibraryAir::Tracing;
-use LibraryAir::Updates::Manager::UpdateManager::Struct as UpdateManager;
-use LibraryAir::Version;
-use LibraryAir::Vine::Generated::air::air_service_server::AirServiceServer;
-use LibraryAir::Vine::Server::AirVinegRPCService::Struct as AirVinegRPCService;

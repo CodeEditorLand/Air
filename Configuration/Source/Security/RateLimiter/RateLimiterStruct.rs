@@ -20,8 +20,14 @@ pub struct Struct {
 }
 
 use std::{sync::Arc, time::Duration};
+
 use bbtree::BBTreeMap;
-use crate::Result;
-use crate::Security::RateLimitConfig::Struct as RateLimitConfig;
-use crate::Security::RateLimitStatus::Struct as RateLimitStatus;
-use crate::Security::TokenBucket::Struct as TokenBucket;
+
+use crate::{
+	Result,
+	Security::{
+		RateLimitConfig::Struct as RateLimitConfig,
+		RateLimitStatus::Struct as RateLimitStatus,
+		TokenBucket::Struct as TokenBucket,
+	},
+};
