@@ -823,10 +823,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// Route-aware bind assertion: refuses a non-loopback bind address on
 	// loopback-only routes and requires TLS on remote routes before creating
 	// the gRPC server.
-	let RoutePolicy = ::Vine::Route::PolicyResolve::Policy_From_Env::Fn();
+	let RoutePolicy = Vine::Route::PolicyResolve::Policy_From_Env::Fn();
 
 	if let Err(Error) =
-		::Vine::Route::Guard::Assert_Bind::Fn(bind_addr, "Air", &RoutePolicy)
+		Vine::Route::Guard::Assert_Bind::Fn(bind_addr, "Air", &RoutePolicy)
 	{
 		dev_log!(
 			"lifecycle",
@@ -845,14 +845,14 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	);
 
 	// Per-session shared-secret authentication, route policy and optional TLS.
-	let _SessionToken = ::Vine::Security::Token::SessionToken::Fn();
+	let _SessionToken = Vine::Security::Token::SessionToken::Fn();
 
 	let interceptor =
-		::Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(
+		Vine::Server::Security::SessionInterceptor::Struct::FromPolicy(
 			&RoutePolicy,
 		);
 
-	let mut builder = match ::Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
+	let mut builder = match Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
 		Some(tls) => {
 			tonic::transport::Server::builder()
 				.tls_config(tls)
@@ -865,7 +865,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	dev_log!(
 		"lifecycle",
 		"[Vine] Session authentication enabled; TLS={}",
-		::Vine::Security::TLS::TLSEnabled::Fn()
+		Vine::Security::TLS::TLSEnabled::Fn()
 	);
 
 	// Create gRPC service implementation with all dependencies
@@ -889,7 +889,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// wraps the listener with `ConnectionLimit::Limit`
 	// (`Constants::MaxConnections` / `ConnectionTimeout`) and spawns
 	// `serve_with_incoming_shutdown` on the OS-bound endpoint.
-	let server_handle = match ::Vine::Server::SpawnBindTaskWithShutdown::Fn(
+	let server_handle = match Vine::Server::SpawnBindTaskWithShutdown::Fn(
 		"Air".to_string(),
 		bind_addr,
 		router,
