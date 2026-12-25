@@ -15,7 +15,7 @@ impl Struct {
 
 		A!(Guard(FilePath.exists(), Missing));
 
-		self.ChecksumVerifier.CalculateSha256(FilePath).await
+		self.ChecksumVerifier.CalculateSHA256(FilePath).await
 	}
 }
 

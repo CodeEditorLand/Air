@@ -1,10 +1,10 @@
 //! # Calculate: grouped children
 
-pub mod CalculateSha512;
+pub mod CalculateSHA512;
 
 pub mod CalculateMd5;
 
-pub mod CalculateCrc32;
+pub mod CalculateCRC32;
 
 pub mod CalculateFileChecksum;
 

@@ -43,10 +43,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Args] Parsing command line arguments...");
 
-	let Parsed = CliRoot::parse();
+	let Parsed = CLIRoot::parse();
 
-	let (config_path, bind_address) = match RunCli(Parsed.Verb) {
-		Ok(CliOutcome::Command(cmd)) => {
+	let (config_path, bind_address) = match RunCLI(Parsed.Verb) {
+		Ok(CLIOutcome::Command(cmd)) => {
 			InitializeLogging();
 
 			dev_log!("lifecycle", "[Boot] CLI command detected, executing...");
@@ -73,7 +73,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			}
 		},
 
-		Ok(CliOutcome::Daemon { Config, Bind }) => (Config, Bind),
+		Ok(CLIOutcome::Daemon { Config, Bind }) => (Config, Bind),
 
 		Err(Cause) => {
 			InitializeLogging();
@@ -1392,7 +1392,7 @@ use LibraryAir::dev_log;
 use crate::{
 	Support::{
 		Address::ResolveBindAddress::Fn as ResolveBindAddress,
-		Cli::HandleCommand::Fn as HandleCommand,
+		CLI::HandleCommand::Fn as HandleCommand,
 		Logging::{
 			InitializeLogging::Fn as InitializeLogging,
 			InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig,

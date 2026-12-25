@@ -60,7 +60,7 @@ impl Struct {
 
 			Severity:SecuritySeverity::Informational,
 
-			SourceIp:None,
+			SourceIP:None,
 
 			Timestamp:crate::Utility::CurrentTimestamp(),
 		};

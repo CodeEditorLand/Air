@@ -2,7 +2,7 @@
 
 pub mod New;
 
-pub mod BuildHttpClient;
+pub mod BuildHTTPClient;
 
 pub mod CurrentClient;
 

@@ -22,7 +22,7 @@ impl Struct {
 		A!(Guard(FilePath.exists(), Missing));
 
 		let ActualChecksum =
-			self.ChecksumVerifier.CalculateSha256(FilePath).await?;
+			self.ChecksumVerifier.CalculateSHA256(FilePath).await?;
 
 		// Normalize checksums (handle case-insensitivity, remove prefix, etc.)
 		let NormalizedExpected =

@@ -27,14 +27,14 @@ mod Test {
 
 		// Should allow requests within limit
 		for _ in 0..50 {
-			assert!(limiter.CheckIpRateLimit("127.0.0.1").await.unwrap());
+			assert!(limiter.CheckIPRateLimit("127.0.0.1").await.unwrap());
 		}
 
 		// After burst, should eventually deny
 		let mut denied_count = 0;
 
 		for _ in 0..200 {
-			if !limiter.CheckIpRateLimit("127.0.0.1").await.unwrap() {
+			if !limiter.CheckIPRateLimit("127.0.0.1").await.unwrap() {
 				denied_count += 1;
 			}
 		}
@@ -42,13 +42,13 @@ mod Test {
 		assert!(denied_count > 0);
 	}
 
-	/// Assertion: `CalculateSha256Bytes` returns a non-empty 64-character hex
+	/// Assertion: `CalculateSHA256Bytes` returns a non-empty 64-character hex
 	/// string.
 	#[tokio::test]
 	async fn test_checksum_verification() {
 		let verifier = ChecksumVerifier::New();
 
-		let checksum = verifier.CalculateSha256Bytes(b"test data");
+		let checksum = verifier.CalculateSHA256Bytes(b"test data");
 
 		assert_eq!(checksum.len(), 64); // SHA-256 hex is 64 chars
 
@@ -103,7 +103,7 @@ mod Test {
 
 				Severity:SecuritySeverity::Informational,
 
-				SourceIp:Some("127.0.0.1".to_string()),
+				SourceIP:Some("127.0.0.1".to_string()),
 
 				Timestamp:crate::Utility::CurrentTimestamp(),
 			})
@@ -146,7 +146,7 @@ mod Test {
 		assert!(allowed);
 
 		// Get status
-		let ip_status = limiter.GetIpStatus("127.0.0.1").await;
+		let ip_status = limiter.GetIPStatus("127.0.0.1").await;
 
 		assert!(ip_status.remaining_tokens > 0);
 

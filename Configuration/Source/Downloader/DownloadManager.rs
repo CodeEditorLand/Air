@@ -12,19 +12,19 @@
 //!   space when enabled, downloads with retry and circuit breaking, verifies
 //!   the checksum when configured, and marks the download `Completed` or
 //!   `Failed`.
-//! - `DownloadFile(&self, <Url>, <Destination>, <Checksum>)`: the same path
+//! - `DownloadFile(&self, <URL>, <Destination>, <Checksum>)`: the same path
 //!   with `MaxRetries` and `TimeoutSecs` taken from the live `Downloader`
 //!   section.
 //! - `VerifyChecksum(&self, <File>, <Expected>) -> Result<()>` and
 //!   `CalculateChecksum(&self, <File>) -> Result<String>`: SHA-256 comparison
 //!   (case-insensitive, optional `sha256:` prefix) and computation.
-//! - `QueueDownload(&self, <Url>, <Destination>, <Checksum>, <Priority>) ->
+//! - `QueueDownload(&self, <URL>, <Destination>, <Checksum>, <Priority>) ->
 //!   Result<String>`: appends an entry and sorts the queue by descending
 //!   priority then `AddedAt`; `ProcessQueue(&self) -> Result<Option<String>>`
 //!   pops one entry and spawns its download.
 //! - `CancelDownload`/`PauseDownload`/`ResumeDownload`: set the download's
 //!   state; a cancelled transfer removes its `.tmp` file.
-//! - `DownloadFileWithChunks(&self, <Url>, <Destination>, <Checksum>,
+//! - `DownloadFileWithChunks(&self, <URL>, <Destination>, <Checksum>,
 //!   <ChunkSizeMb>) -> Result<DownloadResult>`: for files of at least 50 MiB,
 //!   fetches ranges in parallel and reassembles them; smaller files go through
 //!   `DownloadFile`; a zero chunk size is refused with `AirError::Validation`.

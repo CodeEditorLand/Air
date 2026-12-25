@@ -28,7 +28,7 @@
 //!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
 //!   the daemon options, every other verb yields the command to execute.
-//! - `Cli::HandleCommand::Fn(Command) -> Result<(), Box<dyn
+//! - `CLI::HandleCommand::Fn(Command) -> Result<(), Box<dyn
 //!   std::error::Error>>`: validates the command; `status` and `metrics`
 //!   connect to the Vine gRPC endpoint through `AirServiceProvider` with a 5 s
 //!   timeout, call `HealthCheck`/`GetStatus` and print the daemon's real
@@ -54,7 +54,7 @@
 //!   `Restart` RPC: an empty service asks the daemon to shut down and relaunch
 //!   and returns success, while a named service is refused by the daemon
 //!   (mechanism: `Result`).
-//! - `Cli::AttemptDaemonConnectionWithRetry::Fn(max_retries,
+//! - `CLI::AttemptDaemonConnectionWithRetry::Fn(max_retries,
 //!   initial_delay_ms)`: tries a 5 s-timeout TCP connect to
 //!   `ResolveDaemonAddress` up to `max_retries + 1` times with exponential
 //!   backoff; refuses with `Err` when all attempts fail (mechanism: `Result`).
@@ -179,8 +179,8 @@ use LibraryAir::{
 			DebugCommand::Enum as DebugCommand,
 		},
 		OutputFormatter::Struct as OutputFormatter,
-		Root::Struct as CliRoot,
-		Run::{Fn as RunCli, Outcome::Enum as CliOutcome},
+		Root::Struct as CLIRoot,
+		Run::{Fn as RunCLI, Outcome::Enum as CLIOutcome},
 	},
 	Client::AirServiceProvider::Struct as AirServiceProvider,
 	Configuration::{

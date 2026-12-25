@@ -4,14 +4,14 @@
 //!
 //! - `New(<RateLimitConfig>) -> Self`: creates empty IP and client bucket maps
 //!   with a 300 s cleanup interval.
-//! - `CheckIpRateLimit(<Ip>) -> Result<bool>` and
+//! - `CheckIPRateLimit(<IP>) -> Result<bool>` and
 //!   `CheckClientRateLimit(<ClientID>) -> Result<bool>`: insert a full bucket
 //!   when absent, consume one token and return whether it was available
 //!   (mechanism: `Result`).
-//! - `CheckRateLimit(<Ip>, <ClientID>) -> Result<bool>`: checks both buckets
+//! - `CheckRateLimit(<IP>, <ClientID>) -> Result<bool>`: checks both buckets
 //!   and returns `ip_allowed && client_allowed`; both buckets are consumed even
 //!   when the IP check denies.
-//! - `GetIpStatus(<Ip>) -> RateLimitStatus` and `GetClientStatus(<ClientID>) ->
+//! - `GetIPStatus(<IP>) -> RateLimitStatus` and `GetClientStatus(<ClientID>) ->
 //!   RateLimitStatus`: bucket values, or the config defaults when the bucket is
 //!   absent.
 //! - `CleanupStaleBuckets()`: removes buckets whose `last_refill` is at least
@@ -24,7 +24,7 @@
 //! - The IP and client maps are distinct, so their allowances are separate.
 //! - `New` does not spawn cleanup; call `StartCleanupTask` or
 //!   `CleanupStaleBuckets` to bound the maps.
-//! - `GetIpStatus` and `GetClientStatus` truncate the bucket's `f64` capacity,
+//! - `GetIPStatus` and `GetClientStatus` truncate the bucket's `f64` capacity,
 //!   refill rate and tokens to `u32`.
 
 #[path = "RateLimiter/RateLimiterStruct.rs"]

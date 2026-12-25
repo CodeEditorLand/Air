@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `PropagationContext`: serializable record of `TraceID`, `SpanID`,
-//!   `CorrelationID` and optional `ParentSpanID`, renamed to `TraceId`,
-//!   `SpanID`, `CorrelationId` and `ParentSpanId` on the wire.
+//!   `CorrelationID` and optional `ParentSpanID`, renamed to `TraceID`,
+//!   `SpanID`, `CorrelationID` and `ParentSpanID` on the wire.
 //! - `SetPropagationContext(context)`: replaces the current thread's context.
 //! - `GetPropagationContext() -> Option<PropagationContext>`: clones the
 //!   current thread's context.

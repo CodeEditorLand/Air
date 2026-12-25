@@ -8,4 +8,4 @@ pub mod ValidateProtocolVersion;
 
 pub mod ImplAirService;
 
-pub mod DetectMimeType;
+pub mod DetectMIMEType;

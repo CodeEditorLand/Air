@@ -50,7 +50,7 @@ impl AirServiceProvider {
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::UpdateInfo,
+		AirClient::DTO::UpdateInfo,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

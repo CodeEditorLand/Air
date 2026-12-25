@@ -33,7 +33,7 @@ impl AirServiceProvider {
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::AirStatus,
+		AirClient::DTO::AirStatus,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

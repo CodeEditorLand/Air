@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Address`, `Cli`, `Daemon`, `Log`, `Logging`, `MetricsExport` and
+//! - Declares `Address`, `CLI`, `Daemon`, `Log`, `Logging`, `MetricsExport` and
 //!   `State`: the private helpers behind the binary entry point.
 //!
 //! ## Limits
@@ -12,8 +12,8 @@
 #[path = "Support/Address.rs"]
 pub(super) mod Address;
 
-#[path = "Support/Cli.rs"]
-pub(super) mod Cli;
+#[path = "Support/CLI.rs"]
+pub(super) mod CLI;
 
 #[path = "Support/Daemon.rs"]
 pub(super) mod Daemon;

@@ -55,7 +55,7 @@ use std::collections::HashMap;
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::FileInfo,
+		AirClient::DTO::FileInfo,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

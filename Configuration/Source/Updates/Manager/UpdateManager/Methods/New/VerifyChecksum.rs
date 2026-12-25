@@ -20,7 +20,7 @@ impl Struct {
 			))
 		})?;
 
-		let actual_checksum = self.CalculateSha256(&content);
+		let actual_checksum = self.CalculateSHA256(&content);
 
 		if actual_checksum.to_lowercase() != expected_checksum.to_lowercase() {
 			dev_log!(

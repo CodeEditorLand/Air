@@ -32,7 +32,7 @@ impl Struct {
 		})?;
 
 		// Create HTTP client with connection pooling and timeouts
-		let client = Self::BuildHttpClient(config.DownloadTimeoutSecs)?;
+		let client = Self::BuildHTTPClient(config.DownloadTimeoutSecs)?;
 
 		// Global limit semaphore: not acquired by the transfer path, only
 		// replaced by SetBandwidthLimit.

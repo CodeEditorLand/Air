@@ -20,7 +20,7 @@
 //!
 //! ## Limits
 //!
-//! - Declares the `Dto`, `Rpc` and `Core` children but implements no RPC
+//! - Declares the `DTO`, `RPC` and `Core` children but implements no RPC
 //!   itself; each child owns its `impl Struct` block.
 //! - No reconnect or retry: once `new` fails, no channel is stored.
 //!
@@ -43,9 +43,9 @@ pub struct Struct {
 	address:String,
 }
 
-pub mod Dto;
+pub mod DTO;
 
-pub mod Rpc;
+pub mod RPC;
 
 pub mod Core;
 

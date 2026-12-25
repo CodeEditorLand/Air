@@ -13,7 +13,7 @@ impl Struct {
 			return Ok(self.client.read().await.clone());
 		}
 
-		let NewClient = Self::BuildHttpClient(TimeoutSecs)?;
+		let NewClient = Self::BuildHTTPClient(TimeoutSecs)?;
 
 		*self.client.write().await = NewClient.clone();
 

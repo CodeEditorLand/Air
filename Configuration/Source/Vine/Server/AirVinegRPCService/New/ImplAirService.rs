@@ -1949,7 +1949,7 @@ impl AirService for Struct {
 					.unwrap_or(0);
 
 				// Detect MIME type
-				let mime_type = self.DetectMimeType(path);
+				let mime_type = self.DetectMIMEType(path);
 
 				// Calculate the SHA-256 file checksum for this request
 				let checksum =

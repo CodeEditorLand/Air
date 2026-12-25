@@ -25,13 +25,13 @@ impl Struct {
 		})?;
 
 		let actual_checksum = match algorithm.to_lowercase().as_str() {
-			"sha256" => self.CalculateSha256(&content),
+			"sha256" => self.CalculateSHA256(&content),
 
-			"sha512" => self.CalculateSha512(&content),
+			"sha512" => self.CalculateSHA512(&content),
 
 			"md5" => self.CalculateMd5(&content),
 
-			"crc32" => self.CalculateCrc32(&content),
+			"crc32" => self.CalculateCRC32(&content),
 
 			_ => {
 				dev_log!(

@@ -121,7 +121,7 @@ impl Struct {
 
 			Severity:SecuritySeverity::Warning,
 
-			SourceIp:None,
+			SourceIP:None,
 
 			Timestamp:crate::Utility::CurrentTimestamp(),
 		};

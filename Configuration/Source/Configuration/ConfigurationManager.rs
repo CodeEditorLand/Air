@@ -19,7 +19,7 @@
 //!   `\\` or `//` prefixes and NUL bytes.
 //! - `IsValidAddress(<Addr>) -> bool`: `host:port` with a non-zero `u16` port,
 //!   or a string starting `[` and containing `]:`.
-//! - `IsValidURL(<Url>) -> bool`: `url::Url::parse` succeeds; any scheme is
+//! - `IsValidURL(<URL>) -> bool`: `url::Url::parse` succeeds; any scheme is
 //!   accepted.
 //! - `GetProfileDefaults(<Profile>) -> AirConfig`, `ExpandPath(<Path>) ->
 //!   Result<PathBuf>`, `ComputeHash(<Config>) -> Result<String>`,

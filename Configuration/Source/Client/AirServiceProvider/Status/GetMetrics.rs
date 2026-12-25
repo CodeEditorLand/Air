@@ -40,7 +40,7 @@ impl AirServiceProvider {
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::AirMetrics,
+		AirClient::DTO::AirMetrics,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

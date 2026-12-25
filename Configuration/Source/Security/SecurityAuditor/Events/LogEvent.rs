@@ -17,7 +17,7 @@ impl Struct {
 			"{:?}: {} - {}",
 			event.EventType,
 			event.Details,
-			event.SourceIp.as_deref().unwrap_or("N/A")
+			event.SourceIP.as_deref().unwrap_or("N/A")
 		);
 	}
 }

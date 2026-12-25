@@ -53,4 +53,4 @@ fn validates_only_status_service_names() {
 	);
 }
 
-use crate::{Support::Cli::ValidateCommand::Fn as ValidateCommand, *};
+use crate::{Support::CLI::ValidateCommand::Fn as ValidateCommand, *};

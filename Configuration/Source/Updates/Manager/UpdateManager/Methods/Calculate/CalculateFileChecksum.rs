@@ -29,7 +29,7 @@ impl Struct {
 			))
 		})?;
 
-		Ok(self.CalculateSha256(&content))
+		Ok(self.CalculateSHA256(&content))
 	}
 }
 

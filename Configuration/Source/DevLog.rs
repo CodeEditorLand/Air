@@ -37,7 +37,7 @@ pub mod EmitOTLPSpan;
 
 pub mod NowNano;
 
-pub mod OtelSpan;
+pub mod OTelSpan;
 
 pub mod SetConsoleEnabled;
 

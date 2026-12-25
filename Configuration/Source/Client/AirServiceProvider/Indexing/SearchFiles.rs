@@ -47,7 +47,7 @@ impl AirServiceProvider {
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::FileResult,
+		AirClient::DTO::FileResult,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

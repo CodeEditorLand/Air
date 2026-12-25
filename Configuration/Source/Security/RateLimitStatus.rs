@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `RateLimiter::GetIpStatus` and
+//! - Nothing at this level: declaration file; `RateLimiter::GetIPStatus` and
 //!   `RateLimiter::GetClientStatus` build it.
 //! - Values are truncated to `u32` from the bucket's `f64` fields.
 

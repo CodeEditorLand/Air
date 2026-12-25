@@ -14,4 +14,4 @@ pub mod ApplyLinuxRpmUpdate;
 
 pub mod RecordTelemetry;
 
-pub mod CalculateSha256;
+pub mod CalculateSHA256;

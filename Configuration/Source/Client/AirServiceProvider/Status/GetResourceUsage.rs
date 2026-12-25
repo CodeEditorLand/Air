@@ -35,7 +35,7 @@ impl AirServiceProvider {
 use crate::{
 	AirError,
 	Client::{
-		AirClient::Dto::ResourceUsage,
+		AirClient::DTO::ResourceUsage,
 		AirServiceProvider::Struct as AirServiceProvider,
 	},
 	dev_log,

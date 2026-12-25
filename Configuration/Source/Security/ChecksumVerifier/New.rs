@@ -3,8 +3,8 @@
 #[path = "New/New.rs"]
 pub mod New;
 
-#[path = "New/CalculateSha256.rs"]
-pub mod CalculateSha256;
+#[path = "New/CalculateSHA256.rs"]
+pub mod CalculateSHA256;
 
-#[path = "New/VerifySha256.rs"]
-pub mod VerifySha256;
+#[path = "New/VerifySHA256.rs"]
+pub mod VerifySHA256;
