@@ -1,10 +1,10 @@
 # [Air][Air] 🪁 - Background Daemon Element
 
-[`Air`][Air] 🪁 is the `Rust` background daemon of the [**Land**][Land] 🏞️ Code Editor. It runs as a
-standalone sidecar process alongside [`Mountain`][Mountain] ⛰️, serves the [`Vine`][Vine] 🌿 `AirService`
-`gRPC` API and owns updates, resumable downloads, authentication and credential
-handling, workspace indexing, health checks, configuration hot reload and
-telemetry.
+[`Air`][Air] 🪁 is the `Rust` background daemon of the [**Land**][Land] 🏞️ Code
+Editor. It runs as a standalone sidecar process alongside
+[`Mountain`][Mountain] ⛰️, serves the [`Vine`][Vine] 🌿 `AirService` `gRPC` API
+and owns updates, resumable downloads, authentication and credential handling,
+workspace indexing, health checks, configuration hot reload and telemetry.
 
 Refer to [Architecture.md](./Architecture.md) for the module map, service
 descriptions and data flow, and [DeepDive.md](./DeepDive.md) for the internals,
@@ -25,16 +25,18 @@ invariants and subsystem details.
 
 ## Overview 📋
 
-[**Air**][Air] 🪁 is a persistent `Rust` daemon that keeps the main editor process
-responsive by moving update checks, downloads, cryptographic work and workspace
-indexing off the editor thread. [`Mountain`][Mountain] ⛰️ spawns it as a sidecar when the
-`AirIntegration` feature is compiled and `Spawn` is not `0` or `false`, then
-connects through [`Vine`][Vine] 🌿 as `air-main` on `[::1]:50053` by default.
+[**Air**][Air] 🪁 is a persistent `Rust` daemon that keeps the main editor
+process responsive by moving update checks, downloads, cryptographic work and
+workspace indexing off the editor thread. [`Mountain`][Mountain] ⛰️ spawns it as
+a sidecar when the `AirIntegration` feature is compiled and `Spawn` is not `0`
+or `false`, then connects through [`Vine`][Vine] 🌿 as `air-main` on
+`[::1]:50053` by default.
 
-[Air][Air] 🪁 is one of the 17 Land Elements. It is a background service, not the editor
-shell: [`Rest`][Rest] ⛱️ owns the compiled VS Code tree, [`Mountain`][Mountain] ⛰️ is the Tauri backend,
-[`Cocoon`][Cocoon] 🦋 hosts the extension host and [`Cache`][Cache] 📦 provides process-wide caching
-inside [`Mountain`][Mountain] ⛰️. There is no Output Element.
+[Air][Air] 🪁 is one of the 17 Land Elements. It is a background service, not
+the editor shell: [`Rest`][Rest] ⛱️ owns the compiled VS Code tree,
+[`Mountain`][Mountain] ⛰️ is the Tauri backend, [`Cocoon`][Cocoon] 🦋 hosts the
+extension host and [`Cache`][Cache] 📦 provides process-wide caching inside
+[`Mountain`][Mountain] ⛰️. There is no Output Element.
 
 The daemon exposes one service, `AirService`, with seventeen RPCs covering
 authentication, updates, downloads, indexing, monitoring, resources,
@@ -48,12 +50,12 @@ configuration and lifecycle. The contract is `Proto/Air.proto`.
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language       | `Rust` (edition 2024)                                                                                                                       |
 | Library target | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                   |
-| Binary target  | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                           |
+| Binary target  | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                 |
 | Layout         | `Configuration/Source/` for code, `Proto/` for the contract, `Test/` for integration tests                                                  |
 | Wire contract  | `Proto/Air.proto`; `Configuration/Build.rs` compiles it into Cargo's OUT_DIR as air.rs                                                      |
 | Features       | default empty; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                              |
 | Runtime        | one process, one `Tokio` runtime; PID-file singleton check                                                                                  |
-| gRPC           | `AirService` (17 RPCs), default `[::1]:50053`; [`Vine`][Vine] 🌿 session token, route policy and optional TLS                                          |
+| gRPC           | `AirService` (17 RPCs), default `[::1]:50053`; [`Vine`][Vine] 🌿 session token, route policy and optional TLS                               |
 | Services       | `Updates`, `Downloader`, `Authentication`, `Indexing`, `HealthCheck`, `Configuration`, `Plugins`, `Security`, `Resilience`, `CLI`, `Daemon` |
 | Observability  | `Logging`, `Metrics`, `Tracing`, `HealthCheck` and the separate `DevLog`                                                                    |
 | Telemetry      | OTLP only, opt-in in development builds; no analytics endpoint is called                                                                    |
@@ -96,24 +98,24 @@ Key behaviours in the source:
   batch and other non-executable entries are manifest-only and their lifecycle
   hooks refuse. The sandbox configuration is advisory, permissions are not
   enforced, and crash detection is pull-based.
-- **Configuration.** TOML configuration is loaded from [Air][Air] 🪁.toml under the
-  platform config directory's [Air][Air] 🪁 folder or from an explicit `--Config` path.
-  `ConfigurationManager` applies eleven `AIR_*` environment overrides, validates
-  a Draft-07 schema subset, writes backups in `.ConfigBackups` and supports
-  rollback. `ConfigHotReload` watches the file, debounces reloads at 500 ms,
-  validates before swapping, retries with backoff and rolls back when
-  auto-rollback is on. `Logging.ConsoleEnabled` is live; logging file, level,
-  rotation and `gRPC.BindAddress` changes require a restart, and a bind-address
-  change requests that restart.
+- **Configuration.** TOML configuration is loaded from [Air][Air] 🪁.toml under
+  the platform config directory's [Air][Air] 🪁 folder or from an explicit
+  `--Config` path. `ConfigurationManager` applies eleven `AIR_*` environment
+  overrides, validates a Draft-07 schema subset, writes backups in
+  `.ConfigBackups` and supports rollback. `ConfigHotReload` watches the file,
+  debounces reloads at 500 ms, validates before swapping, retries with backoff
+  and rolls back when auto-rollback is on. `Logging.ConsoleEnabled` is live;
+  logging file, level, rotation and `gRPC.BindAddress` changes require a
+  restart, and a bind-address change requests that restart.
 - **Lifecycle.** `RunDaemon` initializes telemetry, parses arguments, validates
   the environment, loads configuration, acquires the PID lock, creates
   `ApplicationState`, starts hot reload and the core services, registers health
-  checks, binds the [`Vine`][Vine] 🌿 server, starts connection and health monitors and
-  writes the daemon state file. On SIGINT/SIGTERM or a `Restart` request it
-  stops the server, aborts background tasks, stops services, releases the lock
-  and removes the state file. `Restart` with an empty service relaunches the
-  daemon with the same arguments; a named service restarts in place for
-  `authentication`, `updates`, `downloader` or `indexing`.
+  checks, binds the [`Vine`][Vine] 🌿 server, starts connection and health
+  monitors and writes the daemon state file. On SIGINT/SIGTERM or a `Restart`
+  request it stops the server, aborts background tasks, stops services, releases
+  the lock and removes the state file. `Restart` with an empty service
+  relaunches the daemon with the same arguments; a named service restarts in
+  place for `authentication`, `updates`, `downloader` or `indexing`.
 - **Telemetry.** `RunDaemon` calls
   `Common::Telemetry::Initialize::Fn(Tier::Air)`. `DevLog::EmitOTLPSpan` posts a
   span through `Console::Telemetry::Emit::Traces::Span_Gated::Fn` with scope
@@ -121,8 +123,8 @@ Key behaviours in the source:
   analytics endpoint is called.
 
 Land builds each Element as a single Variant through
-`Maintain Build --Variant <name>`. [Air][Air] 🪁's assembly and boundary declarations are
-checked by `cargo test -p Air --test Assembly` and
+`Maintain Build --Variant <name>`. [Air][Air] 🪁's assembly and boundary
+declarations are checked by `cargo test -p Air --test Assembly` and
 `cargo test -p Air --test Boundary`.
 
 ---
@@ -172,21 +174,23 @@ without starting them.
 
 ## Boundaries 🚫
 
-- **Daemon, not the editor.** [Air][Air] 🪁 does not host the workbench, render UI, run
-  the extension host or own the compiled VS Code tree. [`Rest`][Rest] ⛱️ owns the compiled
-  tree, [`Mountain`][Mountain] ⛰️ owns the Tauri backend and [`Cocoon`][Cocoon] 🦋 owns the extension host.
-- **Server, not a [Mountain][Mountain] ⛰️ client.** [Air][Air] 🪁 serves `AirService` and does not call
-  [`Mountain`][Mountain] ⛰️ over `gRPC`. Its `Configuration/Source/Client/` module is for CLI
-  commands, scripts and tests; its outbound network access is HTTP through
-  `Configuration/Source/HTTP.rs`.
-- **[Vine][Vine] 🌿 boundary.** The [`Vine`][Vine] 🌿 server uses a session token (`VINE_AUTH_TOKEN`),
-  route-policy assertion and optional TLS. The default bind address is loopback
-  `[::1]:50053`; `Vine::Route::Guard::Assert_Bind` refuses a non-loopback
-  address on loopback-only routes and requires TLS on remote routes.
+- **Daemon, not the editor.** [Air][Air] 🪁 does not host the workbench, render
+  UI, run the extension host or own the compiled VS Code tree. [`Rest`][Rest] ⛱️
+  owns the compiled tree, [`Mountain`][Mountain] ⛰️ owns the Tauri backend and
+  [`Cocoon`][Cocoon] 🦋 owns the extension host.
+- **Server, not a [Mountain][Mountain] ⛰️ client.** [Air][Air] 🪁 serves
+  `AirService` and does not call [`Mountain`][Mountain] ⛰️ over `gRPC`. Its
+  `Configuration/Source/Client/` module is for CLI commands, scripts and tests;
+  its outbound network access is HTTP through `Configuration/Source/HTTP.rs`.
+- **[Vine][Vine] 🌿 boundary.** The [`Vine`][Vine] 🌿 server uses a session
+  token (`VINE_AUTH_TOKEN`), route-policy assertion and optional TLS. The
+  default bind address is loopback `[::1]:50053`;
+  `Vine::Route::Guard::Assert_Bind` refuses a non-loopback address on
+  loopback-only routes and requires TLS on remote routes.
 - **No plugin isolation guarantee.** Plugin sandbox fields are advisory,
   permissions are not enforced and inter-plugin messages are refused by the
-  trait default unless a plugin overrides `Message`. [Air][Air] 🪁 has no script or WASM
-  plugin runtime.
+  trait default unless a plugin overrides `Message`. [Air][Air] 🪁 has no script
+  or WASM plugin runtime.
 - **No background resource enforcement.** `SetResourceLimits` stores caps and
   `CheckResourceLimits` compares them when asked; no background task enforces
   them. `UpdateResourceUsage` samples memory and CPU only.
@@ -197,15 +201,16 @@ without starting them.
   builds. Update telemetry is serialized and logged only in debug builds; no
   analytics endpoint is called.
 - **No generated source tree.** `Configuration/Build.rs` generates air.rs into
-  Cargo's OUT_DIR; `Configuration/Source/Vine/Generated.rs` includes it. [Air][Air] 🪁 has
-  no generated tree for the boundary gate to read.
-- **No [Cache][Cache] 📦 dependency.** [`Cache`][Cache] 📦 runs inside [`Mountain`][Mountain] ⛰️; [Air][Air] 🪁 does not depend
-  on it. [`Maintain`][Maintain] 💪🏻 is build-time tooling and is not linked into the daemon
-  binary.
-- **Runtime state locations.** [Air][Air] 🪁 writes under the platform config directory's
-  [Air][Air] 🪁 folder (configuration, daemon state and logs), the configured download
-  cache directory (updates, staging and backups), the configured credentials
-  path and the configured index directory.
+  Cargo's OUT_DIR; `Configuration/Source/Vine/Generated.rs` includes it.
+  [Air][Air] 🪁 has no generated tree for the boundary gate to read.
+- **No [Cache][Cache] 📦 dependency.** [`Cache`][Cache] 📦 runs inside
+  [`Mountain`][Mountain] ⛰️; [Air][Air] 🪁 does not depend on it.
+  [`Maintain`][Maintain] 💪🏻 is build-time tooling and is not linked into the
+  daemon binary.
+- **Runtime state locations.** [Air][Air] 🪁 writes under the platform config
+  directory's [Air][Air] 🪁 folder (configuration, daemon state and logs), the
+  configured download cache directory (updates, staging and backups), the
+  configured credentials path and the configured index directory.
 
 ---
 
