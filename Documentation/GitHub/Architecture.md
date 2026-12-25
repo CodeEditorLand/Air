@@ -1,13 +1,13 @@
-# Air: Background Daemon
+# [Air][Air] 🪁: Background Daemon
 
-`Air` is the persistent `Rust` daemon that runs alongside `Mountain` and owns
-the background work of the **Land** Code Editor: update checks and installation,
+[`Air`][Air] 🪁 is the persistent `Rust` daemon that runs alongside [`Mountain`][Mountain] ⛰️ and owns
+the background work of the [**Land**][Land] 🏞️ Code Editor: update checks and installation,
 resumable downloads, authentication and credential handling, workspace indexing,
-health monitoring, configuration hot reload and a `Vine` `gRPC` service. The
+health monitoring, configuration hot reload and a [`Vine`][Vine] 🌿 `gRPC` service. The
 crate is declared in `Cargo.toml` with a library target named `LibraryAir`
 rooted at
 [`Configuration/Source/Library.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Library.rs)
-and a single binary target named `Air` rooted at
+and a single binary target named [`Air`][Air] 🪁 rooted at
 [`Configuration/Source/Binary.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Binary.rs).
 The wire contract lives at
 [`Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto),
@@ -36,30 +36,30 @@ compiles it into Cargo's OUT_DIR as air.rs.
 | Attribute    | Value                                                                             |
 | ------------ | --------------------------------------------------------------------------------- |
 | Language     | `Rust` (edition 2024)                                                             |
-| Crate type   | Library (`LibraryAir`) plus binary (`Air`)                                        |
-| IPC          | `gRPC` (`tonic` via `Vine`) on `[::1]:50053` by default                           |
-| Dependencies | `tokio`, `tonic`, `prost`, `reqwest`, `ring`, `Common`, `Vine`, `Mist` (optional) |
-| Managed by   | `Mountain` `AirStart` when `AirIntegration` is compiled and `Spawn` is enabled    |
+| Crate type   | Library (`LibraryAir`) plus binary ([`Air`][Air] 🪁)                                        |
+| IPC          | `gRPC` (`tonic` via [`Vine`][Vine] 🌿) on `[::1]:50053` by default                           |
+| Dependencies | `tokio`, `tonic`, `prost`, `reqwest`, `ring`, [`Common`][Common] 🧑🏻‍🏭, [`Vine`][Vine] 🌿, [`Mist`][Mist] 🌫️ (optional) |
+| Managed by   | [`Mountain`][Mountain] ⛰️ `AirStart` when `AirIntegration` is compiled and `Spawn` is enabled    |
 
-Two facts decide how the rest of this document is organised. `Air` is a library
+Two facts decide how the rest of this document is organised. [`Air`][Air] 🪁 is a library
 plus a thin binary, and every subsystem is a directory of single-purpose files
 rather than one large module.
 
 | Property         | Value                                                                                                                                         |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                     |
-| Binary target    | `Air`, rooted at `Configuration/Source/Binary.rs`                                                                                             |
+| Binary target    | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                             |
 | Default features | none; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                                         |
-| Client role      | Air ships its own `gRPC` client (`Configuration/Source/Client/`) for CLI commands, scripts and tests; it does not call `Mountain` over `gRPC` |
-| Server role      | Air hosts `AirService` (17 RPCs) on the configured bind address, default `[::1]:50053`                                                        |
+| Client role      | [Air][Air] 🪁 ships its own `gRPC` client (`Configuration/Source/Client/`) for CLI commands, scripts and tests; it does not call [`Mountain`][Mountain] ⛰️ over `gRPC` |
+| Server role      | [Air][Air] 🪁 hosts `AirService` (17 RPCs) on the configured bind address, default `[::1]:50053`                                                        |
 | Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                       |
 
 ---
 
 ## Architecture 🏗️
 
-`Air` is structured around a central `Vine` `gRPC` server that receives task
-delegation from `Mountain`. Internal modules handle distinct responsibilities:
+[`Air`][Air] 🪁 is structured around a central [`Vine`][Vine] 🌿 `gRPC` server that receives task
+delegation from [`Mountain`][Mountain] ⛰️. Internal modules handle distinct responsibilities:
 updates, downloads, authentication, indexing, health, configuration, plugins,
 resilience, security and observability.
 
@@ -98,7 +98,7 @@ graph TB
 
 > [!NOTE]
 >
-> Every network request enters through the `Vine` server; background work runs
+> Every network request enters through the [`Vine`][Vine] 🌿 server; background work runs
 > from timers and the service background tasks, and the `HTTP` clients are the
 > outbound path.
 
@@ -154,7 +154,7 @@ library owns the subsystems, and the server owns the request path.
 | Library   | `Configuration/Source/Library.rs`        | Declares every subsystem module plus `Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`, `AirError` and `Utility` |
 | Transport | `Configuration/Source/Vine/`             | Hosts `AirService` and maps protobuf requests into subsystem calls                                                                     |
 | State     | `Configuration/Source/ApplicationState/` | The shared handle every service reads and writes                                                                                       |
-| Client    | `Configuration/Source/Client/`           | Air's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                             |
+| Client    | `Configuration/Source/Client/`           | [Air][Air] 🪁's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                             |
 | Build     | `Configuration/Build.rs`                 | Compiles `Proto/Air.proto` and bakes the package version                                                                               |
 | Assembly  | `Configuration/Source/Assembly.rs`       | `Compositional::Element_Assembly!` declaration                                                                                         |
 | Boundary  | `Configuration/Source/Boundary.rs`       | Product-plane boundary gate delegated to `Common::Boundary`                                                                            |
@@ -167,7 +167,7 @@ library owns the subsystems, and the server owns the request path.
 
 ### Element Assembly 🧩
 
-`Configuration/Source/Assembly.rs` declares the materials Air implements, the
+`Configuration/Source/Assembly.rs` declares the materials [Air][Air] 🪁 implements, the
 provider keys it requires and the key it provides.
 
 | Material         | Division  | Operation | Input        | Output     |
@@ -186,9 +186,9 @@ The assembly requires `clock` and `socket` and provides `daemon`.
 ### Boundary Gate 🛡️
 
 `Configuration/Source/Boundary.rs` delegates every rule to `Common::Boundary`.
-`Report` scans the Air tree with the silent-null scan enabled, and `Check`
+`Report` scans the [Air][Air] 🪁 tree with the silent-null scan enabled, and `Check`
 refuses as `air_boundary refused: <detail>`. The gate scans text rather than a
-`Rust` AST; Air has no generated tree, so the gate does not read `Water`
+`Rust` AST; [Air][Air] 🪁 has no generated tree, so the gate does not read [`Water`][Water] 💧
 ledgers.
 
 `Test/Boundary.rs` runs `Common::Boundary_Tests!(Air)` and adds two focused
@@ -220,7 +220,7 @@ are relative to the Element root; the code tree lives under
 | `Configuration/Source/DevLog.rs`           | Tag-filtered development logging, `otel_span!`, `NowNano` and the console gate                                                                                                                                                                                                                                                                               |
 | `Configuration/Source/Downloader.rs`       | Module root for the download queue, chunks, retries and rate limit                                                                                                                                                                                                                                                                                           |
 | `Configuration/Source/HealthCheck.rs`      | Module root for probes, history, degradation levels and recovery                                                                                                                                                                                                                                                                                             |
-| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional Mist DNS                                                                                                                                                                                                                                                                                                   |
+| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [Mist][Mist] 🌫️ DNS                                                                                                                                                                                                                                                                                                   |
 | `Configuration/Source/Indexing.rs`         | Module root for file indexing, symbols, scanning, storage and search                                                                                                                                                                                                                                                                                         |
 | `Configuration/Source/Logging.rs`          | Module root for the context logger, rotation and sensitive-data filtering                                                                                                                                                                                                                                                                                    |
 | `Configuration/Source/Metrics.rs`          | Module root for process-wide counters and Prometheus text export                                                                                                                                                                                                                                                                                             |
@@ -298,9 +298,9 @@ second-level units a reader meets when opening the tree.
 > [!NOTE]
 >
 > `Configuration/Source/Vine/Generated.rs` includes the generated air.rs from
-> Cargo's OUT_DIR; there is no checked-in generated directory. The `Vine` crate
+> Cargo's OUT_DIR; there is no checked-in generated directory. The [`Vine`][Vine] 🌿 crate
 > owns the canonical host, IPC provider, application-state access and protocol
-> constants, and Air imports them at the call site.
+> constants, and [Air][Air] 🪁 imports them at the call site.
 
 ### gRPC Service Definition (Proto/Air.proto) 📜
 
@@ -421,7 +421,7 @@ checksum. The `ApplyUpdate` RPC validates the staged file, prepares a rollback
 marker, verifies the file through `UpdateManager::VerifyUpdate(path, None)`,
 returns success and triggers graceful shutdown; the platform install
 implementation is `UpdateManager::ApplyUpdate(UpdateInfo)`. The rollback marker
-records intent: `Vine`'s `PerformRollback` checks and removes the marker and
+records intent: [`Vine`][Vine] 🌿's `PerformRollback` checks and removes the marker and
 restores no binaries or configuration.
 
 > [!NOTE]
@@ -440,7 +440,7 @@ live under `Configuration/Source/Downloader/DownloadManager/Methods/`.
 | Feature     | Implementation                                                                                                                                                                                   |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Resume      | `Range` headers for partial downloads; `DownloadSession` and temp-file handling; `ResumeDownload` by download id                                                                                 |
-| Retry       | `DownloadWithRetry` exponential backoff with `Downloader.MaxRetries` (default 3) and a circuit breaker; the `Vine` handler's `DownloadFileWithRetry` backs off `2^retry` seconds                 |
+| Retry       | `DownloadWithRetry` exponential backoff with `Downloader.MaxRetries` (default 3) and a circuit breaker; the [`Vine`][Vine] 🌿 handler's `DownloadFileWithRetry` backs off `2^retry` seconds                 |
 | Progress    | Stored on `DownloadStatus`; `DownloadStream` streams `DownloadStreamResponse` chunks (8 MiB) with `downloaded`, `total_size`, `completed` and `error`; the manager invokes no progress callbacks |
 | Bandwidth   | `RateLimit` token bucket, default 100 MB/s; `SetBandwidthLimit` clamps to `[1, 1000]` MB/s                                                                                                       |
 | Concurrent  | Priority queue (`QueueDownload`), concurrency limiter default 5 permits; `SetMaxConcurrentDownloads` clamps to `[1, 20]`                                                                         |
@@ -555,7 +555,7 @@ The stored record shape is `AuthSession::Credentials::Struct` in
 ### Application State 🗃️
 
 `Configuration/Source/ApplicationState/ApplicationState.rs` is the shared handle
-threaded through every service. The `Vine` server holds it, each RPC reads or
+threaded through every service. The [`Vine`][Vine] 🌿 server holds it, each RPC reads or
 mutates it, and health reporting reads it back out.
 
 | Field               | Holds                                                                                      |
@@ -573,7 +573,7 @@ mutates it, and health reporting reads it back out.
 
 `ApplicationState::New` seeds zeroed metrics and resources, empty maps and the
 six service names in `Starting` state. `RegisterConnection` refuses empty IDs,
-protocol version 0, duplicate connection IDs and more than 10 Mountain
+protocol version 0, duplicate connection IDs and more than 10 [Mountain][Mountain] ⛰️
 connections per client. `UpdateConfiguration` validates the patched
 configuration through `ConfigurationManager::ImportFromJSON`, persists it
 through `ConfigurationManager::SaveConfiguration` and swaps the live
@@ -602,7 +602,7 @@ Representative files:
 >
 > `ServiceStatus::Error` carries a `String`, so a failed service reports why it
 > failed rather than only that it did. `GetNextMountainConnection` returns the
-> first active Mountain entry rather than a round-robin choice.
+> first active [Mountain][Mountain] ⛰️ entry rather than a round-robin choice.
 
 ### Plugin System 🧩
 
@@ -610,7 +610,7 @@ Representative files:
 and runtime. A plugin is a directory with a plugin.json manifest discovered
 under the loader's plugin paths. `PluginManager` in
 `Configuration/Source/Plugins/Runtime/PluginManager.rs` validates metadata, the
-Air version, the API version and dependencies, then drives a plugin through
+[Air][Air] 🪁 version, the API version and dependencies, then drives a plugin through
 load, start, stop and unload.
 
 | Concern  | Files                                                                                                                                                                              |
@@ -628,7 +628,7 @@ Unix file with an execute bit) run as child processes with `AIR_PLUGIN_ID` and
 `AIR_PLUGIN_MANIFEST` in the environment and captured stdout/stderr tails.
 JavaScript/TypeScript entries, `.wasm` modules, batch files and other
 non-executable entries are manifest-only, and their lifecycle hooks refuse
-explicitly because Air has no script or WASM plugin runtime.
+explicitly because [Air][Air] 🪁 has no script or WASM plugin runtime.
 
 > [!WARNING]
 >
@@ -641,7 +641,7 @@ explicitly because Air has no script or WASM plugin runtime.
 
 ### Client Layer 📡
 
-`Configuration/Source/Client/` is Air's client-side view of its own server, used
+`Configuration/Source/Client/` is [Air][Air] 🪁's client-side view of its own server, used
 by CLI commands, scripts and integration tests. It is two layers, not one.
 
 - **`AirClient`** - the low-level wrapper. It connects a tonic `Endpoint`, keeps
@@ -666,8 +666,8 @@ methods live beneath `Configuration/Source/Client/AirServiceProvider/`.
 > [!NOTE]
 >
 > Both layers are cheap to clone; the interior `tokio::sync::Mutex` serialises
-> concurrent RPCs onto the one channel. Air does not ship a Mountain client: it
-> is the server that Mountain calls, and its outbound network access is HTTP
+> concurrent RPCs onto the one channel. [Air][Air] 🪁 does not ship a [Mountain][Mountain] ⛰️ client: it
+> is the server that [Mountain][Mountain] ⛰️ calls, and its outbound network access is HTTP
 > through `Configuration/Source/HTTP.rs`.
 
 ### Boot Pipeline 🔧
@@ -697,7 +697,7 @@ into running services. The sequence is:
 the bind address before the server is built, and
 `Vine::Route::Guard::Assert_Bind::Fn` refuses a non-loopback bind address on
 loopback-only routes or requires TLS on remote routes. The daemon writes a state
-file under the platform config directory's Air folder with the bind address and
+file under the platform config directory's [Air][Air] 🪁 folder with the bind address and
 config path so CLI commands can find a daemon started with custom flags. A stale
 state file from a crashed daemon is detected by a short TCP reachability probe,
 removed, and address resolution falls through to the configured address.
@@ -767,8 +767,8 @@ the five service names every 30 seconds.
 
 `Configuration/Source/DevLog.rs` is separate from
 `Configuration/Source/Logging/`. It is tag-filtered developer tracing gated by
-the `Trace` environment variable, and the same tags work across `Mountain`,
-`Air`, `Wind` and `Sky`. With `Trace` unset the daemon is silent.
+the `Trace` environment variable, and the same tags work across [`Mountain`][Mountain] ⛰️,
+[`Air`][Air] 🪁, [`Wind`][Wind] 🍃 and [`Sky`][Sky] 🌌. With `Trace` unset the daemon is silent.
 
 | Value         | Effect                                                     |
 | ------------- | ---------------------------------------------------------- |
@@ -841,7 +841,7 @@ writes the unit or plist or Windows XML and runs `systemctl daemon-reload` on
 systemd; it does not enable, start or register the service.
 
 `Configuration/Source/CLI/` is the operator interface onto a running daemon. The
-`Air` binary exposes `Start`, `Status`, `Restart`, `Config`, `Metrics`, `Logs`
+[`Air`][Air] 🪁 binary exposes `Start`, `Status`, `Restart`, `Config`, `Metrics`, `Logs`
 and `Debug`. `Config` operations are `Get`, `Set`, `Reload`, `Show` and
 `Validate`; `Debug` operations are `DumpState`, `DumpConnections`, `HealthCheck`
 and `Diagnostics`. `Root.rs`, `Verb.rs` and `Run.rs` parse and dispatch the
@@ -1055,18 +1055,18 @@ sequenceDiagram
 
 > [!IMPORTANT]
 >
-> Step 1 runs from `Mountain`'s `AirStart` service, gated on the
-> `AirIntegration` feature and the `Spawn` environment variable. Mountain
+> Step 1 runs from [`Mountain`][Mountain] ⛰️'s `AirStart` service, gated on the
+> `AirIntegration` feature and the `Spawn` environment variable. [Mountain][Mountain] ⛰️
 > returns `Ok(())` on every failure path and the workbench continues in degraded
-> mode when Air is unavailable. Air's PID-file lock refuses a second daemon when
-> the PID file names a live Air process.
+> mode when [Air][Air] 🪁 is unavailable. [Air][Air] 🪁's PID-file lock refuses a second daemon when
+> the PID file names a live [Air][Air] 🪁 process.
 
 ---
 
 ## Configuration ⚙️
 
-`Air` reads TOML configuration, environment overrides and hot reload. The
-default configuration file is Air.toml under the platform config directory's Air
+[`Air`][Air] 🪁 reads TOML configuration, environment overrides and hot reload. The
+default configuration file is [Air][Air] 🪁.toml under the platform config directory's [Air][Air] 🪁
 folder; an explicit `--Config` path overrides it. `ConfigurationManager::New`
 sets the environment prefix to `AIR_` and enables backups in a `.ConfigBackups`
 directory beside the configuration file when a parent path exists.
@@ -1104,7 +1104,7 @@ The daemon reads these environment variables:
 | `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                  |
 | `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                       |
 | `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs` |
-| `VINE_AUTH_TOKEN`                                                                    | `Vine` session token; set by Mountain when spawning Air                                |
+| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁                                |
 | `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature         |
 
 > [!WARNING]
@@ -1153,15 +1153,15 @@ in place through their background task or index recovery.
   internals, invariants and subsystem details
 - [Air README](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/README.md) -
   documentation index, shape, source map and boundaries
-- [Cache](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Cache](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) 📦 -
   process-wide mmap and canonical-path caches
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
   shared traits, boundary and telemetry
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) -
-  main backend application; spawns and connects to Air
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
+  main backend application; spawns and connects to [Air][Air] 🪁
+- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
   `gRPC` protocol layer, route policy, session token and TLS
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) -
+- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
   optional local DNS resolver for the HTTP client
 - [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
   `gRPC` protocol specification
@@ -1185,7 +1185,7 @@ in place through their background task or index recovery.
 > [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
 
 **Shim Modules:** No shim-specific modules - events routed through
-`Wind`/`Mountain`/`Cocoon`.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
 
 ---
 
@@ -1193,3 +1193,27 @@ in place through their background task or index recovery.
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
 [GitHub Repository](https://github.com/CodeEditorLand/Air) |
 [Report an Issue](https://github.com/CodeEditorLand/Air/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

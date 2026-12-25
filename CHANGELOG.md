@@ -1,6 +1,6 @@
-# Changelog - Air
+# Changelog - [Air][Air] 🪁
 
-Air is our background daemon sidecar - the Rust process Mountain spawns for
+[Air][Air] 🪁 is our background daemon sidecar - the Rust process [Mountain][Mountain] ⛰️ spawns for
 updates, downloads, cryptographic signing, and the long-running indexing work we
 don't want blocking the workbench. This file records what we built in our voice,
 version by version. Format adapted from
@@ -8,22 +8,22 @@ version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift
 
-We brought Air's diagnostic surface in line with the rest of the sidecar fleet
-so its log output reads the same as Mountain's and Cocoon's during a workbench
+We brought [Air][Air] 🪁's diagnostic surface in line with the rest of the sidecar fleet
+so its log output reads the same as [Mountain][Mountain] ⛰️'s and [Cocoon][Cocoon] 🦋's during a workbench
 boot.
 
 ### Added
 
 - **Tag-filtered DevLog system** in `Source/DevLog.rs` (~295 lines), threaded
-  through 44 files (1,208 insertions, 1,615 deletions). Air now honours the same
+  through 44 files (1,208 insertions, 1,615 deletions). [Air][Air] 🪁 now honours the same
   `LAND_DEV_LOG=short|long` knob the rest of the fleet does, and tags its lines
   with the subsystem so we can grep for `[updater]`, `[indexer]`,
-  `[downloader]`, etc. without false positives from Mountain.
+  `[downloader]`, etc. without false positives from [Mountain][Mountain] ⛰️.
 
 ### Changed
 
 - **PascalCase identifier sweep** across `Binary/Monitor`, `Binary/Shutdown`,
-  and every source file in the crate. Brought Air fully in line with our
+  and every source file in the crate. Brought [Air][Air] 🪁 fully in line with our
   project-wide naming rule.
 - **Obsolete TODOs cleared** (12 changes). The ones that survived now reference
   active work.
@@ -32,7 +32,7 @@ boot.
 
 ## [v2.0] - Editor Launch (Massive Buildout)
 
-The buildout cycle. **73 Rust modules** landed in this window - Air went from a
+The buildout cycle. **73 Rust modules** landed in this window - [Air][Air] 🪁 went from a
 placeholder to a real sidecar with a complete updater, downloader, indexer, and
 authentication surface.
 
@@ -40,7 +40,7 @@ authentication surface.
 
 - **TODO closure**: a single commit (ca1542c) closed **35 subsystems** that had
   been sitting as stubs - 529 insertions across 35 files. Each stub became a
-  real implementation tied to a real call site in Mountain or the workbench.
+  real implementation tied to a real call site in [Mountain][Mountain] ⛰️ or the workbench.
 - **DNS resolver layer** in `Source/HTTP/client.rs` (160 lines) with a local
   resolver for security hardening - we don't want our updater resolving against
   an attacker-controlled DNS path. Backed by `tests/dns_resolver_tests.rs` (367
@@ -56,9 +56,9 @@ authentication surface.
     - **`Indexing/`** (7 modules) covering file scanning, watching, and storage
       queries.
     - **`HTTP/`** - DNS security, local resolver, resilient HTTP client.
-    - **`Mountain/`** - the daemon's side of Mountain communication.
+    - **`Mountain/`** - the daemon's side of [Mountain][Mountain] ⛰️ communication.
     - **`Vine/Server/AirVinegRPCService.rs`** (281 lines) - the gRPC handler
-      Mountain calls into.
+      [Mountain][Mountain] ⛰️ calls into.
     - **`Binary/Monitor/`** for health monitoring and state tracking.
     - **`Binary/Shutdown/`** for graceful shutdown coordination.
     - **`Configuration/HotReload.rs`** for config-reload detection.
@@ -69,14 +69,14 @@ authentication surface.
 ### Changed
 
 - **Field-naming standardisation** to singular form across the crate (192 field
-  renames). Brought Air in line with the DTO conventions Common locks down for
+  renames). Brought [Air][Air] 🪁 in line with the DTO conventions [Common][Common] 🧑🏻‍🏭 locks down for
   the rest of the fleet.
 - **`Cargo.toml`** picked up 12 new dependencies for the DNS/HTTP hardening
   pass.
 
 ### Dependencies
 
-`tokio`, `tonic`, `serde`, `serde_json`, `reqwest`, `futures`, our own `Mist`,
+`tokio`, `tonic`, `serde`, `serde_json`, `reqwest`, `futures`, our own [`Mist`][Mist] 🌫️,
 `async-trait`, `chrono`, `uuid`, `walkdir`, `ignore`, `rustls`,
 `rustls-pemfile`, `tokio-rustls`, `rustls-native-certs`. Cargo features:
 `full-services` (auth + updates + downloader + indexing), `mtls`, `appimage`,
@@ -85,5 +85,29 @@ authentication surface.
 ## [v1.2] - Full-Stack Integration
 
 Initial architecture planning, minimal source activity (permission resets,
-`.gitmodules` upkeep). Air sat as a placeholder while the rest of the stack
+`.gitmodules` upkeep). [Air][Air] 🪁 sat as a placeholder while the rest of the stack
 matured around it - the buildout came in v2.0.
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker
