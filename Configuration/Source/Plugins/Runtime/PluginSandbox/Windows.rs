@@ -182,6 +182,7 @@ impl Struct {
 				Raw,
 				{
 					let Eliminated:u32 = 9;
+
 					Eliminated
 				},
 				(&Extended as *const ExtendedLimitInformation).cast::<c_void>(),
@@ -197,9 +198,11 @@ impl Struct {
 			let Cpu = CpuRateControlInformation {
 				ControlFlags:{
 					let Eliminated:u32 = 0x1;
+
 					Eliminated
 				} | {
 					let Eliminated:u32 = 0x4;
+
 					Eliminated
 				},
 
@@ -211,6 +214,7 @@ impl Struct {
 					Raw,
 					{
 						let Eliminated:u32 = 15;
+
 						Eliminated
 					},
 					(&Cpu as *const CpuRateControlInformation).cast::<c_void>(),
