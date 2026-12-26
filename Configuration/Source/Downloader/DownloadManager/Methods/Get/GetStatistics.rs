@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Clone the aggregate statistics.
 	pub async fn GetStatistics(&self) -> DownloadStatistics {
 		self.statistics.read().await.clone()
@@ -17,9 +16,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

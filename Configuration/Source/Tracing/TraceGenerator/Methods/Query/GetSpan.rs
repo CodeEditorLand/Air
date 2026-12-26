@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get a span by ID.
 	///
 	/// # Errors

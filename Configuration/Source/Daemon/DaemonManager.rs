@@ -49,7 +49,6 @@ pub mod Install;
 /// Daemon lifecycle manager: PID file, service files and shutdown flag.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// PID file path
 	PIDFilePath:PathBuf,
 
@@ -80,7 +79,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

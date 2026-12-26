@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Walk the new JSON object against the old one, recording changed or
 	/// added leaves under a dotted snake_case `prefix`. Keys present only in
 	/// `old` are not reported.
@@ -15,7 +14,6 @@ impl Struct {
 		match (old, new) {
 			(
 				serde_json::Value::Object(old_map),
-
 				serde_json::Value::Object(new_map),
 			) => {
 				for (key, new_val) in new_map {
@@ -31,11 +29,8 @@ impl Struct {
 						Some(old_val) => {
 							Self::DiffJSON(
 								&new_prefix,
-
 								old_val,
-
 								new_val,
-
 								changes,
 							);
 						},
@@ -74,13 +69,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -89,7 +82,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

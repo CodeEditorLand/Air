@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Copy the downloaded package into a version-specific staging directory
 	/// and verify its checksum.
 	///
@@ -11,9 +10,7 @@ impl Struct {
 	pub async fn StageUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Staging update for version {}",
-
 			update_info.version
 		);
 
@@ -29,7 +26,6 @@ impl Struct {
 
 		A!(Guard(
 			file_path.exists(),
-
 			AirError::FileSystem(
 				"Update file not found. Download first.".to_string()
 			)
@@ -42,7 +38,6 @@ impl Struct {
 		tokio::fs::create_dir_all(&stage_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create staging directory: {}",
-
 				e
 			))
 		})?;
@@ -53,7 +48,6 @@ impl Struct {
 		tokio::fs::copy(&file_path, &staged_file).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to stage update package: {}",
-
 				e
 			))
 		})?;
@@ -63,9 +57,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Update staged successfully in: {:?}",
-
 			stage_dir
 		);
 
@@ -80,18 +72,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Serialise `config` to pretty JSON.
 	///
 	/// # Errors
@@ -19,7 +18,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

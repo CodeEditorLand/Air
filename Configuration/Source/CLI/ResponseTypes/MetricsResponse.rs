@@ -16,7 +16,6 @@
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 

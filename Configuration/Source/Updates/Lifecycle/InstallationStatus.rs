@@ -29,7 +29,6 @@ pub mod IsInProgress;
 /// Installation status with detailed state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-
 	/// No update operation in progress.
 	NotStarted,
 

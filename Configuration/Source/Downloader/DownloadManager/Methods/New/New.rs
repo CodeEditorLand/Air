@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a manager for `AppState`: expand and create the cache
 	/// directory, build a secured HTTP client with the configured timeout,
 	/// and install the default token bucket (100 MB/s, 5x burst) and
@@ -28,7 +27,6 @@ impl Struct {
 		tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create cache directory: {}",
-
 				e
 			))
 		})?;
@@ -82,7 +80,6 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
-
 				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
@@ -90,9 +87,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Initialized with cache directory: {}",
-
 			CacheDirectory.display()
 		);
 
@@ -111,9 +106,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

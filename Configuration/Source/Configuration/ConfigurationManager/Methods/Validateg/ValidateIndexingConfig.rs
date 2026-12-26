@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check the indexing section: when enabled, a non-empty index directory
 	/// that passes `ValidatePath`, and a non-empty `FileTypes` list with no
 	/// empty pattern; `MaxFileSizeMb` in `[1, 1024]` and
@@ -46,7 +45,6 @@ impl Struct {
 				if !FileType.contains('*') {
 					dev_log!(
 						"config",
-
 						"warn: File type pattern '{}' does not contain \
 						 wildcards, may not match as expected",
 						FileType
@@ -59,7 +57,6 @@ impl Struct {
 		if indexing.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB is below minimum (1 MB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -67,7 +64,6 @@ impl Struct {
 		if indexing.MaxFileSizeMb > 1024 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB exceeds maximum (1024 MB = 1 GB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -76,7 +72,6 @@ impl Struct {
 		if indexing.UpdateIntervalMinutes < 1 {
 			return Err(AirError::Configuration(format!(
 				"Index update interval {} minutes is below minimum (1 minute)",
-
 				indexing.UpdateIntervalMinutes
 			)));
 		}
@@ -100,7 +95,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

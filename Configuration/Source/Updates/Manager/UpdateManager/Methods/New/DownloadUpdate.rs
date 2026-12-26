@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Download an update package with resumable transfer support.
 	///
 	/// Validates disk space, resumes from a partial temp file, tracks progress
@@ -22,11 +21,8 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Starting download for version {} (session: {})",
-
 			update_info.version,
-
 			session_id
 		);
 
@@ -60,14 +56,12 @@ impl Struct {
 				tokio::fs::metadata(&temp_path).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to check temp file: {}",
-
 						e
 					))
 				})?;
 
 			dev_log!(
 				"update",
-
 				"[UpdateManager] Found partial download, resuming from {} \
 				 bytes",
 				metadata.len()
@@ -82,7 +76,6 @@ impl Struct {
 		{
 			let _ = self.download_sessions.insert(
 				session_id.clone(),
-
 				DownloadSession {
 					cancelled:false,
 					complete:false,
@@ -100,7 +93,6 @@ impl Struct {
 
 		let client = crate::HTTP::SecuredClientWithTimeout::Fn(
 			dns_port,
-
 			Duration::from_secs(300),
 		)
 		.map_err(|e| {
@@ -123,9 +115,7 @@ impl Struct {
 		if !response.status().is_success() && response.status() != 206 {
 			dev_log!(
 				"update",
-
 				"error: [UpdateManager] Download failed with status: {}",
-
 				response.status()
 			);
 
@@ -135,33 +125,26 @@ impl Struct {
 				status.installation_status =
 					InstallationStatus::Failed(format!(
 						"Download failed with status: {}",
-
 						response.status()
 					));
 
 				status.last_error = Some(format!(
 					"Download failed with status: {}",
-
 					response.status()
 				));
 			}
 
 			self.RecordTelemetry(
 				"download",
-
 				false,
-
 				start_time.elapsed().as_millis() as u64,
-
 				None,
-
 				Some("Download failed".to_string()),
 			)
 			.await;
 
 			return Err(AirError::Network(format!(
 				"Download failed with status: {}",
-
 				response.status()
 			)));
 		}
@@ -193,7 +176,6 @@ impl Struct {
 			tokio::fs::File::create(&temp_path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create update file: {}",
-
 					e
 				))
 			})?
@@ -206,7 +188,6 @@ impl Struct {
 				.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to open update file for resume: {}",
-
 						e
 					))
 				})?
@@ -228,7 +209,6 @@ impl Struct {
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to write update file: {}",
-
 							e
 						))
 					})?;
@@ -242,7 +222,6 @@ impl Struct {
 						let mut last_bytes_guard = last_bytes.lock().await;
 
 						if last_update_guard.elapsed() >= Duration::from_secs(1)
-
 						{
 							let download_speed =
 								(downloaded - *last_bytes_guard) as f64;
@@ -274,13 +253,10 @@ impl Struct {
 
 							dev_log!(
 								"update",
-
 								"[UpdateManager] Download progress: {:.1}% \
 								 ({}/s, ETA: {:?})",
 								progress,
-
 								self.FormatSize(download_speed),
-
 								eta_seconds
 							);
 
@@ -293,7 +269,6 @@ impl Struct {
 					{
 						self.download_sessions.update(
 							&session_id,
-
 							|_, session| {
 								session.downloaded_bytes = downloaded;
 							},
@@ -304,9 +279,7 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"update",
-
 						"error: [UpdateManager] Download error: {}",
-
 						e
 					);
 
@@ -323,20 +296,15 @@ impl Struct {
 
 					self.RecordTelemetry(
 						"download",
-
 						false,
-
 						start_time.elapsed().as_millis() as u64,
-
 						None,
-
 						Some(e.to_string()),
 					)
 					.await;
 
 					return Err(AirError::Network(format!(
 						"Download error: {}",
-
 						e
 					)));
 				},
@@ -354,11 +322,8 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Download completed: {} bytes in {:.2}s",
-
 			downloaded,
-
 			start_time.elapsed().as_secs_f64()
 		);
 
@@ -375,9 +340,7 @@ impl Struct {
 		for (algorithm, expected_checksum) in &update_info.checksums {
 			self.VerifyChecksumWithAlgorithm(
 				&temp_path,
-
 				algorithm,
-
 				expected_checksum,
 			)
 			.await?;
@@ -404,7 +367,6 @@ impl Struct {
 			tokio::fs::rename(&temp_path, &final_path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to finalize download: {}",
-
 					e
 				))
 			})?;
@@ -428,28 +390,21 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Update {} downloaded and verified successfully",
-
 			update_info.version
 		);
 
 		// Record telemetry
 		self.RecordTelemetry(
 			"download",
-
 			true,
-
 			start_time.elapsed().as_millis() as u64,
-
 			Some(downloaded),
-
 			None,
 		)
 		.await;
 
 		use tokio::io::AsyncWriteExt;
-
 		use futures_util::StreamExt;
 
 		Ok(())
@@ -463,18 +418,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

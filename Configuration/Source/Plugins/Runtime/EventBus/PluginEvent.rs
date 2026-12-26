@@ -1,7 +1,6 @@
 /// Events published through the bus during the plugin lifecycle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// A plugin finished loading (`plugin_id`).
 	Loaded { plugin_id:String },
 
@@ -27,9 +26,7 @@ pub enum Enum {
 use std::sync::Arc;
 
 use async_trait::async_trait;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{Result, dev_log};

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Load configuration from the file, environment overrides and defaults.
 	///
 	/// Priority is: code defaults, then the configuration file when it exists,
@@ -21,9 +20,7 @@ impl Struct {
 		if ConfigPath.exists() {
 			dev_log!(
 				"config",
-
 				"Loading configuration from: {}",
-
 				ConfigPath.display()
 			);
 
@@ -43,9 +40,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"Configuration loaded successfully (profile: {})",
-
 			config.Profile
 		);
 
@@ -60,7 +55,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

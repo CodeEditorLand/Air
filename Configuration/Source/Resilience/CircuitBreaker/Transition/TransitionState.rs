@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Move to `NewState` when the transition is allowed, publishing an event
 	/// and validating consistency; same-state is a no-op.
 	///
@@ -23,7 +22,6 @@ impl Struct {
 		// Validate the proposed transition
 		match (CurrentState, NewState) {
 			(CircuitState::Closed, CircuitState::Open)
-
 			| (CircuitState::HalfOpen, CircuitState::Open) => {
 
 				// Valid transitions
@@ -42,7 +40,6 @@ impl Struct {
 			_ => {
 				return Err(format!(
 					"Invalid state transition from {:?} to {:?} for {}",
-
 					CurrentState, NewState, self.Name
 				));
 			},
@@ -71,15 +68,11 @@ impl Struct {
 
 		dev_log!(
 			"resilience",
-
 			"[CircuitBreaker] State transition for {}: {:?} -> {:?} (reason: \
 			 {})",
 			self.Name,
-
 			CurrentState,
-
 			NewState,
-
 			reason
 		);
 
@@ -87,7 +80,6 @@ impl Struct {
 		self.ValidateState().await.map_err(|e| {
 			dev_log!(
 				"resilience",
-
 				"error: [CircuitBreaker] State validation failed after \
 				 transition: {}",
 				e

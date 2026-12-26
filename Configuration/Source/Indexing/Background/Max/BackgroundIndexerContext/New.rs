@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a context with a clear corruption flag, empty watcher slot,
 	/// fresh debounce handler and five semaphore permits.
 	pub fn new(

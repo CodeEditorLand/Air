@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Renders a status response as pretty JSON, a detailed box or a compact
 	/// list.
 	pub fn FormatStatus(

@@ -14,7 +14,6 @@
 /// Platform-specific update metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Package format (exe, dmg, appimage, etc.).
 	pub package_format:String,
 

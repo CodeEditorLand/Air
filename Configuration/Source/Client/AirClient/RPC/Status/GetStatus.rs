@@ -16,7 +16,6 @@
 //!   unit conversion.
 
 impl AirClient {
-
 	/// Gets the Air daemon status snapshot.
 	///
 	/// # Errors
@@ -45,9 +44,7 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Status retrieved. Active requests: {}",
-
 					Response.active_requests
 				);
 
@@ -67,15 +64,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get status RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get status RPC error: {}",
-
 					Status
 				)))
 			},

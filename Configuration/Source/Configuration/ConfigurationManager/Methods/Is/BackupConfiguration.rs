@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Copy `config_path` into the backup directory as
 	/// `<stem>_config_<YYYYMMDD_HHMMSS>.toml.bak`.
 	///
@@ -22,9 +21,7 @@ impl Struct {
 		tokio::fs::create_dir_all(backup_dir).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup directory '{}': {}",
-
 				backup_dir.display(),
-
 				e
 			))
 		})?;
@@ -34,12 +31,10 @@ impl Struct {
 
 		let backup_filename = format!(
 			"{}_config_{}.toml.bak",
-
 			config_path
 				.file_stem()
 				.and_then(|s| s.to_str())
 				.unwrap_or("config"),
-
 			timestamp
 		);
 
@@ -49,18 +44,14 @@ impl Struct {
 		tokio::fs::copy(config_path, &backup_path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup '{}': {}",
-
 				backup_path.display(),
-
 				e
 			))
 		})?;
 
 		dev_log!(
 			"config",
-
 			"Configuration backed up to: {}",
-
 			backup_path.display()
 		);
 
@@ -75,7 +66,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

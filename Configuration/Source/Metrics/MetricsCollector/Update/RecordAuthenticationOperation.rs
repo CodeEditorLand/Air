@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Increment `authentication_operations`, and `authentication_failures`
 	/// when `Success` is `false`.
 	pub fn RecordAuthenticationOperation(&self, Success:bool) {

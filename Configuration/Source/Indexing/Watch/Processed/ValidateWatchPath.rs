@@ -5,23 +5,18 @@
 /// Returns `AirError::FileSystem` when the path does not exist, is not a
 /// directory, or `read_dir` fails.
 pub fn Fn(path:&PathBuf) -> Result<()> {
-
 	A!(Guard(
 		path.exists(),
-
 		AirError::FileSystem(format!(
 			"Watch path does not exist: {}",
-
 			path.display()
 		))
 	));
 
 	A!(Guard(
 		path.is_dir(),
-
 		AirError::FileSystem(format!(
 			"Watch path is not a directory: {}",
-
 			path.display()
 		))
 	));
@@ -30,9 +25,7 @@ pub fn Fn(path:&PathBuf) -> Result<()> {
 	std::fs::read_dir(path).map_err(|e| {
 		AirError::FileSystem(format!(
 			"Cannot access watch path {}: {}",
-
 			path.display(),
-
 			e
 		))
 	})?;
@@ -43,7 +36,6 @@ pub fn Fn(path:&PathBuf) -> Result<()> {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

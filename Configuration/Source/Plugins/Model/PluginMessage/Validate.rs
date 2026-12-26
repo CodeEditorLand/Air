@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refuse an empty `id`, `from`, `to` or `action`, and an `action` longer
 	/// than 100 bytes.
 	///
@@ -42,9 +41,7 @@ impl Struct {
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{Plugins::Model::PluginMessage::Struct, Result};

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(
 		global_deadline:Instant,

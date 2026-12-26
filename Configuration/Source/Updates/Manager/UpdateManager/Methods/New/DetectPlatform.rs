@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Detect the current platform and configure platform-specific settings.
 	pub(crate) fn DetectPlatform() -> PlatformConfig {
 		let platform = if cfg!(target_os = "windows") {
@@ -51,18 +50,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

@@ -5,7 +5,6 @@
 ///
 /// Returns `AirError::FileSystem` when the file cannot be opened or read.
 pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
-
 	let mut file = tokio::fs::File::open(path).await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
 	})?;
@@ -18,7 +17,6 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 		let bytes_read = file.read(&mut buffer).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read file for checksum: {}",
-
 				e
 			))
 		})?;
@@ -31,7 +29,6 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 	}
 
 	use sha2::{Digest, Sha256};
-
 	use tokio::io::AsyncReadExt;
 
 	Ok(hex::encode(hasher.finalize()))
@@ -40,11 +37,8 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

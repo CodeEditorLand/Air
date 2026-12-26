@@ -1,7 +1,6 @@
 /// Return `Some("export")` when the line starts with `export `, else
 /// `None`; every more specific `export ...` branch below is unreachable.
 pub fn Fn(line:&str) -> Option<&str> {
-
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("export ") {

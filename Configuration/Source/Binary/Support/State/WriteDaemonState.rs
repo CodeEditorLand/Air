@@ -1,7 +1,6 @@
 /// Record the daemon's effective bind address and configuration path so CLI
 /// invocations can find a daemon started with `--Bind` or `--Config`.
 pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
-
 	let Some(Path) = DaemonStateFilePath() else {
 		return;
 	};
@@ -10,11 +9,8 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 		if let Err(e) = std::fs::create_dir_all(Parent) {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [State] Failed to create state directory {}: {}",
-
 				Parent.display(),
-
 				e
 			);
 
@@ -24,7 +20,6 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 
 	if let Err(e) = std::fs::write(
 		&Path,
-
 		serde_json::to_string_pretty(&serde_json::json!({
 			"bind_address": BindAddress,
 			"config_path": ConfigPath.map(|ConfigPath| {
@@ -47,11 +42,8 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [State] Failed to write daemon state {}: {}",
-
 			Path.display(),
-
 			e
 		);
 	}
@@ -60,5 +52,4 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 use LibraryAir::dev_log;
 
 use crate::*;
-
 use super::DaemonStateFilePath::Fn as DaemonStateFilePath;

@@ -2,7 +2,6 @@
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Symbol name (function, class, variable, etc.).
 	pub name:String,
 

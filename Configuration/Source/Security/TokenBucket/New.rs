@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
 	/// second.
 	pub(crate) fn new(capacity:f64, refill_rate:f64) -> Self {

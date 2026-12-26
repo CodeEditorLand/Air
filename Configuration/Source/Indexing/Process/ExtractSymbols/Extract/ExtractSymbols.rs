@@ -11,7 +11,6 @@ pub async fn Fn(
 
 	language:&str,
 ) -> Result<Vec<SymbolInfo>> {
-
 	let content_str = String::from_utf8_lossy(content);
 
 	let mut symbols = Vec::new();
@@ -19,9 +18,7 @@ pub async fn Fn(
 	if language.eq_ignore_ascii_case("rust") {
 		symbols.extend(ExtractRustSymbols(&content_str, file_path));
 	} else if language.eq_ignore_ascii_case("typescript")
-
 		|| language.eq_ignore_ascii_case("javascript")
-
 	{
 		symbols.extend(ExtractTypeScriptSymbols(&content_str, file_path));
 	}

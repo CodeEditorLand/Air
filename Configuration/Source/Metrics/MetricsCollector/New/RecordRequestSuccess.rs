@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Record one successful request: add 1 to `requests_total` and
 	/// `requests_successful`, add the latency in milliseconds to
 	/// `request_latency_sum_ms` and `request_latency_count`, and update the
@@ -23,17 +22,13 @@ impl Struct {
 		// Update min/max latency
 		MinMaxUpdate(
 			&self.request_latency_min_ms,
-
 			&self.request_latency_max_ms,
-
 			LatencyMs,
 		);
 
 		dev_log!(
 			"metrics",
-
 			"[Metrics] Recorded successful request with latency: {:.3}s",
-
 			LatencySeconds
 		);
 	}

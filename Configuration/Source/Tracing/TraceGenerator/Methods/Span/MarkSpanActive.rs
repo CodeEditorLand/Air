@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Mark a span as active.
 	///
 	/// # Errors

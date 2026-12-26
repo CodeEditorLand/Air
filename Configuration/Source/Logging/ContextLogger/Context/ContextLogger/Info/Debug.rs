@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Filter and log the message exactly like `Info` (no level prefix).
 	pub fn Debug(&self, message:impl Into<String>) { self.Log(message, ""); }
 }
@@ -16,7 +15,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

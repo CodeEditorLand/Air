@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Complete a span, recording `<error>` and marking it `Failed` when
 	/// present, and return its duration in milliseconds.
 	///

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Replace this manager's update channel and persist it through the live
 	/// configuration so later reads observe the change.
 	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
@@ -22,9 +21,7 @@ impl Struct {
 		{
 			dev_log!(
 				"update",
-
 				"warn: [UpdateManager] Failed to persist update channel: {}",
-
 				e
 			);
 		}
@@ -38,18 +35,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

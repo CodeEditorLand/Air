@@ -28,5 +28,4 @@ pub mod Health;
 pub mod Operations;
 
 pub use Health::*;
-
 pub use Operations::*;

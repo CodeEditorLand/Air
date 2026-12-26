@@ -1,7 +1,6 @@
 /// Store `Guard` in the process-wide slot, replacing and dropping any
 /// previous guard.
 pub fn Fn(Guard:tracing_appender::non_blocking::WorkerGuard) {
-
 	if let Ok(mut Slot) = FileWriterGuard.lock() {
 		*Slot = Some(Guard);
 	}
@@ -19,7 +18,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

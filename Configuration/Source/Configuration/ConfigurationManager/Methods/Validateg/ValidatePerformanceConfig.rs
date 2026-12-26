@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check the performance section: `MemoryLimitMb` in `[64, 16384]`,
 	/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
 	/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
@@ -16,7 +15,6 @@ impl Struct {
 		if performance.MemoryLimitMb < 64 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB is below minimum (64 MB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -24,7 +22,6 @@ impl Struct {
 		if performance.MemoryLimitMb > 16384 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB exceeds maximum (16384 MB = 16 GB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -33,7 +30,6 @@ impl Struct {
 		if performance.CPULimitPercent < 10 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% is below minimum (10%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -41,7 +37,6 @@ impl Struct {
 		if performance.CPULimitPercent > 100 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% exceeds maximum (100%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -50,7 +45,6 @@ impl Struct {
 		if performance.DiskLimitMb < 100 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB is below minimum (100 MB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -58,7 +52,6 @@ impl Struct {
 		if performance.DiskLimitMb > 102400 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB exceeds maximum (102400 MB = 100 GB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -91,7 +84,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

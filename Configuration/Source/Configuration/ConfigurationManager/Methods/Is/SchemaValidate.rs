@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Serialise `config` to JSON, check that the result is an object and
 	/// validate it against the generated Draft-07 schema.
 	///
@@ -15,7 +14,6 @@ impl Struct {
 		let ConfigJSON = serde_json::to_value(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config for schema validation: {}",
-
 				e
 			))
 		})?;
@@ -23,7 +21,6 @@ impl Struct {
 		// Validate the serialised configuration against the generated schema.
 		A!(Guard(
 			ConfigJSON.is_object(),
-
 			AirError::Configuration(
 				"Configuration must be an object".to_string()
 			)
@@ -32,7 +29,6 @@ impl Struct {
 		if let Err(Violations) = ValidateAgainstSchema(&Schema, &ConfigJSON) {
 			return Err(AirError::Configuration(format!(
 				"Configuration failed schema validation: {}",
-
 				Violations.join("; ")
 			)));
 		}
@@ -50,7 +46,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

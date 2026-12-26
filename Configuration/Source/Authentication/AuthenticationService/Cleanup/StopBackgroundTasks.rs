@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Stop background tasks: aborts the loop started by
 	/// `StartBackgroundTasks`, if any.
 	pub async fn StopBackgroundTasks(&self) {
@@ -16,13 +15,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

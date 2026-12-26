@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the platform default PID path: `/var/run/Air.pid` on Linux,
 	/// `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on
 	/// Windows and `./Air.pid` otherwise.
@@ -30,7 +29,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

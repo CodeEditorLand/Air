@@ -17,7 +17,6 @@
 /// command that checks it, a parameter exceeds its bound, or the subcommand is
 /// not implemented.
 pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
-
 	// Validate command parameters before execution
 	let validation_result = ValidateCommand(&cmd);
 
@@ -81,7 +80,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			if json {
 				println!(
 					"{}",
-
 					serde_json::to_string_pretty(&serde_json::json!({
 						"active_requests": status.active_requests,
 						"address": provider.Address(),
@@ -111,7 +109,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"  Overall: {}",
-
 					if healthy {
 						"✅ Running (healthy)"
 					} else {
@@ -125,25 +122,19 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"  Requests: total={} successful={} failed={} active={}",
-
 					status.total_requests,
-
 					status.successful_requests,
-
 					status.failed_requests,
-
 					status.active_requests
 				);
 
 				println!(
 					"  Average response time: {:.2} ms",
-
 					status.average_response_time
 				);
 
 				println!(
 					"  Resources: memory={:.2} MB cpu={:.2} %",
-
 					status.memory_usage_mb, status.cpu_usage_percent
 				);
 
@@ -256,7 +247,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let (Section, Field, Value) = match key.split_once('.') {
 						Some((Section, Field))
-
 							if !Section.is_empty() && !Field.is_empty() =>
 						{
 							let Values = provider
@@ -265,7 +255,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								.map_err(|e| {
 									format!(
 										"Failed to read section '{}': {}",
-
 										Section, e
 									)
 								})?;
@@ -274,9 +263,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								Some(Value) => {
 									(
 										Section.to_string(),
-
 										Field.to_string(),
-
 										Value.clone(),
 									)
 								},
@@ -284,7 +271,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								None => {
 									return Err(format!(
 										"Configuration key not found: {}",
-
 										key
 									)
 									.into());
@@ -307,13 +293,10 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 										)
 									})?
 									.get(&key)
-
 								{
 									Found = Some((
 										Candidate.to_string(),
-
 										key.clone(),
-
 										Value.clone(),
 									));
 
@@ -327,7 +310,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								None => {
 									return Err(format!(
 										"Configuration key not found: {}",
-
 										key
 									)
 									.into());
@@ -382,7 +364,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"Unknown configuration section '{}'; valid \
 							 sections: {}",
 							Section,
-
 							ConfigSections.join(", ")
 						)
 						.into());
@@ -441,7 +422,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if !ConfigPath.exists() {
 						return Err(format!(
 							"Config file not found: {}",
-
 							ConfigPath.display()
 						)
 						.into());
@@ -449,7 +429,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let Config = tokio::time::timeout(
 						Duration::from_secs(10),
-
 						manager.LoadConfiguration(),
 					)
 					.await
@@ -466,7 +445,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					for (Section, Updates) in
 						ConfigurationSectionUpdates(&Config)
-
 					{
 						provider
 							.UpdateConfiguration(Section.to_string(), Updates)
@@ -474,7 +452,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.map_err(|e| {
 								format!(
 									"Failed to apply section '{}': {}",
-
 									Section, e
 								)
 							})?;
@@ -482,7 +459,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!(
 						"  ✅ Configuration reloaded from {}",
-
 						ConfigPath.display()
 					);
 
@@ -509,7 +485,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.map_err(|e| {
 								format!(
 									"Failed to read section '{}': {}",
-
 									Section, e
 								)
 							})?;
@@ -519,20 +494,17 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						for (Key, Value) in &Values {
 							Object.insert(
 								Key.clone(),
-
 								serde_json::Value::String(Value.clone()),
 							);
 
 							Lines.push(format!(
 								"{}.{} = {}",
-
 								Section, Key, Value
 							));
 						}
 
 						Sections.insert(
 							Section.to_string(),
-
 							serde_json::Value::Object(Object),
 						);
 					}
@@ -540,7 +512,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if json {
 						println!(
 							"{}",
-
 							serde_json::to_string_pretty(
 								&serde_json::Value::Object(Sections)
 							)?
@@ -557,7 +528,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!(
 						"  Config directory: {}",
-
 						dirs::config_dir()
 							.map(|Each| Each.join("Air").display().to_string())
 							.unwrap_or_else(|| "<config_dir>/Air".to_string())
@@ -630,7 +600,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						return Err(format!(
 							"Config file not found: {}",
-
 							config_path
 						)
 						.into());
@@ -642,10 +611,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!(
 						"  ✅ Configuration is valid (profile: {})",
-
 						(match tokio::time::timeout(
 							Duration::from_secs(10),
-
 							ConfigurationManager::New::Fn(Some(
 								config_path.clone()
 							))
@@ -665,13 +632,11 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							Ok(Err(e)) => {
 								println!(
 									"  ❌ Configuration is invalid: {}",
-
 									e
 								);
 
 								return Err(format!(
 									"Configuration validation failed: {}",
-
 									e
 								)
 								.into());
@@ -734,7 +699,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 			if json {
 				println!(
 					"{}",
-
 					serde_json::to_string_pretty(&serde_json::json!({
 						"active_requests": metrics.active_requests,
 						"average_response_time": metrics.average_response_time,
@@ -763,7 +727,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"  Successful requests: {}",
-
 					metrics.successful_requests
 				);
 
@@ -773,7 +736,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"  Average response time: {:.2} ms",
-
 					metrics.average_response_time
 				);
 
@@ -861,7 +823,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				return Err(format!(
 					"Log file not found: {}",
-
 					log_file.display()
 				)
 				.into());
@@ -873,11 +834,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 			PrintLogTail(
 				&log_file,
-
 				tail.unwrap_or(100),
-
 				filter.as_deref(),
-
 				service.as_deref(),
 			)
 			.await?;
@@ -887,7 +845,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 				println!(
 					"Following {} (press Ctrl+C to stop)...",
-
 					log_file.display()
 				);
 
@@ -931,7 +888,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
-
 						manager.LoadConfiguration(),
 					)
 					.await
@@ -941,7 +897,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						Ok(Err(e)) => {
 							return Err(format!(
 								"Failed to load configuration: {}",
-
 								e
 							)
 							.into());
@@ -954,7 +909,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let state = match tokio::time::timeout(
 						Duration::from_secs(10),
-
 						AppState::New(configuration.clone()),
 					)
 					.await
@@ -1024,7 +978,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								if let Some(status) = ServiceStatuses.get(svc) {
 									map.insert(
 										svc.clone(),
-
 										serde_json::json!(status),
 									);
 								}
@@ -1038,7 +991,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 									.map(|(name, status)| {
 										(
 											name.clone(),
-
 											serde_json::json!(status),
 										)
 									})
@@ -1049,7 +1001,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if json {
 						println!(
 							"{}",
-
 							serde_json::to_string_pretty(&serde_json::json!({
 								"activeRequests": ActiveRequests,
 								"configuration": ConfigurationValue,
@@ -1071,7 +1022,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								.as_deref()
 								.map(|selected| selected == name.as_str())
 								.unwrap_or(true)
-
 							{
 								println!("    {}: {:?}", name, status);
 							}
@@ -1079,7 +1029,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"  Configuration profile: {}",
-
 							configuration.Profile
 						);
 
@@ -1087,13 +1036,9 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"  Metrics: total={} successful={} failed={} \
 							 avg_response={:.2}ms uptime={}s",
 							Metrics.TotalRequest,
-
 							Metrics.SuccessfulRequest,
-
 							Metrics.FailedRequest,
-
 							Metrics.AverageResponseTime,
-
 							Metrics.UptimeSeconds
 						);
 
@@ -1101,9 +1046,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"  Resources: memory={:.2}MB cpu={:.2}% \
 							 disk={:.2}MB",
 							Resources.MemoryUsageMb,
-
 							Resources.CPUUsagePercent,
-
 							Resources.DiskUsageMb
 						);
 
@@ -1111,11 +1054,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"  Connections: total={} healthy={} stale={}",
-
 							Connections.TotalConnection,
-
 							Connections.HealthyConnection,
-
 							Connections.StaleConnection
 						);
 					}
@@ -1158,7 +1098,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let configuration = match tokio::time::timeout(
 						Duration::from_secs(10),
-
 						manager.LoadConfiguration(),
 					)
 					.await
@@ -1168,7 +1107,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						Ok(Err(e)) => {
 							return Err(format!(
 								"Failed to load configuration: {}",
-
 								e
 							)
 							.into());
@@ -1181,7 +1119,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					let state = match tokio::time::timeout(
 						Duration::from_secs(10),
-
 						AppState::New(configuration.clone()),
 					)
 					.await
@@ -1212,13 +1149,9 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					for Kind in [
 						ConnectionType::MountainMain,
-
 						ConnectionType::MountainWorker,
-
 						ConnectionType::Cocoon,
-
 						ConnectionType::Wind,
-
 						ConnectionType::External,
 					] {
 						Connections
@@ -1228,7 +1161,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 					if OutputJSON {
 						println!(
 							"{}",
-
 							serde_json::to_string_pretty(&serde_json::json!({
 								"connections": Connections,
 								"report": Report,
@@ -1243,15 +1175,10 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								"    {}: type={:?} active={} \
 								 client={} v{} lastHeartbeat={}",
 								Connection.ConnectionID,
-
 								Connection.ConnectionType,
-
 								Connection.IsActive,
-
 								Connection.ClientID,
-
 								Connection.ClientVersion,
-
 								Connection.LastHeartbeat
 							);
 						}
@@ -1260,11 +1187,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							"  Report: total={} healthy={} stale={} \
 							 lastChecked={}",
 							Report.TotalConnection,
-
 							Report.HealthyConnection,
-
 							Report.StaleConnection,
-
 							Report.LastChecked
 						);
 					}
@@ -1322,11 +1246,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					for (Name, Section) in [
 						("Authentication", "authentication"),
-
 						("Updates", "updates"),
-
 						("Download Manager", "downloader"),
-
 						("File Indexer", "indexing"),
 					] {
 						let Values = provider
@@ -1335,16 +1256,13 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.map_err(|e| {
 								format!(
 									"Failed to read '{}' configuration: {}",
-
 									Section, e
 								)
 							})?;
 
 						Services.push((
 							Name,
-
 							Section,
-
 							Values
 								.get("enabled")
 								.map(|Value| Value.as_str() == "true")
@@ -1354,7 +1272,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					println!(
 						"  Overall: {}",
-
 						if healthy { "✅ Healthy" } else { "❌ Unhealthy" }
 					);
 
@@ -1366,15 +1283,12 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 					if let Some(svc) = service {
 						if svc.eq_ignore_ascii_case("grpc")
-
 							|| svc.eq_ignore_ascii_case("grpc server")
-
 						{
 							println!("  Service: {}", svc);
 
 							println!(
 								"  gRPC Server: {}",
-
 								if healthy {
 									"✅ Responding"
 								} else {
@@ -1384,7 +1298,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						} else {
 							match Services.iter().find(|(Name, Section, _)| {
 								Name.eq_ignore_ascii_case(svc.as_str())
-
 									|| Section
 										.eq_ignore_ascii_case(svc.as_str())
 							}) {
@@ -1397,13 +1310,11 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 									println!(
 										"  Configuration section: {}",
-
 										Section
 									);
 
 									println!(
 										"  Enabled: {}",
-
 										if Enabled {
 											"✅ Yes"
 										} else {
@@ -1415,7 +1326,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								None => {
 									return Err(format!(
 										"Unknown service: {}",
-
 										svc
 									)
 									.into());
@@ -1427,7 +1337,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"    gRPC Server: {}",
-
 							if healthy {
 								"✅ Responding"
 							} else {
@@ -1438,9 +1347,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						for &(Name, _, Enabled) in &Services {
 							println!(
 								"    {}: {}",
-
 								Name,
-
 								if Enabled {
 									"✅ Enabled"
 								} else {
@@ -1459,37 +1366,31 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!(
 							"    Memory usage: {:.2} MB",
-
 							resources.memory_usage_mb
 						);
 
 						println!(
 							"    CPU usage: {:.2} %",
-
 							resources.cpu_usage_percent
 						);
 
 						println!(
 							"    Disk usage: {:.2} MB",
-
 							resources.disk_usage_mb
 						);
 
 						println!(
 							"    Network usage: {:.2} Mbps",
-
 							resources.network_usage_mbps
 						);
 
 						println!(
 							"    Active requests: {}",
-
 							status.active_requests
 						);
 
 						println!(
 							"    Average response time: {:.2} ms",
-
 							status.average_response_time
 						);
 					}

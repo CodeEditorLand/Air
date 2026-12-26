@@ -13,7 +13,6 @@ pub mod Get;
 /// processor holds a clone so it can call `Reload`.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Current active configuration
 	active_config:Arc<RwLock<AirConfig>>,
 
@@ -79,13 +78,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -94,7 +91,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

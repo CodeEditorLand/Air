@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
 	fn ShouldRotate(&self) -> bool {
 		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes

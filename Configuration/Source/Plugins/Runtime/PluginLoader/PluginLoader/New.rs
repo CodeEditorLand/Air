@@ -1,12 +1,10 @@
 impl Struct {
-
 	/// Create a loader with `/usr/local/lib/Air/plugins` and
 	/// `~/.local/share/Air/plugins` as discovery paths.
 	pub fn new() -> Self {
 		Self {
 			PluginPaths:vec![
 				"/usr/local/lib/Air/plugins".to_string(),
-
 				"~/.local/share/Air/plugins".to_string(),
 			],
 		}

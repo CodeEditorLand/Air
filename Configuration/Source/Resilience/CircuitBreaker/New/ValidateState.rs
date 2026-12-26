@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate state consistency across all counters.
 	///
 	/// # Errors
@@ -18,7 +17,6 @@ impl Struct {
 				if successes != 0 {
 					return Err(format!(
 						"Inconsistent state: Closed but has {} successes",
-
 						successes
 					));
 				}
@@ -26,11 +24,9 @@ impl Struct {
 				if failures >= self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
-
 						"warn: [CircuitBreaker] State inconsistency: Closed \
 						 but failure count ({}) >= threshold ({})",
 						failures,
-
 						self.Config.FailureThreshold
 					);
 				}
@@ -40,11 +36,9 @@ impl Struct {
 				if failures < self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
-
 						"warn: [CircuitBreaker] State inconsistency: Open but \
 						 failure count ({}) < threshold ({})",
 						failures,
-
 						self.Config.FailureThreshold
 					);
 				}

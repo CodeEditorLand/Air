@@ -1,6 +1,5 @@
 #[async_trait]
 impl AirService for Struct {
-
 	/// Handle authentication requests from Mountain
 	async fn authenticate(
 		&self,
@@ -17,11 +16,9 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Authentication request received [ID: {}] \
 			 [Connection: {}]",
 			request_id,
-
 			ConnectionID
 		);
 
@@ -32,22 +29,17 @@ impl AirService for Struct {
 
 		// Additional security validation
 		if RequestData.username.is_empty()
-
 			|| RequestData.password.is_empty()
-
 			|| RequestData.provider.is_empty()
-
 		{
 			let ErrorMessage = "Invalid authentication parameters".to_string();
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -78,9 +70,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -89,11 +79,9 @@ impl AirService for Struct {
 				// Log successful authentication
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Authentication successful for user: \
 					 {} [Connection: {}]",
 					username_for_log,
-
 					ConnectionID
 				);
 
@@ -109,11 +97,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -122,13 +108,10 @@ impl AirService for Struct {
 				// Log failed authentication attempt
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Authentication failed for \
 					 user: {} [Connection: {}] - {}",
 					username_for_log,
-
 					ConnectionID,
-
 					e
 				);
 
@@ -154,13 +137,10 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update check request received [ID: {}] - \
 			 Version: {}, Channel: {}",
 			request_id,
-
 			RequestData.current_version,
-
 			RequestData.channel
 		);
 
@@ -178,11 +158,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -203,20 +181,16 @@ impl AirService for Struct {
 		if !ValidChannels.contains(&Channel.as_str()) {
 			let ErrorMessage = format!(
 				"Invalid channel: {}. Valid values are: {}",
-
 				Channel,
-
 				ValidChannels.join(", ")
 			);
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						ErrorMessage.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -233,9 +207,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -243,7 +215,6 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update check successful - \
 					 Available: {}",
 					UpdateInfo.is_some()
@@ -272,11 +243,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -284,7 +253,6 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Network error during update \
 					 check: {}",
 					e
@@ -297,11 +265,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -309,9 +275,7 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update check failed: {}",
-
 					e
 				);
 
@@ -339,11 +303,8 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download request received [ID: {}] - URL: {}",
-
 			request_id,
-
 			RequestData.url
 		);
 
@@ -370,11 +331,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -397,11 +356,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -441,7 +398,6 @@ impl AirService for Struct {
 						Ok(_) => {
 							dev_log!(
 								"grpc",
-
 								"[AirVinegRPCService] Created destination \
 								 directory: {}",
 								parent.display()
@@ -451,7 +407,6 @@ impl AirService for Struct {
 						Err(e) => {
 							let error_msg = format!(
 								"Failed to create destination directory: {}",
-
 								e
 							);
 
@@ -491,13 +446,9 @@ impl AirService for Struct {
 		let result = self
 			.DownloadFileWithRetry(
 				&download_request_id,
-
 				RequestData.url.clone(),
-
 				DestinationPath,
-
 				RequestData.checksum,
-
 				Some(Box::new(move |progress:f32| {
 					let state = AppState.clone();
 
@@ -523,9 +474,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -533,11 +482,9 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Download completed [ID: {}] - Size: \
 					 {} bytes",
 					download_request_id,
-
 					file_info.size
 				);
 
@@ -555,11 +502,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -567,11 +512,9 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download failed [ID: {}] - \
 					 Error: {}",
 					download_request_id,
-
 					e
 				);
 
@@ -599,11 +542,8 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Index request received [ID: {}] - Path: {}",
-
 			request_id,
-
 			RequestData.path
 		);
 
@@ -622,9 +562,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -643,11 +581,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -719,13 +655,10 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download update request received [ID: {}] - \
 			 URL: {}, Destination: {}",
 			request_id,
-
 			RequestData.url,
-
 			RequestData.destination_path
 		);
 
@@ -742,11 +675,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -757,9 +688,7 @@ impl AirService for Struct {
 
 		// Validate URL format
 		if !RequestData.url.starts_with("http://")
-
 			&& !RequestData.url.starts_with("https://")
-
 		{
 			let error_msg = crate::AirError::Validation(
 				"URL must start with http:// or https://".to_string(),
@@ -768,11 +697,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -817,10 +744,8 @@ impl AirService for Struct {
 			Some(parent) => {
 				A!(Guard(
 					parent.exists(),
-
 					Status::failed_precondition(format!(
 						"Destination directory does not exist: {}",
-
 						parent.display()
 					))
 				));
@@ -830,7 +755,6 @@ impl AirService for Struct {
 					Err(e) => {
 						let error_msg = crate::AirError::FileSystem(format!(
 							"Destination directory not writeable: {}",
-
 							e
 						));
 
@@ -866,9 +790,7 @@ impl AirService for Struct {
 			.DownloadManager
 			.DownloadFile(
 				RequestData.url,
-
 				destination.clone(),
-
 				RequestData.checksum,
 			)
 			.await;
@@ -878,9 +800,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -888,13 +808,10 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update downloaded successfully - \
 					 Path: {}, Size: {}, Checksum: {}",
 					result.path,
-
 					result.size,
-
 					result.checksum
 				);
 
@@ -912,11 +829,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -924,7 +839,6 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update network \
 					 error: {}",
 					e
@@ -937,11 +851,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -949,7 +861,6 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update filesystem \
 					 error: {}",
 					e
@@ -962,11 +873,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -974,9 +883,7 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update failed: {}",
-
 					e
 				);
 
@@ -1005,13 +912,10 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Apply update request received [ID: {}] - \
 			 Version: {}, Path: {}",
 			request_id,
-
 			RequestData.version,
-
 			RequestData.update_path
 		);
 
@@ -1029,11 +933,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1051,11 +953,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1070,18 +970,15 @@ impl AirService for Struct {
 		if !update_path.exists() {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Update file not found: {}",
-
 				RequestData.update_path
 			));
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1094,18 +991,15 @@ impl AirService for Struct {
 		let metadata = A!(Take_Ok(std::fs::metadata(update_path), m, e, {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Failed to read update file metadata: {}",
-
 				e
 			));
 
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1121,11 +1015,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.to_string(),
 					),
-
 					None,
 				)
 				.await
@@ -1142,7 +1034,6 @@ impl AirService for Struct {
 			Err(ref e) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Failed to prepare rollback \
 					 backup: {}. Proceeding without rollback capability.",
 					e
@@ -1161,7 +1052,6 @@ impl AirService for Struct {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update verification successful, \
 					 preparing for installation"
 				);
@@ -1169,9 +1059,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Completed,
-
 						Some(100.0),
 					)
 					.await
@@ -1190,7 +1078,6 @@ impl AirService for Struct {
 
 					dev_log!(
 						"grpc",
-
 						"[AirVinegRPCService] Initiating graceful shutdown \
 						 for update version {}",
 						version
@@ -1201,7 +1088,6 @@ impl AirService for Struct {
 						Err(e) => {
 							dev_log!(
 								"grpc",
-
 								"error: [AirVinegRPCService] Failed to \
 								 initiate graceful shutdown: {}",
 								e
@@ -1210,7 +1096,6 @@ impl AirService for Struct {
 							// Attempt rollback when graceful shutdown fails
 							dev_log!(
 								"grpc",
-
 								"warn: [AirVinegRPCService] Rollback \
 								 initiated due to graceful shutdown failure"
 							);
@@ -1219,7 +1104,6 @@ impl AirService for Struct {
 								Err(rollback_error) => {
 									dev_log!(
 										"grpc",
-
 										"error: [AirVinegRPCService] Rollback \
 										 failed: {}",
 										rollback_error
@@ -1229,7 +1113,6 @@ impl AirService for Struct {
 								Ok(_) => {
 									dev_log!(
 										"grpc",
-
 										"[AirVinegRPCService] Rollback \
 										 completed successfully"
 									);
@@ -1255,11 +1138,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							error_msg.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1277,11 +1158,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1289,7 +1168,6 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification \
 					 filesystem error: {}",
 					e
@@ -1305,11 +1183,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							e.to_string(),
 						),
-
 						None,
 					)
 					.await
@@ -1317,9 +1193,7 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification error: {}",
-
 					e
 				);
 
@@ -1340,7 +1214,6 @@ impl AirService for Struct {
 	/// Response stream type used by `download_stream`.
 	type DownloadStreamStream = tokio_stream::wrappers::ReceiverStream<
 		std::result::Result<air_generated::DownloadStreamResponse, Status>,
-
 	>;
 
 	/// Streams a download to the client, flushing buffered chunks at 8 MiB and
@@ -1356,11 +1229,9 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download stream request received [ID: {}] - \
 			 URL: {}",
 			request_id,
-
 			RequestData.url
 		);
 
@@ -1380,11 +1251,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -1400,11 +1269,9 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-
 					crate::ApplicationState::RequestState::Enum::Failed(
 						error_msg.clone(),
 					),
-
 					None,
 				)
 				.await
@@ -1418,7 +1285,6 @@ impl AirService for Struct {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] URL supports range headers"
 				);
 			},
@@ -1426,7 +1292,6 @@ impl AirService for Struct {
 			Ok(false) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] URL does not support range \
 					 headers, streaming may be inefficient"
 				);
@@ -1439,11 +1304,9 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-
 						crate::ApplicationState::RequestState::Enum::Failed(
 							error_msg.clone(),
 						),
-
 						None,
 					)
 					.await
@@ -1484,11 +1347,9 @@ impl AirService for Struct {
 				}))
 				.await
 				.is_err()
-
 			{
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Client disconnected before \
 					 streaming started [ID: {}]",
 					download_request_id
@@ -1522,11 +1383,9 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -1559,11 +1418,9 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -1587,7 +1444,6 @@ impl AirService for Struct {
 							reqwest::header::HeaderName::from_bytes(
 								key.as_bytes(),
 							),
-
 							reqwest::header::HeaderValue::from_str(&value),
 						) {
 							(Ok(header_name), Ok(header_value)) => {
@@ -1607,7 +1463,6 @@ impl AirService for Struct {
 					if !response.status().is_success() {
 						let error = format!(
 							"Download failed with status: {}",
-
 							response.status()
 						);
 
@@ -1658,7 +1513,6 @@ impl AirService for Struct {
 						{
 							dev_log!(
 								"grpc",
-
 								"[AirVinegRPCService] Download cancelled by \
 								 client [ID: {}]",
 								download_request_id
@@ -1697,7 +1551,6 @@ impl AirService for Struct {
 											if ts > 0 {
 												(total_downloaded as f32
 													/ ts as f32)
-
 													* 100.0
 											} else {
 												0.0
@@ -1734,11 +1587,9 @@ impl AirService for Struct {
 										}))
 										.await
 										.is_err()
-
 									{
 										dev_log!(
 											"grpc",
-
 											"warn: [AirVinegRPCService] \
 											 Client disconnected during \
 											 streaming [ID: {}]",
@@ -1763,13 +1614,10 @@ impl AirService for Struct {
 
 									dev_log!(
 										"grpc",
-
 										"[AirVinegRPCService] Sent chunk of \
 										 {} bytes [ID: {}] - Progress: {:.1}%",
 										buffer.len(),
-
 										download_request_id,
-
 										progress
 									);
 
@@ -1781,11 +1629,9 @@ impl AirService for Struct {
 
 								dev_log!(
 									"grpc",
-
 									"error: [AirVinegRPCService] Stream \
 									 download failed [ID: {}]: {}",
 									download_request_id,
-
 									error
 								);
 
@@ -1831,11 +1677,9 @@ impl AirService for Struct {
 							}))
 							.await
 							.is_err()
-
 						{
 							dev_log!(
 								"grpc",
-
 								"warn: [AirVinegRPCService] Client \
 								 disconnected while sending final chunk [ID: \
 								 {}]",
@@ -1871,11 +1715,9 @@ impl AirService for Struct {
 
 					dev_log!(
 						"grpc",
-
 						"[AirVinegRPCService] Stream download completed [ID: \
 						 {}] - Total: {} bytes",
 						download_request_id,
-
 						total_downloaded
 					);
 				},
@@ -1885,11 +1727,9 @@ impl AirService for Struct {
 
 					dev_log!(
 						"grpc",
-
 						"error: [AirVinegRPCService] Stream download error \
 						 [ID: {}]: {}",
 						download_request_id,
-
 						error
 					);
 
@@ -1907,11 +1747,9 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-
 							crate::ApplicationState::RequestState::Enum::Failed(
 								error,
 							),
-
 							None,
 						)
 						.await
@@ -1937,11 +1775,9 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Search files request: query='{}' in \
 			 path='{}'",
 			RequestData.query,
-
 			RequestData.path
 		);
 
@@ -1976,9 +1812,7 @@ impl AirService for Struct {
 					regex:None,
 					whole_word:false,
 				},
-
 				path,
-
 				None,
 			)
 			.await
@@ -1993,7 +1827,6 @@ impl AirService for Struct {
 						Some(first_match) => {
 							(
 								first_match.line_content.clone(),
-
 								first_match.line_number,
 							)
 						},
@@ -2028,9 +1861,7 @@ impl AirService for Struct {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Search completed: {} results found",
-
 					file_results.len()
 				);
 
@@ -2047,9 +1878,7 @@ impl AirService for Struct {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Search failed: {}",
-
 					e
 				);
 
@@ -2075,9 +1904,7 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get file info request: {}",
-
 			RequestData.path
 		);
 
@@ -2129,7 +1956,6 @@ impl AirService for Struct {
 					CalculateFileChecksum(path).await.unwrap_or_else(|e| {
 						dev_log!(
 							"grpc",
-
 							"warn: [AirVinegRPCService] Failed to calculate \
 							 checksum: {}",
 							e
@@ -2152,7 +1978,6 @@ impl AirService for Struct {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Failed to get file metadata: \
 					 {}",
 					e
@@ -2185,9 +2010,7 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get metrics request: type='{}'",
-
 			RequestData.metric_type
 		);
 
@@ -2197,48 +2020,40 @@ impl AirService for Struct {
 
 		// Performance metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "performance"
 		{
 			metrics_map.insert(
 				"uptime_seconds".to_string(),
-
 				metrics.UptimeSeconds.to_string(),
 			);
 
 			metrics_map.insert(
 				"total_requests".to_string(),
-
 				metrics.TotalRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"successful_requests".to_string(),
-
 				metrics.SuccessfulRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"failed_requests".to_string(),
-
 				metrics.FailedRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"average_response_time_ms".to_string(),
-
 				metrics.AverageResponseTime.to_string(),
 			);
 		}
 
 		// Request metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "requests"
 		{
 			metrics_map.insert(
 				"ActiveRequests".to_string(),
-
 				self.AppState.GetActiveRequestCount().await.to_string(),
 			);
 		}
@@ -2286,13 +2101,10 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Set resource limits: memory={}MB, cpu={}%, \
 			 disk={}MB",
 			RequestData.memory_limit_mb,
-
 			RequestData.cpu_limit_percent,
-
 			RequestData.disk_limit_mb
 		);
 
@@ -2318,9 +2130,7 @@ impl AirService for Struct {
 			.AppState
 			.SetResourceLimits(
 				Some(RequestData.memory_limit_mb as u64),
-
 				Some(RequestData.cpu_limit_percent as f64),
-
 				Some(RequestData.disk_limit_mb as u64),
 			)
 			.await;
@@ -2359,9 +2169,7 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get configuration request: section='{}'",
-
 			RequestData.section
 		);
 
@@ -2375,19 +2183,16 @@ impl AirService for Struct {
 			"grpc" => {
 				config_map.insert(
 					"bind_address".to_string(),
-
 					config.gRPC.BindAddress.clone(),
 				);
 
 				config_map.insert(
 					"max_connections".to_string(),
-
 					config.gRPC.MaxConnections.to_string(),
 				);
 
 				config_map.insert(
 					"request_timeout_secs".to_string(),
-
 					config.gRPC.RequestTimeoutSecs.to_string(),
 				);
 			},
@@ -2395,25 +2200,21 @@ impl AirService for Struct {
 			"authentication" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Authentication.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"credentials_path".to_string(),
-
 					"***REDACTED***".to_string(),
 				);
 
 				config_map.insert(
 					"token_expiration_hours".to_string(),
-
 					config.Authentication.TokenExpirationHours.to_string(),
 				);
 
 				config_map.insert(
 					"max_sessions".to_string(),
-
 					config.Authentication.MaxSessions.to_string(),
 				);
 			},
@@ -2421,37 +2222,31 @@ impl AirService for Struct {
 			"updates" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Updates.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"check_interval_hours".to_string(),
-
 					config.Updates.CheckIntervalHours.to_string(),
 				);
 
 				config_map.insert(
 					"update_server_url".to_string(),
-
 					config.Updates.UpdateServerURL.clone(),
 				);
 
 				config_map.insert(
 					"auto_download".to_string(),
-
 					config.Updates.AutoDownload.to_string(),
 				);
 
 				config_map.insert(
 					"auto_install".to_string(),
-
 					config.Updates.AutoInstall.to_string(),
 				);
 
 				config_map.insert(
 					"channel".to_string(),
-
 					config.Updates.Channel.clone(),
 				);
 			},
@@ -2459,31 +2254,26 @@ impl AirService for Struct {
 			"downloader" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Downloader.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_concurrent_downloads".to_string(),
-
 					config.Downloader.MaxConcurrentDownloads.to_string(),
 				);
 
 				config_map.insert(
 					"download_timeout_secs".to_string(),
-
 					config.Downloader.DownloadTimeoutSecs.to_string(),
 				);
 
 				config_map.insert(
 					"max_retries".to_string(),
-
 					config.Downloader.MaxRetries.to_string(),
 				);
 
 				config_map.insert(
 					"cache_directory".to_string(),
-
 					config.Downloader.CacheDirectory.clone(),
 				);
 			},
@@ -2491,37 +2281,31 @@ impl AirService for Struct {
 			"indexing" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Indexing.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Indexing.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"file_types".to_string(),
-
 					config.Indexing.FileTypes.join(","),
 				);
 
 				config_map.insert(
 					"update_interval_minutes".to_string(),
-
 					config.Indexing.UpdateIntervalMinutes.to_string(),
 				);
 
 				config_map.insert(
 					"index_directory".to_string(),
-
 					config.Indexing.IndexDirectory.clone(),
 				);
 
 				config_map.insert(
 					"max_parallel_indexing".to_string(),
-
 					config.Indexing.MaxParallelIndexing.to_string(),
 				);
 			},
@@ -2532,25 +2316,21 @@ impl AirService for Struct {
 
 				config_map.insert(
 					"file_path".to_string(),
-
 					config.Logging.FilePath.clone().unwrap_or_default(),
 				);
 
 				config_map.insert(
 					"console_enabled".to_string(),
-
 					config.Logging.ConsoleEnabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Logging.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"max_files".to_string(),
-
 					config.Logging.MaxFiles.to_string(),
 				);
 			},
@@ -2558,25 +2338,21 @@ impl AirService for Struct {
 			"performance" => {
 				config_map.insert(
 					"memory_limit_mb".to_string(),
-
 					config.Performance.MemoryLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"cpu_limit_percent".to_string(),
-
 					config.Performance.CPULimitPercent.to_string(),
 				);
 
 				config_map.insert(
 					"disk_limit_mb".to_string(),
-
 					config.Performance.DiskLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"background_task_interval_secs".to_string(),
-
 					config.Performance.BackgroundTaskIntervalSecs.to_string(),
 				);
 			},
@@ -2608,32 +2384,22 @@ impl AirService for Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update configuration request: section='{}'",
-
 			RequestData.section
 		);
 
 		// Validate section
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
-
 			"",
 		]
 		.contains(&RequestData.section.as_str())
-
 		{
 			return Ok(Response::new(UpdateConfigurationResponse {
 				error:"Invalid configuration section".to_string(),
@@ -2703,9 +2469,7 @@ impl AirService for Struct {
 
 						dev_log!(
 							"lifecycle",
-
 							"[AirVinegRPCService] Restart refused: {}",
-
 							message
 						);
 
@@ -2770,7 +2534,6 @@ impl AirService for Struct {
 						.AppState
 						.UpdateServiceStatus(
 							Canonical,
-
 							ServiceStatus::Error(Message.clone()),
 						)
 						.await;
@@ -2779,7 +2542,6 @@ impl AirService for Struct {
 						error:Message.clone(),
 						message:format!(
 							"Service '{}' restart failed: {}",
-
 							Canonical, Message
 						),
 						request_id,
@@ -2791,9 +2553,7 @@ impl AirService for Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"[AirVinegRPCService] Restart requested (force={})",
-
 			RequestData.force
 		);
 
@@ -2813,11 +2573,8 @@ impl AirService for Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

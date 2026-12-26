@@ -15,7 +15,6 @@
 ///
 /// Always returns `Ok(())`.
 pub fn Fn() -> Result<()> {
-
 	let _collector = super::Fn();
 
 	dev_log!("metrics", "[Metrics] Global metrics collector initialized");

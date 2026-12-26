@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Spawn a task that prunes stale buckets every `cleanup_interval` and
 	/// return its handle.
 	pub fn StartCleanupTask(&self) -> tokio::task::JoinHandle<()> {

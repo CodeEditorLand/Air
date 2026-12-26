@@ -14,7 +14,6 @@
 /// Plugin discovery result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Discovered plugin id.
 	pub plugin_id:String,
 

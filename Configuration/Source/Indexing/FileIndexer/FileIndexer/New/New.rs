@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service
 	/// `Running`.
@@ -48,7 +47,6 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"indexing",
-
 				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
@@ -56,9 +54,7 @@ impl Struct {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Initialized with index directory: {}",
-
 			index_directory.display()
 		);
 

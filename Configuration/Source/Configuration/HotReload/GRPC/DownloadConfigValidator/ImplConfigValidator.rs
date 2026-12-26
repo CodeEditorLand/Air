@@ -1,5 +1,4 @@
 impl ConfigValidator for DownloadConfigValidator {
-
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Downloader.Enabled {
 			if config.Downloader.CacheDirectory.is_empty() {
@@ -24,7 +23,6 @@ impl ConfigValidator for DownloadConfigValidator {
 			{
 				return Err(AirError::Configuration(format!(
 					"Max concurrent downloads {} is out of range [1, 50]",
-
 					config.Downloader.MaxConcurrentDownloads
 				)));
 			}
@@ -35,7 +33,6 @@ impl ConfigValidator for DownloadConfigValidator {
 			{
 				return Err(AirError::Configuration(format!(
 					"Download timeout {} seconds is out of range [10, 3600]",
-
 					config.Downloader.DownloadTimeoutSecs
 				)));
 			}
@@ -44,7 +41,6 @@ impl ConfigValidator for DownloadConfigValidator {
 			if config.Downloader.MaxRetries > 10 {
 				return Err(AirError::Configuration(format!(
 					"Max retries {} exceeds maximum (10)",
-
 					config.Downloader.MaxRetries
 				)));
 			}
@@ -70,13 +66,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -85,7 +79,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

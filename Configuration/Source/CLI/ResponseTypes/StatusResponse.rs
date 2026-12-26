@@ -14,7 +14,6 @@
 /// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Whether the daemon process is running.
 	pub daemon_running:bool,
 

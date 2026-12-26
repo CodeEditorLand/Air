@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Healthy services as a percentage of all services; `0.0` when none are
 	/// registered.
 	pub fn OverallHealthPercentage(&self) -> f64 {

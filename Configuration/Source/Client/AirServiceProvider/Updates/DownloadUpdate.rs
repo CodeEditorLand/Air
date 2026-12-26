@@ -14,7 +14,6 @@
 //!   verification, and the checksum is not checked locally.
 
 impl AirServiceProvider {
-
 	/// Downloads an update package to `destination_path`. The optional
 	/// `checksum` is forwarded as-is; an empty string skips
 	/// server-side verification.
@@ -35,22 +34,16 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] DownloadUpdate (request_id: {})",
-
 			RequestID
 		);
 
 		self.client
 			.DownloadUpdate(
 				RequestID,
-
 				url,
-
 				destination_path,
-
 				checksum,
-
 				HashMap::new(),
 			)
 			.await

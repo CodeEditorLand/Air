@@ -1,7 +1,6 @@
 /// Create a new empty index with a generated version, current update time
 /// and an empty checksum.
 pub fn Fn() -> FileIndex {
-
 	FileIndex {
 		content_index:HashMap::new(),
 

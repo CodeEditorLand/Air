@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Set one of the known dotted paths on `config`, parsing booleans and
 	/// integers from `value`. `logging.level` is lower-cased.
 	///
@@ -32,7 +31,6 @@ impl Struct {
 					value.parse().map_err(|_| {
 						AirError::Configuration(format!(
 							"Invalid value: {}",
-
 							value
 						))
 					})?;
@@ -43,7 +41,6 @@ impl Struct {
 					value.parse().map_err(|_| {
 						AirError::Configuration(format!(
 							"Invalid value: {}",
-
 							value
 						))
 					})?;
@@ -92,7 +89,6 @@ impl Struct {
 					value.parse().map_err(|_| {
 						AirError::Configuration(format!(
 							"Invalid value: {}",
-
 							value
 						))
 					})?;
@@ -101,7 +97,6 @@ impl Struct {
 			_ => {
 				return Err(AirError::Configuration(format!(
 					"Unknown configuration path: {}",
-
 					path
 				)));
 			},
@@ -121,13 +116,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -136,7 +129,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

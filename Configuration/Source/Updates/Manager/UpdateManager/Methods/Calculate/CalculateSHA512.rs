@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Calculate the SHA-512 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA512(&self, data:&[u8]) -> String {
 		let mut hasher = Sha512::new();
@@ -19,18 +18,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

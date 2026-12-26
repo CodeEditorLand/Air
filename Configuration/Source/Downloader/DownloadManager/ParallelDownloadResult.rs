@@ -1,7 +1,6 @@
 /// Chunked download result; currently unused.
 #[derive(Debug)]
 struct Struct {
-
 	/// Chunks that were downloaded.
 	chunks:Vec<ChunkInfo>,
 
@@ -20,9 +19,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

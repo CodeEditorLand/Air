@@ -6,7 +6,6 @@
 ///
 /// Propagates `UpdateIndexMetadata`, which never fails.
 pub fn Fn(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
-
 	let mut merged_files = 0;
 
 	// Merge files

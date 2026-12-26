@@ -12,7 +12,6 @@
 //! - Section names are forwarded without local validation.
 
 impl AirServiceProvider {
-
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
 	///
@@ -28,11 +27,9 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetConfiguration (request_id: {}, section: \
 			 {})",
 			RequestID,
-
 			section
 		);
 

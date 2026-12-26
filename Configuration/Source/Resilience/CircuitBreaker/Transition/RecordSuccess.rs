@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Record a successful call; resets failures in `Closed` and closes the
 	/// circuit from `HalfOpen` at `SuccessThreshold`.
 	pub async fn RecordSuccess(&self) {
@@ -21,7 +20,6 @@ impl Struct {
 					let _ = self
 						.TransitionState(
 							CircuitState::Closed,
-
 							"Success threshold reached",
 						)
 						.await;

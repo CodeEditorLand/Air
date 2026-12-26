@@ -11,7 +11,6 @@
 /// Panics when called from inside an existing Tokio runtime, because
 /// `Runtime::block_on` cannot start a runtime there.
 pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
-
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());
 
@@ -20,7 +19,6 @@ pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
 	let rt = tokio::runtime::Runtime::new().map_err(|e| {
 		AirError::Configuration(format!(
 			"Failed to create tokio runtime: {}",
-
 			e
 		))
 	})?;
@@ -35,7 +33,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

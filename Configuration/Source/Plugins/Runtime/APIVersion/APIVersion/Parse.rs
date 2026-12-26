@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Parse from `"major.minor.patch"` or `"major.minor.patch.pre"`.
 	///
 	/// # Errors

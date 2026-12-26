@@ -12,7 +12,6 @@
 /// Platform-specific update configuration.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct PlatformConfig {
-
 	/// Operating system name (`windows`, `macos`, `linux` or `unknown`).
 	pub(in crate::Updates) platform:String,
 

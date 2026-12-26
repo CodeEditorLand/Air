@@ -7,7 +7,6 @@ pub mod ImplWrite;
 /// File writer that appends through `LogManager` so the configured rotation
 /// policy (size, time, compression and retention) applies to tracing output.
 pub struct Struct {
-
 	/// Current log file path.
 	Path:PathBuf,
 
@@ -33,7 +32,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

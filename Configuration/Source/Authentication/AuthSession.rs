@@ -54,14 +54,12 @@ pub mod Credentials {
 	}
 
 	use chrono::{DateTime, Utc};
-
 	use serde::{Deserialize, Serialize};
 }
 
 /// An authenticated session record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Identifier of the session.
 	#[serde(rename = "SessionId")]
 	pub SessionID:String,
@@ -87,5 +85,4 @@ pub struct Struct {
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};

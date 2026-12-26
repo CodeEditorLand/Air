@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Map a configured `Updates.Channel` name onto the update channel enum;
 	/// unknown names fall back to `Stable`.
 	pub(crate) fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
@@ -20,18 +19,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

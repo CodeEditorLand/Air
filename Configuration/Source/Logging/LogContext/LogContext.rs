@@ -14,7 +14,6 @@ pub mod WithMetadataMap;
 /// optional user, session and metadata fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Request correlation id (serde key `RequestId`).
 	#[serde(rename = "RequestId")]
 	pub RequestID:String,
@@ -52,7 +51,6 @@ thread_local! {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{Result, Utility::GenerateRequestID, dev_log};

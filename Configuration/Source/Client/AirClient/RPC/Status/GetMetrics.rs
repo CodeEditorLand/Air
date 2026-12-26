@@ -21,7 +21,6 @@
 //!   `"requests"`; any other value yields an empty map.
 
 impl AirClient {
-
 	/// Gets metrics from the Air daemon.
 	///
 	/// `metric_type` of `None` requests all metrics; the daemon recognizes
@@ -40,9 +39,7 @@ impl AirClient {
 	) -> Result<AirMetrics::Struct, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Getting metrics (type: {:?})",
-
 			metric_type.as_deref()
 		);
 
@@ -67,13 +64,11 @@ impl AirClient {
 				Ok(AirMetrics::Struct {
 					average_response_time:A!(Metric(
 						Response.metrics,
-
 						"average_response_time"
 					)),
 
 					cpu_usage_percent:A!(Metric(
 						Response.metrics,
-
 						"cpu_usage_percent"
 					)),
 
@@ -81,13 +76,11 @@ impl AirClient {
 
 					memory_usage_mb:A!(Metric(
 						Response.metrics,
-
 						"memory_usage_mb"
 					)),
 
 					network_usage_mbps:A!(Metric(
 						Response.metrics,
-
 						"network_usage_mbps"
 					)),
 				})
@@ -96,15 +89,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get metrics RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get metrics RPC error: {}",
-
 					Status
 				)))
 			},

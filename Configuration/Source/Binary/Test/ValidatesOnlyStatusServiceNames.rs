@@ -2,7 +2,6 @@
 /// are refused while other commands pass unchanged.
 #[test]
 fn validates_only_status_service_names() {
-
 	assert!(
 		ValidateCommand(&Command::Status {
 			service:Some("grpc".to_string()),

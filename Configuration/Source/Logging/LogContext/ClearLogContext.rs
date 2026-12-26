@@ -1,6 +1,5 @@
 /// Clear the current thread's log context.
 pub fn Fn() {
-
 	Current.with(|Context| {
 		*Context.borrow_mut() = None;
 	});
@@ -9,7 +8,6 @@ pub fn Fn() {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{

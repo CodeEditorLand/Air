@@ -1,5 +1,4 @@
 impl Enum {
-
 	/// Return the higher-precedence change type: `Removed` over `Modified`
 	/// over `Created`.
 	pub fn max(self, other:Self) -> Self {
@@ -18,7 +17,6 @@ impl Enum {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

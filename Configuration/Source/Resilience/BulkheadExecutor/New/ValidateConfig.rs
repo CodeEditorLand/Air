@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate that `max_concurrent`, `max_queue` and `timeout_secs` are all
 	/// greater than zero.
 	///

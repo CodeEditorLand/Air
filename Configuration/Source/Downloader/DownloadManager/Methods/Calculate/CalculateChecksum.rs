@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the SHA-256 hex digest of `FilePath` through the checksum
 	/// verifier.
 	///
@@ -11,7 +10,6 @@ impl Struct {
 		// Defensive: Validate input file exists
 		let Missing = AirError::FileSystem(format!(
 			"File not found for checksum calculation: {}",
-
 			FilePath.display()
 		));
 
@@ -32,9 +30,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

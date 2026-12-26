@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Perform one reload attempt: read and parse the file, validate it,
 	/// compare its hash with the active one, then swap, record the change and
 	/// broadcast the event. Read and parse failures increment `parse_errors`.
@@ -12,11 +11,8 @@ impl Struct {
 		// Load new configuration
 		let content = A!(Take_Ok(
 			fs::read_to_string(&self.config_path).await,
-
 			Content,
-
 			e,
-
 			{
 				let mut stats = self.stats.write().await;
 
@@ -24,7 +20,6 @@ impl Struct {
 
 				return Err(AirError::Configuration(format!(
 					"Failed to read config file: {}",
-
 					e
 				)));
 			}
@@ -38,7 +33,6 @@ impl Struct {
 
 				return Err(AirError::Configuration(format!(
 					"Failed to parse config file: {}",
-
 					e
 				)));
 			}));
@@ -69,7 +63,6 @@ impl Struct {
 				if hash == &new_hash {
 					dev_log!(
 						"config",
-
 						"[HotReload] Configuration unchanged, skipping reload"
 					);
 
@@ -145,13 +138,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -160,7 +151,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

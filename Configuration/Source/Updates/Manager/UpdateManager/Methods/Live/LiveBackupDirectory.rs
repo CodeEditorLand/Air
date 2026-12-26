@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Live cache directory with the `backups` child created.
 	pub(crate) async fn LiveBackupDirectory(&self) -> Result<PathBuf> {
 		let Directory = self.LiveCacheDirectory().await?.join("backups");
@@ -7,9 +6,7 @@ impl Struct {
 		tokio::fs::create_dir_all(&Directory).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create backup directory {}: {}",
-
 				Directory.display(),
-
 				e
 			))
 		})?;
@@ -25,18 +22,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

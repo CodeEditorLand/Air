@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
 	pub fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
 		match Value.to_ascii_lowercase().as_str() {
@@ -10,7 +9,6 @@ impl Struct {
 			_ => {
 				Err(AirError::Configuration(format!(
 					"Invalid boolean value '{}' for '{}'",
-
 					Value, Key
 				)))
 			},
@@ -21,9 +19,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

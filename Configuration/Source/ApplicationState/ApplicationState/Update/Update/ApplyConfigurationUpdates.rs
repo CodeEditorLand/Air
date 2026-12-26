@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
 	/// values are refused with `AirError::Configuration`.
 	pub fn ApplyConfigurationUpdates(
@@ -231,7 +230,6 @@ impl Struct {
 				_ => {
 					return Err(AirError::Configuration(format!(
 						"Unknown configuration section: {}",
-
 						Section
 					)));
 				},
@@ -245,9 +243,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Generate the service file text for the detected platform.
 	///
 	/// # Errors
@@ -45,7 +44,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

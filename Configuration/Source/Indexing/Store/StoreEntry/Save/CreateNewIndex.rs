@@ -1,6 +1,5 @@
 /// Delegate to `CreateState::Build::CreateNewIndex::Fn`.
 pub fn Fn() -> FileIndex {
-
 	use crate::Indexing::State::CreateState::Build::CreateNewIndex::Fn as StateCreateNewIndex;
 
 	StateCreateNewIndex()

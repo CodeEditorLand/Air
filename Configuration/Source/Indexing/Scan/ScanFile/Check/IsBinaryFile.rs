@@ -2,9 +2,7 @@
 /// `application/octet-stream`, `application/zip`, `application/x-tar`,
 /// `application/x-gzip` or `application/x-bzip2`.
 pub fn Fn(metadata:&FileMetadata) -> bool {
-
 	!IsTextFile(metadata)
-
 		|| metadata.mime_type == "application/octet-stream"
 		|| metadata.mime_type == "application/zip"
 		|| metadata.mime_type == "application/x-tar"

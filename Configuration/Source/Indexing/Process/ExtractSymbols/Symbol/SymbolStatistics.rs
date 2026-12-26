@@ -4,7 +4,6 @@ pub mod ImplDisplay;
 /// Total and per-kind counts of a symbol list.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Total number of symbols counted.
 	pub total:usize,
 

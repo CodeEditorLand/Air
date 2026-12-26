@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Shared reference to the underlying client.
 	pub fn Client(&self) -> &Arc<AirClient> { &self.client }
 }

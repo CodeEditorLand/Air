@@ -10,7 +10,6 @@ pub fn Fn<R>(
 	Output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
 ) where
 	R: tokio::io::AsyncRead + Unpin + Send + 'static, {
-
 	tokio::spawn(async move {
 		let mut Lines = BufReader::new(Stream).lines();
 

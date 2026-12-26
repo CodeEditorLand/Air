@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return plugin ids in dependency order (dependencies before dependants)
 	/// via a depth-first walk; optional dependencies are ignored.
 	///
@@ -24,11 +23,8 @@ impl Struct {
 		for plugin_id in &PluginIDs {
 			self.VisitPluginForLoadOrder(
 				plugin_id,
-
 				&mut visited,
-
 				&mut order,
-
 				&self.plugins,
 			)?;
 		}
@@ -40,11 +36,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

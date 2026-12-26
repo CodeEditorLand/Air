@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Remove every credential and log a `ConfigChange` event with the count.
 	///
 	/// # Errors
@@ -61,13 +60,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

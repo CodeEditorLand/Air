@@ -40,7 +40,6 @@ pub mod Deadline;
 
 /// Timeout manager with optional cascading global deadline.
 pub struct Struct {
-
 	/// Optional global deadline.
 	global_deadline:Option<Instant>,
 

@@ -19,16 +19,11 @@ pub fn Fn(
 
 	sensitive_config:Option<SensitiveDataConfig>,
 ) -> Result<()> {
-
 	InitializeLoggerWithRotationAndLevel(
 		json_output,
-
 		log_file_path,
-
 		rotation_config,
-
 		None,
-
 		sensitive_config,
 	)
 }
@@ -45,7 +40,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a context with generated UUID v4 request, trace and span ids,
 	/// empty metadata and no user or session id.
 	pub fn New(Operation:impl Into<String>) -> Self {
@@ -30,7 +29,6 @@ impl Struct {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{

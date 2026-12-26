@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<WatcherEventResult> {
-
 	let mut updated = 0u32;
 
 	let mut removed = 0u32;
@@ -23,9 +22,7 @@ pub async fn Fn(
 			notify::EventKind::Create(notify::event::CreateKind::File) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File created: {}",
-
 					file_path.display()
 				);
 
@@ -35,15 +32,12 @@ pub async fn Fn(
 			},
 
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-
 			| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 				notify::event::RenameMode::Both,
 			)) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File modified: {}",
-
 					file_path.display()
 				);
 
@@ -55,9 +49,7 @@ pub async fn Fn(
 			notify::EventKind::Remove(notify::event::RemoveKind::File) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File removed: {}",
-
 					file_path.display()
 				);
 
@@ -84,7 +76,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

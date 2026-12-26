@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Abort the stored background task handle, if any.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("update", "[UpdateManager] Stopping background tasks");
@@ -17,7 +16,6 @@ impl Struct {
 			None => {
 				dev_log!(
 					"update",
-
 					"[UpdateManager] No background task to stop"
 				);
 			},
@@ -32,18 +30,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

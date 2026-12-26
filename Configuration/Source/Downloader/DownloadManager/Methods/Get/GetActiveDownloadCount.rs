@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count tracked entries whose state is `Downloading`, `Verifying` or
 	/// `Resuming`.
 	pub async fn GetActiveDownloadCount(&self) -> usize {
@@ -8,7 +7,6 @@ impl Struct {
 		let _ = self.ActiveDownloads.scan::<String, ()>(.., |_, s| {
 			if matches!(
 				s.status,
-
 				DownloadState::Downloading
 					| DownloadState::Verifying
 					| DownloadState::Resuming
@@ -34,9 +32,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

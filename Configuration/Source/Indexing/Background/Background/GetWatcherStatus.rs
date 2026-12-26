@@ -1,7 +1,6 @@
 /// Read the running flag, pending debounced change count and corruption
 /// flag.
 pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
-
 	let is_running = context.file_watcher.lock().await.is_some();
 
 	let pending_count = context.debounced_handler.PendingCount().await;

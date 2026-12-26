@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Whether hot-reload is enabled.
 	pub async fn IsEnabled(&self) -> bool {
 		self.enabled.load(Ordering::Acquire)
@@ -16,13 +15,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -31,7 +28,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

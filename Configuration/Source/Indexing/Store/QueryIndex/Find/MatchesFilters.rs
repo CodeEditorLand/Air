@@ -14,7 +14,6 @@ pub fn Fn(
 
 	language_filter:Option<&str>,
 ) -> bool {
-
 	// Check path filter
 	match path_filter {
 		Some(search_path) => {

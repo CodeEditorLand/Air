@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),
@@ -32,18 +31,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

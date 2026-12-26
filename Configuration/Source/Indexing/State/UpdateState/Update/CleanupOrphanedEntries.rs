@@ -5,7 +5,6 @@
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn Fn(index:&mut FileIndex) -> Result<u32> {
-
 	let mut removed_count = 0;
 
 	// Clean up content index entries with no files

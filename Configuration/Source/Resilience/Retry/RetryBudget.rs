@@ -8,7 +8,6 @@ pub mod CanRetry;
 /// calls-per-minute cap from `RetryPolicy::BudgetPerMinute`.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Timestamps of attempts within the last minute.
 	Attempts:Vec<Instant>,
 
@@ -23,9 +22,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::dev_log;

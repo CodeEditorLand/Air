@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Compare two semantic version strings; returns `-1`, `0` or `1`.
 	pub fn CompareVersions(v1:&str, v2:&str) -> i32 {
 		let v1_parts:Vec<u32> =
@@ -33,18 +32,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

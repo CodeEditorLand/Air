@@ -1,7 +1,6 @@
 /// Match `filename` against `pattern`: a `*.ext` pattern checks
 /// `ends_with(ext)`, any other pattern checks equality.
 pub fn Fn(filename:&str, pattern:&str) -> bool {
-
 	if pattern.starts_with("*.") {
 		filename.ends_with(&pattern[2..])
 	} else {
@@ -19,7 +18,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{

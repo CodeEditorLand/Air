@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count files, size, symbols and languages from the current index.
 	///
 	/// # Errors

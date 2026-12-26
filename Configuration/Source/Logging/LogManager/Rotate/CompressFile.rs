@@ -1,11 +1,9 @@
 impl Struct {
-
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	pub fn CompressFile(&self, path:&str) -> crate::Result<()> {
 		let Source = std::fs::File::open(path).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to open rotated log {}: {}",
-
 				path, e
 			))
 		})?;
@@ -16,11 +14,9 @@ impl Struct {
 			std::fs::File::create(&TargetPath).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create compressed log {}: {}",
-
 					TargetPath, e
 				))
 			})?,
-
 			flate2::Compression::default(),
 		);
 
@@ -28,7 +24,6 @@ impl Struct {
 			.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to compress rotated log {}: {}",
-
 					path, e
 				))
 			})?;
@@ -36,7 +31,6 @@ impl Struct {
 		Encoder.finish().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to finish compressed log {}: {}",
-
 				TargetPath, e
 			))
 		})?;
@@ -44,7 +38,6 @@ impl Struct {
 		std::fs::remove_file(path).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to remove rotated log {}: {}",
-
 				path, e
 			))
 		})?;

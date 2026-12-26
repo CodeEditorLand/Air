@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {

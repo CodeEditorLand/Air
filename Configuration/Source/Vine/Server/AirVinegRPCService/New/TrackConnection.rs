@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Reads connection metadata from the request headers, updates
 	/// `ActiveConnections` and registers the connection with `AppState`.
 	///
@@ -39,7 +38,6 @@ impl Struct {
 		// Update connection tracking
 		let _ = self.ActiveConnections.update_or_insert(
 			ConnectionID.clone(),
-
 			ConnectionMetadata {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
@@ -49,7 +47,6 @@ impl Struct {
 				ProtocolVersion,
 				RequestCount:0,
 			},
-
 			|_, ConnectionMetadata, _| {
 				ConnectionMetadata.LastRequestTime =
 					crate::Utility::CurrentTimestamp();
@@ -81,11 +78,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

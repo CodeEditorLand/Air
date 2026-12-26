@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the live downloader cache directory, expanding the configured
 	/// `Downloader.CacheDirectory` and creating it when missing.
 	pub async fn CurrentCacheDirectory(&self) -> Result<PathBuf> {
@@ -12,7 +11,6 @@ impl Struct {
 			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
 				AirError::Configuration(format!(
 					"Failed to create cache directory: {}",
-
 					e
 				))
 			})?;
@@ -33,9 +31,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

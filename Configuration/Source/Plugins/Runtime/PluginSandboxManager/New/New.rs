@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create an empty sandbox registry.
 	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
 }

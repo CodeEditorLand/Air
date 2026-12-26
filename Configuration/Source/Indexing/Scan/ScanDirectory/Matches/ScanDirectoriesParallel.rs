@@ -13,7 +13,6 @@ pub async fn Fn(
 
 	max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
-
 	let semaphore = Arc::new(Semaphore::new(max_parallel));
 
 	let mut all_files = Vec::new();
@@ -44,11 +43,8 @@ pub async fn Fn(
 
 			ScanDirectory(
 				&directory,
-
 				patterns_clone,
-
 				&config_clone,
-
 				max_parallel,
 			)
 			.await
@@ -73,9 +69,7 @@ pub async fn Fn(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
-
 					"error: [ScanDirectory] Parallel scan failed: {}",
-
 					e
 				);
 
@@ -85,9 +79,7 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"error: [ScanDirectory] Parallel task panicked: {}",
-
 					e
 				);
 
@@ -109,7 +101,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{

@@ -15,7 +15,6 @@
 /// Full daemon state snapshot for debug dumps.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// UTC timestamp of the snapshot.
 	pub timestamp:DateTime<Utc>,
 
@@ -38,9 +37,7 @@ pub struct Struct {
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;

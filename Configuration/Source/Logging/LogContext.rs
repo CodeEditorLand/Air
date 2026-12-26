@@ -35,7 +35,6 @@ pub mod ClearLogContext;
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-
 use uuid::Uuid;
 
 use crate::{Result, Utility::GenerateRequestID, dev_log};

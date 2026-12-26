@@ -6,15 +6,12 @@
 /// Returns `AirError::FileSystem` when the file is missing or unreadable, or
 /// `AirError::Serialization` when parsing or checksum verification fails.
 pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
-
 	let index_file = index_directory.join("file_index.json");
 
 	A!(Guard(
 		index_file.exists(),
-
 		AirError::FileSystem(format!(
 			"Index file does not exist: {}",
-
 			index_file.display()
 		))
 	));
@@ -40,7 +37,6 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 	if index.index_checksum != expected_checksum {
 		return Err(AirError::Serialization(format!(
 			"Index checksum mismatch: expected {}, got {}",
-
 			expected_checksum, index.index_checksum
 		)));
 	}

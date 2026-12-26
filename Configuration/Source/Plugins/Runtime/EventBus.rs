@@ -31,9 +31,7 @@ pub mod PluginEventBus;
 use std::sync::Arc;
 
 use async_trait::async_trait;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{Result, dev_log};

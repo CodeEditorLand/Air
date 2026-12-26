@@ -50,7 +50,6 @@ pub mod Get;
 /// event publishing.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Breaker name used in events and errors.
 	Name:String,
 

@@ -6,7 +6,6 @@ pub(crate) async fn Fn(
 
 	ServiceFilter:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let mut Offset = tokio::fs::metadata(FilePath)
 		.await
 		.map(|Metadata| Metadata.len())
@@ -70,5 +69,4 @@ pub(crate) async fn Fn(
 }
 
 use crate::*;
-
 use super::LogLineMatches::Fn as LogLineMatches;

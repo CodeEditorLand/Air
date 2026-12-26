@@ -66,7 +66,6 @@ pub mod Load;
 
 /// Air configuration manager: file, environment and validation lifecycle.
 pub struct Struct {
-
 	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
@@ -87,7 +86,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

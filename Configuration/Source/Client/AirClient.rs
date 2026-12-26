@@ -35,7 +35,6 @@
 /// original form (`http://[::1]:50053`, etc.).
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Underlying tonic gRPC client wrapped in `Arc<Mutex<>>` for shared,
 	/// thread-safe access from multiple call sites.
 	client:Option<Arc<Mutex<AirServiceClient<Channel>>>>,
@@ -57,7 +56,6 @@ pub mod IntoRequestExt;
 use std::sync::Arc;
 
 use tokio::sync::Mutex;
-
 use tonic::transport::Channel;
 
 use crate::Vine::Generated::air::air_service_client::AirServiceClient;

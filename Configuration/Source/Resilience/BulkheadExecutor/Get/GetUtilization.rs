@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return current concurrent requests as a percentage of `max_concurrent`,
 	/// or `0.0` when `max_concurrent` is zero.
 	pub async fn GetUtilization(&self) -> f64 {

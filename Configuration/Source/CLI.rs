@@ -33,5 +33,4 @@ pub mod Parser;
 mod SelfTest;
 
 pub use Model::*;
-
 pub use Parser::*;

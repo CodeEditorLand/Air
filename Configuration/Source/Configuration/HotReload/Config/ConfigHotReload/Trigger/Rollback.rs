@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Re-validate `previous_config`, make it active, record a rollback entry
 	/// with empty changes and broadcast the event. Increments
 	/// `rollback_attempts`.
@@ -71,7 +70,6 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[HotReload] Configuration rolled back successfully"
 		);
 
@@ -89,13 +87,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -104,7 +100,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

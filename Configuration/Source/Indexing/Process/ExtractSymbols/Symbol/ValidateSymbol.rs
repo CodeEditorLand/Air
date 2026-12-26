@@ -1,7 +1,6 @@
 /// Return whether the symbol has a non-empty name and full path and a
 /// positive line number.
 pub fn Fn(symbol:&SymbolInfo) -> bool {
-
 	!symbol.name.is_empty() && symbol.line > 0 && !symbol.full_path.is_empty()
 }
 

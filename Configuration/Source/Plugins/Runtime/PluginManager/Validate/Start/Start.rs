@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Start a plugin: no-op when already `Running`; otherwise set `Starting`,
 	/// await `OnStart` under `StartupTimeout`, and set `Running` with
 	/// `StartedAt` on success or `Error` with the message on failure.
@@ -14,9 +13,7 @@ impl Struct {
 			.read(PluginID, |_, registry| {
 				(
 					registry.state,
-
 					registry.sandbox.enabled,
-
 					registry.plugin.clone(),
 				)
 			})
@@ -27,9 +24,7 @@ impl Struct {
 		if CurrentState == PluginState::Running {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Plugin {} already running",
-
 				PluginID
 			);
 
@@ -44,7 +39,6 @@ impl Struct {
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Starting plugin {} with advisory sandbox \
 				 config (no OS-level isolation is applied)",
 				PluginID
@@ -64,9 +58,7 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin started: {}",
-
 					PluginID
 				);
 
@@ -82,11 +74,8 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin start failed: {}: {}",
-
 					PluginID,
-
 					e
 				);
 
@@ -99,22 +88,18 @@ impl Struct {
 
 					registry.error = Some(format!(
 						"Startup timeout after {:?}",
-
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin start timeout: {}",
-
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} startup timeout",
-
 					PluginID
 				)))
 			},
@@ -125,11 +110,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

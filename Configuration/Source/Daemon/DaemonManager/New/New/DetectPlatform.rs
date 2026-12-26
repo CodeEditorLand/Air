@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Map `cfg!(target_os)` onto the `Platform` variants.
 	pub fn DetectPlatform() -> Platform {
 		if cfg!(target_os = "linux") {
@@ -25,7 +24,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -8,7 +8,6 @@ pub(crate) fn Fn(
 
 	errors:&mut Vec<String>,
 ) {
-
 	let Some(Object) = schema.as_object() else {
 		return;
 	};
@@ -36,9 +35,7 @@ pub(crate) fn Fn(
 		if !Allowed.iter().any(|Each| Each == instance) {
 			errors.push(format!(
 				"{}: value is not one of {}",
-
 				path,
-
 				JSONValue::Array(Allowed.clone())
 			));
 		}
@@ -51,7 +48,6 @@ pub(crate) fn Fn(
 					if !Re.is_match(Text) {
 						errors.push(format!(
 							"{}: '{}' does not match pattern {}",
-
 							path, Text, Pattern
 						));
 					}
@@ -60,7 +56,6 @@ pub(crate) fn Fn(
 				Err(e) => {
 					errors.push(format!(
 						"{}: invalid schema pattern {}: {}",
-
 						path, Pattern, e
 					));
 				},
@@ -73,7 +68,6 @@ pub(crate) fn Fn(
 			if Number < Minimum {
 				errors.push(format!(
 					"{}: {} is below minimum {}",
-
 					path, Number, Minimum
 				));
 			}
@@ -85,7 +79,6 @@ pub(crate) fn Fn(
 			if Number > Maximum {
 				errors.push(format!(
 					"{}: {} is above maximum {}",
-
 					path, Number, Maximum
 				));
 			}
@@ -94,18 +87,15 @@ pub(crate) fn Fn(
 
 	if let Some("hostname-port") =
 		Object.get("format").and_then(JSONValue::as_str)
-
 	{
 		if let Some(Text) = instance.as_str() {
 			if !Text
 				.rsplit_once(':')
 				.map(|(Host, Port)| {
 					!Host.is_empty()
-
 						&& Port.parse::<u16>().map(|P| P > 0).unwrap_or(false)
 				})
 				.unwrap_or(false)
-
 			{
 				errors.push(format!("{}: '{}' is not a host:port", path, Text));
 			}
@@ -113,14 +103,12 @@ pub(crate) fn Fn(
 	}
 
 	if let Some(Required) = Object.get("required").and_then(JSONValue::as_array)
-
 	{
 		if let Some(Map) = instance.as_object() {
 			for Name in Required.iter().filter_map(JSONValue::as_str) {
 				if !Map.contains_key(Name) {
 					errors.push(format!(
 						"{}: missing required property '{}'",
-
 						path, Name
 					));
 				}
@@ -130,7 +118,6 @@ pub(crate) fn Fn(
 
 	if let (Some(Properties), Some(Map)) = (
 		Object.get("properties").and_then(JSONValue::as_object),
-
 		instance.as_object(),
 	) {
 		for (Name, Sub) in Properties {
@@ -142,7 +129,6 @@ pub(crate) fn Fn(
 
 	if let (Some(Items), Some(Array)) =
 		(Object.get("items"), instance.as_array())
-
 	{
 		for (Index, Value) in Array.iter().enumerate() {
 			Fn(Items, Value, format!("{}[{}]", path, Index), errors);

@@ -22,12 +22,9 @@ pub fn Fn(
 
 	sensitive_config:Option<SensitiveDataConfig>,
 ) -> Result<()> {
-
 	let mut logger = ContextLogger::WithRotation(
 		json_output,
-
 		log_file_path,
-
 		rotation_config,
 	)?;
 
@@ -60,7 +57,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

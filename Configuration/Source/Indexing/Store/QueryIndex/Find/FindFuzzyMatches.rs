@@ -9,7 +9,6 @@ pub fn Fn(
 
 	max_distance:usize,
 ) -> Vec<SearchMatch> {
-
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -24,7 +23,6 @@ pub fn Fn(
 				// Check if the match is within the MaxDistance threshold
 				let distance = CalculateLevenshteinDistance(
 					&line_to_search[pos..pos.saturating_add(query.len())],
-
 					query,
 				);
 

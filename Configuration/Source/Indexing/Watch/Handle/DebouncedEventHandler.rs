@@ -19,7 +19,6 @@ pub mod ImplDefault;
 /// Per-path change coalescer that prevents rapid successive changes from
 /// causing excessive re-indexing.
 pub struct Struct {
-
 	/// Pending changes keyed by path.
 	pending_changes:std::sync::Mutex<BBTreeMap<PathBuf, FileChangeInfo>>,
 }
@@ -27,7 +26,6 @@ pub struct Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

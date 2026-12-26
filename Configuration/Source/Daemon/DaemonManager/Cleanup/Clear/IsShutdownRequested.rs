@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Read the shutdown-requested flag.
 	pub async fn IsShutdownRequested(&self) -> bool {
 		self.ShutdownRequested.load(Ordering::Acquire)
@@ -17,7 +16,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

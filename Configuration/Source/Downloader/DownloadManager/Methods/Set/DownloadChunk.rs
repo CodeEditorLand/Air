@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout),
 	/// require `206 Partial Content`, and write the bytes to
 	/// `chunk.temp_path`.
@@ -20,13 +19,9 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Downloading chunk {} (bytes {}-{})",
-
 			chunk_index,
-
 			chunk.start,
-
 			chunk.end
 		);
 
@@ -36,7 +31,6 @@ impl Struct {
 			.get(url)
 			.header(
 				reqwest::header::RANGE,
-
 				format!("bytes={}-{}", chunk.start, chunk.end),
 			)
 			.timeout(Duration::from_secs(300))
@@ -45,7 +39,6 @@ impl Struct {
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to start chunk download: {}",
-
 					e
 				))
 			})?;
@@ -53,7 +46,6 @@ impl Struct {
 		if response.status() != reqwest::StatusCode::PARTIAL_CONTENT {
 			return Err(AirError::Network(format!(
 				"Chunk download failed with status: {}",
-
 				response.status()
 			)));
 		}
@@ -69,11 +61,8 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Chunk {} downloaded: {} bytes",
-
 			chunk_index,
-
 			bytes.len()
 		);
 
@@ -92,9 +81,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

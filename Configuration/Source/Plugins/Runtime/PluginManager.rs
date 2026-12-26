@@ -84,7 +84,6 @@ pub mod Get;
 /// Main plugin manager: registry, lifecycle transitions, validation and
 /// message routing.
 pub struct Struct {
-
 	/// Registered plugins keyed by plugin id.
 	plugins:Arc<BBTreeMap<String, PluginRegistry>>,
 
@@ -107,11 +106,8 @@ pub struct Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

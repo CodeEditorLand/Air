@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check the logging section: `Level` in `trace|debug|info|warn|error`, a
 	/// non-empty `FilePath` that passes `ValidatePath`, `MaxFileSizeMb` in
 	/// `[1, 1000]` and `MaxFiles` in `[1, 50]`.
@@ -17,12 +16,9 @@ impl Struct {
 
 		A!(Guard(
 			ValidLevels.contains(&logging.Level.as_str()),
-
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
-
 				logging.Level,
-
 				ValidLevels.join(", ")
 			))
 		));
@@ -42,7 +38,6 @@ impl Struct {
 		if logging.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB is below minimum (1 MB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -50,7 +45,6 @@ impl Struct {
 		if logging.MaxFileSizeMb > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB exceeds maximum (1000 MB = 1 GB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -59,7 +53,6 @@ impl Struct {
 		if logging.MaxFiles < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} is below minimum (1)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -67,7 +60,6 @@ impl Struct {
 		if logging.MaxFiles > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} exceeds maximum (50)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -83,7 +75,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

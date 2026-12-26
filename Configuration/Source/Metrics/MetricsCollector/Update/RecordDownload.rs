@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Increment `downloads_total`, add `Bytes` to `downloads_bytes_total`,
 	/// and increment `downloads_completed` or `downloads_failed`.
 	pub fn RecordDownload(&self, Success:bool, Bytes:u64) {

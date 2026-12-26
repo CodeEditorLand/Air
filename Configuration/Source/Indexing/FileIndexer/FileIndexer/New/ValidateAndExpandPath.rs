@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Expand `path` and reject any result containing `..`.
 	///
 	/// # Errors

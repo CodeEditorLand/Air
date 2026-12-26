@@ -15,7 +15,6 @@
 /// Update status with comprehensive state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Last time updates were checked.
 	pub last_check:Option<chrono::DateTime<chrono::Utc>>,
 

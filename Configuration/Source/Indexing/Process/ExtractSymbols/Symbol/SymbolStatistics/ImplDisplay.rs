@@ -1,5 +1,4 @@
 impl std::fmt::Display for Struct {
-
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "Total symbols: {}", self.total)?;
 

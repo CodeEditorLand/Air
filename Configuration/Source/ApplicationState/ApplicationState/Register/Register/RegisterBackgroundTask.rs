@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Register background task with tracking
 	pub async fn RegisterBackgroundTask(
 		&self,
@@ -12,9 +11,7 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Background task registered. Total tasks: {}",
-
 			BackgroundTask.len()
 		);
 
@@ -25,9 +22,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

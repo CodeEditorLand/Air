@@ -1,6 +1,5 @@
 /// Log the background-task stop and drop the stored watcher.
 pub async fn Fn(context:&BackgroundIndexerContext) {
-
 	StopBackgroundTasks(context).await;
 
 	StopFileWatcher(context).await;

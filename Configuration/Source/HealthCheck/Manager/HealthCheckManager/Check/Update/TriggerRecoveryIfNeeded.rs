@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Read the service's failure count and last response time; start
 	/// `PerformRecoveryAction` when the count reaches
 	/// `ConsecutiveFailuresThreshold`, and `HandleResponseTimeRecovery` when
@@ -13,7 +12,6 @@ impl Struct {
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
 				(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)
 			})
-
 		else {
 			return;
 		};
@@ -22,11 +20,9 @@ impl Struct {
 		if FailureCount >= self.config.ConsecutiveFailuresThreshold {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [HealthCheck] Service {} has {} consecutive failures, \
 				 triggering recovery",
 				ServiceName,
-
 				FailureCount
 			);
 
@@ -39,13 +35,10 @@ impl Struct {
 				if ResponseTime > self.config.ResponseTimeThresholdMs {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [HealthCheck] Service {} response time {}ms \
 						 exceeds threshold {}ms",
 						ServiceName,
-
 						ResponseTime,
-
 						self.config.ResponseTimeThresholdMs
 					);
 
@@ -62,7 +55,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

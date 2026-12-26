@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Consume one token from the client bucket and return whether it was
 	/// available; inserts a full bucket when the client is unseen, then
 	/// consumes one token from it.
@@ -14,9 +13,7 @@ impl Struct {
 
 		let Inserted = self.client_buckets.update_or_insert(
 			client_id.to_string(),
-
 			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
-
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
@@ -25,13 +22,10 @@ impl Struct {
 		if matches!(Inserted, Ok(None)) {
 			let _ = self.client_buckets.update_or_insert(
 				client_id.to_string(),
-
 				TokenBucket::new(
 					self.config.burst_capacity as f64,
-
 					refill_rate,
 				),
-
 				|_, Bucket, _| {
 					Allowed = Bucket.TryConsume(1.0);
 				},

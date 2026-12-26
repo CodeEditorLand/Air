@@ -32,7 +32,6 @@ pub mod Get;
 /// Bulkhead semaphore for resource isolation with metrics.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Bulkhead name used in logs and statistics.
 	name:String,
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.
 	pub fn ConstantTimeCompare(&self, a:&str, b:&str) -> bool {
@@ -14,7 +13,6 @@ impl Struct {
 use std::path::Path;
 
 use sha2::{Digest, Sha256};
-
 use subtle::ConstantTimeEq;
 
 use crate::{AirError, Result, Security::ChecksumVerifier::Struct};

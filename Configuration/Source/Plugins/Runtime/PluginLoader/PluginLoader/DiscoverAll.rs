@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Call `DiscoverInPath` for each configured path and collect the
 	/// results; a failing path is logged and skipped.
 	///
@@ -16,11 +15,9 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginLoader] Failed to discover plugins in \
 						 {}: {}",
 						path,
-
 						e
 					);
 				},

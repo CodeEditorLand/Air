@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check the downloader section: when enabled, a non-empty cache directory
 	/// that passes `ValidatePath`; `MaxConcurrentDownloads` in `[1, 50]`,
 	/// `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10.
@@ -29,7 +28,6 @@ impl Struct {
 		if downloader.MaxConcurrentDownloads < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} is below minimum (1)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -37,7 +35,6 @@ impl Struct {
 		if downloader.MaxConcurrentDownloads > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} exceeds maximum (50)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -46,7 +43,6 @@ impl Struct {
 		if downloader.DownloadTimeoutSecs < 10 {
 			return Err(AirError::Configuration(format!(
 				"Download timeout {} seconds is below minimum (10 seconds)",
-
 				downloader.DownloadTimeoutSecs
 			)));
 		}
@@ -63,7 +59,6 @@ impl Struct {
 		if downloader.MaxRetries > 10 {
 			return Err(AirError::Configuration(format!(
 				"Max retries {} exceeds maximum (10)",
-
 				downloader.MaxRetries
 			)));
 		}
@@ -79,7 +74,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

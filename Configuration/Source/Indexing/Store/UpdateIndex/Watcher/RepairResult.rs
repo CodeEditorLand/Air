@@ -1,7 +1,6 @@
 /// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// One when consistency validation reported an error, else zero.
 	pub repaired_files:u32,
 
@@ -15,7 +14,6 @@ pub struct Struct {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

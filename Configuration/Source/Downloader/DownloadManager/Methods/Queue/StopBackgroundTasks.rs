@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Cancel every `Downloading` download, abort the background loop started
 	/// by `StartBackgroundTasks` and mark the `downloader` service `Stopped`.
 	pub async fn StopBackgroundTasks(&self) {
@@ -36,7 +35,6 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
-
 				crate::ApplicationState::ServiceStatus::Enum::Stopped,
 			)
 			.await;
@@ -54,9 +52,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

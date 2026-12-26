@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Probe the gRPC service by connecting to its configured bind address.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckgRPCService(
 		&self,
@@ -9,7 +8,6 @@ impl Struct {
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
-
 				Some("gRPC service state unavailable".to_string()),
 			);
 		};
@@ -19,7 +17,6 @@ impl Struct {
 		{
 			return (
 				HealthStatus::Unhealthy,
-
 				Some(format!("gRPC service error: {}", e)),
 			);
 		}
@@ -28,7 +25,6 @@ impl Struct {
 
 		match tokio::time::timeout(
 			std::time::Duration::from_secs(2),
-
 			tokio::net::TcpStream::connect(&BindAddress),
 		)
 		.await
@@ -42,10 +38,8 @@ impl Struct {
 			Ok(Err(e)) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"gRPC bind address {} is unreachable: {}",
-
 						BindAddress, e
 					)),
 				)
@@ -54,10 +48,8 @@ impl Struct {
 			Err(_) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"gRPC bind address {} timed out",
-
 						BindAddress
 					)),
 				)
@@ -69,7 +61,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

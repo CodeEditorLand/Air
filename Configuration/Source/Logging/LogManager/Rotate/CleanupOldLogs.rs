@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names
 	/// start with `LogFilePrefix` and remove the rest; `.gz` files produced by
 	/// compression count as rotated logs too. Returns `Ok(())` when the
@@ -27,7 +26,6 @@ impl Struct {
 
 				(self.Config.LogFilePrefix.is_empty()
 					|| Name.starts_with(self.Config.LogFilePrefix.as_str()))
-
 					&& e.path()
 						.extension()
 						.and_then(|s| s.to_str())

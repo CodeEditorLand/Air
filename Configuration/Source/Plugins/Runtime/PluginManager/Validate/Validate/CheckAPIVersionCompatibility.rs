@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refuse a plugin whose declared API version is not compatible with the
 	/// host API version.
 	///
@@ -22,7 +21,6 @@ impl Struct {
 			.capabilities
 			.iter()
 			.find_map(|Capability| Capability.strip_prefix("api:"))
-
 		{
 			Some(Version) => {
 				APIVersion::parse(Version).map_err(|e| {
@@ -46,17 +44,11 @@ impl Struct {
 				"Plugin {} targets API version {}.{}.{}, incompatible with \
 				 host API {}.{}.{}",
 				Metadata.id,
-
 				PluginAPI.major,
-
 				PluginAPI.minor,
-
 				PluginAPI.patch,
-
 				Current.major,
-
 				Current.minor,
-
 				Current.patch
 			)));
 		}
@@ -68,11 +60,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

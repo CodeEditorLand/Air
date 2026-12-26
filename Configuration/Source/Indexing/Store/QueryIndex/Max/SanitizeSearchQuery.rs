@@ -5,7 +5,6 @@
 /// Returns `AirError::Validation` when the sanitized query is longer than
 /// 1000 bytes.
 pub fn Fn(query:&str) -> Result<String> {
-
 	// Remove null bytes and control characters
 	let sanitized:String =
 		query.chars().filter(|c| *c != '\0' && !c.is_control()).collect();

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Load a plugin: no-op unless the state is `Unloaded`; otherwise await
 	/// `OnLoad` under `StartupTimeout` and set `Loaded` with `LoadedAt`, or
 	/// `Error` with the message on failure.
@@ -21,9 +20,7 @@ impl Struct {
 		if CurrentState != PluginState::Unloaded {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Plugin {} already loaded",
-
 				plugin_id
 			);
 
@@ -42,9 +39,7 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin loaded: {}",
-
 					plugin_id
 				);
 
@@ -60,11 +55,8 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin load failed: {}: {}",
-
 					plugin_id,
-
 					e
 				);
 
@@ -77,22 +69,18 @@ impl Struct {
 
 					registry.error = Some(format!(
 						"Load timeout after {:?}",
-
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin load timeout: {}",
-
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} load timeout",
-
 					plugin_id
 				)))
 			},
@@ -103,11 +91,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

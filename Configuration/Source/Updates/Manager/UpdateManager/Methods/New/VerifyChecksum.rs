@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Verify a file's SHA-256 checksum, case-insensitively against
 	/// `<expected_checksum>`.
 	///
@@ -17,7 +16,6 @@ impl Struct {
 		let content = tokio::fs::read(file_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file for checksum: {}",
-
 				e
 			))
 		})?;
@@ -27,11 +25,9 @@ impl Struct {
 		if actual_checksum.to_lowercase() != expected_checksum.to_lowercase() {
 			dev_log!(
 				"update",
-
 				"error: [UpdateManager] Checksum verification failed: \
 				 expected {}, got {}",
 				expected_checksum,
-
 				actual_checksum
 			);
 
@@ -42,9 +38,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Checksum verified: {}",
-
 			actual_checksum
 		);
 
@@ -59,18 +53,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

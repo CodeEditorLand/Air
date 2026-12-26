@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Install the service file for the detected platform: writes
 	/// `/etc/systemd/system/<ServiceName>.service` or
 	/// `/Library/LaunchDaemons/<ServiceName>.plist` (or the Windows XML).
@@ -50,7 +49,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Calculate the SHA-256 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA256(&self, data:&[u8]) -> String {
 		// sha2 0.11 dropped `LowerHex` on digest outputs (moved to
@@ -20,18 +19,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

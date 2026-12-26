@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Register a new request in `Pending` state after validating its IDs.
 	///
 	/// # Errors
@@ -29,14 +28,12 @@ impl Struct {
 		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
-
 				RequestID
 			)));
 		}
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
-
 			RequestStatus {
 				Progress:None,
 				RequestID:RequestID.clone(),
@@ -55,9 +52,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

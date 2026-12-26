@@ -1,7 +1,6 @@
 /// Estimate the index's in-memory size from key lengths and struct sizes,
 /// ignoring heap contents and map overhead.
 pub fn Fn(index:&FileIndex) -> usize {
-
 	let mut size = 0;
 
 	// File metadata

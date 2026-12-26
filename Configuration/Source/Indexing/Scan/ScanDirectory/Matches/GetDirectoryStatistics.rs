@@ -10,13 +10,11 @@ pub async fn Fn(
 
 	max_depth:Option<usize>,
 ) -> Result<DirectoryStatistics> {
-
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	A!(Guard(
 		directory_path.exists() && directory_path.is_dir(),
-
 		AirError::FileSystem(format!("Invalid directory: {}", path))
 	));
 
@@ -60,7 +58,6 @@ pub async fn Fn(
 					Ok(metadata) => {
 						TotalSize.fetch_add(
 							metadata.len(),
-
 							std::sync::atomic::Ordering::Relaxed,
 						);
 					},
@@ -77,7 +74,6 @@ pub async fn Fn(
 					.path()
 					.components()
 					.any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-
 			{
 				HiddenCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 			}
@@ -109,7 +105,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{

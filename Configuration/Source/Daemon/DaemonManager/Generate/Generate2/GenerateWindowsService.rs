@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build a winsvc-compatible XML service configuration for
 	/// `ServiceName`. It is a file only: no service is registered with the
 	/// Service Control Manager.
@@ -12,13 +11,9 @@ impl Struct {
 		// Generate winsvc-compatible XML configuration
 		let ServiceContent = format!(
 			include_str!("../../WindowsService.xml"),
-
 			&self.PlatformInfo.ServiceName,
-
 			"Air Daemon Service",
-
 			"Background service for Land code editor",
-
 			std::env::current_exe()
 				.map(|p| p.display().to_string())
 				.unwrap_or_else(|_| {
@@ -41,7 +36,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a timestamped backup of the executable, config directories and
 	/// data directories, and return its rollback record.
 	///
@@ -23,9 +22,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Creating backup: {}",
-
 			backup_dir_name
 		);
 
@@ -33,7 +30,6 @@ impl Struct {
 		tokio::fs::create_dir_all(&backup_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create backup directory: {}",
-
 				e
 			))
 		})?;
@@ -42,7 +38,6 @@ impl Struct {
 		let exe_path = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get executable path: {}",
-
 				e
 			))
 		})?;
@@ -58,7 +53,6 @@ impl Struct {
 		// Configuration files
 		let config_dirs = vec![
 			A!(dirs::config_dir() |> Default).join("FIDDEE"),
-
 			A!(dirs::home_dir() |> Default).join(".config/land"),
 		];
 
@@ -70,7 +64,6 @@ impl Struct {
 					|e| {
 						AirError::FileSystem(format!(
 							"Failed to create backup config directory: {}",
-
 							e
 						))
 					},
@@ -81,9 +74,7 @@ impl Struct {
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Backed up config directory: {:?}",
-
 					config_dir
 				);
 			}
@@ -92,7 +83,6 @@ impl Struct {
 		// Data directories
 		let data_dirs = vec![
 			A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-
 			A!(dirs::home_dir() |> Default).join(".local/share/land"),
 		];
 
@@ -103,7 +93,6 @@ impl Struct {
 				tokio::fs::create_dir_all(&backup_data).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to create backup data directory: {}",
-
 						e
 					))
 				})?;
@@ -112,9 +101,7 @@ impl Struct {
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Backed up data directory: {:?}",
-
 					data_dir
 				);
 			}
@@ -125,9 +112,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Backup created at: {:?}",
-
 			backup_path
 		);
 
@@ -147,18 +132,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create an orchestrator with empty maps and a `RetryManager` for
 	/// `retry_policy`.
 	pub fn new(retry_policy:RetryPolicy) -> Self {

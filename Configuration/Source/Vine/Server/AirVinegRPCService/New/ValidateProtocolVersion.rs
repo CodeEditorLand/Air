@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Checks a client protocol version against `crate::ProtocolVersion`; a
 	/// newer version returns `Status::failed_precondition`, an older version
 	/// only logs a warning.
@@ -16,9 +15,7 @@ impl Struct {
 		if ClientVersion > crate::ProtocolVersion {
 			return Err(Status::failed_precondition(format!(
 				"Client protocol version {} is newer than server version {}",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			)));
 		}
@@ -26,11 +23,8 @@ impl Struct {
 		if ClientVersion < crate::ProtocolVersion {
 			dev_log!(
 				"grpc",
-
 				"warn: Client using older protocol version {} (server: {})",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			);
 		}
@@ -42,11 +36,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

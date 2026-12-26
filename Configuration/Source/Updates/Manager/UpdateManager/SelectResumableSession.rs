@@ -3,7 +3,6 @@
 pub fn Fn<'a, I>(sessions:I, download_url:&str) -> Option<&'a DownloadSession>
 where
 	I: IntoIterator<Item = &'a DownloadSession>, {
-
 	sessions.into_iter().find(|session| {
 		!session.complete
 			&& !session.cancelled
@@ -18,18 +17,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Run the probe for `ServiceName` under a 10 s timeout, update the
 	/// service status, append a history record, trigger recovery when
 	/// `EnableAutoRecovery` is on and log critical alerts.
@@ -29,15 +28,12 @@ impl Struct {
 					_ => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [HealthCheck] Unknown service: {}",
-
 							ServiceName
 						);
 
 						return (
 							HealthStatus::Unhealthy,
-
 							Some(format!("Unknown service: {}", ServiceName)),
 						);
 					},
@@ -47,18 +43,14 @@ impl Struct {
 			.map_err(|_| {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Timeout checking service: {}",
-
 					ServiceName
 				);
 
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"Health check timeout for service: {}",
-
 						ServiceName
 					)),
 				)
@@ -69,11 +61,8 @@ impl Struct {
 		// Update service health
 		self.UpdateServiceHealth(
 			ServiceName,
-
 			status.clone(),
-
 			&ErrorMessage,
-
 			ResponseTime,
 		)
 		.await?;
@@ -81,11 +70,8 @@ impl Struct {
 		// Record health check
 		self.RecordHealthCheck(
 			ServiceName,
-
 			status.clone(),
-
 			ResponseTime,
-
 			&ErrorMessage,
 		)
 		.await;
@@ -105,7 +91,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

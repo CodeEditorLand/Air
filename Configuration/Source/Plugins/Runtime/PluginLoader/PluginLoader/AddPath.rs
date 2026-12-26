@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Append `path` to the discovery paths.
 	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
 }

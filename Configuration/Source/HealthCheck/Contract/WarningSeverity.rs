@@ -15,7 +15,6 @@
 /// Severity level of one health warning.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
-
 	/// Minor pressure that needs no immediate action.
 	Low,
 

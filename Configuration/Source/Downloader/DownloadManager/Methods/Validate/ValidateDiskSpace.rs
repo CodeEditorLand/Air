@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check that the mount point holding `destination` has at least
 	/// `RequiredBytes` free; a failed stat call is logged and treated as
 	/// sufficient. On platforms other than Unix and Windows the check is
@@ -27,7 +26,6 @@ impl Struct {
 				.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get current directory: {}",
-
 						e
 					))
 				})?
@@ -40,13 +38,10 @@ impl Struct {
 		// Platform-specific free-space check follows.
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Validating disk space for URL {} (requires {} \
 			 bytes) on mount point: {}",
 			url,
-
 			RequiredBytes,
-
 			MountPoint.display()
 		);
 
@@ -57,11 +52,9 @@ impl Struct {
 					if AvailableBytes < RequiredBytes {
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Insufficient disk space: \
 							 {} bytes available, {} bytes required",
 							AvailableBytes,
-
 							RequiredBytes
 						);
 
@@ -74,13 +67,10 @@ impl Struct {
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Sufficient disk space: {} bytes \
 						 available, {} bytes required (total: {})",
 						AvailableBytes,
-
 						RequiredBytes,
-
 						TotalBytes
 					);
 				},
@@ -88,7 +78,6 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"update",
-
 						"warn: [DownloadManager] Failed to check disk space: \
 						 {}, proceeding anyway",
 						e
@@ -104,11 +93,9 @@ impl Struct {
 					if AvailableBytes < RequiredBytes {
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Insufficient disk space: \
 							 {} bytes available, {} bytes required",
 							AvailableBytes,
-
 							RequiredBytes
 						);
 
@@ -121,11 +108,9 @@ impl Struct {
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Sufficient disk space: {} bytes \
 						 available, {} bytes required",
 						AvailableBytes,
-
 						RequiredBytes
 					);
 				},
@@ -133,7 +118,6 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"update",
-
 						"warn: [DownloadManager] Failed to check disk space: \
 						 {}, proceeding anyway",
 						e
@@ -146,7 +130,6 @@ impl Struct {
 		{
 			dev_log!(
 				"update",
-
 				"warn: [DownloadManager] Disk space validation not available \
 				 on this platform"
 			);
@@ -167,9 +150,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

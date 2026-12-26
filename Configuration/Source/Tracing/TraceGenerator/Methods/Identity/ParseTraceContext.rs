@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Parse a W3C `traceparent` value from a trace context header.
 	///
 	/// # Errors
@@ -31,11 +30,8 @@ impl Struct {
 					if trace_parent.len() != 4
 						|| trace_parent[0] != "00"
 						|| !IsValidID(trace_parent[1], 32)
-
 						|| !IsValidID(trace_parent[2], 16)
-
 						|| !IsHexID(trace_parent[3], 2)
-
 					{
 						return Err(AirError::Internal(
 							"Invalid trace context header".to_string(),
@@ -74,5 +70,4 @@ use crate::{
 		TraceGenerator::Struct,
 	},
 };
-
 use super::{IsHexID::Fn as IsHexID, IsValidID::Fn as IsValidID};

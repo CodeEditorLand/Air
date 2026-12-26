@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate `message`, require the sender and a `Running` target to be
 	/// registered, consult `CheckInterPluginPermission`, and await the
 	/// target's `Message` under `OperationTimeout`.
@@ -22,16 +21,13 @@ impl Struct {
 			.read(&message.to, |_, registry| {
 				(
 					registry.state,
-
 					registry.plugin.clone(),
-
 					registry.plugin.metadata().clone(),
 				)
 			})
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Target plugin not found: {}",
-
 					message.to
 				))
 			})?;
@@ -39,7 +35,6 @@ impl Struct {
 		if TargetState != PluginState::Running {
 			return Err(AirError::Plugin(format!(
 				"Target plugin not running: {} (state: {:?})",
-
 				message.to, TargetState
 			)));
 		}
@@ -53,21 +48,17 @@ impl Struct {
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Sender plugin not found: {}",
-
 					message.from
 				))
 			})?;
 
 		if !self.CheckInterPluginPermission(
 			&SenderMetadata,
-
 			&TargetMetadata,
-
 			&message,
 		) {
 			return Err(AirError::Plugin(format!(
 				"Permission denied: {} cannot send to {}",
-
 				message.from, message.to
 			)));
 		}
@@ -75,7 +66,6 @@ impl Struct {
 		// Send message with timeout
 		let SendResult = tokio::time::timeout(
 			self.OperationTimeout,
-
 			plugin.Message(&message.from, &message),
 		)
 		.await;
@@ -83,7 +73,6 @@ impl Struct {
 		SendResult.map_err(|_| {
 			AirError::Plugin(format!(
 				"Message send timeout: {} -> {}",
-
 				message.from, message.to
 			))
 		})?
@@ -93,11 +82,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

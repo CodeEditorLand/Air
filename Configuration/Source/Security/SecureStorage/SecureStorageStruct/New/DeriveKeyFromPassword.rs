@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Derive a 32-byte key and 16-byte salt from `password` with
 	/// PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a
 	/// provided salt is truncated or zero-padded to 16 bytes.
@@ -33,7 +32,6 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-
 			std::num::NonZeroU32::new(
 				{
 					let Eliminated:u32 = 100_000;
@@ -43,11 +41,8 @@ impl Struct {
 				.max(1),
 			)
 			.unwrap_or(std::num::NonZeroU32::MIN),
-
 			&key_salt,
-
 			password.as_bytes(),
-
 			&mut key,
 		);
 
@@ -65,13 +60,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

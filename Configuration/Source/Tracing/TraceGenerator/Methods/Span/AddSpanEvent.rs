@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add an event to a span.
 	///
 	/// # Errors

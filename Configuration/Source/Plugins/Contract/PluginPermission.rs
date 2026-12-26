@@ -15,7 +15,6 @@
 /// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub enum Enum {
-
 	/// Filesystem access with `read`, `write` flags and an allowed `paths`
 	/// list.
 	Filesystem { read:bool, write:bool, paths:Vec<String> },

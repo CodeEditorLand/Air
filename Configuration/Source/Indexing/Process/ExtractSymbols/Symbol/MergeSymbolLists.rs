@@ -1,7 +1,6 @@
 /// Concatenate symbol lists and keep the first symbol for each
 /// `(name, line)` pair.
 pub fn Fn(symbol_lists:Vec<Vec<SymbolInfo>>) -> Vec<SymbolInfo> {
-
 	let mut merged = Vec::new();
 
 	for symbols in symbol_lists {

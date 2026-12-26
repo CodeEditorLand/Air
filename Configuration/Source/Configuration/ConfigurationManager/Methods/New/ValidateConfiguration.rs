@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate every section of `config`: schema version, profile, gRPC,
 	/// authentication, updates, downloader, indexing, logging and performance.
 	///
@@ -54,7 +53,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

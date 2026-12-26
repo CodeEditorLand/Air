@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Log a warning and reset `last_timestamp` when more than
 	/// `validation_window` has elapsed; always returns `Ok(())`.
 	pub(crate) fn validate(&mut self) -> std::result::Result<(), String> {
@@ -8,7 +7,6 @@ impl Struct {
 		if now.duration_since(self.last_timestamp) > self.validation_window {
 			dev_log!(
 				"metrics",
-
 				"warn: [Metrics] Aggregation outside validation window, \
 				 resetting"
 			);

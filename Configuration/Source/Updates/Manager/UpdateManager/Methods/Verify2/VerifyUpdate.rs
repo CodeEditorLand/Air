@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Verify an update file: returns `Ok(false)` when the file is missing or
 	/// empty, otherwise checks the optional `UpdateInfo` checksum(s), size and
 	/// Ed25519 signature.
@@ -27,7 +26,6 @@ impl Struct {
 		let metadata = tokio::fs::metadata(&path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file metadata: {}",
-
 				e
 			))
 		})?;
@@ -46,7 +44,6 @@ impl Struct {
 					if actual_checksum != info.checksum {
 						return Err(AirError::Configuration(format!(
 							"Checksum verification failed: expected {}, got {}",
-
 							info.checksum, actual_checksum
 						)));
 					}
@@ -56,9 +53,7 @@ impl Struct {
 				for (algorithm, expected_checksum) in &info.checksums {
 					self.VerifyChecksumWithAlgorithm(
 						&path,
-
 						algorithm,
-
 						expected_checksum,
 					)
 					.await?;
@@ -70,9 +65,7 @@ impl Struct {
 						if metadata.len() != expected_size {
 							return Err(AirError::Configuration(format!(
 								"File size mismatch: expected {}, got {}",
-
 								expected_size,
-
 								metadata.len()
 							)));
 						}
@@ -102,18 +95,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use sha2::{Digest, Sha256};
-
 use uuid::Uuid;
-
 use md5;
 
 use crate::{

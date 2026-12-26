@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Compare the SHA-256 of `FilePath` with `ExpectedChecksum`, ignoring
 	/// case and a leading `sha256:` on the expected value.
 	///
@@ -17,7 +16,6 @@ impl Struct {
 		// Defensive: Validate input file exists
 		let Missing = AirError::FileSystem(format!(
 			"File not found for checksum verification: {}",
-
 			FilePath.display()
 		));
 
@@ -35,28 +33,22 @@ impl Struct {
 		if NormalizedActual != NormalizedExpected {
 			dev_log!(
 				"update",
-
 				"error: [DownloadManager] Checksum mismatch for {}: expected \
 				 {}, got {}",
 				FilePath.display(),
-
 				NormalizedExpected,
-
 				NormalizedActual
 			);
 
 			return Err(AirError::Network(format!(
 				"Checksum verification failed: expected {}, got {}",
-
 				NormalizedExpected, NormalizedActual
 			)));
 		}
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Checksum verified for file: {}",
-
 			FilePath.display()
 		);
 
@@ -75,9 +67,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

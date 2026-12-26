@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return `true` when the circuit is `HalfOpen`, or when `Open` and
 	/// `TimeoutSecs` have elapsed since the last failure (transitioning to
 	/// `HalfOpen`).
@@ -13,14 +12,11 @@ impl Struct {
 		match *self.LastFailureTime.read().await {
 			Some(last_failure) => {
 				if last_failure.elapsed()
-
 					>= Duration::from_secs(self.Config.TimeoutSecs)
-
 				{
 					let _ = self
 						.TransitionState(
 							CircuitState::HalfOpen,
-
 							"Recovery timeout elapsed",
 						)
 						.await;

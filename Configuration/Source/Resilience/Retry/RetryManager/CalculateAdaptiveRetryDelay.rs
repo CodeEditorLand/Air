@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Look up `ErrorType` in `ErrorClassification` and return the delay for
 	/// that class: `(attempt + 1) * 5 s` for `RateLimited`,
 	/// `InitialIntervalMs * 2^attempt` capped at `MaxIntervalMs` for
@@ -47,9 +46,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{

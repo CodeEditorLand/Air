@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Reject a path that is empty, contains `..`, starts with `\\` or `//`,
 	/// or contains a NUL byte.
 	///
@@ -50,7 +49,6 @@ use std::{
 };
 
 use sha2::Digest;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -22,7 +22,6 @@ pub mod Validate;
 /// Structured log entry for validation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Event time as a UNIX epoch value; the unit is not checked.
 	pub Timestamp:u64,
 

@@ -1,5 +1,4 @@
 impl Default for Struct {
-
 	/// Return the default thresholds: 5 failures, 2 successes, 60 s timeout.
 	fn default() -> Self {
 		Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 }
