@@ -91,15 +91,20 @@ struct CpuRateControlInformation {
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
+
 	fn CreateJobObjectW(
 		lpJobAttributes:*mut c_void,
+
 		lpName:*const u16,
 	) -> *mut c_void;
 
 	fn SetInformationJobObject(
 		hJob:*mut c_void,
+
 		JobObjectInformationClass:u32,
+
 		lpJobObjectInformation:*const c_void,
+
 		cbJobObjectInformationLength:u32,
 	) -> i32;
 

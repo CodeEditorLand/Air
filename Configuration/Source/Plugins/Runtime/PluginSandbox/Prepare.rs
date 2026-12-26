@@ -15,6 +15,7 @@
 /// sandbox profile.
 pub fn Fn(
 	Main:&Path,
+
 	Config:&PluginSandboxConfig,
 ) -> Result<tokio::process::Command> {
 	#[cfg(unix)]
@@ -28,6 +29,7 @@ pub fn Fn(
 			let Profile =
 				crate::Plugins::Runtime::PluginSandbox::Policy::MacosProfile::Fn(
 					&Main.to_string_lossy(),
+
 					Config,
 				)?
 				.ok_or_else(|| {
