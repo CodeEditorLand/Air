@@ -14,7 +14,8 @@
 //!   Result<PaginatedSearchResults>`: delegates to `QueryIndexSearch` under a
 //!   read lock.
 //! - `SearchSymbols(&self, <Query>, <MaxResults>) -> Result<Vec<SymbolInfo>>`:
-//!   returns symbols whose name contains the query case-insensitively.
+//!   returns at most `MaxResults` symbols whose name contains the query
+//!   case-insensitively (`CollectSymbols` enforces the bound on every push).
 //! - `GetFileSymbols(&self, <FilePath>) -> Result<Vec<SymbolInfo>>`: returns
 //!   the recorded symbols for a file, or an empty list when it is absent.
 //! - `GetFileInfo(&self, <Path>) -> Result<Option<FileMetadata>>`: returns the
@@ -34,9 +35,8 @@
 //! - Per-file indexing failures are counted in `files_with_errors` and logged,
 //!   not returned; only scan, validation, metadata and save failures propagate
 //!   as `Err`.
-//! - `SearchSymbols` checks `max_results` only inside its per-symbol loop, so
-//!   it can return more than `max_results` entries when several symbol names
-//!   match.
+//! - `SearchSymbols` iterates the `HashMap` symbol index, so the order of
+//!   returned symbols within the `max_results` bound is unspecified.
 //! - `FileIndexer` never starts the file watcher it holds; `Background` owns
 //!   watching and re-index tasks.
 

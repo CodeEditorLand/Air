@@ -6,6 +6,8 @@
 //!   below the scanned root and excludes nothing for an empty pattern list;
 //!   `ScanDirectory` honours `exclude_patterns` (files and whole directory
 //!   subtrees) and `max_depth` (with `0` keeping the default bound of 10).
+//! - Proves: `CollectSymbols` matches symbol names case-insensitively and never
+//!   returns more than `max_results` entries.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits
@@ -175,11 +177,87 @@ mod Test {
 		assert!(none.is_empty(), "{:?}", names_of(&none));
 	}
 
+	/// Build a symbol location for `name` at line 1 of `/tmp/a.rs`.
+	fn symbol_location(name:&str) -> SymbolLocation {
+		SymbolLocation {
+			file_path:std::path::PathBuf::from("/tmp/a.rs"),
+
+			line:1,
+
+			symbol:SymbolInfo {
+				name:name.to_string(),
+
+				kind:SymbolKind::Function,
+
+				line:1,
+
+				column:0,
+
+				full_path:name.to_string(),
+			},
+		}
+	}
+
+	/// Assertion: `CollectSymbols` matches names case-insensitively and never
+	/// returns more than `max_results` symbols even when several symbol names
+	/// match; `max_results` 0 returns nothing.
+	#[test]
+	fn collect_symbols_never_exceeds_max_results() {
+		let mut symbol_index = std::collections::HashMap::new();
+
+		symbol_index
+			.insert("alphaOne".to_string(), vec![symbol_location("alphaOne")]);
+
+		symbol_index.insert(
+			"alphaTwo".to_string(),
+			vec![symbol_location("alphaTwo"), symbol_location("alphaTwo")],
+		);
+
+		symbol_index.insert("beta".to_string(), vec![symbol_location("beta")]);
+
+		let index = FileIndex {
+			files:std::collections::HashMap::new(),
+
+			content_index:std::collections::HashMap::new(),
+
+			symbol_index,
+
+			file_symbols:std::collections::HashMap::new(),
+
+			last_updated:chrono::Utc::now(),
+
+			index_version:"1".to_string(),
+
+			index_checksum:String::new(),
+		};
+
+		assert_eq!(CollectSymbols(&index, "alpha", 1).len(), 1);
+
+		assert_eq!(CollectSymbols(&index, "alpha", 2).len(), 2);
+
+		assert_eq!(CollectSymbols(&index, "alpha", 10).len(), 3);
+
+		assert_eq!(CollectSymbols(&index, "BETA", 10).len(), 1);
+
+		assert!(CollectSymbols(&index, "alpha", 0).is_empty());
+
+		assert!(CollectSymbols(&index, "missing", 10).is_empty());
+	}
+
 	use crate::{
 		Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
-		Indexing::Scan::ScanDirectory::{
-			Matches::MatchesExclude::Fn as MatchesExclude,
-			Scan::ScanDirectory::Fn as ScanDirectory,
+		Indexing::{
+			FileIndexer::FileIndexer::New::CollectSymbols::Fn as CollectSymbols,
+			Scan::ScanDirectory::{
+				Matches::MatchesExclude::Fn as MatchesExclude,
+				Scan::ScanDirectory::Fn as ScanDirectory,
+			},
+			State::CreateState::Contract::{
+				FileIndex::Struct as FileIndex,
+				SymbolInfo::Struct as SymbolInfo,
+				SymbolKind::Enum as SymbolKind,
+				SymbolLocation::Struct as SymbolLocation,
+			},
 		},
 	};
 }

@@ -17,3 +17,6 @@ pub mod SearchFiles;
 
 #[path = "New/SearchSymbols.rs"]
 pub mod SearchSymbols;
+
+#[path = "New/CollectSymbols.rs"]
+pub mod CollectSymbols;

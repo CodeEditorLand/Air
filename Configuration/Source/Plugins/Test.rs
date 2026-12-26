@@ -14,6 +14,8 @@
 //!   delivered messages are recorded in `GetMessageQueue`, malformed
 //!   permissions and sandbox configs are refused by `register` and
 //!   `CreateSandbox`, and `ValidatePlugin` reports an invalid permission.
+//! - Proves: an absent optional dependency does not block registration while a
+//!   registered optional dependency must satisfy its version bounds.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits

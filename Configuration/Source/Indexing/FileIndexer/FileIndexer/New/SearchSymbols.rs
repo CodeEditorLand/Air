@@ -1,6 +1,6 @@
 impl Struct {
-	/// Return symbols whose name contains `query` case-insensitively, for
-	/// go-to-symbol.
+	/// Return at most `max_results` symbols whose name contains `query`
+	/// case-insensitively, for go-to-symbol.
 	///
 	/// # Errors
 	///
@@ -14,23 +14,7 @@ impl Struct {
 	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
-		let query_lower = query.to_lowercase();
-
-		let mut results = Vec::new();
-
-		for (symbol_name, locations) in &index.symbol_index {
-			if symbol_name.to_lowercase().contains(&query_lower) {
-				for loc in locations.iter().take(max_results as usize) {
-					results.push(loc.symbol.clone());
-
-					if results.len() >= max_results as usize {
-						break;
-					}
-				}
-			}
-		}
-
-		Ok(results)
+		Ok(CollectSymbols(&index, query, max_results))
 	}
 }
 
@@ -49,7 +33,10 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct,
+		FileIndexer::FileIndexer::{
+			New::CollectSymbols::Fn as CollectSymbols,
+			Struct,
+		},
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{
