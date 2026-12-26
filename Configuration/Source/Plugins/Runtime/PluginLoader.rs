@@ -25,13 +25,29 @@
 //! - `LoadedPlugin` runs its `main` entry when it is a native executable: a
 //!   Windows `.exe` or a Unix file with an execute bit. `OnLoad` and `OnStart`
 //!   spawn the process with `AIR_PLUGIN_ID` and `AIR_PLUGIN_MANIFEST` in its
-//!   environment and its working directory beside the manifest, capturing
-//!   stdout/stderr lines into a bounded 200-line / 4096-character-per-line ring
-//!   and the `extensions` dev log; `OnStop` and `OnUnload` kill and reap it. A
-//!   JavaScript/TypeScript entry (`.js`/`.mjs`/`.cjs`/`.ts`/`.mts`/`.cts`), a
-//!   `.wasm` module, a batch file or any other non-executable entry is refused
-//!   by `OnLoad`/`OnStart` with `AirError::Plugin` naming the entry, because
-//!   Air has no script or WASM plugin runtime.
+//!   environment and its working directory beside the manifest, under the OS
+//!   sandbox described below, capturing stdout/stderr lines into a bounded
+//!   200-line / 4096-character-per-line ring and the `extensions` dev log;
+//!   `OnStop` and `OnUnload` terminate the sandbox, then kill and reap the
+//!   child. A JavaScript/TypeScript entry
+//!   (`.js`/`.mjs`/`.cjs`/`.ts`/`.mts`/`.cts`), a `.wasm` module, a batch file
+//!   or any other non-executable entry is refused by `OnLoad`/`OnStart` with
+//!   `AirError::Plugin` naming the entry, because Air has no script or WASM
+//!   plugin runtime.
+//! - Sandbox enforcement: the effective `PluginSandboxConfig` is the manifest's
+//!   `sandbox` section, replaced by `Plugin::SetSandboxConfig` when
+//!   `PluginManager::register` installs the host config; `None` means the
+//!   default (enabled, 128 MB, 10 % CPU, 30 s, no network or filesystem). When
+//!   enabled, `PluginSandbox::Prepare` and `PluginSandbox::Attach` apply OS
+//!   limits at spawn: on Windows a Job Object with per-process and job-wide
+//!   committed-memory caps (`MaxMemoryMb`), a hard CPU rate cap
+//!   (`MaxCPUPercent`), kill-on-job-close, no breakaway and a host timer that
+//!   terminates the job after `TimeoutSecs`; on Linux/other Unix `RLIMIT_AS`
+//!   from `MaxMemoryMb`, a new process group killed by `Stop` and the timeout,
+//!   and `PR_SET_PDEATHSIG(SIGKILL)` on Linux/Android; on macOS a
+//!   `sandbox-exec` profile enforcing `NetworkAllowed`, `FilesystemAllowed` and
+//!   `AllowedPaths` plus the Unix limits. If the sandbox cannot be attached the
+//!   child is killed and reaped and `Spawn` returns `AirError::Plugin`.
 //! - A child that exited on its own is detected on the next `OnLoad`/`OnStart`
 //!   or `GetState` call: its exit status is recorded in `lastExit`, logged as
 //!   an error, and the next spawn starts a fresh child. `GetState` answers `{
@@ -43,14 +59,18 @@
 //! - A plugin whose `main` is not a native executable is manifest-only: the
 //!   loader returns it, but its first lifecycle hook refuses explicitly.
 //!   Inter-plugin messages are refused by the trait default.
-//! - A spawned plugin process is not sandboxed: `PluginSandboxConfig` is stored
-//!   and reported but no OS-level memory/CPU/network/filesystem limit is
-//!   applied, so a sandbox-enabled plugin still runs with the host user's
-//!   rights. `MaxMemoryMb`, `MaxCPUPercent`, `NetworkAllowed`,
-//!   `FilesystemAllowed`, `AllowedPaths` and `TimeoutSecs` are advisory; the
-//!   only process controls are the inherited environment plus
-//!   `AIR_PLUGIN_ID`/`AIR_PLUGIN_MANIFEST`, the working directory beside the
-//!   manifest, a null stdin and captured stdout/stderr tails.
+//! - A sandboxed plugin still runs as the host user with the inherited
+//!   environment; the sandbox is process-level and does not drop privileges. On
+//!   Windows `NetworkAllowed`, `FilesystemAllowed` and `AllowedPaths` are
+//!   advisory (Job Objects cannot restrict network or filesystem access). On
+//!   Linux `MaxCPUPercent`, `NetworkAllowed`, `FilesystemAllowed` and
+//!   `AllowedPaths` are advisory (no seccomp/cgroup/namespace layer is
+//!   installed). On macOS `MaxCPUPercent` is advisory and the `sandbox-exec`
+//!   branch was not compiled or executed on the Windows host that authored it.
+//!   `PluginPermission` host lists are never consulted by the sandbox. See
+//!   `PluginSandbox` for the full per-OS matrix and the remaining limits
+//!   (assignment race after `CreateProcess`, `RLIMIT_AS` vs resident memory,
+//!   deprecated `sandbox-exec`).
 //! - Crash detection is pull-based: a crash is noticed only when `GetState` or
 //!   the next `OnLoad`/`OnStart` reads the child, not through a background
 //!   watcher, so the manager can report `running: true` until one of those

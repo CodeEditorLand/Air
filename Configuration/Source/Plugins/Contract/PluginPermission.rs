@@ -13,6 +13,13 @@
 //! - The enum stores whatever it is given; `PluginManager::
 //!   ValidateCapabilitiesAndPermissions` refuses grants that allow nothing or
 //!   carry empty, NUL-bearing or `..`-bearing entries.
+//! - Permission declarations are structural only: `InterPlugin` is enforced by
+//!   `PluginManager::CheckInterPluginPermission`, while `Filesystem`,
+//!   `Network`, `System` and `Custom` are not consulted by the OS sandbox.
+//!   `PluginSandbox` enforces the coarser `PluginSandboxConfig` fields
+//!   (`NetworkAllowed`, `FilesystemAllowed`, `AllowedPaths`) on macOS and the
+//!   resource limits on Windows/Unix; host lists and per-permission flags
+//!   remain advisory on every platform.
 
 /// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]

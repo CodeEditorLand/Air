@@ -42,9 +42,9 @@ impl Struct {
 		if sandbox.enabled {
 			dev_log!(
 				"extensions",
-				"warn: [PluginManager] Plugin {} has an advisory sandbox \
-				 config (enabled): Air applies no OS-level \
-				 memory/CPU/network/filesystem/timeout isolation",
+				"[PluginManager] Plugin {} sandbox enabled: OS limits are \
+				 applied when its main process is spawned (see PluginSandbox \
+				 for what each OS enforces)",
 				metadata.id
 			);
 		}
@@ -56,6 +56,11 @@ impl Struct {
 				metadata.id, e
 			))
 		})?;
+
+		// Hand the effective configuration to the plugin so its loader
+		// enforces exactly what this manager records (including a disabled
+		// sandbox when `EnableSandbox` is false).
+		plugin.SetSandboxConfig(sandbox.clone());
 
 		// Load plugin with timeout
 		let LoadResult =

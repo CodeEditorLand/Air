@@ -66,7 +66,7 @@ impl Struct {
 			let Eliminated:Box<dyn Plugin> = Box::new(LoadedPlugin {
 				metadata:Manifest.plugin,
 
-				sandbox:Manifest.sandbox,
+				sandbox:std::sync::Mutex::new(Manifest.sandbox),
 
 				child:tokio::sync::Mutex::new(None),
 
@@ -79,6 +79,8 @@ impl Struct {
 				manifest:ManifestPath,
 
 				output:Arc::new(tokio::sync::Mutex::new(VecDeque::new())),
+
+				sandbox_guard:tokio::sync::Mutex::new(None),
 			});
 
 			Eliminated

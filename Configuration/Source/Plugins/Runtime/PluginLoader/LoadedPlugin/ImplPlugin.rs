@@ -2,8 +2,21 @@
 impl Plugin for Struct {
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
+	/// Return the effective sandbox configuration; `None` means the default
+	/// (enabled) configuration.
 	fn SandboxConfig(&self) -> PluginSandboxConfig {
-		self.sandbox.clone().unwrap_or_default()
+		self.sandbox
+			.lock()
+			.ok()
+			.and_then(|Stored| (*Stored).clone())
+			.unwrap_or_default()
+	}
+
+	/// Store the host's effective sandbox configuration before loading.
+	fn SetSandboxConfig(&self, config:PluginSandboxConfig) {
+		if let Ok(mut Stored) = self.sandbox.lock() {
+			*Stored = Some(config);
+		}
 	}
 
 	fn HasCapability(&self, capability:&str) -> bool {
@@ -38,6 +51,10 @@ impl Plugin for Struct {
 
 			if Exited.is_some() {
 				*Guard = None;
+
+				// Release the sandbox guard with the exited child so a stale
+				// timeout cannot signal a recycled pid on Unix.
+				*self.sandbox_guard.lock().await = None;
 			}
 
 			if let Some(Status) = Exited {

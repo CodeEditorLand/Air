@@ -20,9 +20,13 @@
 //!   unchanged; `RemoveSandbox` and `IsSandboxed` accept any id.
 //! - `IsSandboxed` tests the `enabled` flag, not whether a process is running.
 //! - The async methods perform no `.await`.
-//! - The registry is advisory: a stored config is reported by
-//!   `Plugin::SandboxConfig` and `PluginManager`, but nothing in Air enforces
-//!   its memory, CPU, network, filesystem, allowed-path or timeout limits.
+//! - The registry only stores configs: `CreateSandbox` does not feed
+//!   `PluginLoader::LoadedPlugin::Spawn`. Enforcement uses the effective config
+//!   attached to the plugin (its manifest's `sandbox` section or the host
+//!   config installed through `Plugin::SetSandboxConfig` by
+//!   `PluginManager::register`), which `PluginSandbox` applies at spawn. A
+//!   config stored only in this registry has no effect until it is installed on
+//!   a plugin.
 
 pub mod New;
 

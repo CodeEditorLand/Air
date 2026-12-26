@@ -11,7 +11,10 @@
 //! - Nothing at this level: declaration file; `PluginManager` owns lifecycle
 //!   transitions and is the only writer of `state`, `StartedAt`, `LoadedAt` and
 //!   `error`.
-//! - The `sandbox` configuration is stored but not enforced here.
+//! - The `sandbox` configuration is stored but not enforced here; the loader
+//!   applies the effective config (installed by `PluginManager::register`
+//!   through `Plugin::SetSandboxConfig`) when it spawns the plugin's `main`
+//!   process.
 
 /// Plugin registry entry.
 pub struct Struct {

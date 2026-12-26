@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `APIVersion`, `EventBus`, `PluginLoader`, `PluginManager`,
-//!   `PluginSandboxConfig` and `PluginSandboxManager`: version checks, event
-//!   delivery, discovery/loading, lifecycle authority and sandboxing.
+//!   `PluginSandbox`, `PluginSandboxConfig` and `PluginSandboxManager`: version
+//!   checks, event delivery, discovery/loading, lifecycle authority, OS-level
+//!   sandbox enforcement and sandbox configuration.
 //!
 //! ## Limits
 //!
@@ -18,6 +19,8 @@ pub mod EventBus;
 pub mod PluginLoader;
 
 pub mod PluginManager;
+
+pub mod PluginSandbox;
 
 pub mod PluginSandboxConfig;
 

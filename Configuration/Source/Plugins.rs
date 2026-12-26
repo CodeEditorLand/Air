@@ -10,7 +10,7 @@
 //!   - `Model`: `PluginDiscoveryResult`, `PluginInfo`, `PluginMessage`,
 //!     `PluginState`, `PluginValidationResult`, `PluginRegistry`.
 //!   - `Runtime`: `APIVersion`, `EventBus`, `PluginLoader`, `PluginManager`,
-//!     `PluginSandboxConfig`, `PluginSandboxManager`.
+//!     `PluginSandbox`, `PluginSandboxConfig`, `PluginSandboxManager`.
 //!   - `Test`: plugin module unit tests.
 //!
 //! ## Limits

@@ -16,6 +16,12 @@
 //!   `CreateSandbox`, and `ValidatePlugin` reports an invalid permission.
 //! - Proves: an absent optional dependency does not block registration while a
 //!   registered optional dependency must satisfy its version bounds.
+//! - Proves the pure sandbox policy: MB-to-byte, percent-to-hundredths and
+//!   seconds-to-`Duration` conversions (clamped, `None` unbounded), the Windows
+//!   Job Object flag/memory/CPU/timeout policy for default, uncapped and
+//!   disabled configs, and the macOS `sandbox-exec` profile for network,
+//!   filesystem scope, path escaping, control-character refusal and disabled
+//!   configs.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits
@@ -795,6 +801,223 @@ mod Test {
 				.register(Arc::new(Box::new(dependent()) as Box<dyn Plugin>))
 				.await
 				.is_err()
+		);
+	}
+
+	/// Assertion: sandbox limit conversions map MB to bytes, percent to
+	/// hundredths of a percent and seconds to `Duration`, with `None` staying
+	/// unbounded and out-of-range values clamped or refused.
+	#[test]
+	fn test_sandbox_policy_limit_conversion() {
+		use crate::Plugins::Runtime::PluginSandbox::Policy;
+
+		assert_eq!(Policy::MemoryBytes::Fn(Some(128)), Some(128 * 1024 * 1024));
+
+		assert_eq!(Policy::MemoryBytes::Fn(None), None);
+
+		assert_eq!(Policy::MemoryBytes::Fn(Some(u64::MAX)), Some(usize::MAX));
+
+		assert_eq!(Policy::CpuRate::Fn(Some(10.0)), Some(1000));
+
+		assert_eq!(Policy::CpuRate::Fn(Some(100.0)), Some(10000));
+
+		assert_eq!(Policy::CpuRate::Fn(Some(0.001)), Some(1));
+
+		assert_eq!(Policy::CpuRate::Fn(Some(150.0)), Some(10000));
+
+		assert_eq!(Policy::CpuRate::Fn(None), None);
+
+		assert_eq!(Policy::CpuRate::Fn(Some(f64::NAN)), None);
+
+		assert_eq!(Policy::CpuRate::Fn(Some(0.0)), None);
+
+		assert_eq!(Policy::CpuRate::Fn(Some(-5.0)), None);
+
+		assert_eq!(
+			Policy::Timeout::Fn(Some(30)),
+			Some(std::time::Duration::from_secs(30))
+		);
+
+		assert_eq!(Policy::Timeout::Fn(None), None);
+	}
+
+	/// Assertion: the Windows Job Object policy always sets kill-on-job-close
+	/// and die-on-unhandled-exception, never sets breakaway flags, maps the
+	/// default config to 128 MB per-process and job memory, a 1000 hundredths
+	/// CPU rate cap and a 30 s timeout, leaves uncapped fields unset, and
+	/// yields `None` when the sandbox is disabled.
+	#[test]
+	fn test_sandbox_windows_limits_policy() {
+		use crate::Plugins::Runtime::PluginSandbox::Policy::WindowsLimits;
+
+		let default = PluginSandboxConfig::default();
+
+		let limits =
+			WindowsLimits::Fn(&default).expect("default config is enabled");
+
+		assert_eq!(
+			limits.LimitFlags,
+			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
+				| WindowsLimits::JOB_OBJECT_LIMIT_PROCESS_MEMORY
+				| WindowsLimits::JOB_OBJECT_LIMIT_JOB_MEMORY
+		);
+
+		assert_eq!(
+			limits.LimitFlags
+				& (WindowsLimits::JOB_OBJECT_LIMIT_BREAKAWAY_OK
+					| WindowsLimits::JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK),
+			0
+		);
+
+		assert_eq!(limits.ProcessMemoryLimit, 128 * 1024 * 1024);
+
+		assert_eq!(limits.JobMemoryLimit, 128 * 1024 * 1024);
+
+		assert_eq!(limits.CpuRate, Some(1000));
+
+		assert_eq!(limits.Timeout, Some(std::time::Duration::from_secs(30)));
+
+		let uncapped = PluginSandboxConfig {
+			MaxMemoryMb:None,
+
+			MaxCPUPercent:None,
+
+			TimeoutSecs:None,
+
+			..Default::default()
+		};
+
+		let limits = WindowsLimits::Fn(&uncapped).unwrap();
+
+		assert_eq!(
+			limits.LimitFlags,
+			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
+		);
+
+		assert_eq!(limits.ProcessMemoryLimit, 0);
+
+		assert_eq!(limits.JobMemoryLimit, 0);
+
+		assert_eq!(limits.CpuRate, None);
+
+		assert_eq!(limits.Timeout, None);
+
+		let disabled =
+			PluginSandboxConfig { enabled:false, ..Default::default() };
+
+		assert_eq!(WindowsLimits::Fn(&disabled), None);
+	}
+
+	/// Assertion: the macOS `sandbox-exec` profile denies by default, omits
+	/// network rules unless `NetworkAllowed`, keeps filesystem writes denied
+	/// unless `FilesystemAllowed` (with `AllowedPaths` limiting subpaths and
+	/// an empty list allowing everything), escapes quotes and backslashes,
+	/// refuses control characters, and is `None` when disabled.
+	#[test]
+	fn test_sandbox_macos_profile_policy() {
+		use crate::Plugins::Runtime::PluginSandbox::Policy::MacosProfile;
+
+		let default = PluginSandboxConfig::default();
+
+		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &default)
+			.unwrap()
+			.expect("default config is enabled");
+
+		assert!(profile.starts_with("(version 1)\n(deny default)"));
+
+		assert!(profile.contains(
+			"(allow process-exec (literal \"/opt/plugins/demo/main\"))"
+		));
+
+		assert!(profile.contains("(subpath \"/usr/lib\")"));
+
+		assert!(!profile.contains("(allow network"));
+
+		assert!(!profile.contains("(allow file-read*)"));
+
+		assert!(!profile.contains("(allow file-write*)"));
+
+		assert!(
+			profile.contains("(allow file-write* (literal \"/dev/null\"))")
+		);
+
+		let networked =
+			PluginSandboxConfig { NetworkAllowed:true, ..Default::default() };
+
+		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &networked)
+			.unwrap()
+			.unwrap();
+
+		assert!(profile.contains("(allow network*)"));
+
+		let scoped = PluginSandboxConfig {
+			FilesystemAllowed:true,
+
+			AllowedPaths:vec!["/tmp/work".to_string()],
+
+			..Default::default()
+		};
+
+		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &scoped)
+			.unwrap()
+			.unwrap();
+
+		assert!(profile.contains("(allow file-read* "));
+
+		assert!(profile.contains("(subpath \"/tmp/work\")"));
+
+		assert!(profile.contains("(allow file-write* "));
+
+		assert!(!profile.contains("(allow file-read*)"));
+
+		assert!(!profile.contains("(allow file-write*)"));
+
+		let unrestricted = PluginSandboxConfig {
+			FilesystemAllowed:true,
+			..Default::default()
+		};
+
+		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &unrestricted)
+			.unwrap()
+			.unwrap();
+
+		assert!(profile.contains("(allow file-read*)"));
+
+		assert!(profile.contains("(allow file-write*)"));
+
+		let escaped = PluginSandboxConfig {
+			FilesystemAllowed:true,
+
+			AllowedPaths:vec!["/tmp/a\"b\\c".to_string()],
+
+			..Default::default()
+		};
+
+		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &escaped)
+			.unwrap()
+			.unwrap();
+
+		assert!(profile.contains("(subpath \"/tmp/a\\\"b\\\\c\")"));
+
+		let control = PluginSandboxConfig {
+			FilesystemAllowed:true,
+
+			AllowedPaths:vec!["/tmp/a\nb".to_string()],
+
+			..Default::default()
+		};
+
+		assert!(MacosProfile::Fn("/opt/plugins/demo/main", &control).is_err());
+
+		let disabled =
+			PluginSandboxConfig { enabled:false, ..Default::default() };
+
+		assert!(
+			MacosProfile::Fn("/opt/plugins/demo/main", &disabled)
+				.unwrap()
+				.is_none()
 		);
 	}
 

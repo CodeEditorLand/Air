@@ -35,12 +35,13 @@ impl Struct {
 			registry.state = PluginState::Starting;
 		});
 
-		// Log the advisory sandbox mode; no isolation is applied.
+		// Log the sandbox mode; enforcement happens when the loader spawns
+		// the plugin's main process.
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
-				"[PluginManager] Starting plugin {} with advisory sandbox \
-				 config (no OS-level isolation is applied)",
+				"[PluginManager] Starting plugin {} with sandbox enabled \
+				 (OS limits applied on spawn)",
 				PluginID
 			);
 		}

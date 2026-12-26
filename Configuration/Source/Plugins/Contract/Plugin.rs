@@ -3,11 +3,16 @@
 //! ## Contract
 //!
 //! - `Trait: PluginHooks + Send + Sync`: plugin trait extending `PluginHooks`
-//!   with `metadata`, `SandboxConfig`, `permissions`, `Message`, `GetState`,
-//!   `HasCapability` and `HasPermission`.
+//!   with `metadata`, `SandboxConfig`, `SetSandboxConfig`, `permissions`,
+//!   `Message`, `GetState`, `HasCapability` and `HasPermission`.
 //! - Defaults: `SandboxConfig` returns `PluginSandboxConfig::default`,
-//!   `permissions` returns an empty vector, `GetState` returns `Ok({})`,
-//!   `HasCapability` and `HasPermission` return `false`.
+//!   `SetSandboxConfig` is a no-op, `permissions` returns an empty vector,
+//!   `GetState` returns `Ok({})`, `HasCapability` and `HasPermission` return
+//!   `false`.
+//! - `SetSandboxConfig(&self, <Config>)`: replaces the plugin's effective
+//!   sandbox configuration before loading; `PluginManager::register` calls it
+//!   with the configuration it records, so `EnableSandbox` and the plugin's own
+//!   `SandboxConfig` decide what `LoadedPlugin::Spawn` enforces.
 //! - Refuses any `Message` the plugin does not override: the default returns
 //!   `AirError::Plugin` naming the sender `from` (mechanism: `Result`).
 //!
@@ -17,6 +22,9 @@
 //!   trait that cannot handle messages.
 //! - `HasCapability` and `HasPermission` default to `false`; nothing in this
 //!   trait enforces a permission.
+//! - The default `SetSandboxConfig` is a no-op, so only plugins that store the
+//!   configuration (such as `LoadedPlugin`) honor the host's effective config;
+//!   others keep returning their own `SandboxConfig`.
 
 /// Plugin trait: metadata, sandbox configuration, permissions, message
 /// handling, state and capability checks on top of `PluginHooks`.
@@ -30,6 +38,10 @@ pub trait Trait: PluginHooks + Send + Sync {
 	fn SandboxConfig(&self) -> PluginSandboxConfig {
 		PluginSandboxConfig::default()
 	}
+
+	/// Replace the plugin's effective sandbox configuration with `_config`
+	/// before it is loaded; defaults to a no-op.
+	fn SetSandboxConfig(&self, _config:PluginSandboxConfig) {}
 
 	/// Return the plugin's requested permissions; defaults to an empty
 	/// vector.

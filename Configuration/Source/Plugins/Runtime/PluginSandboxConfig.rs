@@ -12,22 +12,44 @@
 //!   or `..`-bearing allowed path, and allowed paths without
 //!   `FilesystemAllowed` (mechanism: `Result`).
 //!
+//! ## Enforcement
+//!
+//! `PluginLoader::LoadedPlugin::Spawn` enforces the effective config (this
+//! struct from the manifest, or the host's config installed through
+//! `Plugin::SetSandboxConfig`) through `PluginSandbox`:
+//!
+//! - Windows: `MaxMemoryMb` caps committed memory per process and per job,
+//!   `MaxCPUPercent` is a hard Job Object CPU rate cap, `TimeoutSecs`
+//!   terminates the job, and the job is killed when its handle closes or the
+//!   host exits; breakaway is disallowed. `NetworkAllowed`, `FilesystemAllowed`
+//!   and `AllowedPaths` are advisory on Windows.
+//! - Linux/other Unix: `MaxMemoryMb` is `RLIMIT_AS` (address space),
+//!   `TimeoutSecs` and `Stop` kill the child's process group, and the child
+//!   dies with Air on Linux/Android (`PR_SET_PDEATHSIG`). `MaxCPUPercent`,
+//!   `NetworkAllowed`, `FilesystemAllowed` and `AllowedPaths` are advisory on
+//!   Linux.
+//! - macOS: a `sandbox-exec` profile enforces `NetworkAllowed`,
+//!   `FilesystemAllowed` and `AllowedPaths`; `MaxMemoryMb` is `RLIMIT_AS` and
+//!   `TimeoutSecs` kills the process group. `MaxCPUPercent` is advisory on
+//!   macOS.
+//!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the plugin host owns enforcement,
-//!   and Air currently implements none (see below).
 //! - `Validate` checks the stored values only; the struct itself stores
 //!   whatever it is given, and `PluginManager::register` and
 //!   `PluginSandboxManager::CreateSandbox` are the callers that refuse an
 //!   invalid config.
 //! - `enabled` is the only lowercase serde key; the remaining fields keep their
 //!   PascalCase names.
-//! - Enforcement is not implemented in Air: the plugin host stores and logs
-//!   this config, but a sandbox-enabled plugin still runs with the host user's
-//!   rights and no OS-level memory, CPU, network, filesystem or timeout limit
-//!   is applied. The fields are advisory until a platform sandbox (Job Objects,
-//!   seccomp/cgroups, `sandbox-exec`) is wired into
-//!   `PluginLoader::LoadedPlugin::Spawn`.
+//! - A disabled config (`enabled: false`) runs the plugin with the host user's
+//!   rights and no OS limits; `PluginManager::WithConfig(false)` disables the
+//!   sandbox for every plugin it registers.
+//! - With the default config a sandboxed plugin process is terminated after
+//!   `TimeoutSecs` (30 s) unless the manifest or host sets a longer timeout or
+//!   `TimeoutSecs: null` for an unbounded lifetime.
+//! - Enforcement is process-level only: the plugin runs as the host user,
+//!   `PluginPermission` host lists are not consulted, and `System`/`Custom`
+//!   permissions stay structural.
 
 pub mod ImplDefault;
 

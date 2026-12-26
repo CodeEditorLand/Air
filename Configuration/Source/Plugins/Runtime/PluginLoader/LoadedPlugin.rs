@@ -8,12 +8,17 @@ pub mod ImplPluginHooks;
 
 pub mod ImplPlugin;
 
-/// Plugin loaded from its manifest: manifest metadata, optional sandbox
-/// configuration, resolved entry point and the running child process.
+/// Plugin loaded from its manifest: manifest metadata, effective sandbox
+/// configuration, resolved entry point, the running child process and the
+/// live OS sandbox guard attached to it.
 pub struct Struct {
 	pub metadata:PluginMetadata,
 
-	pub sandbox:Option<PluginSandboxConfig>,
+	/// Effective sandbox configuration: the manifest's `sandbox` section, or
+	/// the host's configuration installed through
+	/// `Plugin::SetSandboxConfig` before loading. `None` means the default
+	/// config (enabled, 128 MB, 10 % CPU, 30 s, no network or filesystem).
+	pub sandbox:std::sync::Mutex<Option<PluginSandboxConfig>>,
 
 	/// Resolved `main` entry beside the manifest.
 	pub main:PathBuf,
@@ -26,6 +31,12 @@ pub struct Struct {
 
 	/// The running `main` process, when one was spawned.
 	pub child:tokio::sync::Mutex<Option<tokio::process::Child>>,
+
+	/// Live OS sandbox guard for the running child (a Windows Job Object or a
+	/// Unix process-group token); `None` when no child runs or the sandbox is
+	/// disabled. Dropping the last `Arc` closes the Windows job handle and
+	/// kills the job.
+	pub sandbox_guard:tokio::sync::Mutex<Option<Arc<Guard>>>,
 
 	/// Bounded recent stdout/stderr lines from the running child.
 	pub output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
@@ -55,6 +66,7 @@ use crate::{
 		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
 		Runtime::{
 			PluginLoader::MainKind::Enum as Main_Kind,
+			PluginSandbox::Guard,
 			PluginSandboxConfig::Struct as PluginSandboxConfig,
 		},
 	},

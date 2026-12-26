@@ -52,16 +52,21 @@
 //!   `ValidateCapabilitiesAndPermissions` (malformed or empty grants are
 //!   refused, filesystem-write and network requests are logged) but no OS-level
 //!   access is denied by this crate.
-//! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
-//!   `SandboxConfig` and a log line; no isolation is applied. Every
-//!   `PluginSandboxConfig` field (`MaxMemoryMb`, `MaxCPUPercent`,
-//!   `NetworkAllowed`, `FilesystemAllowed`, `AllowedPaths`, `TimeoutSecs`) is
-//!   advisory once accepted: `register` refuses a malformed config through
-//!   `PluginSandboxConfig::Validate`, logs a warning that the limits are not
-//!   enforced, and `start` logs that it starts with an advisory sandbox config.
-//!   A real sandbox would need OS-specific primitives (Job Objects on Windows,
-//!   seccomp/cgroups on Linux, `sandbox-exec` on macOS), which this crate does
-//!   not link.
+//! - The sandbox flag is enforced at spawn: `register` computes the effective
+//!   config (`plugin.SandboxConfig()` when `EnableSandbox` is true, otherwise
+//!   `enabled: false`), refuses a malformed config through
+//!   `PluginSandboxConfig::Validate`, installs the effective config on the
+//!   plugin through `Plugin::SetSandboxConfig`, and records it. The loader then
+//!   applies `PluginSandbox` limits when it spawns the plugin's `main` process:
+//!   on Windows memory, CPU rate, timeout and job containment; on Unix
+//!   `RLIMIT_AS`, timeout and process-group termination; on macOS also
+//!   `NetworkAllowed`, `FilesystemAllowed` and `AllowedPaths` through
+//!   `sandbox-exec`. `NetworkAllowed`, `FilesystemAllowed` and `AllowedPaths`
+//!   stay advisory on Windows and Linux, `MaxCPUPercent` stays advisory on
+//!   Unix, and `PluginPermission` filesystem/network/system/custom grants are
+//!   still validated structurally only (inter-plugin messaging is the one
+//!   permission enforced by this manager). `SetSandboxEnabled` changes only the
+//!   flag for plugins registered afterwards.
 //! - A spawned plugin child is monitored only through `LoadedPlugin::GetState`
 //!   (`running`, `lastExit`, captured `output` tail) and the next
 //!   `OnStart`/`OnLoad`; the manager has no background watcher, so a crashed
