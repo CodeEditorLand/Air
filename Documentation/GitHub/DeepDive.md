@@ -35,9 +35,9 @@ resilience, security and observability.
 | Item          | Value                                                                                                 |
 | ------------- | ----------------------------------------------------------------------------------------------------- |
 | Library       | `LibraryAir` at `Configuration/Source/Library.rs`                                                     |
-| Binary        | [`Air`][Air] 🪁 at `Configuration/Source/Binary.rs`                                                    |
+| Binary        | [`Air`][Air] 🪁 at `Configuration/Source/Binary.rs`                                                   |
 | Wire contract | `Proto/Air.proto`; one service, `AirService`, with 17 RPCs                                            |
-| Default bind  | `[::1]:50053`; [Cocoon][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`         |
+| Default bind  | `[::1]:50053`; [Cocoon][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`        |
 | Runtime       | one process, one `Tokio` runtime                                                                      |
 | Build         | `Configuration/Build.rs` compiles the proto into Cargo's OUT_DIR as air.rs                            |
 | Features      | none by default; optional `appimage`, `deb`, `rpm` and `MistDNS`                                      |
@@ -687,16 +687,16 @@ download `Completed` or `Failed`.
 
 ## Integration Points 🔗
 
-| Connecting Element          | Direction         | Mechanism                                    | Description                                                                                                                                                 |
-| --------------------------- | ----------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [Air][Air] 🪁 and connects as `air-main`; [Air][Air] serves the 17 `AirService` RPCs and streams download chunks back            |
-| [**Vine**][Vine] 🌿          | Inbound/outbound  | Protocol layer                               | `Proto/Air.proto` defines the service; [`Vine`][Vine] supplies route policy, session token, interceptor and optional TLS                                    |
-| [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                        | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
-| [**Common**][Common] 🧑🏻‍🏭   | Library           | Shared telemetry and boundary                | `Common::Telemetry::Initialize::Fn(Tier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                          |
-| **Console**                 | Library           | Dev log and OTLP                             | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
-| [**Cocoon**][Cocoon] 🦋      | Neighbouring port | None                                         | [Cocoon][Cocoon] occupies `[::1]:50052`; [Air][Air] 🪁 logs that port at startup for reference                                                               |
-| [**Cache**][Cache] 📦        | None              | None                                         | [Cache][Cache] runs inside [Mountain][Mountain] ⛰️; [Air][Air] 🪁 does not depend on [Cache][Cache]                                                          |
-| [**Maintain**][Maintain] 💪🏻 | Build-time        | None                                         | Build and maintenance tooling; not linked into the daemon binary                                                                                            |
+| Connecting Element          | Direction         | Mechanism                                     | Description                                                                                                                                                 |
+| --------------------------- | ----------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [Air][Air] 🪁 and connects as `air-main`; [Air][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
+| [**Vine**][Vine] 🌿         | Inbound/outbound  | Protocol layer                                | `Proto/Air.proto` defines the service; [`Vine`][Vine] supplies route policy, session token, interceptor and optional TLS                                    |
+| [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                         | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
+| [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(Tier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                          |
+| **Console**                 | Library           | Dev log and OTLP                              | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
+| [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [Cocoon][Cocoon] occupies `[::1]:50052`; [Air][Air] 🪁 logs that port at startup for reference                                                              |
+| [**Cache**][Cache] 📦       | None              | None                                          | [Cache][Cache] runs inside [Mountain][Mountain] ⛰️; [Air][Air] 🪁 does not depend on [Cache][Cache]                                                         |
+| [**Maintain**][Maintain] 💪🏻 | Build-time        | None                                          | Build and maintenance tooling; not linked into the daemon binary                                                                                            |
 
 The [Mist][Mist] 🌫️ integration is conditional on the `MistDNS` feature and the
 runtime gate. `Configuration/Source/HTTP/SecuredClientBuilder.rs` returns a
@@ -729,20 +729,20 @@ PID file names a live [Air][Air] 🪁 process.
 
 ## Configuration ⚙️
 
-| Parameter                | Source                                                          | Description                                                                     |
-| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Bind address             | `--Bind`, then `gRPC.BindAddress`, then `DefaultBindAddress`    | Default `[::1]:50053`; `--Bind` wins                                            |
+| Parameter                | Source                                                           | Description                                                                     |
+| ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Bind address             | `--Bind`, then `gRPC.BindAddress`, then `DefaultBindAddress`     | Default `[::1]:50053`; `--Bind` wins                                            |
 | Configuration file       | `--Config` or the platform config directory's [Air][Air] 🪁.toml | `ConfigurationManager::ConfigPath`                                              |
-| Environment prefix       | `ConfigurationManager`                                          | `AIR_`; eleven dotted paths are overridable                                     |
-| Update server URL        | `Updates.UpdateServerURL`                                       | Default `https://update.editor.land`; checked when `Updates.Enabled` is true    |
-| Update check interval    | `Updates.CheckIntervalHours`                                    | Default `6`; the background task polls the live section at most once per minute |
-| Download cache directory | `Downloader.CacheDirectory`                                     | Default ~/.Air/cache; update staging and backups live beneath it                |
-| Index directory          | `Indexing.IndexDirectory`                                       | Default ~/.Air/index; holds the persisted index                                 |
-| Log file                 | `AIR_LOG_FILE`, then `AIR_LOG_DIR`, then `Logging.FilePath`     | Default ~/.Air/logs/Air.log; `RUST_LOG` wins over `Logging.Level`               |
-| Log rotation             | `Logging.MaxFileSizeMb`, `Logging.MaxFiles`                     | Daily rotation with compression off; defaults 10 MB and 5 files                 |
-| Update public key        | `LAND_UPDATE_PUBLIC_KEY`                                        | Base64 Ed25519 key; a signed package fails closed when unset                    |
-| Telemetry                | `Common::Telemetry`                                             | OTLP only, opt-in in development; `DevLog` spans are debug-only                 |
-| [Mist][Mist] 🌫️ DNS      | `MistDNS` feature plus runtime `Mist::Function::Enabled`        | Optional loopback resolver; off by default                                      |
+| Environment prefix       | `ConfigurationManager`                                           | `AIR_`; eleven dotted paths are overridable                                     |
+| Update server URL        | `Updates.UpdateServerURL`                                        | Default `https://update.editor.land`; checked when `Updates.Enabled` is true    |
+| Update check interval    | `Updates.CheckIntervalHours`                                     | Default `6`; the background task polls the live section at most once per minute |
+| Download cache directory | `Downloader.CacheDirectory`                                      | Default ~/.Air/cache; update staging and backups live beneath it                |
+| Index directory          | `Indexing.IndexDirectory`                                        | Default ~/.Air/index; holds the persisted index                                 |
+| Log file                 | `AIR_LOG_FILE`, then `AIR_LOG_DIR`, then `Logging.FilePath`      | Default ~/.Air/logs/Air.log; `RUST_LOG` wins over `Logging.Level`               |
+| Log rotation             | `Logging.MaxFileSizeMb`, `Logging.MaxFiles`                      | Daily rotation with compression off; defaults 10 MB and 5 files                 |
+| Update public key        | `LAND_UPDATE_PUBLIC_KEY`                                         | Base64 Ed25519 key; a signed package fails closed when unset                    |
+| Telemetry                | `Common::Telemetry`                                              | OTLP only, opt-in in development; `DevLog` spans are debug-only                 |
+| [Mist][Mist] 🌫️ DNS      | `MistDNS` feature plus runtime `Mist::Function::Enabled`         | Optional loopback resolver; off by default                                      |
 
 The configuration file is modelled by `AirConfig` in
 `Configuration/Source/Configuration/AirConfiguration.rs`, which groups settings
@@ -782,7 +782,7 @@ returns eleven mappings:
 | `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                             |
 | `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                                  |
 | `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`            |
-| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁         |
+| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁       |
 
 Hot reload is implemented in `Configuration/Source/Configuration/HotReload.rs`
 and its `Config` and `GRPC` children. `ConfigHotReload::New` stores the initial
