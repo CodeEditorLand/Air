@@ -26,17 +26,16 @@ pub fn Fn(
 			return Ok(None);
 		}
 
-		let Handle = Child.raw_handle().ok_or_else(|| {
-			AirError::Plugin(
+		return Ok(Some(Arc::new(Windows::Struct::Create(
+			Config,
+			Child.raw_handle().ok_or_else(|| {
+				AirError::Plugin(
 				"Sandbox cannot attach a job object: the plugin child has no \
 				 live process handle"
 					.to_string(),
 			)
-		})?;
-
-		let Job = Windows::Struct::Create(Config, Handle as usize)?;
-
-		return Ok(Some(Arc::new(Job)));
+			})? as usize,
+		)?)));
 	}
 
 	#[cfg(unix)]

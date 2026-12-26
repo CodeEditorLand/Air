@@ -51,9 +51,10 @@ pub async fn Fn(
 	// only shared state.
 	let mut Builder = ignore::WalkBuilder::new(&directory_path);
 
-	let Depth = if max_depth == 0 { 10 } else { max_depth as usize };
-
-	Builder.max_depth(Some(Depth)).hidden(false).follow_links(false);
+	Builder
+		.max_depth(Some(if max_depth == 0 { 10 } else { max_depth as usize }))
+		.hidden(false)
+		.follow_links(false);
 
 	let Walk = Builder.build_parallel();
 

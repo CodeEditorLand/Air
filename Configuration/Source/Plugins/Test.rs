@@ -368,41 +368,53 @@ mod Test {
 
 		assert_eq!(queue[0].action, "ping");
 
-		let wrong_action = PluginMessage::new(
-			"sender".to_string(),
-			"receiver".to_string(),
-			"pong".to_string(),
-			serde_json::json!({}),
+		assert!(
+			manager
+				.SendMessage(PluginMessage::new(
+					"sender".to_string(),
+					"receiver".to_string(),
+					"pong".to_string(),
+					serde_json::json!({}),
+				))
+				.await
+				.is_err()
 		);
 
-		assert!(manager.SendMessage(wrong_action).await.is_err());
-
-		let wrong_target = PluginMessage::new(
-			"sender".to_string(),
-			"sender".to_string(),
-			"ping".to_string(),
-			serde_json::json!({}),
+		assert!(
+			manager
+				.SendMessage(PluginMessage::new(
+					"sender".to_string(),
+					"sender".to_string(),
+					"ping".to_string(),
+					serde_json::json!({}),
+				))
+				.await
+				.is_err()
 		);
 
-		assert!(manager.SendMessage(wrong_target).await.is_err());
-
-		let unpermitted = PluginMessage::new(
-			"stranger".to_string(),
-			"receiver".to_string(),
-			"ping".to_string(),
-			serde_json::json!({}),
+		assert!(
+			manager
+				.SendMessage(PluginMessage::new(
+					"stranger".to_string(),
+					"receiver".to_string(),
+					"ping".to_string(),
+					serde_json::json!({}),
+				))
+				.await
+				.is_err()
 		);
 
-		assert!(manager.SendMessage(unpermitted).await.is_err());
-
-		let wildcard = PluginMessage::new(
-			"wild".to_string(),
-			"receiver".to_string(),
-			"anything".to_string(),
-			serde_json::json!({}),
+		assert!(
+			manager
+				.SendMessage(PluginMessage::new(
+					"wild".to_string(),
+					"receiver".to_string(),
+					"anything".to_string(),
+					serde_json::json!({}),
+				))
+				.await
+				.is_ok()
 		);
-
-		assert!(manager.SendMessage(wildcard).await.is_ok());
 
 		let queue = manager.GetMessageQueue().await;
 
@@ -484,31 +496,37 @@ mod Test {
 
 		assert!(manager.ListPlugins().await.unwrap().is_empty());
 
-		let valid = vec![
-			PluginPermission::Filesystem {
-				read:true,
+		assert!(
+			manager
+				.register(peer(
+					"good",
+					vec![
+						PluginPermission::Filesystem {
+							read:true,
 
-				write:false,
+							write:false,
 
-				paths:vec!["/tmp/work".to_string()],
-			},
-			PluginPermission::Network {
-				outbound:true,
+							paths:vec!["/tmp/work".to_string()],
+						},
+						PluginPermission::Network {
+							outbound:true,
 
-				inbound:false,
+							inbound:false,
 
-				hosts:vec!["api.example.com".to_string()],
-			},
-			PluginPermission::System { cpu:true, memory:false },
-			PluginPermission::InterPlugin {
-				plugins:vec!["receiver".to_string()],
+							hosts:vec!["api.example.com".to_string()],
+						},
+						PluginPermission::System { cpu:true, memory:false },
+						PluginPermission::InterPlugin {
+							plugins:vec!["receiver".to_string()],
 
-				actions:vec!["ping".to_string()],
-			},
-			PluginPermission::Custom("telemetry".to_string()),
-		];
-
-		assert!(manager.register(peer("good", valid)).await.is_ok());
+							actions:vec!["ping".to_string()],
+						},
+						PluginPermission::Custom("telemetry".to_string()),
+					]
+				))
+				.await
+				.is_ok()
+		);
 
 		let plugins = manager.ListPlugins().await.unwrap();
 
@@ -558,18 +576,16 @@ mod Test {
 			PluginValidationResult::Invalid(_)
 		));
 
-		let valid = PeerPlugin {
-			permissions:vec![PluginPermission::System {
-				cpu:true,
-
-				memory:false,
-			}],
-
-			..invalid
-		};
-
 		assert!(matches!(
-			manager.ValidatePlugin(&valid),
+			manager.ValidatePlugin(&PeerPlugin {
+				permissions:vec![PluginPermission::System {
+					cpu:true,
+
+					memory:false,
+				}],
+
+				..invalid
+			}),
 			PluginValidationResult::Valid
 		));
 	}
@@ -904,10 +920,13 @@ mod Test {
 
 		assert_eq!(limits.Timeout, None);
 
-		let disabled =
-			PluginSandboxConfig { enabled:false, ..Default::default() };
-
-		assert_eq!(WindowsLimits::Fn(&disabled), None);
+		assert_eq!(
+			WindowsLimits::Fn(&PluginSandboxConfig {
+				enabled:false,
+				..Default::default()
+			}),
+			None
+		);
 	}
 
 	/// Assertion: the macOS `sandbox-exec` profile denies by default, omits
@@ -943,14 +962,18 @@ mod Test {
 			profile.contains("(allow file-write* (literal \"/dev/null\"))")
 		);
 
-		let networked =
-			PluginSandboxConfig { NetworkAllowed:true, ..Default::default() };
-
-		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &networked)
+		assert!(
+			MacosProfile::Fn(
+				"/opt/plugins/demo/main",
+				&PluginSandboxConfig {
+					NetworkAllowed:true,
+					..Default::default()
+				}
+			)
 			.unwrap()
-			.unwrap();
-
-		assert!(profile.contains("(allow network*)"));
+			.unwrap()
+			.contains("(allow network*)")
+		);
 
 		let scoped = PluginSandboxConfig {
 			FilesystemAllowed:true,
@@ -987,37 +1010,43 @@ mod Test {
 
 		assert!(profile.contains("(allow file-write*)"));
 
-		let escaped = PluginSandboxConfig {
-			FilesystemAllowed:true,
+		assert!(
+			MacosProfile::Fn(
+				"/opt/plugins/demo/main",
+				&PluginSandboxConfig {
+					FilesystemAllowed:true,
 
-			AllowedPaths:vec!["/tmp/a\"b\\c".to_string()],
+					AllowedPaths:vec!["/tmp/a\"b\\c".to_string()],
 
-			..Default::default()
-		};
-
-		let profile = MacosProfile::Fn("/opt/plugins/demo/main", &escaped)
+					..Default::default()
+				}
+			)
 			.unwrap()
-			.unwrap();
-
-		assert!(profile.contains("(subpath \"/tmp/a\\\"b\\\\c\")"));
-
-		let control = PluginSandboxConfig {
-			FilesystemAllowed:true,
-
-			AllowedPaths:vec!["/tmp/a\nb".to_string()],
-
-			..Default::default()
-		};
-
-		assert!(MacosProfile::Fn("/opt/plugins/demo/main", &control).is_err());
-
-		let disabled =
-			PluginSandboxConfig { enabled:false, ..Default::default() };
+			.unwrap()
+			.contains("(subpath \"/tmp/a\\\"b\\\\c\")")
+		);
 
 		assert!(
-			MacosProfile::Fn("/opt/plugins/demo/main", &disabled)
-				.unwrap()
-				.is_none()
+			MacosProfile::Fn(
+				"/opt/plugins/demo/main",
+				&PluginSandboxConfig {
+					FilesystemAllowed:true,
+
+					AllowedPaths:vec!["/tmp/a\nb".to_string()],
+
+					..Default::default()
+				}
+			)
+			.is_err()
+		);
+
+		assert!(
+			MacosProfile::Fn(
+				"/opt/plugins/demo/main",
+				&PluginSandboxConfig { enabled:false, ..Default::default() }
+			)
+			.unwrap()
+			.is_none()
 		);
 	}
 

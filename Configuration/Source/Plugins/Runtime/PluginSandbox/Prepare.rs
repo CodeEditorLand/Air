@@ -75,10 +75,11 @@ pub fn Fn(
 					let Limit =
 						Bytes.min(libc::rlim_t::MAX as usize) as libc::rlim_t;
 
-					let Rlimit =
-						libc::rlimit { rlim_cur:Limit, rlim_max:Limit };
-
-					if libc::setrlimit(libc::RLIMIT_AS, &Rlimit) != 0 {
+					if libc::setrlimit(
+						libc::RLIMIT_AS,
+						&libc::rlimit { rlim_cur:Limit, rlim_max:Limit },
+					) != 0
+					{
 						return Err(std::io::Error::last_os_error());
 					}
 				}

@@ -194,10 +194,12 @@ impl Struct {
 			metrics_data.updates_applied
 		));
 
-		let LatencyCount = self.request_latency_count.load(Ordering::Relaxed);
-
 		let LatencyMin =
-			if LatencyCount == 0 { 0 } else { metrics_data.latency_min_ms };
+			if self.request_latency_count.load(Ordering::Relaxed) == 0 {
+				0
+			} else {
+				metrics_data.latency_min_ms
+			};
 
 		output.Line(
 			"# HELP air_request_latency_avg_ms Average request latency in \

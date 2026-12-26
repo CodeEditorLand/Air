@@ -74,9 +74,7 @@ pub fn Fn(
 
 		if config.FilesystemAllowed {
 			for Path in &config.AllowedPaths {
-				let Escaped = Escape(Path)?;
-
-				let Filter = format!("(subpath \"{}\")", Escaped);
+				let Filter = format!("(subpath \"{}\")", Escape(Path)?);
 
 				if !ReadFilters.contains(&Filter) {
 					ReadFilters.push(Filter.clone());

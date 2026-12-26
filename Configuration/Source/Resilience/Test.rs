@@ -296,31 +296,27 @@ mod Test {
 				.is_ok()
 		);
 
-		let invalid = RetryPolicy { MaxRetries:0, ..Default::default() };
-
 		assert!(
 			orchestrator
 				.ValidateConfigurations(
-					&invalid,
+					&RetryPolicy { MaxRetries:0, ..Default::default() },
 					&CircuitBreakerConfig::default(),
 					&BulkheadConfig::default(),
 				)
 				.is_err()
 		);
 
-		let broken = ResilienceOrchestrator::new(RetryPolicy {
-			MaxRetries:0,
-			..Default::default()
-		});
-
 		assert!(
-			broken
-				.ValidateConfigurations(
-					&RetryPolicy::default(),
-					&CircuitBreakerConfig::default(),
-					&BulkheadConfig::default(),
-				)
-				.is_err()
+			ResilienceOrchestrator::new(RetryPolicy {
+				MaxRetries:0,
+				..Default::default()
+			})
+			.ValidateConfigurations(
+				&RetryPolicy::default(),
+				&CircuitBreakerConfig::default(),
+				&BulkheadConfig::default(),
+			)
+			.is_err()
 		);
 	}
 

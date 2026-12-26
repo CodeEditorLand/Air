@@ -25,15 +25,10 @@ impl Struct {
 		plugin.permissions().iter().any(|permission| {
 			match permission {
 				PluginPermission::InterPlugin { plugins, actions } => {
-					let target_allowed = plugins
-						.iter()
-						.any(|each| each == "*" || each == &target.id);
-
-					let action_allowed = actions
-						.iter()
-						.any(|each| each == "*" || each == &message.action);
-
-					target_allowed && action_allowed
+					plugins.iter().any(|each| each == "*" || each == &target.id)
+						&& actions
+							.iter()
+							.any(|each| each == "*" || each == &message.action)
 				},
 
 				_ => false,

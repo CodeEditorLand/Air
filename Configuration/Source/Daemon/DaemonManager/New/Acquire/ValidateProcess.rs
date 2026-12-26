@@ -6,12 +6,9 @@ impl Struct {
 	pub fn ValidateProcess(pid:u32) -> bool {
 		#[cfg(unix)]
 		{
-			let output =
-				Command::new("ps").arg("-p").arg(pid.to_string()).output();
-
 			use std::process::Command;
 
-			match output {
+			match Command::new("ps").arg("-p").arg(pid.to_string()).output() {
 				Ok(output) => {
 					if output.status.success() {
 						let stdout = String::from_utf8_lossy(&output.stdout);
@@ -39,16 +36,15 @@ impl Struct {
 
 		#[cfg(windows)]
 		{
-			let output = Command::new("tasklist")
+			use std::process::Command;
+
+			match Command::new("tasklist")
 				.arg("/FI")
 				.arg(format!("PID eq {}", pid))
 				.arg("/FO")
 				.arg("CSV")
-				.output();
-
-			use std::process::Command;
-
-			match output {
+				.output()
+			{
 				Ok(output) => {
 					if output.status.success() {
 						let stdout = String::from_utf8_lossy(&output.stdout);

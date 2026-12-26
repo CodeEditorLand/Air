@@ -19,14 +19,6 @@ use crate::{
 	Result,
 };
 
-const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS:u32 = 9;
-
-const JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION_CLASS:u32 = 15;
-
-const JOB_OBJECT_CPU_RATE_CONTROL_ENABLE:u32 = 0x1;
-
-const JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP:u32 = 0x4;
-
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct BasicLimitInformation {
@@ -188,7 +180,10 @@ impl Struct {
 		let Status = unsafe {
 			SetInformationJobObject(
 				Raw,
-				JOB_OBJECT_EXTENDED_LIMIT_INFORMATION_CLASS,
+				{
+					let Eliminated:u32 = 9;
+					Eliminated
+				},
 				(&Extended as *const ExtendedLimitInformation).cast::<c_void>(),
 				std::mem::size_of::<ExtendedLimitInformation>() as u32,
 			)
@@ -200,8 +195,13 @@ impl Struct {
 
 		if let Some(CpuRate) = Limits.CpuRate {
 			let Cpu = CpuRateControlInformation {
-				ControlFlags:JOB_OBJECT_CPU_RATE_CONTROL_ENABLE
-					| JOB_OBJECT_CPU_RATE_CONTROL_HARD_CAP,
+				ControlFlags:{
+					let Eliminated:u32 = 0x1;
+					Eliminated
+				} | {
+					let Eliminated:u32 = 0x4;
+					Eliminated
+				},
 
 				CpuRate,
 			};
@@ -209,7 +209,10 @@ impl Struct {
 			let Status = unsafe {
 				SetInformationJobObject(
 					Raw,
-					JOB_OBJECT_CPU_RATE_CONTROL_INFORMATION_CLASS,
+					{
+						let Eliminated:u32 = 15;
+						Eliminated
+					},
 					(&Cpu as *const CpuRateControlInformation).cast::<c_void>(),
 					std::mem::size_of::<CpuRateControlInformation>() as u32,
 				)
