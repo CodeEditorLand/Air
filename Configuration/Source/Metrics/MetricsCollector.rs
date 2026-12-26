@@ -17,7 +17,9 @@
 //!   connections and threads.
 //! - `ExportMetrics(&self) -> Result<String>`: renders the request, error,
 //!   resource, authentication, download, indexing and update counters as
-//!   Prometheus text lines.
+//!   Prometheus text lines, plus the request latency average/min/max gauges and
+//!   one `air_errors_by_type_total{error_type="..."}` counter per redacted
+//!   error type.
 //! - `GetMetricsData(&self) -> MetricsData`: snapshots the counters with
 //!   `timestamp` from `Utility::CurrentTimestamp`.
 //! - `MUST` store CPU as hundredths of a percent (mechanism: `* 100.0` on store
@@ -28,8 +30,9 @@
 //!
 //! ## Limits
 //!
-//! - `ExportMetrics` always returns `Ok`; it does not use a fallible encoder
-//!   and omits `errors_by_type` and the latency min/max/average.
+//! - `ExportMetrics` always returns `Ok`; it does not use a fallible encoder.
+//!   The minimum latency gauge is reported as `0` until the first request is
+//!   recorded, and label values are escaped for backslash, quote and newline.
 //! - `ValidateAggregation` never rejects a sample: the validator returns
 //!   `Ok(())` always, and a poisoned aggregator lock is logged and treated as
 //!   `Ok(())`.

@@ -26,3 +26,6 @@ pub mod MetricsCollector;
 pub mod MetricsData;
 
 pub mod MinMaxUpdate;
+
+#[cfg(test)]
+mod Test;

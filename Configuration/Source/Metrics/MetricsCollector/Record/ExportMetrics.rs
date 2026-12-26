@@ -1,8 +1,11 @@
 impl Struct {
 	/// Render the exported counters as Prometheus text lines.
 	///
-	/// Always returns `Ok`; `errors_by_type` and the latency figures are not
-	/// included.
+	/// Includes request, error, resource, authentication, download, indexing
+	/// and update counters plus the request latency average/min/max gauges
+	/// and one `air_errors_by_type_total{error_type="..."}` line per redacted
+	/// error type. The minimum latency gauge is reported as `0` until a
+	/// request is recorded. Always returns `Ok`.
 	pub fn ExportMetrics(&self) -> Result<String> {
 		let metrics_data = self.GetMetricsData();
 
@@ -191,8 +194,69 @@ impl Struct {
 			metrics_data.updates_applied
 		));
 
+		let LatencyCount = self.request_latency_count.load(Ordering::Relaxed);
+
+		let LatencyMin =
+			if LatencyCount == 0 { 0 } else { metrics_data.latency_min_ms };
+
+		output.Line(
+			"# HELP air_request_latency_avg_ms Average request latency in \
+			 milliseconds",
+		);
+
+		output.Line("# TYPE air_request_latency_avg_ms gauge");
+
+		output.Line(&format!(
+			"air_request_latency_avg_ms {:.3}",
+			metrics_data.latency_avg_ms
+		));
+
+		output.Line(
+			"# HELP air_request_latency_min_ms Minimum request latency in \
+			 milliseconds",
+		);
+
+		output.Line("# TYPE air_request_latency_min_ms gauge");
+
+		output.Line(&format!("air_request_latency_min_ms {}", LatencyMin));
+
+		output.Line(
+			"# HELP air_request_latency_max_ms Maximum request latency in \
+			 milliseconds",
+		);
+
+		output.Line("# TYPE air_request_latency_max_ms gauge");
+
+		output.Line(&format!(
+			"air_request_latency_max_ms {}",
+			metrics_data.latency_max_ms
+		));
+
+		output.Line(
+			"# HELP air_errors_by_type_total Total errors by redacted error \
+			 type",
+		);
+
+		output.Line("# TYPE air_errors_by_type_total counter");
+
+		let _ =
+			self.errors_by_type.scan::<String, ()>(.., |ErrorType, Count| {
+				output.Line(&format!(
+					"air_errors_by_type_total{{error_type=\"{}\"}} {}",
+					EscapeLabelValue(ErrorType),
+					Count
+				));
+
+				std::ops::ControlFlow::Continue(())
+			});
+
 		Ok(output.Finish())
 	}
+}
+
+/// Escape a Prometheus label value: backslash, double quote and newline.
+fn EscapeLabelValue(Value:&str) -> String {
+	Value.replace('\\', "\\\\").replace('\n', "\\n").replace('"', "\\\"")
 }
 
 use std::sync::{
