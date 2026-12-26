@@ -1,20 +1,22 @@
 impl Struct {
-	/// Validate the orchestrator's retry policy, the circuit config, the
-	/// bulkhead config and the bulkhead timeout.
+	/// Validate the supplied retry policy, the orchestrator's own retry
+	/// policy, the circuit config, the bulkhead config and the bulkhead
+	/// timeout.
 	///
 	/// # Errors
 	///
-	/// Returns the first validation error as a message. The `_RetryPolicy`
-	/// argument is ignored; the orchestrator's own policy is validated.
+	/// Returns the first validation error as a message.
 	pub fn ValidateConfigurations(
 		&self,
 
-		_RetryPolicy:&RetryPolicy,
+		RetryPolicy:&RetryPolicy,
 
 		CircuitConfig:&CircuitBreakerConfig,
 
 		BulkheadConfig:&BulkheadConfig,
 	) -> Result<(), String> {
+		RetryManager::new(RetryPolicy.clone()).ValidatePolicy()?;
+
 		self.retry_manager.ValidatePolicy()?;
 
 		CircuitBreaker::ValidateConfig(CircuitConfig)?;

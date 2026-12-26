@@ -11,17 +11,17 @@
 //! ## Limits
 //!
 //! - `patterns`, `exclude_patterns` and `max_depth` are forwarded unchanged;
-//!   the daemon owns their interpretation. `Vine`'s `index_files` currently
-//!   passes only `path` and `patterns` to `IndexDirectory` and ignores
-//!   `exclude_patterns` and `max_depth`, so no exclusion or recursion bound is
-//!   guaranteed by this call.
+//!   the daemon owns their interpretation: `Vine`'s `index_files` passes all
+//!   four to `IndexDirectory`, where `exclude_patterns` matches a file name or
+//!   directory component (`*.ext` suffix or exact name) and `max_depth` bounds
+//!   recursion below `path` (`0` keeps the default bound of 10).
 
 impl AirClient {
 	/// Indexes files in a directory.
 	///
 	/// `exclude_patterns` and `max_depth` are forwarded to the daemon, which
-	/// owns their interpretation; the daemon's `index_files` currently ignores
-	/// both.
+	/// owns their interpretation: excluded names/subtrees are skipped and
+	/// `max_depth` bounds recursion (`0` keeps the default bound of 10).
 	///
 	/// # Errors
 	///

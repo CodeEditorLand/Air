@@ -246,7 +246,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	};
 
 	// Validate critical configuration values
-	ValidateConfiguration(&configuration)?;
+	ValidateConfiguration(&configuration, bind_address.as_deref())?;
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Logging] Initialize logging with the loaded configuration so

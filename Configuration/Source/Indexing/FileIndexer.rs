@@ -5,10 +5,11 @@
 //! - `FileIndexer::New(<AppState>) -> Result<Self>`: expands and creates the
 //!   index directory, loads the existing index or creates a new one, verifies
 //!   consistency and marks the `indexing` service `Running`.
-//! - `IndexDirectory(&self, <Path>, <Patterns>) -> Result<IndexResult>`: scans
-//!   the directory, indexes each file under a ten-permit semaphore, records
-//!   symbols, removes deleted files, updates metadata, saves the index and
-//!   returns the run counters.
+//! - `IndexDirectory(&self, <Path>, <Patterns>, <ExcludePatterns>, <MaxDepth>)
+//!   -> Result<IndexResult>`: scans the directory (honouring the exclude
+//!   patterns and depth bound), indexes each file under a ten-permit semaphore,
+//!   records symbols, removes deleted files, updates metadata, saves the index
+//!   and returns the run counters.
 //! - `SearchFiles(&self, <Query>, <Path>, <Language>) ->
 //!   Result<PaginatedSearchResults>`: delegates to `QueryIndexSearch` under a
 //!   read lock.

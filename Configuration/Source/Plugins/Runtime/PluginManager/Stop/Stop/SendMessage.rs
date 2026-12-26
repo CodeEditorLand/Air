@@ -1,7 +1,8 @@
 impl Struct {
 	/// Validate `message`, require the sender and a `Running` target to be
 	/// registered, consult `CheckInterPluginPermission`, and await the
-	/// target's `Message` under `OperationTimeout`.
+	/// target's `Message` under `OperationTimeout`. A delivered message is
+	/// appended to the bounded `MessageQueue` history.
 	///
 	/// # Errors
 	///
@@ -39,7 +40,7 @@ impl Struct {
 			)));
 		}
 
-		// Permission hook; currently always allows.
+		// Enforce the sender's declared InterPlugin permissions.
 		let SenderMetadata = self
 			.plugins
 			.read(&message.from, |_, registry| {
@@ -70,12 +71,25 @@ impl Struct {
 		)
 		.await;
 
-		SendResult.map_err(|_| {
+		let Reply = SendResult.map_err(|_| {
 			AirError::Plugin(format!(
 				"Message send timeout: {} -> {}",
 				message.from, message.to
 			))
-		})?
+		})??;
+
+		// Record the delivered message in the bounded history.
+		{
+			let mut Queue = self.MessageQueue.write().await;
+
+			if Queue.len() >= 1000 {
+				let _ = Queue.remove(0);
+			}
+
+			Queue.push(message);
+		}
+
+		Ok(Reply)
 	}
 }
 

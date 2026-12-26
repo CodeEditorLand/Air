@@ -1,6 +1,7 @@
 impl Struct {
-	/// Check metadata, Air version and API version compatibility; returns
-	/// `Invalid` with the error text on the first failure, else `Valid`.
+	/// Check metadata, Air version and API version compatibility and the
+	/// declared capabilities and permissions; returns `Invalid` with the
+	/// error text on the first failure, else `Valid`.
 	pub fn ValidatePlugin(&self, plugin:&dyn Plugin) -> PluginValidationResult {
 		let metadata = plugin.metadata();
 
@@ -35,6 +36,14 @@ impl Struct {
 			},
 
 			Ok(_) => {},
+		}
+
+		// Validate declared capabilities and permissions
+		if let Err(e) = self.ValidateCapabilitiesAndPermissions(plugin) {
+			return PluginValidationResult::Invalid(format!(
+				"Permission validation error: {}",
+				e
+			));
 		}
 
 		PluginValidationResult::Valid

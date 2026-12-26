@@ -1,16 +1,44 @@
 impl Struct {
-	/// Always returns `true`; no inter-plugin permission is checked.
+	/// Return whether `sender` may send `message` to `target`.
+	///
+	/// The sender's declared permissions are read from the plugin registry
+	/// and an `InterPlugin { plugins, actions }` entry must list `target.id`
+	/// (or `"*"`) in `plugins` and `message.action` (or `"*"`) in `actions`.
+	/// A sender that declares no matching `InterPlugin` permission, or is not
+	/// registered, is denied.
 	pub fn CheckInterPluginPermission(
 		&self,
 
-		_sender:&PluginMetadata,
+		sender:&PluginMetadata,
 
-		_target:&PluginMetadata,
+		target:&PluginMetadata,
 
-		_message:&PluginMessage,
+		message:&PluginMessage,
 	) -> bool {
-		// Stub: every sender may message every target.
-		true
+		let Some(plugin) = self
+			.plugins
+			.read(&sender.id, |_, registry| registry.plugin.clone())
+		else {
+			return false;
+		};
+
+		plugin.permissions().iter().any(|permission| {
+			match permission {
+				PluginPermission::InterPlugin { plugins, actions } => {
+					let target_allowed = plugins
+						.iter()
+						.any(|each| each == "*" || each == &target.id);
+
+					let action_allowed = actions
+						.iter()
+						.any(|each| each == "*" || each == &message.action);
+
+					target_allowed && action_allowed
+				},
+
+				_ => false,
+			}
+		})
 	}
 }
 

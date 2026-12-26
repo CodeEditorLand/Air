@@ -7,13 +7,19 @@
 //!   serializable sandbox settings with field names as serde keys.
 //! - `Default::default() -> Self`: enabled, 128 MB memory cap, 10% CPU cap, 30
 //!   s timeout, network and filesystem denied, no allowed paths.
+//! - `Validate(&self) -> Result<()>`: refuses a zero memory cap, a CPU cap that
+//!   is not finite or outside `(0, 100]`, a zero timeout, an empty, NUL-bearing
+//!   or `..`-bearing allowed path, and allowed paths without
+//!   `FilesystemAllowed` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the plugin host owns enforcement,
 //!   and Air currently implements none (see below).
-//! - No field is validated: zero caps, percentages above 100 and empty allowed
-//!   paths are accepted as written.
+//! - `Validate` checks the stored values only; the struct itself stores
+//!   whatever it is given, and `PluginManager::register` and
+//!   `PluginSandboxManager::CreateSandbox` are the callers that refuse an
+//!   invalid config.
 //! - `enabled` is the only lowercase serde key; the remaining fields keep their
 //!   PascalCase names.
 //! - Enforcement is not implemented in Air: the plugin host stores and logs
@@ -24,6 +30,8 @@
 //!   `PluginLoader::LoadedPlugin::Spawn`.
 
 pub mod ImplDefault;
+
+pub mod Validate;
 
 /// Sandbox configuration for a plugin; the host, not this struct, enforces it.
 #[derive(Debug, Clone, Serialize, Deserialize)]

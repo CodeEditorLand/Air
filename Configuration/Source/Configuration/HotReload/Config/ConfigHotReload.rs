@@ -46,8 +46,9 @@ pub struct Struct {
 	/// Whether hot-reload is enabled
 	enabled:Arc<AtomicBool>,
 
-	/// Reload debounce delay to prevent rapid successive reloads
-	debounce_delay:Duration,
+	/// Reload debounce delay to prevent rapid successive reloads; shared so
+	/// `SetDebounceDelay` changes the delay used by the running processor.
+	debounce_delay:Arc<RwLock<Duration>>,
 
 	/// Last file change timestamp (for debouncing)
 	last_change_time:Arc<RwLock<Option<Instant>>>,

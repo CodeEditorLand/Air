@@ -22,8 +22,12 @@
 //! - `EnableFileWatching(&mut self) -> Result<()>`: watches the configuration
 //!   directory and sends `ReloadRequest::FileChange` when the file changes.
 //! - The reload request processor debounces each `Manual`, `Signal`,
-//!   `FileChange` and `Periodic` request and then calls `Reload`, logging a
+//!   `FileChange` and `Periodic` request by the current debounce delay (500 ms
+//!   until `SetDebounceDelay` changes it) and then calls `Reload`, logging a
 //!   failed reload and continuing.
+//! - `SetDebounceDelay(&self, <Delay>)` and `GetDebounceDelay(&self) ->
+//!   Duration`: write and read the shared debounce delay the running processor
+//!   consults on each request.
 //! - `MUST` validate a candidate configuration before it becomes active
 //!   (mechanism: `ValidateConfig` in `AttemptReload`).
 //! - `MUST NOT` swap in an unchanged configuration: an equal hash returns early
@@ -39,7 +43,8 @@
 //!   `auto_rollback_enabled`.
 //! - `DisableFileWatching` aborts the watcher task and drops its OS watcher;
 //!   re-enabling creates a new watcher and task.
-//! - `SetDebounceDelay` only logs; `debounce_delay` is fixed at 500 ms.
+//! - `SetDebounceDelay` affects requests processed after the write; a request
+//!   already sleeping in the processor keeps the delay it read.
 //! - `SetValue` writes the file before reloading, so a failed reload leaves the
 //!   file changed. A path whose environment variable is set is refused before
 //!   the write: persisting an env-overridden value would be overwritten by the
@@ -123,6 +128,35 @@ mod Test {
 		assert!(gRPCConfigValidator.priority() > auth.priority());
 
 		assert!(auth.priority() > PerformanceConfigValidator.priority());
+	}
+
+	/// Assert the default debounce delay is 500 ms and `SetDebounceDelay`
+	/// changes the value observed through `GetDebounceDelay`.
+	#[tokio::test]
+	async fn test_set_debounce_delay_updates_shared_delay() {
+		let config = AirConfiguration::Struct::default();
+
+		let temp_file = NamedTempFile::new().unwrap();
+
+		let manager =
+			ConfigHotReload::New(temp_file.path().to_path_buf(), config)
+				.await
+				.expect("Failed to create manager");
+
+		assert_eq!(
+			manager.GetDebounceDelay().await,
+			Duration::from_millis(500)
+		);
+
+		manager.SetDebounceDelay(Duration::from_millis(25)).await;
+
+		assert_eq!(manager.GetDebounceDelay().await, Duration::from_millis(25));
+
+		// Clones share the delay with the manager and its running processor.
+		assert_eq!(
+			manager.clone().GetDebounceDelay().await,
+			Duration::from_millis(25)
+		);
 	}
 
 	/// Assert changing the bind address yields a `grpc.bind_address` change

@@ -1,7 +1,9 @@
 impl Struct {
 	/// Scan a directory, index its files in parallel, record symbols, remove
 	/// deleted files, update metadata, save the index and return the run
-	/// counters.
+	/// counters. `exclude_patterns` filters files and directory subtrees by
+	/// name (`*.ext` suffix or exact match) and `max_depth` bounds recursion
+	/// below `path` (`0` keeps the default bound of 10).
 	///
 	/// # Errors
 	///
@@ -14,6 +16,10 @@ impl Struct {
 		path:String,
 
 		patterns:Vec<String>,
+
+		exclude_patterns:Vec<String>,
+
+		max_depth:u32,
 	) -> Result<IndexResult::Struct> {
 		let start_time = std::time::Instant::now();
 
@@ -31,6 +37,8 @@ impl Struct {
 			patterns.clone(),
 			&config,
 			MaxParallelIndexing,
+			exclude_patterns,
+			max_depth,
 		)
 		.await?;
 

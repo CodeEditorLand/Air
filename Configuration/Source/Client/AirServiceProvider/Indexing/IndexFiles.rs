@@ -10,13 +10,15 @@
 //! ## Limits
 //!
 //! - `<ExcludePatterns>` and `<MaxDepth>` are forwarded unchanged; the daemon
-//!   owns their interpretation and currently ignores both, so `max_depth` of
-//!   `0` is not a defined "unlimited" or "root-only" bound here.
+//!   owns their interpretation: excluded names/subtrees are skipped and
+//!   `max_depth` bounds recursion below the root, where `0` keeps the default
+//!   bound of 10.
 
 impl AirServiceProvider {
 	/// Indexes files under `path`. `patterns` includes globs to match;
-	/// `exclude_patterns` filters those out. `max_depth` is forwarded to the
-	/// daemon, which currently ignores it and `exclude_patterns`.
+	/// `exclude_patterns` filters out matching file names or directory
+	/// subtrees. `max_depth` bounds recursion below `path`; `0` keeps the
+	/// daemon's default bound of 10.
 	///
 	/// # Errors
 	///

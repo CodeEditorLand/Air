@@ -30,7 +30,7 @@ impl Struct {
 
 			config_path,
 
-			debounce_delay:Duration::from_millis(500),
+			debounce_delay:Arc::new(RwLock::new(Duration::from_millis(500))),
 
 			enabled:Arc::new(AtomicBool::new(true)),
 

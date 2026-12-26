@@ -1,8 +1,9 @@
 impl Struct {
-	/// Log the requested debounce delay. The field is not mutated: the
-	/// processor captured its value when it was spawned, so changing it would
-	/// need shared state.
+	/// Store `delay` as the debounce delay used by the running reload
+	/// processor for subsequent requests, and log the new value.
 	pub async fn SetDebounceDelay(&self, delay:Duration) {
+		*self.debounce_delay.write().await = delay;
+
 		dev_log!("config", "[HotReload] Debounce delay set to {:?}", delay);
 	}
 }

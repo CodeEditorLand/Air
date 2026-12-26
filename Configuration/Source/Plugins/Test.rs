@@ -9,6 +9,11 @@
 //!   `APIVersion` 1.0.0 is compatible with 1.1.0 and not 2.0.0,
 //!   `PluginSandboxConfig::default` enables the sandbox with a 128 MB cap and
 //!   no network or filesystem, and `ValidatePlugin` returns `Valid`.
+//! - Proves inter-plugin messaging enforces the sender's declared `InterPlugin`
+//!   permissions (exact target/action, `*` wildcard, denied without a grant),
+//!   delivered messages are recorded in `GetMessageQueue`, malformed
+//!   permissions and sandbox configs are refused by `register` and
+//!   `CreateSandbox`, and `ValidatePlugin` reports an invalid permission.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits
@@ -50,6 +55,93 @@ mod Test {
 	#[async_trait]
 	impl Plugin for TestPlugin {
 		fn metadata(&self) -> &PluginMetadata { test_metadata() }
+	}
+
+	/// Test fixture with per-instance metadata, declared permissions and an
+	/// optional sandbox config; `Message` echoes the payload back to the
+	/// sender under the `reply` action.
+	struct PeerPlugin {
+		metadata:PluginMetadata,
+
+		permissions:Vec<PluginPermission>,
+
+		sandbox:Option<PluginSandboxConfig>,
+	}
+
+	#[async_trait]
+	impl PluginHooks for PeerPlugin {}
+
+	#[async_trait]
+	impl Plugin for PeerPlugin {
+		fn metadata(&self) -> &PluginMetadata { &self.metadata }
+
+		fn permissions(&self) -> Vec<PluginPermission> {
+			self.permissions.clone()
+		}
+
+		fn SandboxConfig(&self) -> PluginSandboxConfig {
+			self.sandbox.clone().unwrap_or_default()
+		}
+
+		async fn Message(
+			&self,
+
+			_from:&str,
+
+			message:&PluginMessage,
+		) -> crate::Result<PluginMessage> {
+			Ok(PluginMessage::new(
+				self.metadata.id.clone(),
+				message.from.clone(),
+				"reply".to_string(),
+				message.data.clone(),
+			))
+		}
+	}
+
+	/// Build a registered-plugin fixture with id `id`, declared `permissions`
+	/// and the default sandbox config.
+	fn peer(
+		id:&str,
+
+		permissions:Vec<PluginPermission>,
+	) -> Arc<Box<dyn Plugin>> {
+		peer_with_sandbox(id, permissions, None)
+	}
+
+	/// Build a registered-plugin fixture with an optional sandbox override.
+	fn peer_with_sandbox(
+		id:&str,
+
+		permissions:Vec<PluginPermission>,
+
+		sandbox:Option<PluginSandboxConfig>,
+	) -> Arc<Box<dyn Plugin>> {
+		Arc::new(Box::new(PeerPlugin {
+			metadata:PluginMetadata {
+				MaxAirVersion:None,
+
+				MinAirVersion:"0.0.1".to_string(),
+
+				author:"Test".to_string(),
+
+				capabilities:vec![],
+
+				dependencies:vec![],
+
+				description:"A peer test plugin".to_string(),
+
+				id:id.to_string(),
+
+				name:format!("Plugin {}", id),
+
+				version:"1.0.0".to_string(),
+			},
+
+			permissions,
+
+			sandbox,
+		}) as Box<dyn Plugin>)
 	}
 
 	/// Assertion: a new manager lists no plugins.
@@ -203,6 +295,367 @@ mod Test {
 		assert_eq!(metadata.description, "A test plugin");
 	}
 
+	/// Assertion: a sender may message a target only when its declared
+	/// `InterPlugin` permission covers the target id and action, `*` acts as a
+	/// wildcard, an unregistered sender or a sender without a grant is denied,
+	/// and only delivered messages are recorded in `GetMessageQueue`.
+	#[tokio::test]
+	async fn test_inter_plugin_permission_enforced() {
+		let manager = PluginManager::new("1.0.0".to_string());
+
+		manager
+			.register(peer(
+				"sender",
+				vec![PluginPermission::InterPlugin {
+					plugins:vec!["receiver".to_string()],
+
+					actions:vec!["ping".to_string()],
+				}],
+			))
+			.await
+			.unwrap();
+
+		manager
+			.register(peer(
+				"stranger",
+				vec![PluginPermission::Custom("telemetry".to_string())],
+			))
+			.await
+			.unwrap();
+
+		manager
+			.register(peer(
+				"wild",
+				vec![PluginPermission::InterPlugin {
+					plugins:vec!["*".to_string()],
+
+					actions:vec!["*".to_string()],
+				}],
+			))
+			.await
+			.unwrap();
+
+		manager.register(peer("receiver", vec![])).await.unwrap();
+
+		manager.start("receiver").await.unwrap();
+
+		let allowed = PluginMessage::new(
+			"sender".to_string(),
+			"receiver".to_string(),
+			"ping".to_string(),
+			serde_json::json!({"n":1}),
+		);
+
+		let reply = manager.SendMessage(allowed.clone()).await.unwrap();
+
+		assert_eq!(reply.action, "reply");
+
+		assert_eq!(reply.to, "sender");
+
+		let queue = manager.GetMessageQueue().await;
+
+		assert_eq!(queue.len(), 1);
+
+		assert_eq!(queue[0].id, allowed.id);
+
+		assert_eq!(queue[0].action, "ping");
+
+		let wrong_action = PluginMessage::new(
+			"sender".to_string(),
+			"receiver".to_string(),
+			"pong".to_string(),
+			serde_json::json!({}),
+		);
+
+		assert!(manager.SendMessage(wrong_action).await.is_err());
+
+		let wrong_target = PluginMessage::new(
+			"sender".to_string(),
+			"sender".to_string(),
+			"ping".to_string(),
+			serde_json::json!({}),
+		);
+
+		assert!(manager.SendMessage(wrong_target).await.is_err());
+
+		let unpermitted = PluginMessage::new(
+			"stranger".to_string(),
+			"receiver".to_string(),
+			"ping".to_string(),
+			serde_json::json!({}),
+		);
+
+		assert!(manager.SendMessage(unpermitted).await.is_err());
+
+		let wildcard = PluginMessage::new(
+			"wild".to_string(),
+			"receiver".to_string(),
+			"anything".to_string(),
+			serde_json::json!({}),
+		);
+
+		assert!(manager.SendMessage(wildcard).await.is_ok());
+
+		let queue = manager.GetMessageQueue().await;
+
+		assert_eq!(queue.len(), 2);
+
+		assert_eq!(queue[1].action, "anything");
+	}
+
+	/// Assertion: `register` refuses malformed permissions and leaves the
+	/// registry empty, while a well-formed permission set registers and
+	/// validates.
+	#[tokio::test]
+	async fn test_register_rejects_invalid_permissions() {
+		let manager = PluginManager::new("1.0.0".to_string());
+
+		let invalid = vec![
+			PluginPermission::Filesystem {
+				read:false,
+
+				write:false,
+
+				paths:vec!["/tmp/work".to_string()],
+			},
+			PluginPermission::Filesystem {
+				read:true,
+
+				write:false,
+
+				paths:vec![],
+			},
+			PluginPermission::Filesystem {
+				read:true,
+
+				write:false,
+
+				paths:vec!["../escape".to_string()],
+			},
+			PluginPermission::Network {
+				outbound:false,
+
+				inbound:false,
+
+				hosts:vec!["example.com".to_string()],
+			},
+			PluginPermission::Network {
+				outbound:true,
+
+				inbound:false,
+
+				hosts:vec![],
+			},
+			PluginPermission::Network {
+				outbound:true,
+
+				inbound:false,
+
+				hosts:vec!["bad host".to_string()],
+			},
+			PluginPermission::System { cpu:false, memory:false },
+			PluginPermission::InterPlugin {
+				plugins:vec![],
+
+				actions:vec!["ping".to_string()],
+			},
+			PluginPermission::InterPlugin {
+				plugins:vec!["receiver".to_string()],
+
+				actions:vec![String::new()],
+			},
+			PluginPermission::Custom("   ".to_string()),
+		];
+
+		for bad in invalid {
+			assert!(
+				manager.register(peer("bad", vec![bad.clone()])).await.is_err(),
+				"expected {bad:?} to be refused"
+			);
+		}
+
+		assert!(manager.ListPlugins().await.unwrap().is_empty());
+
+		let valid = vec![
+			PluginPermission::Filesystem {
+				read:true,
+
+				write:false,
+
+				paths:vec!["/tmp/work".to_string()],
+			},
+			PluginPermission::Network {
+				outbound:true,
+
+				inbound:false,
+
+				hosts:vec!["api.example.com".to_string()],
+			},
+			PluginPermission::System { cpu:true, memory:false },
+			PluginPermission::InterPlugin {
+				plugins:vec!["receiver".to_string()],
+
+				actions:vec!["ping".to_string()],
+			},
+			PluginPermission::Custom("telemetry".to_string()),
+		];
+
+		assert!(manager.register(peer("good", valid)).await.is_ok());
+
+		let plugins = manager.ListPlugins().await.unwrap();
+
+		assert_eq!(plugins.len(), 1);
+
+		assert_eq!(plugins[0].id, "good");
+	}
+
+	/// Assertion: `ValidatePlugin` reports `Invalid` for a plugin whose
+	/// declared permission is malformed and `Valid` for a well-formed one.
+	#[tokio::test]
+	async fn test_validate_plugin_checks_permissions() {
+		let manager = PluginManager::new("1.0.0".to_string());
+
+		let invalid = PeerPlugin {
+			metadata:PluginMetadata {
+				MaxAirVersion:None,
+
+				MinAirVersion:"0.0.1".to_string(),
+
+				author:"Test".to_string(),
+
+				capabilities:vec![],
+
+				dependencies:vec![],
+
+				description:"Invalid permission fixture".to_string(),
+
+				id:"invalid".to_string(),
+
+				name:"Invalid".to_string(),
+
+				version:"1.0.0".to_string(),
+			},
+
+			permissions:vec![PluginPermission::System {
+				cpu:false,
+
+				memory:false,
+			}],
+
+			sandbox:None,
+		};
+
+		assert!(matches!(
+			manager.ValidatePlugin(&invalid),
+			PluginValidationResult::Invalid(_)
+		));
+
+		let valid = PeerPlugin {
+			permissions:vec![PluginPermission::System {
+				cpu:true,
+
+				memory:false,
+			}],
+
+			..invalid
+		};
+
+		assert!(matches!(
+			manager.ValidatePlugin(&valid),
+			PluginValidationResult::Valid
+		));
+	}
+
+	/// Assertion: `CreateSandbox` accepts the default config, refuses every
+	/// malformed limit without storing it, and `register` refuses a plugin
+	/// whose sandbox config is malformed.
+	#[tokio::test]
+	async fn test_sandbox_config_validation() {
+		let registry = PluginSandboxManager::new();
+
+		assert!(
+			registry
+				.CreateSandbox("ok".to_string(), PluginSandboxConfig::default())
+				.await
+				.is_ok()
+		);
+
+		assert!(registry.IsSandboxed("ok").await);
+
+		let invalid = vec![
+			PluginSandboxConfig { MaxMemoryMb:Some(0), ..Default::default() },
+			PluginSandboxConfig {
+				MaxCPUPercent:Some(0.0),
+				..Default::default()
+			},
+			PluginSandboxConfig {
+				MaxCPUPercent:Some(100.1),
+				..Default::default()
+			},
+			PluginSandboxConfig {
+				MaxCPUPercent:Some(f64::NAN),
+				..Default::default()
+			},
+			PluginSandboxConfig { TimeoutSecs:Some(0), ..Default::default() },
+			PluginSandboxConfig {
+				AllowedPaths:vec![String::new()],
+				..Default::default()
+			},
+			PluginSandboxConfig {
+				AllowedPaths:vec!["/tmp/../etc".to_string()],
+				..Default::default()
+			},
+			PluginSandboxConfig {
+				AllowedPaths:vec!["/tmp/work".to_string()],
+				..Default::default()
+			},
+		];
+
+		for bad in invalid {
+			assert!(
+				registry.CreateSandbox("bad".to_string(), bad).await.is_err(),
+				"expected malformed sandbox config to be refused"
+			);
+		}
+
+		assert!(registry.GetSandbox("bad").await.is_none());
+
+		assert!(
+			registry
+				.CreateSandbox(String::new(), PluginSandboxConfig::default())
+				.await
+				.is_err()
+		);
+
+		let mut with_fs = PluginSandboxConfig::default();
+
+		with_fs.FilesystemAllowed = true;
+
+		with_fs.AllowedPaths = vec!["/tmp/work".to_string()];
+
+		assert!(
+			registry.CreateSandbox("fs".to_string(), with_fs).await.is_ok()
+		);
+
+		let manager = PluginManager::new("1.0.0".to_string());
+
+		assert!(
+			manager
+				.register(peer_with_sandbox(
+					"tiny",
+					vec![],
+					Some(PluginSandboxConfig {
+						MaxMemoryMb:Some(0),
+						..Default::default()
+					})
+				))
+				.await
+				.is_err()
+		);
+
+		assert!(manager.ListPlugins().await.unwrap().is_empty());
+	}
+
 	/// Assertion: `CheckAPIVersionCompatibility` accepts a missing or
 	/// compatible `api:` capability and refuses an incompatible or malformed
 	/// one.
@@ -228,6 +681,121 @@ mod Test {
 		assert!(manager.CheckAPIVersionCompatibility(&metadata).is_err());
 	}
 
+	/// Assertion: an absent optional dependency does not block registration,
+	/// while a registered optional dependency must satisfy its version bounds.
+	#[tokio::test]
+	async fn test_optional_dependency_version_bounds_checked_when_present() {
+		let dependent = || {
+			PeerPlugin {
+				metadata:PluginMetadata {
+					MaxAirVersion:None,
+
+					MinAirVersion:"0.0.1".to_string(),
+
+					author:"Test".to_string(),
+
+					capabilities:vec![],
+
+					dependencies:vec![PluginDependency {
+						PluginID:"opt".to_string(),
+
+						MinVersion:"1.0.0".to_string(),
+
+						MaxVersion:Some("2.0.0".to_string()),
+
+						optional:true,
+					}],
+
+					description:"Optional dependency fixture".to_string(),
+
+					id:"dependent".to_string(),
+
+					name:"Dependent".to_string(),
+
+					version:"1.0.0".to_string(),
+				},
+
+				permissions:vec![],
+
+				sandbox:None,
+			}
+		};
+
+		let opt = |version:&str| -> Arc<Box<dyn Plugin>> {
+			Arc::new(Box::new(PeerPlugin {
+				metadata:PluginMetadata {
+					MaxAirVersion:None,
+
+					MinAirVersion:"0.0.1".to_string(),
+
+					author:"Test".to_string(),
+
+					capabilities:vec![],
+
+					dependencies:vec![],
+
+					description:"Optional dependency".to_string(),
+
+					id:"opt".to_string(),
+
+					name:"Opt".to_string(),
+
+					version:version.to_string(),
+				},
+
+				permissions:vec![],
+
+				sandbox:None,
+			}) as Box<dyn Plugin>)
+		};
+
+		// Absent optional dependency: registration succeeds.
+		let absent = PluginManager::new("1.0.0".to_string());
+
+		assert!(
+			absent
+				.register(Arc::new(Box::new(dependent()) as Box<dyn Plugin>))
+				.await
+				.is_ok()
+		);
+
+		// Registered optional dependency within [1.0.0, 2.0.0]: succeeds.
+		let within = PluginManager::new("1.0.0".to_string());
+
+		within.register(opt("2.0.0")).await.unwrap();
+
+		assert!(
+			within
+				.register(Arc::new(Box::new(dependent()) as Box<dyn Plugin>))
+				.await
+				.is_ok()
+		);
+
+		// Registered optional dependency above MaxVersion: refused.
+		let too_new = PluginManager::new("1.0.0".to_string());
+
+		too_new.register(opt("3.0.0")).await.unwrap();
+
+		assert!(
+			too_new
+				.register(Arc::new(Box::new(dependent()) as Box<dyn Plugin>))
+				.await
+				.is_err()
+		);
+
+		// Registered optional dependency below MinVersion: refused.
+		let too_old = PluginManager::new("1.0.0".to_string());
+
+		too_old.register(opt("0.9.0")).await.unwrap();
+
+		assert!(
+			too_old
+				.register(Arc::new(Box::new(dependent()) as Box<dyn Plugin>))
+				.await
+				.is_err()
+		);
+	}
+
 	use std::sync::Arc;
 
 	use async_trait::async_trait;
@@ -235,8 +803,10 @@ mod Test {
 	use crate::Plugins::{
 		Contract::{
 			Plugin::Trait as Plugin,
+			PluginDependency::Struct as PluginDependency,
 			PluginHooks::Trait as PluginHooks,
 			PluginMetadata::Struct as PluginMetadata,
+			PluginPermission::Enum as PluginPermission,
 		},
 		Model::{
 			PluginMessage::Struct as PluginMessage,
@@ -247,6 +817,7 @@ mod Test {
 			APIVersion::APIVersion::Struct as APIVersion,
 			PluginManager::Struct as PluginManager,
 			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginSandboxManager::Struct as PluginSandboxManager,
 		},
 	};
 }

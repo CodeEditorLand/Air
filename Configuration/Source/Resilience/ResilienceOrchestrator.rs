@@ -20,9 +20,9 @@
 //!   and retries while attempts remain, the error is retryable and the budget
 //!   allows.
 //! - `ValidateConfigurations(<RetryPolicy>, <CircuitConfig>, <BulkheadConfig>)
-//!   -> Result<(), String>`: validates the orchestrator's retry policy, the
-//!   circuit config, the bulkhead config and the bulkhead timeout (mechanism:
-//!   `Result`).
+//!   -> Result<(), String>`: validates the supplied retry policy, the
+//!   orchestrator's own retry policy, the circuit config, the bulkhead config
+//!   and the bulkhead timeout (mechanism: `Result`).
 //! - Redacts password/token/API-key/secret/Authorization/credit-card/SSN
 //!   patterns in error text before it enters a `RetryEvent` or retry log.
 //!
@@ -33,10 +33,13 @@
 //!   `ValidateConfigurations`.
 //! - `ExecuteResilient` checks the circuit state once before the retry loop,
 //!   not before each retry.
-//! - `ValidateConfigurations` ignores its `_RetryPolicy` argument and validates
-//!   the orchestrator's own policy.
-//! - `RedactSensitiveData` is best-effort regex substitution; it does not
-//!   redact arbitrary secrets and skips a pattern that fails to compile.
+//! - `ValidateConfigurations` validates both the supplied policy and the
+//!   orchestrator's own policy; a failure in either is returned.
+//! - `RedactSensitiveData` is best-effort regex substitution over
+//!   `password`/`passwd`/`pwd`, `token`, `api_key`/`private_key`, `secret`,
+//!   `Authorization: Bearer`, bare `Bearer` tokens, `credit_card`, `ssn` and
+//!   URL userinfo credentials; it does not redact arbitrary unlabelled secrets,
+//!   and the compiled patterns are static so none is skipped.
 //! - Retry budgets: the first `CanRetry` for a service inserts a budget and
 //!   returns `false` without consuming an attempt.
 

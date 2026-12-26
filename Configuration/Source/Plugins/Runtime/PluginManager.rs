@@ -16,7 +16,15 @@
 //! - `SendMessage(<Message>) -> Result<PluginMessage>`: validates the message,
 //!   requires both endpoints to exist and the target to be `Running`, consults
 //!   `CheckInterPluginPermission`, and awaits the target's `Message` under
-//!   `OperationTimeout`.
+//!   `OperationTimeout`. A delivered message is appended to `MessageQueue`.
+//! - `CheckInterPluginPermission(<Sender>, <Target>, <Message>) -> bool`: reads
+//!   the sender's declared permissions from the registry and allows the send
+//!   only when an `InterPlugin { plugins, actions }` entry lists `target.id`
+//!   (or `"*"`) in `plugins` and `message.action` (or `"*"`) in `actions`; an
+//!   unregistered sender or a sender without a matching entry is denied.
+//! - `GetMessageQueue() -> Vec<PluginMessage>`: returns a snapshot of the
+//!   delivered inter-plugin messages in send order; the history keeps at most
+//!   the most recent 1000 messages.
 //! - `ValidatePluginMetadata`, `CheckAirVersionCompatibility`,
 //!   `CheckAPIVersionCompatibility`, `CheckDependencies` and `ValidatePlugin`
 //!   report the checks they name; `VersionSatisfies(<Actual>, <Required>) ->
@@ -39,16 +47,19 @@
 //!
 //! ## Limits
 //!
-//! - Permissions are not enforced: `ValidateCapabilitiesAndPermissions` only
-//!   logs warnings and returns `Ok(())`, and `CheckInterPluginPermission`
-//!   always returns `true`.
+//! - Only inter-plugin messaging is permission-enforced. Filesystem, network,
+//!   system and custom permissions are validated structurally by
+//!   `ValidateCapabilitiesAndPermissions` (malformed or empty grants are
+//!   refused, filesystem-write and network requests are logged) but no OS-level
+//!   access is denied by this crate.
 //! - The sandbox flag is not enforced: `EnableSandbox` selects the stored
 //!   `SandboxConfig` and a log line; no isolation is applied. Every
 //!   `PluginSandboxConfig` field (`MaxMemoryMb`, `MaxCPUPercent`,
 //!   `NetworkAllowed`, `FilesystemAllowed`, `AllowedPaths`, `TimeoutSecs`) is
-//!   advisory: `register` logs a warning that the limits are not enforced, and
-//!   `start` logs that it starts with an advisory sandbox config. A real
-//!   sandbox would need OS-specific primitives (Job Objects on Windows,
+//!   advisory once accepted: `register` refuses a malformed config through
+//!   `PluginSandboxConfig::Validate`, logs a warning that the limits are not
+//!   enforced, and `start` logs that it starts with an advisory sandbox config.
+//!   A real sandbox would need OS-specific primitives (Job Objects on Windows,
 //!   seccomp/cgroups on Linux, `sandbox-exec` on macOS), which this crate does
 //!   not link.
 //! - A spawned plugin child is monitored only through `LoadedPlugin::GetState`
@@ -66,12 +77,15 @@
 //! - `StartAll` and `StopAll` log per-plugin failures and always return
 //!   `Ok(())`; `StopAll` reverses the map scan order, not a dependency order.
 //! - `ValidatePlugin` checks metadata, Air version and API version
-//!   compatibility, not dependencies or capabilities.
+//!   compatibility and the structural validity of declared permissions, not
+//!   dependencies or capability descriptors.
 //! - `VersionSatisfies` skips non-numeric components and returns `true` when
 //!   every compared component is equal or unparsable.
-//! - `CheckDependencies` skips optional dependencies, so their `MinVersion` and
-//!   `MaxVersion` are not checked.
-//! - `MessageQueue` is stored and never read or written.
+//! - `CheckDependencies` allows an absent optional dependency; an optional
+//!   dependency that is registered must still satisfy `MinVersion` and
+//!   `MaxVersion`, but its state is not checked.
+//! - `MessageQueue` records successfully delivered messages only (denied or
+//!   failed sends are not queued) and drops the oldest entry past 1000.
 
 pub mod New;
 

@@ -1,6 +1,12 @@
 /// Walk a directory and return the files that pass the size, pattern and
 /// readability checks together with the scan counters.
 ///
+/// `patterns` is the include list (`*.ext` suffix or exact file name; empty
+/// falls back to `config.FileTypes`). `exclude_patterns` removes a file whose
+/// name or any directory component below `path` matches a pattern, and a
+/// matching directory is not descended into. `max_depth` bounds the walk
+/// depth below `path`; `0` keeps the default bound of 10.
+///
 /// # Errors
 ///
 /// Returns an error when path expansion fails, the path is missing or not a
@@ -14,6 +20,10 @@ pub async fn Fn(
 	config:&IndexingConfig,
 
 	_max_parallel:usize,
+
+	exclude_patterns:Vec<String>,
+
+	max_depth:u32,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
@@ -41,7 +51,9 @@ pub async fn Fn(
 	// only shared state.
 	let mut Builder = ignore::WalkBuilder::new(&directory_path);
 
-	Builder.max_depth(Some(10)).hidden(false).follow_links(false);
+	let Depth = if max_depth == 0 { 10 } else { max_depth as usize };
+
+	Builder.max_depth(Some(Depth)).hidden(false).follow_links(false);
 
 	let Walk = Builder.build_parallel();
 
@@ -52,6 +64,10 @@ pub async fn Fn(
 
 	let WalkErrors = Arc::new(AtomicU32::new(0));
 
+	let Root = directory_path.clone();
+
+	let Excludes = exclude_patterns.clone();
+
 	Walk.run(|| {
 		let Candidates = Arc::clone(&MutexCandidates);
 
@@ -59,16 +75,35 @@ pub async fn Fn(
 
 		let Errors = Arc::clone(&WalkErrors);
 
+		let Root = Root.clone();
+
+		let Excludes = Excludes.clone();
+
 		Box::new(move |Result| {
 			match Result {
 				Ok(entry) => {
-					// Only index regular files (not directories or symlinks)
-					if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false)
-					{
+					let Is_Dir = entry
+						.file_type()
+						.map(|ft| ft.is_dir())
+						.unwrap_or(false);
+
+					let Is_File = entry
+						.file_type()
+						.map(|ft| ft.is_file())
+						.unwrap_or(false);
+
+					// Prune an excluded directory; skip an excluded file.
+					if Is_Dir {
+						if MatchesExclude(&Root, entry.path(), &Excludes) {
+							return ignore::WalkState::Skip;
+						}
+					} else if Is_File {
 						let file_path = entry.path().to_path_buf();
 
-						// Check if file is a symbolic link
-						if entry.path_is_symlink() {
+						if MatchesExclude(&Root, entry.path(), &Excludes) {
+							Skipped.fetch_add(1, Ordering::Relaxed);
+						} else if entry.path_is_symlink() {
+							// Check if file is a symbolic link
 							dev_log!(
 								"indexing",
 								"[ScanDirectory] Skipping symlink: {}",
@@ -244,6 +279,7 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
 	Indexing::{
 		Scan::ScanDirectory::{
+			Matches::MatchesExclude::Fn as MatchesExclude,
 			Scan::{
 				CheckDirectoryPermissions::Fn as CheckDirectoryPermissions,
 				MatchesPatterns::Fn as MatchesPatterns,

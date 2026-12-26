@@ -3,6 +3,9 @@
 #[path = "Matches/MatchesPattern.rs"]
 pub mod MatchesPattern;
 
+#[path = "Matches/MatchesExclude.rs"]
+pub mod MatchesExclude;
+
 #[path = "Matches/GetDefaultExcludePatterns.rs"]
 pub mod GetDefaultExcludePatterns;
 

@@ -554,7 +554,12 @@ impl AirService for Struct {
 
 		let result = self
 			.FileIndexer
-			.IndexDirectory(RequestData.path, RequestData.patterns)
+			.IndexDirectory(
+				RequestData.path,
+				RequestData.patterns,
+				RequestData.exclude_patterns,
+				RequestData.max_depth,
+			)
 			.await;
 
 		match result {

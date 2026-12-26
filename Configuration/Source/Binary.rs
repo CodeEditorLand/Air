@@ -105,9 +105,12 @@
 //!   explicit environment overrides; configured rotation is daily with
 //!   compression disabled and size/retention limits from
 //!   `Logging.MaxFileSizeMb`/`MaxFiles`.
-//! - `ValidateConfiguration` only logs and always returns `Ok(())`;
-//!   `ValidateEnvironment` rejects an empty `HOME` when set and requires the
-//!   platform temporary directory to be writable.
+//! - `ValidateConfiguration` resolves the effective gRPC bind address (the
+//!   `--Bind` override when given, else the configured `gRPC.BindAddress`, else
+//!   `DefaultBindAddress`) to a socket address before boot proceeds and returns
+//!   an error when it cannot be parsed or resolved; `ValidateEnvironment`
+//!   rejects an empty `HOME` when set and requires the platform temporary
+//!   directory to be writable.
 //! - `MetricsExport::HandleMetricsRequest::Fn` is not called from `RunDaemon`
 //!   and no `/metrics` endpoint is started here.
 

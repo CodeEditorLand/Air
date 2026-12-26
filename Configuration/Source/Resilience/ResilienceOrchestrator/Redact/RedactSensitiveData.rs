@@ -1,40 +1,79 @@
 impl Struct {
-	/// Redact password/token/API-key/secret/Authorization/credit-card/SSN
-	/// patterns in an error message.
+	/// Redact labelled credentials and bearer tokens in an error message.
+	///
+	/// Covers URL userinfo (`scheme://user:pass@host`),
+	/// `password`/`passwd`/`pwd`, `token`,
+	/// `api_key`/`private_key`/`secret_key`, `secret`, `Authorization: Bearer`,
+	/// bare `Bearer` tokens, `credit_card` and `ssn`, including quoted and
+	/// whitespace-separated `key: value` / `key=value` forms.
 	pub fn RedactSensitiveData(&self, message:&str) -> String {
 		let mut redacted = message.to_string();
 
-		// Redact common patterns - simplified to avoid escaping issues
-		let patterns = vec![
-			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
-			(r"(?i)token[=:]\S+", "token=[REDACTED]"),
-			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
-			(r"(?i)secret[=:]\S+", "secret=[REDACTED]"),
-			(
-				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-				"Authorization: Bearer [REDACTED]",
-			),
-			(r"(?i)credit[_-]?card[=:][\d-]+", "credit_card=[REDACTED]"),
-			(r"(?i)ssn[=:][\d-]{9,11}", "ssn=[REDACTED]"),
-		];
-
-		for (pattern, replacement) in patterns {
-			match regex::Regex::new(pattern) {
-				Ok(re) => {
-					redacted =
-						re.replace_all(&redacted, replacement).to_string();
-				},
-
-				Err(_) => {},
-			}
+		for (pattern, replacement) in Patterns.iter() {
+			redacted = pattern.replace_all(&redacted, *replacement).to_string();
 		}
 
 		redacted
 	}
 }
 
-use std::{sync::Arc, time::Duration};
+/// Redaction patterns compiled once on first use; every pattern is static and
+/// known to compile.
+static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
+	[
+		(
+			r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@",
+			"${1}[REDACTED]@",
+		),
+		(
+			r#"(?i)(?:password|passwd|pwd)["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+			"password=[REDACTED]",
+		),
+		(
+			r#"(?i)(?:access[_-]?|refresh[_-]?|auth[_-]?)?token["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+			"token=[REDACTED]",
+		),
+		(
+			r#"(?i)(?:api|private|secret)[_-]?key["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+			"api_key=[REDACTED]",
+		),
+		(
+			r#"(?i)(?:client[_-]?)?secret["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+			"secret=[REDACTED]",
+		),
+		(
+			r#"(?i)authorization["']?\s*[=:]\s*["']?\s*Bearer\s+\S+"#,
+			"Authorization: Bearer [REDACTED]",
+		),
+		(
+			r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+",
+			"Bearer [REDACTED]",
+		),
+		(
+			r#"(?i)credit[_-]?card["']?\s*[=:]\s*["']?\d[\d -]{10,18}\d"#,
+			"credit_card=[REDACTED]",
+		),
+		(
+			r#"(?i)ssn["']?\s*[=:]\s*["']?[\d-]{9,11}"#,
+			"ssn=[REDACTED]",
+		),
+	]
+	.into_iter()
+	.map(|(pattern, replacement)| {
+		(
+			Regex::new(pattern).expect("static redaction pattern must compile"),
+			replacement,
+		)
+	})
+	.collect()
+});
 
+use std::{
+	sync::{Arc, LazyLock},
+	time::Duration,
+};
+
+use regex::Regex;
 use bbtree::BBTreeMap;
 
 use crate::{

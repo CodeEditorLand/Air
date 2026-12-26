@@ -1,9 +1,12 @@
 impl Struct {
-	/// Store `config` under `plugin_id`, replacing any existing config.
+	/// Validate `plugin_id` and `config`, then store `config` under
+	/// `plugin_id`, replacing any existing config.
 	///
 	/// # Errors
 	///
-	/// Currently infallible; returns `Ok(())` unconditionally.
+	/// Returns `AirError::Plugin` when `plugin_id` is empty or `config`
+	/// fails `PluginSandboxConfig::Validate`; the registry is left
+	/// unchanged on error.
 	pub async fn CreateSandbox(
 		&self,
 
@@ -11,6 +14,14 @@ impl Struct {
 
 		config:PluginSandboxConfig,
 	) -> Result<()> {
+		if plugin_id.trim().is_empty() {
+			return Err(crate::AirError::Plugin(
+				"Sandbox plugin id cannot be empty".to_string(),
+			));
+		}
+
+		config.Validate()?;
+
 		let _ = self.sandboxes.insert(plugin_id, config);
 
 		Ok(())

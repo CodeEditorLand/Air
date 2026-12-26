@@ -6,6 +6,8 @@ pub mod ClientNotConnected;
 
 pub mod Timeout;
 
+pub mod TimeoutWith;
+
 pub mod Authentication;
 
 pub mod Authorization;

@@ -49,6 +49,14 @@ impl Struct {
 			);
 		}
 
+		// Refuse malformed sandbox limits before running the plugin hook.
+		sandbox.Validate().map_err(|e| {
+			AirError::Plugin(format!(
+				"Plugin {} has an invalid sandbox config: {}",
+				metadata.id, e
+			))
+		})?;
+
 		// Load plugin with timeout
 		let LoadResult =
 			tokio::time::timeout(self.StartupTimeout, plugin.OnLoad()).await;

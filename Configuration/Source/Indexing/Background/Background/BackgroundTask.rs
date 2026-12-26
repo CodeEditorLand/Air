@@ -41,6 +41,8 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 				vec![],
 				&config,
 				10,
+				Vec::new(),
+				0,
 			)
 			.await
 			{

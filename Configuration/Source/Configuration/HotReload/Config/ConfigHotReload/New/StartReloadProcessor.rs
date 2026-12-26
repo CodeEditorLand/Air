@@ -1,6 +1,7 @@
 impl Struct {
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces
-	/// requests by 500 ms, logs which kind arrived and calls `Reload`.
+	/// requests by the current `debounce_delay` (500 ms by default, changed
+	/// by `SetDebounceDelay`), logs which kind arrived and calls `Reload`.
 	pub(crate) fn StartReloadProcessor(
 		&self,
 
@@ -17,14 +18,15 @@ impl Struct {
 				// Debounce: wait before processing the request
 				let now = Instant::now();
 
+				let debounce_delay = *manager.debounce_delay.read().await;
+
 				{
 					let mut last_change =
 						manager.last_change_time.write().await;
 
 					match *last_change {
 						Some(last) => {
-							if now.duration_since(last) < manager.debounce_delay
-							{
+							if now.duration_since(last) < debounce_delay {
 								continue; // Skip, too soon since last change
 							}
 						},
@@ -35,7 +37,7 @@ impl Struct {
 					*last_change = Some(now);
 				}
 
-				sleep(manager.debounce_delay).await;
+				sleep(debounce_delay).await;
 
 				// Process the reload
 				match request {

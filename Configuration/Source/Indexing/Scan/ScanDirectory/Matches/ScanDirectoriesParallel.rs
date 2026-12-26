@@ -1,6 +1,9 @@
 /// Run `ScanDirectory` for each directory under a semaphore, merging the
 /// files and counters and logging per-directory failures as errors.
 ///
+/// `exclude_patterns` and `max_depth` are forwarded unchanged to every
+/// `ScanDirectory` call (`max_depth` 0 keeps the default bound of 10).
+///
 /// # Errors
 ///
 /// Never returns `Err`; the `Result` matches the service call surface.
@@ -12,6 +15,10 @@ pub async fn Fn(
 	config:&IndexingConfig,
 
 	max_parallel:usize,
+
+	exclude_patterns:Vec<String>,
+
+	max_depth:u32,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
 	let semaphore = Arc::new(Semaphore::new(max_parallel));
 
@@ -38,6 +45,8 @@ pub async fn Fn(
 
 		let patterns_clone = patterns.clone();
 
+		let exclude_patterns_clone = exclude_patterns.clone();
+
 		scan_tasks.push(tokio::spawn(async move {
 			let _permit = permit;
 
@@ -46,6 +55,8 @@ pub async fn Fn(
 				patterns_clone,
 				&config_clone,
 				max_parallel,
+				exclude_patterns_clone,
+				max_depth,
 			)
 			.await
 		}));

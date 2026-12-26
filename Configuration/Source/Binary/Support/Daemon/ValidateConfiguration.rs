@@ -1,14 +1,46 @@
-/// Validate critical configuration values.
+/// Validate critical configuration values before the daemon boots.
 ///
-/// Performs no checks: it logs that the configuration passed basic validation
-/// and returns `Ok(())`.
-pub(crate) fn Fn(_config:&Struct) -> Result<(), String> {
-	// No checks are performed; log only.
-	dev_log!("lifecycle", "[Config] Configuration passed basic validation");
+/// Resolves the effective gRPC bind address (the `--Bind` override when
+/// given, else the trimmed `gRPC.BindAddress`, else `DefaultBindAddress`) to
+/// a socket address so an unparsable or unresolvable address fails before
+/// logging, the daemon lock and service state are initialised.
+///
+/// # Errors
+///
+/// Returns a message naming the effective address when it cannot be parsed
+/// or resolved.
+pub(crate) fn Fn(
+	config:&Struct,
+	bind_override:Option<&str>,
+) -> Result<(), String> {
+	let BindAddress = match bind_override {
+		Some(Address) => Address.trim(),
+
+		None => {
+			let Configured = config.gRPC.BindAddress.trim();
+
+			if Configured.is_empty() { DefaultBindAddress } else { Configured }
+		},
+	};
+
+	let Resolved = ResolveBindAddress(BindAddress).map_err(|e| {
+		format!("Invalid bind address '{}': {}", BindAddress, e)
+	})?;
+
+	dev_log!(
+		"lifecycle",
+		"[Config] Configuration passed basic validation; gRPC bind address \
+		 {} resolves to {}",
+		BindAddress,
+		Resolved
+	);
 
 	Ok(())
 }
 
 use LibraryAir::dev_log;
 
-use crate::*;
+use crate::{
+	Support::Address::ResolveBindAddress::Fn as ResolveBindAddress,
+	*,
+};

@@ -27,3 +27,6 @@ pub mod Runtime;
 
 pub use Core::*;
 pub use Runtime::*;
+
+#[cfg(test)]
+mod Test;

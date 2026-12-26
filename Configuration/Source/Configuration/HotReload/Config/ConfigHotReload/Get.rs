@@ -13,3 +13,5 @@ pub mod SubscribeChanges;
 pub mod GetConfigPath;
 
 pub mod SetDebounceDelay;
+
+pub mod GetDebounceDelay;

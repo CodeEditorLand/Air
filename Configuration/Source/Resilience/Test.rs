@@ -279,6 +279,112 @@ mod Test {
 		assert!(remaining.unwrap() <= Duration::from_secs(60));
 	}
 
+	/// Assertion: `ValidateConfigurations` accepts valid configs and refuses an
+	/// invalid supplied retry policy even when the orchestrator's own policy
+	/// is valid; an invalid orchestrator policy is refused too.
+	#[test]
+	fn test_orchestrator_validates_supplied_retry_policy() {
+		let orchestrator = ResilienceOrchestrator::new(RetryPolicy::default());
+
+		assert!(
+			orchestrator
+				.ValidateConfigurations(
+					&RetryPolicy::default(),
+					&CircuitBreakerConfig::default(),
+					&BulkheadConfig::default(),
+				)
+				.is_ok()
+		);
+
+		let invalid = RetryPolicy { MaxRetries:0, ..Default::default() };
+
+		assert!(
+			orchestrator
+				.ValidateConfigurations(
+					&invalid,
+					&CircuitBreakerConfig::default(),
+					&BulkheadConfig::default(),
+				)
+				.is_err()
+		);
+
+		let broken = ResilienceOrchestrator::new(RetryPolicy {
+			MaxRetries:0,
+			..Default::default()
+		});
+
+		assert!(
+			broken
+				.ValidateConfigurations(
+					&RetryPolicy::default(),
+					&CircuitBreakerConfig::default(),
+					&BulkheadConfig::default(),
+				)
+				.is_err()
+		);
+	}
+
+	/// Assertion: `RedactSensitiveData` redacts labelled secrets, bearer
+	/// tokens, card/SSN values and URL userinfo, and leaves plain text alone.
+	#[test]
+	fn test_redact_sensitive_data_patterns() {
+		let orchestrator = ResilienceOrchestrator::new(RetryPolicy::default());
+
+		let redacted = orchestrator.RedactSensitiveData(
+			"password=hunter2 token: abc123 api_key=sk-live-42 \
+			 client_secret=\"s3\" Authorization: Bearer top.secret Bearer \
+			 lone.token ssn=123-45-6789 credit_card=4111 1111 1111 1111 url \
+			 https://user:pass@example.com/path",
+		);
+
+		for secret in [
+			"hunter2",
+			"abc123",
+			"sk-live-42",
+			"s3",
+			"top.secret",
+			"lone.token",
+			"123-45-6789",
+			"4111 1111 1111 1111",
+			"user:pass",
+		] {
+			assert!(
+				!redacted.contains(secret),
+				"secret {secret} survived: {redacted}"
+			);
+		}
+
+		assert!(redacted.contains("password=[REDACTED]"), "{redacted}");
+
+		assert!(redacted.contains("token=[REDACTED]"), "{redacted}");
+
+		assert!(redacted.contains("api_key=[REDACTED]"), "{redacted}");
+
+		assert!(redacted.contains("secret=[REDACTED]"), "{redacted}");
+
+		assert!(
+			redacted.contains("Authorization: Bearer [REDACTED]"),
+			"{redacted}"
+		);
+
+		assert!(redacted.contains("Bearer [REDACTED]"), "{redacted}");
+
+		assert!(redacted.contains("ssn=[REDACTED]"), "{redacted}");
+
+		assert!(redacted.contains("credit_card=[REDACTED]"), "{redacted}");
+
+		assert!(
+			redacted.contains("https://[REDACTED]@example.com/path"),
+			"{redacted}"
+		);
+
+		assert_eq!(
+			orchestrator
+				.RedactSensitiveData("connection refused after 3 retries"),
+			"connection refused after 3 retries"
+		);
+	}
+
 	use std::time::{Duration, Instant};
 
 	use super::super::super::{
@@ -287,6 +393,7 @@ mod Test {
 		CircuitBreaker::Struct as CircuitBreaker,
 		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
 		CircuitState::Enum as CircuitState,
+		ResilienceOrchestrator::Struct as ResilienceOrchestrator,
 		Retry::{
 			ErrorClass::Enum as ErrorClass,
 			RetryManager::Struct as RetryManager,

@@ -1,7 +1,11 @@
 impl Struct {
-	/// Refuse a missing non-optional dependency, a version below
-	/// `MinVersion` or above `MaxVersion`, or a dependency whose state is
-	/// neither `Running` nor `Loaded`; `optional` dependencies are skipped.
+	/// Refuse a missing non-optional dependency, a dependency below
+	/// `MinVersion` or above `MaxVersion`, or a non-optional dependency whose
+	/// state is neither `Running` nor `Loaded`.
+	///
+	/// An absent optional dependency is allowed; an optional dependency that
+	/// is registered must still satisfy `MinVersion` and `MaxVersion`, but
+	/// its state is not checked.
 	///
 	/// # Errors
 	///
@@ -12,56 +16,52 @@ impl Struct {
 		metadata:&PluginMetadata,
 	) -> Result<()> {
 		for dep in &metadata.dependencies {
-			if !dep.optional {
-				let DepPlugin = self
-					.plugins
-					.read(&dep.PluginID, |_, registry| {
-						(
-							registry.plugin.metadata().version.clone(),
-							registry.state,
-						)
-					})
-					.ok_or_else(|| {
+			let DepPlugin = self.plugins.read(&dep.PluginID, |_, registry| {
+				(registry.plugin.metadata().version.clone(), registry.state)
+			});
+
+			let Some((DepVersion, DepState)) = DepPlugin else {
+				if dep.optional {
+					continue;
+				}
+
+				return Err(AirError::Plugin(format!(
+					"Required dependency not found: {}",
+					dep.PluginID
+				)));
+			};
+
+			A!(Guard(
+				self.VersionSatisfies(&DepVersion, &dep.MinVersion),
+				AirError::Plugin(format!(
+					"Dependency {} version {} does not satisfy requirement {}",
+					dep.PluginID, DepVersion, dep.MinVersion
+				))
+			));
+
+			match &dep.MaxVersion {
+				Some(MaxVersion) => {
+					A!(Guard(
+						self.VersionSatisfies(MaxVersion, &DepVersion),
 						AirError::Plugin(format!(
-							"Required dependency not found: {}",
-							dep.PluginID
+							"Dependency {} version {} exceeds maximum \
+							 requirement {}",
+							dep.PluginID, DepVersion, MaxVersion
 						))
-					})?;
+					));
+				},
 
-				let DepVersion = &DepPlugin.0;
+				None => {},
+			}
 
-				A!(Guard(
-					self.VersionSatisfies(DepVersion, &dep.MinVersion),
-					AirError::Plugin(format!(
-						"Dependency {} version {} does not satisfy \
-						 requirement {}",
-						dep.PluginID, DepVersion, dep.MinVersion
-					))
-				));
-
-				match &dep.MaxVersion {
-					Some(MaxVersion) => {
-						A!(Guard(
-							self.VersionSatisfies(MaxVersion, DepVersion),
-							AirError::Plugin(format!(
-								"Dependency {} version {} exceeds maximum \
-								 requirement {}",
-								dep.PluginID, DepVersion, MaxVersion
-							))
-						));
-					},
-
-					None => {},
-				}
-
-				if DepPlugin.1 != PluginState::Running
-					&& DepPlugin.1 != PluginState::Loaded
-				{
-					return Err(AirError::Plugin(format!(
-						"Dependency {} is not ready (state: {:?})",
-						dep.PluginID, DepPlugin.1
-					)));
-				}
+			if !dep.optional
+				&& DepState != PluginState::Running
+				&& DepState != PluginState::Loaded
+			{
+				return Err(AirError::Plugin(format!(
+					"Dependency {} is not ready (state: {:?})",
+					dep.PluginID, DepState
+				)));
 			}
 		}
 

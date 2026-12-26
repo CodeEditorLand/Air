@@ -8,9 +8,11 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; the plugin host owns enforcement.
-//! - No validation: empty allowlists and empty `Custom` strings are accepted as
-//!   written.
+//! - Nothing at this level: declaration file; the plugin host owns enforcement
+//!   and validation.
+//! - The enum stores whatever it is given; `PluginManager::
+//!   ValidateCapabilitiesAndPermissions` refuses grants that allow nothing or
+//!   carry empty, NUL-bearing or `..`-bearing entries.
 
 /// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
