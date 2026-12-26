@@ -12,6 +12,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

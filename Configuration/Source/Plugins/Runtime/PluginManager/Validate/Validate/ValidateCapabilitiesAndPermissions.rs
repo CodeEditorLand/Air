@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Log a warning for each write-filesystem or network permission
 	/// requested; nothing is denied.
 	///
@@ -16,6 +17,7 @@ impl Struct {
 				PluginPermission::Filesystem { write, .. } if *write => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Plugin {} requests filesystem \
 						 write access",
 						plugin.metadata().id
@@ -25,6 +27,7 @@ impl Struct {
 				PluginPermission::Network { .. } => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Plugin {} requests network \
 						 access",
 						plugin.metadata().id
@@ -42,8 +45,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -38,5 +38,7 @@ pub mod Retries;
 mod Tests;
 
 pub use Circuit::*;
+
 pub use Bulkhead::*;
+
 pub use Retries::*;

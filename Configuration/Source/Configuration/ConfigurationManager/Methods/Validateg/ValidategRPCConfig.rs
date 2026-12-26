@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check the gRPC section: a non-empty, well-formed bind address,
 	/// `MaxConnections` in `[10, 10000]` and `RequestTimeoutSecs` in
 	/// `[1, 3600]`.
@@ -18,6 +19,7 @@ impl Struct {
 		// Validate address format
 		A!(Guard(
 			Self::IsValidAddress(&grpc.BindAddress),
+
 			AirError::Configuration(format!(
 				"Invalid gRPC bind address '{}': must be in format host:port \
 				 or [IPv6]:port",
@@ -29,6 +31,7 @@ impl Struct {
 		if grpc.MaxConnections < 10 {
 			return Err(AirError::Configuration(format!(
 				"gRPC MaxConnections {} is below minimum (10)",
+
 				grpc.MaxConnections
 			)));
 		}
@@ -36,6 +39,7 @@ impl Struct {
 		if grpc.MaxConnections > 10000 {
 			return Err(AirError::Configuration(format!(
 				"gRPC MaxConnections {} exceeds maximum (10000)",
+
 				grpc.MaxConnections
 			)));
 		}
@@ -44,6 +48,7 @@ impl Struct {
 		if grpc.RequestTimeoutSecs < 1 {
 			return Err(AirError::Configuration(format!(
 				"gRPC RequestTimeoutSecs {} is below minimum (1 second)",
+
 				grpc.RequestTimeoutSecs
 			)));
 		}
@@ -67,6 +72,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

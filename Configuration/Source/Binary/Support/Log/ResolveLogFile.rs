@@ -4,6 +4,7 @@
 /// configuration is loaded from the path recorded in the daemon state file
 /// when available, else the default path.
 pub(crate) async fn Fn() -> Option<PathBuf> {
+
 	if let Ok(File) = env::var("AIR_LOG_FILE") {
 		if !File.is_empty() {
 			let FilePath = PathBuf::from(File);
@@ -32,18 +33,21 @@ pub(crate) async fn Fn() -> Option<PathBuf> {
 
 	if let Ok(Manager) =
 		ConfigurationManager::New::Fn(DaemonConfigPathFromState())
+
 	{
 		if let Ok(Config) = Manager.LoadConfiguration().await {
 			if let Some(FilePath) = Config.Logging.FilePath {
 				if !FilePath.is_empty() {
 					if let Ok(Expanded) =
 						ConfigurationManager::Struct::ExpandPath(&FilePath)
+
 					{
 						if Expanded.exists() {
 							return Some(Expanded);
 						}
 
 						if let Some(Newest) = NewestLogFileForPrefix(&Expanded)
+
 						{
 							return Some(Newest);
 						}
@@ -62,6 +66,7 @@ use crate::{
 	Support::State::DaemonConfigPathFromState::Fn as DaemonConfigPathFromState,
 	*,
 };
+
 use super::{
 	NewestLogFile::Fn as NewestLogFile,
 	NewestLogFileForPrefix::Fn as NewestLogFileForPrefix,

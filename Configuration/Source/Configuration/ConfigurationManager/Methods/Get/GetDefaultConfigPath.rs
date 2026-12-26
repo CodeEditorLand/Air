@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return `<config_dir>/Air/Air.toml` from `dirs::config_dir()` and
 	/// `DefaultConfigFile`.
 	///
@@ -24,6 +25,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

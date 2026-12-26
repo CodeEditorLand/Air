@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Stop a plugin: no-op unless `Running`; otherwise set `Stopping`, await
 	/// `OnStop` under `OperationTimeout`, and set `Loaded` with `StartedAt`
 	/// cleared on success or `Error` with the message on failure.
@@ -20,7 +21,9 @@ impl Struct {
 		if CurrentState != PluginState::Running {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Plugin {} not running",
+
 				PluginID
 			);
 
@@ -42,7 +45,9 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin stopped: {}",
+
 					PluginID
 				);
 
@@ -58,8 +63,11 @@ impl Struct {
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin stop failed: {}: {}",
+
 					PluginID,
+
 					e
 				);
 
@@ -72,18 +80,22 @@ impl Struct {
 
 					registry.error = Some(format!(
 						"Stop timeout after {:?}",
+
 						self.OperationTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin stop timeout: {}",
+
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} stop timeout",
+
 					PluginID
 				)))
 			},
@@ -94,8 +106,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

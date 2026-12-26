@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the bulkhead for `service`, inserting one built from `config`
 	/// when absent; the config is not validated.
 	pub async fn GetBulkhead(
@@ -15,7 +16,9 @@ impl Struct {
 
 		let _ = self.bulkheads.update_or_insert(
 			service.to_string(),
+
 			Candidate,
+
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},

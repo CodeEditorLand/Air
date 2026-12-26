@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a hot-reload manager for `config_path` with `initial_config`
 	/// active, the default validator chain registered, auto-rollback on,
 	/// `max_retries` 3 and a 1 s retry delay.
@@ -82,11 +83,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -95,6 +98,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

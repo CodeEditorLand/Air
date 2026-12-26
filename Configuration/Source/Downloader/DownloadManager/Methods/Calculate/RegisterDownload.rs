@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Insert a `Pending` status for `DownloadID`, stamp `StartedAt` and
 	/// increment `ActiveDownloads`.
 	///
@@ -24,6 +25,7 @@ impl Struct {
 
 		let _ = self.ActiveDownloads.insert(
 			DownloadID.to_string(),
+
 			DownloadStatus {
 				ActualChecksum:None,
 				ChunksCompleted:0,
@@ -58,7 +60,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

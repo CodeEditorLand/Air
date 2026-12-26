@@ -15,6 +15,7 @@
 //!   process.
 
 impl AirClient {
+
 	/// Sets daemon resource ceilings.
 	///
 	/// # Errors
@@ -34,10 +35,13 @@ impl AirClient {
 	) -> Result<(), AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Setting resource limits: memory={}MB, cpu={}%, \
 			 disk={}MB",
 			memory_limit_mb,
+
 			cpu_limit_percent,
+
 			disk_limit_mb
 		);
 
@@ -65,6 +69,7 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
+
 						"[AirClient] Resource limits set successfully"
 					);
 
@@ -72,7 +77,9 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Failed to set resource limits: {}",
+
 						Response.error
 					);
 
@@ -83,12 +90,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Set resource limits RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Set resource limits RPC error: {}",
+
 					Status
 				)))
 			},

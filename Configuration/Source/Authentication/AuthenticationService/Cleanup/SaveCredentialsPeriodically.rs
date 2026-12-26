@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Save credentials periodically
 	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsPeriodically(
 		&self,
@@ -14,9 +15,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

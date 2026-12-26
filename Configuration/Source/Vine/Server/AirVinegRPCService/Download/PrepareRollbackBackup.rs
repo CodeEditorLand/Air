@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Creates the `<cache>/rollback` directory and a
 	/// `backup-<version>.marker` file recording the version, timestamp and
 	/// `rollback_available=true`.
@@ -21,6 +22,7 @@ impl Struct {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create rollback directory: {}",
+
 					e
 				)));
 			},
@@ -34,9 +36,12 @@ impl Struct {
 
 		match tokio::fs::write(
 			&backup_file,
+
 			format!(
 				"version={}\ntimestamp={}\nrollback_available=true",
+
 				version,
+
 				chrono::Utc::now().to_rfc3339()
 			),
 		)
@@ -45,6 +50,7 @@ impl Struct {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create backup marker: {}",
+
 					e
 				)));
 			},
@@ -54,9 +60,11 @@ impl Struct {
 
 		dev_log!(
 			"grpc",
+
 			"[AirVinegRPCService] Rollback backup prepared for version {} at \
 			 {:?}",
 			version,
+
 			backup_file
 		);
 
@@ -67,8 +75,11 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tonic::{Request, Response, Status};
+
 use tokio_stream::StreamExt as TokioStreamExt;
+
 use async_trait::async_trait;
 
 use crate::{

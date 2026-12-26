@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Log a telemetry record; in debug builds also serialize it to the log.
 	pub(crate) async fn RecordTelemetry(
 		&self,
@@ -34,6 +35,7 @@ impl Struct {
 
 			platform:format!(
 				"{}/{}",
+
 				self.platform_config.platform, self.platform_config.arch
 			),
 
@@ -52,12 +54,17 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Telemetry: {} {} in {}ms - size: {:?}, success: \
 			 {}",
 			operation,
+
 			if success { "succeeded" } else { "failed" },
+
 			duration_ms,
+
 			download_size.map(|s| self.FormatSize(s as f64)),
+
 			success
 		);
 
@@ -69,7 +76,9 @@ impl Struct {
 				Ok(telemetry_json) => {
 					dev_log!(
 						"update",
+
 						"[UpdateManager] Telemetry data: {}",
+
 						telemetry_json
 					); // In development, we log telemetry data
 
@@ -80,6 +89,7 @@ impl Struct {
 				Err(_) => {
 					dev_log!(
 						"update",
+
 						"error: [UpdateManager] Failed to serialize telemetry"
 					);
 				},
@@ -103,13 +113,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{

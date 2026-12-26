@@ -4,6 +4,7 @@
 ///
 /// Propagates `Struct::New`'s `Result`; never `Err` today.
 pub fn Fn(ConfigPath:Option<String>) -> Result<Struct> {
+
 	Struct::New(ConfigPath)
 }
 
@@ -14,6 +15,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

@@ -1,6 +1,7 @@
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// File path
 	pub path:String,
 

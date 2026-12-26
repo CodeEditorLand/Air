@@ -1,6 +1,7 @@
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// File path.
 	pub path:PathBuf,
 

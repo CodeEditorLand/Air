@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the recorded symbols for one file, or an empty list when the
 	/// file is absent, for the outline view.
 	///

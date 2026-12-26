@@ -9,6 +9,7 @@ pub fn Fn(
 
 	file_path:&PathBuf,
 ) -> Vec<SymbolInfo> {
+
 	let mut symbols = Vec::new();
 
 	// Class
@@ -27,7 +28,9 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Class,
@@ -60,7 +63,9 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Interface,
@@ -94,7 +99,9 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::TypeParameter,
@@ -127,7 +134,9 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Enum,
@@ -158,7 +167,9 @@ pub fn Fn(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
+
 									file_path.display(),
+
 									name
 								),
 								kind:SymbolKind::Function,
@@ -198,6 +209,7 @@ pub fn Fn(
 
 				// Filter out keywords and non-names
 				if !func_name.is_empty()
+
 					&& func_name != "const"
 					&& func_name != "let"
 					&& func_name != "var"
@@ -206,7 +218,9 @@ pub fn Fn(
 						column:col as u32,
 						full_path:format!(
 							"{}::{}",
+
 							file_path.display(),
+
 							func_name
 						),
 						kind:SymbolKind::Function,
@@ -233,7 +247,9 @@ pub fn Fn(
 				// Unused flag: its operands test for `=>` and `function` but it
 				// is never read.
 				let _is_function_assignment = !line_content.contains("=>")
+
 					&& !line_content.contains("function")
+
 					&& (line_content.contains("=>")
 						|| rest.to_lowercase().contains("function"));
 
@@ -251,7 +267,9 @@ pub fn Fn(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
+
 									file_path.display(),
+
 									name
 								),
 								kind,
@@ -285,7 +303,9 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
+
 								file_path.display(),
+
 								name
 							),
 							kind:SymbolKind::Namespace,

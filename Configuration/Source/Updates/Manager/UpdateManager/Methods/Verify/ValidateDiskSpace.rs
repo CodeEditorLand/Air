@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate free disk space against `<required_bytes>` on Windows
 	/// (`GetDiskFreeSpaceExW`) and Unix (`statvfs`).
 	///
@@ -19,6 +20,7 @@ impl Struct {
 			tokio::fs::metadata(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get cache directory info: {}",
+
 					e
 				))
 			})?;
@@ -43,6 +45,7 @@ impl Struct {
 			.map_err(|Error| {
 				AirError::FileSystem(format!(
 					"Failed to convert cache path for statvfs: {}",
+
 					Error
 				))
 			})?;
@@ -55,7 +58,9 @@ impl Struct {
 			if result != 0 {
 				return Err(AirError::FileSystem(format!(
 					"Failed to read free disk space at {:?}: {}",
+
 					CacheDirectory,
+
 					std::io::Error::last_os_error()
 				)));
 			}
@@ -71,15 +76,18 @@ impl Struct {
 		if free_space < required_bytes {
 			return Err(AirError::Configuration(format!(
 				"Insufficient disk space: required {} bytes, available {} bytes",
+
 				required_bytes, free_space
 			)));
 		}
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Disk space check passed: {} bytes available, {} \
 			 bytes required",
 			free_space,
+
 			required_bytes
 		);
 
@@ -94,13 +102,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Builds [`VineError::RPCError`] tagged with a `serialization:`
 	/// prefix. Use [`VineError::SerializationError`] directly when
 	/// constructing from a `serde_json::Error` source.

@@ -1,5 +1,6 @@
 /// SHA-512 hex digest of `data`.
 pub fn Fn(data:&[u8]) -> String {
+
 	let mut h = Sha512::new();
 
 	h.update(data);

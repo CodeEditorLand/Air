@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove and apply pending changes at least `age_cutoff` old, returning
 	/// one outcome per applied change.
 	///
@@ -39,9 +40,11 @@ impl Struct {
 		for (path, change_info) in expired_paths {
 			dev_log!(
 				"indexing",
+
 				"[WatchFile] Processing debounced change for {} (suppressed: \
 				 {})",
 				path.display(),
+
 				change_info.suppressed_count
 			);
 
@@ -94,6 +97,7 @@ impl Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

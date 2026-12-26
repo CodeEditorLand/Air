@@ -15,6 +15,7 @@
 //!   validate keys or values before sending.
 
 impl AirClient {
+
 	/// Updates configuration for the given section.
 	///
 	/// # Errors
@@ -34,8 +35,11 @@ impl AirClient {
 
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Updating configuration for section: {} ({} keys)",
+
 			SectionDisplay,
+
 			updates.len()
 		);
 
@@ -59,6 +63,7 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
+
 						"[AirClient] Configuration updated successfully for \
 						 section: {}",
 						SectionDisplay
@@ -68,7 +73,9 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Failed to update configuration: {}",
+
 						Response.error
 					);
 
@@ -79,12 +86,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Update configuration RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Update configuration RPC error: {}",
+
 					Status
 				)))
 			},

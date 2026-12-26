@@ -1,6 +1,7 @@
 /// Counters from a batch update or rebuild.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Files updated or added.
 	pub updated_count:u32,
 
@@ -20,6 +21,7 @@ pub struct Struct {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

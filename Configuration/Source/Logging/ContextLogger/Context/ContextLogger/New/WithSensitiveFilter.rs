@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace the sensitive-data filter with one built from `Config`.
 	///
 	/// # Errors
@@ -27,6 +28,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

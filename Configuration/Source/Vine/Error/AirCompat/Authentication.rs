@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Builds [`VineError::RPCError`] tagged with an `auth:` prefix so log
 	/// greps still hit.
 	pub fn Authentication(Message:impl Into<String>) -> VineError {

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Get the first active Mountain connection.
 	///
 	/// Returns the first matching entry rather than a round-robin choice.
@@ -15,6 +16,7 @@ impl Struct {
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
+
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -39,7 +41,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

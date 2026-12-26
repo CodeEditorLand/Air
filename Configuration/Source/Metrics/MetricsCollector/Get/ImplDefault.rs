@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			active_connections:Arc::new(AtomicU64::new(0)),

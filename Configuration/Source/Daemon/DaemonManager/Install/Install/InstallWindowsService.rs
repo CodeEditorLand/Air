@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Write the Windows service XML to
 	/// `C:\ProgramData\Air\<ServiceName>.xml` and log the `sc` commands that
 	/// would register it. No service is registered.
@@ -21,6 +22,7 @@ impl Struct {
 		fs::create_dir_all(&ServiceDir).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create service directory: {}",
+
 				e
 			))
 		})?;
@@ -31,6 +33,7 @@ impl Struct {
 		// Validate service content
 		A!(Guard(
 			ServiceFileContent.contains("<service>"),
+
 			AirError::Configuration(
 				"Generated service file is invalid".to_string()
 			)
@@ -40,6 +43,7 @@ impl Struct {
 		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to write temporary service file: {}",
+
 				e
 			))
 		})?;
@@ -50,13 +54,16 @@ impl Struct {
 
 			AirError::FileSystem(format!(
 				"Failed to rename service file: {}",
+
 				e
 			))
 		})?;
 
 		dev_log!(
 			"daemon",
+
 			"[Daemon] Windows service configuration written to {}",
+
 			ServiceFilePath
 		);
 
@@ -64,6 +71,7 @@ impl Struct {
 
 		dev_log!(
 			"daemon",
+
 			"[Daemon]   sc create AirDaemon binPath= \"{}\" DisplayName= \
 			 \"Air Daemon\"",
 			std::env::current_exe()
@@ -90,6 +98,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
 	/// zeroed counters.
 	pub fn new(name:String, config:BulkheadConfig) -> Self {

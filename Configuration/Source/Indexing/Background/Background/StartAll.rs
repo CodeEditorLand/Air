@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	watch_paths:Vec<PathBuf>,
 ) -> Result<(Option<JoinHandle<()>>, Option<JoinHandle<()>>)> {
+
 	let watcher_handle = if ConfigWatchEnabled(&context) {
 		match StartFileWatcher(&context, watch_paths).await {
 			Ok(()) => {
@@ -20,7 +21,9 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"error: [StartWatcher] Failed to start file watcher: {}",
+
 					e
 				);
 
@@ -33,13 +36,16 @@ pub async fn Fn(
 
 	Ok((
 		watcher_handle,
+
 		match StartBackgroundTasks(context.clone()).await {
 			Ok(handle) => Some(handle),
 
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [StartWatcher] Failed to start background tasks: {}",
+
 					e
 				);
 

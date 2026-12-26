@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Add one attribute to a span.
 	///
 	/// # Errors

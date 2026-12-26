@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Set the shutdown-requested flag so `AcquireLock` refuses.
 	///
 	/// # Errors
@@ -24,6 +25,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

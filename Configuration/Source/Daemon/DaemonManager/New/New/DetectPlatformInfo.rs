@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
 	pub fn DetectPlatformInfo() -> PlatformInfo {
@@ -30,6 +31,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

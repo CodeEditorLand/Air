@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove all pending changes and return how many were removed.
 	pub async fn ClearPending(&self) -> usize {
 		let Ok(mut Pending) = self.pending_changes.lock() else {
@@ -16,6 +17,7 @@ impl Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

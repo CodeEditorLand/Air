@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Kills and reaps the running child, if any.
 	pub async fn Stop(&self) -> Result<()> {
 		let mut Guard = self.child.lock().await;
@@ -7,6 +8,7 @@ impl Struct {
 			if let Err(Error) = Child.start_kill() {
 				return Err(AirError::Plugin(format!(
 					"plugin '{}' main process could not be stopped: {Error}",
+
 					self.metadata.id
 				)));
 			}

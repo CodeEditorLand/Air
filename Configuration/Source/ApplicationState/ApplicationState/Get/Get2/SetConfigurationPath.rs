@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Record the configuration file path the daemon was started with.
 	///
 	/// `None` makes `UpdateConfiguration` persist to the default config path.
@@ -10,7 +11,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

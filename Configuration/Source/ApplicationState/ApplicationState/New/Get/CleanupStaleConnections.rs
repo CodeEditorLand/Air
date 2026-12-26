@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Clean up stale connections and return how many were removed.
 	///
 	/// Removes connections whose last heartbeat is older than
@@ -22,11 +23,15 @@ impl Struct {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
 					ID,
+
 					Connection.ClientID,
+
 					Connection.ConnectionType,
+
 					CurrentTime - Connection.LastHeartbeat
 				);
 
@@ -49,15 +54,20 @@ impl Struct {
 		if RemovedCount > 0 {
 			dev_log!(
 				"lifecycle",
+
 				"Cleaned up {} stale connections",
+
 				RemovedCount
 			);
 
 			for (ConnType, Count) in RemovedByType {
 				dev_log!(
 					"lifecycle",
+
 					"  - {} connections: {}",
+
 					ConnType,
+
 					Count
 				);
 			}
@@ -70,7 +80,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

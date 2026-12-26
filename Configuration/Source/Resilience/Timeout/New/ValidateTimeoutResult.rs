@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
 	///
 	/// # Errors

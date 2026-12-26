@@ -48,11 +48,13 @@ mod Test {
 	fn test_secured_client_builder_creation() {
 		assert!(
 			SecuredClientBuilder(15354).is_ok(),
+
 			"ClientBuilder creation should succeed"
 		);
 	}
 
 	use super::*;
+
 	use crate::HTTP::{
 		SecuredClient::Fn as SecuredClient,
 		SecuredClientBuilder::Fn as SecuredClientBuilder,

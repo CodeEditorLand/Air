@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,
 	/// a HEAD request for the size, a fall back to `DownloadFile` below
 	/// 50 MiB, up to four concurrent `Range` fetches into a
@@ -26,9 +27,11 @@ impl Struct {
 	) -> Result<DownloadResult> {
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Starting chunked download - URL: {}, Chunk \
 			 size: {} MB",
 			url,
+
 			chunk_size_mb
 		);
 
@@ -47,7 +50,9 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Remote file size: {} bytes",
+
 			total_size
 		);
 
@@ -57,6 +62,7 @@ impl Struct {
 		if total_size < (50 * 1024 * 1024) {
 			dev_log!(
 				"update",
+
 				"[DownloadManager] File too small for chunked download, using \
 				 normal download"
 			);
@@ -74,8 +80,11 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Downloading in {} chunks ({} concurrent)",
+
 			num_chunks,
+
 			num_concurrent
 		);
 
@@ -95,6 +104,7 @@ impl Struct {
 		tokio::fs::create_dir_all(&temp_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create temp directory: {}",
+
 				e
 			))
 		})?;
@@ -148,10 +158,14 @@ impl Struct {
 
 					dev_log!(
 						"update",
+
 						"Chunk {} completed ({}/{}) - Progress: {:.1}%",
+
 						i + 1,
+
 						*completed,
 						num_chunks,
+
 						(*downloaded as f32 / total_size as f32) * 100.0
 					);
 				}
@@ -177,6 +191,7 @@ impl Struct {
 		// Reassemble chunks
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Reassembling chunks into final file"
 		);
 
@@ -186,7 +201,9 @@ impl Struct {
 		tokio::fs::remove_dir_all(&temp_dir).await.map_err(|e| {
 			dev_log!(
 				"update",
+
 				"warn: [DownloadManager] Failed to clean up temp directory: {}",
+
 				e
 			);
 
@@ -200,6 +217,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Chunked download completed successfully"
 		);
 
@@ -224,7 +242,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

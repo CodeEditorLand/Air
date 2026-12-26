@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Export a trace as pretty-printed JSON with `metadata` and `spans`.
 	///
 	/// # Errors

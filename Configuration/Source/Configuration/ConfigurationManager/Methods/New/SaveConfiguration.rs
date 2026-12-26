@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate `config`, back up the existing file when backup is on, then
 	/// write pretty TOML to a `.tmp` sibling and rename it over the config
 	/// path. Parent directories are created when missing.
@@ -24,7 +25,9 @@ impl Struct {
 			Some(parent) => {
 				A!(Configuration_Formatted(
 					tokio::fs::create_dir_all(parent).await,
+
 					"Failed to create config directory '{}': {}",
+
 					parent.display()
 				))?;
 			},
@@ -37,19 +40,24 @@ impl Struct {
 
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
+
 			"Failed to serialize config"
 		))?;
 
 		A!(Configuration_Formatted(
 			tokio::fs::write(&TempPath, content).await,
+
 			"Failed to write temp config file '{}': {}",
+
 			TempPath.display()
 		))?;
 
 		// Atomic rename
 		A!(Configuration_Formatted(
 			tokio::fs::rename(&TempPath, &ConfigPath).await,
+
 			"Failed to rename temp config to '{}': {}",
+
 			ConfigPath.display()
 		))?;
 
@@ -66,6 +74,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

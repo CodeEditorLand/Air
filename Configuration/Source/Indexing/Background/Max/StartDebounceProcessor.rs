@@ -1,6 +1,7 @@
 /// Spawn the task that drains debounced changes every 100 ms with a 500 ms
 /// age cutoff, pausing five seconds while the corruption flag is set.
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
+
 	tokio::spawn(async move {
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
 
@@ -18,6 +19,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 				if context.corruption_detected.load(Ordering::Acquire) {
 					dev_log!(
 						"indexing",
+
 						"warn: [StartWatcher] Index corrupted, pausing \
 						 debounce processing"
 					);
@@ -35,7 +37,9 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 					.debounced_handler
 					.ProcessPendingChanges(
 						debounce_cutoff,
+
 						&context.file_index,
+
 						&config,
 					)
 					.await
@@ -44,7 +48,9 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 						if !changes.is_empty() {
 							dev_log!(
 								"indexing",
+
 								"[StartWatcher] Processed {} debounced changes",
+
 								changes.len()
 							);
 						}
@@ -52,6 +58,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 					Err(e) => {
 						dev_log!(
 							"indexing",
+
 							"error: [StartWatcher] Failed to process pending \
 							 changes: {}",
 							e

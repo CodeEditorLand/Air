@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Update service status after validating the service name.
 	///
 	/// # Errors
@@ -23,8 +24,11 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Service status updated: {} -> {:?}",
+
 			Service,
+
 			StatusClone
 		);
 
@@ -35,7 +39,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -47,6 +47,7 @@ pub mod Default6;
 /// Main configuration structure; every field has a serde default.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Configuration schema version for migration tracking (default
 	/// `"1.0.0"`).
 	#[serde(

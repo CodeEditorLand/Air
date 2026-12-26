@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Append a record with the current timestamp and drop the oldest entry
 	/// when the list exceeds `HistoryRetention`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn RecordHealthCheck(
@@ -36,6 +37,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

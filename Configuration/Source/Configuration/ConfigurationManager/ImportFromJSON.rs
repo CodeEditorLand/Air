@@ -4,6 +4,7 @@
 ///
 /// Propagates `Struct::ImportFromJSON`'s `Result`.
 pub fn Fn(json_str:&str) -> Result<AirConfig> {
+
 	Struct::ImportFromJSON(json_str)
 }
 
@@ -14,6 +15,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

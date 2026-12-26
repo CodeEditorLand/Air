@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a collector with every counter at zero, `request_latency_min_ms`
 	/// at `u64::MAX` and a 3600-second aggregation window; logs that it is
 	/// ready.
@@ -7,6 +8,7 @@ impl Struct {
 	pub fn new() -> Result<Self> {
 		dev_log!(
 			"metrics",
+
 			"[Metrics] MetricsCollector initialized successfully"
 		);
 

@@ -5,6 +5,7 @@
 /// Indexing, Logging, Performance) with their types, enums, ranges and
 /// formats, and requires `SchemaVersion` and `Profile`.
 pub fn Fn() -> JSONValue {
+
 	json!({
 		"$schema": "http://json-schema.org/draft-07/schema#",
 		"description": "Configuration schema for Air daemon",

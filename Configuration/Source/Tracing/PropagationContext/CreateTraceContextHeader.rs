@@ -1,5 +1,6 @@
 /// Format a W3C `traceparent` header from `<context>`.
 pub fn Fn(context:&PropagationContext) -> String {
+
 	format!("traceparent=00-{}-{}-01", context.TraceID, context.SpanID)
 }
 

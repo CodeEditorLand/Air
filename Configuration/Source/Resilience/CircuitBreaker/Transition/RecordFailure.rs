@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Record a failed call and update the last failure time; opens the circuit
 	/// at `FailureThreshold` in `Closed`, or from `HalfOpen`.
 	pub async fn RecordFailure(&self) {
@@ -17,6 +18,7 @@ impl Struct {
 					let _ = self
 						.TransitionState(
 							CircuitState::Open,
+
 							"Failure threshold reached",
 						)
 						.await;
@@ -30,6 +32,7 @@ impl Struct {
 				let _ = self
 					.TransitionState(
 						CircuitState::Open,
+
 						"Failure in half-open state",
 					)
 					.await;

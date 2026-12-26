@@ -1,5 +1,6 @@
 /// Find exact matches (word boundary and case-sensitive)
 pub fn Fn(content:&str, query:&str) -> Vec<SearchMatch> {
+
 	FindMatchesWithContext(content, query, true, true)
 }
 

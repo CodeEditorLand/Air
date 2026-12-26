@@ -9,6 +9,7 @@ pub fn Fn<'a>(
 
 	line_range:Option<(u32, u32)>,
 ) -> Vec<&'a SymbolInfo> {
+
 	let pattern_lower = name_pattern.map(|pattern| pattern.to_lowercase());
 
 	symbols

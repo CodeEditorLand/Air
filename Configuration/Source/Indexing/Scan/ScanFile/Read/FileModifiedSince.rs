@@ -9,6 +9,7 @@ pub fn Fn(
 
 	last_indexed:chrono::DateTime<chrono::Utc>,
 ) -> Result<bool> {
+
 	let metadata = std::fs::metadata(file_path).map_err(|e| {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
@@ -17,6 +18,7 @@ pub fn Fn(
 		|e| {
 			AirError::FileSystem(format!(
 				"Failed to get modification time: {}",
+
 				e
 			))
 		},

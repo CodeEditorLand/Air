@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check metadata, Air version and API version compatibility; returns
 	/// `Invalid` with the error text on the first failure, else `Valid`.
 	pub fn ValidatePlugin(&self, plugin:&dyn Plugin) -> PluginValidationResult {
@@ -18,6 +19,7 @@ impl Struct {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"Version compatibility error: {}",
+
 					e
 				));
 			},
@@ -30,6 +32,7 @@ impl Struct {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"API version compatibility error: {}",
+
 					e
 				));
 			},
@@ -44,8 +47,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

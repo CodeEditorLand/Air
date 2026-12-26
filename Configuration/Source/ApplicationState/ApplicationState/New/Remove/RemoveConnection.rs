@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove a connection and log the removal.
 	///
 	/// An unknown connection ID logs a warning and still returns `Ok(())`.
@@ -17,9 +18,13 @@ impl Struct {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
+
 					"Connection removed: {} (client: {}, type: {:?})",
+
 					ConnectionID,
+
 					Connection.ClientID,
+
 					Connection.ConnectionType
 				);
 
@@ -30,7 +35,9 @@ impl Struct {
 			None => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Attempted to remove non-existent connection: {}",
+
 					ConnectionID
 				);
 			},
@@ -43,7 +50,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -14,6 +14,7 @@
 //! - Channel spelling is forwarded to the daemon without local validation.
 
 impl AirServiceProvider {
+
 	/// Checks for an available update on the given channel
 	/// (`"stable"` / `"beta"` / `"nightly"`).
 	///
@@ -34,7 +35,9 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] CheckForUpdates (request_id: {})",
+
 			RequestID
 		);
 

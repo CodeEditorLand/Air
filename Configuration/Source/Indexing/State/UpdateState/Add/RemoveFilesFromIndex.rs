@@ -4,6 +4,7 @@
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn Fn(index:&mut FileIndex, file_paths:&[PathBuf]) -> Result<()> {
+
 	for file_path in file_paths {
 		RemoveFileFromIndex(index, file_path)?;
 	}

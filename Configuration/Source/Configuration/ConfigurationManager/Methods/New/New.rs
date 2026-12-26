@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a manager for `ConfigPath` (or the default location when
 	/// `None`), with backups enabled and prefix `AIR_`.
 	///
@@ -31,6 +32,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

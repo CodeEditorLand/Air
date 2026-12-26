@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the path of the watched configuration file.
 	pub fn GetConfigPath(&self) -> &Path { &self.config_path }
 }
@@ -13,11 +14,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -26,6 +29,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

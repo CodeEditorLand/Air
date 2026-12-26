@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Clone every tracked download status, ordered by id.
 	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
 		self.ActiveDownloads
@@ -19,7 +20,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

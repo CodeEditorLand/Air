@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Cancel an active download: mark sessions cancelled, remove partial
 	/// temp files and clear the session map. Does not change
 	/// `installation_status`.
@@ -47,6 +48,7 @@ impl Struct {
 					Err(e) => {
 						dev_log!(
 							"update",
+
 							"warn: [UpdateManager] Failed to remove partial \
 							 file: {}",
 							e
@@ -58,7 +60,9 @@ impl Struct {
 
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Removed partial file: {:?}",
+
 					temp_path
 				);
 			}
@@ -92,13 +96,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{

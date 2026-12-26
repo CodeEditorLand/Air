@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and
 	/// `TimeoutMilliseconds` set to placeholder defaults; the message is
 	/// stored in `MethodName`.

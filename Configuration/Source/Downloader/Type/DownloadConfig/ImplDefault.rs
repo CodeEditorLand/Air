@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			ChunkSize:1024 * 1024,

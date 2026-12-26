@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Record a change for `path`: a new entry starts with suppressed count
 	/// 0; an existing entry gets the new time, the maximum change type and an
 	/// incremented suppressed count.
@@ -23,6 +24,7 @@ impl Struct {
 
 		let _ = Pending.insert(
 			path,
+
 			FileChangeInfo {
 				change_type,
 				last_seen:now,
@@ -36,6 +38,7 @@ impl Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

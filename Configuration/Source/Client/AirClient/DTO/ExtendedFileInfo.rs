@@ -13,6 +13,7 @@
 /// Extended information for one file.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Whether the file exists on the daemon side.
 	pub exists:bool,
 

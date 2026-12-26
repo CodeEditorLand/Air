@@ -52,15 +52,19 @@ mod tests {
 	fn verify_detailed_matches_known_digest() {
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", ABC_SHA256),
+
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(
 				b"abc",
+
 				"SHA256",
+
 				&format!("  {}  ", ABC_SHA256.to_uppercase())
 			),
+
 			VerifyOutcome::Match
 		);
 
@@ -71,16 +75,19 @@ mod tests {
 	fn verify_detailed_distinguishes_mismatch_from_unknown_algorithm() {
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", "deadbeef"),
+
 			VerifyOutcome::Mismatch
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "sha256", "0".repeat(64).as_str()),
+
 			VerifyOutcome::Mismatch
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "blake3", ABC_SHA256),
+
 			VerifyOutcome::UnknownAlgorithm
 		);
 
@@ -93,21 +100,25 @@ mod tests {
 	fn all_supported_algorithms_verify() {
 		assert_eq!(
 			verify_detailed(b"123456789", "crc32", &CRC32Hex(b"123456789")),
+
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "md5", &MD5Hex(b"abc")),
+
 			VerifyOutcome::Match
 		);
 
 		assert_eq!(
 			verify_detailed(b"abc", "sha512", &SHA512Hex(b"abc")),
+
 			VerifyOutcome::Match
 		);
 	}
 
 	use super::*;
+
 	use crate::Updates::Checksum::ChecksumUtil::{
 		CRC32Hex::Fn as CRC32Hex,
 		MD5Hex::Fn as MD5Hex,

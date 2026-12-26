@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// `requests_successful / requests_total` as a percentage; `100.0` when
 	/// `requests_total` is 0.
 	pub fn SuccessRate(&self) -> f64 {

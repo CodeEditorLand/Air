@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Log that the connections service would be reset and succeed.
 	///
 	/// # Errors
@@ -9,6 +10,7 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Resetting connections service"
 		);
 
@@ -19,6 +21,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

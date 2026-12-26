@@ -1,4 +1,5 @@
 impl Enum {
+
 	/// Lowercase channel name used in configuration and telemetry.
 	pub fn AsStr(&self) -> &'static str {
 		match self {

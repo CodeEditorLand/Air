@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Scan a directory, index its files in parallel, record symbols, remove
 	/// deleted files, update metadata, save the index and return the run
 	/// counters.
@@ -19,7 +20,9 @@ impl Struct {
 
 		dev_log!(
 			"indexing",
+
 			"[FileIndexer] Starting directory index: {}",
+
 			path
 		);
 
@@ -28,8 +31,11 @@ impl Struct {
 		// Scan directory
 		let (files_to_index, _scan_result) = ScanDirectoriesParallel(
 			vec![path.clone()],
+
 			patterns.clone(),
+
 			&config,
+
 			MaxParallelIndexing,
 		)
 		.await?;
@@ -84,9 +90,11 @@ impl Struct {
 						Err(e) => {
 							dev_log!(
 								"indexing",
+
 								"warn: [FileIndexer] Failed to index content \
 								 for {}: {}",
 								file_path.display(),
+
 								e
 							);
 						},
@@ -126,7 +134,9 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"indexing",
+
 						"error: [FileIndexer] Indexing task failed: {}",
+
 						e
 					);
 
@@ -149,12 +159,17 @@ impl Struct {
 
 		dev_log!(
 			"indexing",
+
 			"[FileIndexer] Indexing completed: {} files, {} bytes, {} \
 			 symbols, {} errors in {:.2}s",
 			files_indexed,
+
 			total_size,
+
 			symbols_extracted,
+
 			files_with_errors,
+
 			duration
 		);
 

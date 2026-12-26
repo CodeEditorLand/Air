@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Read and parse the TOML configuration at `path`.
 	///
 	/// # Errors
@@ -9,7 +10,9 @@ impl Struct {
 		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read config file '{}': {}",
+
 				path.display(),
+
 				e
 			))
 		})?;
@@ -22,7 +25,9 @@ impl Struct {
 				toml::from_str(&content).map_err(|e| {
 					AirError::Configuration(format!(
 						"Failed to parse TOML config file '{}': {}",
+
 						path.display(),
+
 						e
 					))
 				})?;
@@ -39,6 +44,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

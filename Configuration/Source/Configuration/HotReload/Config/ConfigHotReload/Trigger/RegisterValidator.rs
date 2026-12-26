@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Append a validator to the chain; it runs on the next validation in
 	/// priority order.
 	pub async fn RegisterValidator(&self, validator:Box<dyn ConfigValidator>) {
@@ -8,7 +9,9 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[HotReload] Registered validator (total: {})",
+
 			validators.len()
 		);
 	}
@@ -24,11 +27,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -37,6 +42,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

@@ -17,6 +17,7 @@
 /// Distributed trace metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Trace identifier.
 	pub trace_id:String,
 

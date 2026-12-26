@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a new trace generator with default sampling.
 	pub fn new() -> Self {
 		Self {
@@ -12,6 +13,7 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::Tracing::{

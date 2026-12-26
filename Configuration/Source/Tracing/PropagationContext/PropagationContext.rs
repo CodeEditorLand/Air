@@ -1,6 +1,7 @@
 /// Trace context propagated across service boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Trace identifier shared by every span of one trace.
 	#[serde(rename = "TraceId")]
 	pub TraceID:String,

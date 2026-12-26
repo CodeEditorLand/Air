@@ -13,6 +13,7 @@
 /// - Add rate limit checks for commands
 /// - Implement command permission checks
 pub(crate) fn Fn(cmd:&Command) -> Result<(), String> {
+
 	match cmd {
 		Command::Status { service, .. } => {
 			if let Some(Service) = service.as_ref() {

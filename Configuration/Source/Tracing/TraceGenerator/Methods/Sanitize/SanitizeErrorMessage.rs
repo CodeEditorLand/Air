@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.
 	pub(crate) fn SanitizeErrorMessage(&self, message:&str) -> String {
@@ -6,11 +7,16 @@ impl Struct {
 
 		let patterns:Vec<(&str, &str)> = vec![
 			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
+
 			(r"(?i)token[=:]\S+", "token=[REDACTED]"),
+
 			(r"(?i)secret[=:]\S+", "secret=[REDACTED]"),
+
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
+
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+
 				"Authorization: Bearer ***",
 			),
 		];

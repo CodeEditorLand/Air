@@ -1,6 +1,7 @@
 /// Final outcome of a completed download.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Committed file path.
 	pub path:String,
 

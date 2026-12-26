@@ -1,6 +1,7 @@
 /// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Indexed files with complete metadata.
 	pub files:HashMap<PathBuf, FileMetadata>,
 

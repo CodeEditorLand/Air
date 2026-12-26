@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Adjust the sustained rate. Burst capacity is reset to 5× the new rate.
 	pub fn SetRate(&mut self, bytes_per_sec:u64) {
 		self.refill_rate = bytes_per_sec as f64;

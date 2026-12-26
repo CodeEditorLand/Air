@@ -1,4 +1,5 @@
 impl Struct {
+
 	pub(super) fn FormatStatusVerbose(response:&StatusResponse) -> String {
 		let mut output = Hosted::Text::Builder::Struct::New();
 
@@ -10,6 +11,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"║ Status:   {}",
+
 			if response.daemon_running { "Running" } else { "Stopped" }
 		));
 
@@ -36,12 +38,15 @@ impl Struct {
 
 			output.Line(&format!(
 				"║   • {} ({})",
+
 				name,
+
 				if status.running { "running" } else { "stopped" }
 			));
 
 			output.Line(&format!(
 				"║     Status: {}",
+
 				if status.running { "Active" } else { "Inactive" }
 			));
 

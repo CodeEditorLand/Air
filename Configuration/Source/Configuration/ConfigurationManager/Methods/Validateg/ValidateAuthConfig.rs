@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check the authentication section: when enabled, a non-empty credentials
 	/// path that passes `ValidatePath`; `TokenExpirationHours` in `[1, 8760]`
 	/// and `MaxSessions` in `[1, 1000]`.
@@ -25,6 +26,7 @@ impl Struct {
 		if auth.TokenExpirationHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Token expiration hours {} is below minimum (1 hour)",
+
 				auth.TokenExpirationHours
 			)));
 		}
@@ -41,6 +43,7 @@ impl Struct {
 		if auth.MaxSessions < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} is below minimum (1)",
+
 				auth.MaxSessions
 			)));
 		}
@@ -48,6 +51,7 @@ impl Struct {
 		if auth.MaxSessions > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} exceeds maximum (1000)",
+
 				auth.MaxSessions
 			)));
 		}
@@ -63,6 +67,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

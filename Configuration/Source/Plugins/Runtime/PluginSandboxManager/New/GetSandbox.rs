@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return a clone of the stored config for `plugin_id`, or `None`.
 	pub async fn GetSandbox(
 		&self,

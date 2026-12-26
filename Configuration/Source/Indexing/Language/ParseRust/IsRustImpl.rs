@@ -1,6 +1,7 @@
 /// Return whether the line, after stripping one `pub ` or `unsafe ` prefix,
 /// begins with `impl `.
 pub fn Fn(line:&str) -> bool {
+
 	// Handle variations: impl, pub impl, unsafe impl
 	let trimmed = line.trim();
 

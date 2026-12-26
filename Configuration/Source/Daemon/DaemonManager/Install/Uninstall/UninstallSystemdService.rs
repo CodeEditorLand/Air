@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Run `systemctl stop` and `systemctl disable` (failures ignored), remove
 	/// the unit file when present and run `systemctl daemon-reload`.
 	///
@@ -8,6 +9,7 @@ impl Struct {
 	pub async fn UninstallSystemdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/etc/systemd/system/{}.service",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -29,7 +31,9 @@ impl Struct {
 		} else {
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Service file {} not found",
+
 				ServiceFilePath
 			);
 		}
@@ -57,6 +61,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

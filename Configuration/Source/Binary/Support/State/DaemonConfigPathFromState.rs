@@ -1,5 +1,6 @@
 /// Return the configuration path recorded by the running daemon, if any.
 pub(crate) fn Fn() -> Option<String> {
+
 	ReadDaemonState().and_then(|State| {
 		State
 			.get("config_path")
@@ -10,4 +11,5 @@ pub(crate) fn Fn() -> Option<String> {
 }
 
 use crate::*;
+
 use super::ReadDaemonState::Fn as ReadDaemonState;

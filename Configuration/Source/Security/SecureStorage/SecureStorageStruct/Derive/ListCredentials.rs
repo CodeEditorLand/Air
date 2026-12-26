@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return all stored credential keys without decrypting them.
 	pub async fn ListCredentials(&self) -> Vec<String> {
 		self.credentials
@@ -18,9 +19,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

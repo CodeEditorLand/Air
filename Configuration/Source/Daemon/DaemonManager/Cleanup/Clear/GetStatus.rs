@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a status snapshot from the flags, the PID file and the platform
 	/// info.
 	///
@@ -40,6 +41,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Clone the stored status for `service_name`, if registered.
 	pub async fn GetServiceHealth(
 		&self,
@@ -12,6 +13,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,5 +1,6 @@
 /// Build a `SymbolLocation` from its fields.
 pub fn Fn(file_path:PathBuf, line:u32, symbol:SymbolInfo) -> SymbolLocation {
+
 	SymbolLocation { file_path, line, symbol }
 }
 

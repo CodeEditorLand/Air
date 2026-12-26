@@ -2,6 +2,7 @@
 /// `declare ` prefix, begins with `class ` and does not contain
 /// ` extends `.
 pub fn Fn(line:&str) -> bool {
+
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -11,6 +12,7 @@ pub fn Fn(line:&str) -> bool {
 		.unwrap_or(trimmed);
 
 	after_keywords.starts_with("class ")
+
 		&& !after_keywords.contains(" extends ")
 }
 

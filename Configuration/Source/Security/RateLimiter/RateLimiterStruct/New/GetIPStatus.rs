@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the IP bucket status, or the config defaults when absent.
 	pub async fn GetIPStatus(&self, ip:&str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Walk up from `path` until the device id changes and return that
 	/// directory; on Windows return the drive root and on other targets
 	/// return `path`.
@@ -13,6 +14,7 @@ impl Struct {
 			let mut current = path.canonicalize().map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to canonicalize path: {}",
+
 					e
 				))
 			})?;
@@ -25,6 +27,7 @@ impl Struct {
 				let metadata = std::fs::metadata(&current).map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get metadata: {}",
+
 						e
 					))
 				})?;
@@ -49,6 +52,7 @@ impl Struct {
 							.map_err(|e| {
 								AirError::FileSystem(format!(
 									"Failed to get parent metadata: {}",
+
 									e
 								))
 							})?;
@@ -108,7 +112,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

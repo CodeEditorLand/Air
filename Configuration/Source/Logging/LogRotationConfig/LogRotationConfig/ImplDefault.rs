@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			Compress:true,
@@ -24,6 +25,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

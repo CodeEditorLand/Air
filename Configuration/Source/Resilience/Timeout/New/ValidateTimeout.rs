@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return an error if `timeout` is zero or exceeds one hour.
 	///
 	/// # Errors

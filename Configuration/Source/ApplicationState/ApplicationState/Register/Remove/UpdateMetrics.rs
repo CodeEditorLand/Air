@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Update request counters and the exponential-moving-average response
 	/// time.
 	pub async fn UpdateMetrics(
@@ -23,6 +24,7 @@ impl Struct {
 		let Alpha = 0.1;
 
 		Metrics.AverageResponseTime = Alpha * (ResponseTime as f64)
+
 			+ (1.0 - Alpha) * Metrics.AverageResponseTime;
 
 		Metrics.LastUpdated = Utility::CurrentTimestamp();
@@ -34,7 +36,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

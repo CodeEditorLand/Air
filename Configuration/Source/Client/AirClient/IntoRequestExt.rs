@@ -16,6 +16,7 @@
 /// per-domain method impls call `tonic::Request::new` directly instead of
 /// `into_request()`.
 pub trait Trait {
+
 	/// Wraps `self` in a `tonic::Request`.
 	fn into_request(self) -> tonic::Request<Self>
 	where

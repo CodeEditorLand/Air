@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace `PerformanceIndicators` and return the response.
 	pub fn WithPerformanceIndicators(
 		mut self,

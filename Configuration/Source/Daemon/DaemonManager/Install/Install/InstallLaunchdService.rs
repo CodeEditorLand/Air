@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Write the launchd plist through a `.tmp` sibling and set mode `0o644`;
 	/// it is not loaded.
 	///
@@ -12,6 +13,7 @@ impl Struct {
 
 		let ServiceFilePath = format!(
 			"/Library/LaunchDaemons/{}.plist",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -20,7 +22,9 @@ impl Struct {
 
 		// Validate plist content
 		if !ServiceFileContent.contains("<?xml")
+
 			|| !ServiceFileContent.contains("<!DOCTYPE plist")
+
 		{
 			return Err(AirError::Configuration(
 				"Generated plist file is invalid".to_string(),
@@ -31,6 +35,7 @@ impl Struct {
 		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to write temporary plist file: {}",
+
 				e
 			))
 		})?;
@@ -55,11 +60,13 @@ impl Struct {
 		{
 			fs::set_permissions(
 				&ServiceFilePath,
+
 				fs::Permissions::from_mode(0o644),
 			)
 			.map_err(|e| {
 				dev_log!(
 					"daemon",
+
 					"error: [Daemon] Failed to set plist file \
 						 permissions: {}",
 					e
@@ -72,7 +79,9 @@ impl Struct {
 
 		dev_log!(
 			"daemon",
+
 			"[Daemon] Launchd service installed at {}",
+
 			ServiceFilePath
 		);
 
@@ -95,6 +104,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

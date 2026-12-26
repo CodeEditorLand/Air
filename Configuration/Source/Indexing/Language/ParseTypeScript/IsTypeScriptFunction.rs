@@ -1,6 +1,7 @@
 /// Return whether the line, after stripping one `export `, `default `,
 /// `declare ` or `async ` prefix, begins with `function `.
 pub fn Fn(line:&str) -> bool {
+
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed

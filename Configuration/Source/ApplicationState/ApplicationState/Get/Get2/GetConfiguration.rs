@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Get current configuration
 	pub async fn GetConfiguration(&self) -> Arc<AirConfig> {
 		Arc::new(self.Configuration.read().await.clone())
@@ -8,7 +9,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

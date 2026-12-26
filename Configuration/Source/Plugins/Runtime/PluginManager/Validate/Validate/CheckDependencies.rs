@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Refuse a missing non-optional dependency, a version below
 	/// `MinVersion` or above `MaxVersion`, or a dependency whose state is
 	/// neither `Running` nor `Loaded`; `optional` dependencies are skipped.
@@ -18,12 +19,14 @@ impl Struct {
 					.read(&dep.PluginID, |_, registry| {
 						(
 							registry.plugin.metadata().version.clone(),
+
 							registry.state,
 						)
 					})
 					.ok_or_else(|| {
 						AirError::Plugin(format!(
 							"Required dependency not found: {}",
+
 							dep.PluginID
 						))
 					})?;
@@ -32,6 +35,7 @@ impl Struct {
 
 				A!(Guard(
 					self.VersionSatisfies(DepVersion, &dep.MinVersion),
+
 					AirError::Plugin(format!(
 						"Dependency {} version {} does not satisfy \
 						 requirement {}",
@@ -43,6 +47,7 @@ impl Struct {
 					Some(MaxVersion) => {
 						A!(Guard(
 							self.VersionSatisfies(MaxVersion, DepVersion),
+
 							AirError::Plugin(format!(
 								"Dependency {} version {} exceeds maximum \
 								 requirement {}",
@@ -59,6 +64,7 @@ impl Struct {
 				{
 					return Err(AirError::Plugin(format!(
 						"Dependency {} is not ready (state: {:?})",
+
 						dep.PluginID, DepPlugin.1
 					)));
 				}
@@ -72,8 +78,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

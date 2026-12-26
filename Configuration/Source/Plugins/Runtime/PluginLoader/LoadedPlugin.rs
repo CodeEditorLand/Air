@@ -11,6 +11,7 @@ pub mod ImplPlugin;
 /// Plugin loaded from its manifest: manifest metadata, optional sandbox
 /// configuration, resolved entry point and the running child process.
 pub struct Struct {
+
 	pub metadata:PluginMetadata,
 
 	pub sandbox:Option<PluginSandboxConfig>,

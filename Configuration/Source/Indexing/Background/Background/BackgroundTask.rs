@@ -1,6 +1,7 @@
 /// Loop forever, re-scanning the configured directories every
 /// `UpdateIntervalMinutes` and logging failures.
 pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
+
 	let config = context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let mut interval = tokio::time::interval(Duration::from_secs(
@@ -9,7 +10,9 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 
 	dev_log!(
 		"indexing",
+
 		"[StartWatcher] Background indexing configured for {} minute intervals",
+
 		config.UpdateIntervalMinutes
 	);
 
@@ -21,6 +24,7 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 			if context.corruption_detected.load(Ordering::Acquire) {
 				dev_log!(
 					"indexing",
+
 					"warn: [StartWatcher] Index corrupted, skipping \
 					 background update"
 				);
@@ -30,6 +34,7 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 
 			dev_log!(
 				"indexing",
+
 				"[StartWatcher] Running periodic background index..."
 			);
 
@@ -38,8 +43,11 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 
 			match crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn(
 				&directories,
+
 				vec![],
+
 				&config,
+
 				10,
 			)
 			.await
@@ -47,7 +55,9 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 				Err(e) => {
 					dev_log!(
 						"indexing",
+
 						"error: [StartWatcher] Background indexing failed: {}",
+
 						e
 					);
 				},

@@ -17,6 +17,7 @@ pub mod ImplFromExitCode;
 /// Exit codes for daemon operations.
 #[derive(Debug, Clone)]
 pub enum Enum {
+
 	/// The operation succeeded.
 	Success = 0,
 

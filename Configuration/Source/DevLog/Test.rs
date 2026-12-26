@@ -1,6 +1,7 @@
 /// The live console gate follows `SetConsoleEnabled`.
 #[test]
 fn console_gate_toggles() {
+
 	SetConsoleEnabled(false);
 
 	assert!(!ConsoleEnabled());

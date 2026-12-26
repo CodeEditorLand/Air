@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return symbols whose name contains `query` case-insensitively, for
 	/// go-to-symbol.
 	///

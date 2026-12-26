@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Lowercase `ErrorType`; return `sensitive_error` when it contains
 	/// `password`, `token` or `secret`.
 	pub(in crate::Metrics::MetricsCollector) fn RedactErrorType(
@@ -10,8 +11,11 @@ impl Struct {
 
 		// Redact common patterns
 		if Redacted.contains("password")
+
 			|| Redacted.contains("token")
+
 			|| Redacted.contains("secret")
+
 		{
 			return "sensitive_error".to_string();
 		}

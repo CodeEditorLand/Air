@@ -33,6 +33,7 @@ pub mod TryConsume;
 /// Rate limit bucket using the token bucket algorithm.
 #[derive(Debug, Clone)]
 pub(crate) struct Struct {
+
 	/// Tokens currently available for consumption.
 	pub(crate) tokens:f64,
 

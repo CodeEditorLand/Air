@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Roll back to `<version>` by finding its entry in the rollback history.
 	///
 	/// # Errors
@@ -15,6 +16,7 @@ impl Struct {
 			.ok_or_else(|| {
 				AirError::FileSystem(format!(
 					"No backup found for version {}",
+
 					version
 				))
 			})?;
@@ -34,13 +36,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{

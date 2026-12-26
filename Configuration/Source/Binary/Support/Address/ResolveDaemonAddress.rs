@@ -5,6 +5,7 @@
 /// available), then `DefaultBindAddress`. A wildcard bind address (`0.0.0.0`
 /// or `[::]`) is mapped to the matching loopback address for the client.
 pub(crate) async fn Fn() -> String {
+
 	if let Ok(Address) = env::var("AIR_DAEMON_ADDRESS") {
 		let Address = Address.trim();
 
@@ -24,6 +25,7 @@ pub(crate) async fn Fn() -> String {
 
 		if let Some(Address) =
 			State.get("bind_address").and_then(|Value| Value.as_str())
+
 		{
 			let Address = Address.trim();
 
@@ -66,6 +68,7 @@ use crate::{
 	},
 	*,
 };
+
 use super::{
 	DaemonReachable::Fn as DaemonReachable,
 	NormalizeClientAddress::Fn as NormalizeClientAddress,

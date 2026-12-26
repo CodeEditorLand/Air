@@ -13,6 +13,7 @@ pub fn Fn(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
+
 	// Check if file already exists and update accordingly
 	let is_new = !index.files.contains_key(&file_path);
 

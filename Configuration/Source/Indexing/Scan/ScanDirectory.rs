@@ -59,7 +59,9 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
+
 pub use Scan::Verdict;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Encrypt password
 	async fn EncryptPassword(&self, Password:&str) -> Result<String> {
 		let CryptoKeys = self.CryptoKeys.lock().await;
@@ -7,11 +8,13 @@ impl Struct {
 		// encode.
 		let UnboundKey = aead::UnboundKey::new(
 			&aead::AES_256_GCM,
+
 			&CryptoKeys.EncryptionKey,
 		)
 		.map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to create AEAD key: {:?}",
+
 				e
 			))
 		})?;
@@ -23,6 +26,7 @@ impl Struct {
 		ring::rand::SystemRandom::new().fill(&mut NonceBytes).map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to generate nonce: {:?}",
+
 				e
 			))
 		})?;
@@ -54,9 +58,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

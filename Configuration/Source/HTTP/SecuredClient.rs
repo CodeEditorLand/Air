@@ -23,6 +23,7 @@
 /// }
 /// ```
 pub fn Fn(dns_port:u16) -> Result<reqwest::Client> {
+
 	SecuredClientBuilder(dns_port)?
 		.build()
 		.map_err(|e| anyhow::anyhow!("Failed to build reqwest client: {}", e))

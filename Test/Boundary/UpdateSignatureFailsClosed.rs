@@ -14,12 +14,16 @@
 
 #[test]
 fn Update_Signature_Fails_Closed() {
+
 	let mut Source = String::new();
 
 	for Relative in [
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs",
+
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/New/DownloadUpdate.rs",
+
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/New/ApplyUpdate.rs",
+
 		"Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/VerifyUpdate.rs",
 	] {
 		Source.push_str(
@@ -32,20 +36,32 @@ fn Update_Signature_Fails_Closed() {
 
 	for Marker in [
 		"async fn VerifySignature(",
+
 		"LAND_UPDATE_PUBLIC_KEY",
+
 		"refusing to verify a signed update",
+
 		"LAND_UPDATE_PUBLIC_KEY is not set; update signature",
+
 		"Invalid LAND_UPDATE_PUBLIC_KEY (base64)",
+
 		"Invalid update signature encoding",
+
 		"ring::signature::UnparsedPublicKey::new",
+
 		"&ring::signature::ED25519",
+
 		"Update signature did not verify for {:?}",
+
 		"self.VerifySignature(&temp_path, signature).await?",
+
 		"self.VerifySignature(&file_path, signature).await?",
+
 		"self.VerifySignature(&path, signature).await?",
 	] {
 		assert!(
 			Source.contains(Marker),
+
 			"UpdateManager leaves: missing source marker {Marker:?}"
 		);
 	}

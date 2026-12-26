@@ -1,12 +1,16 @@
 impl ConfigValidator for LoggingConfigValidator {
+
 	fn validate(&self, config:&Struct) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];
 
 		A!(Guard(
 			valid_levels.contains(&config.Logging.Level.as_str()),
+
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
+
 				config.Logging.Level,
+
 				valid_levels.join(", ")
 			))
 		));
@@ -17,6 +21,7 @@ impl ConfigValidator for LoggingConfigValidator {
 		{
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB is out of range [1, 1000]",
+
 				config.Logging.MaxFileSizeMb
 			)));
 		}
@@ -25,6 +30,7 @@ impl ConfigValidator for LoggingConfigValidator {
 		if config.Logging.MaxFiles < 1 || config.Logging.MaxFiles > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} is out of range [1, 50]",
+
 				config.Logging.MaxFiles
 			)));
 		}
@@ -49,11 +55,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -62,6 +70,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

@@ -7,6 +7,7 @@ pub mod IsCompatible;
 /// Semver-style API version.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Struct {
+
 	/// Major version.
 	pub major:u32,
 

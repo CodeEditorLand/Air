@@ -2,6 +2,7 @@
 /// file on Unix.
 #[cfg(unix)]
 pub fn Fn(metadata:&std::fs::Metadata) -> String {
+
 	let mode = metadata.permissions().mode();
 
 	let mut perms = String::new();

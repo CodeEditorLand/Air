@@ -16,6 +16,7 @@
 /// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Stored credentials keyed by owner identifier.
 	pub Credentials:HashMap<String, AuthSession::Credentials::Struct>,
 

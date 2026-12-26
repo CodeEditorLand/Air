@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check the updates section: when enabled, a non-empty `UpdateServerURL`
 	/// starting with `https://` and passing `IsValidURL`; `CheckIntervalHours`
 	/// in `[1, 168]`.
@@ -24,8 +25,10 @@ impl Struct {
 			// Must be HTTPS for security
 			A!(Guard(
 				updates.UpdateServerURL.starts_with("https://"),
+
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
+
 					updates.UpdateServerURL
 				))
 			));
@@ -33,8 +36,10 @@ impl Struct {
 			// Validate URL format
 			A!(Guard(
 				Self::IsValidURL(&updates.UpdateServerURL),
+
 				AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
+
 					updates.UpdateServerURL
 				))
 			));
@@ -44,6 +49,7 @@ impl Struct {
 		if updates.CheckIntervalHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Update check interval {} hours is below minimum (1 hour)",
+
 				updates.CheckIntervalHours
 			)));
 		}
@@ -67,6 +73,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

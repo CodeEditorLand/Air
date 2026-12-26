@@ -15,6 +15,7 @@
 /// Return the process-wide trace generator, creating a default one on first
 /// call.
 pub fn Fn() -> &'static TraceGenerator {
+
 	Instance::Const.get_or_init(TraceGenerator::new)
 }
 

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Apply environment overrides to `config` for the eleven variables
 	/// `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
 	/// `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
@@ -23,6 +24,7 @@ impl Struct {
 
 		// gRPC overrides
 		match env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
+
 		{
 			Ok(val) => {
 				config.gRPC.BindAddress = val;
@@ -35,12 +37,14 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}GRPC_MAX_CONNECTIONS",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.gRPC.MaxConnections = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_MAX_CONNECTIONS value: {}",
+
 						e
 					))
 				})?;
@@ -53,12 +57,14 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}GRPC_REQUEST_TIMEOUT_SECS",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.gRPC.RequestTimeoutSecs = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_REQUEST_TIMEOUT_SECS value: {}",
+
 						e
 					))
 				})?;
@@ -75,6 +81,7 @@ impl Struct {
 				config.Authentication.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid AUTH_ENABLED value: {}",
+
 						e
 					))
 				})?;
@@ -87,6 +94,7 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}AUTH_CREDENTIALS_PATH",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
@@ -100,6 +108,7 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}AUTH_TOKEN_EXPIRATION_HOURS",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
@@ -107,6 +116,7 @@ impl Struct {
 					val.parse().map_err(|e| {
 						AirError::Configuration(format!(
 							"Invalid AUTH_TOKEN_EXPIRATION_HOURS value: {}",
+
 							e
 						))
 					})?;
@@ -123,6 +133,7 @@ impl Struct {
 				config.Updates.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_ENABLED value: {}",
+
 						e
 					))
 				})?;
@@ -135,12 +146,14 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}UPDATE_AUTO_DOWNLOAD",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.Updates.AutoDownload = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
+
 						e
 					))
 				})?;
@@ -153,12 +166,14 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}UPDATE_AUTO_INSTALL",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.Updates.AutoInstall = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_INSTALL value: {}",
+
 						e
 					))
 				})?;
@@ -182,12 +197,14 @@ impl Struct {
 
 		match env::var(&format!(
 			"{}LOGGING_CONSOLE_ENABLED",
+
 			self.EnvironmentPrefix
 		)) {
 			Ok(val) => {
 				config.Logging.ConsoleEnabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid LOGGING_CONSOLE_ENABLED value: {}",
+
 						e
 					))
 				})?;
@@ -201,7 +218,9 @@ impl Struct {
 		if override_count > 0 {
 			dev_log!(
 				"config",
+
 				"Applied {} environment variable override(s)",
+
 				override_count
 			);
 		}
@@ -217,6 +236,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

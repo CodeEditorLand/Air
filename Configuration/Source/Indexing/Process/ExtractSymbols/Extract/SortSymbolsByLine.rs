@@ -1,5 +1,6 @@
 /// Sort symbols in place by ascending line number.
 pub fn Fn(symbols:&mut Vec<SymbolInfo>) {
+
 	symbols.sort_by(|a, b| a.line.cmp(&b.line));
 }
 

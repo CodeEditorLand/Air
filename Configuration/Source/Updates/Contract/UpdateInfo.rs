@@ -15,6 +15,7 @@
 /// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Semantic version (e.g., "1.2.3").
 	pub version:String,
 

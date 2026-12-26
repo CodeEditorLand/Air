@@ -1,10 +1,12 @@
 impl Struct {
+
 	/// Wraps an existing [`AirClient`] handle. Useful when the gRPC
 	/// channel is created elsewhere or shared with a non-provider call
 	/// site.
 	pub fn FromClient(Client:Arc<AirClient>) -> Self {
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] Creating AirServiceProvider from existing \
 			 client"
 		);

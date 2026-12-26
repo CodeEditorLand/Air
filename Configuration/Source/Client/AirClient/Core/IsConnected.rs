@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Whether the client is connected to the Air daemon.
 	pub fn IsConnected(&self) -> bool { self.client.is_some() }
 }

@@ -18,6 +18,7 @@ pub mod ImplDefault;
 /// Health check configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Default check interval in seconds.
 	pub DefaultCheckInterval:u64,
 

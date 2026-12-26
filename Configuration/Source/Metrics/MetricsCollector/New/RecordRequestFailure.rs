@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Record one failed request: add 1 to `requests_total`,
 	/// `requests_failed` and `errors_total`, add the latency in milliseconds
 	/// to the latency counters, update min/max latency, and increment
@@ -24,7 +25,9 @@ impl Struct {
 		// Update min/max latency
 		MinMaxUpdate(
 			&self.request_latency_min_ms,
+
 			&self.request_latency_max_ms,
+
 			LatencyMs,
 		);
 
@@ -35,14 +38,19 @@ impl Struct {
 
 		let _ = self.errors_by_type.update_or_insert(
 			RedactedError,
+
 			1,
+
 			|_, Count, Delta| *Count += Delta,
 		);
 
 		dev_log!(
 			"metrics",
+
 			"[Metrics] Recorded failed request: {}, latency: {:.3}s",
+
 			RedactedErrorClone,
+
 			LatencySeconds
 		);
 	}

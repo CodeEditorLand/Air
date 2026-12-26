@@ -1,5 +1,6 @@
 #[async_trait]
 impl Plugin for Struct {
+
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	fn SandboxConfig(&self) -> PluginSandboxConfig {

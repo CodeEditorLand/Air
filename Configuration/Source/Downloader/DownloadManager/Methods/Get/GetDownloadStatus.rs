@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Clone the tracked status for `DownloadID`, if present.
 	pub async fn GetDownloadStatus(
 		&self,
@@ -20,7 +21,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

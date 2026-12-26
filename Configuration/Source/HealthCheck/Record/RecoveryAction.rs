@@ -16,6 +16,7 @@
 /// Recovery action configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Action name, used as the map key.
 	pub Name:String,
 

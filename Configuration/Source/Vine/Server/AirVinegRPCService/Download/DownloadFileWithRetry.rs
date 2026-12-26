@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Downloads a file with exponential backoff retry (2^retry seconds),
 	/// calling `progress_callback` on success and on each retry attempt.
 	///
@@ -27,7 +28,9 @@ impl Struct {
 				.DownloadManager
 				.DownloadFile(
 					url.clone(),
+
 					DestinationPath.clone(),
+
 					checksum.clone(),
 				)
 				.await
@@ -52,13 +55,18 @@ impl Struct {
 
 						dev_log!(
 							"grpc",
+
 							"warn: [AirVinegRPCService] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {} - Backing off \
 							 {} seconds",
 							request_id,
+
 							retries,
+
 							config.MaxRetries,
+
 							e,
+
 							backoff_secs
 						);
 
@@ -82,10 +90,13 @@ impl Struct {
 					} else {
 						dev_log!(
 							"grpc",
+
 							"error: [AirVinegRPCService] Download failed \
 							 after {} retries [ID: {}]: {}",
 							config.MaxRetries,
+
 							request_id,
+
 							e
 						);
 
@@ -100,8 +111,11 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tonic::{Request, Response, Status};
+
 use tokio_stream::StreamExt as TokioStreamExt;
+
 use async_trait::async_trait;
 
 use crate::{

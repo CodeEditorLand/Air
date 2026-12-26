@@ -6,6 +6,7 @@
 /// Returns the last load error, or `AirError::Internal` when `max_retries`
 /// is 0.
 pub async fn Fn(index_directory:&Path, max_retries:usize) -> Result<FileIndex> {
+
 	let mut last_error = None;
 
 	for attempt in 0..max_retries {
@@ -14,6 +15,7 @@ pub async fn Fn(index_directory:&Path, max_retries:usize) -> Result<FileIndex> {
 				if attempt > 0 {
 					dev_log!(
 						"indexing",
+
 						"[StoreEntry] Successfully loaded index after {} \
 						 attempts",
 						attempt + 1
@@ -28,7 +30,9 @@ pub async fn Fn(index_directory:&Path, max_retries:usize) -> Result<FileIndex> {
 
 				dev_log!(
 					"indexing",
+
 					"warn: [StoreEntry] Load attempt {} failed",
+
 					attempt + 1
 				);
 

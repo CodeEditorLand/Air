@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Read the `IsRunning` flag.
 	pub async fn IsRunning(&self) -> bool {
 		self.IsRunning.load(Ordering::Acquire)
@@ -16,6 +17,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate index consistency and log the count of indexed files that no
 	/// longer exist on disk.
 	///
@@ -23,13 +24,16 @@ impl Struct {
 		if missing_files > 0 {
 			dev_log!(
 				"indexing",
+
 				"warn: [FileIndexer] Found {} missing files in index",
+
 				missing_files
 			);
 		}
 
 		dev_log!(
 			"indexing",
+
 			"[FileIndexer] Index integrity verified successfully"
 		);
 

@@ -25,6 +25,7 @@ pub mod Validate;
 /// Time of the last accepted sample and the window checked by `validate`.
 #[derive(Debug)]
 pub(crate) struct Struct {
+
 	/// Time of the last accepted sample.
 	pub(crate) last_timestamp:Instant,
 

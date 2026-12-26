@@ -15,17 +15,20 @@ pub async fn Fn(
 
 	_max_parallel:usize,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
+
 	let directory_path =
 		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	A!(Guard(
 		directory_path.exists(),
+
 		AirError::FileSystem(format!("Directory does not exist: {}", path))
 	));
 
 	A!(Guard(
 		directory_path.is_dir(),
+
 		AirError::FileSystem(format!("Path is not a directory: {}", path))
 	));
 
@@ -64,6 +67,7 @@ pub async fn Fn(
 				Ok(entry) => {
 					// Only index regular files (not directories or symlinks)
 					if entry.file_type().map(|ft| ft.is_file()).unwrap_or(false)
+
 					{
 						let file_path = entry.path().to_path_buf();
 
@@ -71,7 +75,9 @@ pub async fn Fn(
 						if entry.path_is_symlink() {
 							dev_log!(
 								"indexing",
+
 								"[ScanDirectory] Skipping symlink: {}",
+
 								file_path.display()
 							);
 
@@ -91,7 +97,9 @@ pub async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"indexing",
+
 						"warn: [ScanDirectory] Error walking directory: {}",
+
 						e
 					);
 
@@ -181,9 +189,11 @@ pub async fn Fn(
 			Verdict::Oversized(Path, Size) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [ScanDirectory] Skipping oversized file: {} ({} \
 					 bytes)",
 					Path.display(),
+
 					Size
 				);
 
@@ -193,6 +203,7 @@ pub async fn Fn(
 			Verdict::Denied(Path) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [ScanDirectory] Cannot access file (permission \
 					 denied): {}",
 					Path.display()
@@ -213,16 +224,21 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
+
 		"[ScanDirectory] Directory scan completed: {} files, {} skipped, {} \
 		 errors, {} bytes",
 		files_found,
+
 		files_skipped,
+
 		errors,
+
 		total_size
 	);
 
 	Ok((
 		files_to_scan,
+
 		ScanDirectoryResult { errors, files_found, files_skipped, total_size },
 	))
 }
@@ -237,6 +253,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

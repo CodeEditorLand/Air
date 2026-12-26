@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check if a request is cancelled
 	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
 		self.ActiveRequest
@@ -12,7 +13,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -15,11 +15,15 @@
 /// - Verify required executables exist
 /// - Validate system resources (CPU, RAM)
 pub(crate) async fn Fn() -> Result<(), String> {
+
 	// Validate OS and architecture
 	dev_log!(
 		"lifecycle",
+
 		"[Environment] OS: {}, Arch: {}",
+
 		std::env::consts::OS,
+
 		std::env::consts::ARCH
 	);
 
@@ -44,6 +48,7 @@ pub(crate) async fn Fn() -> Result<(), String> {
 	if std::fs::write(&lock_path, b"test").is_err() {
 		return Err(format!(
 			"Cannot write to temporary directory {}",
+
 			lock_path.display()
 		));
 	}

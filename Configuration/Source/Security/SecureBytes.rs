@@ -29,10 +29,13 @@ pub mod Is;
 /// Secure byte array that zeroizes its bytes on drop.
 #[derive(Clone, Deserialize, Serialize)]
 pub struct Struct {
+
 	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
 }
 
 use serde::{Deserialize, Serialize};
+
 use zeroize::Zeroize;
+
 use subtle::ConstantTimeEq;

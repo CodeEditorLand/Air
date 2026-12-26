@@ -1,6 +1,7 @@
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Line number (1-indexed)
 	pub line_number:u32,
 

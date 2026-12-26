@@ -1,4 +1,5 @@
 impl Enum {
+
 	/// Check if the current status represents an error.
 	pub fn IsError(&self) -> bool {
 		matches!(self, InstallationStatus::Failed(_))

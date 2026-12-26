@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the client bucket status, or the config defaults when absent.
 	pub async fn GetClientStatus(&self, client_id:&str) -> RateLimitStatus {
 		match self.client_buckets.read(client_id, |_, bucket| {

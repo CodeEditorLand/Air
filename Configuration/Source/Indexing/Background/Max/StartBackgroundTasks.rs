@@ -6,9 +6,11 @@
 pub async fn Fn(
 	context:Arc<BackgroundIndexerContext>,
 ) -> Result<tokio::task::JoinHandle<()>> {
+
 	if !context.app_state.GetConfiguration().await.Indexing.Enabled {
 		dev_log!(
 			"indexing",
+
 			"[StartWatcher] Background indexing disabled in configuration"
 		);
 

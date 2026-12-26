@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create an empty handler.
 	pub fn new() -> Self {
 		Self { pending_changes:std::sync::Mutex::new(BBTreeMap::new()) }
@@ -8,6 +9,7 @@ impl Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

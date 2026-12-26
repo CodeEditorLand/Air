@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Log that the authentication service would be restarted and succeed.
 	///
 	/// # Errors
@@ -7,6 +8,7 @@ impl Struct {
 	pub(super) async fn RestartAuthenticationService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting authentication service"
 		);
 
@@ -17,6 +19,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

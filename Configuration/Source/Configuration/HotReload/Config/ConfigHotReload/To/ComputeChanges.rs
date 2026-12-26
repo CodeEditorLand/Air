@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
 	pub(crate) fn ComputeChanges(
 		&self,
@@ -11,8 +12,11 @@ impl Struct {
 
 		Self::DiffJSON(
 			"",
+
 			&A!(serde_json::to_value(old) |> Default),
+
 			&A!(serde_json::to_value(new) |> Default),
+
 			&mut changes,
 		);
 
@@ -30,11 +34,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -43,6 +49,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

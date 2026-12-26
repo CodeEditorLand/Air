@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Load the plugin described by `discovery`: read and parse its manifest,
 	/// check the id and entry point, and return a `LoadedPlugin`.
 	///
@@ -17,7 +18,9 @@ impl Struct {
 		let Text = std::fs::read_to_string(&ManifestPath).map_err(|e| {
 			AirError::Plugin(format!(
 				"cannot read manifest {}: {}",
+
 				ManifestPath.display(),
+
 				e
 			))
 		})?;
@@ -26,7 +29,9 @@ impl Struct {
 			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
 				AirError::Plugin(format!(
 					"invalid manifest {}: {}",
+
 					ManifestPath.display(),
+
 					e
 				))
 			})?;
@@ -34,6 +39,7 @@ impl Struct {
 		if Manifest.plugin.id != discovery.plugin_id {
 			return Err(AirError::Plugin(format!(
 				"manifest id '{}' does not match discovery id '{}'",
+
 				Manifest.plugin.id, discovery.plugin_id
 			)));
 		}
@@ -41,6 +47,7 @@ impl Struct {
 		if Manifest.main.is_empty() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' declares an empty main entry",
+
 				discovery.plugin_id
 			)));
 		}
@@ -53,7 +60,9 @@ impl Struct {
 		if !MainPath.exists() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' entry {} does not exist",
+
 				discovery.plugin_id,
+
 				MainPath.display()
 			)));
 		}

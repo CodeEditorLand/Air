@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Recursively copy `<src>` into `<dst>`.
 	///
 	/// # Errors
@@ -13,6 +14,7 @@ impl Struct {
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",
+
 				src, e
 			))
 		})?;
@@ -20,6 +22,7 @@ impl Struct {
 		tokio::fs::create_dir_all(dst).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create directory {:?}: {}",
+
 				dst, e
 			))
 		})?;
@@ -39,6 +42,7 @@ impl Struct {
 				tokio::fs::copy(&src_path, &dst_path).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to copy file {:?}: {}",
+
 						src_path, e
 					))
 				})?;
@@ -59,13 +63,18 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
+
 use md5;
 
 use crate::{

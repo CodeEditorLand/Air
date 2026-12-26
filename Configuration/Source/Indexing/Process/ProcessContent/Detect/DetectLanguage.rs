@@ -1,6 +1,7 @@
 /// Return a language name from the file extension, or from the shebang when
 /// the path has no extension.
 pub fn Fn(file_path:&PathBuf) -> Option<String> {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			return Some(Compositional::Lookup! {

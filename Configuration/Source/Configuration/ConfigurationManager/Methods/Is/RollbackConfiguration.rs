@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Copy the most recently modified entry in the backup directory over the
 	/// configuration path and return that backup's path.
 	///
@@ -20,25 +21,30 @@ impl Struct {
 			tokio::fs::read_dir(backup_dir).await.map_err(|e| {
 				AirError::Configuration(format!(
 					"Failed to read backup directory '{}': {}",
+
 					backup_dir.display(),
+
 					e
 				))
 			})?;
 
 		let mut most_recent:Option<(
 			tokio::fs::DirEntry,
+
 			std::time::SystemTime,
 		)> = None;
 
 		while let Some(entry) = backups.next_entry().await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read backup entry: {}",
+
 				e
 			))
 		})? {
 			let metadata = entry.metadata().await.map_err(|e| {
 				AirError::Configuration(format!(
 					"Failed to get metadata: {}",
+
 					e
 				))
 			})?;
@@ -70,14 +76,18 @@ impl Struct {
 		tokio::fs::copy(&backup_path, &config_path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to restore from backup '{}': {}",
+
 				backup_path.display(),
+
 				e
 			))
 		})?;
 
 		dev_log!(
 			"config",
+
 			"Configuration rolled back from: {}",
+
 			backup_path.display()
 		);
 
@@ -92,6 +102,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

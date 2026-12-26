@@ -1,5 +1,6 @@
 /// Return symbols whose kind equals `kind`.
 pub fn Fn(symbols:&[SymbolInfo], kind:SymbolKind) -> Vec<&SymbolInfo> {
+
 	symbols.iter().filter(|s| s.kind == kind).collect()
 }
 

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Returns the next chunk from the stream. `None` when the stream ends.
 	///
 	/// # Errors
@@ -22,7 +23,9 @@ impl Struct {
 			Some(Err(Error)) => {
 				dev_log!(
 					"grpc",
+
 					"error: [DownloadStream] Stream error: {}",
+
 					Error
 				);
 

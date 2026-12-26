@@ -1,6 +1,7 @@
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			Compositional::Lookup! {

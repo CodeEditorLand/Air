@@ -12,11 +12,13 @@ pub async fn Fn(
 
 	_patterns:&[String],
 ) -> Result<(FileMetadata, Vec<SymbolInfo>)> {
+
 	let start_time = Instant::now();
 
 	// Get file metadata with error handling
 	let metadata = A!(FileSystem(
 		std::fs::metadata(file_path),
+
 		"Failed to get file metadata"
 	))?;
 
@@ -32,6 +34,7 @@ pub async fn Fn(
 	if file_size > config.MaxFileSizeMb as u64 * 1024 * 1024 {
 		return Err(AirError::FileSystem(format!(
 			"File size {} exceeds limit {} MB",
+
 			file_size, config.MaxFileSizeMb
 		)));
 	}
@@ -39,12 +42,14 @@ pub async fn Fn(
 	// File read with timeout protection
 	let content = tokio::time::timeout(
 		Duration::from_secs(30),
+
 		tokio::fs::read(file_path),
 	)
 	.await
 	.map_err(|_| {
 		AirError::FileSystem(format!(
 			"Timeout reading file: {} (30s limit)",
+
 			file_path.display()
 		))
 	})?
@@ -85,9 +90,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
+
 		"indexed {} in {}ms ({} symbols)",
+
 		file_path.display(),
+
 		start_time.elapsed().as_millis(),
+
 		symbols.len()
 	);
 
@@ -106,6 +115,7 @@ pub async fn Fn(
 			size:file_size,
 			symbol_count:symbols.len() as u32,
 		},
+
 		symbols,
 	))
 }

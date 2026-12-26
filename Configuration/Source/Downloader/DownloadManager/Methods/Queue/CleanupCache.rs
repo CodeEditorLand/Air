@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Delete files in the cache directory older than seven days, skipping
 	/// any path that is the destination of a tracked download.
 	///
@@ -16,6 +17,7 @@ impl Struct {
 			tokio::fs::read_dir(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
+
 					e
 				))
 			})?;
@@ -28,6 +30,7 @@ impl Struct {
 			let metadata = entry.metadata().await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get file metadata: {}",
+
 					e
 				))
 			})?;
@@ -60,10 +63,12 @@ impl Struct {
 
 				let age = now.signed_duration_since(chrono::DateTime::<
 					chrono::Utc,
+
 				>::from(
 					metadata.modified().map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to get modification time: {}",
+
 							e
 						))
 					})?,
@@ -74,7 +79,9 @@ impl Struct {
 						Ok(_) => {
 							dev_log!(
 								"update",
+
 								"[DownloadManager] Removed old cache file: {}",
+
 								entry.file_name().to_string_lossy()
 							);
 
@@ -84,9 +91,11 @@ impl Struct {
 						Err(e) => {
 							dev_log!(
 								"update",
+
 								"warn: [DownloadManager] Failed to remove \
 								 cache file {}: {}",
 								entry.file_name().to_string_lossy(),
+
 								e
 							);
 						},
@@ -98,7 +107,9 @@ impl Struct {
 		if cleaned_count > 0 {
 			dev_log!(
 				"update",
+
 				"[DownloadManager] Cleaned up {} old cache files",
+
 				cleaned_count
 			);
 		}
@@ -118,7 +129,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

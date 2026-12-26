@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Attach the application state read by the probes; later calls are
 	/// ignored.
 	pub fn AttachApplicationState(&self, state:Arc<ApplicationState>) {
@@ -9,6 +10,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

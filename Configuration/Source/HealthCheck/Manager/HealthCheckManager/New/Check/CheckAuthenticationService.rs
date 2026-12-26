@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Probe the authentication service through its recorded application
 	/// state.
 	pub(super) async fn CheckAuthenticationService(
@@ -6,6 +7,7 @@ impl Struct {
 	) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Checking authentication service health"
 		);
 
@@ -16,6 +18,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Record `bytes` written to the current file; when the recorded size
 	/// reaches `MaxFileSizeBytes`, `Rotate` runs immediately.
 	///
@@ -8,6 +9,7 @@ impl Struct {
 	pub fn RecordWrite(&self, bytes:usize) -> Result<()> {
 		if (self.CurrentSize.fetch_add(bytes as u64, Ordering::AcqRel)
 			+ bytes as u64)
+
 			>= self.Config.MaxFileSizeBytes
 		{
 			self.Rotate()?;

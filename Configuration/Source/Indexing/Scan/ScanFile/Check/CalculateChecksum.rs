@@ -1,5 +1,6 @@
 /// Return the lowercase hex SHA-256 digest of `content`.
 pub fn Fn(content:&[u8]) -> String {
+
 	let mut hasher = Sha256::new();
 
 	hasher.update(content);

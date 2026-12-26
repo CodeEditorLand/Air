@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reload the configuration from `config_path`, retrying up to
 	/// `max_retries` times with exponential backoff, then rolling back when
 	/// auto-rollback is on. On success updates `last_reload`,
@@ -12,13 +13,16 @@ impl Struct {
 	pub async fn Reload(&self) -> Result<()> {
 		dev_log!(
 			"config",
+
 			"[HotReload] Reloading configuration from: {}",
+
 			self.config_path.display()
 		);
 
 		// Check if enabled
 		A!(Guard(
 			self.enabled.load(Ordering::Acquire),
+
 			AirError::Configuration("Hot-reload is disabled".to_string())
 		));
 
@@ -52,6 +56,7 @@ impl Struct {
 
 					dev_log!(
 						"config",
+
 						"[HotReload] Configuration reloaded successfully in \
 						 {:?}",
 						duration
@@ -68,10 +73,13 @@ impl Struct {
 
 						dev_log!(
 							"config",
+
 							"warn: [HotReload] Reload attempt {} failed, \
 							 retrying in {:?}: {}",
 							attempt + 1,
+
 							delay,
+
 							e
 						);
 
@@ -94,6 +102,7 @@ impl Struct {
 		if self.auto_rollback_enabled.load(Ordering::Acquire) {
 			dev_log!(
 				"config",
+
 				"[HotReload] Attempting rollback due to reload failure"
 			);
 
@@ -101,7 +110,9 @@ impl Struct {
 				Err(rollback_err) => {
 					dev_log!(
 						"config",
+
 						"error: [HotReload] Rollback also failed: {}",
+
 						rollback_err
 					);
 				},
@@ -126,11 +137,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -139,6 +152,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

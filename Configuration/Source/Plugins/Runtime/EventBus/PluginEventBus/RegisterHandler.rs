@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Append `handler` to the handler list.
 	pub async fn RegisterHandler(&self, handler:Box<dyn PluginEventHandler>) {
 		self.handlers.write().await.push(handler);
@@ -8,7 +9,9 @@ impl Struct {
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

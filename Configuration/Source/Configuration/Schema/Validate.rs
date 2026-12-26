@@ -1,6 +1,7 @@
 /// Validate `instance` against a Draft-07 `schema`; returns every violation
 /// with its JSON path, or `Ok(())` when the instance conforms.
 pub fn Fn(schema:&JSONValue, instance:&JSONValue) -> Result<(), Vec<String>> {
+
 	let mut Errors = Vec::new();
 
 	ValidateInto(schema, instance, "$".to_string(), &mut Errors);

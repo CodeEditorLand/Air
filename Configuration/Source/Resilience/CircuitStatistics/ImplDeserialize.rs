@@ -1,4 +1,5 @@
 impl<'de> Deserialize<'de> for Struct {
+
 	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
 	where
@@ -79,6 +80,7 @@ impl<'de> Deserialize<'de> for Struct {
 
 		Deserializer.deserialize_struct(
 			"CircuitStatistics",
+
 			{
 				let Eliminated:&[&str] = &[
 					"name",
@@ -90,6 +92,7 @@ impl<'de> Deserialize<'de> for Struct {
 
 				Eliminated
 			},
+
 			CircuitStatisticsVisitor,
 		)
 	}

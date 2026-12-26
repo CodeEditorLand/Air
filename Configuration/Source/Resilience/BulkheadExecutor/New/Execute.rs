@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Run `f` under the bulkhead's queue, permit and timeout rules.
 	///
 	/// # Errors
@@ -25,7 +26,9 @@ impl Struct {
 
 				dev_log!(
 					"resilience",
+
 					"warn: [Bulkhead] Queue full for {}, rejecting request",
+
 					self.name
 				);
 
@@ -38,6 +41,7 @@ impl Struct {
 			// Acquire permit with timeout; hold it until execution finishes
 			let _Permit = match tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
+
 				self.semaphore.acquire(),
 			)
 			.await
@@ -62,7 +66,9 @@ impl Struct {
 
 					dev_log!(
 						"resilience",
+
 						"warn: [Bulkhead] Timeout waiting for permit for {}",
+
 						self.name
 					);
 
@@ -80,6 +86,7 @@ impl Struct {
 			// mutability issues)
 			let execution_result = tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
+
 				f,
 			)
 			.await;

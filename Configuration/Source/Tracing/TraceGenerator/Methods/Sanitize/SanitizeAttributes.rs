@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace attribute values whose keys contain a sensitive term with
 	/// `[REDACTED]`.
 	pub(crate) fn SanitizeAttributes(
@@ -8,13 +9,21 @@ impl Struct {
 	) -> HashMap<String, String> {
 		let sensitive_keys = vec![
 			"password",
+
 			"token",
+
 			"secret",
+
 			"api_key",
+
 			"authorization",
+
 			"credential",
+
 			"auth",
+
 			"private_key",
+
 			"session_token",
 		];
 

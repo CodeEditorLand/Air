@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check that `profile` is one of `dev`, `staging`, `prod` or `custom`.
 	///
 	/// # Errors
@@ -9,9 +10,12 @@ impl Struct {
 
 		A!(Guard(
 			ValidProfiles.contains(&profile),
+
 			AirError::Configuration(format!(
 				"Invalid profile '{}': must be one of: {}",
+
 				profile,
+
 				ValidProfiles.join(", ")
 			))
 		));
@@ -27,6 +31,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

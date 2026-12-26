@@ -15,6 +15,7 @@
 //!   verbatim.
 
 impl AirClient {
+
 	/// Checks for available updates.
 	///
 	/// # Arguments
@@ -38,7 +39,9 @@ impl AirClient {
 	) -> Result<UpdateInfo::Struct, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Checking for updates for version '{}'",
+
 			current_version
 		);
 
@@ -61,7 +64,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
+
 					"[AirClient] Update check completed. Update available: {}",
+
 					Response.update_available
 				);
 
@@ -76,12 +81,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Check for updates RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Check for updates RPC error: {}",
+
 					Status
 				)))
 			},

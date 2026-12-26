@@ -1,5 +1,6 @@
 /// What one candidate file's blocking validation decided.
 pub enum Enum {
+
 	/// Readable, within size limit and matching patterns, with its size.
 	Indexed(std::path::PathBuf, u64),
 
@@ -26,6 +27,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

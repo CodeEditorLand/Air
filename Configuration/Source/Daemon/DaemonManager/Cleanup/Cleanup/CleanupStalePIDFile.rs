@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Delete the PID file when its content starts with a digit. A read
 	/// failure is logged and ignored.
 	///
@@ -16,7 +17,9 @@ impl Struct {
 			.map_err(|e| {
 				dev_log!(
 					"daemon",
+
 					"warn: [Daemon] Cannot verify stale PID file: {}",
+
 					e
 				);
 
@@ -32,6 +35,7 @@ impl Struct {
 						Err(e) => {
 							dev_log!(
 								"daemon",
+
 								"warn: [Daemon] Failed to remove stale PID \
 								 file: {}",
 								e
@@ -39,6 +43,7 @@ impl Struct {
 
 							return Err(AirError::FileSystem(format!(
 								"Failed to remove stale PID file: {}",
+
 								e
 							)));
 						},
@@ -68,6 +73,7 @@ use std::{
 };
 
 use tokio::sync::Mutex;
+
 use sha2::{Digest, Sha256};
 
 use crate::{

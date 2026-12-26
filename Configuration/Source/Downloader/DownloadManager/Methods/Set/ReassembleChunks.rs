@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create `destination`, append each chunk's file in ascending `start`
 	/// order and flush.
 	///
@@ -17,6 +18,7 @@ impl Struct {
 			tokio::fs::File::create(destination).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create destination file: {}",
+
 					e
 				))
 			})?;
@@ -36,14 +38,18 @@ impl Struct {
 			.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to write chunk to file: {}",
+
 					e
 				))
 			})?;
 
 			dev_log!(
 				"update",
+
 				"[DownloadManager] Reassembled chunk (bytes {}-{})",
+
 				chunk.start,
+
 				chunk.end
 			);
 		}
@@ -54,6 +60,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] All chunks reassembled successfully"
 		);
 
@@ -74,7 +81,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

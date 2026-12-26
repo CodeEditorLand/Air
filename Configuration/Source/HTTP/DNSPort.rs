@@ -2,6 +2,7 @@
 /// `MistDNS` feature,
 /// otherwise `0`.
 pub fn Fn() -> u16 {
+
 	#[cfg(feature = "MistDNS")]
 	{
 		return Mist::Function::Port::Fn();

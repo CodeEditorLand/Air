@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check that `version` is three non-empty digit groups joined by `.`.
 	///
 	/// # Errors
@@ -9,8 +10,10 @@ impl Struct {
 	pub(crate) fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
 		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
+
 			AirError::Configuration(format!(
 				"Invalid schema version '{}': must be in format X.Y.Z",
+
 				version
 			))
 		));
@@ -20,6 +23,7 @@ impl Struct {
 		if parts.len() != 3 {
 			return Err(AirError::Configuration(format!(
 				"Invalid schema version '{}': must have 3 parts (X.Y.Z)",
+
 				version
 			)));
 		}
@@ -28,7 +32,9 @@ impl Struct {
 			if part.is_empty() {
 				return Err(AirError::Configuration(format!(
 					"Invalid schema version '{}': part {} is empty",
+
 					version,
+
 					i + 1
 				)));
 			}
@@ -45,6 +51,7 @@ use std::{
 };
 
 use sha2::Digest;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{

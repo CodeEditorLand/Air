@@ -6,10 +6,12 @@
 /// Returns `AirError::FileSystem` when the directory or an entry cannot be
 /// read; individual removal failures are logged, not returned.
 pub async fn Fn(index_directory:&Path, keep_count:usize) -> Result<usize> {
+
 	let mut entries =
 		tokio::fs::read_dir(index_directory).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read index directory: {}",
+
 				e
 			))
 		})?;
@@ -22,7 +24,9 @@ pub async fn Fn(index_directory:&Path, keep_count:usize) -> Result<usize> {
 		let file_name = A!(entry.file_name() |> Lossy);
 
 		if file_name.starts_with("file_index.corrupted.")
+
 			&& file_name.ends_with(".json")
+
 		{
 			match entry.metadata().await {
 				Ok(metadata) => {
@@ -48,12 +52,15 @@ pub async fn Fn(index_directory:&Path, keep_count:usize) -> Result<usize> {
 	// Remove old backups beyond keep_count
 	for (path, _) in
 		backups.iter().take(backups.len().saturating_sub(keep_count))
+
 	{
 		match tokio::fs::remove_file(path).await {
 			Ok(_) => {
 				dev_log!(
 					"indexing",
+
 					"[StoreEntry] Removed old backup: {}",
+
 					path.display()
 				);
 
@@ -63,8 +70,11 @@ pub async fn Fn(index_directory:&Path, keep_count:usize) -> Result<usize> {
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [StoreEntry] Failed to remove backup {}: {}",
+
 					path.display(),
+
 					e
 				);
 			},

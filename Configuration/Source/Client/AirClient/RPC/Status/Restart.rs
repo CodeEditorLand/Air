@@ -16,6 +16,7 @@
 //!   wait for the relaunched daemon to become reachable.
 
 impl AirClient {
+
 	/// Ask the daemon to restart.
 	///
 	/// # Errors
@@ -34,9 +35,11 @@ impl AirClient {
 	) -> Result<String, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Requesting daemon restart (service: {:?}, force: \
 			 {})",
 			service,
+
 			force
 		);
 
@@ -66,7 +69,9 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
+
 						"[AirClient] Restart accepted: {}",
+
 						Message
 					);
 
@@ -80,7 +85,9 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Restart refused: {}",
+
 						Message
 					);
 
@@ -91,7 +98,9 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Restart RPC error: {}",
+
 					Status
 				);
 

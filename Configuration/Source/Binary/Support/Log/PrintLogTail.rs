@@ -8,6 +8,7 @@ pub(crate) async fn Fn(
 
 	ServiceFilter:Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+
 	let Content = tokio::fs::read_to_string(FilePath).await.map_err(|e| {
 		format!("Failed to read log file '{}': {}", FilePath.display(), e)
 	})?;
@@ -26,4 +27,5 @@ pub(crate) async fn Fn(
 }
 
 use crate::*;
+
 use super::LogLineMatches::Fn as LogLineMatches;

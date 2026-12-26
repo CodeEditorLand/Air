@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Redact password/token/API-key/secret/Authorization/credit-card/SSN
 	/// patterns in an error message.
 	pub fn RedactSensitiveData(&self, message:&str) -> String {
@@ -7,14 +8,21 @@ impl Struct {
 		// Redact common patterns - simplified to avoid escaping issues
 		let patterns = vec![
 			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
+
 			(r"(?i)token[=:]\S+", "token=[REDACTED]"),
+
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
+
 			(r"(?i)secret[=:]\S+", "secret=[REDACTED]"),
+
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
+
 				"Authorization: Bearer [REDACTED]",
 			),
+
 			(r"(?i)credit[_-]?card[=:][\d-]+", "credit_card=[REDACTED]"),
+
 			(r"(?i)ssn[=:][\d-]{9,11}", "ssn=[REDACTED]"),
 		];
 

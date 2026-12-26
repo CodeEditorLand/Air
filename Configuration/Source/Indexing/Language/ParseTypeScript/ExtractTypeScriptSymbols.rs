@@ -1,6 +1,7 @@
 /// Record one symbol per matching line of TypeScript/JavaScript source,
 /// skipping comment lines.
 pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
+
 	let mut symbols = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();
@@ -10,8 +11,11 @@ pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 
 		// Skip comments
 		if line_content.starts_with("//")
+
 			|| line_content.starts_with("/*")
+
 			|| line_content.starts_with("*")
+
 		{
 			continue;
 		}
@@ -19,8 +23,11 @@ pub fn Fn(content:&str, file_path:&PathBuf) -> Vec<SymbolInfo> {
 		// Extract symbols from this line
 		symbols.extend(ExtractTypeScriptSymbolsFromLine(
 			line_content,
+
 			line_idx as u32 + 1,
+
 			line,
+
 			file_path,
 		));
 	}

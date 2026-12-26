@@ -1,6 +1,7 @@
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
 pub enum Enum {
+
 	/// The index update succeeded.
 	Success,
 
@@ -11,6 +12,7 @@ pub enum Enum {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

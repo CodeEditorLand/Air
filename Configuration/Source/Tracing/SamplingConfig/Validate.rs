@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate rates and limits.
 	///
 	/// # Errors

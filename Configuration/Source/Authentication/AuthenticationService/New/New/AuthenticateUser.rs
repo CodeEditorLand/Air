@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Authenticate a user and return a signed session token.
 	///
 	/// # Errors
@@ -45,6 +46,7 @@ impl Struct {
 			CreatedAt:chrono::Utc::now(),
 
 			ExpiresAt:chrono::Utc::now()
+
 				+ chrono::Duration::hours(TokenExpirationHours as i64),
 
 			IsValid:true,
@@ -73,9 +75,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

@@ -14,6 +14,7 @@
 /// Health check level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Basic liveness check.
 	Alive,
 

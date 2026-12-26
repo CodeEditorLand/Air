@@ -4,6 +4,7 @@ pub mod ImplIntoIterator;
 /// One page of ranked search results and the total count.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Current page of results
 	pub results:Vec<SearchResult>,
 

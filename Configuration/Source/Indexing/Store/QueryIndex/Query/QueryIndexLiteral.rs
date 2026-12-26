@@ -15,6 +15,7 @@ pub async fn Fn(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	let search_query =
 		if case_sensitive { query.to_string() } else { query.to_lowercase() };
 
@@ -26,15 +27,22 @@ pub async fn Fn(
 					Some(metadata) => {
 						if MatchesFilters(
 							file_path,
+
 							metadata,
+
 							path_filter,
+
 							language_filter,
 						) {
 							match FindMatchesInFile(
 								file_path,
+
 								&search_query,
+
 								case_sensitive,
+
 								whole_word,
+
 								index,
 							)
 							.await
@@ -81,6 +89,7 @@ pub async fn Fn(
 
 		if name_to_search.contains(&search_query) {
 			if MatchesFilters(file_path, metadata, path_filter, language_filter)
+
 			{
 				// Filename match has lower relevance than content match
 				results.push(SearchResult {

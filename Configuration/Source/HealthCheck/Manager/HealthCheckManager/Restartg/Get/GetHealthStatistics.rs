@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Count services by status and compute `AverageResponseTimeMs` and
 	/// `SuccessRate` from the history. `TotalChecks` is the history length;
 	/// the average divides by that length even for records with
@@ -84,6 +85,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

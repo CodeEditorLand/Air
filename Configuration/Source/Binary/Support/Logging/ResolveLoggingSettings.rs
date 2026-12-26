@@ -7,6 +7,7 @@
 /// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
 /// so rotated files stay readable by the `Logs` command.
 pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
+
 	// Validate environment variables
 	let json_output = match std::env::var("AIR_LOG_JSON") {
 		Ok(val) if !val.is_empty() => {
@@ -73,6 +74,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 							"Warning: Could not create log directory {}: \
 							 {}. Logging to stdout only.",
 							DirectoryPath.display(),
+
 							e
 						);
 					} else {
@@ -106,11 +108,13 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 								if !Parent.as_os_str().is_empty() {
 									if let Err(e) =
 										std::fs::create_dir_all(Parent)
+
 									{
 										eprintln!(
 											"Warning: Could not create log \
 											 directory {}: {}",
 											Parent.display(),
+
 											e
 										);
 									}
@@ -140,6 +144,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 		.ok()
 		.map(|Value| !Value.trim().is_empty())
 		.unwrap_or(false)
+
 	{
 		None
 	} else {
@@ -189,4 +194,5 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 }
 
 use crate::*;
+
 use super::LoggingSettings::Struct as LoggingSettings;

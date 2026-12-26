@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Call `statvfs` on `path` and return `(available_bytes, total_bytes)`.
 	///
 	/// # Errors
@@ -9,7 +10,9 @@ impl Struct {
 	pub fn GetDiskStatvfs(&self, path:&Path) -> Result<(u64, u64)> {
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Checking disk space at: {}",
+
 			path.display()
 		);
 
@@ -18,6 +21,7 @@ impl Struct {
 			CString::new(path.as_os_str().as_bytes()).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to convert path to C string: {}",
+
 					e
 				))
 			})?;
@@ -30,6 +34,7 @@ impl Struct {
 		if result != 0 {
 			return Err(AirError::FileSystem(format!(
 				"Failed to get disk stats: {}",
+
 				std::io::Error::last_os_error()
 			)));
 		}
@@ -43,10 +48,13 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Disk space at {}: {} bytes available, {} bytes \
 			 total",
 			path.display(),
+
 			available_bytes,
+
 			total_bytes
 		);
 
@@ -67,7 +75,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

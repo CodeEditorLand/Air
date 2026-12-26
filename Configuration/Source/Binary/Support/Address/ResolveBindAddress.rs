@@ -1,5 +1,6 @@
 /// Resolve a `host:port` or `[IPv6]:port` bind address to a socket address.
 pub(crate) fn Fn(Address:&str) -> Result<SocketAddr, String> {
+
 	if let Ok(Parsed) = Address.parse::<SocketAddr>() {
 		return Ok(Parsed);
 	}

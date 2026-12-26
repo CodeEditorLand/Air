@@ -8,6 +8,7 @@ pub mod ImplDefault;
 
 /// Fan-out event bus: each `Emit` delivers to all registered handlers.
 pub struct Struct {
+
 	/// Registered handlers, awaited in order by `Emit`.
 	handlers:Arc<RwLock<Vec<Box<dyn PluginEventHandler>>>>,
 }
@@ -15,7 +16,9 @@ pub struct Struct {
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{
