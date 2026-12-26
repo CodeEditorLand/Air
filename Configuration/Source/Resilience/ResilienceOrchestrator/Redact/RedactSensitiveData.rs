@@ -23,38 +23,47 @@ static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 	[
 		(
 			r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@",
+
 			"${1}[REDACTED]@",
 		),
 		(
 			r#"(?i)(?:password|passwd|pwd)["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+
 			"password=[REDACTED]",
 		),
 		(
 			r#"(?i)(?:access[_-]?|refresh[_-]?|auth[_-]?)?token["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+
 			"token=[REDACTED]",
 		),
 		(
 			r#"(?i)(?:api|private|secret)[_-]?key["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+
 			"api_key=[REDACTED]",
 		),
 		(
 			r#"(?i)(?:client[_-]?)?secret["']?\s*[=:]\s*["']?[^\s"',;&]+"#,
+
 			"secret=[REDACTED]",
 		),
 		(
 			r#"(?i)authorization["']?\s*[=:]\s*["']?\s*Bearer\s+\S+"#,
+
 			"Authorization: Bearer [REDACTED]",
 		),
 		(
 			r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+",
+
 			"Bearer [REDACTED]",
 		),
 		(
 			r#"(?i)credit[_-]?card["']?\s*[=:]\s*["']?\d[\d -]{10,18}\d"#,
+
 			"credit_card=[REDACTED]",
 		),
 		(
 			r#"(?i)ssn["']?\s*[=:]\s*["']?[\d-]{9,11}"#,
+
 			"ssn=[REDACTED]",
 		),
 	]
@@ -62,6 +71,7 @@ static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 	.map(|(pattern, replacement)| {
 		(
 			Regex::new(pattern).expect("static redaction pattern must compile"),
+
 			replacement,
 		)
 	})

@@ -5,7 +5,9 @@
 /// pattern checks equality). An empty pattern list excludes nothing.
 pub fn Fn(
 	root:&std::path::Path,
+
 	path:&std::path::Path,
+
 	patterns:&[String],
 ) -> bool {
 	if patterns.is_empty() {
