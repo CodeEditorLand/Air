@@ -137,12 +137,9 @@ pub const Gate_Env:&str = "LAND_REACTOR_INDEXING";
 /// (`LAND_REACTOR_INDEXING` truthy: `1`, `true`, `on`, `yes` or `enabled`).
 /// Off by default, so `StartAll`/`StopAll` keep the legacy path.
 pub fn Requested() -> bool {
-	std::env::var(Gate_Env).ok().is_some_and(|Value| {
-		matches!(
-			Value.trim().to_ascii_lowercase().as_str(),
-			"1" | "true" | "on" | "yes" | "enabled"
-		)
-	})
+	std::env::var(Gate_Env)
+		.ok()
+		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
 
 /// Bounds, debounce window and deadlines of one background indexing owner.

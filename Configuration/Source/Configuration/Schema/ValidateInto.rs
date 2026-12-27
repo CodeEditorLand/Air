@@ -43,7 +43,7 @@ pub(crate) fn Fn(
 
 	if let Some(Pattern) = A!(Object |> Key("pattern") |> Texted) {
 		if let Some(Text) = instance.as_str() {
-			match regex::Regex::new(Pattern) {
+			match Hosted::Regex::Compile::Fn(Pattern) {
 				Ok(Re) => {
 					if !Re.is_match(Text) {
 						errors.push(format!(

@@ -698,6 +698,51 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	);
 
 	// -------------------------------------------------------------------------
+	// [Boot] [Indexing] Start the background indexing lifecycle over the shared
+	// file index that the gRPC indexing/search handlers also read.
+	// -------------------------------------------------------------------------
+	let BackgroundIndexingContext:Arc<
+		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct,
+	> = Arc::new(
+		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct::new(
+			AppState.clone(),
+			file_indexer.file_index.clone(),
+		),
+	);
+
+	let BackgroundWatchPaths:Vec<std::path::PathBuf> = match LibraryAir::Configuration::ConfigurationManager::Struct::ExpandPath(
+		&configuration.Indexing.IndexDirectory,
+	) {
+		Ok(Directory) if Directory.exists() => vec![Directory],
+
+		_ => Vec::new(),
+	};
+
+	match LibraryAir::Indexing::Background::Background::StartAll::Fn(
+		BackgroundIndexingContext.clone(),
+		BackgroundWatchPaths,
+	)
+	.await
+	{
+		Ok((_WatcherHandle, _PeriodicHandle)) => {
+			dev_log!(
+				"lifecycle",
+				"[Boot] [Indexing] Background indexing started (enabled={})",
+				configuration.Indexing.Enabled
+			);
+		},
+
+		Err(e) => {
+			dev_log!(
+				"lifecycle",
+				"warn: [Boot] [Indexing] Background indexing failed to start: \
+				 {}",
+				e
+			);
+		},
+	}
+
+	// -------------------------------------------------------------------------
 	// [Boot] [Health] Register services for health monitoring
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Health] Registering services for health monitoring...");
@@ -1237,6 +1282,11 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	// Stop background services
 	dev_log!("lifecycle", "[Shutdown] Stopping background services...");
+
+	LibraryAir::Indexing::Background::Background::StopAll::Fn(
+		&BackgroundIndexingContext,
+	)
+	.await;
 
 	auth_service.StopBackgroundTasks().await;
 

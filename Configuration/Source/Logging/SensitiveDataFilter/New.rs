@@ -14,7 +14,7 @@ impl Struct {
 
 		// Add custom patterns
 		for pattern in &Config.CustomPatterns {
-			match regex::Regex::new(pattern) {
+			match Hosted::Regex::Compile::Fn(pattern) {
 				Ok(re) => filter.patterns.push(re),
 
 				Err(e) => {

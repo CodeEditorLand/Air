@@ -14,7 +14,7 @@ impl Default for Struct {
 
 			patterns:Patterns
 				.iter()
-				.filter_map(|Pattern| regex::Regex::new(*Pattern).ok())
+				.filter_map(|Pattern| Hosted::Regex::Compile::Fn(*Pattern).ok())
 				.collect(),
 		}
 	}
