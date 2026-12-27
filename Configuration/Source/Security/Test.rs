@@ -7,8 +7,8 @@
 //!   `ConstantTimeCompare` matches equal strings and rejects unequal or
 //!   different-length ones, the auditor filters by event type, `SecureBytes`
 //!   compares equal and unequal secrets, and the combined check consumes both
-//!   buckets and reports remaining tokens, including the client bucket when
-//!   the IP bucket denies the request.
+//!   buckets and reports remaining tokens, including the client bucket when the
+//!   IP bucket denies the request.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits
@@ -172,7 +172,9 @@ mod Test {
 			assert!(limiter.CheckIPRateLimit("127.0.0.1").await.unwrap());
 		}
 
-		assert!(!limiter.CheckRateLimit("127.0.0.1", "client_1").await.unwrap());
+		assert!(
+			!limiter.CheckRateLimit("127.0.0.1", "client_1").await.unwrap()
+		);
 
 		// The client bucket was created and one token consumed even though
 		// the IP check denied.

@@ -34,7 +34,8 @@ impl Struct {
 		// Create session
 		let SessionID = Utility::GenerateRequestID();
 
-		let AuthConfig = self.AppState.GetConfiguration().await.Authentication.clone();
+		let AuthConfig =
+			self.AppState.GetConfiguration().await.Authentication.clone();
 
 		let TokenExpirationHours = AuthConfig.TokenExpirationHours;
 

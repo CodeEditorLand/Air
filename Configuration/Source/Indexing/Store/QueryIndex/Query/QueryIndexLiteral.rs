@@ -59,7 +59,8 @@ pub async fn Fn(
 	}
 
 	// Also search in file names. The ordered index map iterates in ascending
-	// path order, so the 1000-result cap and the emitted order are deterministic.
+	// path order, so the 1000-result cap and the emitted order are
+	// deterministic.
 	for (file_path, metadata) in &index.files {
 		if results.len() >= 1000 {
 			break;

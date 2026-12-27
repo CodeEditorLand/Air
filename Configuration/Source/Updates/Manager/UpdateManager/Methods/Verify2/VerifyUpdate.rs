@@ -41,7 +41,8 @@ impl Struct {
 					let actual_checksum =
 						self.CalculateFileChecksum(&path).await?;
 
-					if !actual_checksum.eq_ignore_ascii_case(info.checksum.trim())
+					if !actual_checksum
+						.eq_ignore_ascii_case(info.checksum.trim())
 					{
 						return Err(AirError::Configuration(format!(
 							"Checksum verification failed: expected {}, got {}",

@@ -23,7 +23,8 @@ impl Struct {
 		// Load or create index with corruption detection
 		let file_index = LoadOrCreateIndex(&index_directory).await?;
 
-		let IndexingPermits = IndexingConfig.MaxParallelIndexing.max(1) as usize;
+		let IndexingPermits =
+			IndexingConfig.MaxParallelIndexing.max(1) as usize;
 
 		let indexer = Self {
 			AppState:AppState.clone(),

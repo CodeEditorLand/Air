@@ -157,10 +157,8 @@ impl Struct {
 			OpenOptions.truncate(true);
 		}
 
-		let mut file = OpenOptions
-			.open(&TempDestination)
-			.await
-			.map_err(|e| {
+		let mut file =
+			OpenOptions.open(&TempDestination).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to open destination file: {}",
 					e

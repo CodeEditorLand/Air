@@ -523,7 +523,10 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 
 						println!("");
 
-						println!("  Default config file: {}", DefaultConfigFile);
+						println!(
+							"  Default config file: {}",
+							DefaultConfigFile
+						);
 
 						println!(
 							"  Config directory: {}",
@@ -531,7 +534,9 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 								.map(|Each| {
 									Each.join("Air").display().to_string()
 								})
-								.unwrap_or_else(|| "<config_dir>/Air".to_string())
+								.unwrap_or_else(|| {
+									"<config_dir>/Air".to_string()
+								})
 						);
 					}
 

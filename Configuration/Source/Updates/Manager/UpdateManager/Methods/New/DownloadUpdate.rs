@@ -47,8 +47,8 @@ impl Struct {
 		let temp_path = CacheDirectory
 			.join(format!("update-{}-temp.bin", update_info.version));
 
-		let final_path = CacheDirectory
-			.join(format!("update-{}.bin", update_info.version));
+		let final_path =
+			CacheDirectory.join(format!("update-{}.bin", update_info.version));
 
 		// Check if there's an existing partial download to resume
 		let (downloaded_bytes, resume_from_start) = if temp_path.exists() {
@@ -161,7 +161,11 @@ impl Struct {
 
 		let total_size = match response.content_length() {
 			Some(Length) => {
-				if resumed { Length + downloaded_bytes } else { Length }
+				if resumed {
+					Length + downloaded_bytes
+				} else {
+					Length
+				}
 			},
 
 			None => update_info.size,

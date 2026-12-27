@@ -144,7 +144,8 @@ impl Struct {
 
 										sleep(Duration::from_millis(
 											retry_policy.InitialIntervalMs
-												* 2_u32.pow((attempt - 1) as u32)
+												* 2_u32
+													.pow((attempt - 1) as u32)
 													as u64,
 										))
 										.await;
@@ -178,7 +179,8 @@ impl Struct {
 
 								sleep(Duration::from_millis(
 									retry_policy.InitialIntervalMs
-										* 2_u32.pow((attempt - 1) as u32) as u64,
+										* 2_u32.pow((attempt - 1) as u32)
+											as u64,
 								))
 								.await;
 
