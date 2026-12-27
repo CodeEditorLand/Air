@@ -18,7 +18,7 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 		}
 	}
 
-	if let Err(e) = std::fs::write(
+	A!(std::fs::write(
 		&Path,
 		serde_json::to_string_pretty(&serde_json::json!({
 			"bind_address": BindAddress,
@@ -39,14 +39,12 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 			"started_at": chrono::Utc::now().to_rfc3339(),
 		}))
 		.unwrap_or_else(|_| "{}".to_string()),
-	) {
-		dev_log!(
+	) |> Best_Effort(|e| dev_log!(
 			"lifecycle",
 			"warn: [State] Failed to write daemon state {}: {}",
 			Path.display(),
 			e
-		);
-	}
+		)));
 }
 
 use LibraryAir::dev_log;

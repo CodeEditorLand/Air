@@ -67,11 +67,10 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 			};
 
-			let healthy = provider
+			let healthy = A!((provider
 				.Client()
 				.HealthCheck()
-				.await
-				.map_err(|e| format!("Health check failed: {}", e))?;
+				.await) |> Context("Health check failed"))?;
 
 			let status = provider.GetStatus().await.map_err(|e| {
 				format!("Failed to retrieve daemon status: {}", e)
@@ -200,9 +199,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				);
 			}
 
-			let provider = ConnectDaemonProvider()
-				.await
-				.map_err(|e| format!("Cannot restart daemon: {}", e))?;
+			let provider = A!((ConnectDaemonProvider()
+				.await) |> Context("Cannot restart daemon"))?;
 
 			match provider.Restart(service, force).await {
 				Ok(Message) => {
@@ -235,9 +233,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							.into());
 					}
 
-					let provider = ConnectDaemonProvider()
-						.await
-						.map_err(|e| format!("Cannot get config: {}", e))?;
+					let provider = A!((ConnectDaemonProvider()
+						.await) |> Context("Cannot get config"))?;
 
 					println!("⚙️  Get Configuration");
 
@@ -369,9 +366,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						.into());
 					}
 
-					let provider = ConnectDaemonProvider()
-						.await
-						.map_err(|e| format!("Cannot set config: {}", e))?;
+					let provider = A!((ConnectDaemonProvider()
+						.await) |> Context("Cannot set config"))?;
 
 					println!("⚙️  Set Configuration");
 
@@ -439,9 +435,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						println!("  ✅ Configuration is valid");
 					}
 
-					let provider = ConnectDaemonProvider()
-						.await
-						.map_err(|e| format!("Cannot reload config: {}", e))?;
+					let provider = A!((ConnectDaemonProvider()
+						.await) |> Context("Cannot reload config"))?;
 
 					for (Section, Updates) in
 						ConfigurationSectionUpdates(&Config)
@@ -466,9 +461,8 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 				},
 
 				ConfigCommand::Show { json } => {
-					let provider = ConnectDaemonProvider()
-						.await
-						.map_err(|e| format!("Cannot show config: {}", e))?;
+					let provider = A!((ConnectDaemonProvider()
+						.await) |> Context("Cannot show config"))?;
 
 					let mut Sections = serde_json::Map::new();
 

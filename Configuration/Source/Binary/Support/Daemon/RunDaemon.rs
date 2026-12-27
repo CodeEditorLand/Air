@@ -401,13 +401,11 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			.await
 			{
 				Ok(mut Manager) => {
-					if let Err(e) = Manager.EnableFileWatching().await {
-						dev_log!(
+					A!(Manager.EnableFileWatching().await |> Best_Effort(|e| dev_log!(
 							"config",
 							"warn: [HotReload] File watching unavailable: {}",
 							e
-						);
-					}
+						)));
 
 					Some(Arc::new(Manager))
 				},
@@ -855,9 +853,8 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	let mut builder = match Vine::Security::TLS::ServerTLSFromEnv::Fn()? {
 		Some(tls) => {
-			tonic::transport::Server::builder()
-				.tls_config(tls)
-				.map_err(|e| format!("Failed to configure Vine TLS: {}", e))?
+			A!((tonic::transport::Server::builder()
+				.tls_config(tls)) |> Context("Failed to configure Vine TLS"))?
 		},
 
 		None => tonic::transport::Server::builder(),

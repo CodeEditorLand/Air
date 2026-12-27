@@ -41,9 +41,8 @@ pub(crate) async fn Fn(
 						Err(_) => continue,
 					};
 
-					File.seek(std::io::SeekFrom::Start(Offset))
-						.await
-						.map_err(|e| format!("Failed to seek log file: {}", e))?;
+					A!((File.seek(std::io::SeekFrom::Start(Offset))
+						.await) |> Context("Failed to seek log file"))?;
 
 					let mut Buffer = Vec::new();
 

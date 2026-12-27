@@ -122,15 +122,13 @@ impl Struct {
 					.await;
 
 					if let Some(Live) = Weak.upgrade() {
-						if let Err(Error) = Live.Terminate() {
-							dev_log!(
+						A!(Live.Terminate() |> Best_Effort(|Error| dev_log!(
 								"extensions",
 								"error: [Plugin {}] sandbox timeout could not \
 								 terminate the process: {}",
 								PluginID,
 								Error
-							);
-						}
+							)));
 					}
 				});
 			}
