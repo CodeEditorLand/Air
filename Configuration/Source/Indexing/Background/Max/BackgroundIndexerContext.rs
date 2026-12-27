@@ -28,6 +28,16 @@ pub struct Struct {
 	/// exits when it changes; `StopBackgroundTasks` increments it, so a task
 	/// restarted after a stop never observes an earlier stop.
 	pub shutdown:Arc<tokio::sync::watch::Sender<u64>>,
+
+	/// Opt-in single-owner background indexing handle (feature
+	/// `ReactorIndexing`), stored by `ReactorIndexer::StartAll`. `None` means
+	/// the legacy watcher/debounce/periodic path owns background indexing.
+	#[cfg(feature = "ReactorIndexing")]
+	pub reactor: Arc<
+		tokio::sync::Mutex<
+			Option<crate::Indexing::Background::ReactorIndexer::Handle>,
+		>,
+	>,
 }
 
 use std::{

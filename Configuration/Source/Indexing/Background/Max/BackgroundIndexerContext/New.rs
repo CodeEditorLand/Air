@@ -21,6 +21,9 @@ impl Struct {
 			indexing_semaphore:Arc::new(Semaphore::new(MaxWatchProcessors)),
 
 			shutdown:Arc::new(tokio::sync::watch::channel(0u64).0),
+
+			#[cfg(feature = "ReactorIndexing")]
+			reactor:Arc::new(tokio::sync::Mutex::new(None)),
 		}
 	}
 }

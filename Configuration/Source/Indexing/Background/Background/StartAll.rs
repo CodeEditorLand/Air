@@ -10,6 +10,19 @@ pub async fn Fn(
 
 	watch_paths:Vec<PathBuf>,
 ) -> Result<(Option<JoinHandle<()>>, Option<JoinHandle<()>>)> {
+	// Opt-in single-owner Reactor/Proactor path (feature `ReactorIndexing` +
+	// `LAND_REACTOR_INDEXING`). The owner handle owns the task lifetimes, so
+	// the legacy-shaped `(None, None)` is returned; `StopAll` awaits the stop
+	// reply through the stored handle.
+	#[cfg(feature = "ReactorIndexing")]
+	if crate::Indexing::Background::ReactorIndexer::Requested() {
+		return crate::Indexing::Background::ReactorIndexer::StartAll(
+			context,
+			watch_paths,
+		)
+		.await;
+	}
+
 	let watcher_handle = if ConfigWatchEnabled(&context) {
 		match StartFileWatcher(&context, watch_paths).await {
 			Ok(()) => {

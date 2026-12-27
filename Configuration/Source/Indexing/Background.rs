@@ -34,6 +34,12 @@
 //!   flag, pending debounced count and corruption flag.
 //! - Refuses background tasks when indexing is disabled: `StartBackgroundTasks`
 //!   returns `AirError::Configuration` (mechanism: `Result`).
+//! - `ReactorIndexer` (Cargo feature `ReactorIndexing`, runtime switch
+//!   `LAND_REACTOR_INDEXING`): opt-in single-owner Reactor/Proactor that owns
+//!   the run generation, watcher, debounce/periodic timers, pending change map
+//!   and `Operations` jobs with generational `RequestKey`s; `StartAll`,
+//!   `StopAll` and `GetWatcherStatus` route to its `Handle` when enabled, and
+//!   the legacy path above is unchanged otherwise.
 //!
 //! ## Limits
 //!
@@ -57,6 +63,12 @@ pub mod Max;
 
 #[path = "Background/Background.rs"]
 pub mod Background;
+
+/// Opt-in single-owner Reactor/Proactor for background indexing (feature
+/// `ReactorIndexing`). Not compiled by default.
+#[cfg(feature = "ReactorIndexing")]
+#[path = "Background/ReactorIndexer.rs"]
+pub mod ReactorIndexer;
 
 use std::{
 	path::PathBuf,
