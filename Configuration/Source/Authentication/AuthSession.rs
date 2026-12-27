@@ -14,7 +14,7 @@
 //! - Does not validate expiry or token signatures: `IsValid` and `ExpiresAt`
 //!   are data; `AuthenticationService` owns cleanup and checks.
 //! - The inline `Credentials` module makes this file hold two definitions.
-//! - Serde keys `SessionId` and `UserId` are external wire names.
+//! - Serde keys `SessionID` and `UserID` use canonical acronym casing.
 
 /// Stored user credential records.
 pub mod Credentials {
@@ -31,13 +31,13 @@ pub mod Credentials {
 	//!
 	//! - Does not encrypt, decrypt or verify anything: the field type is
 	//!   `String`, so encryption is enforced only by the writer.
-	//! - Serde key `UserId` is an external wire name.
+	//! - Serde key `UserID` uses canonical acronym casing.
 
 	/// A user's stored credential record.
 	#[derive(Debug, Clone, Serialize, Deserialize)]
 	pub struct Struct {
 		/// Identifier of the user.
-		#[serde(rename = "UserId")]
+		#[serde(rename = "UserID")]
 		pub UserID:String,
 
 		/// Authentication provider name.
@@ -61,11 +61,11 @@ pub mod Credentials {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Identifier of the session.
-	#[serde(rename = "SessionId")]
+	#[serde(rename = "SessionID")]
 	pub SessionID:String,
 
 	/// Identifier of the owning user.
-	#[serde(rename = "UserId")]
+	#[serde(rename = "UserID")]
 	pub UserID:String,
 
 	/// Authentication provider name.

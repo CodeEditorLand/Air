@@ -6,11 +6,11 @@ impl Struct {
 	/// Returns `AirError::Internal` for the first empty required field.
 	pub fn Validate(&self) -> Result<()> {
 		if self.RequestID.is_empty() {
-			return Err("RequestId cannot be empty".into());
+			return Err("RequestID cannot be empty".into());
 		}
 
 		if self.TraceID.is_empty() {
-			return Err("TraceId cannot be empty".into());
+			return Err("TraceID cannot be empty".into());
 		}
 
 		if self.Operation.is_empty() {

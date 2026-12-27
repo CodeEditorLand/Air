@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct { PluginID, MinVersion, MaxVersion, optional }`: serializable
-//!   dependency specification; `PluginID` serializes under the key `PluginId`
+//!   dependency specification; `PluginID` serializes under the key `PluginID`
 //!   and the other fields under their own names.
 //!
 //! ## Limits
@@ -16,8 +16,8 @@
 /// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-	/// ID of the required plugin (serde key `PluginId`).
-	#[serde(rename = "PluginId")]
+	/// ID of the required plugin (serde key `PluginID`).
+	#[serde(rename = "PluginID")]
 	pub PluginID:String,
 
 	/// Minimum acceptable version of the dependency.

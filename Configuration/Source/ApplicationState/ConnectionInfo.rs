@@ -12,17 +12,17 @@
 //!
 //! - Holds no liveness logic: `IsActive` is a stored flag and nothing here
 //!   refreshes or expires it.
-//! - Serde keys `ConnectionId` and `ClientId` are external wire names.
+//! - Serde keys `ConnectionID` and `ClientID` match the canonical field names.
 
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Daemon-assigned connection identifier.
-	#[serde(rename = "ConnectionId")]
+	#[serde(rename = "ConnectionID")]
 	pub ConnectionID:String,
 
 	/// Identifier of the client that owns the connection.
-	#[serde(rename = "ClientId")]
+	#[serde(rename = "ClientID")]
 	pub ClientID:String,
 
 	/// Version string reported by the client.

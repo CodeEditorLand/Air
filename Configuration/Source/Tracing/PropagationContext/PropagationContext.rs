@@ -2,7 +2,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Trace identifier shared by every span of one trace.
-	#[serde(rename = "TraceId")]
+	#[serde(rename = "TraceID")]
 	pub TraceID:String,
 
 	/// Span identifier of this request's span.
@@ -10,11 +10,11 @@ pub struct Struct {
 	pub SpanID:String,
 
 	/// Correlation identifier minted per request.
-	#[serde(rename = "CorrelationId")]
+	#[serde(rename = "CorrelationID")]
 	pub CorrelationID:String,
 
 	/// Parent span identifier, or `None` for a root span.
-	#[serde(rename = "ParentSpanId")]
+	#[serde(rename = "ParentSpanID")]
 	pub ParentSpanID:Option<String>,
 }
 

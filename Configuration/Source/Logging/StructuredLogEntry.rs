@@ -31,12 +31,12 @@ pub struct Struct {
 	/// Log message; must be non-empty and at most 10000 bytes.
 	pub Message:String,
 
-	/// Request correlation id (serde key `RequestId`).
-	#[serde(rename = "RequestId")]
+	/// Request correlation id (serde key `RequestID`).
+	#[serde(rename = "RequestID")]
 	pub RequestID:Option<String>,
 
-	/// Trace correlation id (serde key `TraceId`).
-	#[serde(rename = "TraceId")]
+	/// Trace correlation id (serde key `TraceID`).
+	#[serde(rename = "TraceID")]
 	pub TraceID:Option<String>,
 
 	/// Span id (serde key `SpanID`).
@@ -46,8 +46,8 @@ pub struct Struct {
 	/// Operation name.
 	pub Operation:Option<String>,
 
-	/// User id (serde key `UserId`).
-	#[serde(rename = "UserId")]
+	/// User id (serde key `UserID`).
+	#[serde(rename = "UserID")]
 	pub UserID:Option<String>,
 
 	/// Extra key-value metadata.

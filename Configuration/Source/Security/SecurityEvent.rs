@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct { Timestamp, EventType, Severity, SourceIP, ClientID, Details,
-//!   Metadata }`: serializable audit entry with field names as serde keys;
-//!   `ClientID` serializes as `ClientId`.
+//!   Metadata }`: serializable audit entry with canonical field names as serde
+//!   keys.
 //!
 //! ## Limits
 //!
@@ -26,11 +26,11 @@ pub struct Struct {
 	pub Severity:SecuritySeverity,
 
 	/// Source IP address (if applicable).
-	#[serde(rename = "SourceIp")]
+	#[serde(rename = "SourceIP")]
 	pub SourceIP:Option<String>,
 
-	/// Client ID (if applicable); serde key `ClientId`.
-	#[serde(rename = "ClientId")]
+	/// Client ID (if applicable); serde key `ClientID`.
+	#[serde(rename = "ClientID")]
 	pub ClientID:Option<String>,
 
 	/// Event details.

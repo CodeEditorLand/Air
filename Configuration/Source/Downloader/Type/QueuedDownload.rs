@@ -2,7 +2,7 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Download id assigned when the entry was queued.
-	#[serde(rename = "DownloadId")]
+	#[serde(rename = "DownloadID")]
 	pub DownloadID:String,
 
 	/// Source URL.

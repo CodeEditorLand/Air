@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `LogContext { RequestID, TraceID, SpanID, UserID, SessionID, Operation,
-//!   Metadata }`: serializable context with serde keys `RequestId`, `TraceId`,
-//!   `SpanID`, `UserId`, `SessionId`, `Operation` and `Metadata`.
+//!   Metadata }`: serializable context with serde keys `RequestID`, `TraceID`,
+//!   `SpanID`, `UserID`, `SessionID`, `Operation` and `Metadata`.
 //! - `LogContext::New(<Operation>) -> Self`: generates UUID v4 request, trace
 //!   and span ids, empty metadata and no user or session id.
 //! - `LogContext::Validate(&self) -> Result<()>`: refuses an empty `RequestID`,
