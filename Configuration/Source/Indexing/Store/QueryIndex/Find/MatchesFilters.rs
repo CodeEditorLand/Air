@@ -20,9 +20,10 @@ pub fn Fn(
 			let path_text = file_path.to_string_lossy();
 
 			if !(if cfg!(windows) {
-				let filter_text = search_path.replace('\\', "/");
+				let filter_text = Hosted::Path::Slash::Fn(search_path);
 
-				path_text.replace('\\', "/").contains(filter_text.as_str())
+				Hosted::Path::Slash::Fn(&path_text)
+					.contains(filter_text.as_str())
 			} else {
 				path_text.contains(search_path)
 			}) {
