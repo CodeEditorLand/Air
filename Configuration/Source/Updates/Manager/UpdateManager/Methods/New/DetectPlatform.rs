@@ -1,7 +1,7 @@
 impl Struct {
 	/// Detect the current platform and configure platform-specific settings.
 	pub(crate) fn DetectPlatform() -> PlatformConfig {
-		let platform = match Hosted::Platform::Os::Const {
+		let platform = match Hosted::Platform::OS::Const {
 			"windows" => "windows",
 
 			"macos" => "macos",
