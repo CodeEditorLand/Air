@@ -19,7 +19,9 @@ impl Struct {
 		.UpdateConfiguration("updates".to_string(), Updates)
 		.await |> Best_Effort(|e| dev_log!(
 			"update",
+
 			"warn: [UpdateManager] Failed to persist update channel: {}",
+
 			e
 		)));
 	}

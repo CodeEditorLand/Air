@@ -57,6 +57,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) {
 			// Fallback: ensure we can at least log errors to stderr
 			Hosted::BestEffort_Stderr!(
 				"[ERROR] Failed to initialize structured logging: {}\n",
+
 				e
 			);
 

@@ -20,6 +20,7 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 
 	A!(std::fs::write(
 		&Path,
+
 		serde_json::to_string_pretty(&serde_json::json!({
 			"bind_address": BindAddress,
 			"config_path": ConfigPath.map(|ConfigPath| {
@@ -41,8 +42,11 @@ pub(crate) fn Fn(BindAddress:&str, ConfigPath:Option<&str>) {
 		.unwrap_or_else(|_| "{}".to_string()),
 	) |> Best_Effort(|e| dev_log!(
 			"lifecycle",
+
 			"warn: [State] Failed to write daemon state {}: {}",
+
 			Path.display(),
+
 			e
 		)));
 }
