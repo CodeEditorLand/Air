@@ -1,7 +1,5 @@
 /// Returns the hex-encoded SHA-256 of `chunk`.
-pub(super) fn Fn(chunk:&[u8]) -> String {
-	Hosted::Digest::Bytes::Fn(chunk)
-}
+pub(super) fn Fn(chunk:&[u8]) -> String { Hosted::Digest::Bytes::Fn(chunk) }
 
 use std::{collections::HashMap, sync::Arc};
 
