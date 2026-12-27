@@ -55,19 +55,13 @@ pub(crate) fn Fn(Config:Option<&Struct>) {
 
 		Err(e) => {
 			// Fallback: ensure we can at least log errors to stderr
-			let _ = ::std::io::Write::write_fmt(
-				&mut ::std::io::stderr(),
-				::std::format_args!(
-					"[ERROR] Failed to initialize structured logging: {}\n",
-					e
-				),
+			Hosted::BestEffort_Stderr!(
+				"[ERROR] Failed to initialize structured logging: {}\n",
+				e
 			);
 
-			let _ = ::std::io::Write::write_fmt(
-				&mut ::std::io::stderr(),
-				::std::format_args!(
-					"[ERROR] Logging will fall back to stderr-only output\n"
-				),
+			Hosted::BestEffort_Stderr!(
+				"[ERROR] Logging will fall back to stderr-only output\n"
 			);
 		},
 	}

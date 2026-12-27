@@ -64,10 +64,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				},
 
 				Err(e) => {
-					let _ = ::std::io::Write::write_fmt(
-						&mut ::std::io::stderr(),
-						::std::format_args!("Error: {}\n", e),
-					);
+					Hosted::BestEffort_Stderr!("Error: {}\n", e);
 
 					LibraryAir::Logging::ContextLogger::Context::ShutdownLogger::Fn();
 
@@ -81,10 +78,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(Cause) => {
 			InitializeLogging();
 
-			let _ = ::std::io::Write::write_fmt(
-				&mut ::std::io::stderr(),
-				::std::format_args!("Error: {}\n", Cause),
-			);
+			Hosted::BestEffort_Stderr!("Error: {}\n", Cause);
 
 			LibraryAir::Logging::ContextLogger::Context::ShutdownLogger::Fn();
 
@@ -480,16 +474,13 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 										);
 
 										if OldBind != NewBind {
-											let _ = ::std::io::Write::write_fmt(
-												&mut ::std::io::stderr(),
-												::std::format_args!(
-													"[WARN] [HotReload] \
+											Hosted::BestEffort_Stderr!(
+												"[WARN] [HotReload] \
 												 gRPC.BindAddress changed from \
 												 {} to {}; restarting the \
 												 daemon to rebind",
-													OldBind,
-													NewBind
-												),
+												OldBind,
+												NewBind
 											);
 
 											tracing::warn!(
@@ -1355,12 +1346,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					},
 
 					Err(e) => {
-						let _ = ::std::io::Write::write_fmt(
-							&mut ::std::io::stderr(),
-							::std::format_args!(
-								"[ERROR] [Restart] Failed to relaunch daemon: {}",
-								e
-							),
+						Hosted::BestEffort_Stderr!(
+							"[ERROR] [Restart] Failed to relaunch daemon: {}",
+							e
 						);
 
 						tracing::error!(
@@ -1378,12 +1366,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			},
 
 			Err(e) => {
-				let _ = ::std::io::Write::write_fmt(
-					&mut ::std::io::stderr(),
-					::std::format_args!(
-						"[ERROR] [Restart] Cannot resolve current executable: {}",
-						e
-					),
+				Hosted::BestEffort_Stderr!(
+					"[ERROR] [Restart] Cannot resolve current executable: {}",
+					e
 				);
 
 				tracing::error!(

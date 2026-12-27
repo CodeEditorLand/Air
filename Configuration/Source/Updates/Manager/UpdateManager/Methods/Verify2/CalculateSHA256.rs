@@ -1,14 +1,7 @@
 impl Struct {
 	/// Calculate the SHA-256 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA256(&self, data:&[u8]) -> String {
-		// sha2 0.11 dropped `LowerHex` on digest outputs (moved to
-		// `hybrid_array::Array`). `hex::encode` restores the old
-		// `format!("{:x}", ...)` behaviour byte-for-byte.
-		let mut hasher = Sha256::new();
-
-		hasher.update(data);
-
-		hex::encode(hasher.finalize())
+		Hosted::Digest::Bytes::Fn(data)
 	}
 }
 

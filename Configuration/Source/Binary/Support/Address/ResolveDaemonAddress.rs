@@ -16,15 +16,11 @@ pub(crate) async fn Fn() -> String {
 	let mut StateConfigPath:Option<String> = None;
 
 	if let Some(State) = ReadDaemonState() {
-		StateConfigPath = State
-			.get("config_path")
-			.and_then(|Value| Value.as_str())
+		StateConfigPath = A!(State |> Key("config_path") |> Texted)
 			.map(|Value| Value.trim().to_string())
 			.filter(|Value| !Value.is_empty());
 
-		if let Some(Address) =
-			State.get("bind_address").and_then(|Value| Value.as_str())
-		{
+		if let Some(Address) = A!(State |> Key("bind_address") |> Texted) {
 			let Address = Address.trim();
 
 			if !Address.is_empty() {

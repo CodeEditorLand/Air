@@ -1,14 +1,6 @@
 /// Returns the hex-encoded SHA-256 of `chunk`.
 pub(super) fn Fn(chunk:&[u8]) -> String {
-	let mut hasher = Sha256::new();
-
-	hasher.update(chunk);
-
-	// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
-	// substitutes for the removed `LowerHex` impl on the digest output.
-	use sha2::{Digest, Sha256};
-
-	hex::encode(hasher.finalize())
+	Hosted::Digest::Bytes::Fn(chunk)
 }
 
 use std::{collections::HashMap, sync::Arc};

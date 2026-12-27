@@ -41,7 +41,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if let Some(Pattern) = Object.get("pattern").and_then(JSONValue::as_str) {
+	if let Some(Pattern) = A!(Object |> Key("pattern") |> Texted) {
 		if let Some(Text) = instance.as_str() {
 			match regex::Regex::new(Pattern) {
 				Ok(Re) => {
@@ -85,9 +85,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if let Some("hostname-port") =
-		Object.get("format").and_then(JSONValue::as_str)
-	{
+	if let Some("hostname-port") = A!(Object |> Key("format") |> Texted) {
 		if let Some(Text) = instance.as_str() {
 			if !Text
 				.rsplit_once(':')
@@ -102,8 +100,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if let Some(Required) = Object.get("required").and_then(JSONValue::as_array)
-	{
+	if let Some(Required) = A!(Object |> Key("required") |> Listed) {
 		if let Some(Map) = instance.as_object() {
 			for Name in Required.iter().filter_map(JSONValue::as_str) {
 				if !Map.contains_key(Name) {
@@ -116,10 +113,9 @@ pub(crate) fn Fn(
 		}
 	}
 
-	if let (Some(Properties), Some(Map)) = (
-		Object.get("properties").and_then(JSONValue::as_object),
-		instance.as_object(),
-	) {
+	if let (Some(Properties), Some(Map)) =
+		(A!(Object |> Key("properties") |> Objected), instance.as_object())
+	{
 		for (Name, Sub) in Properties {
 			if let Some(Value) = Map.get(Name) {
 				Fn(Sub, Value, format!("{}.{}", path, Name), errors);

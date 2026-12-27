@@ -69,7 +69,7 @@ pub async fn Fn(
 
 	// Count lines for text files
 	let line_count = if mime_type.starts_with("text/") {
-		Some(content.iter().filter(|&&b| b == b'\n').count() as u32 + 1)
+		Some(A!(Counted(content, |&&b| b == b'\n')) as u32 + 1)
 	} else {
 		None
 	};

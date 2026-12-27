@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `A!` expands only the shapes declared here: `Internal`, `Internal_Status`,
-//!   `Authentication`, `Configuration`, `Configuration_Formatted`,
-//!   `FileSystem`, `Serialization`, `Network`, `Nanoseconds`, `Metric`.
+//! - `A!` expands the shared Factory lexicon plus the crate-specific shapes
+//!   declared here: `Internal`, `Internal_Status`, `Authentication`,
+//!   `Configuration`, `Configuration_Formatted`, `FileSystem`, `Serialization`,
+//!   `Network`, `Nanoseconds`, `Metric`.
 //! - `Internal`, `Internal_Status`, `Authentication` map a `Result` error to
 //!   `AirError::Internal`, `tonic::Status::internal` and
 //!   `AirError::Authentication` respectively, stringifying the error.
@@ -15,8 +16,8 @@
 //!   defaults to `0` when the time precedes the epoch.
 //! - `Metric` reads `<Key>` from the map, parses it as `f64` and defaults to
 //!   `0.0` when missing or unparseable.
-//! - Refuses any lexeme not declared here when the macro expands (mechanism:
-//!   `L!` macro arms only).
+//! - Refuses any lexeme outside the shared Factory lexicon and the shapes
+//!   declared here when the macro expands (mechanism: `L!` shape table).
 //!
 //! ## Limits
 //!

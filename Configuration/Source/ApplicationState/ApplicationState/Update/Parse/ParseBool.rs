@@ -1,12 +1,10 @@
 impl Struct {
 	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
 	pub fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
-		match Value.to_ascii_lowercase().as_str() {
-			"true" | "1" | "yes" | "on" => Ok(true),
+		match Hosted::Text::Flag::Parse(Value) {
+			Some(Flag) => Ok(Flag),
 
-			"false" | "0" | "no" | "off" => Ok(false),
-
-			_ => {
+			None => {
 				Err(AirError::Configuration(format!(
 					"Invalid boolean value '{}' for '{}'",
 					Value, Key

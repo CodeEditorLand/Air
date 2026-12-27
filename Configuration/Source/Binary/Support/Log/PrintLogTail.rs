@@ -30,9 +30,7 @@ pub(crate) async fn Fn(
 /// Best-effort stdout line write; returns false when the consumer closed the
 /// pipe so callers can stop instead of panicking or spinning.
 fn PrintLine(Line:&str) -> bool {
-	use std::io::Write;
-
-	writeln!(std::io::stdout(), "{}", Line).is_ok()
+	Hosted::Stdio::Stdout::Fn(std::format_args!("{}\n", Line))
 }
 
 use crate::*;

@@ -13,11 +13,7 @@ impl Struct {
 			))
 		})?;
 
-		let mut hasher = sha2::Sha256::new();
-
-		hasher.update(config_str.as_bytes());
-
-		Ok(hex::encode(hasher.finalize()))
+		Ok(Hosted::Digest::Bytes::Fn(config_str.as_bytes()))
 	}
 }
 
