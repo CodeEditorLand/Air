@@ -56,6 +56,7 @@ rpm = []
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
+Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
