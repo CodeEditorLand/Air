@@ -81,7 +81,7 @@ use crate::{
 		AirConfiguration::Struct,
 		HotReload::{
 			Config::ConfigValidator::Trait as ConfigValidator,
-			GRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator,
+			gRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator,
 		},
 	},
 	Result,

@@ -67,7 +67,7 @@ health, configuration, plugins, resilience, security and observability.
 ```mermaid
 graph TB
     subgraph Air["Air Daemon"]
-        GRPC["Vine gRPC Server<br/>AirService, default [::1]:50053"]
+        gRPC["Vine gRPC Server<br/>AirService, default [::1]:50053"]
         UM["Update Manager<br/>check / download / verify / apply / rollback"]
         DL["Downloader<br/>queue / chunks / retries / rate limit"]
         AUTH["Authentication<br/>sessions / credentials / signing"]
@@ -78,13 +78,13 @@ graph TB
         OBS["Logging / Metrics / Tracing / DevLog"]
         HTTP["HTTP clients<br/>optional Mist resolver"]
 
-        GRPC --> UM
-        GRPC --> DL
-        GRPC --> AUTH
-        GRPC --> IX
-        GRPC --> HC
-        GRPC --> STATE
-        GRPC --> CFG
+        gRPC --> UM
+        gRPC --> DL
+        gRPC --> AUTH
+        gRPC --> IX
+        gRPC --> HC
+        gRPC --> STATE
+        gRPC --> CFG
         UM --> HTTP
         DL --> HTTP
         UM --> OBS
@@ -94,7 +94,7 @@ graph TB
         HC --> OBS
     end
 
-    MOUNTAIN["Mountain<br/>AirStart spawn + Vine client"] -->|"gRPC AirService"| GRPC
+    MOUNTAIN["Mountain<br/>AirStart spawn + Vine client"] -->|"gRPC AirService"| gRPC
 ```
 
 > [!NOTE]
@@ -249,7 +249,7 @@ second-level units a reader meets when opening the tree.
 | `Configuration/Source/Client/AirServiceProvider/`                                                                                                                                                   | `Client`                               | High-level facade with per-domain methods and request ids                                                                                                                    |
 | `Configuration/Source/Configuration/AirConfiguration/`                                                                                                                                              | `Configuration`                        | Typed configuration structs and defaults in `Default`, `Default2`..`Default6`, `Methods`                                                                                     |
 | `Configuration/Source/Configuration/ConfigurationManager/`                                                                                                                                          | `Configuration`                        | Load, save, validate, environment overrides, backups, JSON import/export and profile defaults                                                                                |
-| `Configuration/Source/Configuration/HotReload/`                                                                                                                                                     | `Configuration`                        | `Config` (manager, validators, change events) and `GRPC` (per-section validators)                                                                                            |
+| `Configuration/Source/Configuration/HotReload/`                                                                                                                                                     | `Configuration`                        | `Config` (manager, validators, change events) and `gRPC` (per-section validators)                                                                                            |
 | `Configuration/Source/Configuration/Schema/`                                                                                                                                                        | `Configuration`                        | Draft-07 schema generation and validation                                                                                                                                    |
 | `Configuration/Source/Vine/Server/`                                                                                                                                                                 | `Vine`                                 | `AirVinegRPCService`, `ConnectionMetadata`, `MatchURLScheme` and checksum helpers                                                                                            |
 | `Configuration/Source/Vine/Error/`                                                                                                                                                                  | `Vine`                                 | `AirCompat` constructors and the `Result` alias                                                                                                                              |
@@ -1128,7 +1128,7 @@ The daemon reads these environment variables:
 > the configuration manager.
 
 Hot reload is implemented in `Configuration/Source/Configuration/HotReload.rs`
-and its `Config` and `GRPC` children. `ConfigHotReload::New` stores the initial
+and its `Config` and `gRPC` children. `ConfigHotReload::New` stores the initial
 configuration, hashes it and starts the reload request processor. `Reload`
 re-reads the file, applies the same `AIR_*` environment overrides and schema
 validation as startup, runs validators in descending priority, returns early

@@ -4,12 +4,12 @@ pub mod DefaultSchemaVersion;
 
 pub mod DefaultProfile;
 
-pub mod GRPCConfig;
+pub mod gRPCConfig;
 
-pub mod DefaultGRPCBindAddress;
+pub mod DefaultgRPCBindAddress;
 
-pub mod DefaultGRPCMaxConnections;
+pub mod DefaultgRPCMaxConnections;
 
-pub mod DefaultGRPCRequestTimeout;
+pub mod DefaultgRPCRequestTimeout;
 
 pub mod AuthConfig;

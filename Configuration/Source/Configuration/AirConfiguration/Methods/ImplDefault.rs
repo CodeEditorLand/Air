@@ -78,11 +78,11 @@ impl Default for Struct {
 			},
 
 			gRPC:gRPCConfig {
-				BindAddress:DefaultGRPCBindAddress(),
+				BindAddress:DefaultgRPCBindAddress(),
 
-				MaxConnections:DefaultGRPCMaxConnections(),
+				MaxConnections:DefaultgRPCMaxConnections(),
 
-				RequestTimeoutSecs:DefaultGRPCRequestTimeout(),
+				RequestTimeoutSecs:DefaultgRPCRequestTimeout(),
 			},
 		}
 	}
@@ -93,12 +93,12 @@ use serde::{Deserialize, Serialize};
 use crate::Configuration::AirConfiguration::{
 	Default::{
 		AuthConfig::Struct as AuthConfig,
-		DefaultGRPCBindAddress::Fn as DefaultGRPCBindAddress,
-		DefaultGRPCMaxConnections::Fn as DefaultGRPCMaxConnections,
-		DefaultGRPCRequestTimeout::Fn as DefaultGRPCRequestTimeout,
+		DefaultgRPCBindAddress::Fn as DefaultgRPCBindAddress,
+		DefaultgRPCMaxConnections::Fn as DefaultgRPCMaxConnections,
+		DefaultgRPCRequestTimeout::Fn as DefaultgRPCRequestTimeout,
 		DefaultProfile::Fn as DefaultProfile,
 		DefaultSchemaVersion::Fn as DefaultSchemaVersion,
-		GRPCConfig::Struct as gRPCConfig,
+		gRPCConfig::Struct as gRPCConfig,
 	},
 	Default2::{
 		DefaultAuthCredentialsPath::Fn as DefaultAuthCredentialsPath,

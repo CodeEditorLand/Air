@@ -87,7 +87,7 @@ use crate::{
 		AirConfiguration::Struct,
 		HotReload::{
 			Config::ConfigValidator::Trait as ConfigValidator,
-			GRPC::DownloadConfigValidator::Struct as DownloadConfigValidator,
+			gRPC::DownloadConfigValidator::Struct as DownloadConfigValidator,
 		},
 	},
 	Result,

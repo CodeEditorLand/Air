@@ -610,36 +610,36 @@ apply RPCs.
 ```mermaid
 sequenceDiagram
     participant Mountain as Mountain
-    participant AirGRPC as Air Vine Server
+    participant AirgRPC as Air Vine Server
     participant Updates as Update Manager
     participant Downloader as Download Manager
     participant Cloud as Update Server
 
-    Mountain->>AirGRPC: CheckForUpdates(current_version, channel)
-    AirGRPC->>Updates: CheckForUpdates()
+    Mountain->>AirgRPC: CheckForUpdates(current_version, channel)
+    AirgRPC->>Updates: CheckForUpdates()
     Updates->>Cloud: GET {UpdateServerURL}/check?version=...&platform=...&arch=...&channel=...
     Cloud-->>Updates: UpdateInfo or 204
-    Updates-->>AirGRPC: Option<UpdateInfo>
-    AirGRPC-->>Mountain: UpdateCheckResponse {update_available, version, download_url, release_notes}
+    Updates-->>AirgRPC: Option<UpdateInfo>
+    AirgRPC-->>Mountain: UpdateCheckResponse {update_available, version, download_url, release_notes}
 
-    Mountain->>AirGRPC: DownloadUpdate(url, destination_path, checksum)
-    AirGRPC->>Downloader: DownloadFile(url, destination_path, checksum)
+    Mountain->>AirgRPC: DownloadUpdate(url, destination_path, checksum)
+    AirgRPC->>Downloader: DownloadFile(url, destination_path, checksum)
     Downloader->>Cloud: HTTP GET with Range resume and retry
     Cloud-->>Downloader: bytes
     Downloader->>Downloader: SHA-256 verify when configured
-    Downloader-->>AirGRPC: DownloadResult {path, size, checksum}
-    AirGRPC-->>Mountain: DownloadResponse {success, file_path, file_size, checksum}
+    Downloader-->>AirgRPC: DownloadResult {path, size, checksum}
+    AirgRPC-->>Mountain: DownloadResponse {success, file_path, file_size, checksum}
 
-    Mountain->>AirGRPC: DownloadStream(url, headers)
+    Mountain->>AirgRPC: DownloadStream(url, headers)
     loop chunks of 8 MiB
-        AirGRPC-->>Mountain: DownloadStreamResponse {chunk, total_size, downloaded, completed}
+        AirgRPC-->>Mountain: DownloadStreamResponse {chunk, total_size, downloaded, completed}
     end
 
-    Mountain->>AirGRPC: ApplyUpdate(version, update_path)
-    AirGRPC->>Updates: VerifyUpdate(update_path, None)
-    Updates-->>AirGRPC: Ok(true)
-    AirGRPC-->>Mountain: ApplyUpdateResponse {success: true}
-    AirGRPC->>AirGRPC: after 2 s, stop background tasks and shut down
+    Mountain->>AirgRPC: ApplyUpdate(version, update_path)
+    AirgRPC->>Updates: VerifyUpdate(update_path, None)
+    Updates-->>AirgRPC: Ok(true)
+    AirgRPC-->>Mountain: ApplyUpdateResponse {success: true}
+    AirgRPC->>AirgRPC: after 2 s, stop background tasks and shut down
 ```
 
 **Port allocation:**
@@ -785,7 +785,7 @@ returns eleven mappings:
 | `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁       |
 
 Hot reload is implemented in `Configuration/Source/Configuration/HotReload.rs`
-and its `Config` and `GRPC` children. `ConfigHotReload::New` stores the initial
+and its `Config` and `gRPC` children. `ConfigHotReload::New` stores the initial
 configuration, hashes it and starts the reload request processor. `Reload`
 re-reads the file, applies the same `AIR_*` environment overrides and schema
 validation as startup, runs validators in descending priority, returns early

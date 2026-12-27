@@ -66,7 +66,7 @@
 
 pub mod Config;
 
-pub mod GRPC;
+pub mod gRPC;
 
 /// Manager creation leaves `GetLastReload` unset; `GetValue` resolves
 /// `grpc.bind_address` against the serde field names; validators run in
@@ -191,9 +191,9 @@ mod Test {
 				ConfigHotReload::Struct as ConfigHotReload,
 				ConfigValidator::Trait as ConfigValidator,
 			},
-			GRPC::{
+			gRPC::{
 				AuthConfigValidator::Struct as AuthConfigValidator,
-				GRPCConfigValidator::Struct as gRPCConfigValidator,
+				gRPCConfigValidator::Struct as gRPCConfigValidator,
 				PerformanceConfigValidator::Struct as PerformanceConfigValidator,
 			},
 		},

@@ -1,6 +1,6 @@
-//! # GRPC: grouped children
+//! # gRPC: grouped children
 
-pub mod GRPCConfigValidator;
+pub mod gRPCConfigValidator;
 
 pub mod AuthConfigValidator;
 

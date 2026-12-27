@@ -46,10 +46,10 @@ use crate::{
 			ConfigHotReload::Struct,
 			ConfigValidator::Trait as ConfigValidator,
 		},
-		GRPC::{
+		gRPC::{
 			AuthConfigValidator::Struct as AuthConfigValidator,
 			DownloadConfigValidator::Struct as DownloadConfigValidator,
-			GRPCConfigValidator::Struct as gRPCConfigValidator,
+			gRPCConfigValidator::Struct as gRPCConfigValidator,
 			IndexingConfigValidator::Struct as IndexingConfigValidator,
 			LoggingConfigValidator::Struct as LoggingConfigValidator,
 			PerformanceConfigValidator::Struct as PerformanceConfigValidator,

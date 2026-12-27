@@ -80,7 +80,7 @@ use crate::{
 		AirConfiguration::Struct,
 		HotReload::{
 			Config::ConfigValidator::Trait as ConfigValidator,
-			GRPC::AuthConfigValidator::Struct as AuthConfigValidator,
+			gRPC::AuthConfigValidator::Struct as AuthConfigValidator,
 		},
 	},
 	Result,

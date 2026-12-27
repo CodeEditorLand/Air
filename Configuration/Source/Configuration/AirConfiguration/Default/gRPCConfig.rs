@@ -6,7 +6,7 @@ pub struct Struct {
 	/// Format: `[IPv6]`:port or IPv4:port or hostname:port
 	/// Example: `"[::1]:50053"`, `"127.0.0.1:50053"`, `"localhost:50053"`
 	#[serde(
-		default = "crate::Configuration::AirConfiguration::Default::DefaultGRPCBindAddress::Fn"
+		default = "crate::Configuration::AirConfiguration::Default::DefaultgRPCBindAddress::Fn"
 	)]
 	pub BindAddress:String,
 
@@ -14,7 +14,7 @@ pub struct Struct {
 	/// Validation: Range [10, 10000]
 	/// Default: 100
 	#[serde(
-		default = "crate::Configuration::AirConfiguration::Default::DefaultGRPCMaxConnections::Fn"
+		default = "crate::Configuration::AirConfiguration::Default::DefaultgRPCMaxConnections::Fn"
 	)]
 	pub MaxConnections:u32,
 
@@ -22,7 +22,7 @@ pub struct Struct {
 	/// Validation: Range [1, 3600] (1 second to 1 hour)
 	/// Default: 30
 	#[serde(
-		default = "crate::Configuration::AirConfiguration::Default::DefaultGRPCRequestTimeout::Fn"
+		default = "crate::Configuration::AirConfiguration::Default::DefaultgRPCRequestTimeout::Fn"
 	)]
 	pub RequestTimeoutSecs:u64,
 }

@@ -70,7 +70,7 @@ use crate::{
 		AirConfiguration::Struct,
 		HotReload::{
 			Config::ConfigValidator::Trait as ConfigValidator,
-			GRPC::LoggingConfigValidator::Struct as LoggingConfigValidator,
+			gRPC::LoggingConfigValidator::Struct as LoggingConfigValidator,
 		},
 	},
 	Result,

@@ -31,7 +31,7 @@ use crate::{
 		AirConfiguration::{
 			Default::{
 				AuthConfig::Struct as AuthConfig,
-				GRPCConfig::Struct as gRPCConfig,
+				gRPCConfig::Struct as gRPCConfig,
 			},
 			Default2::UpdateConfig::Struct as UpdateConfig,
 			Default3::DownloadConfig::Struct as DownloadConfig,

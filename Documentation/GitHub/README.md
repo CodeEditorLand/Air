@@ -165,7 +165,7 @@ declarations are checked by `cargo test -p Air --test Assembly` and
 
 The `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs` file is the boot
 coordinator. `Configuration/Source/Configuration/HotReload/` contains the reload
-manager under `Config` and the per-section validators under `GRPC`.
+manager under `Config` and the per-section validators under `gRPC`.
 `Configuration/Source/Indexing/Background/` contains the watcher, debounce
 processor and periodic re-index tasks; `RunDaemon` initializes `FileIndexer`
 without starting them.
