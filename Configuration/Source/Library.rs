@@ -30,7 +30,9 @@
 //!   bytes and replaces newlines, carriage returns and tabs, and panics when
 //!   `MaxLength` is not a UTF-8 char boundary.
 //! - `Utility::CalculateBackoffDelay` applies ±25% jitter after capping, so the
-//!   result can exceed `MaxDelayMs` by up to 25%.
+//!   result can exceed `MaxDelayMs` by up to 25%. The doubling itself is
+//!   `Hosted::Backoff::Millis`, which saturates at `MaxDelayMs` for a large
+//!   `Attempt` instead of overflowing.
 //! - `Utility::ParseDurationToMillis` reports malformed input as
 //!   `AirError::Internal`, not `Validation`.
 //!
@@ -349,7 +351,7 @@ pub mod Utility {
 		}
 
 		// Platform-specific checks
-		if cfg!(windows) {
+		if Hosted::Platform::Is_Windows::Const {
 
 			// Additional Windows-specific checks could be added here
 		} else if Path.contains('\\') {
@@ -483,6 +485,9 @@ pub mod Utility {
 
 	/// Return `BaseDelayMs * 2^Attempt` capped at `MaxDelayMs`, then jittered
 	/// by up to ±25% (at least 1 ms), clamped at 0.
+	///
+	/// The doubling and its saturation are owned by `Hosted::Backoff::Millis`,
+	/// so a large `Attempt` saturates at `MaxDelayMs` instead of overflowing.
 	pub fn CalculateBackoffDelay(
 		Attempt:u32,
 
@@ -490,11 +495,9 @@ pub mod Utility {
 
 		MaxDelayMs:u64,
 	) -> u64 {
-		// Calculate exponential delay: base * 2^attempt
-		let ExponentialDelay = BaseDelayMs * 2u64.pow(Attempt);
-
-		// Cap at max delay
-		let CappedDelay = ExponentialDelay.min(MaxDelayMs);
+		// Shared bounded doubling: base * 2^attempt, capped and saturating.
+		let CappedDelay =
+			Hosted::Backoff::Millis::Fn(Attempt, BaseDelayMs, MaxDelayMs);
 
 		let Seed = A!(SystemTime::now()
 			.duration_since(SystemTime::UNIX_EPOCH)

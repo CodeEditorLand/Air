@@ -1,24 +1,24 @@
 impl Struct {
 	/// Detect the current platform and configure platform-specific settings.
 	pub(crate) fn DetectPlatform() -> PlatformConfig {
-		let platform = if cfg!(target_os = "windows") {
-			"windows"
-		} else if cfg!(target_os = "macos") {
-			"macos"
-		} else if cfg!(target_os = "linux") {
-			"linux"
-		} else {
-			"unknown"
+		let platform = match Hosted::Platform::Os::Const {
+			"windows" => "windows",
+
+			"macos" => "macos",
+
+			"linux" => "linux",
+
+			_ => "unknown",
 		};
 
-		let arch = if cfg!(target_arch = "x86_64") {
-			"x64"
-		} else if cfg!(target_arch = "aarch64") {
-			"arm64"
-		} else if cfg!(target_arch = "x86") {
-			"ia32"
-		} else {
-			"unknown"
+		let arch = match Hosted::Platform::Arch::Const {
+			"x86_64" => "x64",
+
+			"aarch64" => "arm64",
+
+			"x86" => "ia32",
+
+			_ => "unknown",
 		};
 
 		let package_format = match (platform, arch) {

@@ -1,14 +1,14 @@
 impl Struct {
 	/// Map `cfg!(target_os)` onto the `Platform` variants.
 	pub fn DetectPlatform() -> Platform {
-		if cfg!(target_os = "linux") {
-			Platform::Linux
-		} else if cfg!(target_os = "macos") {
-			Platform::MacOS
-		} else if cfg!(target_os = "windows") {
-			Platform::Windows
-		} else {
-			Platform::Unknown
+		match Hosted::Platform::Os::Const {
+			"linux" => Platform::Linux,
+
+			"macos" => Platform::MacOS,
+
+			"windows" => Platform::Windows,
+
+			_ => Platform::Unknown,
 		}
 	}
 }

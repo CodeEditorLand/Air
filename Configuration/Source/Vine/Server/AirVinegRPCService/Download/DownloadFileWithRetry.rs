@@ -48,7 +48,14 @@ impl Struct {
 					if retries < config.MaxRetries as usize {
 						retries += 1;
 
-						let backoff_secs = 2u64.pow(retries as u32);
+						// Shared bounded doubling: 2^retries seconds,
+						// saturating instead of overflowing for a large
+						// retry count.
+						let backoff_secs = Hosted::Backoff::Millis::Fn(
+							retries as u32,
+							1_000,
+							u64::MAX,
+						) / 1_000;
 
 						dev_log!(
 							"grpc",

@@ -64,7 +64,13 @@ impl Struct {
 					last_error = Some(e.clone());
 
 					if attempt < self.max_retries {
-						let delay = self.retry_delay * 2_u32.pow(attempt);
+						// Shared bounded doubling: saturates instead of
+						// overflowing for a large attempt.
+						let delay = Hosted::Backoff::Exponential::Fn(
+							attempt,
+							self.retry_delay,
+							Duration::MAX,
+						);
 
 						dev_log!(
 							"config",

@@ -24,10 +24,11 @@ impl Struct {
 			},
 
 			ErrorClass::ServerError => {
-				let BaseDelay =
-					self.Policy.InitialIntervalMs * 2_u64.pow(attempt);
-
-				Duration::from_millis(BaseDelay.min(self.Policy.MaxIntervalMs))
+				Duration::from_millis(Hosted::Backoff::Millis::Fn(
+					attempt,
+					self.Policy.InitialIntervalMs,
+					self.Policy.MaxIntervalMs,
+				))
 			},
 
 			ErrorClass::Transient => self.CalculateRetryDelay(attempt),

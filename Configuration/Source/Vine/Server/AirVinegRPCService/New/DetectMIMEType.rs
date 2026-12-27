@@ -2,7 +2,12 @@ impl Struct {
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.
 	pub(super) fn DetectMIMEType(&self, path:&std::path::Path) -> String {
-		match path.extension().and_then(|e| e.to_str()) {
+		match path
+			.extension()
+			.and_then(|e| e.to_str())
+			.map(str::to_ascii_lowercase)
+			.as_deref()
+		{
 			Some("rs") => "text/x-rust".to_string(),
 
 			Some("ts") => "application/typescript".to_string(),

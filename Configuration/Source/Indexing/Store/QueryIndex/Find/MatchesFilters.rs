@@ -19,7 +19,7 @@ pub fn Fn(
 		Some(search_path) => {
 			let path_text = file_path.to_string_lossy();
 
-			if !(if cfg!(windows) {
+			if !(if Hosted::Platform::Is_Windows::Const {
 				let filter_text = Hosted::Path::Slash::Fn(search_path);
 
 				Hosted::Path::Slash::Fn(&path_text)

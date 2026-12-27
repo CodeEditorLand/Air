@@ -143,10 +143,11 @@ impl Struct {
 										attempt += 1;
 
 										sleep(Duration::from_millis(
-											retry_policy.InitialIntervalMs
-												* 2_u32
-													.pow((attempt - 1) as u32)
-													as u64,
+											Hosted::Backoff::Millis::Fn(
+												attempt.saturating_sub(1),
+												retry_policy.InitialIntervalMs,
+												u64::MAX,
+											),
 										))
 										.await;
 
@@ -178,9 +179,11 @@ impl Struct {
 								attempt += 1;
 
 								sleep(Duration::from_millis(
-									retry_policy.InitialIntervalMs
-										* 2_u32.pow((attempt - 1) as u32)
-											as u64,
+									Hosted::Backoff::Millis::Fn(
+										attempt.saturating_sub(1),
+										retry_policy.InitialIntervalMs,
+										u64::MAX,
+									),
 								))
 								.await;
 
@@ -208,8 +211,11 @@ impl Struct {
 						attempt += 1;
 
 						sleep(Duration::from_millis(
-							retry_policy.InitialIntervalMs
-								* 2_u32.pow((attempt - 1) as u32) as u64,
+							Hosted::Backoff::Millis::Fn(
+								attempt.saturating_sub(1),
+								retry_policy.InitialIntervalMs,
+								u64::MAX,
+							),
 						))
 						.await;
 
