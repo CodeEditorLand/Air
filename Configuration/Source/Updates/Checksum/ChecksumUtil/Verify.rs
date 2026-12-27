@@ -8,7 +8,6 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> bool {
 	verify_detailed(data, algorithm, expected) == VerifyOutcome::Match
 }
 
-use sha2::{Digest, Sha256, Sha512};
 
 use crate::Updates::Checksum::ChecksumUtil::{
 	VerifyDetailed::Fn as verify_detailed,

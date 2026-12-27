@@ -1,4 +1,4 @@
-/// Log the background-task stop and drop the stored watcher.
+/// Signal the background tasks to stop and drop the stored watcher.
 pub async fn Fn(context:&BackgroundIndexerContext) {
 	StopBackgroundTasks(context).await;
 

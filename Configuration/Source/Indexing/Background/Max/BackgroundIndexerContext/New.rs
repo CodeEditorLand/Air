@@ -1,6 +1,7 @@
 impl Struct {
 	/// Create a context with a clear corruption flag, empty watcher slot,
-	/// fresh debounce handler and five semaphore permits.
+	/// fresh debounce handler, shutdown generation zero and five semaphore
+	/// permits.
 	pub fn new(
 		app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -18,6 +19,8 @@ impl Struct {
 			file_watcher:Arc::new(Mutex::new(None)),
 
 			indexing_semaphore:Arc::new(Semaphore::new(MaxWatchProcessors)),
+
+			shutdown:Arc::new(tokio::sync::watch::channel(0u64).0),
 		}
 	}
 }

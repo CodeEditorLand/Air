@@ -71,7 +71,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
 
 use crate::{
 	AirError,

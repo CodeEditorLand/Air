@@ -9,7 +9,7 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
 	})?;
 
-	let mut hasher = Sha256::new();
+	let mut hasher = Hosted::Digest::Stream::Struct::New();
 
 	let mut buffer = vec![0u8; 8192];
 
@@ -25,13 +25,12 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 			break;
 		}
 
-		hasher.update(&buffer[..bytes_read]);
+		hasher.Update(&buffer[..bytes_read]);
 	}
 
-	use sha2::{Digest, Sha256};
 	use tokio::io::AsyncReadExt;
 
-	Ok(hex::encode(hasher.finalize()))
+	Ok(hasher.Finish())
 }
 
 use std::{collections::HashMap, sync::Arc};

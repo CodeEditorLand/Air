@@ -20,7 +20,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use sha2::Digest;
 use serde::{Deserialize, Serialize};
 
 use crate::{

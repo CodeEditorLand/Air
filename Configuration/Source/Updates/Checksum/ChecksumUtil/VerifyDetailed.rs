@@ -34,7 +34,6 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> VerifyOutcome {
 	if Diff == 0 { VerifyOutcome::Match } else { VerifyOutcome::Mismatch }
 }
 
-use sha2::{Digest, Sha256, Sha512};
 
 use crate::Updates::Checksum::ChecksumUtil::{
 	CRC32Hex::Fn as CRC32Hex,

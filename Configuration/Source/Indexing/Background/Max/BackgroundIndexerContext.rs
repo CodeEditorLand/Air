@@ -22,6 +22,12 @@ pub struct Struct {
 
 	/// Debounced handler that coalesces file change events.
 	pub debounced_handler:Arc<Watch::DebouncedEventHandler>,
+
+	/// Shutdown generation observed by the debounce and periodic re-index
+	/// tasks. Each task captures the generation it was started under and
+	/// exits when it changes; `StopBackgroundTasks` increments it, so a task
+	/// restarted after a stop never observes an earlier stop.
+	pub shutdown:Arc<tokio::sync::watch::Sender<u64>>,
 }
 
 use std::{

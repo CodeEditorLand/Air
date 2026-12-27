@@ -21,8 +21,10 @@
 //! - `DetectEncoding` checks the UTF-16 LE BOM before the UTF-32 LE BOM, so a
 //!   UTF-32 LE file is reported as `UTF-16 (LE)`; there is no BOM-free
 //!   UTF-16/32 detection.
-//! - `DetectMIMEType` matches only the final extension, so the multi-dot table
-//!   keys such as `graphqlconfig.yaml` never match.
+//! - `DetectMIMEType` matches only the final extension: shared web types come
+//!   from `Hosted::MIME::FromExtension::Bare::Fn`, Air-only and override rows
+//!   stay local, and an unmatched extension falls back to content magic
+//!   numbers.
 //! - `DetectLanguage` tries a shebang only when the path has no extension.
 //! - `IsBinaryContent` inspects at most the first 8000 bytes.
 

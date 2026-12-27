@@ -1,7 +1,12 @@
 /// Spawn the task that drains debounced changes every 100 ms with a 500 ms
-/// age cutoff, pausing five seconds while the corruption flag is set.
+/// age cutoff, pausing five seconds while the corruption flag is set. The
+/// task exits when the context's shutdown generation changes.
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
+	let mut shutdown = context.shutdown.subscribe();
+
 	tokio::spawn(async move {
+		let Generation = *shutdown.borrow();
+
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
 
 		// Process every 100ms
@@ -11,7 +16,22 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 		let debounce_cutoff = Duration::from_millis(500);
 
 		loop {
-			tokio::time::sleep(interval).await;
+			tokio::select! {
+				Changed = shutdown.changed() => {
+					if Changed.is_err()
+						|| *shutdown.borrow() != Generation
+					{
+						dev_log!(
+							"indexing",
+							"[StartWatcher] Debounce processor stopped"
+						);
+
+						break;
+					}
+				},
+
+				_ = tokio::time::sleep(interval) => {},
+			}
 
 			{
 				// Check corruption flag
@@ -22,7 +42,23 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 						 debounce processing"
 					);
 
-					tokio::time::sleep(Duration::from_secs(5)).await;
+					tokio::select! {
+						Changed = shutdown.changed() => {
+							if Changed.is_err()
+								|| *shutdown.borrow() != Generation
+							{
+								dev_log!(
+									"indexing",
+									"[StartWatcher] Debounce \
+									 processor stopped"
+								);
+
+								break;
+							}
+						},
+
+						_ = tokio::time::sleep(Duration::from_secs(5)) => {},
+					}
 
 					continue;
 				}

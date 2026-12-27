@@ -34,7 +34,7 @@ pub async fn Fn(path:&Path) -> Result<String> {
 
 	entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
-	let mut hasher = Sha256::new();
+	let mut hasher = Hosted::Digest::Stream::Struct::New();
 
 	for (Name, Child) in entries {
 		let Metadata = tokio::fs::metadata(&Child).await.map_err(|e| {
@@ -44,20 +44,20 @@ pub async fn Fn(path:&Path) -> Result<String> {
 			))
 		})?;
 
-		hasher.update(&b"entry:"[..]);
+		hasher.Update(&b"entry:"[..]);
 
-		hasher.update(Name.as_bytes());
+		hasher.Update(Name.as_bytes());
 
-		hasher.update(&b"\0"[..]);
+		hasher.Update(&b"\0"[..]);
 
 		if Metadata.is_dir() {
-			hasher.update(&b"dir:"[..]);
+			hasher.Update(&b"dir:"[..]);
 
-			hasher.update(Box::pin(Fn(&Child)).await?.as_bytes());
+			hasher.Update(Box::pin(Fn(&Child)).await?.as_bytes());
 		} else {
-			hasher.update(&b"file:"[..]);
+			hasher.Update(&b"file:"[..]);
 
-			hasher.update(&tokio::fs::read(&Child).await.map_err(|e| {
+			hasher.Update(&tokio::fs::read(&Child).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read {:?} for checksum: {}",
 					Child, e
@@ -66,7 +66,7 @@ pub async fn Fn(path:&Path) -> Result<String> {
 		}
 	}
 
-	Ok(hex::encode(hasher.finalize()))
+	Ok(hasher.Finish())
 }
 
 use std::{
@@ -81,7 +81,6 @@ use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 

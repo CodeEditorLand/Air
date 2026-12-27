@@ -1,13 +1,7 @@
 impl Struct {
 	/// Calculate the SHA-512 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA512(&self, data:&[u8]) -> String {
-		let mut hasher = Sha512::new();
-
-		hasher.update(data);
-
-		use sha2::Sha512;
-
-		hex::encode(hasher.finalize())
+		Hosted::Digest::Sha512::Fn(data)
 	}
 }
 
@@ -23,7 +17,6 @@ use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 use md5;
 

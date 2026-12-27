@@ -15,17 +15,21 @@
 //!   while the corruption flag is set.
 //! - `StartDebounceProcessor(<Context>) -> JoinHandle<()>`: spawns a task that
 //!   drains debounced changes every 100 ms with a 500 ms age cutoff, pausing
-//!   five seconds while the corruption flag is set.
+//!   five seconds while the corruption flag is set; the task exits when the
+//!   context's shutdown generation changes.
 //! - `StartBackgroundTasks(<Context>) -> Result<JoinHandle<()>>`: spawns the
-//!   periodic re-index task at `UpdateIntervalMinutes`.
+//!   periodic re-index task at `UpdateIntervalMinutes`; the task exits when the
+//!   context's shutdown generation changes.
 //! - `StartAll(<Context>, <WatchPaths>) -> Result<(Option<JoinHandle<()>>,
 //!   Option<JoinHandle<()>>)>`: starts the watcher and debounce processor when
 //!   indexing is enabled, plus the periodic task; failures are logged and
 //!   reported as `None` handles.
 //! - `StopFileWatcher(&BackgroundIndexerContext)`: takes and drops the stored
 //!   watcher.
-//! - `StopAll(&BackgroundIndexerContext)`: logs the background-task stop and
-//!   drops the watcher.
+//! - `StopBackgroundTasks(&BackgroundIndexerContext)`: increments the shutdown
+//!   generation so the debounce processor and periodic re-index task exit.
+//! - `StopAll(&BackgroundIndexerContext)`: signals the background tasks to stop
+//!   and drops the watcher.
 //! - `GetWatcherStatus(&BackgroundIndexerContext) -> WatcherStatus`: running
 //!   flag, pending debounced count and corruption flag.
 //! - Refuses background tasks when indexing is disabled: `StartBackgroundTasks`
@@ -33,8 +37,11 @@
 //!
 //! ## Limits
 //!
-//! - `StopBackgroundTasks` only logs; it does not cancel the spawned tasks.
-//!   Dropping a `JoinHandle` detaches a task rather than aborting it.
+//! - `StopBackgroundTasks` signals cancellation through a generation watch
+//!   channel; it does not await task completion. The `JoinHandle`s returned by
+//!   `StartAll`/`StartDebounceProcessor`/`StartBackgroundTasks` remain the
+//!   caller's to await. Dropping a `JoinHandle` detaches a task rather than
+//!   aborting it.
 //! - `StartFileWatcher` silently skips paths that do not exist and logs and
 //!   skips paths `ValidateWatchPath` rejects; only watcher creation and watch
 //!   registration failures are returned as errors.

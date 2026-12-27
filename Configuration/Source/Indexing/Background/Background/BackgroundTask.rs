@@ -1,6 +1,13 @@
-/// Loop forever, re-scanning the configured directories every
-/// `UpdateIntervalMinutes` and logging failures.
-pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
+/// Re-scan the configured directories every `UpdateIntervalMinutes` and log
+/// failures until the shutdown generation observed through `shutdown`
+/// changes.
+pub async fn Fn(
+	context:Arc<BackgroundIndexerContext>,
+
+	mut shutdown:tokio::sync::watch::Receiver<u64>,
+) {
+	let Generation = *shutdown.borrow();
+
 	let config = context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let mut interval = tokio::time::interval(Duration::from_secs(
@@ -14,7 +21,20 @@ pub async fn Fn(context:Arc<BackgroundIndexerContext>) {
 	);
 
 	loop {
-		interval.tick().await;
+		tokio::select! {
+			Changed = shutdown.changed() => {
+				if Changed.is_err() || *shutdown.borrow() != Generation {
+					dev_log!(
+						"indexing",
+						"[StartWatcher] Background indexing stopped"
+					);
+
+					break;
+				}
+			},
+
+			_ = interval.tick() => {},
+		}
 
 		{
 			// Check corruption flag

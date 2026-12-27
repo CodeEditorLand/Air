@@ -1,7 +1,10 @@
-/// Log that background tasks are stopping; it does not cancel the spawned
-/// tasks.
-pub async fn Fn(_context:&BackgroundIndexerContext) {
-	// Dropping a `JoinHandle` detaches a task rather than aborting it.
+/// Signal the debounce processor and periodic re-index task to stop by
+/// incrementing the context's shutdown generation.
+pub async fn Fn(context:&BackgroundIndexerContext) {
+	let Next = context.shutdown.borrow().wrapping_add(1);
+
+	context.shutdown.send_replace(Next);
+
 	dev_log!("indexing", "[StartWatcher] Stopping background tasks");
 }
 

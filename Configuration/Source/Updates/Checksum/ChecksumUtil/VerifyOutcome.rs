@@ -11,4 +11,3 @@ pub enum Enum {
 	UnknownAlgorithm,
 }
 
-use sha2::{Digest, Sha256, Sha512};

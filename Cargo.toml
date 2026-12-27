@@ -74,7 +74,6 @@ dirs = { workspace = true }
 flate2 = { workspace = true }
 futures = { workspace = true }
 futures-util = { workspace = true }
-hex = { workspace = true }
 ignore = { workspace = true }
 log = { workspace = true }
 md5 = { workspace = true }
@@ -86,7 +85,6 @@ reqwest = { workspace = true }
 ring = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 subtle = { workspace = true }
 systemstat = { workspace = true }
 thiserror = { workspace = true }

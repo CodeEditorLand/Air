@@ -1,4 +1,5 @@
 /// Spawn the periodic background re-index task at `UpdateIntervalMinutes`.
+/// The task exits when the context's shutdown generation changes.
 ///
 /// # Errors
 ///
@@ -19,7 +20,9 @@ pub async fn Fn(
 
 	dev_log!("indexing", "[StartWatcher] Background tasks started");
 
-	Ok(tokio::spawn(BackgroundTask(context)))
+	let shutdown = context.shutdown.subscribe();
+
+	Ok(tokio::spawn(BackgroundTask(context, shutdown)))
 }
 
 use std::{
