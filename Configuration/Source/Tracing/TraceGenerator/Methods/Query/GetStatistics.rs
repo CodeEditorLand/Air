@@ -1,7 +1,7 @@
 impl Struct {
 	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {
-		let mut trace_ids = std::collections::HashSet::new();
+		let mut trace_ids = bbtree::unsync::BBTreeSet::new();
 
 		let mut total_spans = 0u64;
 

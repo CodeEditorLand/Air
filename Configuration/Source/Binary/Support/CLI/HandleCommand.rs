@@ -470,10 +470,6 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						.await
 						.map_err(|e| format!("Cannot show config: {}", e))?;
 
-					println!("⚙️  Show Configuration");
-
-					println!("");
-
 					let mut Sections = serde_json::Map::new();
 
 					let mut Lines = Vec::new();
@@ -517,21 +513,27 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 							)?
 						);
 					} else {
+						println!("⚙️  Show Configuration");
+
+						println!("");
+
 						for Line in Lines {
 							println!("  {}", Line);
 						}
+
+						println!("");
+
+						println!("  Default config file: {}", DefaultConfigFile);
+
+						println!(
+							"  Config directory: {}",
+							dirs::config_dir()
+								.map(|Each| {
+									Each.join("Air").display().to_string()
+								})
+								.unwrap_or_else(|| "<config_dir>/Air".to_string())
+						);
 					}
-
-					println!("");
-
-					println!("  Default config file: {}", DefaultConfigFile);
-
-					println!(
-						"  Config directory: {}",
-						dirs::config_dir()
-							.map(|Each| Each.join("Air").display().to_string())
-							.unwrap_or_else(|| "<config_dir>/Air".to_string())
-					);
 
 					Ok(())
 				},
@@ -1424,7 +1426,7 @@ pub(crate) async fn Fn(cmd:Command) -> Result<(), Box<dyn std::error::Error>> {
 						},
 
 						Err(e) => {
-							println!("  Daemon: ❌ Running");
+							println!("  Daemon: ❌ Not running");
 
 							println!("  Error: {}", e);
 						},

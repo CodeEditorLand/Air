@@ -36,7 +36,7 @@ impl Struct {
 			vec![path.clone()],
 			patterns.clone(),
 			&config,
-			MaxParallelIndexing,
+			config.MaxParallelIndexing.max(1) as usize,
 			exclude_patterns,
 			max_depth,
 		)
@@ -66,8 +66,6 @@ impl Struct {
 		// Collect results
 		let mut index = self.file_index.write().await;
 
-		let mut indexed_paths = std::collections::HashSet::new();
-
 		let mut files_indexed = 0u32;
 
 		let mut total_size = 0u64;
@@ -82,8 +80,6 @@ impl Struct {
 					let file_path = metadata.path.clone();
 
 					index.files.insert(file_path.clone(), metadata.clone());
-
-					indexed_paths.insert(file_path.clone());
 
 					// Index content for search
 					match UpdateFileContent(&mut index, &file_path, &metadata)
@@ -191,10 +187,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::{
-			FileIndexer::Struct,
-			MaxParallelIndexing::Const as MaxParallelIndexing,
-		},
+		FileIndexer::FileIndexer::Struct,
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{

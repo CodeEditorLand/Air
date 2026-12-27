@@ -6,8 +6,8 @@ impl Struct {
 	/// # Errors
 	///
 	/// Returns `AirError::Network` when the request fails, the status is not
-	/// `206` or the body cannot be read, and `FileSystem` when the chunk file
-	/// cannot be written.
+	/// `206`, the body length differs from the requested range or the body
+	/// cannot be read, and `FileSystem` when the chunk file cannot be written.
 	pub async fn DownloadChunk(
 		&self,
 
@@ -54,6 +54,17 @@ impl Struct {
 		let bytes = response.bytes().await.map_err(|e| {
 			AirError::Network(format!("Failed to read chunk bytes: {}", e))
 		})?;
+
+		let ExpectedLength = chunk.end - chunk.start + 1;
+
+		if bytes.len() as u64 != ExpectedLength {
+			return Err(AirError::Network(format!(
+				"Chunk {} size mismatch: expected {} bytes, got {}",
+				chunk_index,
+				ExpectedLength,
+				bytes.len()
+			)));
+		}
 
 		tokio::fs::write(&chunk.temp_path, &bytes).await.map_err(|e| {
 			AirError::FileSystem(format!("Failed to write chunk: {}", e))

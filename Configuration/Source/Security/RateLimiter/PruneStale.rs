@@ -17,7 +17,11 @@ pub fn Fn(
 	});
 
 	for Key in Stale {
-		Buckets.remove(&Key);
+		// Re-check under the entry's latch: a concurrent request may have
+		// refilled the bucket after the scan saw it as stale.
+		Buckets.remove_if(&Key, |_, Existing| {
+			Now.duration_since(Existing.last_refill) >= Interval
+		});
 	}
 }
 

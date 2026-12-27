@@ -34,7 +34,7 @@ pub async fn Fn(
 
 			config,
 
-			10,
+			config.MaxParallelIndexing.max(1) as usize,
 
 			Vec::new(),
 
@@ -43,8 +43,9 @@ pub async fn Fn(
 		.await?;
 
 	// Index all files
-	let semaphore =
-		Arc::new(Semaphore::new(config.MaxParallelIndexing as usize));
+	let semaphore = Arc::new(Semaphore::new(
+		config.MaxParallelIndexing.max(1) as usize,
+	));
 
 	let mut tasks = Vec::new();
 

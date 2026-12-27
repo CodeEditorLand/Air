@@ -632,16 +632,32 @@ impl AirService for Struct {
 		}))
 	}
 
-	/// Handle service health check
+	/// Handle service health check: healthy unless a recorded service is
+	/// stopping, stopped or in error.
 	async fn health_check(
 		&self,
 
 		_request:Request<HealthCheckRequest>,
 	) -> std::result::Result<Response<HealthCheckResponse>, Status> {
-		dev_log!("grpc", "[AirVinegRPCService] Health check request received");
+		let ServiceStatuses = self.AppState.GetAllServiceStatuses().await;
+
+		let healthy = ServiceStatuses.values().all(|Status| {
+			!matches!(
+				Status,
+				ServiceStatus::Stopping
+					| ServiceStatus::Stopped
+					| ServiceStatus::Error(_)
+			)
+		});
+
+		dev_log!(
+			"grpc",
+			"[AirVinegRPCService] Health check request received (healthy: {})",
+			healthy
+		);
 
 		Ok(Response::new(air_generated::HealthCheckResponse {
-			healthy:true,
+			healthy,
 			timestamp:CurrentTimestamp(),
 		}))
 	}
@@ -716,10 +732,13 @@ impl AirService for Struct {
 		// Resolve the destination path (default to the cache directory)
 		let destination = if RequestData.destination_path.is_empty() {
 			// Default to the cache directory if not specified
-			A!(self.UpdateManager
-				.GetCacheDirectory()
+			self.UpdateManager
+				.GetLiveCacheDirectory()
+				.await
+				.map_err(|e| Status::internal(e.to_string()))?
 				.join("update-latest.bin")
-				|> Lossy)
+				.to_string_lossy()
+				.to_string()
 		} else {
 			// Use provided destination
 			let dest_path = std::path::Path::new(&RequestData.destination_path);
@@ -728,10 +747,13 @@ impl AirService for Struct {
 				Some(parent) => {
 					if parent.as_os_str().is_empty() {
 						// Bare filename: resolve under the cache directory
-						A!(self.UpdateManager
-							.GetCacheDirectory()
+						self.UpdateManager
+							.GetLiveCacheDirectory()
+							.await
+							.map_err(|e| Status::internal(e.to_string()))?
 							.join(&RequestData.destination_path)
-							|> Lossy)
+							.to_string_lossy()
+							.to_string()
 					} else {
 						// Absolute or full path
 						RequestData.destination_path.clone()

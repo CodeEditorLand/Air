@@ -23,6 +23,8 @@ impl Struct {
 		// Load or create index with corruption detection
 		let file_index = LoadOrCreateIndex(&index_directory).await?;
 
+		let IndexingPermits = IndexingConfig.MaxParallelIndexing.max(1) as usize;
+
 		let indexer = Self {
 			AppState:AppState.clone(),
 
@@ -35,7 +37,7 @@ impl Struct {
 			index_directory:index_directory.clone(),
 
 			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(
-				MaxParallelIndexing,
+				IndexingPermits,
 			)),
 		};
 
@@ -77,10 +79,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::{
-			FileIndexer::Struct,
-			MaxParallelIndexing::Const as MaxParallelIndexing,
-		},
+		FileIndexer::FileIndexer::Struct,
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{

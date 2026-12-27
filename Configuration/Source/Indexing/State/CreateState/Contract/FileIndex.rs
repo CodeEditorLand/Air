@@ -2,18 +2,18 @@
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
 	/// Indexed files with complete metadata.
-	pub files:HashMap<PathBuf, FileMetadata>,
+	pub files:BBTreeMap<PathBuf, FileMetadata>,
 
 	/// Content index for fast text search: maps words/tokens to file paths
 	/// where they appear.
-	pub content_index:HashMap<String, Vec<PathBuf>>,
+	pub content_index:BBTreeMap<String, Vec<PathBuf>>,
 
 	/// Symbol index for the outline view and go-to-symbol: maps symbol names
 	/// to their definitions.
-	pub symbol_index:HashMap<String, Vec<SymbolLocation>>,
+	pub symbol_index:BBTreeMap<String, Vec<SymbolLocation>>,
 
 	/// Reverse symbol index: symbols recorded per file.
-	pub file_symbols:HashMap<PathBuf, Vec<SymbolInfo>>,
+	pub file_symbols:BBTreeMap<PathBuf, Vec<SymbolInfo>>,
 
 	/// Last update timestamp for all indexes.
 	pub last_updated:chrono::DateTime<chrono::Utc>,
@@ -25,8 +25,9 @@ pub struct Struct {
 	pub index_checksum:String,
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::{

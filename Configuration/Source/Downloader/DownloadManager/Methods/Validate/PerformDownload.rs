@@ -108,6 +108,15 @@ impl Struct {
 			)));
 		}
 
+		// A server that ignores `Range` answers with 200 and the whole body.
+		// Restart from zero and truncate the partial temp file instead of
+		// appending the full body to it.
+		if ExistingSize > 0
+			&& StatusCode != reqwest::StatusCode::PARTIAL_CONTENT
+		{
+			ExistingSize = 0;
+		}
+
 		// Get total size (handle both fresh and resume scenarios)
 		let TotalSize = match response.content_length() {
 			Some(cl) => {
@@ -136,10 +145,19 @@ impl Struct {
 			None => {},
 		}
 
-		// Open file in append mode if resuming
-		let mut file = tokio::fs::OpenOptions::new()
-			.create(true)
-			.append(true)
+		// Append only when the server honoured the range; otherwise start a
+		// fresh temp file.
+		let mut OpenOptions = tokio::fs::OpenOptions::new();
+
+		OpenOptions.create(true).write(true);
+
+		if ExistingSize > 0 {
+			OpenOptions.append(true);
+		} else {
+			OpenOptions.truncate(true);
+		}
+
+		let mut file = OpenOptions
 			.open(&TempDestination)
 			.await
 			.map_err(|e| {

@@ -203,7 +203,7 @@ mod Test {
 	/// match; `max_results` 0 returns nothing.
 	#[test]
 	fn collect_symbols_never_exceeds_max_results() {
-		let mut symbol_index = std::collections::HashMap::new();
+		let mut symbol_index = bbtree::unsync::BBTreeMap::new();
 
 		symbol_index
 			.insert("alphaOne".to_string(), vec![symbol_location("alphaOne")]);
@@ -216,13 +216,13 @@ mod Test {
 		symbol_index.insert("beta".to_string(), vec![symbol_location("beta")]);
 
 		let index = FileIndex {
-			files:std::collections::HashMap::new(),
+			files:bbtree::unsync::BBTreeMap::new(),
 
-			content_index:std::collections::HashMap::new(),
+			content_index:bbtree::unsync::BBTreeMap::new(),
 
 			symbol_index,
 
-			file_symbols:std::collections::HashMap::new(),
+			file_symbols:bbtree::unsync::BBTreeMap::new(),
 
 			last_updated:chrono::Utc::now(),
 

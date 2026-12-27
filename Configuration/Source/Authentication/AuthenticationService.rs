@@ -33,6 +33,9 @@
 //! - `AuthenticateUser` and the periodic save call `SyncCredentialsPath`, so a
 //!   credentials-path change takes effect on the next authentication or save;
 //!   the store is not hot-swapped while a credentials operation is in flight.
+//! - `AuthenticateUser` prunes expired sessions and refuses a new session with
+//!   `AirError::Authentication` when `MaxSessions` valid sessions are already
+//!   stored.
 
 pub mod New;
 

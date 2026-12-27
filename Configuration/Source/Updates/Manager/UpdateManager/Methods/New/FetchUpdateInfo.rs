@@ -144,7 +144,7 @@ impl Struct {
 
 										sleep(Duration::from_millis(
 											retry_policy.InitialIntervalMs
-												* 2_u32.pow(attempt as u32)
+												* 2_u32.pow((attempt - 1) as u32)
 													as u64,
 										))
 										.await;
@@ -178,13 +178,16 @@ impl Struct {
 
 								sleep(Duration::from_millis(
 									retry_policy.InitialIntervalMs
-										* 2_u32.pow(attempt as u32) as u64,
+										* 2_u32.pow((attempt - 1) as u32) as u64,
 								))
 								.await;
 
 								continue;
 							} else {
-								return Ok(None);
+								return Err(AirError::Network(format!(
+									"Update check failed with status: {}",
+									status
+								)));
 							}
 						},
 					}
@@ -204,13 +207,16 @@ impl Struct {
 
 						sleep(Duration::from_millis(
 							retry_policy.InitialIntervalMs
-								* 2_u32.pow(attempt as u32) as u64,
+								* 2_u32.pow((attempt - 1) as u32) as u64,
 						))
 						.await;
 
 						continue;
 					} else {
-						return Ok(None);
+						return Err(AirError::Network(format!(
+							"Failed to check for updates: {}",
+							e
+						)));
 					}
 				},
 			}

@@ -34,12 +34,28 @@ impl Struct {
 		// Create session
 		let SessionID = Utility::GenerateRequestID();
 
-		let TokenExpirationHours = self
-			.AppState
-			.GetConfiguration()
-			.await
-			.Authentication
-			.TokenExpirationHours;
+		let AuthConfig = self.AppState.GetConfiguration().await.Authentication.clone();
+
+		let TokenExpirationHours = AuthConfig.TokenExpirationHours;
+
+		// Enforce the configured concurrent-session cap; expired sessions are
+		// pruned first so they do not count against it.
+		self.CleanupExpiredSessions().await;
+
+		let mut ActiveSessions = 0usize;
+
+		let _ = self.Sessions.scan::<String, ()>(.., |_, _| {
+			ActiveSessions += 1;
+
+			std::ops::ControlFlow::Continue(())
+		});
+
+		if ActiveSessions >= AuthConfig.MaxSessions as usize {
+			return Err(AirError::Authentication(format!(
+				"Maximum concurrent sessions ({}) reached",
+				AuthConfig.MaxSessions
+			)));
+		}
 
 		let Session = AuthSession::Struct {
 			CreatedAt:chrono::Utc::now(),

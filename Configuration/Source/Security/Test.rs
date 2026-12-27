@@ -7,7 +7,8 @@
 //!   `ConstantTimeCompare` matches equal strings and rejects unequal or
 //!   different-length ones, the auditor filters by event type, `SecureBytes`
 //!   compares equal and unequal secrets, and the combined check consumes both
-//!   buckets and reports remaining tokens.
+//!   buckets and reports remaining tokens, including the client bucket when
+//!   the IP bucket denies the request.
 //! - Refuses: nothing at this level; assertions fail the test run.
 //!
 //! ## Limits
@@ -151,6 +152,34 @@ mod Test {
 		assert!(ip_status.remaining_tokens > 0);
 
 		assert!(limiter.GetClientStatus("client_1").await.remaining_tokens > 0);
+	}
+
+	/// Assertion: the combined check still consumes the client bucket when the
+	/// IP bucket denies the request.
+	#[tokio::test]
+	async fn test_rate_limit_consumes_client_when_ip_denied() {
+		let limiter = RateLimiter::New(RateLimitConfig {
+			burst_capacity:3,
+
+			refill_interval_ms:100,
+
+			requests_per_second_client:0,
+
+			requests_per_second_ip:0,
+		});
+
+		for _ in 0..3 {
+			assert!(limiter.CheckIPRateLimit("127.0.0.1").await.unwrap());
+		}
+
+		assert!(!limiter.CheckRateLimit("127.0.0.1", "client_1").await.unwrap());
+
+		// The client bucket was created and one token consumed even though
+		// the IP check denied.
+		assert_eq!(
+			limiter.GetClientStatus("client_1").await.remaining_tokens,
+			2
+		);
 	}
 
 	use std::collections::HashMap;

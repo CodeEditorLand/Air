@@ -14,7 +14,7 @@ impl Struct {
 
 		let mut RemovedCount = 0;
 
-		let mut RemovedByType:HashMap<String, usize> = HashMap::new();
+		let mut RemovedByType:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		let mut Stale:Vec<String> = Vec::new();
 
@@ -67,9 +67,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
 use systemstat::{Platform, System};
 

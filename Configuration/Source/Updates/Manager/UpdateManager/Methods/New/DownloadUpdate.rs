@@ -42,12 +42,12 @@ impl Struct {
 		}
 
 		// Create temp file path for download
-		let temp_path = self
-			.cache_directory
+		let CacheDirectory = self.LiveCacheDirectory().await?;
+
+		let temp_path = CacheDirectory
 			.join(format!("update-{}-temp.bin", update_info.version));
 
-		let final_path = self
-			.cache_directory
+		let final_path = CacheDirectory
 			.join(format!("update-{}.bin", update_info.version));
 
 		// Check if there's an existing partial download to resume
@@ -149,7 +149,23 @@ impl Struct {
 			)));
 		}
 
-		let total_size = response.content_length().unwrap_or(update_info.size);
+		// A server that ignores `Range` answers with 200 and the whole body.
+		// Restart from zero and let `File::create` truncate the partial temp
+		// file instead of appending the full body to it.
+		let resumed = !resume_from_start
+			&& response.status() == reqwest::StatusCode::PARTIAL_CONTENT;
+
+		let resume_from_start = resume_from_start || !resumed;
+
+		let downloaded_bytes = if resumed { downloaded_bytes } else { 0 };
+
+		let total_size = match response.content_length() {
+			Some(Length) => {
+				if resumed { Length + downloaded_bytes } else { Length }
+			},
+
+			None => update_info.size,
+		};
 
 		let initial_downloaded =
 			if resume_from_start { 0 } else { downloaded_bytes };

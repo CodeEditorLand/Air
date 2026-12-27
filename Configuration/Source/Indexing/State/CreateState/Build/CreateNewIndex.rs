@@ -2,11 +2,11 @@
 /// and an empty checksum.
 pub fn Fn() -> FileIndex {
 	FileIndex {
-		content_index:HashMap::new(),
+		content_index:BBTreeMap::new(),
 
-		file_symbols:HashMap::new(),
+		file_symbols:BBTreeMap::new(),
 
-		files:HashMap::new(),
+		files:BBTreeMap::new(),
 
 		index_checksum:String::new(),
 
@@ -14,11 +14,11 @@ pub fn Fn() -> FileIndex {
 
 		last_updated:chrono::Utc::now(),
 
-		symbol_index:HashMap::new(),
+		symbol_index:BBTreeMap::new(),
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	super::Contract::FileIndex::Struct as FileIndex,

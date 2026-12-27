@@ -81,7 +81,7 @@ impl Struct {
 
 		// Remove password from URL
 		if sanitized.password().is_some() {
-			sanitized.set_password(Some("")).ok();
+			sanitized.set_password(None).ok();
 		}
 
 		Ok(sanitized.to_string())

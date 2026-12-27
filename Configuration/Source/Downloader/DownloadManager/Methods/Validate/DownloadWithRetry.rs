@@ -49,6 +49,11 @@ impl Struct {
 			crate::Resilience::CircuitBreakerConfig::Struct::default(),
 		);
 
+		// `CanRetry` inserts the per-service budget on its first call and
+		// returns `false` without consuming an attempt; prime it once so the
+		// first failed attempt below can retry within the configured budget.
+		let _ = RetryManager.CanRetry("downloader").await;
+
 		let mut attempt = 0;
 
 		loop {

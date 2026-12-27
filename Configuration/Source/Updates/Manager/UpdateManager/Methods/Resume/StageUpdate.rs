@@ -21,7 +21,8 @@ impl Struct {
 		drop(status);
 
 		let file_path = self
-			.cache_directory
+			.LiveCacheDirectory()
+			.await?
 			.join(format!("update-{}.bin", update_info.version));
 
 		A!(Guard(
