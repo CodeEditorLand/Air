@@ -56,7 +56,6 @@ rpm = []
 [dependencies]
 # --- Workspace crates ---
 Common = { workspace = true }
-Composite = { workspace = true }
 Compositional = { workspace = true }
 Console = { workspace = true }
 Hosted = { workspace = true }
@@ -74,14 +73,12 @@ bbtree = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
 chrono = { workspace = true, features = ["serde"] }
 clap = { workspace = true }
-config = { workspace = true }
 crc32fast = { workspace = true }
 dirs = { workspace = true }
 flate2 = { workspace = true }
 futures = { workspace = true }
 futures-util = { workspace = true }
 ignore = { workspace = true }
-log = { workspace = true }
 md5 = { workspace = true }
 notify = { workspace = true }
 prost = { workspace = true }
@@ -115,20 +112,15 @@ zeroize = { workspace = true }
 [build-dependencies]
 # --- Workspace crates ---
 Compositional = { workspace = true }
-Connective = { workspace = true }
 Identity = { workspace = true }
 
 # --- External crates ---
-serde = { workspace = true, features = ["derive"] }
-toml = { workspace = true }
-tonic-build = { workspace = true }
 tonic-prost-build = { workspace = true }
 
 [dev-dependencies]
 # Test utilities
 futures = { workspace = true }
 tempfile = { workspace = true }
-tokio-test = { workspace = true }
 
 [target."cfg(unix)".dependencies]
 libc = { workspace = true }

@@ -11,10 +11,10 @@
 //! - `Version`, `DefaultConfigFile` (`Air.toml`), `DefaultBindAddress`
 //!   (`[::1]:50053`) and `ProtocolVersion` (`1`): build and protocol constants.
 //! - `AirError`: the crate error enum with `thiserror` messages and `From`
-//!   conversions from `config::ConfigError`, `reqwest::Error`,
-//!   `std::io::Error`, `tonic::transport::Error`, `serde_json::Error`,
-//!   `toml::de::Error`, `uuid::Error`, `tokio::task::JoinError`, `&str`,
-//!   `String` and `(HealthStatus, Option<String>)`.
+//!   conversions from `reqwest::Error`, `std::io::Error`,
+//!   `tonic::transport::Error`, `serde_json::Error`, `toml::de::Error`,
+//!   `uuid::Error`, `tokio::task::JoinError`, `&str`, `String` and
+//!   `(HealthStatus, Option<String>)`.
 //! - `Result<T>`: alias for `std::result::Result<T, AirError>`.
 //! - `Utility`: ID, timestamp, path, URL, string and port validation, log
 //!   sanitisation, backoff, byte formatting and duration parsing helpers.
@@ -186,12 +186,6 @@ pub enum AirError {
 	/// Circuit breaker is open.
 	#[error("Circuit breaker open: {0}")]
 	CircuitBreaker(String),
-}
-
-impl From<config::ConfigError> for AirError {
-	fn from(err:config::ConfigError) -> Self {
-		AirError::Configuration(err.to_string())
-	}
 }
 
 impl From<reqwest::Error> for AirError {
