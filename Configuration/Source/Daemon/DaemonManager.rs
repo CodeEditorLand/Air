@@ -59,7 +59,7 @@ pub struct Struct {
 	PlatformInfo:PlatformInfo,
 
 	/// Lock for atomic PID file operations (prevents race conditions)
-	PidLock:Arc<Mutex<()>>,
+	PIDLock:Arc<Mutex<()>>,
 
 	/// Checksum for PID file integrity verification
 	PIDChecksum:Arc<Mutex<Option<String>>>,

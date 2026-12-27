@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use crate::Plugins::Runtime::{
-	PluginSandbox::Policy::{CpuRate, MemoryBytes, Timeout},
+	PluginSandbox::Policy::{CPURate, MemoryBytes, Timeout},
 	PluginSandboxConfig::Struct as PluginSandboxConfig,
 };
 
@@ -43,7 +43,7 @@ pub struct Struct {
 
 	/// `JOBOBJECT_CPU_RATE_CONTROL_INFORMATION.CpuRate` in hundredths of a
 	/// percent; `None` when no CPU cap is configured.
-	pub CpuRate:Option<u32>,
+	pub CPURate:Option<u32>,
 
 	/// Wall-clock lifetime cap enforced by the host timer; `None` when
 	/// unbounded.
@@ -79,7 +79,7 @@ pub fn Fn(config:&PluginSandboxConfig) -> Option<Struct> {
 
 		JobMemoryLimit:Memory.unwrap_or(0),
 
-		CpuRate:CpuRate::Fn(config.MaxCPUPercent),
+		CPURate:CPURate::Fn(config.MaxCPUPercent),
 
 		Timeout:Timeout::Fn(config.TimeoutSecs),
 	})

@@ -10,7 +10,7 @@ impl Struct {
 		dev_log!("daemon", "[Daemon] Releasing daemon lock...");
 
 		// Acquire lock for atomic cleanup
-		let _lock = self.PidLock.lock().await;
+		let _lock = self.PIDLock.lock().await;
 
 		// Set running state before cleanup
 		self.IsRunning.store(false, Ordering::Release);

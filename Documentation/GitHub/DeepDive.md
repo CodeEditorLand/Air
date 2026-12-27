@@ -484,7 +484,7 @@ pub struct Struct {
     PIDFilePath: PathBuf,
     IsRunning: Arc<AtomicBool>,
     PlatformInfo: PlatformInfo,
-    PidLock: Arc<Mutex<()>>,
+    PIDLock: Arc<Mutex<()>>,
     PIDChecksum: Arc<Mutex<Option<String>>>,
     ShutdownRequested: Arc<AtomicBool>,
 }

@@ -17,7 +17,7 @@ impl Struct {
 		// again inside the guarded region would deadlock.
 		let _lock = match tokio::time::timeout(
 			Duration::from_secs(30),
-			self.PidLock.lock(),
+			self.PIDLock.lock(),
 		)
 		.await
 		{

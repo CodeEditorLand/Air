@@ -43,7 +43,7 @@ struct BasicLimitInformation {
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-struct IoCounters {
+struct IOCounters {
 	ReadOperationCount:u64,
 
 	WriteOperationCount:u64,
@@ -62,7 +62,7 @@ struct IoCounters {
 struct ExtendedLimitInformation {
 	BasicLimitInformation:BasicLimitInformation,
 
-	IoInfo:IoCounters,
+	IOInfo:IOCounters,
 
 	ProcessMemoryLimit:usize,
 
@@ -75,10 +75,10 @@ struct ExtendedLimitInformation {
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-struct CpuRateControlInformation {
+struct CPURateControlInformation {
 	ControlFlags:u32,
 
-	CpuRate:u32,
+	CPURate:u32,
 }
 
 #[link(name = "kernel32")]
@@ -194,8 +194,8 @@ impl Struct {
 			return Err(LastError("SetInformationJobObject(extended limits)"));
 		}
 
-		if let Some(CpuRate) = Limits.CpuRate {
-			let Cpu = CpuRateControlInformation {
+		if let Some(CPURate) = Limits.CPURate {
+			let CPU = CPURateControlInformation {
 				ControlFlags:{
 					let Eliminated:u32 = 0x1;
 
@@ -206,7 +206,7 @@ impl Struct {
 					Eliminated
 				},
 
-				CpuRate,
+				CPURate,
 			};
 
 			let Status = unsafe {
@@ -217,8 +217,8 @@ impl Struct {
 
 						Eliminated
 					},
-					(&Cpu as *const CpuRateControlInformation).cast::<c_void>(),
-					std::mem::size_of::<CpuRateControlInformation>() as u32,
+					(&CPU as *const CPURateControlInformation).cast::<c_void>(),
+					std::mem::size_of::<CPURateControlInformation>() as u32,
 				)
 			};
 

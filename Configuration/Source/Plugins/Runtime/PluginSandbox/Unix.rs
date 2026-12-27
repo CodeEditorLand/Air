@@ -22,13 +22,13 @@ impl Struct {
 	///
 	/// Returns `AirError::Plugin` when `kill` fails for any other reason.
 	pub fn Terminate(&self) -> Result<()> {
-		let Pid = self.pid;
+		let PID = self.pid;
 
-		if Pid <= 0 {
+		if PID <= 0 {
 			return Ok(());
 		}
 
-		let Status = unsafe { libc::kill(-Pid, libc::SIGKILL) };
+		let Status = unsafe { libc::kill(-PID, libc::SIGKILL) };
 
 		if Status != 0 {
 			let Error = std::io::Error::last_os_error();
@@ -39,7 +39,7 @@ impl Struct {
 
 			return Err(AirError::Plugin(format!(
 				"Sandbox could not terminate plugin process group {}: {}",
-				Pid, Error
+				PID, Error
 			)));
 		}
 

@@ -4,7 +4,7 @@
 //!
 //! - `MemoryBytes::Fn(<MB>) -> Option<usize>`: `Some(MB * 1024 * 1024)`
 //!   saturating at `usize::MAX`, `None` for an absent cap.
-//! - `CpuRate::Fn(<Percent>) -> Option<u32>`: Windows `CpuRate` in hundredths
+//! - `CPURate::Fn(<Percent>) -> Option<u32>`: Windows `CpuRate` in hundredths
 //!   of a percent (`10.0 -> 1000`, `100.0 -> 10000`), clamped to `1..=10000`;
 //!   `None` for an absent, non-finite or non-positive cap.
 //! - `Timeout::Fn(<Seconds>) -> Option<Duration>`: wall-clock lifetime cap.
@@ -22,7 +22,7 @@
 //!
 //! - `WindowsLimits` and `MacosProfile` compute values only; the OS calls live
 //!   in `Windows`, `Prepare` and `Attach`.
-//! - `CpuRate` cannot express a cap below 0.01 % (`1`) or above 100 %
+//! - `CPURate` cannot express a cap below 0.01 % (`1`) or above 100 %
 //!   (`10000`).
 //! - `MemoryBytes` returns bytes as `usize`; on a 32-bit host a cap above
 //!   `usize::MAX` bytes saturates to `usize::MAX` instead of failing.
@@ -31,7 +31,7 @@
 
 pub mod MemoryBytes;
 
-pub mod CpuRate;
+pub mod CPURate;
 
 pub mod Timeout;
 

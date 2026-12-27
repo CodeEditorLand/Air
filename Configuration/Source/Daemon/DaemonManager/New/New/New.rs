@@ -15,7 +15,7 @@ impl Struct {
 			IsRunning:Arc::new(AtomicBool::new(false)),
 			PIDChecksum:Arc::new(Mutex::new(None)),
 			PIDFilePath,
-			PidLock:Arc::new(Mutex::new(())),
+			PIDLock:Arc::new(Mutex::new(())),
 			PlatformInfo,
 			ShutdownRequested:Arc::new(AtomicBool::new(false)),
 		})

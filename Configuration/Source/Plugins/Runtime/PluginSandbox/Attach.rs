@@ -44,7 +44,7 @@ pub fn Fn(
 			return Ok(None);
 		}
 
-		let Pid = Child.id().ok_or_else(|| {
+		let PID = Child.id().ok_or_else(|| {
 			AirError::Plugin(
 				"Sandbox cannot track the plugin child: process id is \
 				 unavailable"
@@ -52,16 +52,16 @@ pub fn Fn(
 			)
 		})?;
 
-		let Pid = i32::try_from(Pid).map_err(|_| {
+		let PID = i32::try_from(PID).map_err(|_| {
 			AirError::Plugin(format!(
 				"Sandbox cannot track the plugin child: process id {} is out \
 				 of range",
-				Pid
+				PID
 			))
 		})?;
 
 		return Ok(Some(Arc::new(
-			crate::Plugins::Runtime::PluginSandbox::Unix::Struct { pid:Pid },
+			crate::Plugins::Runtime::PluginSandbox::Unix::Struct { pid:PID },
 		)));
 	}
 

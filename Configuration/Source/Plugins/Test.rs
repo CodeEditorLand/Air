@@ -833,21 +833,21 @@ mod Test {
 
 		assert_eq!(Policy::MemoryBytes::Fn(Some(u64::MAX)), Some(usize::MAX));
 
-		assert_eq!(Policy::CpuRate::Fn(Some(10.0)), Some(1000));
+		assert_eq!(Policy::CPURate::Fn(Some(10.0)), Some(1000));
 
-		assert_eq!(Policy::CpuRate::Fn(Some(100.0)), Some(10000));
+		assert_eq!(Policy::CPURate::Fn(Some(100.0)), Some(10000));
 
-		assert_eq!(Policy::CpuRate::Fn(Some(0.001)), Some(1));
+		assert_eq!(Policy::CPURate::Fn(Some(0.001)), Some(1));
 
-		assert_eq!(Policy::CpuRate::Fn(Some(150.0)), Some(10000));
+		assert_eq!(Policy::CPURate::Fn(Some(150.0)), Some(10000));
 
-		assert_eq!(Policy::CpuRate::Fn(None), None);
+		assert_eq!(Policy::CPURate::Fn(None), None);
 
-		assert_eq!(Policy::CpuRate::Fn(Some(f64::NAN)), None);
+		assert_eq!(Policy::CPURate::Fn(Some(f64::NAN)), None);
 
-		assert_eq!(Policy::CpuRate::Fn(Some(0.0)), None);
+		assert_eq!(Policy::CPURate::Fn(Some(0.0)), None);
 
-		assert_eq!(Policy::CpuRate::Fn(Some(-5.0)), None);
+		assert_eq!(Policy::CPURate::Fn(Some(-5.0)), None);
 
 		assert_eq!(
 			Policy::Timeout::Fn(Some(30)),
@@ -890,7 +890,7 @@ mod Test {
 
 		assert_eq!(limits.JobMemoryLimit, 128 * 1024 * 1024);
 
-		assert_eq!(limits.CpuRate, Some(1000));
+		assert_eq!(limits.CPURate, Some(1000));
 
 		assert_eq!(limits.Timeout, Some(std::time::Duration::from_secs(30)));
 
@@ -916,7 +916,7 @@ mod Test {
 
 		assert_eq!(limits.JobMemoryLimit, 0);
 
-		assert_eq!(limits.CpuRate, None);
+		assert_eq!(limits.CPURate, None);
 
 		assert_eq!(limits.Timeout, None);
 
