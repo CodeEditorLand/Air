@@ -381,7 +381,7 @@ the daemon through one maintained wrapper rather than through raw generated
 stubs.
 
 - `Configuration/Source/Client/AirClient/` - the low-level wrapper, with `Core`,
-  `Dto`, `Rpc`, `DefaultAirServerAddress` and `IntoRequestExt` children. Clones
+  `DTO`, `RPC`, `DefaultAirServerAddress` and `IntoRequestExt` children. Clones
   share one `Arc<Mutex<AirServiceClient<Channel>>>` channel. There is no
   reconnect or retry.
 - `Configuration/Source/Client/AirServiceProvider/` - the high-level surface,

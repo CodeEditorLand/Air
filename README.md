@@ -438,7 +438,7 @@ Element/Air/
 │   └── Source/
 │       ├── Library.rs                    # Crate root, constants, AirError, Utility
 │       ├── Binary.rs                     # Daemon entry: args, logging, signals, startup
-│       ├── Binary/Support/               # Boot: Address, Cli, Daemon, Log, Logging, MetricsExport, State
+│       ├── Binary/Support/               # Boot: Address, CLI, Daemon, Log, Logging, MetricsExport, State
 │       ├── Assembly.rs                   # Compositional::Element_Assembly! declaration
 │       ├── Boundary.rs                   # Product-plane boundary gate
 │       ├── Template.rs                   # Local C lexeme
