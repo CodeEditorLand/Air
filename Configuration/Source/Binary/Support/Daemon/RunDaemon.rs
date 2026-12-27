@@ -402,10 +402,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			{
 				Ok(mut Manager) => {
 					A!(Manager.EnableFileWatching().await |> Best_Effort(|e| dev_log!(
-							"config",
-							"warn: [HotReload] File watching unavailable: {}",
-							e
-						)));
+						"config",
+						"warn: [HotReload] File watching unavailable: {}",
+						e
+					)));
 
 					Some(Arc::new(Manager))
 				},

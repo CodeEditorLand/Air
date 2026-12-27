@@ -15,13 +15,13 @@ impl Struct {
 		Updates.insert("channel".to_string(), channel.AsStr().to_string());
 
 		A!(self
-			.AppState
-			.UpdateConfiguration("updates".to_string(), Updates)
-			.await |> Best_Effort(|e| dev_log!(
-				"update",
-				"warn: [UpdateManager] Failed to persist update channel: {}",
-				e
-			)));
+		.AppState
+		.UpdateConfiguration("updates".to_string(), Updates)
+		.await |> Best_Effort(|e| dev_log!(
+			"update",
+			"warn: [UpdateManager] Failed to persist update channel: {}",
+			e
+		)));
 	}
 }
 
