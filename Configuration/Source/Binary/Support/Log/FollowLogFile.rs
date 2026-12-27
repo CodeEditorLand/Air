@@ -55,7 +55,9 @@ pub(crate) async fn Fn(
 
 					for Line in String::from_utf8_lossy(&Buffer).lines() {
 						if LogLineMatches(Line, PatternFilter, ServiceFilter) {
-							println!("{}", Line);
+							if !PrintLine(Line) {
+								return Ok(());
+							}
 						}
 					}
 				}
@@ -66,6 +68,14 @@ pub(crate) async fn Fn(
 	use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 	Ok(())
+}
+
+/// Best-effort stdout line write; returns false when the consumer closed the
+/// pipe so the follow loop exits instead of panicking or spinning.
+fn PrintLine(Line:&str) -> bool {
+	use std::io::Write;
+
+	writeln!(std::io::stdout(), "{}", Line).is_ok()
 }
 
 use crate::*;

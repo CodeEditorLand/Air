@@ -18,11 +18,21 @@ pub(crate) async fn Fn(
 
 	for Line in &Lines[Start..] {
 		if LogLineMatches(Line, PatternFilter, ServiceFilter) {
-			println!("{}", Line);
+			if !PrintLine(Line) {
+				break;
+			}
 		}
 	}
 
 	Ok(())
+}
+
+/// Best-effort stdout line write; returns false when the consumer closed the
+/// pipe so callers can stop instead of panicking or spinning.
+fn PrintLine(Line:&str) -> bool {
+	use std::io::Write;
+
+	writeln!(std::io::stdout(), "{}", Line).is_ok()
 }
 
 use crate::*;

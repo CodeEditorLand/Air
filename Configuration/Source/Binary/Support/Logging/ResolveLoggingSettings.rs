@@ -13,11 +13,11 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 			let normalized = val.to_lowercase();
 
 			if normalized != "true" && normalized != "false" {
-				eprintln!(
+				Warn(format_args!(
 					"Warning: Invalid AIR_LOG_JSON value '{}', expected \
 					 'true' or 'false'. Using default: false",
 					val
-				);
+				));
 
 				false
 			} else {
@@ -45,11 +45,11 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 						} else if parent.exists() {
 							Some(path)
 						} else {
-							eprintln!(
+							Warn(format_args!(
 								"Warning: Log file directory does not exist: \
 								 {}. Logging to stdout only.",
 								parent.display()
-							);
+							));
 
 							None
 						}
@@ -69,12 +69,12 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 
 				if !DirectoryPath.exists() {
 					if let Err(e) = std::fs::create_dir_all(&DirectoryPath) {
-						eprintln!(
+						Warn(format_args!(
 							"Warning: Could not create log directory {}: \
 							 {}. Logging to stdout only.",
 							DirectoryPath.display(),
 							e
-						);
+						));
 					} else {
 						log_file_path = Some(
 							DirectoryPath.join("Air.log").display().to_string(),
@@ -107,12 +107,12 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 									if let Err(e) =
 										std::fs::create_dir_all(Parent)
 									{
-										eprintln!(
+										Warn(format_args!(
 											"Warning: Could not create log \
 											 directory {}: {}",
 											Parent.display(),
 											e
-										);
+										));
 									}
 								}
 							}
@@ -122,11 +122,11 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 						},
 
 						Err(e) => {
-							eprintln!(
+							Warn(format_args!(
 								"Warning: Invalid Logging.FilePath '{}': \
 								 {}. Logging to stdout only.",
 								ConfiguredPath, e
-							);
+							));
 						},
 					}
 				}
@@ -190,3 +190,12 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 
 use crate::*;
 use super::LoggingSettings::Struct as LoggingSettings;
+
+/// Best-effort standard error write: logging setup must never abort the
+/// process when its inherited stderr pipe is closed.
+fn Warn(Arguments:std::fmt::Arguments<'_>) {
+	let _ = std::io::Write::write_fmt(
+		&mut std::io::stderr(),
+		std::format_args!("{}\n", Arguments),
+	);
+}
