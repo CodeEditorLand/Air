@@ -13,16 +13,8 @@ pub fn Fn(index:&FileIndex) -> Result<String> {
 		index.last_updated.timestamp()
 	);
 
-	let mut hasher = Sha256::new();
-
-	hasher.update(checksum_input.as_bytes());
-
-	// sha2 0.11: digest output is `hybrid_array::Array` which has no
-	// `LowerHex` impl; `hex::encode` is the 1:1 replacement.
-	Ok(hex::encode(hasher.finalize()))
+	Ok(Hosted::Digest::Bytes::Fn(checksum_input.as_bytes()))
 }
-
-use sha2::{Digest, Sha256};
 
 use crate::Result;
 use super::super::Contract::FileIndex::Struct as FileIndex;

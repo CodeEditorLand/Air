@@ -1,10 +1,7 @@
 impl Struct {
 	/// Return the current period index for `Rotation`; `Never` returns `0`.
 	pub fn CurrentPeriod(Rotation:LogRotation) -> u64 {
-		let Seconds = SystemTime::now()
-			.duration_since(UNIX_EPOCH)
-			.map(|Elapsed| Elapsed.as_secs())
-			.unwrap_or(0);
+		let Seconds = Hosted::Time::Now_Seconds::Fn();
 
 		match Rotation {
 			LogRotation::Minutely => Seconds / 60,

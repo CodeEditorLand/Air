@@ -102,7 +102,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	dev_log!(
 		"lifecycle",
 		"[Boot] Build: {}",
-		env::var("BUILD_TIMESTAMP").unwrap_or_else(|_| "unknown".to_string())
+		option_env!("BUILD_TIMESTAMP").unwrap_or("unknown")
 	);
 
 	dev_log!(

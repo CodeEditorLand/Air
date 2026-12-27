@@ -3,7 +3,9 @@
 //! ## Contract
 //!
 //! - `dev_log!(<Tag>, <Format>, ...)`: writes a tagged line through
-//!   `Console::DevLog::Write::Fn::Fn` only when `<Tag>` is enabled.
+//!   `Console::DevLog::Write::Fn::Fn` only when `<Tag>` is enabled. The body is
+//!   compiled only in debug builds (`#[cfg(debug_assertions)]`), so a release
+//!   build carries no format string, tag lookup or call for a dev-log site.
 //! - `otel_span!(<Name>, <Start>[, <Attrs>])`: emits an OTLP span from
 //!   `<Start>` to now for an Air handler.
 //! - `NowNano() -> u64`: wall-clock nanoseconds since the UNIX epoch.
@@ -20,8 +22,8 @@
 //!
 //! ## Limits
 //!
-//! - Span emission is compiled out of release builds; nothing guarantees a
-//!   collector is listening.
+//! - Span emission (`otel_span!`) is compiled out of release builds by
+//!   `#[cfg(debug_assertions)]`; nothing guarantees a collector is listening.
 //! - Tags cover `vfs`, `ipc`, `config`, `lifecycle`, `storage`, `extensions`,
 //!   `update`, `grpc`, `indexing`, `http`, `daemon`, `security`, `metrics`,
 //!   `air`, `resilience` and `bootstrap`; an unknown tag is left to

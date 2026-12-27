@@ -90,14 +90,9 @@ impl Struct {
 		let PIDContent =
 			format!("{}|{}", pid, A!(Since(std::time::SystemTime::now())));
 
-		// Calculate checksum for integrity verification
-		let mut hasher = Sha256::new();
-
-		hasher.update(PIDContent.as_bytes());
-
-		// Lowercase hex digest; `hex::encode` does not rely on `LowerHex`,
-		// which sha2 0.11 dropped from `finalize()`'s output.
-		let checksum = hex::encode(hasher.finalize());
+		// Calculate checksum for integrity verification through the shared
+		// digest owner.
+		let checksum = Hosted::Digest::Bytes::Fn(PIDContent.as_bytes());
 
 		// Write to temporary file first (atomic operation)
 		let TempFileContent = format!("{}|CHECKSUM:{}", PIDContent, checksum);
@@ -169,7 +164,6 @@ use std::{
 };
 
 use tokio::sync::Mutex;
-use sha2::{Digest, Sha256};
 
 use crate::{
 	AirError,

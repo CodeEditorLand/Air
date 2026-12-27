@@ -9,21 +9,12 @@ impl Struct {
 			AirError::FileSystem(format!("Failed to read file: {}", e))
 		})?;
 
-		let mut hasher = Sha256::new();
-
-		hasher.update(&content);
-
-		// sha2 0.11: see note in Indexing/Scan/ScanFile.rs - `hex::encode`
-		// replaces the removed `LowerHex` impl on the digest output.
-		let checksum = hex::encode(hasher.finalize());
-
-		Ok(checksum)
+		Ok(Hosted::Digest::Bytes::Fn(&content))
 	}
 }
 
 use std::path::Path;
 
-use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
 
 use crate::{AirError, Result, Security::ChecksumVerifier::Struct};
