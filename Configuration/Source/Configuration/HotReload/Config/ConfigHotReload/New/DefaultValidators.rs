@@ -49,11 +49,11 @@ use crate::{
 		gRPC::{
 			AuthConfigValidator::Struct as AuthConfigValidator,
 			DownloadConfigValidator::Struct as DownloadConfigValidator,
-			gRPCConfigValidator::Struct as gRPCConfigValidator,
 			IndexingConfigValidator::Struct as IndexingConfigValidator,
 			LoggingConfigValidator::Struct as LoggingConfigValidator,
 			PerformanceConfigValidator::Struct as PerformanceConfigValidator,
 			UpdateConfigValidator::Struct as UpdateConfigValidator,
+			gRPCConfigValidator::Struct as gRPCConfigValidator,
 		},
 	},
 	Result,

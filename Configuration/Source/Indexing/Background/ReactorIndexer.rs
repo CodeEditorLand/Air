@@ -184,12 +184,18 @@ impl Default for Options {
 	fn default() -> Self {
 		Self {
 			Capacity:64,
+
 			Completion_Capacity:64,
+
 			Max_In_Flight:
 				crate::Indexing::Background::MaxWatchProcessors::Const,
+
 			Timeout:Duration::from_secs(300),
+
 			Ledger:32,
+
 			Debounce:Duration::from_millis(500),
+
 			Max_Pending:4096,
 		}
 	}
@@ -243,11 +249,17 @@ impl Default for Index_Settings {
 	fn default() -> Self {
 		Self {
 			Enabled:false,
+
 			Index_Directory:String::new(),
+
 			Update_Interval:Duration::from_secs(1800),
+
 			File_Types:Vec::new(),
+
 			Max_Parallel:1,
+
 			Max_File_Size_Mb:10,
+
 			Watch_Paths:Vec::new(),
 		}
 	}
@@ -465,11 +477,17 @@ pub enum Event {
 	/// One job settled.
 	Settled {
 		Op:RequestKey,
+
 		Kind:Record_Kind,
+
 		Job:Job_Kind,
+
 		Generation:u64,
+
 		Files_Indexed:usize,
+
 		Failures:usize,
+
 		Message:Option<String>,
 	},
 
@@ -560,6 +578,7 @@ pub enum Command {
 	/// Start a run generation with the given settings.
 	Start {
 		Settings:Index_Settings,
+
 		Reply:oneshot::Sender<Result<u64, String>>,
 	},
 
@@ -569,6 +588,7 @@ pub enum Command {
 	/// Replace settings without advancing the generation.
 	Reconfigure {
 		Settings:Index_Settings,
+
 		Reply:oneshot::Sender<Result<Index_Settings, String>>,
 	},
 
@@ -578,6 +598,7 @@ pub enum Command {
 	/// Index a batch of paths and await its report.
 	IndexBatch {
 		Paths:Vec<PathBuf>,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
 	},
 
@@ -671,12 +692,19 @@ impl Report {
 	fn Empty(Kind:Job_Kind, Generation:u64) -> Self {
 		Self {
 			Kind,
+
 			Generation,
+
 			Files_Indexed:0,
+
 			Files_Removed:0,
+
 			Failures:0,
+
 			Watched_Paths:0,
+
 			Skipped_Paths:0,
+
 			Watcher:None,
 		}
 	}
@@ -751,7 +779,9 @@ impl ProactorTrait for Forward {
 
 	fn completed(
 		&mut self,
+
 		Item:Self::Completion,
+
 		out:&mut Outbox<Self::Event>,
 	) {
 		out.push(Item);
@@ -961,9 +991,13 @@ impl Owner {
 	/// every waiter with the same message.
 	fn Refuse(
 		&mut self,
+
 		Kind:Job_Kind,
+
 		Message:String,
+
 		Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+
 		out:&mut Outbox<Event>,
 	) -> String {
 		self.Counters.Rejected += 1;
@@ -982,8 +1016,11 @@ impl Owner {
 	/// Admit one job without waiting for a permit, or refuse it.
 	fn Admit(
 		&mut self,
+
 		Job:Job,
+
 		Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+
 		out:&mut Outbox<Event>,
 	) -> Result<RequestKey, String> {
 		let Kind = Job.Kind();
@@ -1091,9 +1128,13 @@ impl Owner {
 	/// waiters, published snapshot, then retry pending debounced work.
 	fn Settle(
 		&mut self,
+
 		Op:RequestKey,
+
 		Flight:Flight,
+
 		Outcome:Operation_Outcome<Report, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Generation = Flight.Generation;
@@ -1159,6 +1200,7 @@ impl Owner {
 					&& self.Settings.Enabled
 					&& matches!(
 						&Flight.Job,
+
 						Job::Watch { Paths }
 							if Paths == &self.Settings.Watch_Paths
 					);
@@ -1294,8 +1336,11 @@ impl Owner {
 	/// Handle `Command::Start`: begin a new run generation.
 	fn Start(
 		&mut self,
+
 		Settings:Index_Settings,
+
 		Reply:oneshot::Sender<Result<u64, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1352,7 +1397,9 @@ impl Owner {
 	/// Handle `Command::Stop`: end the active run generation.
 	fn Stop(
 		&mut self,
+
 		Reply:oneshot::Sender<Stop_Reply>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1398,8 +1445,11 @@ impl Owner {
 	/// generation.
 	fn Reconfigure(
 		&mut self,
+
 		Settings:Index_Settings,
+
 		Reply:oneshot::Sender<Result<Index_Settings, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1474,8 +1524,11 @@ impl Owner {
 	/// same path, or refuse.
 	fn Index_File(
 		&mut self,
+
 		Path:PathBuf,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1528,8 +1581,11 @@ impl Owner {
 	/// Handle `Command::IndexBatch`: admit or refuse one explicit batch.
 	fn Index_Batch(
 		&mut self,
+
 		Paths:Vec<PathBuf>,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1561,7 +1617,9 @@ impl Owner {
 	/// batch report through the caller's waiter.
 	fn Drain(
 		&mut self,
+
 		Reply:oneshot::Sender<Result<Report, String>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1610,8 +1668,11 @@ impl Owner {
 	/// completion without applying it.
 	fn Completed(
 		&mut self,
+
 		Op:RequestKey,
+
 		Outcome:Operation_Outcome<Report, String>,
+
 		out:&mut Outbox<Event>,
 	) {
 		let Some(Flight) = self.In_Flight.remove(&Op) else {
@@ -1767,7 +1828,9 @@ impl Owner {
 	/// Handle `Command::Shutdown`: terminal graceful transition.
 	fn Shutdown(
 		&mut self,
+
 		Reply:Option<oneshot::Sender<Stop_Reply>>,
+
 		out:&mut Outbox<Event>,
 	) {
 		if self.Closed {
@@ -1979,6 +2042,7 @@ impl Handle {
 	/// Returns a closed-owner or dropped-reply message.
 	pub async fn Reconfigure(
 		&self,
+
 		Settings:Index_Settings,
 	) -> Result<Index_Settings, String> {
 		let (Reply, Response) = oneshot::channel();
@@ -2002,6 +2066,7 @@ impl Handle {
 	/// worker message.
 	pub async fn IndexFile(
 		&self,
+
 		Path:impl Into<PathBuf>,
 	) -> Result<Report, String> {
 		let (Reply, Response) = oneshot::channel();
@@ -2025,6 +2090,7 @@ impl Handle {
 	/// worker message.
 	pub async fn IndexBatch(
 		&self,
+
 		Paths:Vec<PathBuf>,
 	) -> Result<Report, String> {
 		let (Reply, Response) = oneshot::channel();
@@ -2085,7 +2151,9 @@ impl Handle {
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
 	Options:Options,
+
 	Context:Arc<BackgroundIndexerContext>,
+
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
 	let Options = Options.Normalized();
@@ -2213,9 +2281,13 @@ pub fn Start(
 /// Run one job to its typed result on the operation task.
 async fn Run_Job(
 	Context:Arc<BackgroundIndexerContext>,
+
 	Job:Job,
+
 	Slot:Actor_Slot,
+
 	Overflow:Arc<AtomicU64>,
+
 	Generation:u64,
 ) -> Result<Report, String> {
 	match Job {
@@ -2235,9 +2307,13 @@ async fn Run_Job(
 /// inside the report for the owner to install.
 async fn Watch_Paths(
 	Context:Arc<BackgroundIndexerContext>,
+
 	Paths:Vec<PathBuf>,
+
 	Slot:Actor_Slot,
+
 	Overflow:Arc<AtomicU64>,
+
 	Generation:u64,
 ) -> Result<Report, String> {
 	use notify::Watcher;
@@ -2353,7 +2429,9 @@ async fn Watch_Paths(
 /// Index (or remove) one file in the shared file index.
 async fn Index_One(
 	Context:&BackgroundIndexerContext,
+
 	Path:PathBuf,
+
 	Generation:u64,
 ) -> Result<Report, String> {
 	let Config = Context.app_state.GetConfiguration().await.Indexing.clone();
@@ -2390,7 +2468,9 @@ async fn Index_One(
 /// Apply one batch of paths to the shared file index.
 async fn Index_Many(
 	Context:&BackgroundIndexerContext,
+
 	Paths:Vec<PathBuf>,
+
 	Generation:u64,
 ) -> Result<Report, String> {
 	if Paths.is_empty() {
@@ -2426,6 +2506,7 @@ async fn Index_Many(
 /// directory and persist the index.
 async fn Scan_Configured(
 	Context:&BackgroundIndexerContext,
+
 	Generation:u64,
 ) -> Result<Report, String> {
 	let Config = Context.app_state.GetConfiguration().await.Indexing.clone();
@@ -2590,11 +2671,17 @@ mod Tests {
 	fn test_options() -> Options {
 		Options {
 			Capacity:8,
+
 			Completion_Capacity:8,
+
 			Max_In_Flight:2,
+
 			Timeout:Duration::from_secs(10),
+
 			Ledger:16,
+
 			Debounce:Duration::from_millis(20),
+
 			Max_Pending:16,
 		}
 	}
@@ -2603,6 +2690,7 @@ mod Tests {
 	/// temp index directory and accepts `.rs` files.
 	fn test_config(
 		Root:&std::path::Path,
+
 		Enabled:bool,
 	) -> crate::Configuration::AirConfiguration::Struct {
 		let mut Config =
@@ -2627,6 +2715,7 @@ mod Tests {
 	/// Build a real `BackgroundIndexerContext` over an empty in-memory index.
 	async fn test_context(
 		Root:&std::path::Path,
+
 		Enabled:bool,
 	) -> Arc<BackgroundIndexerContext> {
 		let AppState = Arc::new(

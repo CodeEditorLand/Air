@@ -117,4 +117,3 @@ mod tests {
 		VerifyOutcome::Enum as VerifyOutcome,
 	};
 }
-

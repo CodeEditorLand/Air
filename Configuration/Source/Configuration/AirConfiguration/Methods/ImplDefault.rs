@@ -93,11 +93,11 @@ use serde::{Deserialize, Serialize};
 use crate::Configuration::AirConfiguration::{
 	Default::{
 		AuthConfig::Struct as AuthConfig,
+		DefaultProfile::Fn as DefaultProfile,
+		DefaultSchemaVersion::Fn as DefaultSchemaVersion,
 		DefaultgRPCBindAddress::Fn as DefaultgRPCBindAddress,
 		DefaultgRPCMaxConnections::Fn as DefaultgRPCMaxConnections,
 		DefaultgRPCRequestTimeout::Fn as DefaultgRPCRequestTimeout,
-		DefaultProfile::Fn as DefaultProfile,
-		DefaultSchemaVersion::Fn as DefaultSchemaVersion,
 		gRPCConfig::Struct as gRPCConfig,
 	},
 	Default2::{

@@ -101,6 +101,7 @@ const LOCAL:&[(&str, &str)] = &[
 /// First matching row value for `Extension`, if any.
 fn Lookup(
 	Rows:&'static [(&'static str, &'static str)],
+
 	Extension:&str,
 ) -> Option<&'static str> {
 	Rows.iter().find_map(|(Key, Value)| (*Key == Extension).then_some(*Value))

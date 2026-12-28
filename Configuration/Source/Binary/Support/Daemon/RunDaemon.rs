@@ -703,9 +703,11 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// -------------------------------------------------------------------------
 	let BackgroundIndexingContext:Arc<
 		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct,
+
 	> = Arc::new(
 		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct::new(
 			AppState.clone(),
+
 			file_indexer.file_index.clone(),
 		),
 	);

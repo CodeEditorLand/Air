@@ -8,7 +8,6 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> bool {
 	verify_detailed(data, algorithm, expected) == VerifyOutcome::Match
 }
 
-
 use crate::Updates::Checksum::ChecksumUtil::{
 	VerifyDetailed::Fn as verify_detailed,
 	VerifyOutcome::Enum as VerifyOutcome,

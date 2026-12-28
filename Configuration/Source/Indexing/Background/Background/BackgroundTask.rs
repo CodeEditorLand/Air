@@ -26,6 +26,7 @@ pub async fn Fn(
 				if Changed.is_err() || *shutdown.borrow() != Generation {
 					dev_log!(
 						"indexing",
+
 						"[StartWatcher] Background indexing stopped"
 					);
 

@@ -19,10 +19,12 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 			tokio::select! {
 				Changed = shutdown.changed() => {
 					if Changed.is_err()
+
 						|| *shutdown.borrow() != Generation
 					{
 						dev_log!(
 							"indexing",
+
 							"[StartWatcher] Debounce processor stopped"
 						);
 
@@ -45,10 +47,12 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 					tokio::select! {
 						Changed = shutdown.changed() => {
 							if Changed.is_err()
+
 								|| *shutdown.borrow() != Generation
 							{
 								dev_log!(
 									"indexing",
+
 									"[StartWatcher] Debounce \
 									 processor stopped"
 								);

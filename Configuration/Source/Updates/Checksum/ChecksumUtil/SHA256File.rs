@@ -9,5 +9,4 @@ pub async fn Fn(path:&std::path::Path) -> Result<String, std::io::Error> {
 	Ok(SHA256Hex(&content))
 }
 
-
 use crate::Updates::Checksum::ChecksumUtil::SHA256Hex::Fn as SHA256Hex;

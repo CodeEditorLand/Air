@@ -10,4 +10,3 @@ pub enum Enum {
 	/// The algorithm name is not one of `sha256`, `sha512`, `md5`, `crc32`.
 	UnknownAlgorithm,
 }
-

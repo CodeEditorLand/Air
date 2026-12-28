@@ -193,8 +193,8 @@ mod Test {
 			},
 			gRPC::{
 				AuthConfigValidator::Struct as AuthConfigValidator,
-				gRPCConfigValidator::Struct as gRPCConfigValidator,
 				PerformanceConfigValidator::Struct as PerformanceConfigValidator,
+				gRPCConfigValidator::Struct as gRPCConfigValidator,
 			},
 		},
 	};
