@@ -276,21 +276,15 @@ pub mod Utility {
 	}
 
 	/// Return milliseconds since the UNIX epoch, or 0 when the system time is
-	/// unavailable or before the epoch.
+	/// unavailable or before the epoch. Delegates to `Hosted::Time::Now_Millis`.
 	pub fn CurrentTimestamp() -> u64 {
-		A!(std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			|> Map(|Each| Each.as_millis() as u64)
-			|> Default)
+		Hosted::Time::Now_Millis::Fn()
 	}
 
 	/// Return seconds since the UNIX epoch, or 0 when the system time is
-	/// unavailable or before the epoch.
+	/// unavailable or before the epoch. Delegates to `Hosted::Time::Now_Seconds`.
 	pub fn CurrentTimestampSeconds() -> u64 {
-		A!(std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			|> Map(|Each| Each.as_secs())
-			|> Default)
+		Hosted::Time::Now_Seconds::Fn()
 	}
 
 	/// Convert milliseconds since the UNIX epoch to an RFC 3339 string, or
