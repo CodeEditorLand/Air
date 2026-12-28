@@ -16,7 +16,7 @@ impl Struct {
 
 			from,
 
-			id:Uuid::new_v4().to_string(),
+			id:Hosted::Identity::UUID::Mint(),
 
 			timestamp:Utc::now(),
 
@@ -27,6 +27,5 @@ impl Struct {
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::{Plugins::Model::PluginMessage::Struct, Result};

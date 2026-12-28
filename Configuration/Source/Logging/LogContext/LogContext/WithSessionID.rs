@@ -10,7 +10,6 @@ impl Struct {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::{
 	Logging::LogContext::LogContext::Struct,

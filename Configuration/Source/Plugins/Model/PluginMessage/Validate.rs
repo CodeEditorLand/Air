@@ -42,6 +42,5 @@ impl Struct {
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::{Plugins::Model::PluginMessage::Struct, Result};

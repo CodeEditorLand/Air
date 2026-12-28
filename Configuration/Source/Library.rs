@@ -261,7 +261,9 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// backoff, byte formatting and duration parsing.
 pub mod Utility {
 	/// Generate a UUID v4 string for tracing and correlation.
-	pub fn GenerateRequestID() -> String { uuid::Uuid::new_v4().to_string() }
+	pub fn GenerateRequestID() -> String {
+		Hosted::Identity::UUID::Mint()
+	}
 
 	/// Generate `{Prefix}-{uuid}`.
 	///
@@ -273,20 +275,18 @@ pub mod Utility {
 	/// assert!(id.starts_with("auth-"));
 	/// ```
 	pub fn GenerateRequestIDWithPrefix(Prefix:&str) -> String {
-		format!("{}-{}", Prefix, uuid::Uuid::new_v4())
+		format!("{}-{}", Prefix, Hosted::Identity::UUID::Mint())
 	}
 
 	/// Return milliseconds since the UNIX epoch, or 0 when the system time is
-	/// unavailable or before the epoch. Delegates to `Hosted::Time::Now_Millis`.
-	pub fn CurrentTimestamp() -> u64 {
-		Hosted::Time::Now_Millis::Fn()
-	}
+	/// unavailable or before the epoch. Delegates to
+	/// `Hosted::Time::Now_Millis`.
+	pub fn CurrentTimestamp() -> u64 { Hosted::Time::Now_Millis::Fn() }
 
 	/// Return seconds since the UNIX epoch, or 0 when the system time is
-	/// unavailable or before the epoch. Delegates to `Hosted::Time::Now_Seconds`.
-	pub fn CurrentTimestampSeconds() -> u64 {
-		Hosted::Time::Now_Seconds::Fn()
-	}
+	/// unavailable or before the epoch. Delegates to
+	/// `Hosted::Time::Now_Seconds`.
+	pub fn CurrentTimestampSeconds() -> u64 { Hosted::Time::Now_Seconds::Fn() }
 
 	/// Convert milliseconds since the UNIX epoch to an RFC 3339 string, or
 	/// `Invalid timestamp` when the value cannot be represented.

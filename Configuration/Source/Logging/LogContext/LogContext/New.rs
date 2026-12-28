@@ -6,7 +6,7 @@ impl Struct {
 
 		let TraceID = crate::Utility::GenerateRequestID();
 
-		let SpanID = uuid::Uuid::new_v4().to_string();
+		let SpanID = Hosted::Identity::UUID::Mint();
 
 		Self {
 			Metadata:HashMap::new(),
@@ -29,7 +29,6 @@ impl Struct {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::{
 	Logging::LogContext::LogContext::Struct,

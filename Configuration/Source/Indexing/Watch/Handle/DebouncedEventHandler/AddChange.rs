@@ -15,8 +15,11 @@ impl Struct {
 			Some(Existing) => {
 				FileChangeInfo {
 					change_type:change_type.max(Existing.change_type),
+
 					last_seen:now,
+
 					path:path.clone(),
+
 					suppressed_count:Existing
 						.suppressed_count
 						.saturating_add(1),
@@ -26,8 +29,11 @@ impl Struct {
 			None => {
 				FileChangeInfo {
 					change_type,
+
 					last_seen:now,
+
 					path:path.clone(),
+
 					suppressed_count:0,
 				}
 			},

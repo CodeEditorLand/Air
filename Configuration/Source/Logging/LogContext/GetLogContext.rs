@@ -6,7 +6,6 @@ pub fn Fn() -> Option<LogContext> {
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::{
 	Logging::LogContext::LogContext::{Current, Struct as LogContext},

@@ -163,7 +163,6 @@ use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-use uuid::Uuid;
 use md5;
 
 use crate::{

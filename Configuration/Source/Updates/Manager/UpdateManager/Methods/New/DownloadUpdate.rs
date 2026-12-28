@@ -17,7 +17,7 @@ impl Struct {
 		let session_id = self
 			.ResumableSession(&update_info.download_url)
 			.map(|session| session.session_id)
-			.unwrap_or_else(|| Uuid::new_v4().to_string());
+			.unwrap_or_else(Hosted::Identity::UUID::Mint);
 
 		dev_log!(
 			"update",
@@ -443,7 +443,6 @@ use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-use uuid::Uuid;
 use md5;
 
 use crate::{

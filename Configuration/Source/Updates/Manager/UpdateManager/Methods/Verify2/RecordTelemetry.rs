@@ -28,7 +28,7 @@ impl Struct {
 
 			error_message,
 
-			event_id:Uuid::new_v4().to_string(),
+			event_id:Hosted::Identity::UUID::Mint(),
 
 			operation:operation.to_string(),
 
@@ -108,7 +108,6 @@ use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-use uuid::Uuid;
 use md5;
 
 use crate::{
