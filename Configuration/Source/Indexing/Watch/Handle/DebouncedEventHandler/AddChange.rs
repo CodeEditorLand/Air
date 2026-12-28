@@ -1,41 +1,55 @@
 impl Struct {
 	/// Record a change for `path`: a new entry starts with suppressed count
 	/// 0; an existing entry gets the new time, the maximum change type and an
-	/// incremented suppressed count.
+	/// incremented suppressed count. The shared coalescer owns the pending
+	/// map, sliding deadline and capacity; a `Full` submission is reported and
+	/// dropped without evicting existing entries.
 	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
 		let now = std::time::Instant::now();
-
-		let Path = path.clone();
 
 		let Ok(mut Pending) = self.pending_changes.lock() else {
 			return;
 		};
 
-		if let Some(Info) = Pending.get_mut(&path) {
-			Info.last_seen = now;
-
-			Info.change_type = change_type.max(Info.change_type);
-
-			Info.suppressed_count += 1;
-
-			return;
-		}
-
-		let _ = Pending.insert(
-			path,
-			FileChangeInfo {
-				change_type,
-				last_seen:now,
-				path:Path,
-				suppressed_count:0,
+		let Info = match Pending.Get(&path) {
+			Some(Existing) => {
+				FileChangeInfo {
+					change_type:change_type.max(Existing.change_type),
+					last_seen:now,
+					path:path.clone(),
+					suppressed_count:Existing
+						.suppressed_count
+						.saturating_add(1),
+				}
 			},
-		);
+
+			None => {
+				FileChangeInfo {
+					change_type,
+					last_seen:now,
+					path:path.clone(),
+					suppressed_count:0,
+				}
+			},
+		};
+
+		match Pending.Submit(path, Info, now) {
+			Hosted::Debounce::Submit_Outcome::Full => {
+				dev_log!(
+					"indexing",
+					"warn: [WatchFile] pending change limit {} reached; \
+					 dropping change",
+					super::Max_Pending
+				);
+			},
+
+			_ => {},
+		}
 	}
 }
 
 use std::path::PathBuf;
 
-use bbtree::unsync::BBTreeMap;
 use tokio::sync::RwLock;
 
 use crate::{

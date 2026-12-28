@@ -1,21 +1,17 @@
 impl Struct {
-	/// Remove all pending changes and return how many were removed.
+	/// Flush all pending changes from the shared coalescer and return how many
+	/// were removed.
 	pub async fn ClearPending(&self) -> usize {
 		let Ok(mut Pending) = self.pending_changes.lock() else {
 			return 0;
 		};
 
-		let count = Pending.len();
-
-		Pending.clear();
-
-		count
+		Pending.Flush(std::time::Instant::now()).len()
 	}
 }
 
 use std::path::PathBuf;
 
-use bbtree::unsync::BBTreeMap;
 use tokio::sync::RwLock;
 
 use crate::{

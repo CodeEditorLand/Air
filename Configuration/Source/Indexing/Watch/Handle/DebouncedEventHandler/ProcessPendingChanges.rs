@@ -1,6 +1,7 @@
 impl Struct {
-	/// Remove and apply pending changes at least `age_cutoff` old, returning
-	/// one outcome per applied change.
+	/// Tick the shared coalescer and apply every pending change whose sliding
+	/// deadline has passed (500 ms after its latest change), returning one
+	/// outcome per applied change in ascending path order.
 	///
 	/// # Errors
 	///
@@ -9,8 +10,6 @@ impl Struct {
 	pub async fn ProcessPendingChanges(
 		&self,
 
-		age_cutoff:std::time::Duration,
-
 		index_arc:&RwLock<FileIndex>,
 
 		config:&IndexingConfig,
@@ -18,22 +17,17 @@ impl Struct {
 		let mut processed = Vec::new();
 
 		let expired_paths = {
-			let mut expired = Vec::new();
+			let Ok(mut Pending) = self.pending_changes.lock() else {
+				return Ok(Vec::new());
+			};
 
-			if let Ok(mut Pending) = self.pending_changes.lock() {
-				for (path, change_info) in Pending.iter() {
-					if change_info.last_seen.elapsed() >= age_cutoff {
-						expired.push((path.clone(), change_info.clone()));
-					}
-				}
+			let Generation = Pending.Generation();
 
-				// Remove expired entries
-				for (path, _) in &expired {
-					let _ = Pending.remove(path);
-				}
+			match Pending.Tick(Generation, std::time::Instant::now()) {
+				Hosted::Debounce::Tick_Outcome::Ready { Entries } => Entries,
+
+				_ => Vec::new(),
 			}
-
-			expired
 		};
 
 		for (path, change_info) in expired_paths {
@@ -93,7 +87,6 @@ impl Struct {
 
 use std::path::PathBuf;
 
-use bbtree::unsync::BBTreeMap;
 use tokio::sync::RwLock;
 
 use crate::{
