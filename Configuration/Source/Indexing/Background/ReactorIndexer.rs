@@ -50,11 +50,12 @@
 //!   current (`Stale`, recorded in the ledger, never applied).
 //! - Debounced work is completion-driven: the watcher callback only `try_send`s
 //!   typed `Observe` commands (mailbox overflow is counted in
-//!   `Dropped_Observations`), the owner coalesces changes per path in a bounded
-//!   pending map (`Options::Max_Pending`; overflow counted in
-//!   `Dropped_Changes`) and arms one owned debounce timer; when it fires the
-//!   aged changes are admitted as one `Batch`, and each job completion retries
-//!   the flush so aged work is admitted as soon as a permit frees.
+//!   `Dropped_Observations`), the owner coalesces changes per path through the
+//!   shared `Hosted::Debounce::Coalescer` (bounded by `Options::Max_Pending`;
+//!   overflow counted in `Dropped_Changes`) and arms one owned debounce timer;
+//!   when it fires the aged changes are admitted as one `Batch`, and each job
+//!   completion retries the flush so aged work is admitted as soon as a permit
+//!   frees.
 //! - Observation: `Handle::Snapshot()` returns the newest immutable
 //!   `Arc<Snapshot>` published through `Reactor::Latest` after every state
 //!   transition (generation, flags, in-flight count, pending count, counters,
@@ -93,7 +94,7 @@
 //!   never the path list of a batch; full reports go to the awaiting caller.
 
 use std::{
-	collections::{BTreeMap, HashMap},
+	collections::HashMap,
 	path::PathBuf,
 	sync::{
 		Arc,
@@ -142,7 +143,9 @@ pub const Gate_Env:&str = "LAND_REACTOR_INDEXING";
 /// `-reactor` profiles compile this feature and their Mountain spawn sets the
 /// gate to `1`; base profiles leave both off.
 pub fn Requested() -> bool {
-	Requested_From(std::env::var(Gate_Env).ok().as_deref())
+	let Value = Hosted::Environment::Read::String(Gate_Env);
+
+	Requested_From(Value.as_deref())
 }
 
 /// Pure truthiness rule for the runtime gate; `None` keeps the legacy path.
@@ -726,18 +729,6 @@ impl std::fmt::Debug for Report {
 	}
 }
 
-/// One coalesced pending path change held by the owner.
-struct Pending_Change {
-	/// Maximum change kind observed since the path became pending.
-	Change:FileChangeType,
-
-	/// Time of the most recent observation for this path.
-	Last_Seen:Instant,
-
-	/// Number of observations coalesced into this entry.
-	Suppressed:u64,
-}
-
 /// One in-flight job plus every caller coalesced onto it.
 struct Flight {
 	/// Generation the job was admitted under.
@@ -817,8 +808,8 @@ struct Owner {
 	/// Live flights keyed by generational operation key.
 	In_Flight:HashMap<RequestKey, Flight>,
 
-	/// Coalesced pending path changes (deterministic path order).
-	Pending:BTreeMap<PathBuf, Pending_Change>,
+	/// Coalesced pending path changes owned by the shared debounce coalescer.
+	Pending:Hosted::Debounce::Coalescer<PathBuf, FileChangeType>,
 
 	/// Effective settings from the last `Start`/`Reconfigure`.
 	Settings:Index_Settings,
@@ -891,7 +882,7 @@ impl Owner {
 
 			Max_In_Flight:self.Options.Max_In_Flight,
 
-			Pending_Changes:self.Pending.len(),
+			Pending_Changes:self.Pending.Pending(),
 
 			Is_Corrupted:self.Is_Corrupted(),
 
@@ -1256,8 +1247,8 @@ impl Owner {
 	}
 
 	/// Admit aged (or, when `Force`, all) pending changes as one batch. Returns
-	/// whether a batch was admitted; pending entries are removed only on
-	/// admission so a capacity refusal keeps them for a later retry.
+	/// whether a batch was admitted; a capacity refusal re-submits every ready
+	/// entry so it is kept for a later retry.
 	fn Flush_Pending(&mut self, Force:bool, out:&mut Outbox<Event>) -> bool {
 		if !self.Running
 			|| self.Closed
@@ -1267,33 +1258,54 @@ impl Owner {
 			return false;
 		}
 
-		let Ready:Vec<PathBuf> = self
-			.Pending
-			.iter()
-			.filter(|(_, Change)| {
-				Force || Change.Last_Seen.elapsed() >= self.Options.Debounce
-			})
-			.map(|(Path, _)| Path.clone())
-			.collect();
+		let Now = Instant::now();
+
+		let Ready:Vec<(PathBuf, FileChangeType)> = if Force {
+			self.Pending.Flush(Now)
+		} else {
+			let Generation = self.Pending.Generation();
+
+			match self.Pending.Tick(Generation, Now) {
+				Hosted::Debounce::Tick_Outcome::Ready { Entries } => Entries,
+
+				_ => Vec::new(),
+			}
+		};
 
 		if Ready.is_empty() {
 			return false;
 		}
 
-		if self
-			.Admit(Job::Batch { Paths:Ready.clone() }, Vec::new(), out)
-			.is_err()
-		{
-			return false;
-		}
+		let Paths:Vec<PathBuf> =
+			Ready.iter().map(|(Path, _)| Path.clone()).collect();
 
-		for Path in &Ready {
-			self.Pending.remove(Path);
+		if self.Admit(Job::Batch { Paths }, Vec::new(), out).is_err() {
+			let Aged_At = if Force {
+				Now
+			} else {
+				Now.checked_sub(self.Options.Debounce).unwrap_or(Now)
+			};
+
+			for (Path, Change) in Ready {
+				let _ = self.Pending.Submit(Path, Change, Aged_At);
+			}
+
+			return false;
 		}
 
 		self.Publish();
 
 		true
+	}
+
+	/// Recreate the shared pending coalescer with the current bounds, dropping
+	/// every pending path.
+	fn Reset_Pending(&mut self) {
+		self.Pending =
+			Hosted::Debounce::Coalescer::New(Hosted::Debounce::Options::New(
+				self.Options.Debounce,
+				self.Options.Max_Pending,
+			));
 	}
 
 	/// Cancel every live flight in `Operations`, reply to its waiters and
@@ -1370,7 +1382,7 @@ impl Owner {
 
 		self.Running = true;
 
-		self.Pending.clear();
+		self.Reset_Pending();
 
 		self.Abort_Timers();
 
@@ -1422,9 +1434,9 @@ impl Owner {
 
 		self.Close_Watcher();
 
-		let Dropped = self.Pending.len() as u64;
+		let Dropped = self.Pending.Pending() as u64;
 
-		self.Pending.clear();
+		self.Reset_Pending();
 
 		self.Counters.Dropped_Changes += Dropped;
 
@@ -1500,9 +1512,9 @@ impl Owner {
 					Task.abort();
 				}
 
-				let Dropped = self.Pending.len() as u64;
+				let Dropped = self.Pending.Pending() as u64;
 
-				self.Pending.clear();
+				self.Reset_Pending();
 
 				self.Counters.Dropped_Changes += Dropped;
 
@@ -1640,7 +1652,13 @@ impl Owner {
 			return;
 		}
 
-		let Ready:Vec<PathBuf> = self.Pending.keys().cloned().collect();
+		let Now = Instant::now();
+
+		let Ready_Entries:Vec<(PathBuf, FileChangeType)> =
+			self.Pending.Flush(Now);
+
+		let Ready:Vec<PathBuf> =
+			Ready_Entries.iter().map(|(Path, _)| Path.clone()).collect();
 
 		if Ready.is_empty() {
 			let _ =
@@ -1651,16 +1669,16 @@ impl Owner {
 
 		match self.Admit(Job::Batch { Paths:Ready.clone() }, vec![Reply], out) {
 			Ok(_) => {
-				for Path in &Ready {
-					self.Pending.remove(Path);
-				}
-
 				self.Publish();
 			},
 
 			// The refusal already replied; pending entries stay for a later
 			// flush.
-			Err(_) => {},
+			Err(_) => {
+				for (Path, Change) in Ready_Entries {
+					let _ = self.Pending.Submit(Path, Change, Now);
+				}
+			},
 		}
 	}
 
@@ -1712,23 +1730,22 @@ impl Owner {
 		let mut Accepted = false;
 
 		for Observation { Path, Change } in Changes {
-			if let Some(Existing) = self.Pending.get_mut(&Path) {
-				Existing.Change = Existing.Change.max(Change);
+			let Merged = self
+				.Pending
+				.Get(&Path)
+				.map_or(Change, |Existing| Existing.max(Change));
 
-				Existing.Last_Seen = Now;
+			match self.Pending.Submit(Path, Merged, Now) {
+				Hosted::Debounce::Submit_Outcome::Accepted
+				| Hosted::Debounce::Submit_Outcome::Coalesced => {
+					Accepted = true;
+				},
 
-				Existing.Suppressed += 1;
+				Hosted::Debounce::Submit_Outcome::Full => {
+					self.Counters.Dropped_Changes += 1;
+				},
 
-				Accepted = true;
-			} else if self.Pending.len() >= self.Options.Max_Pending {
-				self.Counters.Dropped_Changes += 1;
-			} else {
-				self.Pending.insert(
-					Path,
-					Pending_Change { Change, Last_Seen:Now, Suppressed:0 },
-				);
-
-				Accepted = true;
+				Hosted::Debounce::Submit_Outcome::Closed => {},
 			}
 		}
 
@@ -1743,10 +1760,6 @@ impl Owner {
 	/// already aged. An already-aged entry is waiting for a permit and is
 	/// retried by the next job completion (`Settle`), never by a spin timer.
 	fn Arm_Debounce_If_Needed(&mut self) {
-		if self.Pending.is_empty() {
-			return;
-		}
-
 		let Armed = self
 			.Timers
 			.Debounce
@@ -1757,20 +1770,15 @@ impl Owner {
 			return;
 		}
 
-		let Remaining = self
-			.Pending
-			.values()
-			.map(|Change| {
-				self.Options.Debounce.saturating_sub(Change.Last_Seen.elapsed())
-			})
-			.min()
-			.unwrap_or(self.Options.Debounce);
+		let Some(Arm) = self.Pending.Arm_After(Instant::now()) else {
+			return;
+		};
 
-		if Remaining.is_zero() {
+		if Arm.Delay.is_zero() {
 			return;
 		}
 
-		self.Schedule_Debounce(Remaining);
+		self.Schedule_Debounce(Arm.Delay);
 	}
 
 	/// Handle `Command::Debounce_Tick`: flush aged changes, then re-arm for the
@@ -1857,9 +1865,9 @@ impl Owner {
 
 		self.Close_Watcher();
 
-		let Dropped = self.Pending.len() as u64;
+		let Dropped = self.Pending.Pending() as u64;
 
-		self.Pending.clear();
+		self.Reset_Pending();
 
 		self.Counters.Dropped_Changes += Dropped;
 
@@ -2247,7 +2255,12 @@ pub fn Start(
 
 			In_Flight:HashMap::new(),
 
-			Pending:BTreeMap::new(),
+			Pending:Hosted::Debounce::Coalescer::New(
+				Hosted::Debounce::Options::New(
+					Options.Debounce,
+					Options.Max_Pending,
+				),
+			),
 
 			Settings:Index_Settings::default(),
 

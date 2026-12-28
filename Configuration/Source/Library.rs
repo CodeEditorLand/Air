@@ -261,9 +261,7 @@ pub type Result<T> = std::result::Result<T, AirError>;
 /// backoff, byte formatting and duration parsing.
 pub mod Utility {
 	/// Generate a UUID v4 string for tracing and correlation.
-	pub fn GenerateRequestID() -> String {
-		Hosted::Identity::UUID::Mint()
-	}
+	pub fn GenerateRequestID() -> String { Hosted::Identity::UUID::Mint() }
 
 	/// Generate `{Prefix}-{uuid}`.
 	///
