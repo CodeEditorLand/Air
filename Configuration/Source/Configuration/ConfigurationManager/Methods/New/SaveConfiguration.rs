@@ -1,7 +1,8 @@
 impl Struct {
 	/// Validate `config`, back up the existing file when backup is on, then
-	/// write pretty TOML to a `.tmp` sibling and rename it over the config
-	/// path. Parent directories are created when missing.
+	/// write pretty TOML through the shared
+	/// `Hosted::File::Port::Local::Atomic_Replace` operation (sibling temporary
+	/// + rename). Parent directories are created when missing.
 	///
 	/// # Errors
 	///
@@ -19,39 +20,24 @@ impl Struct {
 			self.BackupConfiguration(&ConfigPath).await?;
 		}
 
-		// Create parent directory if it doesn't exist
-		match ConfigPath.parent() {
-			Some(parent) => {
-				A!(Configuration_Formatted(
-					tokio::fs::create_dir_all(parent).await,
-					"Failed to create config directory '{}': {}",
-					parent.display()
-				))?;
-			},
-
-			None => {},
-		}
-
-		// Atomic write: write to temp file, then rename
-		let TempPath = ConfigPath.with_extension("tmp");
-
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
 			"Failed to serialize config"
 		))?;
 
-		A!(Configuration_Formatted(
-			tokio::fs::write(&TempPath, content).await,
-			"Failed to write temp config file '{}': {}",
-			TempPath.display()
-		))?;
+		let Port = Hosted::File::Port::Async::Adapter::New(
+			Hosted::File::Port::Local::Struct::New(),
+		);
 
-		// Atomic rename
-		A!(Configuration_Formatted(
-			tokio::fs::rename(&TempPath, &ConfigPath).await,
-			"Failed to rename temp config to '{}': {}",
-			ConfigPath.display()
-		))?;
+		Port.Atomic_Replace(&ConfigPath, content.as_bytes()).await.map_err(
+			|Error| {
+				AirError::Configuration(format!(
+					"Failed to save config file '{}': {}",
+					ConfigPath.display(),
+					Error
+				))
+			},
+		)?;
 
 		dev_log!("config", "Configuration saved to: {}", ConfigPath.display());
 
@@ -66,6 +52,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	AirError,

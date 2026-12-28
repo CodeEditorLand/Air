@@ -20,7 +20,7 @@ impl Struct {
 		let telemetry = UpdateTelemetry {
 			channel:Channel.AsStr().to_string(),
 
-			current_version:env!("CARGO_PKG_VERSION").to_string(),
+			current_version:Common::Generated::BuildInfo::Version.to_string(),
 
 			download_size,
 

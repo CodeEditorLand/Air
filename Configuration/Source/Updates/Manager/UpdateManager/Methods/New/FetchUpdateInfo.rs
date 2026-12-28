@@ -37,7 +37,7 @@ impl Struct {
 			crate::Resilience::CircuitBreakerConfig::Struct::default(),
 		);
 
-		let current_version = env!("CARGO_PKG_VERSION");
+		let current_version = Common::Generated::BuildInfo::Version;
 
 		let mut attempt = 0;
 

@@ -27,7 +27,6 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 
 use std::path::PathBuf;
 
-use Hosted::File::Port::{Local, Provider};
-use Hosted::File::Port::Provider::Trait as _;
+use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
 
 use crate::{AirError, Result};

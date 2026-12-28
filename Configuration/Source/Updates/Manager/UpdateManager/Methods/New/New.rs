@@ -93,7 +93,8 @@ impl Struct {
 
 			update_status:Arc::new(RwLock::new(UpdateStatus {
 				available_version:None,
-				current_version:env!("CARGO_PKG_VERSION").to_string(),
+				current_version:Common::Generated::BuildInfo::Version
+					.to_string(),
 				download_progress:None,
 				download_speed:None,
 				eta_seconds:None,

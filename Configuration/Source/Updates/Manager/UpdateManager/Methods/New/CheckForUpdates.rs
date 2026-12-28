@@ -69,7 +69,8 @@ impl Struct {
 				// Verify minimum compatibility
 				match info.min_compatible_version {
 					Some(ref min_version) => {
-						let current_version = env!("CARGO_PKG_VERSION");
+						let current_version =
+							Common::Generated::BuildInfo::Version;
 
 						if UpdateManager::CompareVersions(
 							current_version,

@@ -15,7 +15,7 @@ impl Struct {
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let start_time = std::time::Instant::now();
 
-		let current_version = env!("CARGO_PKG_VERSION");
+		let current_version = Common::Generated::BuildInfo::Version;
 
 		dev_log!(
 			"update",

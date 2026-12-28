@@ -1,4 +1,6 @@
-/// Serialise `index` to `file_index.json` via a temp file and rename.
+/// Serialise `index` to `file_index.json` through the shared
+/// `Hosted::File::Port::Local::Atomic_Replace` operation (temp file and
+/// rename).
 ///
 /// # Errors
 ///
@@ -7,24 +9,24 @@
 pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
-	let temp_file = index_directory.join("file_index.json.tmp");
-
 	let content = A!(Serialization(
 		serde_json::to_string_pretty(index),
 		"Failed to serialize index"
 	))?;
 
-	// Write to temp file first
-	A!(FileSystem(
-		tokio::fs::write(&temp_file, content).await,
-		"Failed to write temp index file"
-	))?;
+	let Port = Hosted::File::Port::Async::Adapter::New(
+		Hosted::File::Port::Local::Struct::New(),
+	);
 
-	// Atomic rename
-	A!(FileSystem(
-		tokio::fs::rename(&temp_file, &index_file).await,
-		"Failed to rename index file"
-	))?;
+	Port.Atomic_Replace(&index_file, content.as_bytes()).await.map_err(
+		|Error| {
+			AirError::FileSystem(format!(
+				"Failed to save index file '{}': {}",
+				index_file.display(),
+				Error
+			))
+		},
+	)?;
 
 	dev_log!(
 		"indexing",
@@ -37,7 +39,9 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	Ok(())
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{
 	AirError,
