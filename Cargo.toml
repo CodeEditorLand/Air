@@ -47,9 +47,11 @@ deb = []
 # resolver is only attached when `MistDNS` enables it at runtime.
 MistDNS = ["Mist/DNS"]
 # Opt-in single-owner Reactor/Proactor for background indexing
-# (`Indexing::Background::ReactorIndexer`). Off by default: the legacy
-# watcher/debounce/periodic path stays in effect unless this feature is
-# compiled and `LAND_REACTOR_INDEXING` is truthy at runtime.
+# (`Indexing::Background::ReactorIndexer`). Off by default; desktop
+# `-reactor` profiles select it through `AirFeatures=ReactorIndexing`, and
+# Mountain's sidecar spawn sets `LAND_REACTOR_INDEXING=1` when compiled with
+# `ReactorBackend`. Without the feature or gate the legacy
+# watcher/debounce/periodic path stays in effect.
 ReactorIndexing = ["dep:Reactor"]
 rpm = []
 

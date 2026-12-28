@@ -35,11 +35,13 @@
 //! - Refuses background tasks when indexing is disabled: `StartBackgroundTasks`
 //!   returns `AirError::Configuration` (mechanism: `Result`).
 //! - `ReactorIndexer` (Cargo feature `ReactorIndexing`, runtime switch
-//!   `LAND_REACTOR_INDEXING`): opt-in single-owner Reactor/Proactor that owns
-//!   the run generation, watcher, debounce/periodic timers, pending change map
-//!   and `Operations` jobs with generational `RequestKey`s; `StartAll`,
-//!   `StopAll` and `GetWatcherStatus` route to its `Handle` when enabled, and
-//!   the legacy path above is unchanged otherwise.
+//!   `LAND_REACTOR_INDEXING`): single-owner Reactor/Proactor that owns the run
+//!   generation, watcher, debounce/periodic timers, pending change map and
+//!   `Operations` jobs with generational `RequestKey`s; desktop `-reactor`
+//!   profiles select the feature through `AirFeatures` and Mountain's sidecar
+//!   spawn publishes the runtime gate when built with `ReactorBackend`.
+//!   `StartAll`, `StopAll` and `GetWatcherStatus` route to its `Handle` when
+//!   enabled, and the legacy path above is unchanged otherwise.
 //!
 //! ## Limits
 //!

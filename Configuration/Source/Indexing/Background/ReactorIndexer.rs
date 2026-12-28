@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Compiled only behind the `ReactorIndexing` Cargo feature; the legacy
-//!   watcher/debounce/periodic path in `Background` stays the default and is
-//!   untouched when the feature is off or `LAND_REACTOR_INDEXING` is not
-//!   truthy.
+//! - Compiled only behind the `ReactorIndexing` Cargo feature; desktop
+//!   `-reactor` profiles select it through their `AirFeatures` projection and
+//!   Mountain's sidecar spawn publishes `LAND_REACTOR_INDEXING=1` when the
+//!   Mountain binary carries `ReactorBackend`. Base profiles leave the feature
+//!   off and the legacy watcher/debounce/periodic path in `Background` stays
+//!   the default and is untouched when the feature is off or
+//!   `LAND_REACTOR_INDEXING` is not truthy.
 //! - `Start(<Options>, <Context>, <Sink>) -> Handle` spawns one `Owner` actor
 //!   (the single owner of background indexing state and jobs) on the current
 //!   Tokio runtime and returns its cheap cloneable `Handle`. The actor owns:
@@ -135,11 +138,16 @@ pub const Gate_Env:&str = "LAND_REACTOR_INDEXING";
 
 /// Whether the opt-in background indexing owner is requested
 /// (`LAND_REACTOR_INDEXING` truthy: `1`, `true`, `on`, `yes` or `enabled`).
-/// Off by default, so `StartAll`/`StopAll` keep the legacy path.
+/// Off by default, so `StartAll`/`StopAll` keep the legacy path. Desktop
+/// `-reactor` profiles compile this feature and their Mountain spawn sets the
+/// gate to `1`; base profiles leave both off.
 pub fn Requested() -> bool {
-	std::env::var(Gate_Env)
-		.ok()
-		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
+	Requested_From(std::env::var(Gate_Env).ok().as_deref())
+}
+
+/// Pure truthiness rule for the runtime gate; `None` keeps the legacy path.
+fn Requested_From(Value:Option<&str>) -> bool {
+	Value.is_some_and(|Value| Hosted::Text::Truthy::Fn(Value))
 }
 
 /// Bounds, debounce window and deadlines of one background indexing owner.
@@ -3401,5 +3409,22 @@ mod Tests {
 		assert_eq!(Normalized.Ledger, 1024);
 
 		assert_eq!(Normalized.Max_Pending, 1);
+	}
+
+	/// The runtime gate is off without an explicit truthy environment value,
+	/// so base profiles and feature-only test runs keep the legacy path.
+	#[test]
+	fn requested_follows_truthy_environment_gate() {
+		assert!(!Requested_From(None));
+
+		assert!(!Requested_From(Some("")));
+
+		assert!(!Requested_From(Some("0")));
+
+		assert!(!Requested_From(Some("false")));
+
+		assert!(Requested_From(Some("1")));
+
+		assert!(Requested_From(Some("true")));
 	}
 }
