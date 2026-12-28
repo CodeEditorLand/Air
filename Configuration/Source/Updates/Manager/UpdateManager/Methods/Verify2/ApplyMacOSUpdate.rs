@@ -84,8 +84,8 @@ impl Struct {
 			)));
 		}
 
-		let Destination = std::env::var("LAND_MACOS_INSTALL_DIR")
-			.unwrap_or_else(|_| "/Applications".to_string());
+		let Destination = Hosted::Environment::Typed::ReadLandMacOSInstallDirectory()
+			.unwrap_or_else(|| "/Applications".to_string());
 
 		let Bundle = std::fs::read_dir(&MountPoint)
 			.ok()

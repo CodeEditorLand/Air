@@ -22,10 +22,10 @@ impl Struct {
 			)));
 		}
 
-		let Current = match std::env::var("LAND_APPIMAGE_PATH") {
-			Ok(Path) => PathBuf::from(Path),
+		let Current = match Hosted::Environment::Typed::ReadLandAppImagePath() {
+			Some(Path) => PathBuf::from(Path),
 
-			Err(_) => {
+			None => {
 				dev_log!(
 					"update",
 					"error: [UpdateManager] LAND_APPIMAGE_PATH is not set; \

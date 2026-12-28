@@ -24,14 +24,14 @@ pub(crate) async fn Fn() -> Result<(), String> {
 	);
 
 	// Validate required environment variables
-	match std::env::var("HOME") {
-		Ok(home) => {
+	match Hosted::Environment::Read::String("HOME") {
+		Some(home) => {
 			if home.is_empty() {
 				return Err("HOME environment variable is not set".to_string());
 			}
 		},
 
-		Err(_) => {},
+		None => {},
 	}
 
 	// Verify the platform temporary directory is writable with a probe file.

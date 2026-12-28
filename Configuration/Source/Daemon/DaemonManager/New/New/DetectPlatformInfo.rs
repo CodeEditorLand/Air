@@ -5,9 +5,8 @@ impl Struct {
 		let platform = Self::DetectPlatform();
 
 		// Get current user
-		let RunAsUser = std::env::var("USER")
-			.ok()
-			.or_else(|| std::env::var("USERNAME").ok());
+		let RunAsUser = Hosted::Environment::Read::String("USER")
+			.or_else(|| Hosted::Environment::Read::String("USERNAME"));
 
 		PlatformInfo {
 			Platform:platform,

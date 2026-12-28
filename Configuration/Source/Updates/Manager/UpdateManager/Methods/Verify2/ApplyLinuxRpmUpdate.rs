@@ -21,8 +21,8 @@ impl Struct {
 			)));
 		}
 
-		let Installer = std::env::var("LAND_RPM_INSTALLER")
-			.unwrap_or_else(|_| "pkexec".to_string());
+		let Installer = Hosted::Environment::Typed::ReadLandRPMInstaller()
+			.unwrap_or_else(|| "pkexec".to_string());
 
 		match tokio::process::Command::new(&Installer)
 			.arg("rpm")

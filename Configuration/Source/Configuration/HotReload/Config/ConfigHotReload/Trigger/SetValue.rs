@@ -17,7 +17,7 @@ impl Struct {
 			crate::Configuration::ConfigurationManager::New::Fn(None)?;
 
 		if let Some(EnvName) = Manager.GetEnvironmentMappings().get(path) {
-			if std::env::var(EnvName).is_ok() {
+			if Hosted::Environment::Read::String(EnvName).is_some() {
 				return Err(AirError::Configuration(format!(
 					"Configuration path '{}' is overridden by environment \
 					 variable {}; unset it to change this value",

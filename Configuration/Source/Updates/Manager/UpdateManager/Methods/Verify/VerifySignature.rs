@@ -22,8 +22,8 @@ impl Struct {
 		// The Ed25519 public key is deployment configuration, not source: a
 		// signed package with no configured key must fail closed instead of
 		// being accepted unverified.
-		let EncodedKey = match std::env::var("LAND_UPDATE_PUBLIC_KEY") {
-			Ok(Key) if !Key.trim().is_empty() => Key,
+		let EncodedKey = match Hosted::Environment::Typed::ReadLandUpdatePublicKey() {
+			Some(Key) if !Key.trim().is_empty() => Key,
 
 			_ => {
 				dev_log!(

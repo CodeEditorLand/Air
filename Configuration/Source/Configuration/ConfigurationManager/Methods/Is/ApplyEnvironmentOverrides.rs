@@ -22,22 +22,22 @@ impl Struct {
 		let mut override_count = 0;
 
 		// gRPC overrides
-		match env::var(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
+		match Hosted::Environment::Read::String(&format!("{}GRPC_BIND_ADDRESS", self.EnvironmentPrefix))
 		{
-			Ok(val) => {
+			Some(val) => {
 				config.gRPC.BindAddress = val;
 
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}GRPC_MAX_CONNECTIONS",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.gRPC.MaxConnections = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_MAX_CONNECTIONS value: {}",
@@ -48,14 +48,14 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}GRPC_REQUEST_TIMEOUT_SECS",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.gRPC.RequestTimeoutSecs = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_REQUEST_TIMEOUT_SECS value: {}",
@@ -66,12 +66,12 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
 		// Authentication overrides
-		match env::var(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
-			Ok(val) => {
+		match Hosted::Environment::Read::String(&format!("{}AUTH_ENABLED", self.EnvironmentPrefix)) {
+			Some(val) => {
 				config.Authentication.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid AUTH_ENABLED value: {}",
@@ -82,27 +82,27 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}AUTH_CREDENTIALS_PATH",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.Authentication.CredentialsPath = val;
 
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}AUTH_TOKEN_EXPIRATION_HOURS",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.Authentication.TokenExpirationHours =
 					val.parse().map_err(|e| {
 						AirError::Configuration(format!(
@@ -114,12 +114,12 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
 		// Update overrides
-		match env::var(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix)) {
-			Ok(val) => {
+		match Hosted::Environment::Read::String(&format!("{}UPDATE_ENABLED", self.EnvironmentPrefix)) {
+			Some(val) => {
 				config.Updates.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_ENABLED value: {}",
@@ -130,14 +130,14 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}UPDATE_AUTO_DOWNLOAD",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.Updates.AutoDownload = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
@@ -148,14 +148,14 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}UPDATE_AUTO_INSTALL",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.Updates.AutoInstall = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_INSTALL value: {}",
@@ -166,25 +166,25 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
 		// Logging overrides
-		match env::var(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
-			Ok(val) => {
+		match Hosted::Environment::Read::String(&format!("{}LOGGING_LEVEL", self.EnvironmentPrefix)) {
+			Some(val) => {
 				config.Logging.Level = val.to_lowercase();
 
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
-		match env::var(&format!(
+		match Hosted::Environment::Read::String(&format!(
 			"{}LOGGING_CONSOLE_ENABLED",
 			self.EnvironmentPrefix
 		)) {
-			Ok(val) => {
+			Some(val) => {
 				config.Logging.ConsoleEnabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid LOGGING_CONSOLE_ENABLED value: {}",
@@ -195,7 +195,7 @@ impl Struct {
 				override_count += 1;
 			},
 
-			Err(_) => {},
+			None => {},
 		}
 
 		if override_count > 0 {
@@ -212,7 +212,6 @@ impl Struct {
 
 use std::{
 	collections::HashMap,
-	env,
 	path::{Path, PathBuf},
 };
 

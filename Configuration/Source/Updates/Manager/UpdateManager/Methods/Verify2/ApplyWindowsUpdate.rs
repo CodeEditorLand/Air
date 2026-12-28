@@ -25,8 +25,8 @@ impl Struct {
 			)));
 		}
 
-		let Updater = std::env::var("LAND_WINDOWS_UPDATER")
-			.unwrap_or_else(|_| "updater.exe".to_string());
+		let Updater = Hosted::Environment::Typed::ReadLandWindowsUpdater()
+			.unwrap_or_else(|| "updater.exe".to_string());
 
 		// The updater must outlive this process to replace running files, so
 		// spawn it and return without waiting for it.

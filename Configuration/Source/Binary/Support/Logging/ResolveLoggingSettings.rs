@@ -8,8 +8,8 @@
 /// so rotated files stay readable by the `Logs` command.
 pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 	// Validate environment variables
-	let json_output = match std::env::var("AIR_LOG_JSON") {
-		Ok(val) if !val.is_empty() => {
+	let json_output = match Hosted::Environment::Read::String("AIR_LOG_JSON") {
+		Some(val) if !val.is_empty() => {
 			let normalized = val.to_lowercase();
 
 			if normalized != "true" && normalized != "false" {
@@ -25,14 +25,14 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 			}
 		},
 
-		Ok(_) => false,
+		Some(_) => false,
 
-		Err(_) => false,
+		None => false,
 	};
 
 	// Validate log file path exists and is writable
 	let mut log_file_path =
-		std::env::var("AIR_LOG_FILE").ok().and_then(|path| {
+		Hosted::Environment::Read::String("AIR_LOG_FILE").and_then(|path| {
 			if path.is_empty() {
 				None
 			} else {
@@ -63,7 +63,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 	// Mountain passes AIR_LOG_DIR rather than AIR_LOG_FILE. When no explicit
 	// file is configured, write the daily log under that directory.
 	if log_file_path.is_none() {
-		if let Ok(Directory) = std::env::var("AIR_LOG_DIR") {
+		if let Some(Directory) = Hosted::Environment::Read::String("AIR_LOG_DIR") {
 			if !Directory.is_empty() {
 				let DirectoryPath = std::path::PathBuf::from(&Directory);
 
@@ -137,8 +137,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 
 	// An explicit RUST_LOG keeps the environment-filter behavior; otherwise
 	// apply the configured level.
-	let level = if std::env::var("RUST_LOG")
-		.ok()
+	let level = if Hosted::Environment::Read::String("RUST_LOG")
 		.map(|Value| !Value.trim().is_empty())
 		.unwrap_or(false)
 	{

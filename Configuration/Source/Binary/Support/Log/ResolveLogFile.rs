@@ -4,7 +4,7 @@
 /// configuration is loaded from the path recorded in the daemon state file
 /// when available, else the default path.
 pub(crate) async fn Fn() -> Option<PathBuf> {
-	if let Ok(File) = env::var("AIR_LOG_FILE") {
+	if let Some(File) = Hosted::Environment::Read::String("AIR_LOG_FILE") {
 		if !File.is_empty() {
 			let FilePath = PathBuf::from(File);
 
@@ -22,7 +22,7 @@ pub(crate) async fn Fn() -> Option<PathBuf> {
 		}
 	}
 
-	if let Ok(Directory) = env::var("AIR_LOG_DIR") {
+	if let Some(Directory) = Hosted::Environment::Read::String("AIR_LOG_DIR") {
 		if !Directory.is_empty() {
 			if let Some(Newest) = NewestLogFile(Path::new(&Directory), None) {
 				return Some(Newest);
