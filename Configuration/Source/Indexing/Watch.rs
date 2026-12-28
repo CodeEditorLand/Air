@@ -7,10 +7,12 @@
 //!   each path, on remove-file removes it, on create-folder only logs and on
 //!   remove-folder removes indexed paths starting with the folder; other kinds
 //!   are logged as ignored.
-//! - `DebouncedEventHandler`: coalesces changes per path; `AddChange` records
-//!   the latest time, the maximum change type and a suppressed count;
-//!   `ProcessPendingChanges` applies entries at least `age_cutoff` old and
-//!   returns their outcomes; `ClearPending` and `PendingCount` manage the
+//! - `DebouncedEventHandler`: coalesces changes per path over the shared
+//!   `Hosted::Debounce::Coalescer`; `AddChange` merges the maximum change type,
+//!   refreshes the sliding deadline and counts suppressed events;
+//!   `ProcessPendingChanges` ticks the coalescer and applies entries whose
+//!   deadline has passed (500 ms after their latest change) and returns their
+//!   outcomes; `ClearPending` flushes and `PendingCount` reads the bounded
 //!   pending map.
 //! - `FileChangeType::max`: `Removed` over `Modified` over `Created`.
 //! - `EventKindToChangeType`, `ShouldWatchPath` and

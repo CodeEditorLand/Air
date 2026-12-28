@@ -1,6 +1,7 @@
-/// Spawn the task that drains debounced changes every 100 ms with a 500 ms
-/// age cutoff, pausing five seconds while the corruption flag is set. The
-/// task exits when the context's shutdown generation changes.
+/// Spawn the task that ticks the shared debounced-change coalescer every
+/// 100 ms (entries become ready 500 ms after their latest change), pausing
+/// five seconds while the corruption flag is set. The task exits when the
+/// context's shutdown generation changes.
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 	let mut shutdown = context.shutdown.subscribe();
 
@@ -11,9 +12,6 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 
 		// Process every 100ms
 		let interval = Duration::from_millis(100);
-
-		// Debounce age cutoff
-		let debounce_cutoff = Duration::from_millis(500);
 
 		loop {
 			tokio::select! {
@@ -73,11 +71,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 
 				match context
 					.debounced_handler
-					.ProcessPendingChanges(
-						debounce_cutoff,
-						&context.file_index,
-						&config,
-					)
+					.ProcessPendingChanges(&context.file_index, &config)
 					.await
 				{
 					Ok(changes) => {

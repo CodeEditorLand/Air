@@ -1,8 +1,3 @@
-/// Default gRPC server address for the Air daemon.
-///
-/// Port allocation:
-///
-/// - `50051` - Mountain Vine server
-/// - `50052` - Cocoon Vine server
-/// - `50053` - Air Vine server (this constant)
-pub const Const:&str = "[::1]:50053";
+/// Default gRPC server address for the Air daemon, projected from the
+/// generated endpoint table (`Common::Generated::Endpoint::AirGRPC_DefaultAddress`).
+pub const Const:&str = Common::Generated::Endpoint::AirGRPC_DefaultAddress;

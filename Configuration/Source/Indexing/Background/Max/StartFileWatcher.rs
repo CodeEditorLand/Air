@@ -20,6 +20,8 @@ pub async fn Fn(
 
 	let debounced_handler = context.debounced_handler.clone();
 
+	let ignored_patterns = Watch::GetDefaultIgnoredPatterns();
+
 	// Create and start the watcher
 	let mut watcher:notify::RecommendedWatcher = Watcher::new(
 		move |res:std::result::Result<notify::Event, notify::Error>| {
@@ -36,31 +38,24 @@ pub async fn Fn(
 						return;
 					}
 
-					let debounced_handler = debounced_handler.clone();
-
-					tokio::spawn(async move {
-						// Convert event to change type and add to debounced
-						// handler
-						match Watch::EventKindToChangeType(event.kind) {
-							Some(change_type) => {
-								for path in &event.paths {
-									if Watch::ShouldWatchPath(
-										path,
-										&Watch::GetDefaultIgnoredPatterns(),
-									) {
-										debounced_handler
-											.AddChange(
-												path.clone(),
-												change_type,
-											)
-											.await;
-									}
+					// Convert event to change type and add to debounced
+					// handler. The handler is synchronous (bounded coalescer
+					// under a short lock), so no per-event task is spawned.
+					match Watch::EventKindToChangeType(event.kind) {
+						Some(change_type) => {
+							for path in &event.paths {
+								if Watch::ShouldWatchPath(
+									path,
+									&ignored_patterns,
+								) {
+									debounced_handler
+										.AddChange(path.clone(), change_type);
 								}
-							},
+							}
+						},
 
-							None => {},
-						}
-					});
+						None => {},
+					}
 				},
 
 				Err(_) => {},

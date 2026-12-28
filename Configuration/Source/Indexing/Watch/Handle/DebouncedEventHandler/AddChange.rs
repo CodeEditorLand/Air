@@ -4,7 +4,7 @@ impl Struct {
 	/// incremented suppressed count. The shared coalescer owns the pending
 	/// map, sliding deadline and capacity; a `Full` submission is reported and
 	/// dropped without evicting existing entries.
-	pub async fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
+	pub fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
 		let now = std::time::Instant::now();
 
 		let Ok(mut Pending) = self.pending_changes.lock() else {

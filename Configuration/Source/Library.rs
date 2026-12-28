@@ -112,9 +112,10 @@ pub const Version:&str = env!("CARGO_PKG_VERSION");
 /// `<config_dir>/Air/Air.toml` when no `--config` path is given.
 pub const DefaultConfigFile:&str = "Air.toml";
 
-/// Default gRPC bind address for the Vine server (`[::1]:50053`); port 50053
-/// avoids Cocoon's port 50052.
-pub const DefaultBindAddress:&str = "[::1]:50053";
+/// Default gRPC bind address for the Vine server, projected from the generated
+/// endpoint table (`Common::Generated::Endpoint::AirGRPC_DefaultAddress`).
+pub const DefaultBindAddress:&str =
+	Common::Generated::Endpoint::AirGRPC_DefaultAddress;
 
 /// Protocol version for Mountain-Air communication: sent in gRPC messages
 /// and checked by clients; version 1 is the initial Vine protocol.
