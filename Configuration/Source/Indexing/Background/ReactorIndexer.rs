@@ -1093,12 +1093,11 @@ impl Owner {
 		let Job_Kind = Flight.Job.Kind();
 
 		let (Kind, Reply) = match Outcome {
-			Operation_Outcome::Completed(Ok(Value)) => {
+			Operation_Outcome::Completed(Value) => {
 				(Record_Kind::Completed, Ok(Value))
 			},
 
-			Operation_Outcome::Completed(Err(Message))
-			| Operation_Outcome::Failed(Message)
+			Operation_Outcome::Failed(Message)
 			| Operation_Outcome::Degraded(Message) => {
 				(Record_Kind::Failed, Err(Message))
 			},
