@@ -49,6 +49,7 @@ pub mod Rotate;
 /// Log file manager holding the rotation policy and the shared current file
 /// path and size.
 pub struct Struct {
+
 	/// Rotation policy and log directory.
 	Config:LogRotationConfig,
 

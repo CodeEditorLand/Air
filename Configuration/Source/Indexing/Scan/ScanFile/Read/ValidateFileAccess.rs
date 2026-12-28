@@ -1,6 +1,7 @@
 /// Return whether the file's metadata can be read and the file opened for
 /// reading.
 pub async fn Fn(file_path:&PathBuf) -> bool {
+
 	tokio::task::spawn_blocking({
 		let file_path = file_path.to_path_buf();
 

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Update memory and CPU usage from a fresh system sample.
 	///
 	/// CPU sampling sleeps one second; disk and network figures are left
@@ -34,6 +35,7 @@ impl Struct {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
+
 							"warn: Failed to get CPU usage after sampling"
 						);
 
@@ -45,6 +47,7 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Failed to start CPU load sampling"
 				);
 
@@ -68,7 +71,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

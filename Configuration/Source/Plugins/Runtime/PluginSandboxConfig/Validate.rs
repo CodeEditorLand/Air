@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate the sandbox limits and access lists.
 	///
 	/// Refuses a zero `MaxMemoryMb`, a `MaxCPUPercent` that is not finite or
@@ -21,6 +22,7 @@ impl Struct {
 
 		if let Some(MaxCPUPercent) = self.MaxCPUPercent {
 			if !MaxCPUPercent.is_finite()
+
 				|| MaxCPUPercent <= 0.0
 				|| MaxCPUPercent > 100.0
 			{
@@ -56,9 +58,11 @@ impl Struct {
 			if std::path::Path::new(path)
 				.components()
 				.any(|part| matches!(part, std::path::Component::ParentDir))
+
 			{
 				return Err(AirError::Plugin(format!(
 					"Sandbox AllowedPaths entry contains '..': {}",
+
 					path
 				)));
 			}

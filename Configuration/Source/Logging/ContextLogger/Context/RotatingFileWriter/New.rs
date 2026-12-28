@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a writer for `LogPath` using `Config`'s size, retention and
 	/// rotation settings; the directory and file name come from `LogPath` so
 	/// the configured `Logging.FilePath` wins over `Config`'s defaults.
@@ -56,6 +57,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

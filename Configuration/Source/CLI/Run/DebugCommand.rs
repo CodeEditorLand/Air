@@ -14,6 +14,7 @@ pub(super) fn Fn(
 
 	Level:DiagnosticLevel,
 ) -> DebugCommand {
+
 	match Operation {
 		DebugOperation::DumpState => {
 			DebugCommand::DumpState { service:Service, json:JSON }

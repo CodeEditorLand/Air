@@ -4,6 +4,7 @@
 ///
 /// Never returns `Err`; missing files and metadata errors yield `Ok(false)`.
 pub async fn Fn(index_directory:&Path) -> Result<bool> {
+
 	let index_file = index_directory.join("file_index.json");
 
 	if !index_file.exists() {

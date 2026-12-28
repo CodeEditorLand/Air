@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a stateless verifier.
 	pub fn New() -> Self { Self }
 }

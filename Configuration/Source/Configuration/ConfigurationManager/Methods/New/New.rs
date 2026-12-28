@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a manager for `ConfigPath` (or the default location when
 	/// `None`), with backups enabled and prefix `AIR_`.
 	///

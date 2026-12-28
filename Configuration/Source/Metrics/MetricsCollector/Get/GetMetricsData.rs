@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Snapshot the counters into a `MetricsData` with `timestamp` from
 	/// `Utility::CurrentTimestamp`.
 	pub fn GetMetricsData(&self) -> crate::Metrics::MetricsData::Struct {
@@ -54,6 +55,7 @@ impl Struct {
 			latency_min_ms:self.request_latency_min_ms.load(Ordering::Relaxed),
 
 			memory_bytes:self.memory_usage_bytes.load(Ordering::Relaxed).max(0)
+
 				as u64,
 
 			requests_failed:self.requests_failed.load(Ordering::Relaxed),

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Renders a metrics response as pretty JSON or a boxed human summary.
 	pub fn FormatMetrics(response:&MetricsResponse, json:bool) -> String {
 		if json {

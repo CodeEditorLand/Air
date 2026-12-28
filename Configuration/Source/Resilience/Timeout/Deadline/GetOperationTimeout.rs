@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the operation timeout.
 	pub fn GetOperationTimeout(&self) -> Duration { self.operation_timeout }
 }

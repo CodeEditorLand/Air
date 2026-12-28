@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Install the service file for the detected platform: writes
 	/// `/etc/systemd/system/<ServiceName>.service` or
 	/// `/Library/LaunchDaemons/<ServiceName>.plist` (or the Windows XML).

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Filter the message and log it through `dev_log!` with a `warn: `
 	/// prefix and the current context fields when set.
 	pub fn Warn(&self, message:impl Into<String>) {
@@ -18,6 +19,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

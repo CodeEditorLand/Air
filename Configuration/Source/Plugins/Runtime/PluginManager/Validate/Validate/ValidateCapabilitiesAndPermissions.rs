@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate every permission the plugin declares and log a warning for
 	/// each filesystem-write or network request.
 	///
@@ -29,6 +30,7 @@ impl Struct {
 					if !read && !write {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"Filesystem permission grants neither read nor \
 							 write",
 						));
@@ -37,6 +39,7 @@ impl Struct {
 					if paths.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"Filesystem permission has no allowed paths",
 						));
 					}
@@ -45,6 +48,7 @@ impl Struct {
 						if path.trim().is_empty() {
 							return Err(invalid_permission(
 								plugin_id,
+
 								"Filesystem permission contains an empty path",
 							));
 						}
@@ -52,6 +56,7 @@ impl Struct {
 						if path.contains('\0') {
 							return Err(invalid_permission(
 								plugin_id,
+
 								"Filesystem permission path contains a NUL \
 								 byte",
 							));
@@ -62,6 +67,7 @@ impl Struct {
 						}) {
 							return Err(invalid_permission(
 								plugin_id,
+
 								"Filesystem permission path contains '..'",
 							));
 						}
@@ -70,6 +76,7 @@ impl Struct {
 					if *write {
 						dev_log!(
 							"extensions",
+
 							"warn: [PluginManager] Plugin {} requests \
 							 filesystem write access",
 							plugin_id
@@ -81,6 +88,7 @@ impl Struct {
 					if !outbound && !inbound {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"Network permission grants neither outbound nor \
 							 inbound",
 						));
@@ -89,6 +97,7 @@ impl Struct {
 					if hosts.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"Network permission has no allowed hosts",
 						));
 					}
@@ -97,15 +106,19 @@ impl Struct {
 						if host.trim().is_empty() {
 							return Err(invalid_permission(
 								plugin_id,
+
 								"Network permission contains an empty host",
 							));
 						}
 
 						if host.contains('\0')
+
 							|| host.chars().any(char::is_whitespace)
+
 						{
 							return Err(invalid_permission(
 								plugin_id,
+
 								"Network permission host contains whitespace \
 								 or a NUL byte",
 							));
@@ -114,7 +127,9 @@ impl Struct {
 
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Plugin {} requests network access",
+
 						plugin_id
 					);
 				},
@@ -123,6 +138,7 @@ impl Struct {
 					if !cpu && !memory {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"System permission grants neither cpu nor memory",
 						));
 					}
@@ -132,6 +148,7 @@ impl Struct {
 					if plugins.is_empty() || actions.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"InterPlugin permission needs at least one plugin \
 							 and one action",
 						));
@@ -141,6 +158,7 @@ impl Struct {
 						if entry.trim().is_empty() || entry.contains('\0') {
 							return Err(invalid_permission(
 								plugin_id,
+
 								"InterPlugin permission contains an empty or \
 								 NUL-bearing entry",
 							));
@@ -152,6 +170,7 @@ impl Struct {
 					if name.trim().is_empty() || name.contains('\0') {
 						return Err(invalid_permission(
 							plugin_id,
+
 							"Custom permission name cannot be empty or \
 							 contain a NUL byte",
 						));
@@ -166,8 +185,10 @@ impl Struct {
 
 /// Build the refusal for one malformed permission declaration.
 fn invalid_permission(plugin_id:&str, reason:&str) -> AirError {
+
 	AirError::Plugin(format!(
 		"Plugin {} declares an invalid permission: {}",
+
 		plugin_id, reason
 	))
 }
@@ -175,8 +196,11 @@ fn invalid_permission(plugin_id:&str, reason:&str) -> AirError {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check whether `addr` looks like `host:port` or `[IPv6]:port`.
 	///
 	/// The `host:port` form requires exactly one colon and a non-zero `u16`

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Decrypt password
 	pub(in crate::Authentication::AuthenticationService) async fn DecryptPassword(
 		&self,
@@ -10,6 +11,7 @@ impl Struct {
 		let Data = URL_SAFE.decode(EncryptedPassword).map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to decode password: {}",
+
 				e
 			))
 		})?;
@@ -32,18 +34,22 @@ impl Struct {
 			aead::LessSafeKey::new(
 				aead::UnboundKey::new(
 					&aead::AES_256_GCM,
+
 					&CryptoKeys.EncryptionKey,
 				)
 				.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to create AEAD key: {:?}",
+
 						e
 					))
 				})?,
 			)
 			.open_in_place(
 				aead::Nonce::assume_unique_for_key(NonceArr),
+
 				aead::Aad::empty(),
+
 				&mut CipherVec,
 			)
 			.map_err(|e| {
@@ -54,6 +60,7 @@ impl Struct {
 		.map_err(|e| {
 			AirError::Authentication(format!(
 				"Failed to decode password string: {}",
+
 				e
 			))
 		})
@@ -63,9 +70,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

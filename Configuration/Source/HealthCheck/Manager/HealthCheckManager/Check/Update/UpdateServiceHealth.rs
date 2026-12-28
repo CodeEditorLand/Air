@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Write `status`, the check time and `ResponseTime` into the service
 	/// entry. `Healthy` resets `FailureCount` and `ErrorMessage` and stamps
 	/// `LastSuccess`; `Degraded` and `Unhealthy` increment `FailureCount` and
@@ -50,18 +51,24 @@ impl Struct {
 				}
 			})
 			.is_none()
+
 		{
 			return Err(AirError::Internal(format!(
 				"Service not registered: {}",
+
 				ServiceName
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Updated health for {}: {:?} ({}ms)",
+
 			ServiceName,
+
 			status,
+
 			ResponseTime
 		);
 
@@ -72,6 +79,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

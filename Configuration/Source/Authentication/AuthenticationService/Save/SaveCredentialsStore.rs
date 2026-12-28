@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Save credentials store to file
 	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsStore(
 		&self,
@@ -9,6 +10,7 @@ impl Struct {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to serialize credentials: {}",
+
 					e
 				))
 			})?;
@@ -19,6 +21,7 @@ impl Struct {
 				tokio::fs::create_dir_all(Parent).await.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to create credentials directory: {}",
+
 						e
 					))
 				})?;
@@ -27,6 +30,7 @@ impl Struct {
 					|e| {
 						AirError::Authentication(format!(
 							"Failed to write credentials file: {}",
+
 							e
 						))
 					},
@@ -47,9 +51,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Derive a 32-byte subkey from the master key and `salt` with
 	/// PBKDF2-HMAC-SHA256 at 10,000 iterations.
 	pub fn DeriveSubkey(&self, salt:&[u8]) -> Result<SecureBytesType> {
@@ -12,6 +13,7 @@ impl Struct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
+
 			std::num::NonZeroU32::new(
 				{
 					let Eliminated:u32 = 10_000;
@@ -21,8 +23,11 @@ impl Struct {
 				.max(1),
 			)
 			.unwrap_or(std::num::NonZeroU32::MIN),
+
 			salt,
+
 			Master.AsSlice(),
+
 			&mut subkey,
 		);
 
@@ -40,9 +45,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

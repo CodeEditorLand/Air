@@ -19,6 +19,7 @@ pub mod ImplDefault;
 /// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Enable automatic sensitive data redaction.
 	pub Enabled:bool,
 

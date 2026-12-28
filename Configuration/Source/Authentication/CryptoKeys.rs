@@ -16,6 +16,7 @@
 /// Cryptographic keys used by the authentication service.
 #[derive(Debug)]
 pub struct Struct {
+
 	/// Ed25519 key pair used to sign session tokens.
 	pub SigningKey:ring::signature::Ed25519KeyPair,
 

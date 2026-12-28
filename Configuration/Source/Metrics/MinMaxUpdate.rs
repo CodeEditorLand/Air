@@ -25,13 +25,17 @@ pub(crate) fn MinMaxUpdate(
 
 	Value:u64,
 ) {
+
 	let mut CurrentMin = MinMetric.load(Ordering::Relaxed);
 
 	while Value < CurrentMin {
 		match MinMetric.compare_exchange_weak(
 			CurrentMin,
+
 			Value,
+
 			Ordering::Relaxed,
+
 			Ordering::Relaxed,
 		) {
 			Ok(_) => break,
@@ -45,8 +49,11 @@ pub(crate) fn MinMaxUpdate(
 	while Value > CurrentMax {
 		match MaxMetric.compare_exchange_weak(
 			CurrentMax,
+
 			Value,
+
 			Ordering::Relaxed,
+
 			Ordering::Relaxed,
 		) {
 			Ok(_) => break,

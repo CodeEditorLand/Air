@@ -1,5 +1,6 @@
 /// Compare two optional pre-release suffixes per SemVer.
 pub fn Fn(v1:&Option<&str>, v2:&Option<&str>) -> i32 {
+
 	match (v1, v2) {
 		(None, None) => 0,
 

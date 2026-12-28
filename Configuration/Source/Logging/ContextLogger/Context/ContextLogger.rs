@@ -6,6 +6,7 @@ pub mod Info;
 /// configuration and the sensitive-data filter.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Whether `Initialize` installs the JSON tracing format.
 	json_output:bool,
 
@@ -39,6 +40,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

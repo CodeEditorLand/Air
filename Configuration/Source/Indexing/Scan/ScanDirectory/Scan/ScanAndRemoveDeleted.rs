@@ -6,6 +6,7 @@
 ///
 /// Never returns `Err`; the `Result` matches the service call surface.
 pub async fn Fn(index:&mut FileIndex, directory_path:&Path) -> Result<u32> {
+
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -63,6 +64,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the lowercase hex SHA-256 of the pretty TOML serialisation of
 	/// `config`.
 	///
@@ -9,6 +10,7 @@ impl Struct {
 		let config_str = toml::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config: {}",
+
 				e
 			))
 		})?;

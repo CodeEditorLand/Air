@@ -1,4 +1,5 @@
 impl Clone for Struct {
+
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),

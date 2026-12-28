@@ -14,6 +14,7 @@
 /// One active IPC connection.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Connection identifier.
 	pub id:String,
 
@@ -31,4 +32,5 @@ pub struct Struct {
 }
 
 use chrono::{DateTime, Utc};
+
 use serde::{Deserialize, Serialize};

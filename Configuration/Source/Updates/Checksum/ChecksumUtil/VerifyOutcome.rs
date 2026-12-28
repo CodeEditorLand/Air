@@ -1,6 +1,7 @@
 /// Outcome of comparing a digest against an expected value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Enum {
+
 	/// The computed digest equals the expected hex digest.
 	Match,
 

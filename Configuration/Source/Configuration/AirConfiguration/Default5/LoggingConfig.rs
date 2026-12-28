@@ -1,6 +1,7 @@
 /// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Log level
 	/// Validation: Must be one of: "trace", "debug", "info", "warn", "error"
 	/// Default: "info"

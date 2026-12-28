@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Reload the credentials store when the live
 	/// `Authentication.CredentialsPath` differs from the loaded store's path.
 	///
@@ -25,7 +26,9 @@ impl Struct {
 
 			dev_log!(
 				"lifecycle",
+
 				"[Authentication] Credentials path updated to {}",
+
 				ConfiguredPathString
 			);
 		}
@@ -37,9 +40,13 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

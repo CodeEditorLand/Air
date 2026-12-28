@@ -6,6 +6,7 @@ pub(crate) fn Fn(
 
 	ServiceFilter:Option<&str>,
 ) -> bool {
+
 	let Lower = Line.to_ascii_lowercase();
 
 	if let Some(Pattern) = PatternFilter {

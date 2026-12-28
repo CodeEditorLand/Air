@@ -45,15 +45,24 @@ pub mod Processed;
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
+
 pub use Handle::{
+
 	DebouncedEventHandler::Struct as DebouncedEventHandler,
+
 	FileChangeInfo,
 };
+
 pub use Processed::{
+
 	EventKindToChangeType::Fn as EventKindToChangeType,
+
 	GetDefaultIgnoredPatterns::Fn as GetDefaultIgnoredPatterns,
+
 	ShouldWatchPath::Fn as ShouldWatchPath,
+
 	ValidateWatchPath::Fn as ValidateWatchPath,
 };
 

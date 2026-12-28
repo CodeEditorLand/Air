@@ -66,6 +66,7 @@ mod Test {
 
 		assert_eq!(
 			storage.Retrieve("test_key").await.unwrap(),
+
 			Some("secret_value".to_string())
 		);
 	}
@@ -180,6 +181,7 @@ mod Test {
 		// the IP check denied.
 		assert_eq!(
 			limiter.GetClientStatus("client_1").await.remaining_tokens,
+
 			2
 		);
 	}
@@ -192,6 +194,7 @@ mod Test {
 		SecurityEventType::Enum as SecurityEventType,
 		SecuritySeverity::Enum as SecuritySeverity,
 	};
+
 	use super::super::super::{
 		ChecksumVerifier::Struct as ChecksumVerifier,
 		RateLimitConfig::Struct as RateLimitConfig,

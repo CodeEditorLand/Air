@@ -1,6 +1,7 @@
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Search text
 	pub query:String,
 

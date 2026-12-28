@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Determine if a trace should be sampled based on configuration.
 	pub async fn ShouldSample(&self, is_critical:bool) -> bool {
 		let config = self.sampling_config.read().await;

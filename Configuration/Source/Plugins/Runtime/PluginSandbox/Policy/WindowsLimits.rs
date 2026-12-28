@@ -32,6 +32,7 @@ pub const JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK:u32 = 0x1000;
 /// Windows Job Object limits derived from a sandbox config.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Struct {
+
 	/// `JOBOBJECT_BASIC_LIMIT_INFORMATION.LimitFlags`.
 	pub LimitFlags:u32,
 
@@ -58,6 +59,7 @@ pub struct Struct {
 /// `MaxMemoryMb` is `Some`. The breakaway flags are never set, so child
 /// processes stay in the job.
 pub fn Fn(config:&PluginSandboxConfig) -> Option<Struct> {
+
 	if !config.enabled {
 		return None;
 	}

@@ -18,6 +18,7 @@
 /// A single span in a trace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Span identifier.
 	pub span_id:String,
 

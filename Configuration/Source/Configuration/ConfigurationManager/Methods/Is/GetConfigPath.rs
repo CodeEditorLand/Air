@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the configured path, or the default path when none was set.
 	///
 	/// # Errors

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Encrypt `credential` under `key`, replacing any existing entry, and log
 	/// a `ConfigChange` event.
 	///
@@ -40,10 +41,13 @@ impl Struct {
 			.credentials
 			.insert(key.to_string(), encrypted)
 			.is_ok_and(|Previous| Previous.is_some())
+
 		{
 			dev_log!(
 				"lifecycle",
+
 				"warn: [SecureStorage] Credential '{}' replaced",
+
 				key
 			);
 		}
@@ -81,9 +85,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

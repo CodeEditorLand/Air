@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Store `rate` as `DownloadRateBytesPerSec` on the tracked entry.
 	pub async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
@@ -18,7 +19,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

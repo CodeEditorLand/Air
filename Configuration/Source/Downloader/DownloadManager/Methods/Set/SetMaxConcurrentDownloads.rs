@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
 	/// The log reports the unclamped value.
 	pub async fn SetMaxConcurrentDownloads(&mut self, max:usize) {
@@ -6,7 +7,9 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Max concurrent downloads set to {}",
+
 			max
 		);
 	}
@@ -23,7 +26,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

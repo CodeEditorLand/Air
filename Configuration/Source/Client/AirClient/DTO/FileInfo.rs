@@ -12,6 +12,7 @@
 /// One downloaded file.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Local path of the downloaded file.
 	pub file_path:String,
 

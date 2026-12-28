@@ -3,6 +3,7 @@
 pub fn Fn(
 	symbols:&[SymbolInfo],
 ) -> std::collections::HashMap<String, Vec<usize>> {
+
 	let mut index = std::collections::HashMap::new();
 
 	for (idx, symbol) in symbols.iter().enumerate() {

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove buckets idle for at least `cleanup_interval` from both maps.
 	pub async fn CleanupStaleBuckets(&self) {
 		let now = std::time::Instant::now();

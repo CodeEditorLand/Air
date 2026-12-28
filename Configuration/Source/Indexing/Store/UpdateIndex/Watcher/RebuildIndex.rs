@@ -14,6 +14,7 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
+
 	let start_time = Instant::now();
 
 	// Clear current index
@@ -60,7 +61,9 @@ pub async fn Fn(
 
 			crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
 				&file_path,
+
 				&config_clone,
+
 				&[],
 			)
 			.await
@@ -78,8 +81,11 @@ pub async fn Fn(
 
 				crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
 					index,
+
 					metadata.path.clone(),
+
 					metadata,
+
 					symbols,
 				)?;
 
@@ -91,7 +97,9 @@ pub async fn Fn(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Rebuild task failed: {}",
+
 					e
 				);
 			},
@@ -99,7 +107,9 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Rebuild task join failed: {}",
+
 					e
 				);
 			},
@@ -121,6 +131,7 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

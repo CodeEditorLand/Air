@@ -7,6 +7,7 @@ pub mod Get;
 /// File indexer: walks directories into the shared index, answers file and
 /// symbol searches, reports statistics and recovers a corrupted index.
 pub struct Struct {
+
 	/// Shared application state.
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 

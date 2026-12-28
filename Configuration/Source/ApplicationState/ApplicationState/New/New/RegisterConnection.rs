@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Register a new connection after validating its IDs and protocol version.
 	///
 	/// Enforces a limit of 10 Mountain connections per client.
@@ -46,6 +47,7 @@ impl Struct {
 		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
+
 				ConnectionID
 			)));
 		}
@@ -53,6 +55,7 @@ impl Struct {
 		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
+
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
@@ -62,6 +65,7 @@ impl Struct {
 				if c.ClientID == ClientID
 					&& matches!(
 						c.ConnectionType,
+
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
 					) {
@@ -76,6 +80,7 @@ impl Struct {
 			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
+
 					ClientID, MaxConnPerClient
 				)));
 			}
@@ -83,6 +88,7 @@ impl Struct {
 
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
+
 			ConnectionInfo {
 				ClientID:ClientID.clone(),
 				ClientVersion,
@@ -96,9 +102,13 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"Connection registered: {} - {} ({:?})",
+
 			ConnectionID,
+
 			ClientID,
+
 			ConnectionType
 		);
 
@@ -109,7 +119,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

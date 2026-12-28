@@ -1,4 +1,5 @@
 impl IntoIterator for Struct {
+
 	type Item = SearchResult;
 
 	type IntoIter = std::vec::IntoIter<SearchResult>;

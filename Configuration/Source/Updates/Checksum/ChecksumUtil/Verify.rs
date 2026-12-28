@@ -5,6 +5,7 @@
 /// constant time over the digest bytes; returns `true` on match, `false` on
 /// mismatch or unknown algorithm.
 pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> bool {
+
 	verify_detailed(data, algorithm, expected) == VerifyOutcome::Match
 }
 

@@ -18,6 +18,7 @@ pub mod ImplDefault;
 /// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// 99th percentile response time in milliseconds.
 	pub ResponseTimeP99Ms:f64,
 

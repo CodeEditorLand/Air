@@ -1,6 +1,7 @@
 /// Return whether the file name matches any pattern, or `true` when
 /// `patterns` is empty.
 pub fn Fn(file_path:&std::path::Path, patterns:&[String]) -> bool {
+
 	if patterns.is_empty() {
 		return true;
 	}
@@ -26,6 +27,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

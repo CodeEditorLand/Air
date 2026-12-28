@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.
 	pub async fn Emit(&self, event:PluginEvent) {
@@ -9,7 +10,9 @@ impl Struct {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
+
 						"error: [PluginEventBus] Event handler error: {}",
+
 						Error
 					);
 				},
@@ -23,7 +26,9 @@ impl Struct {
 use std::sync::Arc;
 
 use async_trait::async_trait;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

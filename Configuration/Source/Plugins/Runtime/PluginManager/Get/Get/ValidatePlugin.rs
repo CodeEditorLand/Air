@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Check metadata, Air version and API version compatibility and the
 	/// declared capabilities and permissions; returns `Invalid` with the
 	/// error text on the first failure, else `Valid`.
@@ -19,6 +20,7 @@ impl Struct {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"Version compatibility error: {}",
+
 					e
 				));
 			},
@@ -31,6 +33,7 @@ impl Struct {
 			Err(e) => {
 				return PluginValidationResult::Invalid(format!(
 					"API version compatibility error: {}",
+
 					e
 				));
 			},
@@ -42,6 +45,7 @@ impl Struct {
 		if let Err(e) = self.ValidateCapabilitiesAndPermissions(plugin) {
 			return PluginValidationResult::Invalid(format!(
 				"Permission validation error: {}",
+
 				e
 			));
 		}
@@ -53,8 +57,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -10,6 +10,7 @@ pub fn Fn(
 
 	patterns:&[String],
 ) -> bool {
+
 	if patterns.is_empty() {
 		return false;
 	}
@@ -18,6 +19,7 @@ pub fn Fn(
 
 	for pattern in patterns {
 		if let Some(name) = relative.file_name().and_then(|each| each.to_str())
+
 		{
 			if MatchesPattern(name, pattern) {
 				return true;
@@ -46,6 +48,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

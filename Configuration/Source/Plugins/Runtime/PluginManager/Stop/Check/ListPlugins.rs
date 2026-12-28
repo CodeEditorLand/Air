@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// List every registered plugin with its metadata, state, uptime from
 	/// `StartedAt` (0 when unset) and last error.
 	///
@@ -30,8 +31,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

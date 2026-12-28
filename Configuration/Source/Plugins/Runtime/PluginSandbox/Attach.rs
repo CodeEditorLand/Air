@@ -15,6 +15,7 @@ pub fn Fn(
 
 	Config:&PluginSandboxConfig,
 ) -> Result<Option<Arc<Guard>>> {
+
 	#[cfg(windows)]
 	{
 		use crate::Plugins::Runtime::PluginSandbox::{
@@ -28,6 +29,7 @@ pub fn Fn(
 
 		return Ok(Some(Arc::new(Windows::Struct::Create(
 			Config,
+
 			Child.raw_handle().ok_or_else(|| {
 				AirError::Plugin(
 				"Sandbox cannot attach a job object: the plugin child has no \

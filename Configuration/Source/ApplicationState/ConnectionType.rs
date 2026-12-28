@@ -14,6 +14,7 @@
 /// The kind of peer behind a connection.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+
 	/// Mountain's main process.
 	MountainMain,
 

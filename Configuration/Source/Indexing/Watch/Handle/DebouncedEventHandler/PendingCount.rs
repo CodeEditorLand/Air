@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the number of pending changes.
 	pub async fn PendingCount(&self) -> usize {
 		self.pending_changes

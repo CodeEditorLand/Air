@@ -1,4 +1,5 @@
 impl ConfigValidator for AuthConfigValidator {
+
 	fn validate(&self, config:&Struct) -> Result<()> {
 		if config.Authentication.Enabled {
 			if config.Authentication.CredentialsPath.is_empty() {
@@ -25,6 +26,7 @@ impl ConfigValidator for AuthConfigValidator {
 		{
 			return Err(AirError::Configuration(format!(
 				"Token expiration {} hours is out of range [1, 8760]",
+
 				config.Authentication.TokenExpirationHours
 			)));
 		}
@@ -35,6 +37,7 @@ impl ConfigValidator for AuthConfigValidator {
 		{
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} is out of range [1, 1000]",
+
 				config.Authentication.MaxSessions
 			)));
 		}
@@ -59,11 +62,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -72,6 +77,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

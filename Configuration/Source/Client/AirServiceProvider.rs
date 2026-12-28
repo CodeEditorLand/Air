@@ -41,6 +41,7 @@ pub mod Methods;
 /// `Arc` so consumers can share one channel across the application.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Shared underlying gRPC client.
 	client:Arc<AirClient>,
 }

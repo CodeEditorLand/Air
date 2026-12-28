@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a message with a UUID v4 `id` and the current UTC `timestamp`.
 	pub fn new(
 		from:String,
@@ -26,6 +27,7 @@ impl Struct {
 }
 
 use chrono::{DateTime, Utc};
+
 use serde::{Deserialize, Serialize};
 
 use crate::{Plugins::Model::PluginMessage::Struct, Result};

@@ -3,4 +3,5 @@
 pub(crate) fn Fn() { InitializeLoggingWithConfig(None); }
 
 use crate::*;
+
 use super::InitializeLoggingWithConfig::Fn as InitializeLoggingWithConfig;

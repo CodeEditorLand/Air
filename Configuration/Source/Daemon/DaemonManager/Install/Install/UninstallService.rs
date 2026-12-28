@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove the service file for the detected platform.
 	///
 	/// # Errors

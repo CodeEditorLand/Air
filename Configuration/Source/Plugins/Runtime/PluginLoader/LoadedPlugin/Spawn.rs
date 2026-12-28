@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Spawns `main` when no child is running; an already-running child is
 	/// left alone and an exited child is replaced.
 	///
@@ -34,8 +35,11 @@ impl Struct {
 
 					dev_log!(
 						"extensions",
+
 						"error: [Plugin {}] main process exited: {}",
+
 						self.metadata.id,
+
 						Code
 					);
 
@@ -51,6 +55,7 @@ impl Struct {
 				Err(Error) => {
 					return Err(AirError::Plugin(format!(
 						"plugin '{}' main process state could not be read: {Error}",
+
 						self.metadata.id
 					)));
 				},
@@ -72,7 +77,9 @@ impl Struct {
 		let mut Child = Command.spawn().map_err(|Error| {
 			AirError::Plugin(format!(
 				"plugin '{}' main '{}' failed to start: {Error}",
+
 				self.metadata.id,
+
 				self.main.display()
 			))
 		})?;
@@ -94,8 +101,11 @@ impl Struct {
 		if let Some(Stdout) = Child.stdout.take() {
 			Capture_Stream(
 				Stdout,
+
 				"stdout",
+
 				self.metadata.id.clone(),
+
 				Arc::clone(&self.output),
 			);
 		}
@@ -103,8 +113,11 @@ impl Struct {
 		if let Some(Stderr) = Child.stderr.take() {
 			Capture_Stream(
 				Stderr,
+
 				"stderr",
+
 				self.metadata.id.clone(),
+
 				Arc::clone(&self.output),
 			);
 		}

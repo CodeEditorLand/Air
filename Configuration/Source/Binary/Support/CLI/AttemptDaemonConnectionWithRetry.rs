@@ -14,6 +14,7 @@ pub(crate) async fn Fn(
 
 	initial_delay_ms:u64,
 ) -> Result<(), String> {
+
 	let mut attempt = 0;
 
 	let mut delay_ms = initial_delay_ms;
@@ -25,8 +26,11 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"lifecycle",
+
 			"[DaemonConnection] Attempt {} of {}",
+
 			attempt,
+
 			max_retries + 1
 		);
 
@@ -40,7 +44,9 @@ pub(crate) async fn Fn(
 			Ok(Ok(_stream)) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Connected successfully on attempt {}",
+
 					attempt
 				);
 
@@ -50,8 +56,11 @@ pub(crate) async fn Fn(
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Attempt {} failed: {}",
+
 					attempt,
+
 					e
 				);
 			},
@@ -59,7 +68,9 @@ pub(crate) async fn Fn(
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
+
 					"[DaemonConnection] Attempt {} timed out",
+
 					attempt
 				);
 			},
@@ -73,7 +84,9 @@ pub(crate) async fn Fn(
 		// Exponential backoff: wait before next retry
 		dev_log!(
 			"lifecycle",
+
 			"[DaemonConnection] Waiting {}ms before retry...",
+
 			delay_ms
 		);
 

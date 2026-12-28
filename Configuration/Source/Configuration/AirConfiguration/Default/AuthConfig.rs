@@ -1,6 +1,7 @@
 /// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Enable authentication service.
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default2::DefaultAuthEnabled::Fn"

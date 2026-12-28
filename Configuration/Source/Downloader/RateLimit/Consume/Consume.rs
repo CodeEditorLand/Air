@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Wait until `bytes` tokens are available, then consume them.
 	/// Polls at most every 100 ms so Tokio's timer wheel stays responsive.
 	///

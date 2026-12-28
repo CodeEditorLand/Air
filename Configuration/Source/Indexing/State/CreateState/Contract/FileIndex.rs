@@ -1,6 +1,7 @@
 /// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Indexed files with complete metadata.
 	pub files:BBTreeMap<PathBuf, FileMetadata>,
 
@@ -28,6 +29,7 @@ pub struct Struct {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::{

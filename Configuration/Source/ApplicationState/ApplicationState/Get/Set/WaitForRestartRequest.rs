@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Wait until `RequestRestart` is called.
 	pub async fn WaitForRestartRequest(&self) {
 		self.RestartNotify.notified().await;
@@ -8,7 +9,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

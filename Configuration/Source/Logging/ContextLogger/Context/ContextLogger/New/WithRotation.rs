@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate and store `rotation_config` alongside the output flags.
 	///
 	/// # Errors
@@ -36,6 +37,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

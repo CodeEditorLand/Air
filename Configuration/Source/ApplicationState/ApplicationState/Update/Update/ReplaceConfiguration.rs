@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Swap in a configuration that the hot-reload manager already read from
 	/// disk.
 	///
@@ -20,6 +21,7 @@ impl Struct {
 		let JSON = serde_json::to_string(&NewConfig).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize reloaded configuration: {}",
+
 				e
 			))
 		})?;
@@ -35,7 +37,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

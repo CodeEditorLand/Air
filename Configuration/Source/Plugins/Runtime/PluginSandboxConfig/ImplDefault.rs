@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	/// Return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network
 	/// or filesystem, no allowed paths.
 	fn default() -> Self {

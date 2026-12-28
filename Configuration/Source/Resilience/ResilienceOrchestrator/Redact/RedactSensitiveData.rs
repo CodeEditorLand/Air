@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Redact labelled credentials and bearer tokens in an error message.
 	///
 	/// Covers URL userinfo (`scheme://user:pass@host`),
@@ -84,6 +85,7 @@ use std::{
 };
 
 use regex::Regex;
+
 use bbtree::BBTreeMap;
 
 use crate::{

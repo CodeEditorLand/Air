@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Verify an Ed25519 signature of the package against the base64 public
 	/// key in `LAND_UPDATE_PUBLIC_KEY`.
 	///
@@ -22,29 +23,32 @@ impl Struct {
 		// The Ed25519 public key is deployment configuration, not source: a
 		// signed package with no configured key must fail closed instead of
 		// being accepted unverified.
-		let EncodedKey = match Hosted::Environment::Typed::ReadLandUpdatePublicKey() {
-			Some(Key) if !Key.trim().is_empty() => Key,
+		let EncodedKey =
+			match Hosted::Environment::Typed::ReadLandUpdatePublicKey() {
+				Some(Key) if !Key.trim().is_empty() => Key,
 
-			_ => {
-				dev_log!(
-					"update",
-					"error: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
+				_ => {
+					dev_log!(
+						"update",
+
+						"error: [UpdateManager] LAND_UPDATE_PUBLIC_KEY is not set; \
 					 refusing to verify a signed update"
-				);
+					);
 
-				return Err(AirError::Configuration(
-					"LAND_UPDATE_PUBLIC_KEY is not set; update signature \
+					return Err(AirError::Configuration(
+						"LAND_UPDATE_PUBLIC_KEY is not set; update signature \
 					 cannot be verified"
-						.to_string(),
-				));
-			},
-		};
+							.to_string(),
+					));
+				},
+			};
 
 		let Decode = base64::engine::general_purpose::STANDARD;
 
 		let PublicKey = Decode.decode(EncodedKey.trim()).map_err(|Error| {
 			AirError::Configuration(format!(
 				"Invalid LAND_UPDATE_PUBLIC_KEY (base64): {}",
+
 				Error
 			))
 		})?;
@@ -53,6 +57,7 @@ impl Struct {
 			Decode.decode(signature.trim()).map_err(|Error| {
 				AirError::Validation(format!(
 					"Invalid update signature encoding: {}",
+
 					Error
 				))
 			})?;
@@ -60,6 +65,7 @@ impl Struct {
 		let Contents = tokio::fs::read(file_path).await.map_err(|Error| {
 			AirError::FileSystem(format!(
 				"Cannot read update package for signature verification: {}",
+
 				Error
 			))
 		})?;
@@ -68,12 +74,14 @@ impl Struct {
 
 		ring::signature::UnparsedPublicKey::new(
 			&ring::signature::ED25519,
+
 			&PublicKey,
 		)
 		.verify(&Contents, &SignatureBytes)
 		.map_err(|_| {
 			AirError::Validation(format!(
 				"Update signature did not verify for {:?}",
+
 				file_path
 			))
 		})
@@ -87,11 +95,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

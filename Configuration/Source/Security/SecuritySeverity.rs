@@ -12,6 +12,7 @@
 /// Security severity levels.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Enum {
+
 	/// Routine information.
 	Informational,
 

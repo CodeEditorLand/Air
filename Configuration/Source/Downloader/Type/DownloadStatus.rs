@@ -1,6 +1,7 @@
 /// Live status snapshot for one active download.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Caller-visible download id; serialized as `DownloadID`.
 	#[serde(rename = "DownloadID")]
 	pub DownloadID:String,

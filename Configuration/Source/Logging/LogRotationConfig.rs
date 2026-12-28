@@ -32,6 +32,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{Result, dev_log};

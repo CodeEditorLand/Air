@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replace this manager's update channel and persist it through the live
 	/// configuration so later reads observe the change.
 	pub async fn SetUpdateChannel(&mut self, channel:UpdateChannel) {
@@ -34,11 +35,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

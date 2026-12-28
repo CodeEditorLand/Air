@@ -17,6 +17,7 @@
 //!   length is the client's only hit count.
 
 impl AirClient {
+
 	/// Searches the index for files matching `query`.
 	///
 	/// `max_results` is forwarded to the daemon, where `0` selects
@@ -39,8 +40,11 @@ impl AirClient {
 	) -> Result<Vec<FileResult::Struct>, AirError> {
 		dev_log!(
 			"grpc",
+
 			"[AirClient] Searching for files with query: '{}' in: {}",
+
 			query,
+
 			path
 		);
 
@@ -65,12 +69,15 @@ impl AirClient {
 				if !Response.error.is_empty() {
 					dev_log!(
 						"grpc",
+
 						"error: [AirClient] Search files daemon error: {}",
+
 						Response.error
 					);
 
 					return Err(AirError::Network(format!(
 						"Search files daemon error: {}",
+
 						Response.error
 					)));
 				}
@@ -93,7 +100,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
+
 					"[AirClient] Search completed: {} results",
+
 					Hits.len()
 				);
 
@@ -103,12 +112,15 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
+
 					"error: [AirClient] Search files RPC error: {}",
+
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Search files RPC error: {}",
+
 					Status
 				)))
 			},

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Serialise `config` to pretty JSON.
 	///
 	/// # Errors
