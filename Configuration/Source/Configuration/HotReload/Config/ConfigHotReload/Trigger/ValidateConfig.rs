@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Run every registered validator against `config` in descending
 	/// `priority` order, stopping at the first error and incrementing
 	/// `validation_errors`.
@@ -29,19 +28,14 @@ impl Struct {
 
 					dev_log!(
 						"config",
-
 						"error: [HotReload] Validation failed ({}): {}",
-
 						validator.name(),
-
 						e
 					);
 
 					return Err(AirError::Configuration(format!(
 						"{}: {}",
-
 						validator.name(),
-
 						e
 					)));
 				},
@@ -54,9 +48,7 @@ impl Struct {
 
 		dev_log!(
 			"config",
-
 			"[HotReload] Configuration validation passed ({} validators)",
-
 			validators.len()
 		);
 
@@ -74,13 +66,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -89,7 +79,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

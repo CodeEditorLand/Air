@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the free bytes available on the volume holding `path` through
 	/// `GetDiskFreeSpaceExW`.
 	///
@@ -10,9 +9,7 @@ impl Struct {
 	pub fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Checking disk space at: {}",
-
 			path.display()
 		);
 
@@ -29,11 +26,8 @@ impl Struct {
 		let result = unsafe {
 			GetDiskFreeSpaceExW(
 				windows::core::PCWSTR(path_str.as_ptr()),
-
 				Some(&mut free_bytes_available as *mut u64),
-
 				Some(&mut total_bytes as *mut u64),
-
 				Some(&mut total_free_bytes as *mut u64),
 			)
 		};
@@ -41,20 +35,16 @@ impl Struct {
 		if let Err(error) = result {
 			return Err(AirError::FileSystem(format!(
 				"Failed to get disk space: {}",
-
 				error
 			)));
 		}
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Disk space at {}: {} bytes available, {} bytes \
 			 total",
 			path.display(),
-
 			free_bytes_available,
-
 			total_bytes
 		);
 
@@ -77,9 +67,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

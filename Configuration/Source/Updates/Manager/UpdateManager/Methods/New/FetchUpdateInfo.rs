@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Fetch update information from the configured update server.
 	///
 	/// Queries the server with platform, architecture, version and channel,
@@ -35,7 +34,6 @@ impl Struct {
 
 		let circuit_breaker = crate::Resilience::CircuitBreaker::Struct::new(
 			"updates".to_string(),
-
 			crate::Resilience::CircuitBreakerConfig::Struct::default(),
 		);
 
@@ -51,7 +49,6 @@ impl Struct {
 				if !circuit_breaker.AttemptRecovery().await {
 					dev_log!(
 						"update",
-
 						"warn: [UpdateManager] Circuit breaker is open, \
 						 skipping update check"
 					);
@@ -63,27 +60,20 @@ impl Struct {
 			// Build request URL with all necessary parameters
 			let update_url = format!(
 				"{}/check?version={}&platform={}&arch={}&channel={}",
-
 				config.UpdateServerURL,
-
 				current_version,
-
 				self.platform_config.platform,
-
 				self.platform_config.arch,
-
 				Channel.AsStr()
 			);
 
 			let client = crate::HTTP::SecuredClientWithTimeout::Fn(
 				crate::HTTP::DNSPort::Fn(),
-
 				Duration::from_secs(30),
 			)
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",
-
 					e
 				))
 			})?;
@@ -99,7 +89,6 @@ impl Struct {
 
 							dev_log!(
 								"update",
-
 								"[UpdateManager] Server reports no updates \
 								 available"
 							);
@@ -116,17 +105,14 @@ impl Struct {
 									// Check if update is actually newer
 									if UpdateManager::CompareVersions(
 										current_version,
-
 										&update_info.version,
 									) < 0
 									{
 										dev_log!(
 											"update",
-
 											"[UpdateManager] Update \
 											 available: {} -> {}",
 											current_version,
-
 											update_info.version
 										);
 
@@ -134,7 +120,6 @@ impl Struct {
 									} else {
 										dev_log!(
 											"update",
-
 											"[UpdateManager] Server returned \
 											 same or older version: {}",
 											update_info.version
@@ -149,7 +134,6 @@ impl Struct {
 
 									dev_log!(
 										"update",
-
 										"error: [UpdateManager] Failed to \
 										 parse update info: {}",
 										e
@@ -161,9 +145,7 @@ impl Struct {
 										sleep(Duration::from_millis(
 											Hosted::Backoff::Millis::Fn(
 												attempt.saturating_sub(1),
-
 												retry_policy.InitialIntervalMs,
-
 												u64::MAX,
 											),
 										))
@@ -188,7 +170,6 @@ impl Struct {
 
 							dev_log!(
 								"update",
-
 								"warn: [UpdateManager] Update server returned \
 								 status: {}",
 								status
@@ -200,9 +181,7 @@ impl Struct {
 								sleep(Duration::from_millis(
 									Hosted::Backoff::Millis::Fn(
 										attempt.saturating_sub(1),
-
 										retry_policy.InitialIntervalMs,
-
 										u64::MAX,
 									),
 								))
@@ -212,7 +191,6 @@ impl Struct {
 							} else {
 								return Err(AirError::Network(format!(
 									"Update check failed with status: {}",
-
 									status
 								)));
 							}
@@ -225,9 +203,7 @@ impl Struct {
 
 					dev_log!(
 						"update",
-
 						"warn: [UpdateManager] Failed to check for updates: {}",
-
 						e
 					);
 
@@ -237,9 +213,7 @@ impl Struct {
 						sleep(Duration::from_millis(
 							Hosted::Backoff::Millis::Fn(
 								attempt.saturating_sub(1),
-
 								retry_policy.InitialIntervalMs,
-
 								u64::MAX,
 							),
 						))
@@ -249,7 +223,6 @@ impl Struct {
 					} else {
 						return Err(AirError::Network(format!(
 							"Failed to check for updates: {}",
-
 							e
 						)));
 					}
@@ -266,14 +239,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

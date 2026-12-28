@@ -9,7 +9,6 @@ pub fn Fn(
 
 	file_path:&PathBuf,
 ) -> Vec<SymbolInfo> {
-
 	let mut symbols = Vec::new();
 
 	// Struct
@@ -28,9 +27,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Struct,
@@ -63,9 +60,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Method,
@@ -98,9 +93,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Function,
@@ -133,9 +126,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Module,
@@ -168,9 +159,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Enum,
@@ -203,9 +192,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::Interface,
@@ -239,9 +226,7 @@ pub fn Fn(
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
-
 								file_path.display(),
-
 								name
 							),
 							kind:SymbolKind::TypeParameter,
@@ -275,9 +260,7 @@ pub fn Fn(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
-
 									file_path.display(),
-
 									name
 								),
 								kind:SymbolKind::Constant,
@@ -312,9 +295,7 @@ pub fn Fn(
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
-
 									file_path.display(),
-
 									name
 								),
 								kind:SymbolKind::Variable,

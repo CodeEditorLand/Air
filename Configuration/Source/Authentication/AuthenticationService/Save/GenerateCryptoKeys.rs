@@ -1,8 +1,6 @@
 impl Struct {
-
 	/// Generate cryptographic keys
 	pub(in crate::Authentication::AuthenticationService) fn GenerateCryptoKeys()
-
 	-> Result<CryptoKeys> {
 		// Generate signing key
 		let Rng = ring::rand::SystemRandom::new();
@@ -11,7 +9,6 @@ impl Struct {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate signing key: {}",
-
 					e
 				))
 			})?;
@@ -21,7 +18,6 @@ impl Struct {
 				.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to load signing key: {}",
-
 						e
 					))
 				})?;
@@ -34,14 +30,12 @@ impl Struct {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
-
 					e
 				))
 			})
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
-
 					e
 				))
 			})?;
@@ -53,13 +47,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

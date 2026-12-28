@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Abort and drain all registered background tasks.
 	pub async fn StopAllBackgroundTasks(&self) -> Result<()> {
 		let mut BackgroundTask = self.BackgroundTask.lock().await;
@@ -22,9 +21,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

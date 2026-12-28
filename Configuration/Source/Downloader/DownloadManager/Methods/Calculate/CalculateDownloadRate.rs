@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return `CurrentBytes` divided by whole seconds since `StartedAt`, or
 	/// `0` when the entry has no start time or less than one second has
 	/// passed.
@@ -44,9 +43,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

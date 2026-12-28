@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
 	/// `bytes`.
 	///
@@ -17,7 +16,6 @@ impl Struct {
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client builder: {}",
-
 						e
 					))
 				})?
@@ -26,7 +24,6 @@ impl Struct {
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client for validation: {}",
-
 						e
 					))
 				})?;
@@ -35,7 +32,6 @@ impl Struct {
 			client.head(url).send().await.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to send HEAD request: {}",
-
 					e
 				))
 			})?;
@@ -54,11 +50,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

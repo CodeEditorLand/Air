@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a `Closed` breaker with `name`, `Config` and a broadcast channel
 	/// of capacity 1000 for events.
 	pub fn new(name:String, Config:CircuitBreakerConfig) -> Self {

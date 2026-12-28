@@ -1,6 +1,5 @@
 #[async_trait]
 impl Plugin for Struct {
-
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	/// Return the effective sandbox configuration; `None` means the default

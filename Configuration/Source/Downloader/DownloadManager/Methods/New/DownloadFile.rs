@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when
 	/// non-empty. Delegates to `DownloadFileWithConfig` with the live
 	/// `Downloader.MaxRetries` and `Downloader.DownloadTimeoutSecs`.
@@ -41,9 +40,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

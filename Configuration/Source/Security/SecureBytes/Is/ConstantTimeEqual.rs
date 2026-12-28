@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Compare two buffers in constant time for equal lengths; `false` when
 	/// lengths differ.
 	pub fn ConstantTimeEqual(&self, Other:&Self) -> bool {
@@ -8,9 +7,7 @@ impl Struct {
 }
 
 use serde::{Deserialize, Serialize};
-
 use zeroize::Zeroize;
-
 use subtle::ConstantTimeEq;
 
 use crate::Security::SecureBytes::Struct;

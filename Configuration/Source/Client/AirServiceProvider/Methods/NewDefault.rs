@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Connects using [`DefaultAirServerAddress`].
 	///
 	/// # Errors

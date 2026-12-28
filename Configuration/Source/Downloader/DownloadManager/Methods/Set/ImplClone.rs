@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	fn clone(&self) -> Self {
 		Self {
 			ActiveDownloads:self.ActiveDownloads.clone(),
@@ -40,9 +39,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

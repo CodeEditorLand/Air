@@ -15,7 +15,6 @@
 //!   process.
 
 impl AirServiceProvider {
-
 	/// Sets memory / CPU / disk caps on the daemon.
 	///
 	/// - `memory_limit_mb` - memory budget in MB
@@ -39,20 +38,15 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] SetResourceLimits (request_id: {})",
-
 			RequestID
 		);
 
 		self.client
 			.SetResourceLimits(
 				RequestID,
-
 				memory_limit_mb,
-
 				cpu_limit_percent,
-
 				disk_limit_mb,
 			)
 			.await

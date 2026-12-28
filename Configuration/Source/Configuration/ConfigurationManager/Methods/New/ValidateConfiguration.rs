@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate every section of `config`: schema version, profile, gRPC,
 	/// authentication, updates, downloader, indexing, logging and performance.
 	///

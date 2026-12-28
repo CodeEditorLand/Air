@@ -76,7 +76,6 @@ pub mod Update;
 /// Application state structure
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Live configuration; `UpdateConfiguration` replaces the stored value.
 	pub Configuration:Arc<RwLock<AirConfig>>,
 
@@ -125,9 +124,7 @@ pub struct Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

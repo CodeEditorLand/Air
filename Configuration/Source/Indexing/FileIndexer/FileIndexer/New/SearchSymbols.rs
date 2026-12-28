@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return at most `max_results` symbols whose name contains `query`
 	/// case-insensitively, for go-to-symbol.
 	///

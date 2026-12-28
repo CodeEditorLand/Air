@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Run the hard-coded recovery function for `ServiceName` under
 	/// `RecoveryTimeoutSec`, logging success, failure or timeout.
 	///
@@ -11,9 +10,7 @@ impl Struct {
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Performing recovery action for {}",
-
 			ServiceName
 		);
 
@@ -31,7 +28,6 @@ impl Struct {
 				_ => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [HealthCheck] No specific recovery action for \
 						 {}",
 						ServiceName
@@ -46,7 +42,6 @@ impl Struct {
 			Ok(Ok(())) => {
 				dev_log!(
 					"lifecycle",
-
 					"[HealthCheck] Recovery action completed successfully for \
 					 {}",
 					ServiceName
@@ -56,11 +51,8 @@ impl Struct {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Recovery action failed for {}: {:?}",
-
 					ServiceName,
-
 					e
 				);
 			},
@@ -68,9 +60,7 @@ impl Struct {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Recovery action timed out for {}",
-
 					ServiceName
 				);
 			},
@@ -81,7 +71,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

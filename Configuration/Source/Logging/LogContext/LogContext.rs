@@ -14,7 +14,6 @@ pub mod WithMetadataMap;
 /// optional user, session and metadata fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Request correlation id (serde key `RequestID`).
 	#[serde(rename = "RequestID")]
 	pub RequestID:String,

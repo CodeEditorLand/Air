@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check whether `pid` names a live process whose command line contains
 	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.
 	///
@@ -26,9 +25,7 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"daemon",
-
 						"error: [Daemon] Failed to check process status: {}",
-
 						e
 					);
 
@@ -47,7 +44,6 @@ impl Struct {
 				.arg("/FO")
 				.arg("CSV")
 				.output()
-
 			{
 				Ok(output) => {
 					if output.status.success() {
@@ -55,7 +51,6 @@ impl Struct {
 
 						stdout.lines().any(|line| {
 							line.contains(&pid.to_string())
-
 								&& (line.contains("Air")
 									|| line.contains("daemon"))
 						})
@@ -67,9 +62,7 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"daemon",
-
 						"error: [Daemon] Failed to check process status: {}",
-
 						e
 					);
 

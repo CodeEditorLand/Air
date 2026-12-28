@@ -100,11 +100,8 @@ mod Test {
 		) -> crate::Result<PluginMessage> {
 			Ok(PluginMessage::new(
 				self.metadata.id.clone(),
-
 				message.from.clone(),
-
 				"reply".to_string(),
-
 				message.data.clone(),
 			))
 		}
@@ -204,7 +201,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Running
 		);
 
@@ -212,7 +208,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Loaded
 		);
 	}
@@ -239,11 +234,8 @@ mod Test {
 		assert!(
 			PluginMessage::new(
 				"sender".to_string(),
-
 				"receiver".to_string(),
-
 				"action".to_string(),
-
 				serde_json::json!({}),
 			)
 			.validate()
@@ -322,7 +314,6 @@ mod Test {
 		manager
 			.register(peer(
 				"sender",
-
 				vec![PluginPermission::InterPlugin {
 					plugins:vec!["receiver".to_string()],
 
@@ -335,7 +326,6 @@ mod Test {
 		manager
 			.register(peer(
 				"stranger",
-
 				vec![PluginPermission::Custom("telemetry".to_string())],
 			))
 			.await
@@ -344,7 +334,6 @@ mod Test {
 		manager
 			.register(peer(
 				"wild",
-
 				vec![PluginPermission::InterPlugin {
 					plugins:vec!["*".to_string()],
 
@@ -360,11 +349,8 @@ mod Test {
 
 		let allowed = PluginMessage::new(
 			"sender".to_string(),
-
 			"receiver".to_string(),
-
 			"ping".to_string(),
-
 			serde_json::json!({"n":1}),
 		);
 
@@ -386,11 +372,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"sender".to_string(),
-
 					"receiver".to_string(),
-
 					"pong".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -401,11 +384,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"sender".to_string(),
-
 					"sender".to_string(),
-
 					"ping".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -416,11 +396,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"stranger".to_string(),
-
 					"receiver".to_string(),
-
 					"ping".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -431,11 +408,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"wild".to_string(),
-
 					"receiver".to_string(),
-
 					"anything".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -464,7 +438,6 @@ mod Test {
 
 				paths:vec!["/tmp/work".to_string()],
 			},
-
 			PluginPermission::Filesystem {
 				read:true,
 
@@ -472,7 +445,6 @@ mod Test {
 
 				paths:vec![],
 			},
-
 			PluginPermission::Filesystem {
 				read:true,
 
@@ -480,7 +452,6 @@ mod Test {
 
 				paths:vec!["../escape".to_string()],
 			},
-
 			PluginPermission::Network {
 				outbound:false,
 
@@ -488,7 +459,6 @@ mod Test {
 
 				hosts:vec!["example.com".to_string()],
 			},
-
 			PluginPermission::Network {
 				outbound:true,
 
@@ -496,7 +466,6 @@ mod Test {
 
 				hosts:vec![],
 			},
-
 			PluginPermission::Network {
 				outbound:true,
 
@@ -504,28 +473,23 @@ mod Test {
 
 				hosts:vec!["bad host".to_string()],
 			},
-
 			PluginPermission::System { cpu:false, memory:false },
-
 			PluginPermission::InterPlugin {
 				plugins:vec![],
 
 				actions:vec!["ping".to_string()],
 			},
-
 			PluginPermission::InterPlugin {
 				plugins:vec!["receiver".to_string()],
 
 				actions:vec![String::new()],
 			},
-
 			PluginPermission::Custom("   ".to_string()),
 		];
 
 		for bad in invalid {
 			assert!(
 				manager.register(peer("bad", vec![bad.clone()])).await.is_err(),
-
 				"expected {bad:?} to be refused"
 			);
 		}
@@ -536,7 +500,6 @@ mod Test {
 			manager
 				.register(peer(
 					"good",
-
 					vec![
 						PluginPermission::Filesystem {
 							read:true,
@@ -545,7 +508,6 @@ mod Test {
 
 							paths:vec!["/tmp/work".to_string()],
 						},
-
 						PluginPermission::Network {
 							outbound:true,
 
@@ -553,15 +515,12 @@ mod Test {
 
 							hosts:vec!["api.example.com".to_string()],
 						},
-
 						PluginPermission::System { cpu:true, memory:false },
-
 						PluginPermission::InterPlugin {
 							plugins:vec!["receiver".to_string()],
 
 							actions:vec!["ping".to_string()],
 						},
-
 						PluginPermission::Custom("telemetry".to_string()),
 					]
 				))
@@ -614,7 +573,6 @@ mod Test {
 
 		assert!(matches!(
 			manager.ValidatePlugin(&invalid),
-
 			PluginValidationResult::Invalid(_)
 		));
 
@@ -628,7 +586,6 @@ mod Test {
 
 				..invalid
 			}),
-
 			PluginValidationResult::Valid
 		));
 	}
@@ -651,34 +608,27 @@ mod Test {
 
 		let invalid = vec![
 			PluginSandboxConfig { MaxMemoryMb:Some(0), ..Default::default() },
-
 			PluginSandboxConfig {
 				MaxCPUPercent:Some(0.0),
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
 				MaxCPUPercent:Some(100.1),
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
 				MaxCPUPercent:Some(f64::NAN),
 				..Default::default()
 			},
-
 			PluginSandboxConfig { TimeoutSecs:Some(0), ..Default::default() },
-
 			PluginSandboxConfig {
 				AllowedPaths:vec![String::new()],
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
 				AllowedPaths:vec!["/tmp/../etc".to_string()],
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
 				AllowedPaths:vec!["/tmp/work".to_string()],
 				..Default::default()
@@ -688,7 +638,6 @@ mod Test {
 		for bad in invalid {
 			assert!(
 				registry.CreateSandbox("bad".to_string(), bad).await.is_err(),
-
 				"expected malformed sandbox config to be refused"
 			);
 		}
@@ -718,9 +667,7 @@ mod Test {
 			manager
 				.register(peer_with_sandbox(
 					"tiny",
-
 					vec![],
-
 					Some(PluginSandboxConfig {
 						MaxMemoryMb:Some(0),
 						..Default::default()
@@ -904,7 +851,6 @@ mod Test {
 
 		assert_eq!(
 			Policy::Timeout::Fn(Some(30)),
-
 			Some(std::time::Duration::from_secs(30))
 		);
 
@@ -927,7 +873,6 @@ mod Test {
 
 		assert_eq!(
 			limits.LimitFlags,
-
 			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
 				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
 				| WindowsLimits::JOB_OBJECT_LIMIT_PROCESS_MEMORY
@@ -938,7 +883,6 @@ mod Test {
 			limits.LimitFlags
 				& (WindowsLimits::JOB_OBJECT_LIMIT_BREAKAWAY_OK
 					| WindowsLimits::JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK),
-
 			0
 		);
 
@@ -964,7 +908,6 @@ mod Test {
 
 		assert_eq!(
 			limits.LimitFlags,
-
 			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
 				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
 		);
@@ -982,7 +925,6 @@ mod Test {
 				enabled:false,
 				..Default::default()
 			}),
-
 			None
 		);
 	}
@@ -1023,7 +965,6 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
 					NetworkAllowed:true,
 					..Default::default()
@@ -1072,7 +1013,6 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
 					FilesystemAllowed:true,
 
@@ -1089,7 +1029,6 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
 					FilesystemAllowed:true,
 
@@ -1104,7 +1043,6 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig { enabled:false, ..Default::default() }
 			)
 			.unwrap()

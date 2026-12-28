@@ -12,7 +12,6 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
-
 	let start_time = Instant::now();
 
 	let mut updated_count = 0u32;
@@ -38,11 +37,8 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [UpdateIndex] Failed to update file {}: {}",
-
 					file_path.display(),
-
 					e
 				);
 
@@ -66,7 +62,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

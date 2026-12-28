@@ -25,7 +25,6 @@ pub mod Validate;
 /// Inter-plugin message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Message id; generated as a UUID v4 by `new`.
 	pub id:String,
 
@@ -46,7 +45,6 @@ pub struct Struct {
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Result;

@@ -1,10 +1,8 @@
 impl Struct {
-
 	/// Build the error for a key the section does not define.
 	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
 		AirError::Configuration(format!(
 			"Unknown configuration key '{}' for section '{}'",
-
 			Key, Section
 		))
 	}
@@ -13,9 +11,7 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

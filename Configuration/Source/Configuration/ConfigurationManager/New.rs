@@ -4,7 +4,6 @@
 ///
 /// Propagates `Struct::New`'s `Result`; never `Err` today.
 pub fn Fn(ConfigPath:Option<String>) -> Result<Struct> {
-
 	Struct::New(ConfigPath)
 }
 

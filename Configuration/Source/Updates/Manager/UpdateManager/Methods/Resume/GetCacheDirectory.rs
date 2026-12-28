@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the cache directory path.
 	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }
 }
@@ -11,14 +10,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

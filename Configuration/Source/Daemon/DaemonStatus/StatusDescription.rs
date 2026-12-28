@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Describe the state as running with its PID, a stale PID file, or not
 	/// running.
 	pub fn StatusDescription(&self) -> String {

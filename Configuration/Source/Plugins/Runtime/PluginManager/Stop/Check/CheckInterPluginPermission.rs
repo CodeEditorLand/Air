@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return whether `sender` may send `message` to `target`.
 	///
 	/// The sender's declared permissions are read from the plugin registry
@@ -19,7 +18,6 @@ impl Struct {
 		let Some(plugin) = self
 			.plugins
 			.read(&sender.id, |_, registry| registry.plugin.clone())
-
 		else {
 			return false;
 		};
@@ -28,7 +26,6 @@ impl Struct {
 			match permission {
 				PluginPermission::InterPlugin { plugins, actions } => {
 					plugins.iter().any(|each| each == "*" || each == &target.id)
-
 						&& actions
 							.iter()
 							.any(|each| each == "*" || each == &message.action)
@@ -43,11 +40,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

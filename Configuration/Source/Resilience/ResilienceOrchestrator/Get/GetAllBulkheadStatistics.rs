@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return statistics for every registered bulkhead.
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {
 		let Bulkheads:Vec<Arc<BulkheadExecutor>> = self

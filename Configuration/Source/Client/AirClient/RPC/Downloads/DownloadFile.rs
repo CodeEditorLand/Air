@@ -15,7 +15,6 @@
 //!   the RPC completes, and `DownloadStream` is the incremental alternative.
 
 impl AirClient {
-
 	/// Downloads a file.
 	///
 	/// # Arguments
@@ -71,9 +70,7 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
-
 						"[AirClient] File downloaded successfully to: {}",
-
 						Response.file_path
 					);
 
@@ -85,9 +82,7 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] File download failed: {}",
-
 						Response.error
 					);
 
@@ -98,15 +93,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download file RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download file RPC error: {}",
-
 					Status
 				)))
 			},

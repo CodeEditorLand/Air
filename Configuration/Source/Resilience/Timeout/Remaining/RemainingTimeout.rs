@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Minimum of `operation_timeout` and remaining deadline time.
 	pub fn RemainingTimeout(&self) -> Duration {
 		match self.remaining() {

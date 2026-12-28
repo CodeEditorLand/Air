@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Log a critical warning when `status` is `Unhealthy`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleCriticalAlerts(
 		&self,
@@ -14,7 +13,6 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
 			 immediate attention required",
 			ServiceName
@@ -41,11 +39,8 @@ impl Struct {
 
 			dev_log!(
 				"lifecycle",
-
 				"[HealthCheck] Firing recovery action '{}' for {}",
-
 				Name,
-
 				ServiceName
 			);
 
@@ -57,7 +52,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update the tracked entry for `DownloadID`: set `status`, `progress`
 	/// when given and `error`, and stamp `CompletedAt` for `Completed` or
 	/// `Failed`. An unknown id is ignored.
@@ -53,9 +52,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refuse when `VersionSatisfies(AirVersion, MinAirVersion)` is false, or
 	/// when `MaxAirVersion` is set and does not satisfy `AirVersion`.
 	///
@@ -13,10 +12,8 @@ impl Struct {
 	) -> Result<()> {
 		A!(Guard(
 			self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion),
-
 			AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
-
 				metadata.MinAirVersion, self.AirVersion
 			))
 		));
@@ -25,7 +22,6 @@ impl Struct {
 			Some(max_version) => {
 				A!(Guard(
 					self.VersionSatisfies(max_version, &self.AirVersion),
-
 					AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
 						 supported: {}",
@@ -44,11 +40,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

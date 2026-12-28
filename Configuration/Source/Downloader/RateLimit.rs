@@ -32,7 +32,6 @@ pub mod Consume;
 /// to share across concurrent download tasks.
 #[derive(Debug)]
 pub struct Struct {
-
 	/// Available tokens (bytes).
 	tokens:f64,
 

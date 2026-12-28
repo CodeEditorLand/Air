@@ -2,7 +2,6 @@
 pub fn Fn(
 	symbols:&[SymbolInfo],
 ) -> std::collections::HashMap<SymbolKind, Vec<&SymbolInfo>> {
-
 	let mut grouped = std::collections::HashMap::new();
 
 	for symbol in symbols {

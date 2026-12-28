@@ -1,6 +1,5 @@
 /// Take and drop the stored file watcher, if one is running.
 pub async fn Fn(context:&BackgroundIndexerContext) {
-
 	match context.file_watcher.lock().await.take() {
 		Some(watcher) => {
 			drop(watcher);

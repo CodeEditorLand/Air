@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refill, then take up to `bytes` tokens immediately and return how many
 	/// were taken. Never blocks; the caller decides what to do with the
 	/// remaining deficit.

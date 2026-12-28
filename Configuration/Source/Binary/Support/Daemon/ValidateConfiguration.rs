@@ -14,7 +14,6 @@ pub(crate) fn Fn(
 
 	bind_override:Option<&str>,
 ) -> Result<(), String> {
-
 	let BindAddress = match bind_override {
 		Some(Address) => Address.trim(),
 
@@ -31,11 +30,9 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Config] Configuration passed basic validation; gRPC bind address \
 		 {} resolves to {}",
 		BindAddress,
-
 		Resolved
 	);
 

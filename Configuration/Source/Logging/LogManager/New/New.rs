@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
 	/// # Errors

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Checks that the rollback marker exists and is marked available, then
 	/// removes it; no binaries or configuration are restored.
 	///
@@ -21,19 +20,15 @@ impl Struct {
 
 		A!(Guard(
 			backup_file.exists(),
-
 			AirError::FileSystem(format!(
 				"Rollback backup not found for version {}",
-
 				version
 			))
 		));
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Starting rollback for version {}",
-
 			version
 		);
 
@@ -63,7 +58,6 @@ impl Struct {
 
 		A!(Guard(
 			rollback_available,
-
 			AirError::Validation(
 				"Rollback not available for this version".to_string()
 			)
@@ -74,11 +68,9 @@ impl Struct {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Rollback completed for version {} (backup \
 			 timestamp: {:?})",
 			version,
-
 			timestamp
 		);
 
@@ -87,7 +79,6 @@ impl Struct {
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Failed to cleanup backup \
 					 marker after rollback: {}",
 					e
@@ -104,11 +95,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

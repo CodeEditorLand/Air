@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Spawn `BackgroundTaskLoop` and return its handle.
 	///
 	/// # Errors
@@ -33,9 +32,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

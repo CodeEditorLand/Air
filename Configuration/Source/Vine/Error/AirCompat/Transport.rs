@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds [`VineError::RPCError`] tagged with a `transport:` prefix.
 	/// Use [`VineError::TonicTransportError`] directly when constructing
 	/// from a `tonic::transport::Error` source.

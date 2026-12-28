@@ -15,7 +15,6 @@
 //!   bound of 10.
 
 impl AirServiceProvider {
-
 	/// Indexes files under `path`. `patterns` includes globs to match;
 	/// `exclude_patterns` filters out matching file names or directory
 	/// subtrees. `max_depth` bounds recursion below `path`; `0` keeps the
@@ -39,11 +38,8 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] IndexFiles (request_id: {}, path: {})",
-
 			RequestID,
-
 			path
 		);
 

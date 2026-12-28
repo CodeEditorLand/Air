@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs`
 	/// are all greater than zero.
 	///

@@ -1,7 +1,6 @@
 /// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Enable indexing service.
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default4::DefaultIndexingEnabled::Fn"

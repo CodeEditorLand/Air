@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Store `action` in the recovery-action map under `action.Name`. The
 	/// recovery path does not read this map.
 	///
@@ -20,7 +19,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

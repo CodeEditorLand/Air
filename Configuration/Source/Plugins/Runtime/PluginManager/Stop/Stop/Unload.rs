@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Stop the plugin, remove it from the registry, then await `OnUnload`
 	/// under `OperationTimeout`; the entry stays removed even when the hook
 	/// fails or times out.
@@ -27,9 +26,7 @@ impl Struct {
 			Ok(Ok(())) => {
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin unloaded: {}",
-
 					plugin_id
 				);
 
@@ -40,11 +37,8 @@ impl Struct {
 				// Plugin is removed from registry even if unload fails
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin unload error: {}: {}",
-
 					plugin_id,
-
 					e
 				);
 
@@ -55,15 +49,12 @@ impl Struct {
 				// Plugin is removed from registry even if timeout occurs
 				dev_log!(
 					"extensions",
-
 					"warn: [PluginManager] Plugin unload timeout: {}",
-
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} unload timeout",
-
 					plugin_id
 				)))
 			},
@@ -74,11 +65,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

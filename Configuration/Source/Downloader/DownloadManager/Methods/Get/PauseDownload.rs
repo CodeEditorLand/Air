@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
 	/// resumed or cancelled.
 	///
@@ -9,20 +8,15 @@ impl Struct {
 	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
 		self.UpdateDownloadStatus(
 			DownloadID,
-
 			DownloadState::Paused,
-
 			None,
-
 			None,
 		)
 		.await?;
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Download paused [ID: {}]",
-
 			DownloadID
 		);
 
@@ -41,9 +35,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

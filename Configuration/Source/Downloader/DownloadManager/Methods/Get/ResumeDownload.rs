@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Set a `Paused` download to `Resuming` and then `Downloading`.
 	///
 	/// # Errors
@@ -12,11 +11,8 @@ impl Struct {
 				if status.status == DownloadState::Paused {
 					self.UpdateDownloadStatus(
 						DownloadID,
-
 						DownloadState::Resuming,
-
 						None,
-
 						None,
 					)
 					.await?;
@@ -24,20 +20,15 @@ impl Struct {
 					// The download loop handles the actual resume
 					self.UpdateDownloadStatus(
 						DownloadID,
-
 						DownloadState::Downloading,
-
 						None,
-
 						None,
 					)
 					.await?;
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Download resumed [ID: {}]",
-
 						DownloadID
 					);
 				} else {
@@ -69,9 +60,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

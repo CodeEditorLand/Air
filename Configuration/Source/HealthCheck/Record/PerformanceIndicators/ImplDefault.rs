@@ -1,5 +1,4 @@
 impl Default for Struct {
-
 	fn default() -> Self {
 		Self {
 			BottleneckService:None,

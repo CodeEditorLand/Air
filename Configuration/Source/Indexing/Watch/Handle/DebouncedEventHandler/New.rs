@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create an empty handler over the shared bounded debounce coalescer.
 	pub fn new() -> Self {
 		Self {
@@ -7,7 +6,6 @@ impl Struct {
 				Hosted::Debounce::Coalescer::New(
 					Hosted::Debounce::Options::New(
 						super::Debounce_Cutoff,
-
 						super::Max_Pending,
 					),
 				),

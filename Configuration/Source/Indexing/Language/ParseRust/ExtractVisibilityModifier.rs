@@ -1,7 +1,6 @@
 /// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
 /// `pub(in <path>)`) when the line starts with one.
 pub fn Fn(line:&str) -> Option<&str> {
-
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("pub ") {

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return history records newest first, filtered to `service_name` when
 	/// given and truncated to `limit` when given.
 	pub async fn GetHealthHistory(
@@ -42,7 +41,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

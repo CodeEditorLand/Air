@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Creates a new instance of the Air gRPC service with an empty connection
 	/// map.
 	pub fn new(
@@ -34,11 +33,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

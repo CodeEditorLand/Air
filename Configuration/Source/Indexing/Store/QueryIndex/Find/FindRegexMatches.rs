@@ -1,6 +1,5 @@
 /// Find regex matches in content
 pub fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
-
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Kills and reaps the running child, if any.
 	///
 	/// When a sandbox guard is live it is terminated first, so the whole
@@ -23,7 +22,6 @@ impl Struct {
 				if !Sandboxed {
 					return Err(AirError::Plugin(format!(
 						"plugin '{}' main process could not be stopped: {Error}",
-
 						self.metadata.id
 					)));
 				}

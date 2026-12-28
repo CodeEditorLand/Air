@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Calculate the lowercase SHA-256 hex digest of a file.
 	///
 	/// # Errors

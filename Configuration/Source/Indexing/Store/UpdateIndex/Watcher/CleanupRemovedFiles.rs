@@ -6,7 +6,6 @@
 /// Propagates `RemoveFileFromIndex` and `UpdateIndexMetadata`, neither of
 /// which fails.
 pub async fn Fn(index:&mut FileIndex) -> Result<u32> {
-
 	let mut paths_to_remove = Vec::new();
 
 	let all_paths:Vec<_> = index.files.keys().cloned().collect();
@@ -42,9 +41,7 @@ pub async fn Fn(index:&mut FileIndex) -> Result<u32> {
 
 	dev_log!(
 		"indexing",
-
 		"[UpdateIndex] Cleaned up {} removed files",
-
 		paths_to_remove.len()
 	);
 
@@ -54,7 +51,6 @@ pub async fn Fn(index:&mut FileIndex) -> Result<u32> {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

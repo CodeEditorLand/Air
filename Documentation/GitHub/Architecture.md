@@ -34,26 +34,26 @@ compiles it into Cargo's OUT_DIR as air.rs.
 
 ## Overview 📋
 
-| Attribute    | Value                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Language     | `Rust` (edition 2024)                                                                                                 |
-| Crate type   | Library (`LibraryAir`) plus binary ([`Air`][Air] 🪁)                                                                   |
-| IPC          | `gRPC` (`tonic` via [`Vine`][Vine] 🌿) on `[::1]:50053` by default                                                     |
+| Attribute    | Value                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                                                                |
+| Crate type   | Library (`LibraryAir`) plus binary ([`Air`][Air] 🪁)                                                                 |
+| IPC          | `gRPC` (`tonic` via [`Vine`][Vine] 🌿) on `[::1]:50053` by default                                                   |
 | Dependencies | `tokio`, `tonic`, `prost`, `reqwest`, `ring`, [`Common`][Common] 🧑🏻‍🏭, [`Vine`][Vine] 🌿, [`Mist`][Mist] 🌫️ (optional) |
-| Managed by   | [`Mountain`][Mountain] ⛰️ `AirStart` when `AirIntegration` is compiled and `Spawn` is enabled                         |
+| Managed by   | [`Mountain`][Mountain] ⛰️ `AirStart` when `AirIntegration` is compiled and `Spawn` is enabled                        |
 
 Two facts decide how the rest of this document is organised. [`Air`][Air] 🪁 is
 a library plus a thin binary, and every subsystem is a directory of
 single-purpose files rather than one large module.
 
-| Property         | Value                                                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                                             |
+| Property         | Value                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                                              |
 | Binary target    | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                                            |
-| Default features | none; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                                                                 |
+| Default features | none; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                                                                  |
 | Client role      | [Air][Air] 🪁 ships its own `gRPC` client (`Configuration/Source/Client/`) for CLI commands, scripts and tests; it does not call [`Mountain`][Mountain] ⛰️ over `gRPC` |
 | Server role      | [Air][Air] 🪁 hosts `AirService` (17 RPCs) on the configured bind address, default `[::1]:50053`                                                                       |
-| Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                                               |
+| Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                                                |
 
 ---
 
@@ -155,7 +155,7 @@ library owns the subsystems, and the server owns the request path.
 | Library   | `Configuration/Source/Library.rs`        | Declares every subsystem module plus `Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`, `AirError` and `Utility` |
 | Transport | `Configuration/Source/Vine/`             | Hosts `AirService` and maps protobuf requests into subsystem calls                                                                     |
 | State     | `Configuration/Source/ApplicationState/` | The shared handle every service reads and writes                                                                                       |
-| Client    | `Configuration/Source/Client/`           | [Air][Air] 🪁's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                    |
+| Client    | `Configuration/Source/Client/`           | [Air][Air] 🪁's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                   |
 | Build     | `Configuration/Build.rs`                 | Compiles `Proto/Air.proto` and bakes the package version                                                                               |
 | Assembly  | `Configuration/Source/Assembly.rs`       | `Compositional::Element_Assembly!` declaration                                                                                         |
 | Boundary  | `Configuration/Source/Boundary.rs`       | Product-plane boundary gate delegated to `Common::Boundary`                                                                            |
@@ -442,7 +442,7 @@ live under `Configuration/Source/Downloader/DownloadManager/Methods/`.
 | Feature     | Implementation                                                                                                                                                                                   |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Resume      | `Range` headers for partial downloads; `DownloadSession` and temp-file handling; `ResumeDownload` by download id                                                                                 |
-| Retry       | `DownloadWithRetry` exponential backoff with `Downloader.MaxRetries` (default 3) and a circuit breaker; the [`Vine`][Vine] 🌿 handler's `DownloadFileWithRetry` backs off `2^retry` seconds       |
+| Retry       | `DownloadWithRetry` exponential backoff with `Downloader.MaxRetries` (default 3) and a circuit breaker; the [`Vine`][Vine] 🌿 handler's `DownloadFileWithRetry` backs off `2^retry` seconds      |
 | Progress    | Stored on `DownloadStatus`; `DownloadStream` streams `DownloadStreamResponse` chunks (8 MiB) with `downloaded`, `total_size`, `completed` and `error`; the manager invokes no progress callbacks |
 | Bandwidth   | `RateLimit` token bucket, default 100 MB/s; `SetBandwidthLimit` clamps to `[1, 1000]` MB/s                                                                                                       |
 | Concurrent  | Priority queue (`QueueDownload`), concurrency limiter default 5 permits; `SetMaxConcurrentDownloads` clamps to `[1, 20]`                                                                         |
@@ -1101,19 +1101,19 @@ a Draft-07 subset covering `type`, `enum`, `pattern`, `minimum`, `maximum`,
 
 The daemon reads these environment variables:
 
-| Variable                                                                             | Read by                                                                                   |
-| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `AIR_GRPC_BIND_ADDRESS`, `AIR_GRPC_MAX_CONNECTIONS`, `AIR_GRPC_REQUEST_TIMEOUT_SECS` | `Configuration/Source/Configuration/ConfigurationManager` environment overrides           |
-| `AIR_AUTH_ENABLED`, `AIR_AUTH_CREDENTIALS_PATH`, `AIR_AUTH_TOKEN_EXPIRATION_HOURS`   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides           |
-| `AIR_UPDATE_ENABLED`, `AIR_UPDATE_AUTO_DOWNLOAD`, `AIR_UPDATE_AUTO_INSTALL`          | `Configuration/Source/Configuration/ConfigurationManager` environment overrides           |
-| `AIR_LOGGING_LEVEL`, `AIR_LOGGING_CONSOLE_ENABLED`                                   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides           |
-| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`                                        | `Configuration/Source/Binary/Support/Logging/ResolveLoggingSettings.rs`                   |
-| `AIR_DAEMON_ADDRESS`                                                                 | `Configuration/Source/Binary/Support/Address/ResolveDaemonAddress.rs`                     |
-| `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                     |
-| `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                          |
-| `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`    |
+| Variable                                                                             | Read by                                                                                     |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `AIR_GRPC_BIND_ADDRESS`, `AIR_GRPC_MAX_CONNECTIONS`, `AIR_GRPC_REQUEST_TIMEOUT_SECS` | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
+| `AIR_AUTH_ENABLED`, `AIR_AUTH_CREDENTIALS_PATH`, `AIR_AUTH_TOKEN_EXPIRATION_HOURS`   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
+| `AIR_UPDATE_ENABLED`, `AIR_UPDATE_AUTO_DOWNLOAD`, `AIR_UPDATE_AUTO_INSTALL`          | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
+| `AIR_LOGGING_LEVEL`, `AIR_LOGGING_CONSOLE_ENABLED`                                   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
+| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`                                        | `Configuration/Source/Binary/Support/Logging/ResolveLoggingSettings.rs`                     |
+| `AIR_DAEMON_ADDRESS`                                                                 | `Configuration/Source/Binary/Support/Address/ResolveDaemonAddress.rs`                       |
+| `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                       |
+| `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                            |
+| `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`      |
 | `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁 |
-| `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature            |
+| `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature              |
 
 > [!WARNING]
 >
@@ -1180,7 +1180,7 @@ in place through their background task or index recovery.
 
 ## Shim Compatibility 🛡️
 
-| 🟠 Low-Level Shim                               | 🔵 Coverage Shim                    |
+| 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
 | ---------------------------------------------- | ---------------------------------- |
 | Tier: `TierShim=Own\|Preempt`                  | Tier: `TierShim=Proxy\|Replace`    |
 | Engine prototype hooks                         | Service routing + audit            |

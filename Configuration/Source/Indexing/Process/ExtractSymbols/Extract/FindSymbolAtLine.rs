@@ -1,6 +1,5 @@
 /// Return the first symbol on `line`, if any.
 pub fn Fn(symbols:&[SymbolInfo], line:u32) -> Option<&SymbolInfo> {
-
 	symbols.iter().find(|s| s.line == line)
 }
 

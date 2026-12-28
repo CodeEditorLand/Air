@@ -12,7 +12,6 @@
 //!   `open_file_handles` are always `0`.
 
 impl AirServiceProvider {
-
 	/// Returns the daemon's current resource-usage snapshot.
 	///
 	/// # Errors
@@ -25,9 +24,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetResourceUsage (request_id: {})",
-
 			RequestID
 		);
 

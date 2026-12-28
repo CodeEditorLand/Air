@@ -1,7 +1,6 @@
 /// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// File containing the symbol.
 	pub file_path:PathBuf,
 

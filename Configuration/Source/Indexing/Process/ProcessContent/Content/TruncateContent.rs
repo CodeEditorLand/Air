@@ -1,6 +1,5 @@
 /// Keep the first `max_chars` Unicode scalar values of `content`.
 pub fn Fn(content:&str, max_chars:usize) -> String {
-
 	{
 		let Eliminated:Vec<char> = content.chars().take(max_chars).collect();
 

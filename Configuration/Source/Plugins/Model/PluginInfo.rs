@@ -14,7 +14,6 @@
 /// Plugin information for listing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Plugin id.
 	pub id:String,
 

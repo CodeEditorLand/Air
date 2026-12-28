@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate `plugin_id` and `config`, then store `config` under
 	/// `plugin_id`, replacing any existing config.
 	///

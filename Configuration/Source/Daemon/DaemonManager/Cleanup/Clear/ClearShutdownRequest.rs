@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Clear the shutdown-requested flag.
 	///
 	/// # Errors

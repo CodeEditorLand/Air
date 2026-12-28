@@ -1,6 +1,5 @@
 /// Clear the current thread's log context.
 pub fn Fn() {
-
 	Current.with(|Context| {
 		*Context.borrow_mut() = None;
 	});

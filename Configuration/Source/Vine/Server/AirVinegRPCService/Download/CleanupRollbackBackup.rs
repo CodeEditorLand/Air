@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Removes the `backup-<version>.marker` file when it exists.
 	///
 	/// # Errors
@@ -23,7 +22,6 @@ impl Struct {
 				Err(e) => {
 					return Err(AirError::FileSystem(format!(
 						"Failed to cleanup rollback backup: {}",
-
 						e
 					)));
 				},
@@ -33,7 +31,6 @@ impl Struct {
 
 			dev_log!(
 				"grpc",
-
 				"[AirVinegRPCService] Rollback backup cleaned up for version \
 				 {}",
 				version
@@ -47,11 +44,8 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

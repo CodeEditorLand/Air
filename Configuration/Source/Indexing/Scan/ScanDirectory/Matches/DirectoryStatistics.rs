@@ -1,7 +1,6 @@
 /// Counts from one directory walk.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Number of regular files encountered.
 	pub file_count:u64,
 
@@ -25,7 +24,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{

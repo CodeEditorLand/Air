@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Fold one finished download into the statistics: on success add bytes
 	/// and time, recompute `AverageDownloadRate` and raise
 	/// `PeakDownloadRate` when the rate is higher; on failure count a failed
@@ -58,9 +57,7 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

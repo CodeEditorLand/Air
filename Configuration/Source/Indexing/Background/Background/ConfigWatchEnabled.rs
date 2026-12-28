@@ -1,6 +1,5 @@
 /// Return `Indexing.Enabled` from the application configuration.
 pub fn Fn(context:&BackgroundIndexerContext) -> bool {
-
 	context
 		.app_state
 		.Configuration

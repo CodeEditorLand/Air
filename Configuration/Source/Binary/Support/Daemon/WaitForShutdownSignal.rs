@@ -11,7 +11,6 @@
 /// - Add Windows-specific signal handling beyond Ctrl+C
 /// - Implement graceful timeout with pending operation completion
 pub(crate) async fn Fn() {
-
 	dev_log!("lifecycle", "[Shutdown] Waiting for termination signal...");
 
 	let ctrl_c = async {
@@ -23,9 +22,7 @@ pub(crate) async fn Fn() {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Shutdown] Failed to install Ctrl+C handler: {}",
-
 					e
 				)
 			},
@@ -44,9 +41,7 @@ pub(crate) async fn Fn() {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Shutdown] Failed to install signal handler: {}",
-
 					e
 				)
 			},
@@ -65,7 +60,6 @@ pub(crate) async fn Fn() {
 
 	dev_log!(
 		"lifecycle",
-
 		"[Shutdown] Signal received, initiating graceful shutdown"
 	);
 }

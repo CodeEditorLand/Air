@@ -1,6 +1,5 @@
 /// Deduplicate each symbol list independently by `(name, line)`.
 pub fn Fn(symbol_lists:Vec<Vec<SymbolInfo>>) -> Vec<Vec<SymbolInfo>> {
-
 	symbol_lists.into_iter().map(|list| DeduplicateSymbols(list)).collect()
 }
 

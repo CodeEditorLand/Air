@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {
 		Self {

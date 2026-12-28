@@ -30,7 +30,6 @@
 /// handling, state and capability checks on top of `PluginHooks`.
 #[async_trait]
 pub trait Trait: PluginHooks + Send + Sync {
-
 	/// Return the plugin's metadata.
 	fn metadata(&self) -> &PluginMetadata;
 
@@ -59,7 +58,6 @@ pub trait Trait: PluginHooks + Send + Sync {
 	) -> Result<PluginMessage> {
 		Err(AirError::Plugin(format!(
 			"Trait {} does not handle messages",
-
 			from
 		)))
 	}

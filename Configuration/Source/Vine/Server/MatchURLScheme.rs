@@ -1,20 +1,15 @@
 /// Returns `true` when `url` starts with `http://` or `https://`,
 /// case-insensitively.
 pub(super) fn Fn(url:&str) -> bool {
-
 	url.to_lowercase().starts_with("http://")
-
 		|| url.to_lowercase().starts_with("https://")
 }
 
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

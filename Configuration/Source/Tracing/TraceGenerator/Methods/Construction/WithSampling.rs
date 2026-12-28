@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a new trace generator with custom sampling.
 	///
 	/// # Errors
@@ -21,7 +20,6 @@ impl Struct {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

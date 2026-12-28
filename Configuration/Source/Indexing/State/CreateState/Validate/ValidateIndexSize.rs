@@ -5,7 +5,6 @@
 ///
 /// Returns `AirError::Internal` when either count exceeds its limit.
 pub fn Fn(index:&FileIndex) -> Result<()> {
-
 	const MaxIndexedFiles:usize = 1_000_000;
 
 	const MaxSymbols:usize = 10_000_000;
@@ -13,9 +12,7 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 	if index.files.len() > MaxIndexedFiles {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum file count: {} > {}",
-
 			index.files.len(),
-
 			MaxIndexedFiles
 		)));
 	}
@@ -26,7 +23,6 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 	if total_symbols > MaxSymbols {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum symbol count: {} > {}",
-
 			total_symbols, MaxSymbols
 		)));
 	}
@@ -35,5 +31,4 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 }
 
 use crate::{AirError, Result};
-
 use super::super::Contract::FileIndex::Struct as FileIndex;

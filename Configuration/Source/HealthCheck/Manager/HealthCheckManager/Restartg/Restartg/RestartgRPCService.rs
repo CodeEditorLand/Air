@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Log that the gRPC server would be restarted and succeed.
 	///
 	/// # Errors
@@ -10,7 +9,6 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] Recovery: Restarting gRPC server"
 		);
 
@@ -21,7 +19,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a response with default performance indicators, no resource
 	/// warnings and the current timestamp.
 	pub fn new(

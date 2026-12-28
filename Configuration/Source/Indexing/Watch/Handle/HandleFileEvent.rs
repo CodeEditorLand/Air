@@ -12,15 +12,12 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<()> {
-
 	match event.kind {
 		notify::EventKind::Create(notify::event::CreateKind::File) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File created: {}",
-
 					path.display()
 				);
 
@@ -49,16 +46,13 @@ pub async fn Fn(
 		},
 
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-
 		| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 			notify::event::RenameMode::Both,
 		)) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File modified: {}",
-
 					path.display()
 				);
 
@@ -90,9 +84,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File removed: {}",
-
 					path.display()
 				);
 
@@ -122,9 +114,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] Directory created: {}",
-
 					path.display()
 				); // Directories themselves don't need indexing, just their
 
@@ -136,9 +126,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] Directory removed: {}",
-
 					path.display()
 				); // Remove all files from this directory
 
@@ -188,7 +176,6 @@ pub async fn Fn(
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

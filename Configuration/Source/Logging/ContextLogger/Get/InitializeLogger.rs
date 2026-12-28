@@ -10,7 +10,6 @@
 /// Panics when `Initialize` installs a subscriber while another global
 /// subscriber is already set.
 pub fn Fn(json_output:bool, log_file_path:Option<String>) -> Result<()> {
-
 	InitializeLoggerWithLevel(json_output, log_file_path, None)
 }
 
@@ -26,7 +25,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

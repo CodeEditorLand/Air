@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Probe the updates service through its recorded application state.
 	pub(super) async fn CheckUpdatesService(
 		&self,
@@ -13,7 +12,6 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

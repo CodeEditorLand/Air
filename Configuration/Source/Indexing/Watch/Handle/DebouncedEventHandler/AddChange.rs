@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Record a change for `path`: a new entry starts with suppressed count
 	/// 0; an existing entry gets the new time, the maximum change type and an
 	/// incremented suppressed count. The shared coalescer owns the pending
@@ -44,7 +43,6 @@ impl Struct {
 			Hosted::Debounce::Submit_Outcome::Full => {
 				dev_log!(
 					"indexing",
-
 					"warn: [WatchFile] pending change limit {} reached; \
 					 dropping change",
 					super::Max_Pending

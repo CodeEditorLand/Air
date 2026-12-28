@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Stop every registered plugin in reverse map scan order; per-plugin
 	/// failures are logged and `Ok(())` is always returned.
 	pub async fn StopAll(&self) -> Result<()> {
@@ -13,9 +12,7 @@ impl Struct {
 
 		dev_log!(
 			"extensions",
-
 			"[PluginManager] Stopping {} plugins",
-
 			PluginIDs.len()
 		);
 
@@ -25,11 +22,8 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginManager] Failed to stop plugin {}: {}",
-
 						plugin_id,
-
 						e
 					);
 				},
@@ -45,11 +39,8 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

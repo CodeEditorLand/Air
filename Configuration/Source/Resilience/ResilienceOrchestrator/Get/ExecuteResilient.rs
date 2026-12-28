@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Execute `f` with circuit breaker, bulkhead, retry and event publishing.
 	///
 	/// # Errors
@@ -23,14 +22,12 @@ impl Struct {
 	where
 		F: Fn() -> std::pin::Pin<
 			Box<dyn std::future::Future<Output = Result<R, String>> + Send>,
-
 		>, {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
 				Compositional::Refused!(
 					"Invalid circuit breaker config: {}",
-
 					e
 				);
 			},
@@ -54,7 +51,6 @@ impl Struct {
 		if breaker.GetState().await == CircuitState::Open {
 			A!(Guard(
 				breaker.AttemptRecovery().await,
-
 				"Circuit breaker is open".to_string()
 			));
 		}
@@ -127,17 +123,12 @@ impl Struct {
 
 						dev_log!(
 							"resilience",
-
 							"[ResilienceOrchestrator] Retrying {} (attempt \
 							 {}/{}) after {:?}, error: {}",
 							service,
-
 							Attempt + 1,
-
 							retry_policy.MaxRetries,
-
 							Delay,
-
 							self.RedactSensitiveData(&E)
 						);
 

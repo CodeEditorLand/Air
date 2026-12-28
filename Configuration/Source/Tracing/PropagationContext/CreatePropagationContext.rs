@@ -5,7 +5,6 @@ pub async fn Fn(
 
 	ParentSpanID:Option<String>,
 ) -> PropagationContext {
-
 	let SpanID = TraceGenerator::GenerateSpanID();
 
 	PropagationContext {

@@ -1,5 +1,4 @@
 impl Default for Enum {
-
 	fn default() -> Self { Self::Daily }
 }
 
@@ -11,7 +10,6 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

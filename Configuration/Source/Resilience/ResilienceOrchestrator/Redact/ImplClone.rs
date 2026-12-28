@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the breaker and bulkhead maps and the retry manager.
 	fn clone(&self) -> Self {
 		Self {

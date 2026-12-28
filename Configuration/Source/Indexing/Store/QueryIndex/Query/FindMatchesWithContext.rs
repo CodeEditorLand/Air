@@ -8,7 +8,6 @@ pub fn Fn(
 
 	whole_word:bool,
 ) -> Vec<SearchMatch> {
-
 	let mut matches = Vec::new();
 
 	let lines:Vec<&str> = content.lines().collect();

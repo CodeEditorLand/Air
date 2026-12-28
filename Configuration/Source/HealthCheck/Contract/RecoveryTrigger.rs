@@ -19,7 +19,6 @@
 /// Recovery trigger conditions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Trigger after N consecutive failures.
 	ConsecutiveFailures(u32),
 

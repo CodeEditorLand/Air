@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Search the index by delegating to `QueryIndexSearch` under a read
 	/// lock.
 	///

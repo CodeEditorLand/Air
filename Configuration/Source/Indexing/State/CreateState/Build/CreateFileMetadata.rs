@@ -23,7 +23,6 @@ pub fn Fn(
 
 	symbol_count:u32,
 ) -> FileMetadata {
-
 	FileMetadata {
 		checksum,
 

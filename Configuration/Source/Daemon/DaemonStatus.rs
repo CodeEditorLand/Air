@@ -22,7 +22,6 @@ pub mod StatusDescription;
 /// Snapshot of the daemon's liveness and service identity.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Whether the manager holds the daemon lock.
 	pub IsRunning:bool,
 

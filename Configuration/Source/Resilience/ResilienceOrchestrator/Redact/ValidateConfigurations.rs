@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate the supplied retry policy, the orchestrator's own retry
 	/// policy, the circuit config, the bulkhead config and the bulkhead
 	/// timeout.

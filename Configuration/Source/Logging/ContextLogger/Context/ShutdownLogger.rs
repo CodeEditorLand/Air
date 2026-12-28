@@ -1,7 +1,6 @@
 /// Drop the retained file-writer guard, flushing pending non-blocking log
 /// lines. Safe to call when no file writer is active.
 pub fn Fn() {
-
 	drop(FileWriterGuard.lock().ok().and_then(|mut Slot| Slot.take()));
 }
 
@@ -17,7 +16,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{
