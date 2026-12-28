@@ -1,4 +1,5 @@
-/// Return the file size in bytes from metadata.
+/// Return the file size in bytes from metadata through the shared local
+/// file-operation port.
 ///
 /// # Errors
 ///
@@ -9,19 +10,24 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 		let file_path = file_path.to_path_buf();
 
 		move || {
-			let metadata = std::fs::metadata(&file_path).map_err(|e| {
+			let Port = Hosted::File::Port::Local::Struct::New();
+
+			let Metadata = Port.Stat(&file_path).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get file metadata: {}",
 					e
 				))
 			})?;
 
-			Ok(metadata.len())
+			Ok(Metadata.Size)
 		}
 	})
 	.await?
 }
 
 use std::path::PathBuf;
+
+use Hosted::File::Port::{Local, Provider};
+use Hosted::File::Port::Provider::Trait as _;
 
 use crate::{AirError, Result};
