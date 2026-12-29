@@ -12,7 +12,8 @@ pub async fn Fn(
 
 	_patterns:&[String],
 ) -> Result<(FileMetadata, Vec<SymbolInfo>)> {
-	let start_time = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+	let start_time = Clock.Uptime();
 
 	// Get file metadata with error handling
 	let metadata = A!(FileSystem(
@@ -87,7 +88,7 @@ pub async fn Fn(
 		"indexing",
 		"indexed {} in {}ms ({} symbols)",
 		file_path.display(),
-		start_time.elapsed().as_millis(),
+		Clock.Uptime().saturating_sub(start_time).as_millis(),
 		symbols.len()
 	);
 

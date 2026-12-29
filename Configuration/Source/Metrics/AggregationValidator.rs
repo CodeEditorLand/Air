@@ -25,8 +25,11 @@ pub mod Validate;
 /// Time of the last accepted sample and the window checked by `validate`.
 #[derive(Debug)]
 pub(crate) struct Struct {
-	/// Time of the last accepted sample.
-	pub(crate) last_timestamp:Instant,
+	/// Monotonic uptime of the last accepted sample.
+	pub(crate) last_timestamp:Duration,
+
+	/// Monotonic clock the window is measured on.
+	pub(crate) Clock:Hosted::Time::System_Clock,
 
 	/// Window after which `validate` warns and resets `last_timestamp`.
 	pub(crate) validation_window:Duration,

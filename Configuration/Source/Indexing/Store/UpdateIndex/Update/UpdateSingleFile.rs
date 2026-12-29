@@ -12,7 +12,8 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<Option<FileMetadata>> {
-	let start_time = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+	let start_time = Clock.Uptime();
 
 	// Check if file still exists
 	if !file_path.exists() {
@@ -89,7 +90,7 @@ pub async fn Fn(
 		"indexing",
 		"updated {} in {}ms ({} symbols)",
 		file_path.display(),
-		start_time.elapsed().as_millis(),
+		Clock.Uptime().saturating_sub(start_time).as_millis(),
 		metadata.symbol_count
 	);
 

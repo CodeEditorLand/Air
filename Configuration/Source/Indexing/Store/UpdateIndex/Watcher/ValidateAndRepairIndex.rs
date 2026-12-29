@@ -5,7 +5,8 @@
 /// Propagates `CleanupOrphanedEntries` and `UpdateIndexMetadata`, neither
 /// of which fails.
 pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
-	let start_time = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+	let start_time = Clock.Uptime();
 
 	let mut repaired_files = 0u32;
 
@@ -36,7 +37,7 @@ pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
 	Ok(RepairResult {
-		duration_seconds:start_time.elapsed().as_secs_f64(),
+		duration_seconds:Clock.Uptime().saturating_sub(start_time).as_secs_f64(),
 		removed_orphans,
 		repaired_files,
 	})

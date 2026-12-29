@@ -16,7 +16,7 @@ impl Struct {
 				}
 
 				// Debounce: wait before processing the request
-				let now = Instant::now();
+				let now = manager.Clock.Uptime();
 
 				let debounce_delay = *manager.debounce_delay.read().await;
 
@@ -26,7 +26,7 @@ impl Struct {
 
 					match *last_change {
 						Some(last) => {
-							if now.duration_since(last) < debounce_delay {
+							if now.saturating_sub(last) < debounce_delay {
 								continue; // Skip, too soon since last change
 							}
 						},

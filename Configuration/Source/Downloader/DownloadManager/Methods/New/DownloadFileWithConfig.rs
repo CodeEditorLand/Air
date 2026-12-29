@@ -114,7 +114,8 @@ impl Struct {
 			None => {},
 		}
 
-		let StartTime = Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let StartTime = Clock.Uptime();
 
 		// Execute download with full resilience
 		let Result = self
@@ -126,7 +127,7 @@ impl Struct {
 			)
 			.await;
 
-		let Duration = StartTime.elapsed();
+		let Duration = Clock.Uptime().saturating_sub(StartTime);
 
 		match Result {
 			Ok(mut FileInfo) => {

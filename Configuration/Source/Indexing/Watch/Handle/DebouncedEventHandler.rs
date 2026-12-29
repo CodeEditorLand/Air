@@ -75,6 +75,45 @@ mod Test {
 
 		assert_eq!(Handler.PendingCount().await, 0);
 	}
+
+	#[tokio::test]
+	async fn pending_change_deadline_follows_the_injected_clock() {
+		let Clock =
+			std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
+
+		let Handler = super::Struct::with_clock(Clock.clone());
+
+		let Path = std::path::PathBuf::from("/repo/a.ts");
+
+		Handler.AddChange(
+			Path.clone(),
+			crate::Indexing::Watch::Handle::FileChangeType::Enum::Modified,
+		);
+
+		{
+			let mut Pending =
+				Handler.pending_changes.lock().expect("pending lock");
+
+			let Generation = Pending.Generation();
+
+			assert!(matches!(
+				Pending.Tick(Generation),
+				Hosted::Debounce::Tick_Outcome::Pending
+			));
+
+			Clock.Advance_Millis(500);
+
+			match Pending.Tick(Generation + 1) {
+				Hosted::Debounce::Tick_Outcome::Ready { Entries } => {
+					assert_eq!(Entries.len(), 1);
+				},
+
+				Other => panic!("expected Ready, got {Other:?}"),
+			}
+		}
+
+		assert_eq!(Handler.PendingCount().await, 0);
+	}
 }
 
 use std::path::PathBuf;

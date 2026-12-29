@@ -12,7 +12,7 @@ impl Struct {
 		match *CurrentFile {
 			Some(ref FilePath) => {
 				// Rename current file with timestamp
-				let Timestamp = A!(Since(SystemTime::now()));
+				let Timestamp = Hosted::Time::Now_Seconds::Fn();
 
 				let RotatedPath =
 					format!("{}.{}.log", FilePath.display(), Timestamp);

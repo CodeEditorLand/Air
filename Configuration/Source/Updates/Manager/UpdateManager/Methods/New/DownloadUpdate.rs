@@ -11,7 +11,8 @@ impl Struct {
 	/// `AirError::FileSystem` on file errors, `AirError::Network` on transfer
 	/// or checksum mismatch, and `AirError::Validation` on signature failure.
 	pub async fn DownloadUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
-		let start_time = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let start_time = Clock.Uptime();
 
 		// Reuse an incomplete session for the same URL so resume keeps its id
 		let session_id = self
@@ -137,7 +138,7 @@ impl Struct {
 			self.RecordTelemetry(
 				"download",
 				false,
-				start_time.elapsed().as_millis() as u64,
+				Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 				None,
 				Some("Download failed".to_string()),
 			)
@@ -187,7 +188,7 @@ impl Struct {
 		}
 
 		// Progress tracking
-		let last_update = Arc::new(Mutex::new(std::time::Instant::now()));
+		let last_update = Arc::new(Mutex::new(Clock.Uptime()));
 
 		let last_bytes = Arc::new(Mutex::new(downloaded_bytes));
 
@@ -241,7 +242,7 @@ impl Struct {
 
 						let mut last_bytes_guard = last_bytes.lock().await;
 
-						if last_update_guard.elapsed() >= Duration::from_secs(1)
+						if Clock.Uptime().saturating_sub(*last_update_guard) >= Duration::from_secs(1)
 						{
 							let download_speed =
 								(downloaded - *last_bytes_guard) as f64;
@@ -280,7 +281,7 @@ impl Struct {
 								eta_seconds
 							);
 
-							*last_update_guard = std::time::Instant::now();
+							*last_update_guard = Clock.Uptime();
 							*last_bytes_guard = downloaded;
 						}
 					}
@@ -317,7 +318,7 @@ impl Struct {
 					self.RecordTelemetry(
 						"download",
 						false,
-						start_time.elapsed().as_millis() as u64,
+						Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 						None,
 						Some(e.to_string()),
 					)
@@ -344,7 +345,7 @@ impl Struct {
 			"update",
 			"[UpdateManager] Download completed: {} bytes in {:.2}s",
 			downloaded,
-			start_time.elapsed().as_secs_f64()
+			Clock.Uptime().saturating_sub(start_time).as_secs_f64()
 		);
 
 		// Verify download integrity with all checksums
@@ -418,7 +419,7 @@ impl Struct {
 		self.RecordTelemetry(
 			"download",
 			true,
-			start_time.elapsed().as_millis() as u64,
+			Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 			Some(downloaded),
 			None,
 		)

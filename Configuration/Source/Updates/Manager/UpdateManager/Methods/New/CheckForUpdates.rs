@@ -13,7 +13,8 @@ impl Struct {
 
 		let Channel = Self::ResolveUpdateChannel(&config.Channel);
 
-		let start_time = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let start_time = Clock.Uptime();
 
 		if !config.Enabled {
 			dev_log!("update", "[UpdateManager] Updates are disabled");
@@ -55,7 +56,7 @@ impl Struct {
 			self.RecordTelemetry(
 				"check",
 				false,
-				start_time.elapsed().as_millis() as u64,
+				Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 				None,
 				Some(e.to_string()),
 			)
@@ -133,7 +134,7 @@ impl Struct {
 				self.RecordTelemetry(
 					"check",
 					true,
-					start_time.elapsed().as_millis() as u64,
+					Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 					None,
 					None,
 				)
@@ -176,7 +177,7 @@ impl Struct {
 				self.RecordTelemetry(
 					"check",
 					true,
-					start_time.elapsed().as_millis() as u64,
+					Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 					None,
 					None,
 				)

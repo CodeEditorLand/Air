@@ -22,7 +22,8 @@ impl Struct {
 			AirError::Configuration("Hot-reload is disabled".to_string())
 		));
 
-		let start_time = Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let start_time = Clock.Uptime();
 
 		// Update statistics
 		{
@@ -37,7 +38,7 @@ impl Struct {
 		for attempt in 0..=self.max_retries {
 			match self.AttemptReload().await {
 				Ok(()) => {
-					let duration = start_time.elapsed();
+					let duration = Clock.Uptime().saturating_sub(start_time);
 
 					*self.last_reload_duration.write().await = Some(duration);
 

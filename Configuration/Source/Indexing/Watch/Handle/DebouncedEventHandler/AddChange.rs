@@ -5,11 +5,11 @@ impl Struct {
 	/// map, sliding deadline and capacity; a `Full` submission is reported and
 	/// dropped without evicting existing entries.
 	pub fn AddChange(&self, path:PathBuf, change_type:FileChangeType) {
-		let now = std::time::Instant::now();
-
 		let Ok(mut Pending) = self.pending_changes.lock() else {
 			return;
 		};
+
+		let now = Pending.Uptime();
 
 		let Info = match Pending.Get(&path) {
 			Some(Existing) => {
@@ -39,7 +39,7 @@ impl Struct {
 			},
 		};
 
-		match Pending.Submit(path, Info, now) {
+		match Pending.Submit(path, Info) {
 			Hosted::Debounce::Submit_Outcome::Full => {
 				dev_log!(
 					"indexing",

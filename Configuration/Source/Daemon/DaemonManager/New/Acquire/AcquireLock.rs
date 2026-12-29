@@ -88,7 +88,7 @@ impl Struct {
 		let pid = std::process::id();
 
 		let PIDContent =
-			format!("{}|{}", pid, A!(Since(std::time::SystemTime::now())));
+			format!("{}|{}", pid, Hosted::Time::Now_Seconds::Fn());
 
 		// Calculate checksum for integrity verification through the shared
 		// digest owner.

@@ -13,7 +13,8 @@ impl Struct {
 	/// on verification failure, and `AirError::Internal` when installation and
 	/// rollback both fail or the platform format is unavailable.
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
-		let start_time = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let start_time = Clock.Uptime();
 
 		let current_version = Common::Generated::BuildInfo::Version;
 
@@ -205,7 +206,7 @@ impl Struct {
 						self.RecordTelemetry(
 							"install",
 							false,
-							start_time.elapsed().as_millis() as u64,
+							Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 							None,
 							Some(format!(
 								"Update and rollback failed: {}",
@@ -242,7 +243,7 @@ impl Struct {
 						self.RecordTelemetry(
 							"install",
 							false,
-							start_time.elapsed().as_millis() as u64,
+							Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 							None,
 							Some(e.to_string()),
 						)
@@ -313,14 +314,14 @@ impl Struct {
 			"update",
 			"[UpdateManager] Update {} applied successfully in {:.2}s",
 			update_info.version,
-			start_time.elapsed().as_secs_f64()
+			Clock.Uptime().saturating_sub(start_time).as_secs_f64()
 		);
 
 		// Record telemetry
 		self.RecordTelemetry(
 			"install",
 			true,
-			start_time.elapsed().as_millis() as u64,
+			Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
 			Some(update_info.size),
 			None,
 		)

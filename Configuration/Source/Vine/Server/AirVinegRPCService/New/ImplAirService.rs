@@ -1971,8 +1971,7 @@ impl AirService for Struct {
 				let modified_time = metadata
 					.modified()
 					.ok()
-					.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-					.map(|d| d.as_secs())
+					.map(|Time| Hosted::Time::Unix_Millis::Fn(Time) / 1000)
 					.unwrap_or(0);
 
 				// Detect MIME type

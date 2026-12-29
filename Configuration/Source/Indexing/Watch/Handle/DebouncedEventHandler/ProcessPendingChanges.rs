@@ -23,7 +23,7 @@ impl Struct {
 
 			let Generation = Pending.Generation();
 
-			match Pending.Tick(Generation, std::time::Instant::now()) {
+			match Pending.Tick(Generation) {
 				Hosted::Debounce::Tick_Outcome::Ready { Entries } => Entries,
 
 				_ => Vec::new(),

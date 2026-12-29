@@ -51,7 +51,10 @@ pub struct Struct {
 	debounce_delay:Arc<RwLock<Duration>>,
 
 	/// Last file change timestamp (for debouncing)
-	last_change_time:Arc<RwLock<Option<Instant>>>,
+	last_change_time:Arc<RwLock<Option<Duration>>>,
+
+	/// Monotonic clock for the reload debounce.
+	Clock:Hosted::Time::System_Clock,
 
 	/// Reload statistics
 	stats:Arc<RwLock<ReloadStats>>,

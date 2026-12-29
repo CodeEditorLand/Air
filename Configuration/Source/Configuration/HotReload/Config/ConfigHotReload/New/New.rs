@@ -28,6 +28,8 @@ impl Struct {
 
 			change_sender,
 
+			Clock:Hosted::Time::System_Clock::New(),
+
 			config_path,
 
 			debounce_delay:Arc::new(RwLock::new(Duration::from_millis(500))),

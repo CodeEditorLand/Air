@@ -21,7 +21,8 @@ impl Struct {
 
 		max_depth:u32,
 	) -> Result<IndexResult::Struct> {
-		let start_time = std::time::Instant::now();
+		let Clock = Hosted::Time::System_Clock::New();
+		let start_time = Clock.Uptime();
 
 		dev_log!(
 			"indexing",
@@ -149,7 +150,7 @@ impl Struct {
 		// Save index to disk
 		SaveIndex(&self.index_directory, &index).await?;
 
-		let duration = start_time.elapsed().as_secs_f64();
+		let duration = Clock.Uptime().saturating_sub(start_time).as_secs_f64();
 
 		dev_log!(
 			"indexing",

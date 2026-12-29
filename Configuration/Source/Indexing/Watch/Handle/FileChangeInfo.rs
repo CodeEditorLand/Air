@@ -7,8 +7,8 @@ pub struct Struct {
 	/// Highest-precedence change type seen since the entry was created.
 	pub change_type:FileChangeType,
 
-	/// Time of the most recent change event.
-	pub last_seen:std::time::Instant,
+	/// Monotonic uptime of the most recent change event.
+	pub last_seen:std::time::Duration,
 
 	/// Number of later events coalesced into this entry.
 	pub suppressed_count:usize,

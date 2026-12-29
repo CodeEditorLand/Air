@@ -2,9 +2,9 @@ impl Struct {
 	/// Log a warning and reset `last_timestamp` when more than
 	/// `validation_window` has elapsed; always returns `Ok(())`.
 	pub(crate) fn validate(&mut self) -> std::result::Result<(), String> {
-		let now = Instant::now();
+		let now = self.Clock.Uptime();
 
-		if now.duration_since(self.last_timestamp) > self.validation_window {
+		if now.saturating_sub(self.last_timestamp) > self.validation_window {
 			dev_log!(
 				"metrics",
 				"warn: [Metrics] Aggregation outside validation window, \

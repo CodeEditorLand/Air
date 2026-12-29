@@ -101,7 +101,7 @@ use std::{
 		Mutex,
 		atomic::{AtomicU64, Ordering},
 	},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use ::Reactor::{
@@ -1258,14 +1258,12 @@ impl Owner {
 			return false;
 		}
 
-		let Now = Instant::now();
-
 		let Ready:Vec<(PathBuf, FileChangeType)> = if Force {
-			self.Pending.Flush(Now)
+			self.Pending.Flush()
 		} else {
 			let Generation = self.Pending.Generation();
 
-			match self.Pending.Tick(Generation, Now) {
+			match self.Pending.Tick(Generation) {
 				Hosted::Debounce::Tick_Outcome::Ready { Entries } => Entries,
 
 				_ => Vec::new(),
@@ -1280,6 +1278,8 @@ impl Owner {
 			Ready.iter().map(|(Path, _)| Path.clone()).collect();
 
 		if self.Admit(Job::Batch { Paths }, Vec::new(), out).is_err() {
+			let Now = self.Pending.Uptime();
+
 			let Aged_At = if Force {
 				Now
 			} else {
@@ -1287,7 +1287,7 @@ impl Owner {
 			};
 
 			for (Path, Change) in Ready {
-				let _ = self.Pending.Submit(Path, Change, Aged_At);
+				let _ = self.Pending.Submit_At(Path, Change, Aged_At);
 			}
 
 			return false;
@@ -1302,10 +1302,13 @@ impl Owner {
 	/// every pending path.
 	fn Reset_Pending(&mut self) {
 		self.Pending =
-			Hosted::Debounce::Coalescer::New(Hosted::Debounce::Options::New(
-				self.Options.Debounce,
-				self.Options.Max_Pending,
-			));
+			Hosted::Debounce::Coalescer::With_Clock(
+				Hosted::Debounce::Options::New(
+					self.Options.Debounce,
+					self.Options.Max_Pending,
+				),
+				self.Pending.Clock(),
+			);
 	}
 
 	/// Cancel every live flight in `Operations`, reply to its waiters and
@@ -1652,10 +1655,8 @@ impl Owner {
 			return;
 		}
 
-		let Now = Instant::now();
-
 		let Ready_Entries:Vec<(PathBuf, FileChangeType)> =
-			self.Pending.Flush(Now);
+			self.Pending.Flush();
 
 		let Ready:Vec<PathBuf> =
 			Ready_Entries.iter().map(|(Path, _)| Path.clone()).collect();
@@ -1675,8 +1676,10 @@ impl Owner {
 			// The refusal already replied; pending entries stay for a later
 			// flush.
 			Err(_) => {
+				let Now = self.Pending.Uptime();
+
 				for (Path, Change) in Ready_Entries {
-					let _ = self.Pending.Submit(Path, Change, Now);
+					let _ = self.Pending.Submit_At(Path, Change, Now);
 				}
 			},
 		}
@@ -1725,8 +1728,6 @@ impl Owner {
 			return;
 		}
 
-		let Now = Instant::now();
-
 		let mut Accepted = false;
 
 		for Observation { Path, Change } in Changes {
@@ -1735,7 +1736,7 @@ impl Owner {
 				.Get(&Path)
 				.map_or(Change, |Existing| Existing.max(Change));
 
-			match self.Pending.Submit(Path, Merged, Now) {
+			match self.Pending.Submit(Path, Merged) {
 				Hosted::Debounce::Submit_Outcome::Accepted
 				| Hosted::Debounce::Submit_Outcome::Coalesced => {
 					Accepted = true;
@@ -1765,7 +1766,7 @@ impl Owner {
 			return;
 		}
 
-		let Some(Arm) = self.Pending.Arm_After(Instant::now()) else {
+		let Some(Arm) = self.Pending.Arm_After() else {
 			return;
 		};
 

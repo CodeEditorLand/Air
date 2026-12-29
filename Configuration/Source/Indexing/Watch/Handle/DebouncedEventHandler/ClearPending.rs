@@ -6,7 +6,7 @@ impl Struct {
 			return 0;
 		};
 
-		Pending.Flush(std::time::Instant::now()).len()
+		Pending.Flush().len()
 	}
 }
 

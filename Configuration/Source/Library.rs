@@ -486,16 +486,11 @@ pub mod Utility {
 		let CappedDelay =
 			Hosted::Backoff::Millis::Fn(Attempt, BaseDelayMs, MaxDelayMs);
 
-		let Seed = A!(SystemTime::now()
-			.duration_since(SystemTime::UNIX_EPOCH)
-			|> Map(|Each| Each.subsec_nanos() as u64)
-			|> Default);
+		let Seed =
+			(Hosted::Time::Now_Nanos::Fn() % 1_000_000_000) as u64;
 
 		// 25% of delay, at least 1ms
 		let JitterRange = (CappedDelay / 4).max(1);
-
-		// Add jitter (±25%)
-		use std::time::SystemTime;
 
 		// Apply jitter (ensure non-negative)
 		((CappedDelay as i64)

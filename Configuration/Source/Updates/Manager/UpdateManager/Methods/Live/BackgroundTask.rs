@@ -4,7 +4,9 @@ impl Struct {
 	/// poll (at most once per minute) so enabling/disabling updates or changing
 	/// the interval takes effect without a restart.
 	pub(crate) async fn BackgroundTask(&self) {
-		let mut LastCheck:Option<std::time::Instant> = None;
+		let Clock = Hosted::Time::System_Clock::New();
+
+		let mut LastCheck:Option<Duration> = None;
 
 		let mut LoggedDisabled = false;
 
@@ -31,13 +33,13 @@ impl Struct {
 			let IntervalSecs =
 				(config.CheckIntervalHours as u64).saturating_mul(3600).max(60);
 
-			let Now = std::time::Instant::now();
+			let Now = Clock.Uptime();
 
 			let Due = match LastCheck {
 				None => true,
 
 				Some(Last) => {
-					Now.duration_since(Last)
+					Now.saturating_sub(Last)
 						>= Duration::from_secs(IntervalSecs)
 				},
 			};
@@ -92,7 +94,7 @@ impl Struct {
 			let SleepSecs = match LastCheck {
 				Some(Last) => {
 					IntervalSecs
-						.saturating_sub(Now.duration_since(Last).as_secs())
+						.saturating_sub(Now.saturating_sub(Last).as_secs())
 						.clamp(1, 60)
 				},
 

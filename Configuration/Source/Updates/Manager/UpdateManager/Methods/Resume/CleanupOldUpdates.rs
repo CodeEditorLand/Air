@@ -20,7 +20,7 @@ impl Struct {
 
 		let mut cleaned_count = 0;
 
-		let now = std::time::SystemTime::now();
+		let now = Hosted::Time::Now_Millis::Fn();
 
 		while let Some(entry) = entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
@@ -35,11 +35,15 @@ impl Struct {
 			})?;
 
 			// Skip directories and recent files (within 7 days)
+			let cutoff = now.saturating_sub(7 * 24 * 3600 * 1000);
+
 			if path.is_dir()
-				|| metadata.modified().unwrap_or(now)
-					> now
-						.checked_sub(Duration::from_secs(7 * 24 * 3600))
-						.unwrap_or(now)
+				|| metadata
+					.modified()
+					.ok()
+					.map(Hosted::Time::Unix_Millis::Fn)
+					.unwrap_or(now)
+					> cutoff
 			{
 				continue;
 			}
