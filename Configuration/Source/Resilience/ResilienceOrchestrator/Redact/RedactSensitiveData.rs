@@ -19,7 +19,7 @@ impl Struct {
 
 /// Redaction patterns compiled once on first use; every pattern is static and
 /// known to compile.
-static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
+static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(|| {
 	[
 		(
 			r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@",
@@ -68,12 +68,10 @@ static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 		),
 	]
 	.into_iter()
-	.map(|(pattern, replacement)| {
-		(
-			Regex::new(pattern).expect("static redaction pattern must compile"),
-
-			replacement,
-		)
+	.filter_map(|(pattern, replacement)| {
+		Hosted::Regex::Cache::Fn(pattern)
+			.ok()
+			.map(|Each| (Each, replacement))
 	})
 	.collect()
 });

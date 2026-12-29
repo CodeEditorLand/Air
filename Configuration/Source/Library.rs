@@ -113,9 +113,9 @@ pub const Version:&str = env!("CARGO_PKG_VERSION");
 pub const DefaultConfigFile:&str = "Air.toml";
 
 /// Default gRPC bind address for the Vine server, projected from the generated
-/// endpoint table (`Common::Generated::Endpoint::AirGRPC_DefaultAddress`).
+/// endpoint table (`Common::Generated::Endpoint::AirgRPC_DefaultAddress`).
 pub const DefaultBindAddress:&str =
-	Common::Generated::Endpoint::AirGRPC_DefaultAddress;
+	Common::Generated::Endpoint::AirgRPC_DefaultAddress;
 
 /// Protocol version for Mountain-Air communication: sent in gRPC messages
 /// and checked by clients; version 1 is the initial Vine protocol.

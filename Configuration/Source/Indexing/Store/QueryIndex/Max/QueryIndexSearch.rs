@@ -67,7 +67,7 @@ pub async fn Fn(
 
 				None => {
 					// Try to compile regex from query
-					match Regex::new(&sanitized_query) {
+					match Hosted::Regex::Compile::Fn(&sanitized_query) {
 						Ok(regex) => {
 							QueryIndexRegex(
 								&regex,

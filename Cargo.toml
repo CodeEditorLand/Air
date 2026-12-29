@@ -74,7 +74,7 @@ async-trait = { workspace = true }
 base64 = { workspace = true }
 bbtree = { workspace = true }
 bytes = { workspace = true, features = ["serde"] }
-chrono = { workspace = true, features = ["serde"] }
+chrono = { workspace = true }
 clap = { workspace = true }
 crc32fast = { workspace = true }
 dirs = { workspace = true }
@@ -122,7 +122,6 @@ tonic-prost-build = { workspace = true }
 
 [dev-dependencies]
 # Test utilities
-futures = { workspace = true }
 tempfile = { workspace = true }
 
 [target."cfg(unix)".dependencies]

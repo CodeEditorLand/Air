@@ -1190,7 +1190,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	dev_log!(
 		"lifecycle",
 		"[Runtime] Cocoon Port: {}",
-		Common::Generated::Endpoint::CocoonGRPC_DefaultPort
+		Common::Generated::Endpoint::CocoongRPC_DefaultPort
 	);
 
 	dev_log!("lifecycle", "===========================================");

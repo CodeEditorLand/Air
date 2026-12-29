@@ -14,7 +14,7 @@ impl Struct {
 }
 
 /// The static credential patterns compiled once per process.
-static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
+static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(|| {
 	[
 		(r"(?i)password[=:]\S+", "password=[REDACTED]"),
 		(r"(?i)token[=:]\S+", "token=[REDACTED]"),
@@ -27,12 +27,14 @@ static Patterns:LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 	]
 	.into_iter()
 	.filter_map(|(pattern, replacement)| {
-		Regex::new(pattern).ok().map(|Each| (Each, replacement))
+		Hosted::Regex::Cache::Fn(pattern)
+			.ok()
+			.map(|Each| (Each, replacement))
 	})
 	.collect()
 });
 
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
 
