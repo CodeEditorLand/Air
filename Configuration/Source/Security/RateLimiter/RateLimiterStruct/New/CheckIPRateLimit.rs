@@ -13,7 +13,11 @@ impl Struct {
 
 		let Inserted = self.ip_buckets.update_or_insert(
 			ip.to_string(),
-			TokenBucket::new(self.config.burst_capacity as f64, refill_rate),
+			TokenBucket::With_Clock(
+				self.config.burst_capacity as f64,
+				refill_rate,
+				self.Clock.clone(),
+			),
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
@@ -22,9 +26,10 @@ impl Struct {
 		if matches!(Inserted, Ok(None)) {
 			let _ = self.ip_buckets.update_or_insert(
 				ip.to_string(),
-				TokenBucket::new(
+				TokenBucket::With_Clock(
 					self.config.burst_capacity as f64,
 					refill_rate,
+					self.Clock.clone(),
 				),
 				|_, Bucket, _| {
 					Allowed = Bucket.TryConsume(1.0);

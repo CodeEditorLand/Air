@@ -2,10 +2,25 @@ impl Struct {
 	/// Create a `Closed` breaker with `name`, `Config` and a broadcast channel
 	/// of capacity 1000 for events.
 	pub fn new(name:String, Config:CircuitBreakerConfig) -> Self {
+		Self::With_Clock(
+			name,
+			Config,
+			Arc::new(Hosted::Time::System_Clock::New()),
+		)
+	}
+
+	/// Create a `Closed` breaker over an injected monotonic clock.
+	pub fn With_Clock(
+		name:String,
+		Config:CircuitBreakerConfig,
+		Clock:Arc<dyn Hosted::Time::Clock>,
+	) -> Self {
 		let (EventTx, _) = broadcast::channel(1000);
 
 		Self {
 			Config,
+
+			Clock,
 
 			EventTx:Arc::new(EventTx),
 
@@ -29,7 +44,7 @@ use std::{
 		Arc,
 		atomic::{AtomicU32, Ordering},
 	},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use tokio::sync::{RwLock, broadcast};

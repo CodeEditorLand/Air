@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - `test_circuit_breaker_state_transitions` sleeps 1100 ms to cross the
-//!   configured 1 s recovery timeout.
+//! - `test_circuit_breaker_state_transitions` advances a `Manual_Clock` by
+//!   1100 ms to cross the configured 1 s recovery timeout without sleeping.
 //! - `test_circuit_breaker_validation` accepts either `Ok` or `Err`, so it
 //!   asserts only that `ValidateState` returns without panicking.
 //!
@@ -98,7 +98,9 @@ mod Test {
 	/// `HalfOpen`, and one success closes it.
 	#[tokio::test]
 	async fn test_circuit_breaker_state_transitions() {
-		let breaker = CircuitBreaker::new(
+		let Clock = Arc::new(Manual_Clock::New(0));
+
+		let breaker = CircuitBreaker::With_Clock(
 			"test".to_string(),
 			CircuitBreakerConfig {
 				FailureThreshold:2,
@@ -107,6 +109,7 @@ mod Test {
 
 				TimeoutSecs:1,
 			},
+			Clock.clone(),
 		);
 
 		assert_eq!(breaker.GetState().await, CircuitState::Closed);
@@ -119,11 +122,11 @@ mod Test {
 
 		assert_eq!(breaker.GetState().await, CircuitState::Open);
 
-		// The breaker deliberately refuses recovery until `TimeoutSecs` has
-		// elapsed since the last failure. Wait out that real 1 s gate rather
-		// than assuming an immediate transition; this is a bounded wait on the
-		// production timeout, not a substitute for a missing termination.
-		tokio::time::sleep(Duration::from_millis(1100)).await;
+		// The breaker refuses recovery until `TimeoutSecs` has elapsed since
+		// the last failure; advance the injected clock across that gate.
+		assert!(!breaker.AttemptRecovery().await);
+
+		Clock.Advance_Millis(1100);
 
 		assert!(breaker.AttemptRecovery().await);
 
@@ -267,9 +270,12 @@ mod Test {
 	/// most 60 s.
 	#[test]
 	fn test_timeout_manager_with_deadline() {
+		let Clock = Arc::new(Manual_Clock::New(0));
+
 		let manager = TimeoutManager::WithDeadline(
-			Instant::now() + Duration::from_secs(60),
+			Duration::from_secs(60),
 			Duration::from_secs(30),
+			Clock.clone(),
 		);
 
 		let remaining = manager.Remaining();
@@ -277,6 +283,38 @@ mod Test {
 		assert!(remaining.is_some());
 
 		assert!(remaining.unwrap() <= Duration::from_secs(60));
+
+		assert_eq!(manager.GetGlobalDeadline(), Some(Duration::from_secs(60)));
+
+		assert!(!manager.DeadlinePassed());
+
+		Clock.Advance_Millis(60_000);
+
+		assert!(manager.DeadlinePassed());
+
+		assert!(manager.IsExceeded());
+
+		assert_eq!(manager.Remaining(), Some(Duration::ZERO));
+	}
+
+	/// Assertion: the retry budget window follows the injected clock: the
+	/// per-minute cap refuses within one minute and accepts after the oldest
+	/// attempt ages out.
+	#[test]
+	fn test_retry_budget_window_follows_clock() {
+		let Clock = Arc::new(Manual_Clock::New(0));
+
+		let mut Budget = RetryBudget::With_Clock(2, Clock.clone());
+
+		assert!(Budget.CanRetry());
+
+		assert!(Budget.CanRetry());
+
+		assert!(!Budget.CanRetry(), "cap reached within one minute");
+
+		Clock.Advance_Millis(60_001);
+
+		assert!(Budget.CanRetry(), "attempts older than 60 s are dropped");
 	}
 
 	/// Assertion: `ValidateConfigurations` accepts valid configs and refuses an
@@ -381,9 +419,13 @@ mod Test {
 		);
 	}
 
-	use std::time::{Duration, Instant};
+use std::sync::Arc;
 
-	use super::super::super::{
+use std::time::Duration;
+
+use Hosted::Time::Manual_Clock;
+
+use super::super::super::{
 		BulkheadConfig::Struct as BulkheadConfig,
 		BulkheadExecutor::Struct as BulkheadExecutor,
 		CircuitBreaker::Struct as CircuitBreaker,
@@ -392,6 +434,7 @@ mod Test {
 		ResilienceOrchestrator::Struct as ResilienceOrchestrator,
 		Retry::{
 			ErrorClass::Enum as ErrorClass,
+			RetryBudget::Struct as RetryBudget,
 			RetryManager::Struct as RetryManager,
 			RetryPolicy::Struct as RetryPolicy,
 		},

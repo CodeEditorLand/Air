@@ -5,8 +5,8 @@
 //! - `CircuitStatistics { Name, State, Failures, Successes, StateTransitions,
 //!   LastFailureTime }`: snapshot of breaker state and counters.
 //! - Serializes `name`, `state`, `failures`, `successes` and
-//!   `state_transitions`; `LastFailureTime` is skipped because `Instant` is not
-//!   serializable.
+//!   `state_transitions`; `LastFailureTime` is skipped because it is a
+//!   process-local monotonic uptime reading, not a wall timestamp.
 //! - Deserialization requires all five serialized fields and refuses a map
 //!   missing any of them (mechanism: `de::Error::missing_field`); unknown keys
 //!   are ignored and `LastFailureTime` is set to `None`.
@@ -38,12 +38,12 @@ pub struct Struct {
 	/// Number of state transitions.
 	pub StateTransitions:u32,
 
-	/// Instant of the last failure; skipped during serialization.
+	/// Monotonic uptime of the last failure; skipped during serialization.
 	#[serde(skip_serializing)]
-	pub LastFailureTime:Option<Instant>,
+	pub LastFailureTime:Option<Duration>,
 }
 
-use std::time::Instant;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 

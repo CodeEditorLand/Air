@@ -1,8 +1,9 @@
 impl Struct {
-	/// Return the global deadline, or `None` when none is set.
-	pub fn GetGlobalDeadline(&self) -> Option<Instant> { self.global_deadline }
+	/// Return the global deadline as a monotonic uptime reading, or `None`
+	/// when none is set.
+	pub fn GetGlobalDeadline(&self) -> Option<Duration> { self.global_deadline }
 }
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::{Resilience::Timeout::Struct, dev_log};

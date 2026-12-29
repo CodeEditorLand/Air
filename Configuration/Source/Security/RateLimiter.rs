@@ -3,7 +3,10 @@
 //! ## Contract
 //!
 //! - `New(<RateLimitConfig>) -> Self`: creates empty IP and client bucket maps
-//!   with a 300 s cleanup interval.
+//!   with a 300 s cleanup interval over `Hosted::Time::System_Clock`.
+//! - `With_Clock(<RateLimitConfig>, <Clock>) -> Self`: the same limiter over
+//!   an injected `Hosted::Time::Clock`; bucket refills and stale pruning use
+//!   its monotonic uptime.
 //! - `CheckIPRateLimit(<IP>) -> Result<bool>` and
 //!   `CheckClientRateLimit(<ClientID>) -> Result<bool>`: insert a full bucket
 //!   when absent, consume one token and return whether it was available
@@ -15,9 +18,9 @@
 //!   RateLimitStatus`: bucket values, or the config defaults when the bucket is
 //!   absent.
 //! - `CleanupStaleBuckets()`: removes buckets whose `last_refill` is at least
-//!   the cleanup interval old.
+//!   the cleanup interval old according to the injected clock's uptime.
 //! - `StartCleanupTask() -> JoinHandle<()>`: spawns a task that prunes both
-//!   maps every cleanup interval.
+//!   maps every cleanup interval using the shared clock.
 //!
 //! ## Limits
 //!

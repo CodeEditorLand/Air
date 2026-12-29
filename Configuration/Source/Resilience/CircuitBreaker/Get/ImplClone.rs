@@ -4,6 +4,8 @@ impl Clone for Struct {
 		Self {
 			Config:self.Config.clone(),
 
+			Clock:self.Clock.clone(),
+
 			EventTx:self.EventTx.clone(),
 
 			FailureCount:self.FailureCount.clone(),

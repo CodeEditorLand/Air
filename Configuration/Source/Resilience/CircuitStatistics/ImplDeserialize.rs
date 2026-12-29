@@ -95,7 +95,7 @@ impl<'de> Deserialize<'de> for Struct {
 	}
 }
 
-use std::time::Instant;
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 

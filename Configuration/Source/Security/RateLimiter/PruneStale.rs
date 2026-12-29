@@ -1,15 +1,16 @@
-/// Drop every bucket whose last refill is older than `interval`.
+/// Drop every bucket whose last refill is older than `interval` according to
+/// the `Now` monotonic uptime reading from the injected clock.
 pub fn Fn(
 	Buckets:&BBTreeMap<String, TokenBucket>,
 
-	Now:std::time::Instant,
+	Now:Duration,
 
 	Interval:Duration,
 ) {
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Buckets.scan::<String, ()>(.., |Key, Bucket| {
-		if Now.duration_since(Bucket.last_refill) >= Interval {
+		if Now.saturating_sub(Bucket.last_refill) >= Interval {
 			Stale.push(Key.clone());
 		}
 
@@ -20,7 +21,7 @@ pub fn Fn(
 		// Re-check under the entry's latch: a concurrent request may have
 		// refilled the bucket after the scan saw it as stale.
 		Buckets.remove_if(&Key, |_, Existing| {
-			Now.duration_since(Existing.last_refill) >= Interval
+			Now.saturating_sub(Existing.last_refill) >= Interval
 		});
 	}
 }

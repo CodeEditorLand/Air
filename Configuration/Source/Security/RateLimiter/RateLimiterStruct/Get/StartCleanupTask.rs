@@ -8,13 +8,15 @@ impl Struct {
 
 		let cleanup_interval = self.cleanup_interval;
 
+		let Clock = self.Clock.clone();
+
 		tokio::spawn(async move {
 			let mut interval = tokio::time::interval(cleanup_interval);
 
 			loop {
 				interval.tick().await;
 
-				let now = std::time::Instant::now();
+				let now = Clock.Uptime();
 
 				PruneStale(&ip_buckets, now, cleanup_interval);
 
@@ -23,6 +25,8 @@ impl Struct {
 		})
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use std::{sync::Arc, time::Duration};
 

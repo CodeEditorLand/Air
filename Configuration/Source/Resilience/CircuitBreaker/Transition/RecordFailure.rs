@@ -4,7 +4,7 @@ impl Struct {
 	pub async fn RecordFailure(&self) {
 		let State = self.GetState().await;
 
-		*self.LastFailureTime.write().await = Some(Instant::now());
+		*self.LastFailureTime.write().await = Some(self.Clock.Uptime());
 
 		match State {
 			CircuitState::Closed => {
@@ -41,6 +41,8 @@ impl Struct {
 		}
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use std::{
 	sync::{

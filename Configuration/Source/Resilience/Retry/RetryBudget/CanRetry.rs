@@ -2,11 +2,11 @@ impl Struct {
 	/// Drop attempts older than 60 s; record now and return `true` when under
 	/// the cap, otherwise return `false`.
 	pub fn CanRetry(&mut self) -> bool {
-		let Now = Instant::now();
+		let Now = self.Clock.Uptime();
 
-		let OneMinuteAgo = Now - Duration::from_secs(60);
-
-		self.Attempts.retain(|&attempt| attempt > OneMinuteAgo);
+		self.Attempts.retain(|&attempt| {
+			attempt.saturating_add(Duration::from_secs(60)) > Now
+		});
 
 		if self.Attempts.len() < self.MaxPerMinute as usize {
 			self.Attempts.push(Now);
@@ -18,10 +18,12 @@ impl Struct {
 	}
 }
 
+use Hosted::Time::Clock as _;
+
 use std::{
 	collections::HashMap,
 	sync::Arc,
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use bbtree::BBTreeMap;

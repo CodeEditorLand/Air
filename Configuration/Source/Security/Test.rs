@@ -184,7 +184,61 @@ mod Test {
 		);
 	}
 
+	/// Assertion: token refill follows the injected clock and clamps at capacity.
+	#[test]
+	fn test_token_bucket_refill_follows_clock() {
+		let Clock = Arc::new(Manual_Clock::New(0));
+
+		let mut Bucket = TokenBucket::With_Clock(10.0, 1.0, Clock.clone());
+
+		assert!(Bucket.TryConsume(10.0));
+
+		assert!(!Bucket.TryConsume(1.0));
+
+		Clock.Advance_Millis(1000);
+
+		assert!(Bucket.TryConsume(1.0));
+	}
+
+	/// Assertion: stale buckets are pruned at the injected clock's cleanup
+	/// interval while fresh buckets survive.
+	#[tokio::test]
+	async fn test_rate_limiter_cleanup_follows_clock() {
+		let Clock = Arc::new(Manual_Clock::New(0));
+
+		let Config = RateLimitConfig::default();
+
+		let limiter = RateLimiter::With_Clock(Config.clone(), Clock.clone());
+
+		assert!(limiter.CheckIPRateLimit("127.0.0.1").await.unwrap());
+
+		Clock.Advance(Duration::from_secs(299));
+
+		limiter.CleanupStaleBuckets().await;
+
+		assert_eq!(
+			limiter.GetIPStatus("127.0.0.1").await.remaining_tokens,
+			Config.burst_capacity - 1
+		);
+
+		Clock.Advance(Duration::from_secs(2));
+
+		limiter.CleanupStaleBuckets().await;
+
+		assert_eq!(
+			limiter.GetIPStatus("127.0.0.1").await.remaining_tokens,
+			Config.burst_capacity,
+			"the idle bucket was pruned and reports config defaults again"
+		);
+	}
+
 	use std::collections::HashMap;
+
+	use std::sync::Arc;
+
+	use std::time::Duration;
+
+	use Hosted::Time::Manual_Clock;
 
 	use crate::Security::{
 		SecurityAuditor::Struct as SecurityAuditor,
@@ -197,6 +251,7 @@ mod Test {
 		RateLimitConfig::Struct as RateLimitConfig,
 		RateLimiter::RateLimiterStruct::Struct as RateLimiter,
 		SecureBytes::Struct as SecureBytes,
+		TokenBucket::Struct as TokenBucket,
 		SecureStorage::SecureStorageStruct::Struct as SecureStorage,
 	};
 }

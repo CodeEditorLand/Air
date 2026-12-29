@@ -1,14 +1,20 @@
 impl Struct {
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(
-		global_deadline:Instant,
+		global_deadline:Duration,
 
 		operation_timeout:Duration,
+	
+		Clock:Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
-		Self { global_deadline:Some(global_deadline), operation_timeout }
+		Self {
+			Clock,
+			global_deadline:Some(global_deadline),
+			operation_timeout,
+		}
 	}
 }
 
-use std::time::{Duration, Instant};
+use std::{sync::Arc, time::Duration};
 
 use crate::{Resilience::Timeout::Struct, dev_log};

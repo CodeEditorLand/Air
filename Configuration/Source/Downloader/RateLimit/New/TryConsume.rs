@@ -21,6 +21,6 @@ impl Struct {
 	}
 }
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::{Downloader::RateLimit::Struct, Result};

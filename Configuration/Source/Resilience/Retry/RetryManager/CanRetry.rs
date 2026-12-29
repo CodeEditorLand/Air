@@ -7,7 +7,10 @@ impl Struct {
 
 		let _ = self.Budgets.update_or_insert(
 			service.to_string(),
-			RetryBudget::new(self.Policy.BudgetPerMinute),
+			RetryBudget::With_Clock(
+				self.Policy.BudgetPerMinute,
+				self.Clock.clone(),
+			),
 			|_, Budget, _| {
 				Allowed = Budget.CanRetry();
 			},

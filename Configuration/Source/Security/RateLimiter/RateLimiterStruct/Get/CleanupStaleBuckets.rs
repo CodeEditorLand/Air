@@ -1,13 +1,15 @@
 impl Struct {
 	/// Remove buckets idle for at least `cleanup_interval` from both maps.
 	pub async fn CleanupStaleBuckets(&self) {
-		let now = std::time::Instant::now();
+		let now = self.Clock.Uptime();
 
 		PruneStale(&self.ip_buckets, now, self.cleanup_interval);
 
 		PruneStale(&self.client_buckets, now, self.cleanup_interval);
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use std::{sync::Arc, time::Duration};
 

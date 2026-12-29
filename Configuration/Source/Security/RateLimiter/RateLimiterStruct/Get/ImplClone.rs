@@ -6,6 +6,8 @@ impl Clone for Struct {
 
 			client_buckets:self.client_buckets.clone(),
 
+			Clock:self.Clock.clone(),
+
 			config:self.config.clone(),
 
 			ip_buckets:self.ip_buckets.clone(),

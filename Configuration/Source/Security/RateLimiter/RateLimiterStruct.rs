@@ -17,6 +17,9 @@ pub struct Struct {
 
 	/// Age after which an idle bucket is pruned; 300 s.
 	cleanup_interval:Duration,
+
+	/// Injected monotonic clock for bucket refills and stale pruning.
+	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
 use std::{sync::Arc, time::Duration};

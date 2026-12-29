@@ -11,7 +11,7 @@ impl Struct {
 
 		match *self.LastFailureTime.read().await {
 			Some(last_failure) => {
-				if last_failure.elapsed()
+				if self.Clock.Uptime().saturating_sub(last_failure)
 					>= Duration::from_secs(self.Config.TimeoutSecs)
 				{
 					let _ = self
@@ -33,6 +33,8 @@ impl Struct {
 		false
 	}
 }
+
+use Hosted::Time::Clock as _;
 
 use std::{
 	sync::{

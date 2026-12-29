@@ -4,6 +4,9 @@
 //!
 //! - `new(<Name>, <Config>) -> Self`: creates a `Closed` breaker with zeroed
 //!   counters and a broadcast channel (capacity 1000) for `CircuitEvent`.
+//! - `With_Clock(<Name>, <Config>, <Clock>) -> Self`: the same breaker over
+//!   an injected `Hosted::Time::Clock`; the last-failure recovery timeout is
+//!   measured in monotonic uptime from that clock.
 //! - `GetEventTransmitter() -> broadcast::Sender<CircuitEvent>`: clones the
 //!   event sender.
 //! - `GetState() -> CircuitState`: current state.
@@ -17,8 +20,8 @@
 //!   and transitions to `Open` at `FailureThreshold`; in `HalfOpen` transitions
 //!   to `Open`.
 //! - `AttemptRecovery() -> bool`: in `Open`, transitions to `HalfOpen` when
-//!   `TimeoutSecs` elapsed since the last failure and returns `true`; returns
-//!   whether the state is `HalfOpen` otherwise.
+//!   `TimeoutSecs` elapsed since the last failure (injected clock uptime) and
+//!   returns `true`; returns whether the state is `HalfOpen` otherwise.
 //! - `GetStatistics() -> CircuitStatistics`: snapshot of state and counters.
 //! - `ValidateConfig(&CircuitBreakerConfig) -> Result<(), String>`: refuses
 //!   zero thresholds or timeout (mechanism: `Result`).
@@ -48,7 +51,6 @@ pub mod Get;
 
 /// Circuit breaker for fault isolation with state consistency validation and
 /// event publishing.
-#[derive(Debug)]
 pub struct Struct {
 	/// Breaker name used in events and errors.
 	Name:String,
@@ -67,15 +69,29 @@ pub struct Struct {
 	/// Success count in the current `HalfOpen` probe.
 	SuccessCount:Arc<AtomicU32>,
 
-	/// Instant of the most recent failure. `Option<Instant>` has no atomic
-	/// representation, so it stays behind a lock.
-	LastFailureTime:Arc<RwLock<Option<Instant>>>,
+	/// Monotonic uptime of the most recent failure. `Option<Duration>` has no
+	/// atomic representation, so it stays behind a lock.
+	LastFailureTime:Arc<RwLock<Option<Duration>>>,
 
 	/// Broadcast sender for state transition events.
 	EventTx:Arc<broadcast::Sender<CircuitEvent>>,
 
 	/// Number of completed state transitions.
 	StateTransitionCounter:Arc<AtomicU32>,
+
+	/// Injected monotonic clock for the recovery timeout.
+	Clock:Arc<dyn Hosted::Time::Clock>,
+}
+
+impl std::fmt::Debug for Struct {
+	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		Formatter
+			.debug_struct("Struct")
+			.field("Name", &self.Name)
+			.field("Config", &self.Config)
+			.field("LastFailureTime", &self.LastFailureTime)
+			.finish()
+	}
 }
 
 use std::{
@@ -83,7 +99,7 @@ use std::{
 		Arc,
 		atomic::{AtomicU32, Ordering},
 	},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use tokio::sync::{RwLock, broadcast};
