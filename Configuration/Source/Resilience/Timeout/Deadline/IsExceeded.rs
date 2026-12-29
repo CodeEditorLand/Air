@@ -1,7 +1,9 @@
 impl Struct {
 	/// Panic-safe `DeadlinePassed()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {
-		std::panic::catch_unwind(|| self.DeadlinePassed()).unwrap_or_else(|e| {
+		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+			self.DeadlinePassed()
+		})).unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
 				"error: [TimeoutManager] Panic in IsExceeded: {:?}",

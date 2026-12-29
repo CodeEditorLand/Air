@@ -21,7 +21,9 @@ fn Panic_Paths_Stay_Contained() {
 	.expect("read Timeout Remaining leaf");
 
 	for Marker in [
-		"std::panic::catch_unwind(|| self.remaining()).unwrap_or_else(|e| {",
+		"std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {",
+		"self.remaining()",
+		".unwrap_or_else(|e| {",
 		"\"error: [TimeoutManager] Panic in Remaining: {:?}\",",
 	] {
 		assert!(

@@ -1,7 +1,7 @@
 impl Struct {
 	/// Panic-safe `RemainingTimeout()`. Falls back to 30 s on invalid/panic.
 	pub fn EffectiveTimeout(&self) -> Duration {
-		std::panic::catch_unwind(|| {
+		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 			let timeout = self.RemainingTimeout();
 
 			A!(Take_Ok_Or(
@@ -10,7 +10,7 @@ impl Struct {
 				_,
 				Duration::from_secs(30)
 			))
-		})
+		}))
 		.unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
