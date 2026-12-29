@@ -4,7 +4,7 @@ impl Struct {
 		global_deadline:Duration,
 
 		operation_timeout:Duration,
-	
+
 		Clock:Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		Self {

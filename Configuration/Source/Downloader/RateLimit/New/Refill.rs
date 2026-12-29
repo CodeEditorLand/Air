@@ -3,7 +3,7 @@ impl Struct {
 	/// `TryConsume` and `consume` call this themselves.
 	pub fn refill(&mut self) {
 		let Now = self.Clock.Uptime();
-		
+
 		let elapsed = Now.saturating_sub(self.last_refill).as_secs_f64();
 
 		if elapsed > 0.0 {
