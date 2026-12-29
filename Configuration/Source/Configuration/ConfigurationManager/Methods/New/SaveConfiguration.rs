@@ -25,18 +25,18 @@ impl Struct {
 			"Failed to serialize config"
 		))?;
 
-
 		Hosted::File::Port::Async::Adapter::New(
 			Hosted::File::Port::Local::Struct::New(),
-		).Atomic_Replace(&ConfigPath, content.as_bytes()).await.map_err(
-			|Error| {
-				AirError::Configuration(format!(
-					"Failed to save config file '{}': {}",
-					ConfigPath.display(),
-					Error
-				))
-			},
-		)?;
+		)
+		.Atomic_Replace(&ConfigPath, content.as_bytes())
+		.await
+		.map_err(|Error| {
+			AirError::Configuration(format!(
+				"Failed to save config file '{}': {}",
+				ConfigPath.display(),
+				Error
+			))
+		})?;
 
 		dev_log!("config", "Configuration saved to: {}", ConfigPath.display());
 

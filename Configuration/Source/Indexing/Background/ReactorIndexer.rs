@@ -1044,32 +1044,33 @@ impl Owner {
 
 		let Task_Job = Job.clone();
 
+		let Handle = match Operations.try_submit_timeout(
+			async move {
+				Run_Job(Context, Task_Job, Slot, Overflow, Generation).await
+			},
+			self.Options.Timeout,
+		) {
+			Ok(Handle) => Handle,
 
-		let Handle =
-			match Operations.try_submit_timeout(async move {
-			Run_Job(Context, Task_Job, Slot, Overflow, Generation).await
-		}, self.Options.Timeout) {
-				Ok(Handle) => Handle,
-
-				Err(SubmitError::Overloaded(_)) => {
-					let Message = format!(
-						"background indexer is at capacity ({} in flight); retry \
+			Err(SubmitError::Overloaded(_)) => {
+				let Message = format!(
+					"background indexer is at capacity ({} in flight); retry \
 					 later",
-						self.Options.Max_In_Flight
-					);
+					self.Options.Max_In_Flight
+				);
 
-					return Err(self.Refuse(Kind, Message, Waiters, out));
-				},
+				return Err(self.Refuse(Kind, Message, Waiters, out));
+			},
 
-				Err(SubmitError::Closed(_)) => {
-					return Err(self.Refuse(
-						Kind,
-						String::from("background indexer is shut down"),
-						Waiters,
-						out,
-					));
-				},
-			};
+			Err(SubmitError::Closed(_)) => {
+				return Err(self.Refuse(
+					Kind,
+					String::from("background indexer is shut down"),
+					Waiters,
+					out,
+				));
+			},
+		};
 
 		let Op = Handle.key();
 
@@ -1759,12 +1760,8 @@ impl Owner {
 	/// already aged. An already-aged entry is waiting for a permit and is
 	/// retried by the next job completion (`Settle`), never by a spin timer.
 	fn Arm_Debounce_If_Needed(&mut self) {
-
-		if self
-			.Timers
-			.Debounce
-			.as_ref()
-			.is_some_and(|Task| !Task.is_finished()) {
+		if self.Timers.Debounce.as_ref().is_some_and(|Task| !Task.is_finished())
+		{
 			return;
 		}
 
@@ -1989,10 +1986,7 @@ impl Drop for Handle_Inner {
 
 impl Handle {
 	/// The newest published snapshot (lock-free, never awaits).
-	pub fn Snapshot(&self) -> Snapshot {
-
-		(**self.Inner.View.borrow()).clone()
-	}
+	pub fn Snapshot(&self) -> Snapshot { (**self.Inner.View.borrow()).clone() }
 
 	/// Subscribe to the newest published snapshots (coalescing watch).
 	pub fn Subscribe(&self) -> tokio::sync::watch::Receiver<Arc<Snapshot>> {
@@ -2637,7 +2631,6 @@ pub async fn StartAll(
 /// Stop background indexing through the owner stored on the context. Returns
 /// whether an owner handle existed (and was asked to stop).
 pub async fn StopAll(Context:&BackgroundIndexerContext) -> bool {
-
 	let Some(Handle) = Context.reactor.lock().await.clone() else {
 		return false;
 	};
@@ -2727,29 +2720,27 @@ mod Tests {
 
 		Enabled:bool,
 	) -> Arc<BackgroundIndexerContext> {
-
-
 		Arc::new(BackgroundIndexerContext::new(
 			Arc::new(
-			App_State::New(Arc::new(test_config(Root, Enabled)))
-				.await
-				.expect("build application state"),
-		),
+				App_State::New(Arc::new(test_config(Root, Enabled)))
+					.await
+					.expect("build application state"),
+			),
 			Arc::new(tokio::sync::RwLock::new(FileIndex {
-			files:BBTreeMap::new(),
+				files:BBTreeMap::new(),
 
-			content_index:BBTreeMap::new(),
+				content_index:BBTreeMap::new(),
 
-			symbol_index:BBTreeMap::new(),
+				symbol_index:BBTreeMap::new(),
 
-			file_symbols:BBTreeMap::new(),
+				file_symbols:BBTreeMap::new(),
 
-			last_updated:chrono::Utc::now(),
+				last_updated:chrono::Utc::now(),
 
-			index_version:String::new(),
+				index_version:String::new(),
 
-			index_checksum:String::new(),
-		})),
+				index_checksum:String::new(),
+			})),
 		))
 	}
 
@@ -3228,8 +3219,14 @@ mod Tests {
 
 		wait_until(|| Handle.Snapshot().Counters.Completed >= 1).await;
 
-
-		assert_eq!(Handle.IndexFile(B.clone()).await.expect("second request").Files_Indexed, 1);
+		assert_eq!(
+			Handle
+				.IndexFile(B.clone())
+				.await
+				.expect("second request")
+				.Files_Indexed,
+			1
+		);
 
 		let View = Handle.Snapshot();
 
@@ -3440,11 +3437,13 @@ mod Tests {
 		)
 		.await;
 
-
-		assert!(Handle
-			.Reconfigure(Enabled_Settings.clone())
-			.await
-			.expect("reconfigure on").Enabled);
+		assert!(
+			Handle
+				.Reconfigure(Enabled_Settings.clone())
+				.await
+				.expect("reconfigure on")
+				.Enabled
+		);
 
 		wait_until(|| Handle.Snapshot().Watcher_Running).await;
 
@@ -3456,11 +3455,13 @@ mod Tests {
 
 		assert_eq!(View.Settings.Watch_Paths, Enabled_Settings.Watch_Paths);
 
-
-		assert!(!Handle
-			.Reconfigure(Settings.clone())
-			.await
-			.expect("reconfigure off").Enabled);
+		assert!(
+			!Handle
+				.Reconfigure(Settings.clone())
+				.await
+				.expect("reconfigure off")
+				.Enabled
+		);
 
 		wait_until(|| !Handle.Snapshot().Watcher_Running).await;
 

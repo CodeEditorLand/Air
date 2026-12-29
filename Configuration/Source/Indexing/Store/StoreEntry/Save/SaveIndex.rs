@@ -14,18 +14,18 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 		"Failed to serialize index"
 	))?;
 
-
 	Hosted::File::Port::Async::Adapter::New(
 		Hosted::File::Port::Local::Struct::New(),
-	).Atomic_Replace(&index_file, content.as_bytes()).await.map_err(
-		|Error| {
-			AirError::FileSystem(format!(
-				"Failed to save index file '{}': {}",
-				index_file.display(),
-				Error
-			))
-		},
-	)?;
+	)
+	.Atomic_Replace(&index_file, content.as_bytes())
+	.await
+	.map_err(|Error| {
+		AirError::FileSystem(format!(
+			"Failed to save index file '{}': {}",
+			index_file.display(),
+			Error
+		))
+	})?;
 
 	dev_log!(
 		"indexing",

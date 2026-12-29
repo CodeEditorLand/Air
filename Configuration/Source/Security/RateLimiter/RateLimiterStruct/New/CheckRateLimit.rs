@@ -14,7 +14,6 @@ impl Struct {
 	) -> Result<bool> {
 		let ip_allowed = self.CheckIPRateLimit(ip).await?;
 
-
 		Ok(ip_allowed && self.CheckClientRateLimit(client_id).await?)
 	}
 }
