@@ -717,7 +717,7 @@ cargo build --release --features "appimage,deb,rpm"
 | Crate / Package                                     | Purpose                                                         |
 | --------------------------------------------------- | --------------------------------------------------------------- |
 | `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation        |
-| `tonic-build`, `tonic-prost-build`                  | Build-script `gRPC` and Protocol Buffer code generation         |
+| `tonic-prost-build`                                 | Build-script `gRPC` and Protocol Buffer code generation         |
 | [**Vine**][Vine] 🌿                                 | Workspace `gRPC` protocol layer and transport                   |
 | [**Mist**][Mist] 🌫️                                 | Optional DNS resolver for the HTTP client (`MistDNS` feature)   |
 | [**Common**][Common] 🧑🏻‍🏭                             | Shared telemetry, boundary rules and workspace types            |
@@ -731,7 +731,7 @@ cargo build --release --features "appimage,deb,rpm"
 | `ring`, `zeroize`, `subtle`, `sha2`, `md5`          | Cryptographic signing, secure memory, and checksums             |
 | `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
 | `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
-| `config`, `toml`, `dirs`                            | Configuration file loading and path discovery                   |
+| `toml`, `dirs`                                      | Configuration file loading and path discovery                   |
 | `systemstat`                                        | System resource monitoring for health checks                    |
 
 ---
