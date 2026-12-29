@@ -83,7 +83,7 @@ pub async fn Fn(
 		Box::new(move |Result| {
 			match Result {
 				Ok(entry) => {
-					let Is_Dir = entry
+					let Is_Directory = entry
 						.file_type()
 						.map(|ft| ft.is_dir())
 						.unwrap_or(false);
@@ -94,7 +94,7 @@ pub async fn Fn(
 						.unwrap_or(false);
 
 					// Prune an excluded directory; skip an excluded file.
-					if Is_Dir {
+					if Is_Directory {
 						if MatchesExclude(&Root, entry.path(), &Excludes) {
 							return ignore::WalkState::Skip;
 						}
