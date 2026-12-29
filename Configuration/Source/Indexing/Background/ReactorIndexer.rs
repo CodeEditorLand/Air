@@ -1044,12 +1044,11 @@ impl Owner {
 
 		let Task_Job = Job.clone();
 
-		let Future = async move {
-			Run_Job(Context, Task_Job, Slot, Overflow, Generation).await
-		};
 
 		let Handle =
-			match Operations.try_submit_timeout(Future, self.Options.Timeout) {
+			match Operations.try_submit_timeout(async move {
+			Run_Job(Context, Task_Job, Slot, Overflow, Generation).await
+		}, self.Options.Timeout) {
 				Ok(Handle) => Handle,
 
 				Err(SubmitError::Overloaded(_)) => {
@@ -1760,13 +1759,12 @@ impl Owner {
 	/// already aged. An already-aged entry is waiting for a permit and is
 	/// retried by the next job completion (`Settle`), never by a spin timer.
 	fn Arm_Debounce_If_Needed(&mut self) {
-		let Armed = self
+
+		if self
 			.Timers
 			.Debounce
 			.as_ref()
-			.is_some_and(|Task| !Task.is_finished());
-
-		if Armed {
+			.is_some_and(|Task| !Task.is_finished()) {
 			return;
 		}
 
@@ -1992,9 +1990,8 @@ impl Drop for Handle_Inner {
 impl Handle {
 	/// The newest published snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
-		let View = self.Inner.View.borrow();
 
-		(**View).clone()
+		(**self.Inner.View.borrow()).clone()
 	}
 
 	/// Subscribe to the newest published snapshots (coalescing watch).
@@ -2640,9 +2637,8 @@ pub async fn StartAll(
 /// Stop background indexing through the owner stored on the context. Returns
 /// whether an owner handle existed (and was asked to stop).
 pub async fn StopAll(Context:&BackgroundIndexerContext) -> bool {
-	let Handle = Context.reactor.lock().await.clone();
 
-	let Some(Handle) = Handle else {
+	let Some(Handle) = Context.reactor.lock().await.clone() else {
 		return false;
 	};
 
@@ -2731,13 +2727,15 @@ mod Tests {
 
 		Enabled:bool,
 	) -> Arc<BackgroundIndexerContext> {
-		let AppState = Arc::new(
+
+
+		Arc::new(BackgroundIndexerContext::new(
+			Arc::new(
 			App_State::New(Arc::new(test_config(Root, Enabled)))
 				.await
 				.expect("build application state"),
-		);
-
-		let Index = FileIndex {
+		),
+			Arc::new(tokio::sync::RwLock::new(FileIndex {
 			files:BBTreeMap::new(),
 
 			content_index:BBTreeMap::new(),
@@ -2751,11 +2749,7 @@ mod Tests {
 			index_version:String::new(),
 
 			index_checksum:String::new(),
-		};
-
-		Arc::new(BackgroundIndexerContext::new(
-			AppState,
-			Arc::new(tokio::sync::RwLock::new(Index)),
+		})),
 		))
 	}
 
@@ -3234,9 +3228,8 @@ mod Tests {
 
 		wait_until(|| Handle.Snapshot().Counters.Completed >= 1).await;
 
-		let Second = Handle.IndexFile(B.clone()).await.expect("second request");
 
-		assert_eq!(Second.Files_Indexed, 1);
+		assert_eq!(Handle.IndexFile(B.clone()).await.expect("second request").Files_Indexed, 1);
 
 		let View = Handle.Snapshot();
 
@@ -3447,12 +3440,11 @@ mod Tests {
 		)
 		.await;
 
-		let Applied = Handle
+
+		assert!(Handle
 			.Reconfigure(Enabled_Settings.clone())
 			.await
-			.expect("reconfigure on");
-
-		assert!(Applied.Enabled);
+			.expect("reconfigure on").Enabled);
 
 		wait_until(|| Handle.Snapshot().Watcher_Running).await;
 
@@ -3464,12 +3456,11 @@ mod Tests {
 
 		assert_eq!(View.Settings.Watch_Paths, Enabled_Settings.Watch_Paths);
 
-		let Disabled = Handle
+
+		assert!(!Handle
 			.Reconfigure(Settings.clone())
 			.await
-			.expect("reconfigure off");
-
-		assert!(!Disabled.Enabled);
+			.expect("reconfigure off").Enabled);
 
 		wait_until(|| !Handle.Snapshot().Watcher_Running).await;
 

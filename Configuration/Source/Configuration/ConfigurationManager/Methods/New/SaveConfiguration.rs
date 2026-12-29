@@ -25,11 +25,10 @@ impl Struct {
 			"Failed to serialize config"
 		))?;
 
-		let Port = Hosted::File::Port::Async::Adapter::New(
-			Hosted::File::Port::Local::Struct::New(),
-		);
 
-		Port.Atomic_Replace(&ConfigPath, content.as_bytes()).await.map_err(
+		Hosted::File::Port::Async::Adapter::New(
+			Hosted::File::Port::Local::Struct::New(),
+		).Atomic_Replace(&ConfigPath, content.as_bytes()).await.map_err(
 			|Error| {
 				AirError::Configuration(format!(
 					"Failed to save config file '{}': {}",

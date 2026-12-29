@@ -14,11 +14,10 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 		"Failed to serialize index"
 	))?;
 
-	let Port = Hosted::File::Port::Async::Adapter::New(
-		Hosted::File::Port::Local::Struct::New(),
-	);
 
-	Port.Atomic_Replace(&index_file, content.as_bytes()).await.map_err(
+	Hosted::File::Port::Async::Adapter::New(
+		Hosted::File::Port::Local::Struct::New(),
+	).Atomic_Replace(&index_file, content.as_bytes()).await.map_err(
 		|Error| {
 			AirError::FileSystem(format!(
 				"Failed to save index file '{}': {}",

@@ -5,9 +5,8 @@ pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
 	// published snapshot instead of the legacy watcher slot and debounce map.
 	#[cfg(feature = "ReactorIndexing")]
 	{
-		let Owner = context.reactor.lock().await.clone();
 
-		if let Some(Handle) = Owner {
+		if let Some(Handle) = context.reactor.lock().await.clone() {
 			let Snapshot = Handle.Snapshot();
 
 			return WatcherStatus {
