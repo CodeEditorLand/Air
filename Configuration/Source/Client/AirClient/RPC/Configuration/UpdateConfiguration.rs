@@ -49,7 +49,7 @@ impl AirClient {
 			.update_configuration(Request::new(UpdateConfigurationRequest {
 				request_id,
 				section,
-				updates,
+				updates:updates.into_iter().collect(),
 			}))
 			.await
 		{

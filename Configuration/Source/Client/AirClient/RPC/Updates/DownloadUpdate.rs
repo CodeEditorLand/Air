@@ -58,7 +58,7 @@ impl AirClient {
 
 				destination_path,
 
-				headers,
+				headers:headers.into_iter().collect(),
 
 				request_id,
 

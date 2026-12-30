@@ -2086,7 +2086,7 @@ impl AirService for Struct {
 
 		Ok(Response::new(MetricsResponse {
 			error:String::new(),
-			metrics:metrics_map,
+			metrics:metrics_map.into_iter().collect(),
 			request_id,
 		}))
 	}
@@ -2391,7 +2391,7 @@ impl AirService for Struct {
 		}
 
 		Ok(Response::new(ConfigurationResponse {
-			configuration:config_map,
+			configuration:config_map.into_iter().collect(),
 			error:String::new(),
 			request_id,
 		}))
@@ -2437,7 +2437,10 @@ impl AirService for Struct {
 		// Update configuration via ApplicationState
 		let result = self
 			.AppState
-			.UpdateConfiguration(RequestData.section, RequestData.updates)
+			.UpdateConfiguration(
+				RequestData.section,
+				RequestData.updates.into_iter().collect(),
+			)
 			.await;
 
 		match result {
