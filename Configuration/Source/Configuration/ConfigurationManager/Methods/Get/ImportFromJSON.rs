@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Deserialise `json_str` into a configuration, then validate it with
 	/// `SchemaValidate` and `ValidateConfiguration`.
 	///
@@ -10,6 +11,7 @@ impl Struct {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to import from JSON: {}",
+
 				e
 			))
 		})?;

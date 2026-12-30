@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Encode `data` as base64 after XOR with the repeating subkey, nonce and
 	/// salt bytes.
 	pub fn EncryptCredential(
@@ -39,9 +40,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

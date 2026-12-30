@@ -1,4 +1,5 @@
 impl Clone for Struct {
+
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
 		Self {

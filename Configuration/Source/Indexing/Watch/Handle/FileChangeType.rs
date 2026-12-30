@@ -5,6 +5,7 @@ pub mod Max;
 /// Removed`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Enum {
+
 	/// The path was created.
 	Created,
 
@@ -18,6 +19,7 @@ pub enum Enum {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

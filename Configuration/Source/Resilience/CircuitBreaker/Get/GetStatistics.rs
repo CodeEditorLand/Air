@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return a snapshot of state and counters.
 	pub async fn GetStatistics(&self) -> CircuitStatistics {
 		CircuitStatistics {

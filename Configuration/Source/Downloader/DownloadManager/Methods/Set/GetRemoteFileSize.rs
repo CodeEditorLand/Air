@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Issue a HEAD request for `url` (30 s timeout) and return the
 	/// `Content-Length`.
 	///
@@ -20,8 +21,10 @@ impl Struct {
 
 		A!(Guard(
 			response.status().is_success(),
+
 			AirError::Network(format!(
 				"Failed to get file size: {}",
+
 				response.status()
 			))
 		));
@@ -43,7 +46,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

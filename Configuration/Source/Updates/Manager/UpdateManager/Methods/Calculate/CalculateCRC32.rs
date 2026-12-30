@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
 	pub(crate) fn CalculateCRC32(&self, data:&[u8]) -> String {
 		format!("{:08x}", crc32fast::hash(data))
@@ -12,11 +13,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

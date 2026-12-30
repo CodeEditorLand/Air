@@ -1,8 +1,9 @@
 /// Pick the first resumable session for `download_url`: incomplete, not
 /// cancelled and matching the URL.
-pub fn Fn<'a, I>(sessions:I, download_url:&str) -> Option<&'a DownloadSession>
+pub(in crate::Updates) fn Fn<'a, I>(sessions:I, download_url:&str) -> Option<&'a DownloadSession>
 where
 	I: IntoIterator<Item = &'a DownloadSession>, {
+
 	sessions.into_iter().find(|session| {
 		!session.complete
 			&& !session.cancelled
@@ -17,11 +18,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

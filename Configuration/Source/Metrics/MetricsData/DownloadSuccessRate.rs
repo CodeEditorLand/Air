@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// `downloads_completed / downloads_total` as a percentage; `100.0` when
 	/// `downloads_total` is 0.
 	pub fn DownloadSuccessRate(&self) -> f64 {

@@ -1,5 +1,6 @@
 /// Classifies a `main` entry by its extension (and, on Unix, its execute bit).
 pub fn Fn(Path:&Path) -> Main_Kind {
+
 	let Extension = Path
 		.extension()
 		.and_then(|Each| Each.to_str())
@@ -7,6 +8,7 @@ pub fn Fn(Path:&Path) -> Main_Kind {
 		.to_ascii_lowercase();
 
 	if matches!(Extension.as_str(), "js" | "mjs" | "cjs" | "ts" | "mts" | "cts")
+
 	{
 		return Main_Kind::Script;
 	}
@@ -25,6 +27,7 @@ pub fn Fn(Path:&Path) -> Main_Kind {
 		return match std::fs::metadata(Path)
 			.map(|Meta| Meta.permissions().mode() & 0o111 != 0)
 			.unwrap_or(false)
+
 		{
 			true => Main_Kind::Executable,
 

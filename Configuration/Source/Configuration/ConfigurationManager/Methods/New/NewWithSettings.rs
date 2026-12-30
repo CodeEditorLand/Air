@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a manager with explicit backup and environment-prefix settings.
 	///
 	/// `BackupDir` is `<parent>/.ConfigBackups` only when `EnableBackup` is

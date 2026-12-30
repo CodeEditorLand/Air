@@ -13,6 +13,7 @@
 /// Supported package formats by platform.
 #[derive(Debug, Clone, Copy)]
 pub(in crate::Updates) enum PackageFormat {
+
 	/// Windows `.exe` installer.
 	WindowsExe,
 

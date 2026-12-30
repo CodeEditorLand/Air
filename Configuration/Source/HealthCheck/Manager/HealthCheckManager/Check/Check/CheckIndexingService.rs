@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Probe the indexing service through its recorded application state.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckIndexingService(
 		&self,
@@ -12,6 +13,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

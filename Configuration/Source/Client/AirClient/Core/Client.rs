@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Borrow the underlying tonic client for issuing RPCs. Returns
 	/// `None` when the client is disconnected. Per-domain method impls
 	/// call this and then `.lock().await` to obtain the mutex guard
@@ -13,6 +14,7 @@ impl Struct {
 use std::sync::Arc;
 
 use tokio::sync::Mutex;
+
 use tonic::transport::Channel;
 
 use crate::{

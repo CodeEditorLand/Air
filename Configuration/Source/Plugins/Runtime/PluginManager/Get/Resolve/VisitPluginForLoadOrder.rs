@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Depth-first visit: recurse into non-optional dependencies, then append
 	/// `plugin_id` to `order`; an already visited id returns immediately.
 	///
@@ -47,8 +48,11 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

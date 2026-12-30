@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Set the shutdown-requested flag so `AcquireLock` refuses.
 	///
 	/// # Errors

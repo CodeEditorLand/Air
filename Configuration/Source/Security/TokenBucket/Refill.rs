@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Add tokens for the time elapsed since the last refill, capped at
 	/// `capacity`.
 	pub(crate) fn refill(&mut self) {

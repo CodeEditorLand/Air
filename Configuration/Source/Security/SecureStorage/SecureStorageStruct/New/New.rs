@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Create a store around `master_key`, set `key_version` to 1 and spawn a
 	/// `KeyGenerated` audit event.
 	pub fn New(master_key:Vec<u8>, auditor:SecurityAuditorType) -> Self {
@@ -55,9 +56,13 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

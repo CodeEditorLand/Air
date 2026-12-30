@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	watch_paths:Vec<PathBuf>,
 ) -> Result<(Option<JoinHandle<()>>, Option<JoinHandle<()>>)> {
+
 	// Opt-in single-owner Reactor/Proactor path (feature `ReactorIndexing` +
 	// `LAND_REACTOR_INDEXING`). The owner handle owns the task lifetimes, so
 	// the legacy-shaped `(None, None)` is returned; `StopAll` awaits the stop
@@ -18,6 +19,7 @@ pub async fn Fn(
 	if crate::Indexing::Background::ReactorIndexer::Requested() {
 		return crate::Indexing::Background::ReactorIndexer::StartAll(
 			context,
+
 			watch_paths,
 		)
 		.await;
@@ -33,7 +35,9 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"error: [StartWatcher] Failed to start file watcher: {}",
+
 					e
 				);
 
@@ -46,13 +50,16 @@ pub async fn Fn(
 
 	Ok((
 		watcher_handle,
+
 		match StartBackgroundTasks(context.clone()).await {
 			Ok(handle) => Some(handle),
 
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [StartWatcher] Failed to start background tasks: {}",
+
 					e
 				);
 

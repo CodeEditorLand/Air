@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Set `SessionID`.
 	pub fn WithSessionID(mut self, SessionID:String) -> Self {
 		self.SessionID = Some(SessionID);

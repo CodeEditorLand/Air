@@ -12,6 +12,7 @@ pub async fn Fn(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	for (file_path, metadata) in &index.files {
 		if results.len() >= 1000 {
 			break;

@@ -12,6 +12,7 @@ pub mod ImplDefault;
 
 /// Plugin loader for discovering and loading plugins.
 pub struct Struct {
+
 	/// Directories searched by `DiscoverAll`, in order.
 	PluginPaths:Vec<String>,
 }

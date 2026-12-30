@@ -30,6 +30,7 @@ pub mod Filter;
 /// Regex redaction filter for log sanitization.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// When `false`, `Filter` returns its input unchanged.
 	enabled:bool,
 

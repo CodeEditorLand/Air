@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Filter the message and log it through `dev_log!` with the current
 	/// context fields when set.
 	pub fn Info(&self, message:impl Into<String>) { self.Log(message, ""); }
@@ -16,6 +17,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

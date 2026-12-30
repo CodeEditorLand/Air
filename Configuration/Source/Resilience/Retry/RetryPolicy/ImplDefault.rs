@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	/// Return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0,
 	/// 0.1 jitter, 100 attempts/min and the built-in classifications.
 	fn default() -> Self {
@@ -18,6 +19,7 @@ impl Default for Struct {
 
 		ErrorClassification.insert(
 			"authentication_failed".to_string(),
+
 			ErrorClass::NonRetryable,
 		);
 
@@ -32,6 +34,7 @@ impl Default for Struct {
 
 		ErrorClassification.insert(
 			"internal_server_error".to_string(),
+
 			ErrorClass::ServerError,
 		);
 
@@ -66,7 +69,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{

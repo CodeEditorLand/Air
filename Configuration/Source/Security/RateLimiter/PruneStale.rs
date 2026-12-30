@@ -1,12 +1,13 @@
 /// Drop every bucket whose last refill is older than `interval` according to
 /// the `Now` monotonic uptime reading from the injected clock.
-pub fn Fn(
+pub(crate) fn Fn(
 	Buckets:&BBTreeMap<String, TokenBucket>,
 
 	Now:Duration,
 
 	Interval:Duration,
 ) {
+
 	let mut Stale:Vec<String> = Vec::new();
 
 	let _ = Buckets.scan::<String, ()>(.., |Key, Bucket| {

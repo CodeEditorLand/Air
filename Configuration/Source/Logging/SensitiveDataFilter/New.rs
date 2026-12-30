@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Build a filter from `Config`; an invalid custom pattern is logged and
 	/// skipped.
 	///
@@ -20,9 +21,11 @@ impl Struct {
 				Err(e) => {
 					dev_log!(
 						"air",
+
 						"warn: [Logging] Failed to compile custom regex '{}': \
 						 {}",
 						pattern,
+
 						e
 					)
 				},

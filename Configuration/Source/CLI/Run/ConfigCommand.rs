@@ -14,6 +14,7 @@ pub(super) fn Fn(
 
 	Path:Option<PathBuf>,
 ) -> Result<ConfigCommand, String> {
+
 	match Operation {
 		ConfigOperation::Get => {
 			let Key = Key

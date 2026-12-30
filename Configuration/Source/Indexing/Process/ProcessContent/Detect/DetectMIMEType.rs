@@ -8,6 +8,7 @@
 /// archive types. Every `Hosted::MIME` row Air classifies is either in
 /// `SHARED` or in `OVERRIDES`, and the unit test below keeps that invariant.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			let Extension = Extension.to_string_lossy().to_lowercase();
@@ -25,6 +26,7 @@ pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 			if SHARED.contains(&Extension) {
 				if let Some(Value) =
 					Hosted::MIME::FromExtension::Bare::Fn(Extension)
+
 				{
 					return Value.to_string();
 				}
@@ -44,7 +46,9 @@ pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 /// bare HTTP media type `Hosted::MIME` publishes for the same extension.
 const OVERRIDES:&[(&str, &str)] = &[
 	("js", "text/javascript"),
+
 	("mjs", "text/javascript"),
+
 	("cjs", "text/javascript"),
 ];
 
@@ -56,45 +60,85 @@ const SHARED:&[&str] =
 /// publish.
 const LOCAL:&[(&str, &str)] = &[
 	("rs", "text/x-rust"),
+
 	("ts", "text/x-typescript"),
+
 	("tsx", "text/typescript-jsx"),
+
 	("jsx", "text/javascript-jsx"),
+
 	("jsonc", "application/json+comments"),
+
 	("toml", "text/x-toml"),
+
 	("yaml", "text/x-yaml"),
+
 	("yml", "text/x-yaml"),
+
 	("mdx", "text/markdown-jsx"),
+
 	("scss", "text/x-scss"),
+
 	("sass", "text/x-sass"),
+
 	("less", "text/x-less"),
+
 	("py", "text/x-python"),
+
 	("java", "text/x-java"),
+
 	("go", "text/x-go"),
+
 	("sh", "text/x-shellscript"),
+
 	("bash", "text/x-shellscript"),
+
 	("zsh", "text/x-shellscript"),
+
 	("fish", "text/x-shellscript"),
+
 	("rb", "text/x-ruby"),
+
 	("php", "text/x-php"),
+
 	("swift", "text/x-swift"),
+
 	("kt", "text/x-kotlin"),
+
 	("kts", "text/x-kotlin"),
+
 	("scala", "text/x-scala"),
+
 	("cs", "text/x-csharp"),
+
 	("vb", "text/x-vbnet"),
+
 	("f#", "text/x-fsharp"),
+
 	("r", "text/x-r"),
+
 	("lua", "text/x-lua"),
+
 	("pl", "text/x-perl"),
+
 	("ps1", "text/x-powershell"),
+
 	("sql", "text/x-sql"),
+
 	("graphql", "application/graphql"),
+
 	("gql", "application/graphql"),
+
 	("graphqls", "application/graphql"),
+
 	("proto", "text/x-protobuf"),
+
 	("wat", "text/x-wat"),
+
 	("lock", "application/json"),
+
 	("graphqlconfig", "application/json"),
+
 	("graphqlrc", "application/json"),
 ];
 
@@ -104,6 +148,7 @@ fn Lookup(
 
 	Extension:&str,
 ) -> Option<&'static str> {
+
 	Rows.iter().find_map(|(Key, Value)| (*Key == Extension).then_some(*Value))
 }
 
@@ -129,7 +174,9 @@ mod tests {
 
 			assert_eq!(
 				Detect(&Extension.to_uppercase(), b""),
+
 				Expected,
+
 				"{Extension}"
 			);
 		}
@@ -142,7 +189,9 @@ mod tests {
 		for (Extension, Value) in LOCAL {
 			assert_eq!(
 				Hosted::MIME::FromExtension::Bare::Fn(Extension),
+
 				None,
+
 				"local row {Extension} duplicates Hosted::MIME with {Value}"
 			);
 
@@ -157,6 +206,7 @@ mod tests {
 		for (Extension, Value) in OVERRIDES {
 			assert!(
 				Hosted::MIME::FromExtension::Bare::Fn(Extension).is_some(),
+
 				"override {Extension} no longer shadows a Hosted::MIME row"
 			);
 
@@ -173,6 +223,7 @@ mod tests {
 
 		assert_eq!(
 			Detect("png", &[0x89, b'P', b'N', b'G']),
+
 			"application/octet-stream"
 		);
 

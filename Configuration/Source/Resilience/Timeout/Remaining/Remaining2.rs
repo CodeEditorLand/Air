@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Panic-safe `remaining()`. Returns `None` on panic (fail-open).
 	pub fn Remaining(&self) -> Option<Duration> {
 		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -7,7 +8,9 @@ impl Struct {
 		.unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
+
 				"error: [TimeoutManager] Panic in Remaining: {:?}",
+
 				e
 			);
 

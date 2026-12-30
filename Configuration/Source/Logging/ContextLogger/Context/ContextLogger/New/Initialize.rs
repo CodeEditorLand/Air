@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Install the global `tracing` subscriber for this logger instance and
 	/// mark it initialized; a second call on the same instance returns `Ok`.
 	///
@@ -57,6 +58,7 @@ impl Struct {
 						let (Writer, Guard) = tracing_appender::non_blocking(
 							tracing_appender::rolling::daily(
 								Directory,
+
 								LogPath.file_name().unwrap_or_else(|| {
 									std::ffi::OsStr::new("Air.log")
 								}),
@@ -155,8 +157,11 @@ impl Struct {
 
 		Compositional::Logged!(
 			dev_log,
+
 			"air",
+
 			"[Logging] ContextLogger initialized - JSON output: {}",
+
 			self.json_output
 		);
 
@@ -176,6 +181,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

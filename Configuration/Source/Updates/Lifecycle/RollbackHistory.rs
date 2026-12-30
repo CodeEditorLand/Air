@@ -24,6 +24,7 @@ pub mod EnforceLimit;
 /// Rollback history for automatic and manual rollback.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::Updates) struct Struct {
+
 	/// Previous versions available for rollback.
 	pub(in crate::Updates) versions:Vec<RollbackState>,
 

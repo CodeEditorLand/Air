@@ -54,6 +54,7 @@ pub mod Redact;
 
 /// Orchestrator combining retry, circuit breaking and bulkhead limits.
 pub struct Struct {
+
 	/// Retry policy and per-service budgets.
 	retry_manager:Arc<RetryManager>,
 

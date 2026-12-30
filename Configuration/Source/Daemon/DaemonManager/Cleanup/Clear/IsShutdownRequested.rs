@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Read the shutdown-requested flag.
 	pub async fn IsShutdownRequested(&self) -> bool {
 		self.ShutdownRequested.load(Ordering::Acquire)

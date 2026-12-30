@@ -37,6 +37,7 @@ mod Test {
 
 		assert!(
 			text.contains("air_errors_by_type_total{error_type=\"timeout\"} 1"),
+
 			"{text}"
 		);
 
@@ -44,6 +45,7 @@ mod Test {
 			text.contains(
 				"air_errors_by_type_total{error_type=\"sensitive_error\"} 1"
 			),
+
 			"{text}"
 		);
 

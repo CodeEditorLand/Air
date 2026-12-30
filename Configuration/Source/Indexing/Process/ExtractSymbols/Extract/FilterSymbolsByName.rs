@@ -1,5 +1,6 @@
 /// Return symbols whose name contains `pattern` case-insensitively.
 pub fn Fn<'a>(symbols:&'a [SymbolInfo], pattern:&str) -> Vec<&'a SymbolInfo> {
+
 	symbols
 		.iter()
 		.filter(|s| s.name.to_lowercase().contains(&pattern.to_lowercase()))

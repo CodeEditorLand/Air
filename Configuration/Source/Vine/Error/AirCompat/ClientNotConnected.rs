@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Builds [`VineError::ClientNotConnected`] with `Identifier`.
 	pub fn ClientNotConnected(Identifier:impl Into<String>) -> VineError {
 		VineError::ClientNotConnected(Identifier.into())

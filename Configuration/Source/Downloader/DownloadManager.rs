@@ -75,6 +75,7 @@ pub mod ImplDefault;
 
 /// Download manager: queue, transfers, retries, verification and statistics.
 pub struct Struct {
+
 	/// Application state reference
 	AppState:Arc<AppState>,
 
@@ -124,7 +125,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

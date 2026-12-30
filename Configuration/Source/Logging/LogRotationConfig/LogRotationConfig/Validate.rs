@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
 	/// above 365.
 	///
@@ -36,6 +37,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

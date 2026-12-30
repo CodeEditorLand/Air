@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Replenish tokens from elapsed clock uptime, capped at `capacity`.
 	/// `TryConsume` and `consume` call this themselves.
 	pub fn refill(&mut self) {

@@ -16,6 +16,7 @@
 /// Event within a span.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Milliseconds since the UNIX epoch when the event was recorded.
 	pub timestamp:u64,
 

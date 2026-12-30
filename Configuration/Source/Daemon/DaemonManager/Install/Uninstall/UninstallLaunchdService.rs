@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Run `launchctl unload -w` (failure ignored) and remove the plist when
 	/// present.
 	///
@@ -8,6 +9,7 @@ impl Struct {
 	pub async fn UninstallLaunchdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/Library/LaunchDaemons/{}.plist",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -23,7 +25,9 @@ impl Struct {
 		} else {
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Service file {} not found",
+
 				ServiceFilePath
 			);
 		}

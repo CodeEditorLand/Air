@@ -1,4 +1,5 @@
 impl Default for Struct {
+
 	fn default() -> Self {
 		Self {
 			critical_sample_rate:1.0,

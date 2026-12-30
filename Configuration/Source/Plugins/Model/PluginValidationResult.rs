@@ -14,6 +14,7 @@
 /// Plugin validation outcome.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
+
 	/// Plugin passed validation.
 	Valid,
 

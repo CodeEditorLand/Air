@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Remove cached files older than seven days, skipping directories.
 	///
 	/// # Errors
@@ -14,6 +15,7 @@ impl Struct {
 			tokio::fs::read_dir(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
+
 					e
 				))
 			})?;
@@ -25,6 +27,7 @@ impl Struct {
 		while let Some(entry) = entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory entry: {}",
+
 				e
 			))
 		})? {
@@ -38,11 +41,13 @@ impl Struct {
 			let cutoff = now.saturating_sub(7 * 24 * 3600 * 1000);
 
 			if path.is_dir()
+
 				|| metadata
 					.modified()
 					.ok()
 					.map(Hosted::Time::Unix_Millis::Fn)
 					.unwrap_or(now)
+
 					> cutoff
 			{
 				continue;
@@ -50,14 +55,18 @@ impl Struct {
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Removing old update file: {:?}",
+
 				path
 			);
 
 			tokio::fs::remove_file(&path).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to remove {}: {}",
+
 					path.display(),
+
 					e
 				))
 			})?;
@@ -67,7 +76,9 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Cleaned up {} old update files",
+
 			cleaned_count
 		);
 
@@ -82,11 +93,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

@@ -145,6 +145,7 @@ mod Test {
 
 		assert_eq!(
 			manager.GetDebounceDelay().await,
+
 			Duration::from_millis(500)
 		);
 
@@ -155,6 +156,7 @@ mod Test {
 		// Clones share the delay with the manager and its running processor.
 		assert_eq!(
 			manager.clone().GetDebounceDelay().await,
+
 			Duration::from_millis(25)
 		);
 	}
@@ -198,6 +200,7 @@ mod Test {
 			},
 		},
 	};
+
 	use super::*;
 }
 
@@ -211,11 +214,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -224,6 +229,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

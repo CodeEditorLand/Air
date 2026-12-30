@@ -1,6 +1,7 @@
 /// Fine-grained state of a single download.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum Enum {
+
 	/// Registered but not yet started.
 	Pending,
 

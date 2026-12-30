@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0
 	/// and no recorded time.
 	///
@@ -14,6 +15,7 @@ impl Struct {
 	) -> Result<()> {
 		let _ = self.ServiceHealth.insert(
 			ServiceName.clone(),
+
 			ServiceHealth {
 				CheckLevel:CheckLevel.clone(),
 				ErrorMessage:None,
@@ -28,8 +30,11 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Registered service for monitoring: {} ({:?})",
+
 			ServiceName,
+
 			CheckLevel
 		);
 
@@ -40,6 +45,7 @@ impl Struct {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

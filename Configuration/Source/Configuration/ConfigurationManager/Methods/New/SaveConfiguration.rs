@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate `config`, back up the existing file when backup is on, then
 	/// write pretty TOML through the shared
 	/// `Hosted::File::Port::Local::Atomic_Replace` operation (sibling temporary
@@ -22,6 +23,7 @@ impl Struct {
 
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
+
 			"Failed to serialize config"
 		))?;
 
@@ -33,7 +35,9 @@ impl Struct {
 		.map_err(|Error| {
 			AirError::Configuration(format!(
 				"Failed to save config file '{}': {}",
+
 				ConfigPath.display(),
+
 				Error
 			))
 		})?;
@@ -51,6 +55,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use Hosted::File::Port::{Async, Async::Trait as _, Local};
 
 use crate::{

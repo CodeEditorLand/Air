@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Require non-empty `RequestID`, `TraceID` and `Operation`.
 	///
 	/// # Errors

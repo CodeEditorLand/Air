@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Validate and store resource limits.
 	///
 	/// Each `Some` value replaces the stored cap; `None` leaves the existing
@@ -19,10 +20,13 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"[ApplicationState] Setting resource limits memory={:?}, \
 			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
+
 			CPULimitPercent,
+
 			DiskLimitMb
 		);
 
@@ -90,7 +94,9 @@ impl Struct {
 use std::{collections::HashMap, sync::Arc};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

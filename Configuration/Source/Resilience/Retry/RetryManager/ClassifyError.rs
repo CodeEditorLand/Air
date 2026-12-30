@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Return the first `ErrorClassification` entry whose key (with `_` as a
 	/// space) is a case-insensitive substring of `ErrorMessage`, or `Unknown`
 	/// when none matches.
@@ -25,7 +26,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Watch the configuration file's parent directory (or the path itself
 	/// when no existing parent is available) and send
 	/// `ReloadRequest::FileChange` for every non-access event naming the file.
@@ -11,6 +12,7 @@ impl Struct {
 	pub async fn EnableFileWatching(&mut self) -> Result<()> {
 		dev_log!(
 			"config",
+
 			"[HotReload] Enabling file watching for configuration changes"
 		);
 
@@ -29,11 +31,13 @@ impl Struct {
 					Err(_) => {},
 				}
 			},
+
 			notify::Config::default(),
 		)
 		.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create file watcher: {}",
+
 				e
 			))
 		})?;
@@ -48,6 +52,7 @@ impl Struct {
 				.to_path_buf()
 		} else if let Some(Parent) =
 			config_path.parent().filter(|Parent| !Parent.as_os_str().is_empty())
+
 		{
 			if Parent.exists() {
 				Parent.to_path_buf()
@@ -62,7 +67,9 @@ impl Struct {
 			|e| {
 				AirError::Configuration(format!(
 					"Failed to watch path '{}': {}",
+
 					watch_path.display(),
+
 					e
 				))
 			},
@@ -84,6 +91,7 @@ impl Struct {
 				let should_reload = event.paths.iter().any(|p| {
 					p == &config_path_clone
 						|| p == config_path_clone.as_path()
+
 						|| (p.file_name().is_some()
 							&& p.file_name() == config_path_clone.file_name())
 				}) && event.kind
@@ -109,7 +117,9 @@ impl Struct {
 
 		dev_log!(
 			"config",
+
 			"[HotReload] File watching enabled for: {}",
+
 			config_path.display()
 		);
 
@@ -127,11 +137,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -140,6 +152,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

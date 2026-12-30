@@ -1,6 +1,7 @@
 /// Counters from one directory scan.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Number of files accepted for indexing.
 	pub files_found:u32,
 
@@ -24,6 +25,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

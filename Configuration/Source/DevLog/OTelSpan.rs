@@ -4,13 +4,17 @@
 /// Usage: `otel_span!("air:indexFile", StartNano, &[("path", &SomePath)]);`
 #[macro_export]
 macro_rules! otel_span {
+
 	($Name:expr, $Start:expr, $Attrs:expr) => {{
 		#[cfg(debug_assertions)]
 		{
 			$crate::DevLog::EmitOTLPSpan::Fn(
 				$Name,
+
 				$Start,
+
 				$crate::DevLog::NowNano::Fn(),
+
 				$Attrs,
 			)
 		}
@@ -21,8 +25,11 @@ macro_rules! otel_span {
 		{
 			$crate::DevLog::EmitOTLPSpan::Fn(
 				$Name,
+
 				$Start,
+
 				$crate::DevLog::NowNano::Fn(),
+
 				&[],
 			)
 		}

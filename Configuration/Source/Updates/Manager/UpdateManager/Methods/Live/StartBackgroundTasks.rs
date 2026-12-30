@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
 		let manager = self.clone();
@@ -14,6 +15,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Background update checking started"
 		);
 
@@ -28,11 +30,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

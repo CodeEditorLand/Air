@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Convert a serde field name to the dotted configuration-path segment used
 	/// by `GetValue`/`SetConfigValue` (e.g. `gRPC` -> `grpc`, `BindAddress` ->
 	/// `bind_address`).
@@ -22,7 +23,9 @@ impl Struct {
 							p.is_lowercase() || p.is_ascii_digit()
 						})
 						|| next.is_some_and(|n| n.is_lowercase())))
+
 					&& !out.ends_with('_')
+
 				{
 					out.push('_');
 				}
@@ -49,11 +52,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -62,6 +67,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

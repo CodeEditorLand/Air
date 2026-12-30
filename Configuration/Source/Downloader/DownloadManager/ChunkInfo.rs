@@ -1,6 +1,7 @@
 /// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// First byte of the range, inclusive.
 	pub start:u64,
 
@@ -26,7 +27,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

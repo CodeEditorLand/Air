@@ -14,10 +14,14 @@ pub async fn Fn(
 
 	language_filter:Option<String>,
 ) -> Result<PaginatedSearchResults> {
+
 	dev_log!(
 		"indexing",
+
 		"[QueryIndex] Searching for: '{}' (mode: {:?})",
+
 		query.query,
+
 		query.mode
 	);
 
@@ -42,11 +46,17 @@ pub async fn Fn(
 		SearchMode::Literal => {
 			QueryIndexLiteral(
 				&sanitized_query,
+
 				case_sensitive,
+
 				whole_word,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -57,9 +67,13 @@ pub async fn Fn(
 				Some(regex) => {
 					QueryIndexRegex(
 						regex,
+
 						path_filter.as_deref(),
+
 						language_filter.as_deref(),
+
 						index,
+
 						&mut all_results,
 					)
 					.await;
@@ -71,9 +85,13 @@ pub async fn Fn(
 						Ok(regex) => {
 							QueryIndexRegex(
 								&regex,
+
 								path_filter.as_deref(),
+
 								language_filter.as_deref(),
+
 								index,
+
 								&mut all_results,
 							)
 							.await;
@@ -88,10 +106,15 @@ pub async fn Fn(
 		SearchMode::Fuzzy => {
 			QueryIndexFuzzy(
 				&sanitized_query,
+
 				case_sensitive,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -100,10 +123,15 @@ pub async fn Fn(
 		SearchMode::Exact => {
 			QueryIndexExact(
 				&sanitized_query,
+
 				case_sensitive,
+
 				path_filter.as_deref(),
+
 				language_filter.as_deref(),
+
 				index,
+
 				&mut all_results,
 			)
 			.await;
@@ -133,9 +161,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
+
 		"[QueryIndex] Search completed: {} total results, page {} of {}",
+
 		total_count,
+
 		page + 1,
+
 		total_pages
 	);
 

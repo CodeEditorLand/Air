@@ -1,4 +1,5 @@
 impl Default for DownloadStatistics {
+
 	fn default() -> Self {
 		Self {
 			ActiveDownloads:0,
@@ -35,7 +36,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

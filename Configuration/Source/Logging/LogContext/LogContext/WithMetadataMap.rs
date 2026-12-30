@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Extend metadata with all entries from `Metadata`.
 	pub fn WithMetadataMap(mut self, Metadata:HashMap<String, String>) -> Self {
 		self.Metadata.extend(Metadata);

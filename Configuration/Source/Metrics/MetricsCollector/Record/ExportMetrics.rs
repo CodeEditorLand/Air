@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Render the exported counters as Prometheus text lines.
 	///
 	/// Includes request, error, resource, authentication, download, indexing
@@ -20,6 +21,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_requests_total {}",
+
 			metrics_data.requests_total
 		));
 
@@ -32,6 +34,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_requests_successful {}",
+
 			metrics_data.requests_successful
 		));
 
@@ -42,6 +45,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_requests_failed {}",
+
 			metrics_data.requests_failed
 		));
 
@@ -58,6 +62,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_memory_usage_bytes {}",
+
 			metrics_data.memory_bytes
 		));
 
@@ -69,6 +74,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_cpu_usage_percent {}",
+
 			metrics_data.cpu_percent
 		));
 
@@ -79,6 +85,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_active_connections {}",
+
 			metrics_data.active_connections
 		));
 
@@ -88,6 +95,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_threads_active {}",
+
 			metrics_data.active_threads
 		));
 
@@ -100,6 +108,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_authentication_operations_total {}",
+
 			metrics_data.authentication_operations
 		));
 
@@ -112,6 +121,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_authentication_failures_total {}",
+
 			metrics_data.authentication_failures
 		));
 
@@ -121,6 +131,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_downloads_total {}",
+
 			metrics_data.downloads_total
 		));
 
@@ -133,6 +144,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_downloads_completed_total {}",
+
 			metrics_data.downloads_completed
 		));
 
@@ -142,6 +154,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_downloads_failed_total {}",
+
 			metrics_data.downloads_failed
 		));
 
@@ -151,6 +164,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_downloads_bytes_total {}",
+
 			metrics_data.downloads_bytes
 		));
 
@@ -162,6 +176,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_indexing_operations_total {}",
+
 			metrics_data.indexing_operations
 		));
 
@@ -171,6 +186,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_indexing_entries {}",
+
 			metrics_data.indexing_entries
 		));
 
@@ -182,6 +198,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_updates_checked_total {}",
+
 			metrics_data.updates_checked
 		));
 
@@ -191,6 +208,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_updates_applied_total {}",
+
 			metrics_data.updates_applied
 		));
 
@@ -210,6 +228,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_request_latency_avg_ms {:.3}",
+
 			metrics_data.latency_avg_ms
 		));
 
@@ -231,6 +250,7 @@ impl Struct {
 
 		output.Line(&format!(
 			"air_request_latency_max_ms {}",
+
 			metrics_data.latency_max_ms
 		));
 
@@ -245,7 +265,9 @@ impl Struct {
 			self.errors_by_type.scan::<String, ()>(.., |ErrorType, Count| {
 				output.Line(&format!(
 					"air_errors_by_type_total{{error_type=\"{}\"}} {}",
+
 					EscapeLabelValue(ErrorType),
+
 					Count
 				));
 
@@ -258,6 +280,7 @@ impl Struct {
 
 /// Escape a Prometheus label value: backslash, double quote and newline.
 fn EscapeLabelValue(Value:&str) -> String {
+
 	Value.replace('\\', "\\\\").replace('\n', "\\n").replace('"', "\\\"")
 }
 

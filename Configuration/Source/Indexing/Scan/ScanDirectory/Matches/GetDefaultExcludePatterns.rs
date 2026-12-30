@@ -1,6 +1,7 @@
 /// Return the default exclude-name list from `Common::Probe::Ignore::Scan`;
 /// `ScanDirectory` does not consult it.
 pub fn Fn() -> Vec<String> {
+
 	Common::Probe::Ignore::Scan::Const
 		.iter()
 		.map(|pattern| (*pattern).to_string())
@@ -17,6 +18,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

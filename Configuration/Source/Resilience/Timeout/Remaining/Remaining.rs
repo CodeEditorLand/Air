@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Time remaining until the global deadline, or `None` if none is set;
 	/// returns `Some(0)` once the deadline has passed.
 	pub fn remaining(&self) -> Option<Duration> {

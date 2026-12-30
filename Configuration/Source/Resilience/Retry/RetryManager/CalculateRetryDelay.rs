@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Exponential backoff with jitter: `base * multiplier^(attempt-1)` capped
 	/// at `MaxIntervalMs`, plus up to `base * JitterFactor` of random jitter;
 	/// attempt 0 returns zero.
@@ -27,7 +28,9 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::RetryManager::Struct, dev_log};

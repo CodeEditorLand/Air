@@ -15,6 +15,7 @@
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Whether every service passed its health check.
 	pub overall_healthy:bool,
 

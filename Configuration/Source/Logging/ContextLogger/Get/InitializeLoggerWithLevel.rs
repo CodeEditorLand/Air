@@ -16,6 +16,7 @@ pub fn Fn(
 
 	log_level:Option<String>,
 ) -> Result<()> {
+
 	let logger =
 		ContextLogger::New(json_output, log_file_path).WithLevel(log_level);
 
@@ -38,6 +39,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

@@ -1,6 +1,7 @@
 /// Return the global logger, initializing a text logger with no file on
 /// first access.
 pub fn Fn() -> &'static ContextLogger {
+
 	LoggerInstance.get_or_init(|| ContextLogger::New(false, None))
 }
 
@@ -16,6 +17,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

@@ -50,12 +50,12 @@ configuration and lifecycle. The contract is `Proto/Air.proto`.
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language       | `Rust` (edition 2024)                                                                                                                       |
 | Library target | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                   |
-| Binary target  | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                 |
+| Binary target  | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                  |
 | Layout         | `Configuration/Source/` for code, `Proto/` for the contract, `Test/` for integration tests                                                  |
 | Wire contract  | `Proto/Air.proto`; `Configuration/Build.rs` compiles it into Cargo's OUT_DIR as air.rs                                                      |
 | Features       | default empty; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                              |
 | Runtime        | one process, one `Tokio` runtime; PID-file singleton check                                                                                  |
-| gRPC           | `AirService` (17 RPCs), default `[::1]:50053`; [`Vine`][Vine] 🌿 session token, route policy and optional TLS                               |
+| gRPC           | `AirService` (17 RPCs), default `[::1]:50053`; [`Vine`][Vine] 🌿 session token, route policy and optional TLS                                |
 | Services       | `Updates`, `Downloader`, `Authentication`, `Indexing`, `HealthCheck`, `Configuration`, `Plugins`, `Security`, `Resilience`, `CLI`, `Daemon` |
 | Observability  | `Logging`, `Metrics`, `Tracing`, `HealthCheck` and the separate `DevLog`                                                                    |
 | Telemetry      | OTLP only, opt-in in development builds; no analytics endpoint is called                                                                    |

@@ -20,6 +20,7 @@ pub mod ImplDefault;
 /// Bulkhead configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
+
 	/// Maximum concurrent requests; default 10.
 	pub max_concurrent:usize,
 

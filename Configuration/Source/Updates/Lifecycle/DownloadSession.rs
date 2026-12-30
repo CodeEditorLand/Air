@@ -14,6 +14,7 @@
 /// Download session for resumable downloads.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct DownloadSession {
+
 	/// Session unique identifier.
 	pub(in crate::Updates) session_id:String,
 

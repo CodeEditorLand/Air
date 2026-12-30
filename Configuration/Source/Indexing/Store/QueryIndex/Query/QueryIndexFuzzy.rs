@@ -13,6 +13,7 @@ pub async fn Fn(
 
 	results:&mut Vec<SearchResult>,
 ) {
+
 	let query_lower = query.to_lowercase();
 
 	for (file_path, metadata) in &index.files {

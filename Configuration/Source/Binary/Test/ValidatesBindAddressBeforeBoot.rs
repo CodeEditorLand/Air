@@ -3,15 +3,18 @@
 /// the configured address.
 #[test]
 fn validates_bind_address_before_boot() {
+
 	let config = AirConfig::default();
 
 	assert!(
 		ValidateConfiguration(&config, None).is_ok(),
+
 		"default config must pass preflight"
 	);
 
 	assert!(
 		ValidateConfiguration(&config, Some("127.0.0.1:0")).is_ok(),
+
 		"literal override must pass preflight"
 	);
 
@@ -26,11 +29,13 @@ fn validates_bind_address_before_boot() {
 
 	assert!(
 		ValidateConfiguration(&broken, None).is_err(),
+
 		"unresolvable configured address must be refused"
 	);
 
 	assert!(
 		ValidateConfiguration(&broken, Some("127.0.0.1:0")).is_ok(),
+
 		"a valid --Bind override must win over a broken configured address"
 	);
 }

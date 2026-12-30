@@ -24,6 +24,7 @@ pub mod Increment;
 
 /// Counter with a ceiling that resets to zero on overflow.
 pub(crate) struct Struct {
+
 	/// Current counter value.
 	pub(crate) current:u64,
 

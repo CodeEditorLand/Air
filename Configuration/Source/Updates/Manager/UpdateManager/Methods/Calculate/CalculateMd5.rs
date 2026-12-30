@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Calculate the MD5 hex digest of `<data>`.
 	pub(crate) fn CalculateMd5(&self, data:&[u8]) -> String {
 		format!("{:x}", md5::compute(data))
@@ -12,11 +13,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

@@ -1,6 +1,7 @@
 /// Counters from one watcher event.
 #[derive(Debug, Clone)]
 pub struct Struct {
+
 	/// Paths whose update call returned `Ok`.
 	pub updated:u32,
 
@@ -11,6 +12,7 @@ pub struct Struct {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

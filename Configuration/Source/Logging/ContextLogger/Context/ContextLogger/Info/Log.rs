@@ -1,4 +1,5 @@
 impl Struct {
+
 	/// Filter the message and log it under `prefix` with the current context
 	/// fields when set.
 	pub fn Log(&self, message:impl Into<String>, prefix:&str) {
@@ -8,13 +9,21 @@ impl Struct {
 			Some(Context) => {
 				Compositional::Logged!(
 					dev_log,
+
 					"air",
+
 					"{}[{}] req={} trace={} span={} {}",
+
 					prefix,
+
 					Context.Operation,
+
 					Context.RequestID,
+
 					Context.TraceID,
+
 					Context.SpanID,
+
 					msg
 				);
 			},
@@ -38,6 +47,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{
