@@ -5,11 +5,11 @@ impl Struct {
 	///
 	/// Returns `AirError::FileSystem` when the file cannot be read.
 	pub async fn CalculateSHA256(&self, file_path:&Path) -> Result<String> {
-		let content = tokio::fs::read(file_path).await.map_err(|e| {
+		let (Digest, _) = Hosted::Digest::Stream::Read(file_path).map_err(|e| {
 			AirError::FileSystem(format!("Failed to read file: {}", e))
 		})?;
 
-		Ok(Hosted::Digest::Bytes::Fn(&content))
+		Ok(Digest)
 	}
 }
 
