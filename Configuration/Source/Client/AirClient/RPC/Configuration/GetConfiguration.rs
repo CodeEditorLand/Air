@@ -59,7 +59,7 @@ impl AirClient {
 					Response.configuration.len()
 				);
 
-				Ok(Response.configuration)
+				Ok(Response.configuration.into_iter().collect())
 			},
 
 			Err(Status) => {
