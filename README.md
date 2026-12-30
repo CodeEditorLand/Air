@@ -728,7 +728,7 @@ cargo build --release --features "appimage,deb,rpm"
 | `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification           |
 | `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
 | `notify`, `ignore`                                  | Filesystem watching and recursive directory traversal           |
-| `ring`, `zeroize`, `subtle`, `sha2`, `md5`          | Cryptographic signing, secure memory, and checksums             |
+| `ring`, `zeroize`, `subtle`, `md5`                  | Cryptographic signing, secure memory, and checksums             |
 | `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
 | `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
 | `toml`, `dirs`                                      | Configuration file loading and path discovery                   |
