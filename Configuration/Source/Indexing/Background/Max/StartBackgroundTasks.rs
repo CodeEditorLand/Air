@@ -22,7 +22,7 @@ pub async fn Fn(
 
 	let shutdown = context.shutdown.subscribe();
 
-	Ok(tokio::spawn(BackgroundTask(context, shutdown)))
+	Ok(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, BackgroundTask(context, shutdown)).expect("Hosted::Execution spawn requires a Tokio runtime"))
 }
 
 use std::{

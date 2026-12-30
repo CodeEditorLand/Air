@@ -454,7 +454,7 @@ impl AirService for Struct {
 
 					let id = callback_request_id.clone();
 
-					tokio::spawn(async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 						let _ = state
 					.UpdateRequestStatus(
 						&id,
@@ -464,7 +464,7 @@ impl AirService for Struct {
 						Some(progress),
 					)
 					.await;
-					});
+					}).expect("Hosted::Execution spawn requires a Tokio runtime");
 				})),
 			)
 			.await;
@@ -1099,7 +1099,7 @@ impl AirService for Struct {
 
 				let self_clone = self.clone();
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					tokio::time::sleep(tokio::time::Duration::from_secs(2))
 						.await;
 
@@ -1149,7 +1149,7 @@ impl AirService for Struct {
 
 						Ok(_) => {},
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Ok(Response::new(ApplyUpdateResponse {
 					error:String::new(),
@@ -1361,7 +1361,7 @@ impl AirService for Struct {
 		let AppState = self.AppState.clone();
 
 		// Spawn streaming task
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			// Send an initial empty response
 			if tx
 				.send(Ok(DownloadStreamResponse {
@@ -1783,7 +1783,7 @@ impl AirService for Struct {
 						.ok();
 				},
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		Ok(Response::new(tokio_stream::wrappers::ReceiverStream::new(rx)))
 	}

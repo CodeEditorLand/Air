@@ -47,7 +47,7 @@ pub async fn Fn(
 
 		let exclude_patterns_clone = exclude_patterns.clone();
 
-		scan_tasks.push(tokio::spawn(async move {
+		scan_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let _permit = permit;
 
 			ScanDirectory(
@@ -59,7 +59,7 @@ pub async fn Fn(
 				max_depth,
 			)
 			.await
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	// Collect results

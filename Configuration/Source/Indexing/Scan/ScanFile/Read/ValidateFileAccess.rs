@@ -1,7 +1,7 @@
 /// Return whether the file's metadata can be read and the file opened for
 /// reading.
 pub async fn Fn(file_path:&PathBuf) -> bool {
-	tokio::task::spawn_blocking({
+	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, {
 		let file_path = file_path.to_path_buf();
 
 		move || {
@@ -15,7 +15,7 @@ pub async fn Fn(file_path:&PathBuf) -> bool {
 				false
 			}
 		}
-	})
+	}).await
 	.await
 	.unwrap_or(false)
 }

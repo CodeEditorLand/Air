@@ -3,16 +3,18 @@ impl Struct {
 	/// left alone and an exited child is replaced.
 	///
 	/// The effective sandbox configuration (`SandboxConfig`, default enabled)
-	/// is applied to every spawn: `PluginSandbox::Prepare` builds the command
-	/// with the platform pre-configuration (Unix `RLIMIT_AS` and process
-	/// group, macOS `sandbox-exec` profile) and `PluginSandbox::Attach` binds
-	/// the child to its OS guard (a Windows Job Object with memory/CPU limits
-	/// and kill-on-job-close, or a Unix process-group token). When
-	/// `TimeoutSecs` is set and the guard is live, a background timer calls
-	/// `Terminate` after that many seconds, killing the whole job or process
-	/// group. If the sandbox cannot be attached the child is killed and reaped
-	/// before the error is returned, so a sandboxed plugin never keeps running
-	/// unconfined.
+	/// is applied to every spawn: `PluginSandbox::Prepare` builds the
+	/// `Hosted::Process::Specification` with the sandbox policy fields (Unix
+	/// `Process_Group`, `RLIMIT_AS` `Memory_Limit_Bytes` and Linux/Android
+	/// `Parent_Death_Signal`, macOS `sandbox-exec` `Sandbox_Profile`) and the
+	/// child is spawned through `Hosted::Process::Spawn::Live` under an owned
+	/// lease. `PluginSandbox::Attach` then binds the child to its OS guard (a
+	/// Windows Job Object with memory/CPU limits and kill-on-job-close, or a
+	/// Unix process-group token). When `TimeoutSecs` is set and the guard is
+	/// live, a background timer calls `Terminate` after that many seconds,
+	/// killing the whole job or process group. If the sandbox cannot be
+	/// attached the child is killed and reaped before the error is returned,
+	/// so a sandboxed plugin never keeps running unconfined.
 	///
 	/// # Errors
 	///
@@ -28,9 +30,9 @@ impl Struct {
 		let mut Guard = self.child.lock().await;
 
 		if let Some(Child) = Guard.as_mut() {
-			match Child.try_wait() {
-				Ok(Some(Status)) => {
-					let Code = Status.to_string();
+			match Child.Try_Wait() {
+				Ok(Some(Outcome)) => {
+					let Code = Exit_Text(&Outcome);
 
 					dev_log!(
 						"extensions",
@@ -59,17 +61,30 @@ impl Struct {
 
 		let Directory = self.main.parent().unwrap_or_else(|| Path::new("."));
 
-		let mut Command = Prepare::Fn(&self.main, &Sandbox)?;
+		let mut Specification = Prepare::Fn(&self.main, &Sandbox)?;
 
-		Command
-			.current_dir(Directory)
-			.env("AIR_PLUGIN_ID", &self.metadata.id)
-			.env("AIR_PLUGIN_MANIFEST", &self.manifest)
-			.stdin(Stdio::null())
-			.stdout(Stdio::piped())
-			.stderr(Stdio::piped());
+		Specification.WorkingDirectory = Some(Directory.to_path_buf());
 
-		let mut Child = Command.spawn().map_err(|Error| {
+		Specification.Environment = vec![
+			(String::from("AIR_PLUGIN_ID"), self.metadata.id.clone()),
+			(
+				String::from("AIR_PLUGIN_MANIFEST"),
+				self.manifest.to_string_lossy().into_owned(),
+			),
+		];
+
+		Specification.Stdin = Hosted::Process::Stdin::Null;
+
+		Specification.Stdout = Hosted::Process::Output::Capture;
+
+		Specification.Stderr = Hosted::Process::Output::Capture;
+
+		let mut Child = Hosted::Process::Spawn::Live(
+			&Specification,
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		)
+		.map_err(|Error| {
 			AirError::Plugin(format!(
 				"plugin '{}' main '{}' failed to start: {Error}",
 				self.metadata.id,
@@ -83,15 +98,15 @@ impl Struct {
 			Err(Error) => {
 				// Never leave an unconfined child running when the sandbox
 				// could not be applied.
-				let _ = Child.start_kill();
+				Child.Terminate();
 
-				let _ = Child.wait().await;
+				let _ = Child.Wait().await;
 
 				return Err(Error);
 			},
 		};
 
-		if let Some(Stdout) = Child.stdout.take() {
+		if let Ok(Some(Stdout)) = Child.Take_Stdout_Async() {
 			Capture_Stream(
 				Stdout,
 				"stdout",
@@ -100,7 +115,7 @@ impl Struct {
 			);
 		}
 
-		if let Some(Stderr) = Child.stderr.take() {
+		if let Ok(Some(Stderr)) = Child.Take_Stderr_Async() {
 			Capture_Stream(
 				Stderr,
 				"stderr",
@@ -115,7 +130,7 @@ impl Struct {
 
 				let PluginID = self.metadata.id.clone();
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					tokio::time::sleep(std::time::Duration::from_secs(
 						TimeoutSecs,
 					))
@@ -132,7 +147,7 @@ impl Struct {
 							Error
 						)));
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 			}
 		}
 
@@ -144,7 +159,16 @@ impl Struct {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+/// Renders one settled Hosted process outcome as the recorded `lastExit` text.
+pub(super) fn Exit_Text(Outcome:&Hosted::Process::Outcome) -> String {
+	match Outcome.ExitCode {
+		Some(Code) => format!("exit status: {Code}"),
+
+		None => format!("exit status: {:?}", Outcome.Status),
+	}
+}
+
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::Arc};
 
 use async_trait::async_trait;
 

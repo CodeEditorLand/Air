@@ -172,7 +172,7 @@ pub async fn Fn(
 			let patterns = include_patterns.clone();
 
 			async move {
-				tokio::task::spawn_blocking(move || -> Verdict {
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || -> Verdict {
 					let metadata = Compositional::Recover! {
 						Result: std::fs::metadata(&file_path),
 						Miss: return Verdict::Error,
@@ -195,7 +195,7 @@ pub async fn Fn(
 
 						Err(_) => Verdict::Denied(file_path),
 					}
-				})
+				}).await
 				.await
 				.unwrap_or(Verdict::Error)
 			}

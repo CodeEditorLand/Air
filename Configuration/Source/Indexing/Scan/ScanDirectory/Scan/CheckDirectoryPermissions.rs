@@ -6,7 +6,7 @@
 /// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
 /// task's join error.
 pub async fn Fn(path:&Path) -> Result<()> {
-	tokio::task::spawn_blocking({
+	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, {
 		let path = path.to_path_buf();
 
 		move || {
@@ -20,7 +20,7 @@ pub async fn Fn(path:&Path) -> Result<()> {
 
 			Ok(())
 		}
-	})
+	}).await
 	.await?
 }
 

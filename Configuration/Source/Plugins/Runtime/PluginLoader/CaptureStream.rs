@@ -10,7 +10,7 @@ pub fn Fn<R>(
 	Output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
 ) where
 	R: tokio::io::AsyncRead + Unpin + Send + 'static, {
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let mut Lines = BufReader::new(Stream).lines();
 
 		while let Ok(Some(Line)) = Lines.next_line().await {
@@ -32,7 +32,7 @@ pub fn Fn<R>(
 
 			Guard.push_back(Entry);
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	use tokio::io::{AsyncBufReadExt, BufReader};
 }

@@ -55,7 +55,7 @@ impl Struct {
 
 				let download_id_clone = download_id.clone();
 
-				tokio::spawn(async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 					match manager.DownloadFileWithConfig(config).await {
 						Err(e) => {
 							dev_log!(
@@ -78,7 +78,7 @@ impl Struct {
 
 						Ok(_) => {},
 					}
-				});
+				}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Ok(Some(download_id))
 			},

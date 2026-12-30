@@ -10,7 +10,7 @@ impl Struct {
 
 		let Clock = self.Clock.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let mut interval = tokio::time::interval(cleanup_interval);
 
 			loop {
@@ -22,7 +22,7 @@ impl Struct {
 
 				PruneStale(&client_buckets, now, cleanup_interval);
 			}
-		})
+		}).expect("Hosted::Execution spawn requires a Tokio runtime")
 	}
 }
 

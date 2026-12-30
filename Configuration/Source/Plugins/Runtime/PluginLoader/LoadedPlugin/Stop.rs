@@ -3,31 +3,21 @@ impl Struct {
 	///
 	/// When a sandbox guard is live it is terminated first, so the whole
 	/// Windows job or Unix process group dies and grandchild processes cannot
-	/// outlive the plugin; the direct child is then killed (a failure is
-	/// tolerated only when the sandbox already signalled it) and awaited, and
-	/// the guard is dropped.
+	/// outlive the plugin; the direct child is then terminated through the
+	/// `Hosted::Process::Child` owner and awaited, and the guard is dropped.
 	pub async fn Stop(&self) -> Result<()> {
 		let mut Guard = self.child.lock().await;
 
 		if let Some(mut Child) = Guard.take() {
 			let SandboxGuard = self.sandbox_guard.lock().await.take();
 
-			let Sandboxed = SandboxGuard.is_some();
-
 			if let Some(SandboxGuard) = SandboxGuard.as_ref() {
 				let _ = SandboxGuard.Terminate();
 			}
 
-			if let Err(Error) = Child.start_kill() {
-				if !Sandboxed {
-					return Err(AirError::Plugin(format!(
-						"plugin '{}' main process could not be stopped: {Error}",
-						self.metadata.id
-					)));
-				}
-			}
+			Child.Terminate();
 
-			let _ = Child.wait().await;
+			let _ = Child.Wait().await;
 
 			drop(SandboxGuard);
 		}

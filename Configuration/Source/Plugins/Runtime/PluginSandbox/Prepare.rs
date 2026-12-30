@@ -1,12 +1,15 @@
-/// Build the `tokio::process::Command` that spawns `Main` with the sandbox
-/// pre-configuration for this host OS.
+/// Build the `Hosted::Process::Specification` that spawns `Main` with the
+/// sandbox pre-configuration for this host OS.
 ///
-/// A disabled config yields a plain command with no hooks. On Unix an enabled
-/// config starts the child in its own process group and installs a `pre_exec`
-/// hook that applies `RLIMIT_AS` from `MaxMemoryMb` and, on Linux/Android,
-/// `PR_SET_PDEATHSIG(SIGKILL)`. On macOS an enabled config additionally wraps
-/// the entry in `/usr/bin/sandbox-exec -p <profile> <main>`. On Windows an
-/// enabled config adds nothing here; the Job Object is attached after spawn by
+/// A disabled config yields the `Hosted::Process::Specification` defaults with
+/// no sandbox limits. On Unix an enabled config sets `Process_Group` (the
+/// Hosted command builder starts the child with `process_group(0)`),
+/// `Memory_Limit_Bytes` from `MaxMemoryMb` (`RLIMIT_AS` in the child before
+/// exec) and, on Linux/Android, `Parent_Death_Signal`
+/// (`PR_SET_PDEATHSIG(SIGKILL)`). On macOS an enabled config additionally sets
+/// `Sandbox_Profile` so the Hosted command builder wraps the entry in
+/// `/usr/bin/sandbox-exec -p <profile> <main>`. On Windows an enabled config
+/// adds no pre-spawn limits; the Job Object is attached after spawn by
 /// `Attach::Fn`.
 ///
 /// # Errors
@@ -17,99 +20,53 @@ pub fn Fn(
 	Main:&Path,
 
 	Config:&PluginSandboxConfig,
-) -> Result<tokio::process::Command> {
-	#[cfg(unix)]
-	{
-		if !Config.enabled {
-			return Ok(tokio::process::Command::new(Main));
-		}
+) -> Result<Hosted::Process::Specification> {
+	let mut Specification = Hosted::Process::Specification::New(Main);
 
-		#[cfg(target_os = "macos")]
-		let mut Command = {
-			let Profile =
-				crate::Plugins::Runtime::PluginSandbox::Policy::MacosProfile::Fn(
-					&Main.to_string_lossy(),
-
-					Config,
-				)?
-				.ok_or_else(|| {
-					AirError::Plugin(
-						"Sandbox profile is unavailable for an enabled sandbox"
-							.to_string(),
-					)
-				})?;
-
-			let mut Wrapped =
-				tokio::process::Command::new("/usr/bin/sandbox-exec");
-
-			Wrapped.arg("-p").arg(&Profile).arg(Main);
-
-			Wrapped
-		};
-
-		#[cfg(not(target_os = "macos"))]
-		let mut Command = tokio::process::Command::new(Main);
-
-		// Own process group so Stop and the timeout kill the whole group.
-		Command.process_group(0);
-
-		let MemoryBytes =
-			crate::Plugins::Runtime::PluginSandbox::Policy::MemoryBytes::Fn(
-				Config.MaxMemoryMb,
-			);
-
-		// SAFETY: the closure runs in the child between fork and exec and only
-		// calls async-signal-safe libc limit/prctl functions on values captured
-		// by copy.
-		unsafe {
-			Command.pre_exec(move || {
-				#[cfg(any(target_os = "linux", target_os = "android"))]
-				{
-					// Kill the child if the host Air process dies.
-					if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) != 0 {
-						return Err(std::io::Error::last_os_error());
-					}
-				}
-
-				if let Some(Bytes) = MemoryBytes {
-					let Limit =
-						Bytes.min(libc::rlim_t::MAX as usize) as libc::rlim_t;
-
-					if libc::setrlimit(
-						libc::RLIMIT_AS,
-						&libc::rlimit { rlim_cur:Limit, rlim_max:Limit },
-					) != 0
-					{
-						return Err(std::io::Error::last_os_error());
-					}
-				}
-
-				Ok(())
-			});
-		}
-
-		return Ok(Command);
+	if !Config.enabled {
+		return Ok(Specification);
 	}
 
-	#[cfg(windows)]
-	{
-		let _ = Config;
+	Specification.Process_Group = true;
 
-		Ok(tokio::process::Command::new(Main))
+	Specification.Memory_Limit_Bytes =
+		crate::Plugins::Runtime::PluginSandbox::Policy::MemoryBytes::Fn(
+			Config.MaxMemoryMb,
+		)
+		.map(|Bytes| Bytes as u64);
+
+	#[cfg(any(target_os = "linux", target_os = "android"))]
+	{
+		Specification.Parent_Death_Signal = true;
 	}
 
-	#[cfg(not(any(unix, windows)))]
+	#[cfg(target_os = "macos")]
 	{
-		let _ = Config;
+		let Profile =
+			crate::Plugins::Runtime::PluginSandbox::Policy::MacosProfile::Fn(
+				&Main.to_string_lossy(),
 
-		Ok(tokio::process::Command::new(Main))
+				Config,
+			)?
+			.ok_or_else(|| {
+				AirError::Plugin(
+					"Sandbox profile is unavailable for an enabled sandbox"
+						.to_string(),
+				)
+			})?;
+
+		Specification.Sandbox_Profile = Some(Profile);
 	}
+
+	Ok(Specification)
 }
 
 use std::path::Path;
 
+#[cfg(target_os = "macos")]
+use crate::AirError;
+
 use crate::{
-	AirError,
 	Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
 	Result,
 };

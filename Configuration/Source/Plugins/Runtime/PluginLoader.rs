@@ -38,8 +38,9 @@
 //!   `sandbox` section, replaced by `Plugin::SetSandboxConfig` when
 //!   `PluginManager::register` installs the host config; `None` means the
 //!   default (enabled, 128 MB, 10 % CPU, 30 s, no network or filesystem). When
-//!   enabled, `PluginSandbox::Prepare` and `PluginSandbox::Attach` apply OS
-//!   limits at spawn: on Windows a Job Object with per-process and job-wide
+//!   enabled, `PluginSandbox::Prepare` (`Hosted::Process::Specification` sandbox
+//!   policy fields) and `PluginSandbox::Attach` apply OS limits at spawn: on
+//!   Windows a Job Object with per-process and job-wide
 //!   committed-memory caps (`MaxMemoryMb`), a hard CPU rate cap
 //!   (`MaxCPUPercent`), kill-on-job-close, no breakaway and a host timer that
 //!   terminates the job after `TimeoutSecs`; on Linux/other Unix `RLIMIT_AS`

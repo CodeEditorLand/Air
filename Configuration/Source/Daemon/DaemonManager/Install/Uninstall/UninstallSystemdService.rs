@@ -12,16 +12,24 @@ impl Struct {
 		);
 
 		// Stop service first if running
-		let _ = tokio::process::Command::new("systemctl")
-			.args(["stop", &self.PlatformInfo.ServiceName])
-			.output()
-			.await;
+		let Stop = Hosted::Process::Specification::New("systemctl")
+			.With_Arguments(["stop", self.PlatformInfo.ServiceName.as_str()]);
+
+		let _ = Hosted::Process::Run::Await(
+			&Stop,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		// Disable service
-		let _ = tokio::process::Command::new("systemctl")
-			.args(["disable", &self.PlatformInfo.ServiceName])
-			.output()
-			.await;
+		let Disable = Hosted::Process::Specification::New("systemctl")
+			.With_Arguments(["disable", self.PlatformInfo.ServiceName.as_str()]);
+
+		let _ = Hosted::Process::Run::Await(
+			&Disable,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		// Remove service file
 		if fs::remove_file(&ServiceFilePath).is_ok() {
@@ -35,10 +43,14 @@ impl Struct {
 		}
 
 		// Reload systemd
-		let _ = tokio::process::Command::new("systemctl")
-			.args(["daemon-reload"])
-			.output()
-			.await;
+		let Reload = Hosted::Process::Specification::New("systemctl")
+			.With_Arguments(["daemon-reload"]);
+
+		let _ = Hosted::Process::Run::Await(
+			&Reload,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		dev_log!("daemon", "[Daemon] Systemd service uninstalled");
 

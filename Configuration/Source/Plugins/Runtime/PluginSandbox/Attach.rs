@@ -1,9 +1,11 @@
 /// Attach the host OS sandbox to a freshly spawned plugin child.
 ///
 /// On Windows an enabled config creates a Job Object from
-/// `Policy::WindowsLimits` and assigns the child's process handle to it; on
-/// Unix it records the child pid as the process-group token; on other targets
-/// an enabled config is refused. A disabled config returns `Ok(None)`.
+/// `Policy::WindowsLimits` and assigns the child's process handle
+/// (`Hosted::Process::Child::Raw_Handle`) to it; on Unix it records
+/// `Hosted::Process::Child::PID()` as the process-group token; on other
+/// targets an enabled config is refused. A disabled config returns
+/// `Ok(None)`.
 ///
 /// # Errors
 ///
@@ -11,7 +13,7 @@
 /// attached (missing process handle, a failed Job Object call, or an
 /// unsupported platform).
 pub fn Fn(
-	Child:&tokio::process::Child,
+	Child:&Hosted::Process::Child,
 
 	Config:&PluginSandboxConfig,
 ) -> Result<Option<Arc<Guard>>> {
@@ -28,7 +30,7 @@ pub fn Fn(
 
 		return Ok(Some(Arc::new(Windows::Struct::Create(
 			Config,
-			Child.raw_handle().ok_or_else(|| {
+			Child.Raw_Handle().ok_or_else(|| {
 				AirError::Plugin(
 				"Sandbox cannot attach a job object: the plugin child has no \
 				 live process handle"
@@ -44,13 +46,7 @@ pub fn Fn(
 			return Ok(None);
 		}
 
-		let PID = Child.id().ok_or_else(|| {
-			AirError::Plugin(
-				"Sandbox cannot track the plugin child: process id is \
-				 unavailable"
-					.to_string(),
-			)
-		})?;
+		let PID = Child.PID();
 
 		let PID = i32::try_from(PID).map_err(|_| {
 			AirError::Plugin(format!(

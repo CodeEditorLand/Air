@@ -1,7 +1,7 @@
 impl Struct {
 	/// Platform-specific update installation for Linux (AppImage)
 	#[cfg(all(target_os = "linux", feature = "appimage"))]
-	async fn ApplyLinuxAppImageUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyLinuxAppImageUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing Linux AppImage update: {:?}",

@@ -1,9 +1,10 @@
 //! Unix process-group guard for a sandboxed plugin child.
 //!
-//! `Prepare::Fn` starts the child with `process_group(0)`, so its process
-//! group id equals its pid. `Terminate` sends `SIGKILL` to the negated pid,
-//! which reaches the child and every descendant that did not create a new
-//! session or process group of its own.
+//! `Prepare::Fn` sets `Process_Group` on the `Hosted::Process::Specification`,
+//! so the Hosted command builder starts the child with `process_group(0)` and
+//! its process group id equals its pid. `Terminate` sends `SIGKILL` to the
+//! negated pid, which reaches the child and every descendant that did not
+//! create a new session or process group of its own.
 
 use crate::{AirError, Result};
 

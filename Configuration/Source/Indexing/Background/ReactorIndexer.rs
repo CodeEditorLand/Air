@@ -923,17 +923,20 @@ impl Owner {
 			return;
 		};
 
-		let Ok(Runtime) = tokio::runtime::Handle::try_current() else {
+		let Generation = self.Generation;
+
+		let Ok(Task) = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				tokio::time::sleep(Delay).await;
+
+				let _ = Actor.send(Command::Debounce_Tick { Generation }).await;
+			},
+		) else {
 			return;
 		};
 
-		let Generation = self.Generation;
-
-		self.Timers.Debounce = Some(Runtime.spawn(async move {
-			tokio::time::sleep(Delay).await;
-
-			let _ = Actor.send(Command::Debounce_Tick { Generation }).await;
-		}));
+		self.Timers.Debounce = Some(Task);
 	}
 
 	/// Arm (or re-arm) the single periodic scan timer for the current
@@ -951,17 +954,20 @@ impl Owner {
 			return;
 		};
 
-		let Ok(Runtime) = tokio::runtime::Handle::try_current() else {
+		let Generation = self.Generation;
+
+		let Ok(Task) = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::Enum::Background,
+			async move {
+				tokio::time::sleep(Delay).await;
+
+				let _ = Actor.send(Command::Periodic_Tick { Generation }).await;
+			},
+		) else {
 			return;
 		};
 
-		let Generation = self.Generation;
-
-		self.Timers.Periodic = Some(Runtime.spawn(async move {
-			tokio::time::sleep(Delay).await;
-
-			let _ = Actor.send(Command::Periodic_Tick { Generation }).await;
-		}));
+		self.Timers.Periodic = Some(Task);
 	}
 
 	/// Take and drop the installed watcher, if any.
@@ -1333,11 +1339,12 @@ impl Owner {
 			}
 
 			if let Some(Operations) = self.Operations.clone() {
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
 						let _ = Operations.cancel(Op).await;
-					});
-				}
+					},
+				);
 			}
 		}
 
@@ -1964,18 +1971,17 @@ impl Drop for Handle_Inner {
 			return;
 		}
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				let Actor = self.Actor.clone();
+		if Hosted::Execution::Runtime::Available() {
+			let Actor = self.Actor.clone();
 
-				Runtime.spawn(async move {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = Actor.send(Command::Shutdown { Reply:None }).await;
-				});
-			},
-
-			Err(_) => {
-				let _ = self.Actor.try_send(Command::Shutdown { Reply:None });
-			},
+				},
+			);
+		} else {
+			let _ = self.Actor.try_send(Command::Shutdown { Reply:None });
 		}
 	}
 }
@@ -2212,11 +2218,12 @@ pub fn Start(
 					// At most `Max_In_Flight` completions can need this
 					// bounded fallback: each admitted operation settles
 					// exactly once.
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Retry.send(Pending).await;
-						});
-					}
+						},
+					);
 				},
 
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},

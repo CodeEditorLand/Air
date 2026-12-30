@@ -1,7 +1,7 @@
 impl Struct {
 	/// Platform-specific update installation for Linux (DEB)
 	#[cfg(all(target_os = "linux", feature = "deb"))]
-	async fn ApplyLinuxDebUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyLinuxDebUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing Linux DEB update: {:?}",
@@ -24,14 +24,18 @@ impl Struct {
 		let Installer = Hosted::Environment::Typed::ReadLandDEBInstaller()
 			.unwrap_or_else(|| "pkexec".to_string());
 
-		match tokio::process::Command::new(&Installer)
-			.arg("dpkg")
-			.arg("-i")
-			.arg(file_path)
-			.output()
-			.await
+		let File_Text = file_path.to_string_lossy().into_owned();
+
+		let Specification = Hosted::Process::Specification::New(Installer.as_str())
+			.With_Arguments(["dpkg", "-i", File_Text.as_str()]);
+
+		match Hosted::Process::Run::Await(
+			&Specification,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
 		{
-			Ok(Output) if Output.status.success() => {
+			Ok(Outcome) if Outcome.Success => {
 				dev_log!(
 					"update",
 					"[UpdateManager] DEB update installed: {:?}",
@@ -41,20 +45,20 @@ impl Struct {
 				Ok(())
 			},
 
-			Ok(Output) => {
+			Ok(Outcome) => {
 				dev_log!(
 					"update",
 					"error: [UpdateManager] '{} dpkg -i' failed: {}; package \
 					 remains staged at {:?}",
 					Installer,
-					String::from_utf8_lossy(&Output.stderr),
+					Outcome.Stderr.Text(),
 					file_path
 				);
 
 				Err(AirError::Internal(format!(
 					"'{} dpkg -i' failed: {}",
 					Installer,
-					String::from_utf8_lossy(&Output.stderr)
+					Outcome.Stderr.Text()
 				)))
 			},
 

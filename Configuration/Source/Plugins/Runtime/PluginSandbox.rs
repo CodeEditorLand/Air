@@ -2,22 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `Prepare::Fn(<Main>, &Config) -> Result<tokio::process::Command>`: builds
-//!   the command that spawns a plugin's `main` entry with the sandbox
-//!   pre-configuration for the host OS; a disabled config yields a plain
-//!   command. On Unix the child gets its own process group (`process_group(0)`)
-//!   and a `pre_exec` hook that applies `RLIMIT_AS` from `MaxMemoryMb` and, on
-//!   Linux/Android, `PR_SET_PDEATHSIG(SIGKILL)`. On macOS an enabled config
-//!   wraps the entry in `/usr/bin/sandbox-exec -p <profile> <main>` with the
-//!   profile from `Policy::MacosProfile`. Windows applies nothing before spawn
-//!   (the Job Object is attached after `CreateProcess`).
+//! - `Prepare::Fn(<Main>, &Config) -> Result<Hosted::Process::Specification>`:
+//!   builds the Hosted process specification that spawns a plugin's `main`
+//!   entry with the sandbox policy fields for the host OS; a disabled config
+//!   yields the Hosted defaults with no sandbox limits. On Unix an enabled
+//!   config sets `Process_Group` (the Hosted command builder starts the child
+//!   with `process_group(0)`), `Memory_Limit_Bytes` from `MaxMemoryMb`
+//!   (`RLIMIT_AS` in the child before exec) and, on Linux/Android,
+//!   `Parent_Death_Signal` (`PR_SET_PDEATHSIG(SIGKILL)`). On macOS an enabled
+//!   config sets `Sandbox_Profile` so the Hosted command builder wraps the
+//!   entry in `/usr/bin/sandbox-exec -p <profile> <main>` with the profile from
+//!   `Policy::MacosProfile`. Windows applies no pre-spawn limits (the Job
+//!   Object is attached after `CreateProcess`).
 //! - `Attach::Fn(&Child, &Config) -> Result<Option<Arc<Guard>>>`: attaches the
-//!   post-spawn sandbox. On Windows an enabled config creates a Job Object
-//!   configured from `Policy::WindowsLimits` (memory caps, CPU rate control,
-//!   kill-on-job-close, die-on-unhandled-exception, breakaway disallowed) and
-//!   assigns the child process handle to it. On Unix it records the child pid
-//!   as the process-group token. On other targets an enabled config is refused.
-//!   A disabled config returns `Ok(None)`.
+//!   post-spawn sandbox to a `Hosted::Process::Child`. On Windows an enabled
+//!   config creates a Job Object configured from `Policy::WindowsLimits`
+//!   (memory caps, CPU rate control, kill-on-job-close,
+//!   die-on-unhandled-exception, breakaway disallowed) and assigns the child
+//!   process handle (`Child::Raw_Handle`) to it. On Unix it records
+//!   `Child::PID()` as the process-group token. On other targets an enabled
+//!   config is refused. A disabled config returns `Ok(None)`.
 //! - `Guard::Terminate(&self) -> Result<()>`: Windows calls
 //!   `TerminateJobObject` (every process in the job dies); Unix sends `SIGKILL`
 //!   to the child's process group. `LoadedPlugin::Spawn` arms a host timer for

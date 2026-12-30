@@ -29,9 +29,9 @@ impl Struct {
 
 		let auditor_clone = auditor.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			auditor_clone.LogEvent(event).await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		Self {
 			auditor,

@@ -12,10 +12,14 @@ impl Struct {
 		);
 
 		// Unload service first
-		let _ = tokio::process::Command::new("launchctl")
-			.args(["unload", "-w", &ServiceFilePath])
-			.output()
-			.await;
+		let Specification = Hosted::Process::Specification::New("launchctl")
+			.With_Arguments(["unload", "-w", ServiceFilePath.as_str()]);
+
+		let _ = Hosted::Process::Run::Await(
+			&Specification,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		// Remove service file
 		if fs::remove_file(&ServiceFilePath).is_ok() {

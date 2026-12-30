@@ -5,7 +5,7 @@
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 	let mut shutdown = context.shutdown.subscribe();
 
-	tokio::spawn(async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 		let Generation = *shutdown.borrow();
 
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
@@ -94,7 +94,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 				}
 			}
 		}
-	})
+	}).expect("Hosted::Execution spawn requires a Tokio runtime")
 }
 
 use std::{

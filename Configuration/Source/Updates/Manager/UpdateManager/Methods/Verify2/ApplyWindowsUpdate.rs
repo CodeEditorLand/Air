@@ -30,16 +30,21 @@ impl Struct {
 
 		// The updater must outlive this process to replace running files, so
 		// spawn it and return without waiting for it.
-		match tokio::process::Command::new(&Updater)
-			.arg("--install")
-			.arg(file_path)
-			.spawn()
-		{
-			Ok(mut Child) => {
+		let File_Text = file_path.to_string_lossy().into_owned();
+
+		let Specification = Hosted::Process::Specification::New(Updater.as_str())
+			.With_Arguments(["--install", File_Text.as_str()]);
+
+		match Hosted::Process::Spawn::Live(
+			&Specification,
+			Hosted::Platform::Process::Policy::Detached,
+			None,
+		) {
+			Ok(Child) => {
 				dev_log!(
 					"update",
 					"[UpdateManager] Windows updater started (pid {:?})",
-					Child.id()
+					Child.PID()
 				);
 
 				Ok(())

@@ -9,21 +9,24 @@
 /// # Panics
 ///
 /// Panics when called from inside an existing Tokio runtime, because
-/// `Runtime::block_on` cannot start a runtime there.
+/// `Hosted::Execution::Runtime::Block_On_Owned` cannot start a runtime there.
 pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());
 
 	let manager = Struct::New(path_str)?;
 
-	let rt = tokio::runtime::Runtime::new().map_err(|e| {
+	let rt = Hosted::Execution::Runtime::Build(
+		Hosted::Execution::Topology::Topology::Maintain().Tokio,
+	)
+	.map_err(|e| {
 		AirError::Configuration(format!(
 			"Failed to create tokio runtime: {}",
 			e
 		))
 	})?;
 
-	rt.block_on(manager.LoadConfiguration())
+	Hosted::Execution::Runtime::Block_On_Owned(&rt, manager.LoadConfiguration())
 }
 
 use std::{env, path::{Path, PathBuf}};

@@ -57,7 +57,7 @@ pub async fn Fn(
 
 		let config_clone = config.clone();
 
-		tasks.push(tokio::spawn(async move {
+		tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let _permit = permit;
 
 			crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
@@ -66,7 +66,7 @@ pub async fn Fn(
 				&[],
 			)
 			.await
-		}));
+		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 	}
 
 	let mut updated_count = 0u32;

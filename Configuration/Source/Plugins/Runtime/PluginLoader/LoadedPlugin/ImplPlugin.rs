@@ -33,9 +33,9 @@ impl Plugin for Struct {
 
 			let Running = match Guard.as_mut() {
 				Some(Child) => {
-					match Child.try_wait() {
-						Ok(Some(Status)) => {
-							Exited = Some(Status.to_string());
+					match Child.Try_Wait() {
+						Ok(Some(Outcome)) => {
+							Exited = Some(super::Spawn::Exit_Text(&Outcome));
 
 							false
 						},

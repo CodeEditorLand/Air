@@ -10,9 +10,9 @@ impl Struct {
 	) -> Result<tokio::task::JoinHandle<()>> {
 		let Service = self.clone();
 
-		let Handle = tokio::spawn(async move {
+		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			Service.BackgroundTask().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		// Keep the abort handle so `StopBackgroundTasks` can cancel the loop.
 		*self.BackgroundTask.lock().await = Some(Handle.abort_handle());

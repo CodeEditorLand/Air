@@ -9,9 +9,9 @@ impl Struct {
 	) -> Result<tokio::task::JoinHandle<()>> {
 		let manager = self.clone();
 
-		let handle = tokio::spawn(async move {
+		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			manager.BackgroundTaskLoop().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		*self.BackgroundTask.write().await = Some(handle.abort_handle());
 

@@ -58,11 +58,11 @@ impl Struct {
 
 			let config_for_task = config_clone.clone();
 
-			index_tasks.push(tokio::spawn(async move {
+			index_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 				let _permit = permit;
 
 				IndexFileInternal(&file_path, &config_for_task, &[]).await
-			}));
+			}).expect("Hosted::Execution spawn requires a Tokio runtime"));
 		}
 
 		// Collect results

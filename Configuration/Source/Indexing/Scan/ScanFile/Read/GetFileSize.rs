@@ -6,7 +6,7 @@
 /// Returns `AirError::FileSystem` when metadata cannot be read, or the
 /// blocking task's join error.
 pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
-	tokio::task::spawn_blocking({
+	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, {
 		let file_path = file_path.to_path_buf();
 
 		move || {
@@ -21,7 +21,7 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 
 			Ok(Metadata.Size)
 		}
-	})
+	}).await
 	.await?
 }
 

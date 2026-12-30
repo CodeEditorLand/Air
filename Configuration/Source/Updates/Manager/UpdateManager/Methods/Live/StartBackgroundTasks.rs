@@ -3,9 +3,9 @@ impl Struct {
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
 		let manager = self.clone();
 
-		let handle = tokio::spawn(async move {
+		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			manager.BackgroundTask().await;
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		// Store the handle for later cancellation
 		let mut task_handle = self.background_task.lock().await;

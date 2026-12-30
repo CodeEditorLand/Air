@@ -74,7 +74,7 @@ impl Struct {
 
 		let config_path_clone = config_path.clone();
 
-		let Handle = tokio::spawn(async move {
+		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			let _Watcher = watcher;
 
 			while let Some(event) = rx.recv().await {
@@ -93,7 +93,7 @@ impl Struct {
 					let _ = reload_tx.send(ReloadRequest::FileChange).await;
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		{
 			let mut Slot = self.watch_task.lock().await;

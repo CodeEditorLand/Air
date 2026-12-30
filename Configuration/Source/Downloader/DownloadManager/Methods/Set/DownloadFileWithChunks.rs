@@ -134,7 +134,7 @@ impl Struct {
 
 			let completed_tracker = completed_tracker.clone();
 
-			let handle = tokio::spawn(async move {
+			let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 				manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;
 
 				// Update progress
@@ -157,7 +157,7 @@ impl Struct {
 				}
 
 				Ok::<_, AirError>(())
-			});
+			}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 			// Limit concurrency
 			if (i + 1) % num_concurrent == 0 {

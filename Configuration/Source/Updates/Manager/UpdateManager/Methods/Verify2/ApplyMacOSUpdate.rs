@@ -1,7 +1,7 @@
 impl Struct {
 	/// Platform-specific update installation for macOS
 	#[cfg(target_os = "macos")]
-	async fn ApplyMacOSUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyMacOSUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing macOS update: {:?}",
@@ -21,29 +21,30 @@ impl Struct {
 			)));
 		}
 
-		let MountOutput = match tokio::process::Command::new("hdiutil")
-			.arg("attach")
-			.arg("-nobrowse")
-			.arg("-noautoopen")
-			.arg(file_path)
-			.output()
-			.await
-		{
-			Ok(Output) if Output.status.success() => {
-				String::from_utf8_lossy(&Output.stdout).into_owned()
-			},
+		let File_Text = file_path.to_string_lossy().into_owned();
 
-			Ok(Output) => {
+		let Attach = Hosted::Process::Specification::New("hdiutil")
+			.With_Arguments(["attach", "-nobrowse", "-noautoopen", File_Text.as_str()]);
+
+		let MountOutput = match Hosted::Process::Run::Await(
+			&Attach,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
+		{
+			Ok(Outcome) if Outcome.Success => Outcome.Stdout.Text(),
+
+			Ok(Outcome) => {
 				dev_log!(
 					"update",
 					"error: [UpdateManager] hdiutil attach failed: {}",
-					String::from_utf8_lossy(&Output.stderr)
+					Outcome.Stderr.Text()
 				);
 
 				return Err(AirError::Internal(format!(
 					"hdiutil attach failed for {:?}: {}",
 					file_path,
-					String::from_utf8_lossy(&Output.stderr)
+					Outcome.Stderr.Text()
 				)));
 			},
 
@@ -105,11 +106,14 @@ impl Struct {
 				MountPoint
 			);
 
-			let _ = tokio::process::Command::new("hdiutil")
-				.arg("detach")
-				.arg(&MountPoint)
-				.output()
-				.await;
+			let Detach = Hosted::Process::Specification::New("hdiutil")
+				.With_Arguments(["detach", MountPoint.as_str()]);
+
+			let _ = Hosted::Process::Run::Await(
+				&Detach,
+				&Hosted::Process::Cancellation::New(),
+			)
+			.await;
 
 			return Err(AirError::Internal(format!(
 				"no .app bundle found at {:?}",
@@ -117,14 +121,18 @@ impl Struct {
 			)));
 		}));
 
-		match tokio::process::Command::new("cp")
-			.arg("-R")
-			.arg(&Bundle)
-			.arg(&Destination)
-			.output()
-			.await
+		let Bundle_Text = Bundle.to_string_lossy().into_owned();
+
+		let Copy = Hosted::Process::Specification::New("cp")
+			.With_Arguments(["-R", Bundle_Text.as_str(), Destination.as_str()]);
+
+		match Hosted::Process::Run::Await(
+			&Copy,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
 		{
-			Ok(Output) if Output.status.success() => {
+			Ok(Outcome) if Outcome.Success => {
 				dev_log!(
 					"update",
 					"[UpdateManager] installed {:?} into {}",
@@ -133,9 +141,8 @@ impl Struct {
 				);
 			},
 
-			Ok(Output) => {
-				let Detail =
-					String::from_utf8_lossy(&Output.stderr).into_owned();
+			Ok(Outcome) => {
+				let Detail = Outcome.Stderr.Text();
 
 				dev_log!(
 					"update",
@@ -144,11 +151,14 @@ impl Struct {
 					Detail
 				);
 
-				let _ = tokio::process::Command::new("hdiutil")
-					.arg("detach")
-					.arg(&MountPoint)
-					.output()
-					.await;
+				let Detach = Hosted::Process::Specification::New("hdiutil")
+					.With_Arguments(["detach", MountPoint.as_str()]);
+
+				let _ = Hosted::Process::Run::Await(
+					&Detach,
+					&Hosted::Process::Cancellation::New(),
+				)
+				.await;
 
 				return Err(AirError::Internal(format!(
 					"copying {:?} into {} failed: {}",
@@ -165,11 +175,14 @@ impl Struct {
 					file_path
 				);
 
-				let _ = tokio::process::Command::new("hdiutil")
-					.arg("detach")
-					.arg(&MountPoint)
-					.output()
-					.await;
+				let Detach = Hosted::Process::Specification::New("hdiutil")
+					.With_Arguments(["detach", MountPoint.as_str()]);
+
+				let _ = Hosted::Process::Run::Await(
+					&Detach,
+					&Hosted::Process::Cancellation::New(),
+				)
+				.await;
 
 				return Err(AirError::Internal(format!(
 					"cp is unavailable: {}",
@@ -178,11 +191,14 @@ impl Struct {
 			},
 		}
 
-		match tokio::process::Command::new("hdiutil")
-			.arg("detach")
-			.arg(&MountPoint)
-			.output()
-			.await
+		let Detach = Hosted::Process::Specification::New("hdiutil")
+			.With_Arguments(["detach", MountPoint.as_str()]);
+
+		match Hosted::Process::Run::Await(
+			&Detach,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
 		{
 			Err(Error) => {
 				dev_log!(

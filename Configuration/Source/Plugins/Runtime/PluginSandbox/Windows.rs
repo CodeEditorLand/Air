@@ -133,7 +133,7 @@ impl Struct {
 	///
 	/// `ProcessHandle` is a raw Win32 process handle with `PROCESS_SET_QUOTA`
 	/// and `PROCESS_TERMINATE` access, such as the handle returned by
-	/// `tokio::process::Child::raw_handle`.
+	/// `Hosted::Process::Child::Raw_Handle`.
 	///
 	/// # Errors
 	///

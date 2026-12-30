@@ -1,7 +1,7 @@
 impl Struct {
 	/// Platform-specific update installation for Linux (RPM)
 	#[cfg(all(target_os = "linux", feature = "rpm"))]
-	async fn ApplyLinuxRpmUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyLinuxRpmUpdate(&self, file_path:&Path) -> Result<()> {
 		dev_log!(
 			"update",
 			"[UpdateManager] Installing Linux RPM update: {:?}",
@@ -24,15 +24,18 @@ impl Struct {
 		let Installer = Hosted::Environment::Typed::ReadLandRPMInstaller()
 			.unwrap_or_else(|| "pkexec".to_string());
 
-		match tokio::process::Command::new(&Installer)
-			.arg("rpm")
-			.arg("-Uvh")
-			.arg("--replacepkgs")
-			.arg(file_path)
-			.output()
-			.await
+		let File_Text = file_path.to_string_lossy().into_owned();
+
+		let Specification = Hosted::Process::Specification::New(Installer.as_str())
+			.With_Arguments(["rpm", "-Uvh", "--replacepkgs", File_Text.as_str()]);
+
+		match Hosted::Process::Run::Await(
+			&Specification,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await
 		{
-			Ok(Output) if Output.status.success() => {
+			Ok(Outcome) if Outcome.Success => {
 				dev_log!(
 					"update",
 					"[UpdateManager] RPM update installed: {:?}",
@@ -42,20 +45,20 @@ impl Struct {
 				Ok(())
 			},
 
-			Ok(Output) => {
+			Ok(Outcome) => {
 				dev_log!(
 					"update",
 					"error: [UpdateManager] '{} rpm -Uvh' failed: {}; package \
 					 remains staged at {:?}",
 					Installer,
-					String::from_utf8_lossy(&Output.stderr),
+					Outcome.Stderr.Text(),
 					file_path
 				);
 
 				Err(AirError::Internal(format!(
 					"'{} rpm -Uvh' failed: {}",
 					Installer,
-					String::from_utf8_lossy(&Output.stderr)
+					Outcome.Stderr.Text()
 				)))
 			},
 

@@ -83,10 +83,14 @@ impl Struct {
 		);
 
 		// Run daemon-reload to notify systemd
-		let _ = tokio::process::Command::new("systemctl")
-			.args(["daemon-reload"])
-			.output()
-			.await;
+		let Specification = Hosted::Process::Specification::New("systemctl")
+			.With_Arguments(["daemon-reload"]);
+
+		let _ = Hosted::Process::Run::Await(
+			&Specification,
+			&Hosted::Process::Cancellation::New(),
+		)
+		.await;
 
 		Ok(())
 	}

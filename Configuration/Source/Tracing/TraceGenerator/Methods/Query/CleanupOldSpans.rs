@@ -2,11 +2,6 @@ impl Struct {
 	/// Remove completed spans whose end time is at least `<older_than_ms>`
 	/// old, defaulting to `trace_ttl_ms`, and return the count removed.
 	///
-	/// # Panics
-	///
-	/// Panics when `older_than_ms` is `None` and the current runtime is
-	/// single-threaded, because the TTL lookup uses
-	/// `tokio::task::block_in_place`.
 	pub async fn CleanupOldSpans(
 		&self,
 
@@ -14,13 +9,11 @@ impl Struct {
 	) -> Result<usize> {
 		let Now = crate::Utility::CurrentTimestamp();
 
-		let ttl = older_than_ms.unwrap_or_else(|| {
-			tokio::task::block_in_place(|| {
-				tokio::runtime::Handle::current().block_on(async {
-					self.sampling_config.read().await.trace_ttl_ms
-				})
-			})
-		});
+		let ttl = match older_than_ms {
+			Some(Value) => Value,
+
+			None => self.sampling_config.read().await.trace_ttl_ms,
+		};
 
 		let mut Stale = Vec::new();
 

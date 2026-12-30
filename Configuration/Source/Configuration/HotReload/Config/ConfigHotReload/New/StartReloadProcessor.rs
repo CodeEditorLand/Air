@@ -9,7 +9,7 @@ impl Struct {
 	) {
 		let manager = self.clone();
 
-		tokio::spawn(async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 			while let Some(request) = reload_rx.recv().await {
 				if !manager.enabled.load(Ordering::Acquire) {
 					continue;
@@ -83,7 +83,7 @@ impl Struct {
 					},
 				}
 			}
-		});
+		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 }
 

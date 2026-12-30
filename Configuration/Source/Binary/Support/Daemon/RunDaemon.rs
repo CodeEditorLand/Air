@@ -443,7 +443,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 			let AppStateForReload = AppState.clone();
 
-			tokio::spawn(async move {
+			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
 				loop {
 					match Changes.recv().await {
 						Ok(Event) => {
@@ -537,7 +537,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 						},
 					}
 				}
-			})
+			}).expect("Hosted::Execution spawn requires a Tokio runtime")
 		};
 
 		match AppState.RegisterBackgroundTask(ReloadHandle).await {
@@ -990,7 +990,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Trace!("[Boot] [Monitoring] Starting background monitoring tasks...");
 
 	// Start connection monitoring background task
-	let connection_monitor_handle:tokio::task::JoinHandle<()> = tokio::spawn({
+	let connection_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, {
 		let AppState = AppState.clone();
 
 		let health_manager = health_manager.clone();
@@ -1071,7 +1071,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				);
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Register background task with error handling
 	match AppState.RegisterBackgroundTask(connection_monitor_handle).await {
@@ -1089,7 +1089,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	}
 
 	// Start health monitoring background task
-	let health_monitor_handle:tokio::task::JoinHandle<()> = tokio::spawn({
+	let health_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, {
 		let health_manager = health_manager.clone();
 
 		async move {
@@ -1134,7 +1134,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				);
 			}
 		}
-	});
+	}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Register health monitoring task with error handling
 	match AppState.RegisterBackgroundTask(health_monitor_handle).await {
@@ -1388,15 +1388,21 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				let Args:Vec<std::ffi::OsString> =
 					std::env::args_os().skip(1).collect();
 
-				match std::process::Command::new(&Executable)
-					.args(&Args)
-					.spawn()
-				{
+				let Specification = Hosted::Process::Specification::New(Executable.clone())
+					.With_Arguments(
+						Args.iter().map(|Each| Each.to_string_lossy().into_owned()),
+					);
+
+				match Hosted::Process::Spawn::Live(
+					&Specification,
+					Hosted::Platform::Process::Policy::Detached,
+					None,
+				) {
 					Ok(Child) => {
 						dev_log!(
 							"lifecycle",
 							"[Restart] Relaunched Air daemon (PID {})",
-							Child.id()
+							Child.PID()
 						);
 					},
 

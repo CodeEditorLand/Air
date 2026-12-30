@@ -21,7 +21,8 @@
 //! ## Limits
 //!
 //! - `WindowsLimits` and `MacosProfile` compute values only; the OS calls live
-//!   in `Windows`, `Prepare` and `Attach`.
+//!   in `Hosted::Process` (the command builder applies the sandbox fields of
+//!   `Specification`), `Windows` and `Attach`.
 //! - `CPURate` cannot express a cap below 0.01 % (`1`) or above 100 %
 //!   (`10000`).
 //! - `MemoryBytes` returns bytes as `usize`; on a 32-bit host a cap above

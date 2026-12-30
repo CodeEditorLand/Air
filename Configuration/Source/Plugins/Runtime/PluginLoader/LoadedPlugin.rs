@@ -29,8 +29,9 @@ pub struct Struct {
 	/// How `main` can be run.
 	pub kind:Main_Kind,
 
-	/// The running `main` process, when one was spawned.
-	pub child:tokio::sync::Mutex<Option<tokio::process::Child>>,
+	/// The running `main` process, when one was spawned, owned by
+	/// `Hosted::Process`.
+	pub child:tokio::sync::Mutex<Option<Hosted::Process::Child>>,
 
 	/// Live OS sandbox guard for the running child (a Windows Job Object or a
 	/// Unix process-group token); `None` when no child runs or the sandbox is
