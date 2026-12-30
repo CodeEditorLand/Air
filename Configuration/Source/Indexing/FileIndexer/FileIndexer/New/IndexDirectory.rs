@@ -22,6 +22,7 @@ impl Struct {
 		max_depth:u32,
 	) -> Result<IndexResult::Struct> {
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let start_time = Clock.Uptime();
 
 		dev_log!(

@@ -15,6 +15,7 @@ pub async fn Fn(
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
 	let Clock = Hosted::Time::System_Clock::New();
+
 	let start_time = Clock.Uptime();
 
 	// Clear current index
@@ -111,7 +112,10 @@ pub async fn Fn(
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
 	Ok(UpdateBatchResult {
-		duration_seconds:Clock.Uptime().saturating_sub(start_time).as_secs_f64(),
+		duration_seconds:Clock
+			.Uptime()
+			.saturating_sub(start_time)
+			.as_secs_f64(),
 		error_count:scan_result.errors,
 		removed_count:0,
 		total_size,

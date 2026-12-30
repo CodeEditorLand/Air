@@ -78,8 +78,7 @@ mod Test {
 
 	#[tokio::test]
 	async fn pending_change_deadline_follows_the_injected_clock() {
-		let Clock =
-			std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
+		let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
 
 		let Handler = super::Struct::with_clock(Clock.clone());
 

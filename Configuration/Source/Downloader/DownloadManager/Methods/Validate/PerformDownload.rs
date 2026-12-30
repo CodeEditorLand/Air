@@ -168,6 +168,7 @@ impl Struct {
 		let mut downloaded = ExistingSize;
 
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let mut LastProgressUpdate = Clock.Uptime();
 
 		let BytesStream = response.bytes_stream();
@@ -272,7 +273,8 @@ impl Struct {
 					downloaded += ChunkSize as u64;
 
 					// Update progress (throttled to avoid excessive updates)
-					if Clock.Uptime().saturating_sub(LastProgressUpdate) > Duration::from_millis(500)
+					if Clock.Uptime().saturating_sub(LastProgressUpdate)
+						> Duration::from_millis(500)
 					{
 						LastProgressUpdate = Clock.Uptime();
 

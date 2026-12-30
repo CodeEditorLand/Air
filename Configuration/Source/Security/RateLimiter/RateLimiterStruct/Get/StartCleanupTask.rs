@@ -26,10 +26,9 @@ impl Struct {
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::{sync::Arc, time::Duration};
 
+use Hosted::Time::Clock as _;
 use bbtree::BBTreeMap;
 
 use crate::{

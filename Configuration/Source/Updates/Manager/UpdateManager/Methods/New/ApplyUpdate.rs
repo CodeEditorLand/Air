@@ -14,6 +14,7 @@ impl Struct {
 	/// rollback both fail or the platform format is unavailable.
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let start_time = Clock.Uptime();
 
 		let current_version = Common::Generated::BuildInfo::Version;
@@ -206,7 +207,10 @@ impl Struct {
 						self.RecordTelemetry(
 							"install",
 							false,
-							Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+							Clock
+								.Uptime()
+								.saturating_sub(start_time)
+								.as_millis() as u64,
 							None,
 							Some(format!(
 								"Update and rollback failed: {}",
@@ -243,7 +247,10 @@ impl Struct {
 						self.RecordTelemetry(
 							"install",
 							false,
-							Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+							Clock
+								.Uptime()
+								.saturating_sub(start_time)
+								.as_millis() as u64,
 							None,
 							Some(e.to_string()),
 						)

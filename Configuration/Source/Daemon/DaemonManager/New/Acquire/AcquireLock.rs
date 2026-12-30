@@ -87,8 +87,7 @@ impl Struct {
 		// Generate PID content with checksum for validation
 		let pid = std::process::id();
 
-		let PIDContent =
-			format!("{}|{}", pid, Hosted::Time::Now_Seconds::Fn());
+		let PIDContent = format!("{}|{}", pid, Hosted::Time::Now_Seconds::Fn());
 
 		// Calculate checksum for integrity verification through the shared
 		// digest owner.

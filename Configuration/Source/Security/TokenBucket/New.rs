@@ -12,22 +12,14 @@ impl Struct {
 	/// Create a full bucket over an injected monotonic clock.
 	pub(crate) fn With_Clock(
 		capacity:f64,
+
 		refill_rate:f64,
+
 		Clock:std::sync::Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let Now = Clock.Uptime();
 
-		Self {
-			capacity,
-
-			Clock,
-
-			last_refill:Now,
-
-			refill_rate,
-
-			tokens:capacity,
-		}
+		Self { capacity, Clock, last_refill:Now, refill_rate, tokens:capacity }
 	}
 }
 

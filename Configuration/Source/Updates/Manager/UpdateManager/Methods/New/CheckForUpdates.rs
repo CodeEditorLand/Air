@@ -14,6 +14,7 @@ impl Struct {
 		let Channel = Self::ResolveUpdateChannel(&config.Channel);
 
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let start_time = Clock.Uptime();
 
 		if !config.Enabled {
@@ -134,7 +135,8 @@ impl Struct {
 				self.RecordTelemetry(
 					"check",
 					true,
-					Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+					Clock.Uptime().saturating_sub(start_time).as_millis()
+						as u64,
 					None,
 					None,
 				)
@@ -177,7 +179,8 @@ impl Struct {
 				self.RecordTelemetry(
 					"check",
 					true,
-					Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+					Clock.Uptime().saturating_sub(start_time).as_millis()
+						as u64,
 					None,
 					None,
 				)

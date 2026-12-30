@@ -19,8 +19,9 @@ impl Struct {
 
 /// Redaction patterns compiled once on first use; every pattern is static and
 /// known to compile.
-static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(|| {
-	[
+static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(
+	|| {
+		[
 		(
 			r"(?i)([a-z][a-z0-9+.-]*://)[^/\s:@]+:[^/\s@]+@",
 
@@ -74,7 +75,8 @@ static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(|| {
 			.map(|Each| (Each, replacement))
 	})
 	.collect()
-});
+	},
+);
 
 use std::{
 	sync::{Arc, LazyLock},

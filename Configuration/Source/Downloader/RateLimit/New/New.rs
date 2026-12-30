@@ -12,7 +12,9 @@ impl Struct {
 	/// Create a bucket over an injected monotonic clock.
 	pub fn With_Clock(
 		bytes_per_sec:u64,
+
 		capacity_factor:f64,
+
 		Clock:Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let refill_rate = bytes_per_sec as f64;
@@ -21,22 +23,12 @@ impl Struct {
 
 		let Now = Clock.Uptime();
 
-		Self {
-			capacity,
-
-			Clock,
-
-			last_refill:Now,
-
-			refill_rate,
-
-			tokens:capacity,
-		}
+		Self { capacity, Clock, last_refill:Now, refill_rate, tokens:capacity }
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::{sync::Arc, time::Duration};
+
+use Hosted::Time::Clock as _;
 
 use crate::{Downloader::RateLimit::Struct, Result};

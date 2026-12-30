@@ -6,8 +6,8 @@ impl Struct {
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::time::Duration;
+
+use Hosted::Time::Clock as _;
 
 use crate::{Resilience::Timeout::Struct, dev_log};

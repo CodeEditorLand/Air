@@ -13,6 +13,7 @@ pub async fn Fn(
 	_patterns:&[String],
 ) -> Result<(FileMetadata, Vec<SymbolInfo>)> {
 	let Clock = Hosted::Time::System_Clock::New();
+
 	let start_time = Clock.Uptime();
 
 	// Get file metadata with error handling

@@ -13,6 +13,7 @@ pub async fn Fn(
 	config:&IndexingConfig,
 ) -> Result<Option<FileMetadata>> {
 	let Clock = Hosted::Time::System_Clock::New();
+
 	let start_time = Clock.Uptime();
 
 	// Check if file still exists

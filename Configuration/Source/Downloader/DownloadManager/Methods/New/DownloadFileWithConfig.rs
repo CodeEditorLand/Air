@@ -115,6 +115,7 @@ impl Struct {
 		}
 
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let StartTime = Clock.Uptime();
 
 		// Execute download with full resilience

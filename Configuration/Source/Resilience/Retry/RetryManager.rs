@@ -48,11 +48,7 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::Duration,
-};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};

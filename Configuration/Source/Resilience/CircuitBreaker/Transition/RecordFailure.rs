@@ -42,8 +42,6 @@ impl Struct {
 	}
 }
 
-use Hosted::Time::Clock as _;
-
 use std::{
 	sync::{
 		Arc,
@@ -52,6 +50,7 @@ use std::{
 	time::{Duration, Instant},
 };
 
+use Hosted::Time::Clock as _;
 use tokio::sync::{RwLock, broadcast};
 
 use crate::{

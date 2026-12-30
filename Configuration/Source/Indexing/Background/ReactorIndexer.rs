@@ -1303,14 +1303,13 @@ impl Owner {
 	fn Reset_Pending(&mut self) {
 		let Clock = self.Pending.Clock();
 
-		self.Pending =
-			Hosted::Debounce::Coalescer::With_Clock(
-				Hosted::Debounce::Options::New(
-					self.Options.Debounce,
-					self.Options.Max_Pending,
-				),
-				Clock,
-			);
+		self.Pending = Hosted::Debounce::Coalescer::With_Clock(
+			Hosted::Debounce::Options::New(
+				self.Options.Debounce,
+				self.Options.Max_Pending,
+			),
+			Clock,
+		);
 	}
 
 	/// Cancel every live flight in `Operations`, reply to its waiters and
@@ -1657,8 +1656,7 @@ impl Owner {
 			return;
 		}
 
-		let Ready_Entries:Vec<(PathBuf, FileChangeType)> =
-			self.Pending.Flush();
+		let Ready_Entries:Vec<(PathBuf, FileChangeType)> = self.Pending.Flush();
 
 		let Ready:Vec<PathBuf> =
 			Ready_Entries.iter().map(|(Path, _)| Path.clone()).collect();

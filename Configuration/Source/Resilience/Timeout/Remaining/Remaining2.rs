@@ -3,7 +3,8 @@ impl Struct {
 	pub fn Remaining(&self) -> Option<Duration> {
 		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
 			self.remaining()
-		})).unwrap_or_else(|e| {
+		}))
+		.unwrap_or_else(|e| {
 			dev_log!(
 				"resilience",
 				"error: [TimeoutManager] Panic in Remaining: {:?}",

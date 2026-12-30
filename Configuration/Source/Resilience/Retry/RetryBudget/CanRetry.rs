@@ -18,14 +18,9 @@ impl Struct {
 	}
 }
 
+use std::{collections::HashMap, sync::Arc, time::Duration};
+
 use Hosted::Time::Clock as _;
-
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::Duration,
-};
-
 use bbtree::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;

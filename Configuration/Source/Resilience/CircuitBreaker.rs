@@ -4,8 +4,8 @@
 //!
 //! - `new(<Name>, <Config>) -> Self`: creates a `Closed` breaker with zeroed
 //!   counters and a broadcast channel (capacity 1000) for `CircuitEvent`.
-//! - `With_Clock(<Name>, <Config>, <Clock>) -> Self`: the same breaker over
-//!   an injected `Hosted::Time::Clock`; the last-failure recovery timeout is
+//! - `With_Clock(<Name>, <Config>, <Clock>) -> Self`: the same breaker over an
+//!   injected `Hosted::Time::Clock`; the last-failure recovery timeout is
 //!   measured in monotonic uptime from that clock.
 //! - `GetEventTransmitter() -> broadcast::Sender<CircuitEvent>`: clones the
 //!   event sender.

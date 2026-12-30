@@ -12,6 +12,7 @@ impl Struct {
 	/// or checksum mismatch, and `AirError::Validation` on signature failure.
 	pub async fn DownloadUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let start_time = Clock.Uptime();
 
 		// Reuse an incomplete session for the same URL so resume keeps its id
@@ -242,7 +243,8 @@ impl Struct {
 
 						let mut last_bytes_guard = last_bytes.lock().await;
 
-						if Clock.Uptime().saturating_sub(*last_update_guard) >= Duration::from_secs(1)
+						if Clock.Uptime().saturating_sub(*last_update_guard)
+							>= Duration::from_secs(1)
 						{
 							let download_speed =
 								(downloaded - *last_bytes_guard) as f64;
@@ -318,7 +320,8 @@ impl Struct {
 					self.RecordTelemetry(
 						"download",
 						false,
-						Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+						Clock.Uptime().saturating_sub(start_time).as_millis()
+							as u64,
 						None,
 						Some(e.to_string()),
 					)

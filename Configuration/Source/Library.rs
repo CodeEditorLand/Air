@@ -486,8 +486,7 @@ pub mod Utility {
 		let CappedDelay =
 			Hosted::Backoff::Millis::Fn(Attempt, BaseDelayMs, MaxDelayMs);
 
-		let Seed =
-			(Hosted::Time::Now_Nanos::Fn() % 1_000_000_000) as u64;
+		let Seed = (Hosted::Time::Now_Nanos::Fn() % 1_000_000_000) as u64;
 
 		// 25% of delay, at least 1ms
 		let JitterRange = (CappedDelay / 4).max(1);

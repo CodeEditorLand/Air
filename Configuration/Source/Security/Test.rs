@@ -184,7 +184,8 @@ mod Test {
 		);
 	}
 
-	/// Assertion: token refill follows the injected clock and clamps at capacity.
+	/// Assertion: token refill follows the injected clock and clamps at
+	/// capacity.
 	#[test]
 	fn test_token_bucket_refill_follows_clock() {
 		let Clock = Arc::new(Manual_Clock::New(0));
@@ -232,11 +233,7 @@ mod Test {
 		);
 	}
 
-	use std::collections::HashMap;
-
-	use std::sync::Arc;
-
-	use std::time::Duration;
+	use std::{collections::HashMap, sync::Arc, time::Duration};
 
 	use Hosted::Time::Manual_Clock;
 
@@ -251,7 +248,7 @@ mod Test {
 		RateLimitConfig::Struct as RateLimitConfig,
 		RateLimiter::RateLimiterStruct::Struct as RateLimiter,
 		SecureBytes::Struct as SecureBytes,
-		TokenBucket::Struct as TokenBucket,
 		SecureStorage::SecureStorageStruct::Struct as SecureStorage,
+		TokenBucket::Struct as TokenBucket,
 	};
 }

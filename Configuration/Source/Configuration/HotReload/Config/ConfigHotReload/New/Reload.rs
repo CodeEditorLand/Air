@@ -23,6 +23,7 @@ impl Struct {
 		));
 
 		let Clock = Hosted::Time::System_Clock::New();
+
 		let start_time = Clock.Uptime();
 
 		// Update statistics

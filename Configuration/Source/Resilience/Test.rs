@@ -12,8 +12,8 @@
 //!
 //! ## Limits
 //!
-//! - `test_circuit_breaker_state_transitions` advances a `Manual_Clock` by
-//!   1100 ms to cross the configured 1 s recovery timeout without sleeping.
+//! - `test_circuit_breaker_state_transitions` advances a `Manual_Clock` by 1100
+//!   ms to cross the configured 1 s recovery timeout without sleeping.
 //! - `test_circuit_breaker_validation` accepts either `Ok` or `Err`, so it
 //!   asserts only that `ValidateState` returns without panicking.
 //!
@@ -419,13 +419,11 @@ mod Test {
 		);
 	}
 
-use std::sync::Arc;
+	use std::{sync::Arc, time::Duration};
 
-use std::time::Duration;
+	use Hosted::Time::Manual_Clock;
 
-use Hosted::Time::Manual_Clock;
-
-use super::super::super::{
+	use super::super::super::{
 		BulkheadConfig::Struct as BulkheadConfig,
 		BulkheadExecutor::Struct as BulkheadExecutor,
 		CircuitBreaker::Struct as CircuitBreaker,
