@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Increment `updates_checked`, and `updates_applied` when
 	/// `UpdatesAvailable` is `true`.
 	pub fn RecordUpdateCheck(&self, UpdatesAvailable:bool) {

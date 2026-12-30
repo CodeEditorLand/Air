@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Apply a configuration section update.
 	///
 	/// The updates are applied to a copy of the live configuration, validated
@@ -18,13 +17,11 @@ impl Struct {
 
 		Section:String,
 
-		Updates:std::collections::HashMap<String, String>,
+		Updates:BBTreeMap<String, String>,
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Updating configuration section: {}",
-
 			Section
 		);
 
@@ -44,25 +41,17 @@ impl Struct {
 
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
 		]
 		.contains(&Section.as_str())
-
 		{
 			return Err(AirError::Configuration(format!(
 				"Unknown configuration section: {}",
-
 				Section
 			)));
 		}
@@ -76,7 +65,6 @@ impl Struct {
 		let JSON = serde_json::to_string(&Config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize configuration for validation: {}",
-
 				e
 			))
 		})?;
@@ -96,11 +84,8 @@ impl Struct {
 
 		dev_log!(
 			"lifecycle",
-
 			"Configuration section '{}' updated with {} key(s)",
-
 			Section,
-
 			Updates.len()
 		);
 
@@ -108,12 +93,10 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

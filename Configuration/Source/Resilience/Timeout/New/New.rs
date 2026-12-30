@@ -1,10 +1,8 @@
 impl Struct {
-
 	/// Create with an operation-scoped timeout and no global deadline.
 	pub fn new(operation_timeout:Duration) -> Self {
 		Self::With_Clock(
 			operation_timeout,
-
 			Arc::new(Hosted::Time::System_Clock::New()),
 		)
 	}

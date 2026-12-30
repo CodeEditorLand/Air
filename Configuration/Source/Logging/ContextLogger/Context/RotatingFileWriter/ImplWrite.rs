@@ -1,5 +1,4 @@
 impl std::io::Write for Struct {
-
 	fn write(&mut self, Buf:&[u8]) -> std::io::Result<usize> {
 		if self.Rotation != LogRotation::Never {
 			let Period = Self::CurrentPeriod(self.Rotation);
@@ -40,7 +39,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

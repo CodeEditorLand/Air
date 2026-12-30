@@ -14,7 +14,6 @@
 //! - Keys and values are forwarded without local validation.
 
 impl AirServiceProvider {
-
 	/// Writes the key/value pairs in `updates` to the named
 	/// configuration section. Keys not in `updates` are left
 	/// untouched.
@@ -28,17 +27,15 @@ impl AirServiceProvider {
 
 		section:String,
 
-		updates:HashMap<String, String>,
+		updates:BBTreeMap<String, String>,
 	) -> Result<(), AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] UpdateConfiguration (request_id: {}, \
 			 section: {})",
 			RequestID,
-
 			section
 		);
 
@@ -46,10 +43,11 @@ impl AirServiceProvider {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	AirError,
 	Client::AirServiceProvider::Struct as AirServiceProvider,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

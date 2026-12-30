@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check whether `addr` looks like `host:port` or `[IPv6]:port`.
 	///
 	/// The `host:port` form requires exactly one colon and a non-zero `u16`
@@ -35,11 +34,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -68,3 +63,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

@@ -18,7 +18,6 @@
 /// A single span in a trace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Span identifier.
 	pub span_id:String,
 
@@ -41,7 +40,7 @@ pub struct Struct {
 	pub status:SpanStatus,
 
 	/// Key-value attributes attached to the span.
-	pub attributes:HashMap<String, String>,
+	pub attributes:BBTreeMap<String, String>,
 
 	/// Events recorded inside the span.
 	#[serde(rename = "events")]
@@ -54,7 +53,6 @@ pub struct Struct {
 	pub duration_ms:Option<u64>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -62,3 +60,5 @@ use crate::Tracing::{
 	SpanEvent::Struct as SpanEvent,
 	SpanStatus::Enum as SpanStatus,
 };
+
+use bbtree::unsync::BBTreeMap;

@@ -16,7 +16,6 @@
 /// Event within a span.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Milliseconds since the UNIX epoch when the event was recorded.
 	pub timestamp:u64,
 
@@ -24,9 +23,10 @@ pub struct Struct {
 	pub name:String,
 
 	/// Key-value attributes describing the event.
-	pub attributes:HashMap<String, String>,
+	pub attributes:BBTreeMap<String, String>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
+use bbtree::unsync::BBTreeMap;

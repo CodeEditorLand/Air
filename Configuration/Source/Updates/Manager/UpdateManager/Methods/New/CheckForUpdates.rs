@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check for available updates from the configured update server.
 	///
 	/// Queries the server for the configured channel, skips updates below
@@ -26,9 +25,7 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Checking for updates on {} channel",
-
 			Channel.AsStr()
 		);
 
@@ -47,9 +44,7 @@ impl Struct {
 		let update_info = A!(Take_Ok(self.FetchUpdateInfo().await, info, e, {
 			dev_log!(
 				"update",
-
 				"error: [UpdateManager] Failed to fetch update info: {}",
-
 				e
 			);
 
@@ -61,13 +56,9 @@ impl Struct {
 
 			self.RecordTelemetry(
 				"check",
-
 				false,
-
 				Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
-
 				None,
-
 				Some(e.to_string()),
 			)
 			.await;
@@ -85,18 +76,15 @@ impl Struct {
 
 						if UpdateManager::CompareVersions(
 							current_version,
-
 							min_version,
 						) < 0
 						{
 							dev_log!(
 								"update",
-
 								"warn: [UpdateManager] Update requires \
 								 minimum version {} but current is {}. \
 								 Skipping.",
 								min_version,
-
 								current_version
 							);
 
@@ -104,7 +92,6 @@ impl Struct {
 
 							status.last_error = Some(format!(
 								"Update requires minimum version {}",
-
 								min_version
 							));
 
@@ -117,11 +104,8 @@ impl Struct {
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Update available: {} ({})",
-
 					info.version,
-
 					self.FormatSize(info.size as f64)
 				);
 
@@ -144,21 +128,16 @@ impl Struct {
 				// This would typically be done via event bus or gRPC
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Notifying frontend about available update"
 				);
 
 				// Record telemetry
 				self.RecordTelemetry(
 					"check",
-
 					true,
-
 					Clock.Uptime().saturating_sub(start_time).as_millis()
 						as u64,
-
 					None,
-
 					None,
 				)
 				.await;
@@ -169,7 +148,6 @@ impl Struct {
 						Err(e) => {
 							dev_log!(
 								"update",
-
 								"error: [UpdateManager] Auto-download failed: \
 								 {}",
 								e
@@ -200,14 +178,10 @@ impl Struct {
 				// Record telemetry
 				self.RecordTelemetry(
 					"check",
-
 					true,
-
 					Clock.Uptime().saturating_sub(start_time).as_millis()
 						as u64,
-
 					None,
-
 					None,
 				)
 				.await;
@@ -224,15 +198,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

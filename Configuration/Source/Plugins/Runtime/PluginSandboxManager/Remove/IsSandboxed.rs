@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return whether the stored config for `plugin_id` has `enabled` set;
 	/// `false` when no config is stored.
 	pub async fn IsSandboxed(&self, plugin_id:&str) -> bool {
@@ -9,7 +8,6 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Plugins::Runtime::{

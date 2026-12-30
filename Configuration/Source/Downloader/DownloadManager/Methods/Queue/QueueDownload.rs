@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Append a `QueuedDownload` with a fresh id, sort the queue by
 	/// descending priority then ascending `AddedAt`, increment
 	/// `QueuedDownloads` and return the id.
@@ -76,11 +75,8 @@ impl Struct {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Download queued [ID: {}] with priority {:?}",
-
 			DownloadID,
-
 			priority
 		);
 
@@ -88,20 +84,12 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

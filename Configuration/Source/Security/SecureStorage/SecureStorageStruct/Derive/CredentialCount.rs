@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the number of stored credentials.
 	pub async fn CredentialCount(&self) -> usize {
 		let mut Count = 0usize;
@@ -14,23 +13,15 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		RwLock,
 		atomic::{AtomicU32, Ordering},
-	},
-};
-
-use bbtree::BBTreeMap;
+	};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

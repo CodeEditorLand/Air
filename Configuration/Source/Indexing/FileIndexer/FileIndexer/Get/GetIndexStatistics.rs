@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count files, size, symbols and languages from the current index.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl Struct {
 	pub async fn GetIndexStatistics(&self) -> Result<Statistics::Struct> {
 		let index = self.file_index.read().await;
 
-		let mut language_counts:HashMap<String, u32> = HashMap::new();
+		let mut language_counts:BBTreeMap<String, u32> = BBTreeMap::new();
 
 		let total_size = index.files.values().map(|m| m.size).sum();
 
@@ -35,14 +34,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -93,3 +88,5 @@ use crate::{
 	Result,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

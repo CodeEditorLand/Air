@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a new trace span in `Started` state.
 	///
 	/// # Errors
@@ -15,7 +14,7 @@ impl Struct {
 
 		parent_span_id:Option<String>,
 
-		attributes:Option<HashMap<String, String>>,
+		attributes:Option<BBTreeMap<String, String>>,
 	) -> Result<TraceSpan> {
 		let span_id = Self::GenerateSpanID();
 
@@ -60,13 +59,10 @@ impl Struct {
 		if trace_span_count >= config.max_spans_per_trace {
 			dev_log!(
 				"air",
-
 				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping \
 				 span {}",
 				trace_id,
-
 				config.max_spans_per_trace,
-
 				span_id
 			);
 
@@ -83,7 +79,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	AirError,
@@ -95,3 +90,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

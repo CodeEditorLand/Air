@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate the policy fields.
 	///
 	/// # Errors
@@ -40,16 +39,9 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::RetryManager::Struct, dev_log};

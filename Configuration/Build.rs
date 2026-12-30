@@ -49,7 +49,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Identity::Emit::Fn(&mut Directives, &std::env::current_dir()?)?;
 
-	Directives.Watch("Proto/Air.proto");
+	Directives.Watch_Existing("Proto/Air.proto");
 
 	Directives.Emit()?;
 

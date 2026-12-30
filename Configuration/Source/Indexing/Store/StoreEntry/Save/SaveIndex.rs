@@ -7,12 +7,10 @@
 /// Returns `AirError::Serialization` when serialisation fails, or
 /// `AirError::FileSystem` when the temp write or rename fails.
 pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
-
 	let index_file = index_directory.join("file_index.json");
 
 	let content = A!(Serialization(
 		serde_json::to_string_pretty(index),
-
 		"Failed to serialize index"
 	))?;
 
@@ -24,22 +22,16 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	.map_err(|Error| {
 		AirError::FileSystem(format!(
 			"Failed to save index file '{}': {}",
-
 			index_file.display(),
-
 			Error
 		))
 	})?;
 
 	dev_log!(
 		"indexing",
-
 		"[StoreEntry] Index saved to: {} ({} files, {} symbols)",
-
 		index_file.display(),
-
 		index.files.len(),
-
 		index.symbol_index.len()
 	);
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service
 	/// `Running`.
@@ -51,7 +50,6 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"indexing",
-
 				crate::ApplicationState::ServiceStatus::Enum::Running,
 			)
 			.await
@@ -59,9 +57,7 @@ impl Struct {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Initialized with index directory: {}",
-
 			index_directory.display()
 		);
 
@@ -69,14 +65,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -127,3 +119,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

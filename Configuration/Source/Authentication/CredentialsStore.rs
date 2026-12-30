@@ -4,7 +4,7 @@
 //!
 //! - `Struct { Credentials, FilePath }`: a map of credentials keyed by owner
 //!   string and the file path used for persistence.
-//! - `MUST` key every credential by an owner string (mechanism: `HashMap` key
+//! - `MUST` key every credential by an owner string (mechanism: `BBTreeMap` key
 //!   type).
 //!
 //! ## Limits
@@ -16,16 +16,16 @@
 /// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Stored credentials keyed by owner identifier.
-	pub Credentials:HashMap<String, AuthSession::Credentials::Struct>,
+	pub Credentials:BBTreeMap<String, AuthSession::Credentials::Struct>,
 
 	/// Path the credentials store is persisted to.
 	pub FilePath:String,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::Authentication::{AuthSession, AuthSession::Credentials};
+
+use bbtree::unsync::BBTreeMap;

@@ -16,7 +16,6 @@
 //!   `completed` is not inspected here.
 
 impl AirClient {
-
 	/// Starts a streaming download.
 	///
 	/// # Arguments
@@ -36,7 +35,7 @@ impl AirClient {
 
 		url:String,
 
-		headers:HashMap<String, String>,
+		headers:BBTreeMap<String, String>,
 	) -> Result<DownloadStream::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Starting stream download from: {}", url);
 
@@ -57,7 +56,6 @@ impl AirClient {
 			Ok(Response) => {
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Stream download initiated successfully"
 				);
 
@@ -67,15 +65,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download stream RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download stream RPC error: {}",
-
 					Status
 				)))
 			},
@@ -83,7 +78,6 @@ impl AirClient {
 	}
 }
 
-use std::collections::HashMap;
 
 use tonic::Request;
 
@@ -93,3 +87,5 @@ use crate::{
 	Vine::Generated::air::DownloadStreamRequest,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

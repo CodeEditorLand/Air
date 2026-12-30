@@ -15,7 +15,6 @@
 /// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Semantic version (e.g., "1.2.3").
 	pub version:String,
 
@@ -29,7 +28,7 @@ pub struct Struct {
 	pub checksum:String,
 
 	/// Alternative checksums for verification.
-	pub checksums:HashMap<String, String>,
+	pub checksums:BBTreeMap<String, String>,
 
 	/// Size of update package in bytes.
 	pub size:u64,
@@ -62,8 +61,9 @@ pub struct Struct {
 	pub platform_metadata:Option<PlatformMetadata>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
+
+use bbtree::unsync::BBTreeMap;

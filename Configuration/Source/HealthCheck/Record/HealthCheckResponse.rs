@@ -25,12 +25,11 @@ pub mod WithResourceWarnings;
 /// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Aggregate status reported by the caller.
 	pub OverallStatus:HealthStatus,
 
 	/// Health of each service, keyed by service name.
-	pub ServiceHealth:HashMap<String, ServiceHealth>,
+	pub ServiceHealth:BBTreeMap<String, ServiceHealth>,
 
 	/// Aggregate check statistics.
 	pub Statistics:HealthStatistics,
@@ -45,7 +44,6 @@ pub struct Struct {
 	pub Timestamp:u64,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -61,3 +59,5 @@ use crate::{
 	},
 	Utility,
 };
+
+use bbtree::unsync::BBTreeMap;

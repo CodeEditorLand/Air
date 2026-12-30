@@ -52,7 +52,6 @@ pub mod Get;
 /// Circuit breaker for fault isolation with state consistency validation and
 /// event publishing.
 pub struct Struct {
-
 	/// Breaker name used in events and errors.
 	Name:String,
 
@@ -85,7 +84,6 @@ pub struct Struct {
 }
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

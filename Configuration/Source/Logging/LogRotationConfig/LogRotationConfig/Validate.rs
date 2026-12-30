@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
 	/// above 365.
 	///
@@ -29,15 +28,9 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::{path::{Path, PathBuf}, sync::{Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{
@@ -45,3 +38,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

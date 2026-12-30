@@ -5,7 +5,6 @@
 /// Propagates `CleanupOrphanedEntries` and `UpdateIndexMetadata`, neither
 /// of which fails.
 pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -51,7 +50,6 @@ pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

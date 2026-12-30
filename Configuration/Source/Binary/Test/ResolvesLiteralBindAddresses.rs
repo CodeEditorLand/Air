@@ -2,22 +2,18 @@
 /// addresses return an error naming the input.
 #[test]
 fn resolves_literal_bind_addresses() {
-
 	assert_eq!(
 		ResolveBindAddress("[::1]:50053").map(|Address| Address.to_string()),
-
 		Ok("[::1]:50053".to_string())
 	);
 
 	assert_eq!(
 		ResolveBindAddress("127.0.0.1:0").map(|Address| Address.to_string()),
-
 		Ok("127.0.0.1:0".to_string())
 	);
 
 	assert_eq!(
 		ResolveBindAddress("0.0.0.0:50053").map(|Address| Address.to_string()),
-
 		Ok("0.0.0.0:50053".to_string())
 	);
 

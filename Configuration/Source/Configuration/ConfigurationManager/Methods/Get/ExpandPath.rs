@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Expand a leading `~` against the home directory and return the path.
 	/// Any other path is returned unchanged; no environment variables or
 	/// canonicalisation are applied.
@@ -36,11 +35,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -69,3 +64,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

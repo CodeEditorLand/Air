@@ -13,7 +13,6 @@
 /// Plain record of Air daemon metrics.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Memory usage in megabytes.
 	pub memory_usage_mb:f64,
 

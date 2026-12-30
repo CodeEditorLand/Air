@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get service status
 	pub async fn GetServiceStatus(
 		&self,
@@ -10,12 +9,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

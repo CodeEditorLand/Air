@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Update a request's state and optional progress.
 	///
 	/// # Errors
@@ -43,11 +42,9 @@ impl Struct {
 				Request.Progress = Progress;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
-
 				RequestID
 			)));
 		}
@@ -56,12 +53,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

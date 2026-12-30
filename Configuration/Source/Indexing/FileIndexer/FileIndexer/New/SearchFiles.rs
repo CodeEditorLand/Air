@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Search the index by delegating to `QueryIndexSearch` under a read
 	/// lock.
 	///
@@ -21,14 +20,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -79,3 +74,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

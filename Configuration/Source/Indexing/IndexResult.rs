@@ -39,7 +39,7 @@ pub mod Statistics {
 		pub total_symbols:u32,
 
 		/// Number of indexed files per language name.
-		pub language_counts:HashMap<String, u32>,
+		pub language_counts:BBTreeMap<String, u32>,
 
 		/// Time the index was last updated.
 		pub last_updated:chrono::DateTime<chrono::Utc>,
@@ -48,13 +48,11 @@ pub mod Statistics {
 		pub index_version:String,
 	}
 
-	use std::collections::HashMap;
 }
 
 /// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Number of files successfully indexed.
 	pub files_indexed:u32,
 
@@ -70,3 +68,5 @@ pub struct Struct {
 	/// Number of files that failed to index.
 	pub files_with_errors:u32,
 }
+
+use bbtree::unsync::BBTreeMap;

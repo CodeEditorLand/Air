@@ -1,7 +1,6 @@
 /// Connection metadata tracked for a client connection.
 #[derive(Debug, Clone)]
 pub(super) struct Struct {
-
 	/// Client identifier from the `client-id` header, or `unknown`.
 	pub ClientID:String,
 
@@ -22,14 +21,10 @@ pub(super) struct Struct {
 	pub ConnectionType:ConnectionType,
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

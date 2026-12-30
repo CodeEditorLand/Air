@@ -15,7 +15,6 @@
 //!   the RPC completes, and `DownloadStream` is the incremental alternative.
 
 impl AirClient {
-
 	/// Downloads a file.
 	///
 	/// # Arguments
@@ -41,7 +40,7 @@ impl AirClient {
 
 		checksum:String,
 
-		headers:HashMap<String, String>,
+		headers:BBTreeMap<String, String>,
 	) -> Result<FileInfo::Struct, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading file from: {}", url);
 
@@ -71,9 +70,7 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
-
 						"[AirClient] File downloaded successfully to: {}",
-
 						Response.file_path
 					);
 
@@ -85,9 +82,7 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] File download failed: {}",
-
 						Response.error
 					);
 
@@ -98,15 +93,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download file RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download file RPC error: {}",
-
 					Status
 				)))
 			},
@@ -114,7 +106,6 @@ impl AirClient {
 	}
 }
 
-use std::collections::HashMap;
 
 use tonic::Request;
 
@@ -124,3 +115,5 @@ use crate::{
 	Vine::Generated::air::DownloadRequest,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

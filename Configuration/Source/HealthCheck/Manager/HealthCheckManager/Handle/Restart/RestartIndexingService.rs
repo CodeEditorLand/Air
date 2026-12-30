@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Log that the indexing service would be restarted and succeed.
 	///
 	/// # Errors
@@ -10,7 +9,6 @@ impl Struct {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] Recovery: Restarting indexing service"
 		);
 
@@ -19,8 +17,6 @@ impl Struct {
 }
 
 use std::sync::{Arc, OnceLock};
-
-use bbtree::BBTreeMap;
 
 use tokio::sync::RwLock;
 

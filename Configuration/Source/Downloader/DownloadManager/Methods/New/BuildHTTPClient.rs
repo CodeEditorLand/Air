@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build a secured HTTP client with connection pooling and `TimeoutSecs`
 	/// request timeout.
 	pub fn BuildHTTPClient(TimeoutSecs:u64) -> Result<reqwest::Client> {
@@ -7,7 +6,6 @@ impl Struct {
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",
-
 					e
 				))
 			})?
@@ -24,20 +22,12 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

@@ -28,7 +28,7 @@
 //!   by the macro, not by this file.
 //!
 //! Because: `AirError` variants take a formatted message rather than a bare
-//! `String`, the metrics map is `HashMap<String, String>` rather than
+//! `String`, the metrics map is `BBTreeMap<String, String>` rather than
 //! `serde_json::Value`, and the gRPC boundary uses `tonic::Status`, so the
 //! shared `Try`/`Context` and `Texted`/`Numbered` lexemes cannot name them.
 

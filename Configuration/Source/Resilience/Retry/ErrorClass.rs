@@ -1,7 +1,6 @@
 /// Error classification for adaptive retry policies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Transient: network timeouts, temporary failures.
 	Transient,
 
@@ -18,16 +17,9 @@ pub enum Enum {
 	Unknown,
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::dev_log;

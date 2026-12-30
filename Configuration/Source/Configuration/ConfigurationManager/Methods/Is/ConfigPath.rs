@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the configuration path this manager reads and writes: the
 	/// explicit path when one was set, else `<config_dir>/Air/Air.toml`.
 	///
@@ -10,11 +9,7 @@ impl Struct {
 	pub fn ConfigPath(&self) -> Result<PathBuf> { self.GetConfigPath() }
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -43,3 +38,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

@@ -1,7 +1,6 @@
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Enable download service.
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default3::DefaultDownloadEnabled::Fn"

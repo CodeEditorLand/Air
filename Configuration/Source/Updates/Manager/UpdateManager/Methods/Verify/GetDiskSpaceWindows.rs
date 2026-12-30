@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the free bytes available on the volume holding `path` through
 	/// `GetDiskFreeSpaceExW`.
 	///
@@ -20,11 +19,8 @@ impl Struct {
 		let Result = unsafe {
 			GetDiskFreeSpaceExW(
 				windows::core::PCWSTR(PathWide.as_ptr()),
-
 				Some(&mut FreeBytesAvailable as *mut u64),
-
 				Some(&mut TotalBytes as *mut u64),
-
 				Some(&mut TotalFreeBytes as *mut u64),
 			)
 		};
@@ -32,7 +28,6 @@ impl Struct {
 		if let Err(Error) = Result {
 			return Err(AirError::FileSystem(format!(
 				"Failed to read free disk space at {:?}: {}",
-
 				path, Error
 			)));
 		}
@@ -53,15 +48,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

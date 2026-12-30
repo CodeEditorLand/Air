@@ -1,15 +1,10 @@
 impl Struct {
-
 	/// Check that `url` parses with `url::Url`; any scheme is accepted, so
 	/// the HTTPS requirement is left to the callers that need it.
 	pub fn IsValidURL(url:&str) -> bool { url::Url::parse(url).is_ok() }
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -38,3 +33,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

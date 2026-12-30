@@ -1,7 +1,6 @@
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Path the change belongs to.
 	pub path:PathBuf,
 
@@ -16,8 +15,6 @@ pub struct Struct {
 }
 
 use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
 
 use tokio::sync::RwLock;
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the breaker for `service`, inserting one built from `config` when
 	/// absent; the config is not validated.
 	pub async fn GetCircuitBreaker(
@@ -16,9 +15,7 @@ impl Struct {
 
 		let _ = self.circuit_breakers.update_or_insert(
 			service.to_string(),
-
 			Candidate,
-
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},
@@ -30,7 +27,6 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Resilience::{

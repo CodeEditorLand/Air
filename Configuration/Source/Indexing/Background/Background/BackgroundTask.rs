@@ -6,7 +6,6 @@ pub async fn Fn(
 
 	mut shutdown:tokio::sync::watch::Receiver<u64>,
 ) {
-
 	let Generation = *shutdown.borrow();
 
 	let config = context.app_state.GetConfiguration().await.Indexing.clone();
@@ -17,9 +16,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
-
 		"[StartWatcher] Background indexing configured for {} minute intervals",
-
 		config.UpdateIntervalMinutes
 	);
 
@@ -45,7 +42,6 @@ pub async fn Fn(
 			if context.corruption_detected.load(Ordering::Acquire) {
 				dev_log!(
 					"indexing",
-
 					"warn: [StartWatcher] Index corrupted, skipping \
 					 background update"
 				);
@@ -55,7 +51,6 @@ pub async fn Fn(
 
 			dev_log!(
 				"indexing",
-
 				"[StartWatcher] Running periodic background index..."
 			);
 
@@ -64,15 +59,10 @@ pub async fn Fn(
 
 			match crate::Indexing::Scan::ScanDirectory::Scan::ScanDirectory::Fn(
 				&directories,
-
 				vec![],
-
 				&config,
-
 				10,
-
 				Vec::new(),
-
 				0,
 			)
 			.await
@@ -80,9 +70,7 @@ pub async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"error: [StartWatcher] Background indexing failed: {}",
-
 						e
 					);
 				},

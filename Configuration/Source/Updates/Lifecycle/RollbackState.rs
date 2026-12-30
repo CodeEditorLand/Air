@@ -13,7 +13,6 @@
 /// Rollback point created before applying an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Version being backed up.
 	pub version:String,
 

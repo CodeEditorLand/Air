@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.
 	pub(crate) fn SanitizeErrorMessage(&self, message:&str) -> String {
@@ -24,7 +23,6 @@ static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> =
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-
 				"Authorization: Bearer ***",
 			),
 		]

@@ -7,7 +7,6 @@ pub mod ToTracingRotation;
 /// Configuration for log rotation and management
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Maximum size of a single log file in bytes before rotation
 	pub MaxFileSizeBytes:u64,
 
@@ -27,15 +26,9 @@ pub struct Struct {
 	pub LogFilePrefix:String,
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::{path::{Path, PathBuf}, sync::{Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{
@@ -43,3 +36,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

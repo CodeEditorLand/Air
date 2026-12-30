@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Builds [`VineError::RequestTimeout`] with the real sidecar identifier,
 	/// timeout in milliseconds and method name.
 	pub fn TimeoutWith(

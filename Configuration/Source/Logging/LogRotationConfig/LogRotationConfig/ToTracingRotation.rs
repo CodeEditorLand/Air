@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Map `Rotation` to the `tracing_appender` rotation; `Minutely` and
 	/// `Never` both become `Rotation::NEVER`.
 	pub fn ToTracingRotation(&self) -> Rotation {
@@ -15,15 +14,9 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-	sync::{Arc, Mutex},
-	time::{SystemTime, UNIX_EPOCH},
-};
+use std::{path::{Path, PathBuf}, sync::{Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{
@@ -34,3 +27,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

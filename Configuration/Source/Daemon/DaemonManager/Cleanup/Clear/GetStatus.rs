@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build a status snapshot from the flags, the PID file and the platform
 	/// info.
 	///

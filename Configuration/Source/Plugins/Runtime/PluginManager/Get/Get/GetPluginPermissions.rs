@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the plugin's `permissions`.
 	///
 	/// # Errors
@@ -20,12 +19,8 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

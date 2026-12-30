@@ -1,6 +1,5 @@
 #[async_trait]
 impl Plugin for Struct {
-
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	/// Return the effective sandbox configuration; `None` means the default
@@ -85,12 +84,7 @@ impl Plugin for Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	process::Stdio,
-	sync::Arc,
-};
+use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
 
 use async_trait::async_trait;
 

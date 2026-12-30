@@ -1,8 +1,7 @@
 /// Count the total and per-kind occurrences of `symbols`.
 pub fn Fn(symbols:&[SymbolInfo]) -> SymbolStatistics {
-
 	let mut stats = SymbolStatistics {
-		by_kind:std::collections::HashMap::new(),
+		by_kind:BBTreeMap::new(),
 
 		total:symbols.len(),
 	};
@@ -30,3 +29,5 @@ use crate::{
 	},
 	Result,
 };
+
+use bbtree::unsync::BBTreeMap;

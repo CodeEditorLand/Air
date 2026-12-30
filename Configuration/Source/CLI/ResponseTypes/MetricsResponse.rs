@@ -16,7 +16,6 @@
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 
@@ -45,11 +44,12 @@ pub struct Struct {
 	pub failed_requests:u64,
 
 	/// Per-service metrics keyed by service name.
-	pub service_metrics:HashMap<String, ServiceMetrics>,
+	pub service_metrics:BBTreeMap<String, ServiceMetrics>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;
+
+use bbtree::unsync::BBTreeMap;

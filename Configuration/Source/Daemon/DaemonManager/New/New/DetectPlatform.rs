@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Map `cfg!(target_os)` onto the `Platform` variants.
 	pub fn DetectPlatform() -> Platform {
 		match Hosted::Platform::OS::Const {

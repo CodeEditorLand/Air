@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return a snapshot of current load, limits and counters.
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {
 		BulkheadStatistics {

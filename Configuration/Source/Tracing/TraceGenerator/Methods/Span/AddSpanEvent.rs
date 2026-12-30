@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add an event to a span.
 	///
 	/// # Errors
@@ -12,7 +11,7 @@ impl Struct {
 
 		event_name:impl Into<String>,
 
-		attributes:HashMap<String, String>,
+		attributes:BBTreeMap<String, String>,
 	) -> Result<()> {
 		let event = SpanEvent {
 			attributes:self.SanitizeAttributes(attributes),
@@ -34,10 +33,11 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	AirError,
 	Result,
 	Tracing::{SpanEvent::Struct as SpanEvent, TraceGenerator::Struct},
 };
+
+use bbtree::unsync::BBTreeMap;

@@ -75,7 +75,6 @@ pub mod ImplDefault;
 
 /// Download manager: queue, transfers, retries, verification and statistics.
 pub struct Struct {
-
 	/// Application state reference
 	AppState:Arc<AppState>,
 
@@ -114,20 +113,13 @@ pub struct Struct {
 	BackgroundTask:Arc<RwLock<Option<tokio::task::AbortHandle>>>,
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
+	}, time::{Duration, Instant}};
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

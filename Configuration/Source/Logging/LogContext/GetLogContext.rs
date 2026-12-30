@@ -1,10 +1,8 @@
 /// Clone and return the current thread's log context, if set.
 pub fn Fn() -> Option<LogContext> {
-
 	Current.with(|Context| Context.borrow().clone())
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

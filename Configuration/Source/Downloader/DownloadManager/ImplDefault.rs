@@ -1,5 +1,4 @@
 impl Default for DownloadStatistics {
-
 	fn default() -> Self {
 		Self {
 			ActiveDownloads:0,
@@ -25,20 +24,12 @@ impl Default for DownloadStatistics {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

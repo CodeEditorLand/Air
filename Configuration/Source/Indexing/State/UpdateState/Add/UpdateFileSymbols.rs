@@ -11,13 +11,10 @@ pub fn Fn(
 
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
-
 	A!(Guard(
 		index.files.contains_key(file_path),
-
 		AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
-
 			file_path.display()
 		))
 	));

@@ -1,5 +1,4 @@
 impl Default for Struct {
-
 	/// Return the default thresholds: 100/s per IP, 50/s per client, burst 200,
 	/// refill interval 100 ms.
 	fn default() -> Self {

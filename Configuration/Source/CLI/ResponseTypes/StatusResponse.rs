@@ -14,7 +14,6 @@
 /// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Whether the daemon process is running.
 	pub daemon_running:bool,
 
@@ -25,14 +24,15 @@ pub struct Struct {
 	pub version:String,
 
 	/// Per-service status keyed by service name.
-	pub services:HashMap<String, ServiceStatus>,
+	pub services:BBTreeMap<String, ServiceStatus>,
 
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;
+
+use bbtree::unsync::BBTreeMap;

@@ -10,13 +10,10 @@ pub fn Fn(
 
 	metadata:FileMetadata,
 ) -> Result<()> {
-
 	A!(Guard(
 		index.files.contains_key(file_path),
-
 		AirError::Internal(format!(
 			"Cannot update metadata for file not in index: {}",
-
 			file_path.display()
 		))
 	));

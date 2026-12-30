@@ -12,7 +12,6 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<Option<FileMetadata>> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -26,9 +25,7 @@ pub async fn Fn(
 
 		dev_log!(
 			"indexing",
-
 			"[UpdateIndex] Removed deleted file: {}",
-
 			file_path.display()
 		);
 
@@ -44,7 +41,6 @@ pub async fn Fn(
 		current_metadata.modified().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get modification time: {}",
-
 				e
 			))
 		})?,
@@ -83,11 +79,8 @@ pub async fn Fn(
 
 	crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
 		index,
-
 		file_path.clone(),
-
 		metadata.clone(),
-
 		symbols,
 	)?;
 
@@ -96,13 +89,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
-
 		"updated {} in {}ms ({} symbols)",
-
 		file_path.display(),
-
 		Clock.Uptime().saturating_sub(start_time).as_millis(),
-
 		metadata.symbol_count
 	);
 
@@ -118,7 +107,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Pop the front entry, decrement `QueuedDownloads` and spawn a task that
 	/// runs `DownloadFileWithConfig` with the entry's URL, destination,
 	/// checksum, priority and limits. Returns the queued id, or `None` when
@@ -61,22 +60,17 @@ impl Struct {
 						Err(e) => {
 							dev_log!(
 								"update",
-
 								"error: [DownloadManager] Queued download \
 								 failed [ID: {}]: {}",
 								download_id_clone,
-
 								e
 							); // Update download status to failed
 
 							let _ = manager
 								.UpdateDownloadStatus(
 									&download_id_clone,
-
 									DownloadState::Failed,
-
 									None,
-
 									Some(e.to_string()),
 								)
 								.await;
@@ -94,20 +88,12 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

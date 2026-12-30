@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add one attribute to a span.
 	///
 	/// # Errors
@@ -14,10 +13,11 @@ impl Struct {
 
 		value:String,
 	) -> Result<()> {
-		self.AddSpanAttributes(span_id, HashMap::from([(key, value)])).await
+		self.AddSpanAttributes(span_id, BBTreeMap::from([(key, value)])).await
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{AirError, Result, Tracing::TraceGenerator::Struct};
+
+use bbtree::unsync::BBTreeMap;

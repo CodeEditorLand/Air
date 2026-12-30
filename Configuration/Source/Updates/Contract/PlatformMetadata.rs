@@ -14,7 +14,6 @@
 /// Platform-specific update metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Package format (exe, dmg, appimage, etc.).
 	pub package_format:String,
 
@@ -28,9 +27,10 @@ pub struct Struct {
 	pub requires_admin:bool,
 
 	/// Additional platform-specific parameters.
-	pub additional_params:HashMap<String, serde_json::Value>,
+	pub additional_params:BBTreeMap<String, serde_json::Value>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
+use bbtree::unsync::BBTreeMap;

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a validator whose window is `validation_window_secs` seconds
 	/// and whose `last_timestamp` is now.
 	pub(crate) fn new(validation_window_secs:u64) -> Self {

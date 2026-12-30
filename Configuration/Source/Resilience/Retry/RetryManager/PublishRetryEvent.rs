@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Send `event` on the broadcast channel, ignoring the absence of
 	/// subscribers.
 	pub fn PublishRetryEvent(&self, event:RetryEvent) {
@@ -7,16 +6,9 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{

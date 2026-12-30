@@ -51,14 +51,10 @@ pub mod CalculateChunkChecksum;
 
 pub mod CalculateFileChecksum;
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -120,7 +116,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Note: Mist is available as a workspace dependency, no extern crate
 // needed
 use crate::AirError;

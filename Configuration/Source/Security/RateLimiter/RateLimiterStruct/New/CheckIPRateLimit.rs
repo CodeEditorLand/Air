@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Consume one token from the IP bucket and return whether it was
 	/// available; inserts a full bucket when the IP is unseen, then consumes
 	/// one token from it.
@@ -14,15 +13,11 @@ impl Struct {
 
 		let Inserted = self.ip_buckets.update_or_insert(
 			ip.to_string(),
-
 			TokenBucket::With_Clock(
 				self.config.burst_capacity as f64,
-
 				refill_rate,
-
 				self.Clock.clone(),
 			),
-
 			|_, Bucket, _| {
 				Allowed = Bucket.TryConsume(1.0);
 			},
@@ -31,15 +26,11 @@ impl Struct {
 		if matches!(Inserted, Ok(None)) {
 			let _ = self.ip_buckets.update_or_insert(
 				ip.to_string(),
-
 				TokenBucket::With_Clock(
 					self.config.burst_capacity as f64,
-
 					refill_rate,
-
 					self.Clock.clone(),
 				),
-
 				|_, Bucket, _| {
 					Allowed = Bucket.TryConsume(1.0);
 				},
@@ -52,7 +43,6 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Result,

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a manager for `ConfigPath` (or the default location when
 	/// `None`), with backups enabled and prefix `AIR_`.
 	///
@@ -25,11 +24,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -58,3 +53,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

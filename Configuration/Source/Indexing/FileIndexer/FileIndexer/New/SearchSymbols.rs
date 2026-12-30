@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return at most `max_results` symbols whose name contains `query`
 	/// case-insensitively, for go-to-symbol.
 	///
@@ -19,14 +18,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -80,3 +75,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

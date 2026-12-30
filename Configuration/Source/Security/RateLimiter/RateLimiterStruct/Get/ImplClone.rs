@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {
@@ -18,7 +17,6 @@ impl Clone for Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Result,

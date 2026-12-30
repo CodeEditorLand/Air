@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return a clone of the stored config for `plugin_id`, or `None`.
 	pub async fn GetSandbox(
 		&self,
@@ -12,7 +11,6 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Plugins::Runtime::{

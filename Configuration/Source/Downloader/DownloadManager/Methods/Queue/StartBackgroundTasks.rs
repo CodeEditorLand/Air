@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Spawn `BackgroundTaskLoop` and return its handle.
 	///
 	/// # Errors
@@ -22,20 +21,12 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

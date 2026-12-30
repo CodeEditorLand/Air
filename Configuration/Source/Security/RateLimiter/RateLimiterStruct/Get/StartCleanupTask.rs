@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Spawn a task that prunes stale buckets every `cleanup_interval` and
 	/// return its handle.
 	pub fn StartCleanupTask(&self) -> tokio::task::JoinHandle<()> {
@@ -30,8 +29,6 @@ impl Struct {
 use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Clock as _;
-
-use bbtree::BBTreeMap;
 
 use crate::{
 	Result,

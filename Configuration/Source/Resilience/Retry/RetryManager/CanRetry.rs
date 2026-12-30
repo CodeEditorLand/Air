@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return whether the service budget allows another attempt; inserts a
 	/// budget for an unseen service and returns `false` without recording an
 	/// attempt on that call.
@@ -8,13 +7,10 @@ impl Struct {
 
 		let _ = self.Budgets.update_or_insert(
 			service.to_string(),
-
 			RetryBudget::With_Clock(
 				self.Policy.BudgetPerMinute,
-
 				self.Clock.clone(),
 			),
-
 			|_, Budget, _| {
 				Allowed = Budget.CanRetry();
 			},
@@ -24,16 +20,9 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{

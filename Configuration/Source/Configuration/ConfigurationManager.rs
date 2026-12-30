@@ -24,7 +24,7 @@
 //! - `GetProfileDefaults(<Profile>) -> AirConfig`, `ExpandPath(<Path>) ->
 //!   Result<PathBuf>`, `ComputeHash(<Config>) -> Result<String>`,
 //!   `ExportToJSON`/`ImportFromJSON`, `GetEnvironmentMappings(&self) ->
-//!   HashMap<String, String>`: profile presets, `~` expansion, SHA-256 of the
+//!   BBTreeMap<String, String>`: profile presets, `~` expansion, SHA-256 of the
 //!   pretty TOML, JSON round-trip and the environment-variable name table.
 //! - `MUST NOT` persist a configuration that fails `ValidateConfiguration`
 //!   (mechanism: validation before the write in `SaveConfiguration`).
@@ -66,7 +66,6 @@ pub mod Load;
 
 /// Air configuration manager: file, environment and validation lifecycle.
 pub struct Struct {
-
 	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
@@ -80,11 +79,7 @@ pub struct Struct {
 	EnvironmentPrefix:String,
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -112,3 +107,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

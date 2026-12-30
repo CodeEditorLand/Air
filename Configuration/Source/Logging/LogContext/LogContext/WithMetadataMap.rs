@@ -1,14 +1,12 @@
 impl Struct {
-
 	/// Extend metadata with all entries from `Metadata`.
-	pub fn WithMetadataMap(mut self, Metadata:HashMap<String, String>) -> Self {
+	pub fn WithMetadataMap(mut self, Metadata:BBTreeMap<String, String>) -> Self {
 		self.Metadata.extend(Metadata);
 
 		self
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -18,3 +16,5 @@ use crate::{
 	Utility::GenerateRequestID,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

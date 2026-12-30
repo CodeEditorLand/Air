@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Check for updates on the live `Updates.CheckIntervalHours` schedule,
 	/// logging errors and continuing. The configuration is re-read on every
 	/// poll (at most once per minute) so enabling/disabling updates or changing
@@ -18,7 +17,6 @@ impl Struct {
 				if !LoggedDisabled {
 					dev_log!(
 						"update",
-
 						"[UpdateManager] Background task: Updates are disabled"
 					);
 
@@ -42,7 +40,6 @@ impl Struct {
 
 				Some(Last) => {
 					Now.saturating_sub(Last)
-
 						>= Duration::from_secs(IntervalSecs)
 				},
 			};
@@ -52,7 +49,6 @@ impl Struct {
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Background task: Checking for updates \
 					 every {} hours",
 					config.CheckIntervalHours
@@ -60,7 +56,6 @@ impl Struct {
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Background task: Checking for updates..."
 				);
 
@@ -69,7 +64,6 @@ impl Struct {
 					Ok(Some(update_info)) => {
 						dev_log!(
 							"update",
-
 							"[UpdateManager] Background task: Update available: \
 							 {}",
 							update_info.version
@@ -79,7 +73,6 @@ impl Struct {
 					Ok(None) => {
 						dev_log!(
 							"update",
-
 							"[UpdateManager] Background task: No updates \
 							 available"
 						);
@@ -88,7 +81,6 @@ impl Struct {
 					Err(e) => {
 						dev_log!(
 							"update",
-
 							"error: [UpdateManager] Background task: Update \
 							 check failed: {}",
 							e
@@ -120,15 +112,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

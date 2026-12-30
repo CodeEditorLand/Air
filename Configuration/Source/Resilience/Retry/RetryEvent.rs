@@ -1,7 +1,6 @@
 /// Telemetry event published after every retry attempt.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Service name the attempt belongs to.
 	pub Service:String,
 
@@ -21,16 +20,9 @@ pub struct Struct {
 	pub ErrorMessage:Option<String>,
 }
 
-use std::{
-	collections::HashMap,
-	sync::Arc,
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::ErrorClass::Enum as ErrorClass, dev_log};

@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the credential map, auditor, master key and version
 	/// counter with the original.
 	fn clone(&self) -> Self {
@@ -15,23 +14,15 @@ impl Clone for Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		RwLock,
 		atomic::{AtomicU32, Ordering},
-	},
-};
-
-use bbtree::BBTreeMap;
+	};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

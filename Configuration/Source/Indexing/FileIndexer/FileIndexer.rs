@@ -7,7 +7,6 @@ pub mod Get;
 /// File indexer: walks directories into the shared index, answers file and
 /// symbol searches, reports statistics and recovers a corrupted index.
 pub struct Struct {
-
 	/// Shared application state.
 	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -28,14 +27,10 @@ pub struct Struct {
 	pub corruption_detected:Arc<AtomicBool>,
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -85,3 +80,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

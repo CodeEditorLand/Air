@@ -16,7 +16,6 @@
 /// Kinds of resource pressure a health check can report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Enum {
-
 	/// Memory usage is above its limit.
 	HighMemoryUsage,
 

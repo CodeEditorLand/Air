@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a manager with explicit backup and environment-prefix settings.
 	///
 	/// `BackupDir` is `<parent>/.ConfigBackups` only when `EnableBackup` is
@@ -29,11 +28,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -62,3 +57,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

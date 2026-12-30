@@ -1,7 +1,6 @@
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Download id assigned when the entry was queued.
 	#[serde(rename = "DownloadID")]
 	pub DownloadID:String,

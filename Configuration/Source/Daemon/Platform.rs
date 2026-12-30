@@ -15,7 +15,6 @@
 /// Platform the daemon is running on.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Enum {
-
 	/// Linux.
 	Linux,
 

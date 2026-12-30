@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate every section of `config`: schema version, profile, gRPC,
 	/// authentication, updates, downloader, indexing, logging and performance.
 	///
@@ -47,11 +46,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -80,3 +75,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

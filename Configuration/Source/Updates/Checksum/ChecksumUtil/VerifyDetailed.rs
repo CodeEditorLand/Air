@@ -5,7 +5,6 @@
 /// The comparison is case-insensitive hex (whitespace trimmed) and runs in
 /// constant time over the digest bytes.
 pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> VerifyOutcome {
-
 	let actual = match algorithm.to_lowercase().as_str() {
 		"sha256" => SHA256Hex(data),
 

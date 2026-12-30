@@ -15,7 +15,6 @@
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Whether every service passed its health check.
 	pub overall_healthy:bool,
 
@@ -23,14 +22,15 @@ pub struct Struct {
 	pub overall_health_percentage:f64,
 
 	/// Per-service health detail keyed by service name.
-	pub services:HashMap<String, ServiceHealthDetail>,
+	pub services:BBTreeMap<String, ServiceHealthDetail>,
 
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetail;
+
+use bbtree::unsync::BBTreeMap;

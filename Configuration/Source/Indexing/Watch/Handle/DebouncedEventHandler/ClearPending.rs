@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Flush all pending changes from the shared coalescer and return how many
 	/// were removed.
 	pub async fn ClearPending(&self) -> usize {

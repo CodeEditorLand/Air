@@ -22,7 +22,6 @@ pub mod Validate;
 /// Structured log entry for validation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Event time as a UNIX epoch value; the unit is not checked.
 	pub Timestamp:u64,
 
@@ -52,11 +51,12 @@ pub struct Struct {
 	pub UserID:Option<String>,
 
 	/// Extra key-value metadata.
-	pub Metadata:HashMap<String, String>,
+	pub Metadata:BBTreeMap<String, String>,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::{Result, dev_log};
+
+use bbtree::unsync::BBTreeMap;

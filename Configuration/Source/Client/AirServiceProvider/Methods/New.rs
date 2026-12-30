@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// provider.
 	///
@@ -11,15 +10,12 @@ impl Struct {
 	pub async fn new(address:String) -> Result<Self, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] Creating AirServiceProvider at: {}",
-
 			address
 		);
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] AirServiceProvider created successfully"
 		);
 

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Deserialise `json_str` into a configuration, then validate it with
 	/// `SchemaValidate` and `ValidateConfiguration`.
 	///
@@ -11,7 +10,6 @@ impl Struct {
 		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to import from JSON: {}",
-
 				e
 			))
 		})?;
@@ -26,11 +24,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -63,3 +57,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

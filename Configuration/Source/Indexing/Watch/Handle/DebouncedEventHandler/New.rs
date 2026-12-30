@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create an empty handler over the shared bounded debounce coalescer.
 	pub fn new() -> Self {
 		Self::with_clock(std::sync::Arc::new(Hosted::Time::System_Clock::New()))
@@ -14,10 +13,8 @@ impl Struct {
 				Hosted::Debounce::Coalescer::With_Clock(
 					Hosted::Debounce::Options::New(
 						super::Debounce_Cutoff,
-
 						super::Max_Pending,
 					),
-
 					clock,
 				),
 			),

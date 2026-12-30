@@ -13,7 +13,6 @@
 //!   == true`) belong to `AirClient::DownloadStream::Struct`.
 
 impl AirServiceProvider {
-
 	/// Starts a streaming download from `url`. The returned wrapper
 	/// yields chunks until `chunk.completed == true`.
 	///
@@ -25,17 +24,14 @@ impl AirServiceProvider {
 
 		url:String,
 
-		headers:HashMap<String, String>,
+		headers:BBTreeMap<String, String>,
 	) -> Result<DownloadStreamDTO::Struct, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] DownloadStream (request_id: {}, url: {})",
-
 			RequestID,
-
 			url
 		);
 
@@ -43,7 +39,6 @@ impl AirServiceProvider {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	AirError,
@@ -53,3 +48,5 @@ use crate::{
 	},
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

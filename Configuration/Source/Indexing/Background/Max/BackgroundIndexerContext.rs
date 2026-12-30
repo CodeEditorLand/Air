@@ -4,7 +4,6 @@ pub mod New;
 /// Shared state for the watcher, debounce processor and periodic re-index
 /// tasks.
 pub struct Struct {
-
 	/// Shared application state.
 	pub app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -37,9 +36,7 @@ pub struct Struct {
 	pub reactor: Arc<
 		tokio::sync::Mutex<
 			Option<crate::Indexing::Background::ReactorIndexer::Handle>,
-
 		>,
-
 	>,
 }
 

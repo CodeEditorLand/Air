@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return statistics for every registered bulkhead.
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {
 		let Bulkheads:Vec<Arc<BulkheadExecutor>> = self
@@ -20,7 +19,6 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Resilience::{

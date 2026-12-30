@@ -20,7 +20,6 @@ pub mod ImplDefault;
 /// Circuit breaker configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Failure threshold before tripping; default 5.
 	pub FailureThreshold:u32,
 

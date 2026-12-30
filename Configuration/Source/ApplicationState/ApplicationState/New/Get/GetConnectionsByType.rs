@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get connections by type, including inactive entries.
 	pub async fn GetConnectionsByType(
 		&self,
@@ -14,12 +13,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -11,12 +11,9 @@ pub async fn Fn(
 
 	metadata:&FileMetadata,
 ) -> Result<()> {
-
 	// Only index text files
 	if !metadata.mime_type.starts_with("text/")
-
 		&& !metadata.mime_type.contains("json")
-
 	{
 		return Ok(());
 	}
@@ -53,7 +50,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

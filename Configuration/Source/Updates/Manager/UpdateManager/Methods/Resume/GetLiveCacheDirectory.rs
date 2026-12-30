@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Expand and create the live `Downloader.CacheDirectory`.
 	pub async fn GetLiveCacheDirectory(&self) -> Result<PathBuf> {
 		self.LiveCacheDirectory().await
@@ -12,15 +11,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

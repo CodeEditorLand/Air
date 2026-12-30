@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.
 	///
@@ -37,14 +36,10 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

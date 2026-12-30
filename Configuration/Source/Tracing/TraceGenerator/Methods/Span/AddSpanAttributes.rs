@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Add multiple attributes to a span after sanitizing them.
 	///
 	/// # Errors
@@ -10,7 +9,7 @@ impl Struct {
 
 		span_id:&str,
 
-		attributes:HashMap<String, String>,
+		attributes:BBTreeMap<String, String>,
 	) -> Result<()> {
 		let sanitized = self.SanitizeAttributes(attributes);
 
@@ -28,6 +27,7 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{AirError, Result, Tracing::TraceGenerator::Struct};
+
+use bbtree::unsync::BBTreeMap;

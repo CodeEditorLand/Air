@@ -7,7 +7,6 @@
 /// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
 /// so rotated files stay readable by the `Logs` command.
 pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
-
 	// Validate environment variables
 	let json_output = match Hosted::Environment::Read::String("AIR_LOG_JSON") {
 		Some(val) if !val.is_empty() => {
@@ -66,7 +65,6 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 	if log_file_path.is_none() {
 		if let Some(Directory) =
 			Hosted::Environment::Read::String("AIR_LOG_DIR")
-
 		{
 			if !Directory.is_empty() {
 				let DirectoryPath = std::path::PathBuf::from(&Directory);
@@ -77,7 +75,6 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 							"Warning: Could not create log directory {}: \
 							 {}. Logging to stdout only.",
 							DirectoryPath.display(),
-
 							e
 						));
 					} else {
@@ -111,13 +108,11 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 								if !Parent.as_os_str().is_empty() {
 									if let Err(e) =
 										std::fs::create_dir_all(Parent)
-
 									{
 										Hosted::BestEffort_Stderr!(
 											"Warning: Could not create log \
 											 directory {}: {}\n",
 											Parent.display(),
-
 											e
 										);
 									}
@@ -133,7 +128,6 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 								"Warning: Invalid Logging.FilePath '{}': \
 								 {}. Logging to stdout only.\n",
 								ConfiguredPath,
-
 								e
 							);
 						},
@@ -148,7 +142,6 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 	let level = if Hosted::Environment::Read::String("RUST_LOG")
 		.map(|Value| !Value.trim().is_empty())
 		.unwrap_or(false)
-
 	{
 		None
 	} else {
@@ -198,5 +191,4 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 }
 
 use crate::*;
-
 use super::LoggingSettings::Struct as LoggingSettings;

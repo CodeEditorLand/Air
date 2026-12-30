@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Create a manager for `PIDFilePath`, or the platform default when
 	/// `None`, with platform info detected and both flags cleared.
 	///

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return `true` when the circuit is `HalfOpen`, or when `Open` and
 	/// `TimeoutSecs` have elapsed since the last failure (transitioning to
 	/// `HalfOpen`).
@@ -13,14 +12,11 @@ impl Struct {
 		match *self.LastFailureTime.read().await {
 			Some(last_failure) => {
 				if self.Clock.Uptime().saturating_sub(last_failure)
-
 					>= Duration::from_secs(self.Config.TimeoutSecs)
-
 				{
 					let _ = self
 						.TransitionState(
 							CircuitState::HalfOpen,
-
 							"Recovery timeout elapsed",
 						)
 						.await;
@@ -47,7 +43,6 @@ use std::{
 };
 
 use Hosted::Time::Clock as _;
-
 use tokio::sync::{RwLock, broadcast};
 
 use crate::{

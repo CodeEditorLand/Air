@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Get all spans for a trace, or an empty list when none exist.
 	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
 		let mut Spans = Vec::new();

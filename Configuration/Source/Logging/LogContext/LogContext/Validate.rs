@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Require non-empty `RequestID`, `TraceID` and `Operation`.
 	///
 	/// # Errors
@@ -22,7 +21,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

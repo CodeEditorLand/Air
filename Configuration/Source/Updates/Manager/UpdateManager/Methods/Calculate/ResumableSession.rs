@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the first incomplete, non-cancelled download session whose URL
 	/// matches `download_url`.
 	pub(in crate::Updates) fn ResumableSession(
@@ -25,15 +24,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the recorded symbols for one file, or an empty list when the
 	/// file is absent, for the outline view.
 	///
@@ -17,14 +16,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -75,3 +70,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

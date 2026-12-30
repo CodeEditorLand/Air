@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetConfiguration(<RequestID>, <Section>) -> Result<HashMap<String,
+//! - `GetConfiguration(<RequestID>, <Section>) -> Result<BBTreeMap<String,
 //!   String>, AirError>`: calls `ConfigurationService.GetConfiguration` and
 //!   returns the raw `configuration` map for `<Section>`.
 //! - Refuses an uninitialised client and tonic RPC failures with
@@ -14,7 +14,6 @@
 //!   defaults, and does not interpret section names.
 
 impl AirClient {
-
 	/// Reads a configuration section from the daemon.
 	///
 	/// # Errors
@@ -27,14 +26,12 @@ impl AirClient {
 		request_id:String,
 
 		section:String,
-	) -> Result<HashMap<String, String>, AirError> {
+	) -> Result<BBTreeMap<String, String>, AirError> {
 		let SectionDisplay = section.clone();
 
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Getting configuration for section: {}",
-
 			section
 		);
 
@@ -56,11 +53,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Configuration retrieved for section: {} ({} \
 					 keys)",
 					SectionDisplay,
-
 					Response.configuration.len()
 				);
 
@@ -70,15 +65,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get configuration RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get configuration RPC error: {}",
-
 					Status
 				)))
 			},
@@ -86,7 +78,6 @@ impl AirClient {
 	}
 }
 
-use std::collections::HashMap;
 
 use tonic::Request;
 
@@ -96,3 +87,5 @@ use crate::{
 	Vine::Generated::air::ConfigurationRequest,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

@@ -1,11 +1,10 @@
 impl Struct {
-
 	/// Create a response with default performance indicators, no resource
 	/// warnings and the current timestamp.
 	pub fn new(
 		OverallStatus:HealthStatus,
 
-		ServiceHealth:HashMap<String, ServiceHealth>,
+		ServiceHealth:BBTreeMap<String, ServiceHealth>,
 
 		Statistics:HealthStatistics,
 	) -> Self {
@@ -25,7 +24,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
@@ -42,3 +40,5 @@ use crate::{
 	},
 	Utility,
 };
+
+use bbtree::unsync::BBTreeMap;

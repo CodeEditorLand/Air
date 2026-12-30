@@ -5,7 +5,6 @@
 /// Returns `AirError::FileSystem` when the file cannot be read, or
 /// `AirError::Serialization` when it is not valid JSON.
 pub async fn Fn(index_directory:&Path) -> Result<()> {
-
 	let index_file = index_directory.join("file_index.json");
 
 	let content =

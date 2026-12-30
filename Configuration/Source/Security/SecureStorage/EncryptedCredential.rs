@@ -1,7 +1,6 @@
 /// Stored encrypted credential record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Base64-encoded cipher text.
 	pub cipher_text:String,
 
@@ -18,23 +17,15 @@ pub struct Struct {
 	pub created_at:u64,
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		RwLock,
 		atomic::{AtomicU32, Ordering},
-	},
-};
-
-use bbtree::BBTreeMap;
+	};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

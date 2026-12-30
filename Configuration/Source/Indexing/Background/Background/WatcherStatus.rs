@@ -1,7 +1,6 @@
 /// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Whether a watcher is stored on the context.
 	pub is_running:bool,
 

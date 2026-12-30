@@ -11,7 +11,6 @@ pub fn Fn(
 
 	tokens:Vec<String>,
 ) -> Result<()> {
-
 	// Remove file from existing content index entries
 	for (_, files) in index.content_index.iter_mut() {
 		files.retain(|p| p != file_path);

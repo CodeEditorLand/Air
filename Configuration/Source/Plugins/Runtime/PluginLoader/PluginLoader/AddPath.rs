@@ -1,15 +1,9 @@
 impl Struct {
-
 	/// Append `path` to the discovery paths.
 	pub fn AddPath(&mut self, path:String) { self.PluginPaths.push(path); }
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	process::Stdio,
-	sync::Arc,
-};
+use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
 
 use async_trait::async_trait;
 

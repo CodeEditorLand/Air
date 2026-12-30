@@ -57,25 +57,21 @@ mod Test {
 
 		assert_eq!(
 			manager.ClassifyError("connection timeout"),
-
 			ErrorClass::Transient
 		);
 
 		assert_eq!(
 			manager.ClassifyError("rate limit exceeded"),
-
 			ErrorClass::RateLimited
 		);
 
 		assert_eq!(
 			manager.ClassifyError("unauthorized"),
-
 			ErrorClass::NonRetryable
 		);
 
 		assert_eq!(
 			manager.ClassifyError("server error"),
-
 			ErrorClass::ServerError
 		);
 	}
@@ -106,7 +102,6 @@ mod Test {
 
 		let breaker = CircuitBreaker::With_Clock(
 			"test".to_string(),
-
 			CircuitBreakerConfig {
 				FailureThreshold:2,
 
@@ -114,7 +109,6 @@ mod Test {
 
 				TimeoutSecs:1,
 			},
-
 			Clock.clone(),
 		);
 
@@ -148,7 +142,6 @@ mod Test {
 	async fn test_circuit_breaker_validation() {
 		let breaker = CircuitBreaker::new(
 			"test".to_string(),
-
 			CircuitBreakerConfig {
 				FailureThreshold:2,
 
@@ -196,7 +189,6 @@ mod Test {
 	async fn test_bulkhead_resource_isolation() {
 		let bulkhead = BulkheadExecutor::new(
 			"test".to_string(),
-
 			BulkheadConfig { max_concurrent:2, max_queue:5, timeout_secs:10 },
 		);
 
@@ -223,7 +215,6 @@ mod Test {
 		assert_eq!(
 			BulkheadExecutor::new(
 				"test".to_string(),
-
 				BulkheadConfig {
 					max_concurrent:10,
 
@@ -234,7 +225,6 @@ mod Test {
 			)
 			.GetUtilization()
 			.await,
-
 			0.0
 		);
 	}
@@ -284,9 +274,7 @@ mod Test {
 
 		let manager = TimeoutManager::WithDeadline(
 			Duration::from_secs(60),
-
 			Duration::from_secs(30),
-
 			Clock.clone(),
 		);
 
@@ -340,9 +328,7 @@ mod Test {
 			orchestrator
 				.ValidateConfigurations(
 					&RetryPolicy::default(),
-
 					&CircuitBreakerConfig::default(),
-
 					&BulkheadConfig::default(),
 				)
 				.is_ok()
@@ -352,9 +338,7 @@ mod Test {
 			orchestrator
 				.ValidateConfigurations(
 					&RetryPolicy { MaxRetries:0, ..Default::default() },
-
 					&CircuitBreakerConfig::default(),
-
 					&BulkheadConfig::default(),
 				)
 				.is_err()
@@ -367,9 +351,7 @@ mod Test {
 			})
 			.ValidateConfigurations(
 				&RetryPolicy::default(),
-
 				&CircuitBreakerConfig::default(),
-
 				&BulkheadConfig::default(),
 			)
 			.is_err()
@@ -391,26 +373,17 @@ mod Test {
 
 		for secret in [
 			"hunter2",
-
 			"abc123",
-
 			"sk-live-42",
-
 			"s3",
-
 			"top.secret",
-
 			"lone.token",
-
 			"123-45-6789",
-
 			"4111 1111 1111 1111",
-
 			"user:pass",
 		] {
 			assert!(
 				!redacted.contains(secret),
-
 				"secret {secret} survived: {redacted}"
 			);
 		}
@@ -425,7 +398,6 @@ mod Test {
 
 		assert!(
 			redacted.contains("Authorization: Bearer [REDACTED]"),
-
 			"{redacted}"
 		);
 
@@ -437,14 +409,12 @@ mod Test {
 
 		assert!(
 			redacted.contains("https://[REDACTED]@example.com/path"),
-
 			"{redacted}"
 		);
 
 		assert_eq!(
 			orchestrator
 				.RedactSensitiveData("connection refused after 3 retries"),
-
 			"connection refused after 3 retries"
 		);
 	}

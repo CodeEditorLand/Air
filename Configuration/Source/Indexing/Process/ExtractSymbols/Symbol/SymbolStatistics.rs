@@ -4,12 +4,11 @@ pub mod ImplDisplay;
 /// Total and per-kind counts of a symbol list.
 #[derive(Debug, Clone)]
 pub struct Struct {
-
 	/// Total number of symbols counted.
 	pub total:usize,
 
 	/// Number of symbols per kind.
-	pub by_kind:std::collections::HashMap<SymbolKind, usize>,
+	pub by_kind:BBTreeMap<SymbolKind, usize>,
 }
 
 use std::path::PathBuf;
@@ -27,3 +26,5 @@ use crate::{
 	},
 	Result,
 };
+
+use bbtree::unsync::BBTreeMap;

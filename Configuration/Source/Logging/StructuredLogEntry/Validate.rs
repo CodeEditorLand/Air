@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
 	/// `Message` longer than 10000 bytes.
 	///
@@ -17,7 +16,6 @@ impl Struct {
 
 		if !["TRACE", "DEBUG", "INFO", "WARN", "ERROR"]
 			.contains(&self.Level.as_str())
-
 		{
 			return Err(format!("invalid log level: {}", self.Level).into());
 		}
@@ -31,7 +29,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

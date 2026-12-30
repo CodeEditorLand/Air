@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the preset for `profile`: `prod` sets `warn` logging with
 	/// console off and 1024 MB / 80 %, `staging` sets `info` and 768 MB /
 	/// 70 %, and `dev`, `custom` or any unknown name get `debug`, console on
@@ -46,11 +45,7 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -82,3 +77,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

@@ -93,12 +93,7 @@ pub mod LoadedPlugin;
 
 pub mod PluginLoader;
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	process::Stdio,
-	sync::Arc,
-};
+use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
 
 use async_trait::async_trait;
 

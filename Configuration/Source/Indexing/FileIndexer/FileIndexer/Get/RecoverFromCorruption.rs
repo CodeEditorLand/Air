@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Back up the index file, replace the in-memory index with an empty one
 	/// and clear the corruption flag.
 	///
@@ -9,7 +8,6 @@ impl Struct {
 	pub async fn RecoverFromCorruption(&self) -> Result<()> {
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Recovering from corrupted index..."
 		);
 
@@ -30,14 +28,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -88,3 +82,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

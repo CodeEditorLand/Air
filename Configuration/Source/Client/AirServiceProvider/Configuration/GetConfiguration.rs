@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetConfiguration(<Section>) -> Result<HashMap<String, String>,
+//! - `GetConfiguration(<Section>) -> Result<BBTreeMap<String, String>,
 //!   AirError>`: generates a request id and reads `<Section>` as a key/value
 //!   map (common sections: `"grpc"`, `"authentication"`, `"updates"`).
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
@@ -12,7 +12,6 @@
 //! - Section names are forwarded without local validation.
 
 impl AirServiceProvider {
-
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
 	///
@@ -23,16 +22,14 @@ impl AirServiceProvider {
 		&self,
 
 		section:String,
-	) -> Result<HashMap<String, String>, AirError> {
+	) -> Result<BBTreeMap<String, String>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetConfiguration (request_id: {}, section: \
 			 {})",
 			RequestID,
-
 			section
 		);
 
@@ -40,10 +37,11 @@ impl AirServiceProvider {
 	}
 }
 
-use std::collections::HashMap;
 
 use crate::{
 	AirError,
 	Client::AirServiceProvider::Struct as AirServiceProvider,
 	dev_log,
 };
+
+use bbtree::unsync::BBTreeMap;

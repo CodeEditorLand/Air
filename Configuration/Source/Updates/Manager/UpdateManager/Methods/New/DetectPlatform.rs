@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Detect the current platform and configure platform-specific settings.
 	pub(in crate::Updates) fn DetectPlatform() -> PlatformConfig {
 		let platform = match Hosted::Platform::OS::Const {
@@ -50,15 +49,11 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

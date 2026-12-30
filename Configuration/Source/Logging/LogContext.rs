@@ -32,7 +32,6 @@ pub mod GetLogContext;
 
 pub mod ClearLogContext;
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

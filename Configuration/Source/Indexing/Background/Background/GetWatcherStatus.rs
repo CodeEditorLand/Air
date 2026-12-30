@@ -1,7 +1,6 @@
 /// Read the running flag, pending debounced change count and corruption
 /// flag.
 pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
-
 	// With the opt-in owner (feature `ReactorIndexing`), report the owner's
 	// published snapshot instead of the legacy watcher slot and debounce map.
 	#[cfg(feature = "ReactorIndexing")]

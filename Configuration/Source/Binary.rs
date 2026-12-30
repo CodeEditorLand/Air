@@ -170,14 +170,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 	Outcome
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	net::SocketAddr,
-	path::{Path, PathBuf},
-	sync::Arc,
-	time::Duration,
-};
+use std::{env, net::SocketAddr, path::{Path, PathBuf}, sync::Arc, time::Duration};
 
 use LibraryAir::{
 	ApplicationState::ConnectionType::Enum as ConnectionType,
@@ -227,3 +220,4 @@ use clap::Parser;
 use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
 use LibraryAir::ApplicationState::ApplicationState::Struct as AppState;
+

@@ -1,7 +1,6 @@
 /// Return `false` when the lossy path string contains any pattern as a
 /// substring, else `true`.
 pub fn Fn(path:&PathBuf, ignored_patterns:&[String]) -> bool {
-
 	let path_str = path.to_string_lossy();
 
 	// Check against ignore patterns
@@ -15,8 +14,6 @@ pub fn Fn(path:&PathBuf, ignored_patterns:&[String]) -> bool {
 }
 
 use std::path::PathBuf;
-
-use bbtree::unsync::BBTreeMap;
 
 use tokio::sync::RwLock;
 

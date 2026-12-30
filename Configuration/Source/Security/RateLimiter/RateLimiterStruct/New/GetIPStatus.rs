@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the IP bucket status, or the config defaults when absent.
 	pub async fn GetIPStatus(&self, ip:&str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {
@@ -28,7 +27,6 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Result,

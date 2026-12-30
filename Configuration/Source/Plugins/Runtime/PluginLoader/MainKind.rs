@@ -1,7 +1,6 @@
 /// How a plugin's `main` entry can be run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// A native executable spawned as a child process.
 	Executable,
 
@@ -12,12 +11,7 @@ pub enum Enum {
 	Unsupported,
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	process::Stdio,
-	sync::Arc,
-};
+use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
 
 use async_trait::async_trait;
 

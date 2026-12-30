@@ -5,7 +5,6 @@
 /// rounded to the nearest hundredth and clamped to `1..=10000` (`0.01 %` to
 /// `100 %`), the range `JobObjectCpuRateControlInformation` accepts.
 pub fn Fn(MaxCPUPercent:Option<f64>) -> Option<u32> {
-
 	let Percent = MaxCPUPercent?;
 
 	if !Percent.is_finite() || Percent <= 0.0 {

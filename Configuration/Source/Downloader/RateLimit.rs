@@ -54,7 +54,6 @@ mod Test {
 /// Token-bucket rate limiter. Stores the bucket state; wrap in `Arc<RwLock<_>>`
 /// to share across concurrent download tasks.
 pub struct Struct {
-
 	/// Available tokens (bytes).
 	tokens:f64,
 
@@ -72,7 +71,6 @@ pub struct Struct {
 }
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

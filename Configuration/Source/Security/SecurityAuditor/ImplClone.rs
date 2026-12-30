@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	/// Clone shares the event history and retention with the original.
 	fn clone(&self) -> Self {
 		Self { Events:self.Events.clone(), retention:self.retention }

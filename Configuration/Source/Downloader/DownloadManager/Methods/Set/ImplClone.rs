@@ -1,5 +1,4 @@
 impl Clone for Struct {
-
 	fn clone(&self) -> Self {
 		Self {
 			ActiveDownloads:self.ActiveDownloads.clone(),
@@ -29,20 +28,12 @@ impl Clone for Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

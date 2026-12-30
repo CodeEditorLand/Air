@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
 	pub fn DetectPlatformInfo() -> PlatformInfo {

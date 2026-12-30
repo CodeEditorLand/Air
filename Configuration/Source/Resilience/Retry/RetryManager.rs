@@ -25,7 +25,6 @@ pub mod ValidatePolicy;
 /// Applies `RetryPolicy`: computes delays, tracks budgets per service,
 /// classifies errors, and publishes `RetryEvent`s.
 pub struct Struct {
-
 	/// Policy used for delays, classification and budgets.
 	Policy:RetryPolicy,
 
@@ -40,7 +39,6 @@ pub struct Struct {
 }
 
 impl std::fmt::Debug for Struct {
-
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
@@ -50,12 +48,10 @@ impl std::fmt::Debug for Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{

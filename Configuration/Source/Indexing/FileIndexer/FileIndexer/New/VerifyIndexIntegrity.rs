@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Validate index consistency and log the count of indexed files that no
 	/// longer exist on disk.
 	///
@@ -24,16 +23,13 @@ impl Struct {
 		if missing_files > 0 {
 			dev_log!(
 				"indexing",
-
 				"warn: [FileIndexer] Found {} missing files in index",
-
 				missing_files
 			);
 		}
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Index integrity verified successfully"
 		);
 
@@ -41,14 +37,10 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -99,3 +91,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

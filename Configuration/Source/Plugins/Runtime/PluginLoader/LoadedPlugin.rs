@@ -12,7 +12,6 @@ pub mod ImplPlugin;
 /// configuration, resolved entry point, the running child process and the
 /// live OS sandbox guard attached to it.
 pub struct Struct {
-
 	pub metadata:PluginMetadata,
 
 	/// Effective sandbox configuration: the manifest's `sandbox` section, or
@@ -46,12 +45,7 @@ pub struct Struct {
 	pub last_exit:Arc<tokio::sync::Mutex<Option<String>>>,
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	process::Stdio,
-	sync::Arc,
-};
+use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
 
 use async_trait::async_trait;
 

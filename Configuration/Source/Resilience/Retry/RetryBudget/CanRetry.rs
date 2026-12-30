@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Drop attempts older than 60 s; record now and return `true` when under
 	/// the cap, otherwise return `false`.
 	pub fn CanRetry(&mut self) -> bool {
@@ -19,14 +18,10 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Clock as _;
-
-use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::RetryBudget::Struct, dev_log};

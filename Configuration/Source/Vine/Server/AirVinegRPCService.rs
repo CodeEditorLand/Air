@@ -6,7 +6,6 @@ pub mod Download;
 /// active connection metadata.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Shared application state.
 	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
 
@@ -26,14 +25,11 @@ pub struct Struct {
 	ActiveConnections:Arc<BBTreeMap<String, ConnectionMetadata>>,
 }
 
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

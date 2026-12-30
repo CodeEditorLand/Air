@@ -1,5 +1,4 @@
 impl Default for Struct {
-
 	/// Return the default bulkhead limits: 10 concurrent, 100 queued, 30 s.
 	fn default() -> Self {
 		Self { max_concurrent:10, max_queue:100, timeout_secs:30 }

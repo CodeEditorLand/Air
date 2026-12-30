@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Count active connections.
 	pub async fn GetActiveConnectionCount(&self) -> usize {
 		let mut Count = 0usize;
@@ -16,12 +15,9 @@ impl Struct {
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

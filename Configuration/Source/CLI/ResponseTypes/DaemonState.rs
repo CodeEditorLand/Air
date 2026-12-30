@@ -15,7 +15,6 @@
 /// Full daemon state snapshot for debug dumps.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// UTC timestamp of the snapshot.
 	pub timestamp:DateTime<Utc>,
 
@@ -26,7 +25,7 @@ pub struct Struct {
 	pub uptime_secs:u64,
 
 	/// Service states keyed by service name.
-	pub services:HashMap<String, serde_json::Value>,
+	pub services:BBTreeMap<String, serde_json::Value>,
 
 	/// Active IPC connections.
 	pub connections:Vec<ConnectionInfo>,
@@ -35,12 +34,11 @@ pub struct Struct {
 	pub plugin_state:serde_json::Value,
 }
 
-use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json;
 
 use crate::CLI::ResponseTypes::ConnectionInfo::Struct as ConnectionInfo;
+
+use bbtree::unsync::BBTreeMap;

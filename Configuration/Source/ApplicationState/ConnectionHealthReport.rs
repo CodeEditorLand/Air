@@ -16,7 +16,6 @@
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Number of tracked connections.
 	pub TotalConnection:usize,
 
@@ -27,12 +26,13 @@ pub struct Struct {
 	pub StaleConnection:usize,
 
 	/// Connection count keyed by the debug spelling of `ConnectionType`.
-	pub ConnectionByType:HashMap<String, usize>,
+	pub ConnectionByType:BBTreeMap<String, usize>,
 
 	/// Unix timestamp of the snapshot.
 	pub LastChecked:u64,
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+
+use bbtree::unsync::BBTreeMap;

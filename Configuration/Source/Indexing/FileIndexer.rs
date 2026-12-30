@@ -35,7 +35,7 @@
 //! - Per-file indexing failures are counted in `files_with_errors` and logged,
 //!   not returned; only scan, validation, metadata and save failures propagate
 //!   as `Err`.
-//! - `SearchSymbols` iterates the `HashMap` symbol index, so the order of
+//! - `SearchSymbols` iterates the `BBTreeMap` symbol index, so the order of
 //!   returned symbols within the `max_results` bound is unspecified.
 //! - `FileIndexer` never starts the file watcher it holds; `Background` owns
 //!   watching and re-index tasks.
@@ -46,14 +46,10 @@ pub mod MaxParallelIndexing;
 #[path = "FileIndexer/FileIndexer.rs"]
 pub mod FileIndexer;
 
-use std::{
-	collections::HashMap,
-	path::PathBuf,
-	sync::{
+use std::{path::PathBuf, sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	},
-};
+	}};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -104,3 +100,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

@@ -1,17 +1,13 @@
 impl Struct {
-
 	/// Record the effective gRPC bind address the server bound.
 	pub async fn SetBindAddress(&self, Address:String) {
 		*self.BindAddress.write().await = Address;
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

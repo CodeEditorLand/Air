@@ -1,7 +1,6 @@
 /// Chunked download result; currently unused.
 #[derive(Debug)]
 struct Struct {
-
 	/// Chunks that were downloaded.
 	chunks:Vec<ChunkInfo>,
 
@@ -9,20 +8,12 @@ struct Struct {
 	total_size:u64,
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

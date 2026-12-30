@@ -1,17 +1,13 @@
 impl Struct {
-
 	/// Get resource usage
 	pub async fn GetResourceUsage(&self) -> ResourceUsage {
 		self.Resources.read().await.clone()
 	}
 }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

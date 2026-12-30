@@ -1,7 +1,6 @@
 /// Signal the debounce processor and periodic re-index task to stop by
 /// incrementing the context's shutdown generation.
 pub async fn Fn(context:&BackgroundIndexerContext) {
-
 	let Next = context.shutdown.borrow().wrapping_add(1);
 
 	context.shutdown.send_replace(Next);

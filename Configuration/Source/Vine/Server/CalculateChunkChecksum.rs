@@ -1,14 +1,10 @@
 /// Returns the hex-encoded SHA-256 of `chunk`.
 pub(super) fn Fn(chunk:&[u8]) -> String { Hosted::Digest::Bytes::Fn(chunk) }
 
-use std::{collections::HashMap, sync::Arc};
-
-use bbtree::BBTreeMap;
+use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{

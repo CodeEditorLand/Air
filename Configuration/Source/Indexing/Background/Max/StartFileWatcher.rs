@@ -12,7 +12,6 @@ pub async fn Fn(
 
 	paths:Vec<PathBuf>,
 ) -> Result<()> {
-
 	let index = context.file_index.clone();
 
 	let corruption_flag = context.corruption_detected.clone();
@@ -32,7 +31,6 @@ pub async fn Fn(
 					if corruption_flag.load(Ordering::Acquire) {
 						dev_log!(
 							"indexing",
-
 							"warn: [StartWatcher] Skipping file event - index \
 							 marked as corrupted"
 						);
@@ -48,7 +46,6 @@ pub async fn Fn(
 							for path in &event.paths {
 								if Watch::ShouldWatchPath(
 									path,
-
 									&ignored_patterns,
 								) {
 									debounced_handler
@@ -64,7 +61,6 @@ pub async fn Fn(
 				Err(_) => {},
 			}
 		},
-
 		notify::Config::default(),
 	)
 	.map_err(|e| {
@@ -81,18 +77,14 @@ pub async fn Fn(
 						.map_err(|e| {
 							AirError::FileSystem(format!(
 								"Failed to watch path {}: {}",
-
 								path.display(),
-
 								e
 							))
 						})?;
 
 					dev_log!(
 						"indexing",
-
 						"[StartWatcher] Watching path: {}",
-
 						path.display()
 					);
 				},
@@ -100,11 +92,9 @@ pub async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"warn: [StartWatcher] Skipping invalid watch path {}: \
 						 {}",
 						path.display(),
-
 						e
 					);
 				},
@@ -116,9 +106,7 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
-
 		"[StartWatcher] File watcher started successfully for {} paths",
-
 		paths.len()
 	);
 

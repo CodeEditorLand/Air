@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Remove every credential and log a `ConfigChange` event with the count.
 	///
 	/// # Errors
@@ -31,7 +30,7 @@ impl Struct {
 			EventType:SecurityEventType::ConfigChange,
 
 			Metadata:{
-				let mut meta = HashMap::new();
+				let mut meta = BBTreeMap::new();
 
 				meta.insert("credential_count".to_string(), count.to_string());
 
@@ -51,23 +50,16 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		RwLock,
 		atomic::{AtomicU32, Ordering},
-	},
-};
+	};
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

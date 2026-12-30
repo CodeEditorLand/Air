@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Replace `PerformanceIndicators` and return the response.
 	pub fn WithPerformanceIndicators(
 		mut self,
@@ -12,7 +11,6 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 

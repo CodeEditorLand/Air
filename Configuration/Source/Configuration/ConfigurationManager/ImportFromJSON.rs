@@ -4,15 +4,10 @@
 ///
 /// Propagates `Struct::ImportFromJSON`'s `Result`.
 pub fn Fn(json_str:&str) -> Result<AirConfig> {
-
 	Struct::ImportFromJSON(json_str)
 }
 
-use std::{
-	collections::HashMap,
-	env,
-	path::{Path, PathBuf},
-};
+use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
 
@@ -41,3 +36,4 @@ use crate::{
 	Result,
 	dev_log,
 };
+

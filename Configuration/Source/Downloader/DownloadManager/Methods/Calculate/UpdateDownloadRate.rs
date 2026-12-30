@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Store `rate` as `DownloadRateBytesPerSec` on the tracked entry.
 	pub async fn UpdateDownloadRate(&self, DownloadID:&str, rate:u64) {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
@@ -8,20 +7,12 @@ impl Struct {
 	}
 }
 
-use std::{
-	collections::VecDeque,
-	path::{Path, PathBuf},
-	sync::{
+use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	},
-	time::{Duration, Instant},
-};
-
-use bbtree::BBTreeMap;
+	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

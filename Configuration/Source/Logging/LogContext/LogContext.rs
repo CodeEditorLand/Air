@@ -14,7 +14,6 @@ pub mod WithMetadataMap;
 /// optional user, session and metadata fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Struct {
-
 	/// Request correlation id (serde key `RequestID`).
 	#[serde(rename = "RequestID")]
 	pub RequestID:String,
@@ -39,7 +38,7 @@ pub struct Struct {
 	pub Operation:String,
 
 	/// Extra key-value metadata.
-	pub Metadata:HashMap<String, String>,
+	pub Metadata:BBTreeMap<String, String>,
 }
 
 thread_local! {
@@ -49,8 +48,9 @@ thread_local! {
 		std::cell::RefCell::new(None);
 }
 
-use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::{Result, Utility::GenerateRequestID, dev_log};
+
+use bbtree::unsync::BBTreeMap;

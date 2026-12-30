@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return statistics for every registered circuit breaker.
 	pub async fn GetAllCircuitBreakerStatistics(
 		&self,
@@ -22,7 +21,6 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
 
 use crate::{
 	Resilience::{

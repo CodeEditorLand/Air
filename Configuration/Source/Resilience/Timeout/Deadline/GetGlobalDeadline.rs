@@ -1,5 +1,4 @@
 impl Struct {
-
 	/// Return the global deadline as a monotonic uptime reading, or `None`
 	/// when none is set.
 	pub fn GetGlobalDeadline(&self) -> Option<Duration> { self.global_deadline }

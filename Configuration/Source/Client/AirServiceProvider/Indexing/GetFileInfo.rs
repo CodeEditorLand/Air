@@ -13,7 +13,6 @@
 //!   as `AirError::Network`.
 
 impl AirServiceProvider {
-
 	/// Returns metadata for the file at `path` (size, mime type,
 	/// checksum, modified time).
 	///
@@ -29,11 +28,8 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetFileInfo (request_id: {}, path: {})",
-
 			RequestID,
-
 			path
 		);
 

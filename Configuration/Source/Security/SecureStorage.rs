@@ -60,23 +60,15 @@ pub mod KeyRotationResult;
 #[path = "SecureStorage/StandardDecode.rs"]
 pub mod StandardDecode;
 
-use std::{
-	collections::HashMap,
-	sync::{
+use std::sync::{
 		Arc,
 		RwLock,
 		atomic::{AtomicU32, Ordering},
-	},
-};
-
-use bbtree::BBTreeMap;
+	};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{
