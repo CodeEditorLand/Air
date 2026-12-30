@@ -28,7 +28,7 @@ pub struct Struct {
 
 use std::{sync::Arc, time::{Duration, Instant}};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 

@@ -40,7 +40,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use chrono::Utc;
 use tokio::sync::Mutex;
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};

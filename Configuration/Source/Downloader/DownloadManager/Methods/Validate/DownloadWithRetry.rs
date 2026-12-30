@@ -197,7 +197,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 		atomic::{AtomicU64, Ordering},
 	}, time::{Duration, Instant}};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{RwLock, Semaphore};
 

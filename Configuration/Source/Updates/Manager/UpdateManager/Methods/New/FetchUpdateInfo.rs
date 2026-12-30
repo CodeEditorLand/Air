@@ -238,7 +238,7 @@ use std::{
 	time::Duration,
 };
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::{
 	sync::{Mutex, RwLock},

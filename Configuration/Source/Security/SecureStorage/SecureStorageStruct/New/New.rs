@@ -36,7 +36,7 @@ impl Struct {
 		Self {
 			auditor,
 
-			credentials:Arc::new(BBTreeMap::new()),
+			credentials:Arc::new(bbtree::BBTreeMap::new()),
 
 			key_version:Arc::new(AtomicU32::new(1)),
 
@@ -51,7 +51,7 @@ use std::sync::{
 		atomic::{AtomicU32, Ordering},
 	};
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use ring::pbkdf2;
 use rand::{Rng, rng};

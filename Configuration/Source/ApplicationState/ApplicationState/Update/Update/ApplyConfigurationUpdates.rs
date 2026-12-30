@@ -242,7 +242,7 @@ impl Struct {
 
 use std::sync::Arc;
 
-use bbtree::BBTreeMap;
+use bbtree::unsync::BBTreeMap;
 use tokio::sync::{Mutex, Notify, RwLock};
 use systemstat::{Platform, System};
 
