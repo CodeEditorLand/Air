@@ -1311,7 +1311,7 @@ impl Owner {
 	/// record it as invalidated. Returns how many flights were superseded.
 	fn Supersede(&mut self, Reason:&str) -> usize {
 		let Flights:Vec<(RequestKey, Flight)> =
-			self.In_Flight.drain().collect();
+			std::mem::take(&mut self.In_Flight).into_iter().collect();
 
 		let Count = Flights.len();
 
