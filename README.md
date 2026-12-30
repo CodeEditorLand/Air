@@ -163,15 +163,20 @@ for a sign-in and receives a token.
 - **Resilient Update Engine.**
 
     [**Air**][Air] 🪁 checks the `Stable`, `Insiders` and `Preview` channels,
-    downloads updates in resumable chunks and verifies checksums and optional
-    Ed25519 signatures. `LAND_UPDATE_PUBLIC_KEY` holds the base64 public key: a
-    manifest signature is verified on download, apply and `VerifyUpdate`, and a
-    signed package fails closed when the key is unset and refuses an invalid
-    base64 key or signature; a manifest with no signature skips signature
-    verification. `CheckForUpdates` updates `UpdateStatus` and logs but emits no
-    push event (callers read the RPC reply or `GetStatus`). `RollbackHistory`
-    keeps at most five versions, and a staged install rolls back when the
-    platform install fails.
+    downloads updates in resumable chunks and verifies checksums, the optional
+    Ed25519 manifest signature and the platform code signature through
+    `Common::Domain::PlatformSignature`. `LAND_UPDATE_PUBLIC_KEY` holds the
+    base64 public key shared with `Common::Domain::UpdateSignature`: a manifest
+    signature is verified on download, apply and `VerifyUpdate`, and a signed
+    package fails closed when the key is unset and refuses an invalid base64 key
+    or signature. `DownloadUpdate` writes the manifest signature to
+    `<package>.sig`; apply and `VerifyUpdate` always verify the platform code
+    signature (Windows Authenticode, macOS Gatekeeper/pkgutil, or on Linux a
+    detached `.asc`/`.sig`, failing closed when neither exists).
+    `CheckForUpdates` updates `UpdateStatus` and logs but emits no push event
+    (callers read the RPC reply or `GetStatus`). `RollbackHistory` keeps at most
+    five versions, and a staged install rolls back when the platform install
+    fails.
 
 - **Isolated Security Boundaries.**
 

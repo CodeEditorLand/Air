@@ -221,6 +221,10 @@ impl AirService for Struct {
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
+					checksum:A!(UpdateInfo
+						.as_ref()
+						.map(|info| info.checksum.clone())
+						|> Default),
 					download_url:A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.download_url.clone())
@@ -231,6 +235,10 @@ impl AirService for Struct {
 						.map(|info| info.release_notes.clone())
 						|> Default),
 					request_id,
+					signature:A!(UpdateInfo
+						.as_ref()
+						.and_then(|info| info.signature.clone())
+						|> Default),
 					update_available:UpdateInfo.is_some(),
 					version:A!(UpdateInfo
 						.as_ref()
@@ -280,10 +288,12 @@ impl AirService for Struct {
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
+					checksum:String::new(),
 					download_url:String::new(),
 					error:e.to_string(),
 					release_notes:String::new(),
 					request_id,
+					signature:String::new(),
 					update_available:false,
 					version:String::new(),
 				}))

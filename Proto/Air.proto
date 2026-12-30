@@ -70,6 +70,13 @@ message UpdateCheckResponse {
   string DownloadURL = 4;
   string ReleaseNotes = 5;
   string Error = 6;
+  // Primary SHA-256 checksum of the offered package (empty when the manifest
+  // declares none); forwarded to DownloadUpdate for verification.
+  string Checksum = 7;
+  // Base64 Ed25519 signature of the offered package (empty when the manifest
+  // declares none); Mountain writes it beside the download as `<path>.sig` so
+  // PlatformSignature verifies it at apply time.
+  string Signature = 8;
 }
 
 message ApplyUpdateRequest {

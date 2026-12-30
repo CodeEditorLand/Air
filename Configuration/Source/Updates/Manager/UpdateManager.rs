@@ -17,9 +17,10 @@
 //!   and the optional signature, then renames the temp file into place.
 //! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
 //!   checksums and signature (fails closed when a signature is present and
-//!   `LAND_UPDATE_PUBLIC_KEY` is unset), creates a backup, dispatches on the
-//!   platform package format, and rolls back to the backup when the install
-//!   step returns `Err`.
+//!   `LAND_UPDATE_PUBLIC_KEY` is unset), verifies the platform code signature
+//!   for the host package format through `PlatformSignature::Verify::Fn`,
+//!   creates a backup, dispatches on the platform package format, and rolls
+//!   back to the backup when the install step returns `Err`.
 //! - `RollbackToBackup(&RollbackState) -> Result<()>` /
 //!   `RollbackToVersion(version) -> Result<()>`: verify the backup checksum and
 //!   restore the executable, config and data directories; an executable
@@ -32,7 +33,8 @@
 //! - `VerifyUpdate(file_path, Option<&UpdateInfo>) -> Result<bool>`: returns
 //!   `Ok(false)` for a missing or zero-length file; otherwise verifies the
 //!   checksum(s), size and, when the `UpdateInfo` carries one, the Ed25519
-//!   signature (failing closed without `LAND_UPDATE_PUBLIC_KEY`).
+//!   signature (failing closed without `LAND_UPDATE_PUBLIC_KEY`), and always
+//!   verifies the platform code signature for the host package format.
 //! - `CancelDownload`, `ResumeDownload`, `StageUpdate`, `CleanupOldUpdates`,
 //!   `GetStatus`, `GetUpdateChannel`, `SetUpdateChannel`, `CompareVersions`,
 //!   `GetAvailableRollbackVersions`, `GetCacheDirectory`,
@@ -46,7 +48,10 @@
 //!   `VerifyChecksumWithAlgorithm` (mechanism: `AirError::Configuration`).
 //! - Refuses an invalid Ed25519 signature or key, and refuses a signed package
 //!   when `LAND_UPDATE_PUBLIC_KEY` is unset (mechanism: `Result` with
-//!   `AirError::Validation` or `AirError::Configuration`).
+//!   `AirError::Validation` from the shared `UpdateSignature::Verify::Fn`).
+//! - Refuses a package whose platform code signature is missing or does not
+//!   verify (mechanism: `Result` with `AirError::Validation` from
+//!   `PlatformSignature::Verify::Fn`).
 //! - Refuses a download when the cache directory cannot be read or the platform
 //!   package install fails after backup (mechanism: `Result` plus `match` on
 //!   the install result).
@@ -66,9 +71,13 @@
 //!   Unix through `statvfs`; a failed free-space probe returns
 //!   `AirError::FileSystem`, and a shortfall returns `AirError::Configuration`
 //!   on both platforms.
-//! - Signature verification fails closed when a signature is present and
-//!   `LAND_UPDATE_PUBLIC_KEY` is unset (`AirError::Configuration`). A package
-//!   whose manifest carries no signature skips signature verification.
+//! - Ed25519 signature verification fails closed when a signature is present
+//!   and `LAND_UPDATE_PUBLIC_KEY` is unset (`AirError::Validation`). A package
+//!   whose manifest carries no Ed25519 signature is still refused unless its
+//!   platform code signature verifies: Windows Authenticode or macOS
+//!   Gatekeeper/pkgutil; on Linux `DownloadUpdate` writes the manifest
+//!   signature to `<package>.sig`, and a package with neither a `.sig` nor a
+//!   `.asc` sidecar fails closed.
 //! - Platform install helpers return `Err` when the external tool is missing or
 //!   fails, which triggers `ApplyUpdate`'s rollback instead of leaving the
 //!   package staged. The Windows updater is spawned detached, so its later exit

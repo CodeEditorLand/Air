@@ -4,6 +4,8 @@ pub mod VerifyChecksumWithAlgorithm;
 
 pub mod VerifySignature;
 
+pub mod VerifyPlatformSignature;
+
 pub mod CreateBackup;
 
 pub mod RollbackToBackup;

@@ -8,11 +8,13 @@
 //! - `MUST` the live Air tree have no forbidden references, research files,
 //!   forbidden dependencies, local ledgers or facades, `Silent == 0`,
 //!   `Plane_Declared`, and `Check` passes with the exact counts.
-//! - `Update_Signature_Fails_Closed`: `Updates/UpdateManager/Methods/Verify/
-//!   VerifySignature.rs` and its callers keep the `LAND_UPDATE_PUBLIC_KEY`
-//!   base64 Ed25519 verifier: a signed package fails closed when the key is
-//!   unset, an invalid key/signature is refused, and download, apply and
-//!   `VerifyUpdate` all call `VerifySignature`.
+//! - `Update_Signature_Fails_Closed`: the shared
+//!   `Common::Domain::UpdateSignature::Verify::Fn` keeps the
+//!   `LAND_UPDATE_PUBLIC_KEY` base64 Ed25519 verifier, Air's
+//!   `Updates/UpdateManager/Methods/Verify/VerifySignature.rs` delegates to it,
+//!   and download, apply and `VerifyUpdate` all call `VerifySignature` and
+//!   `VerifyPlatformSignature` (platform code signature through
+//!   `Common::Domain::PlatformSignature::Verify::Fn`).
 //! - `Panic_Paths_Stay_Contained`: the panic-prone Air paths stay contained:
 //!   `Timeout`/`TraceGenerator` wrap fallible calls in `catch_unwind`,
 //!   `MetricsCollector.ValidateAggregation` logs a poisoned aggregator lock and

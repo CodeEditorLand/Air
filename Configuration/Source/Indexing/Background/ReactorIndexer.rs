@@ -3526,3 +3526,5 @@ mod Tests {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
+

@@ -70,10 +70,12 @@ Key behaviours in the source:
   `min_compatible_version`, and can auto-download. `DownloadUpdate` validates
   disk space, reuses a matching `DownloadSession`, resumes a partial temp file
   with a `Range` header, verifies checksums and an optional Ed25519 signature,
-  then renames the temp file into place. `VerifyUpdate` and `ApplyUpdate` verify
-  checksums, size and signature; a signed package fails closed when
-  `LAND_UPDATE_PUBLIC_KEY` is unset. `RollbackHistory` keeps at most five
-  versions. Update telemetry is logged only in debug builds.
+  writes the signature to `<package>.sig`, then renames the temp file into
+  place. `VerifyUpdate` and `ApplyUpdate` verify checksums, size, signature and
+  the platform code signature (Windows Authenticode, macOS Gatekeeper/pkgutil,
+  or on Linux a detached `.asc`/`.sig`; fail closed); a signed package fails
+  closed when `LAND_UPDATE_PUBLIC_KEY` is unset. `RollbackHistory` keeps at
+  most five versions. Update telemetry is logged only in debug builds.
 - **Downloads.** The download manager uses HTTP `Range` resume, exponential
   backoff retries with a circuit breaker, a priority queue, a concurrency
   limiter, a token-bucket bandwidth limit, chunked parallel transfers for files

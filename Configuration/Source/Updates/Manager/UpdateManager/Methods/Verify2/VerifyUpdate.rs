@@ -1,14 +1,16 @@
 impl Struct {
 	/// Verify an update file: returns `Ok(false)` when the file is missing or
 	/// empty, otherwise checks the optional `UpdateInfo` checksum(s), size and
-	/// Ed25519 signature.
+	/// Ed25519 signature, and always verifies the platform code signature for
+	/// the host package format through
+	/// `Common::Domain::PlatformSignature::Verify::Fn`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::FileSystem` when metadata cannot be read,
-	/// `AirError::Configuration` when the checksum or size differs or a signed
-	/// package has no `LAND_UPDATE_PUBLIC_KEY`, `AirError::Network` from an
-	/// additional-checksum mismatch, and `AirError::Validation` when the
+	/// `AirError::Configuration` when the checksum or size differs,
+	/// `AirError::Network` from an additional-checksum mismatch, and
+	/// `AirError::Validation` when the Ed25519 signature or the platform code
 	/// signature does not verify.
 	pub async fn VerifyUpdate(
 		&self,
@@ -85,6 +87,11 @@ impl Struct {
 
 			None => {},
 		}
+
+		// The platform code signature is required even when the manifest carries
+		// no `UpdateInfo`: Windows Authenticode, macOS Gatekeeper/pkgutil, or on
+		// Linux a detached `.asc`/`.sig` beside the package (fail closed).
+		self.VerifyPlatformSignature(&path)?;
 
 		Ok(true)
 	}

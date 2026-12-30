@@ -2,16 +2,19 @@ impl Struct {
 	/// Apply an update, rolling back to a fresh backup if installation fails.
 	///
 	/// Re-verifies checksum, extra checksums and signature (fails closed when a
-	/// signature is present and `LAND_UPDATE_PUBLIC_KEY` is unset), creates a
-	/// backup, dispatches on the platform package format, and rolls back when
-	/// the install step returns an error.
+	/// signature is present and `LAND_UPDATE_PUBLIC_KEY` is unset), verifies
+	/// the platform code signature for the host package format through
+	/// `Common::Domain::PlatformSignature::Verify::Fn`, creates a backup,
+	/// dispatches on the platform package format, and rolls back when the
+	/// install step returns an error.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::FileSystem` when the package or backup is missing,
-	/// `AirError::Network`, `AirError::Validation` or `AirError::Configuration`
-	/// on verification failure, and `AirError::Internal` when installation and
-	/// rollback both fail or the platform format is unavailable.
+	/// `AirError::Network` on a checksum mismatch, `AirError::Validation` or
+	/// `AirError::Configuration` on verification failure, and
+	/// `AirError::Internal` when installation and rollback both fail or the
+	/// platform format is unavailable.
 	pub async fn ApplyUpdate(&self, update_info:&UpdateInfo) -> Result<()> {
 		let Clock = Hosted::Time::System_Clock::New();
 
@@ -81,6 +84,10 @@ impl Struct {
 
 			None => {},
 		}
+
+		// Verify the platform code signature before touching the install: an
+		// unsigned or mis-signed package fails closed here, before any backup.
+		self.VerifyPlatformSignature(&file_path)?;
 
 		// Create backup before applying update
 		{

@@ -396,6 +396,33 @@ impl Struct {
 			})?;
 		}
 
+		// Keep the manifest signature beside the finalized package so
+		// `PlatformSignature::Verify` can verify the detached `.sig` on Linux
+		// (and as defense in depth on every host). A manifest without a
+		// signature removes a stale sidecar left by an earlier download.
+		let mut Signature_Path = final_path.clone().into_os_string();
+
+		Signature_Path.push(".sig");
+
+		let Signature_Path = PathBuf::from(Signature_Path);
+
+		match update_info.signature.as_ref() {
+			Some(signature) => {
+				tokio::fs::write(&Signature_Path, signature.trim())
+					.await
+					.map_err(|e| {
+						AirError::FileSystem(format!(
+							"Failed to write update signature sidecar: {}",
+							e
+						))
+					})?;
+			},
+
+			None => {
+				let _ = tokio::fs::remove_file(&Signature_Path).await;
+			},
+		}
+
 		// Update session
 		{
 			self.download_sessions.update(&session_id, |_, session| {
