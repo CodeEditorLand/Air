@@ -106,20 +106,20 @@ pub mod Updates;
 pub mod Vine;
 
 /// The crate version from `CARGO_PKG_VERSION`.
-pub const Version:&str = env!("CARGO_PKG_VERSION");
+pub const Version: &str = env!("CARGO_PKG_VERSION");
 
 /// Default configuration file name, used for the default path
 /// `<config_dir>/Air/Air.toml` when no `--config` path is given.
-pub const DefaultConfigFile:&str = "Air.toml";
+pub const DefaultConfigFile: &str = "Air.toml";
 
 /// Default gRPC bind address for the Vine server, projected from the generated
 /// endpoint table (`Common::Generated::Endpoint::AirgRPC_DefaultAddress`).
-pub const DefaultBindAddress:&str =
+pub const DefaultBindAddress: &str =
 	Common::Generated::Endpoint::AirgRPC_DefaultAddress;
 
 /// Protocol version for Mountain-Air communication: sent in gRPC messages
 /// and checked by clients; version 1 is the initial Vine protocol.
-pub const ProtocolVersion:u32 = 1;
+pub const ProtocolVersion: u32 = 1;
 
 /// Error type for Air operations, with one message string per failure kind.
 #[derive(Debug, thiserror::Error, Clone)]
@@ -190,58 +190,61 @@ pub enum AirError {
 }
 
 impl From<reqwest::Error> for AirError {
-	fn from(err:reqwest::Error) -> Self { AirError::Network(err.to_string()) }
+	fn from(err: reqwest::Error) -> Self { AirError::Network(err.to_string()) }
 }
 
 impl From<std::io::Error> for AirError {
-	fn from(err:std::io::Error) -> Self {
+	fn from(err: std::io::Error) -> Self {
 		AirError::FileSystem(err.to_string())
 	}
 }
 
 impl From<tonic::transport::Error> for AirError {
-	fn from(err:tonic::transport::Error) -> Self {
+	fn from(err: tonic::transport::Error) -> Self {
 		AirError::gRPC(err.to_string())
 	}
 }
 
 impl From<serde_json::Error> for AirError {
-	fn from(err:serde_json::Error) -> Self {
+	fn from(err: serde_json::Error) -> Self {
 		AirError::Serialization(err.to_string())
 	}
 }
 
 impl From<toml::de::Error> for AirError {
-	fn from(err:toml::de::Error) -> Self {
+	fn from(err: toml::de::Error) -> Self {
 		AirError::Serialization(err.to_string())
 	}
 }
 
 impl From<uuid::Error> for AirError {
-	fn from(err:uuid::Error) -> Self {
+	fn from(err: uuid::Error) -> Self {
 		AirError::Internal(format!("UUID error: {}", err))
 	}
 }
 
 impl From<tokio::task::JoinError> for AirError {
-	fn from(err:tokio::task::JoinError) -> Self {
+	fn from(err: tokio::task::JoinError) -> Self {
 		AirError::Internal(format!("Task join error: {}", err))
 	}
 }
 
 impl From<&str> for AirError {
-	fn from(err:&str) -> Self { AirError::Internal(err.to_string()) }
+	fn from(err: &str) -> Self { AirError::Internal(err.to_string()) }
 }
 
 impl From<String> for AirError {
-	fn from(err:String) -> Self { AirError::Internal(err) }
+	fn from(err: String) -> Self { AirError::Internal(err) }
 }
 
-impl From<(crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus, Option<String>)>
-	for AirError
+impl
+	From<(
+		crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus,
+		Option<String>,
+	)> for AirError
 {
 	fn from(
-		(status, message):(
+		(status, message): (
 			crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus,
 			Option<String>,
 		),
@@ -272,7 +275,7 @@ pub mod Utility {
 	/// let id = GenerateRequestIDWithPrefix("auth");
 	/// assert!(id.starts_with("auth-"));
 	/// ```
-	pub fn GenerateRequestIDWithPrefix(Prefix:&str) -> String {
+	pub fn GenerateRequestIDWithPrefix(Prefix: &str) -> String {
 		format!("{}-{}", Prefix, Hosted::Identity::UUID::Mint())
 	}
 
@@ -288,7 +291,7 @@ pub mod Utility {
 
 	/// Convert milliseconds since the UNIX epoch to an RFC 3339 string, or
 	/// `Invalid timestamp` when the value cannot be represented.
-	pub fn TimestampToISO8601(Millis:u64) -> String {
+	pub fn TimestampToISO8601(Millis: u64) -> String {
 		match std::time::UNIX_EPOCH
 			.checked_add(std::time::Duration::from_millis(Millis))
 		{
@@ -297,7 +300,7 @@ pub mod Utility {
 
 				match SystemTime::try_from(Time) {
 					Ok(SystemTime) => {
-						let DateTime:chrono::DateTime<chrono::Utc> =
+						let DateTime: chrono::DateTime<chrono::Utc> =
 							SystemTime.into();
 
 						DateTime.to_rfc3339()
@@ -317,7 +320,7 @@ pub mod Utility {
 	/// # Errors
 	///
 	/// Returns `AirError::Validation` for the first failing check.
-	pub fn ValidateFilePath(Path:&str) -> Result<()> {
+	pub fn ValidateFilePath(Path: &str) -> Result<()> {
 		// Null check
 		if Path.is_empty() {
 			return Err(AirError::Validation("Path is empty".to_string()));
@@ -364,7 +367,7 @@ pub mod Utility {
 	/// # Errors
 	///
 	/// Returns `AirError::Validation` for the first failing check.
-	pub fn ValidateURL(URL:&str) -> Result<()> {
+	pub fn ValidateURL(URL: &str) -> Result<()> {
 		// Null check
 		if URL.is_empty() {
 			return Err(AirError::Validation("URL is empty".to_string()));
@@ -404,11 +407,11 @@ pub mod Utility {
 	/// Returns `AirError::Validation` when the byte length is outside the
 	/// bounds.
 	pub fn ValidateStringLength(
-		Value:&str,
+		Value: &str,
 
-		MinLen:usize,
+		MinLen: usize,
 
-		MaxLen:usize,
+		MaxLen: usize,
 	) -> Result<()> {
 		if Value.len() < MinLen {
 			return Err(AirError::Validation(format!(
@@ -434,7 +437,7 @@ pub mod Utility {
 	/// # Errors
 	///
 	/// Returns `AirError::Validation` when `Port` is 0.
-	pub fn ValidatePort(Port:u16) -> Result<()> {
+	pub fn ValidatePort(Port: u16) -> Result<()> {
 		if Port == 0 {
 			return Err(AirError::Validation("Port cannot be 0".to_string()));
 		}
@@ -451,7 +454,7 @@ pub mod Utility {
 	/// # Panics
 	///
 	/// Panics when `MaxLength` is not a UTF-8 character boundary of `Value`.
-	pub fn SanitizeForLogging(Value:&str, MaxLength:usize) -> String {
+	pub fn SanitizeForLogging(Value: &str, MaxLength: usize) -> String {
 		// Truncate if too long
 		let Truncated =
 			if Value.len() > MaxLength { &Value[..MaxLength] } else { Value };
@@ -476,11 +479,11 @@ pub mod Utility {
 	/// The doubling and its saturation are owned by `Hosted::Backoff::Millis`,
 	/// so a large `Attempt` saturates at `MaxDelayMs` instead of overflowing.
 	pub fn CalculateBackoffDelay(
-		Attempt:u32,
+		Attempt: u32,
 
-		BaseDelayMs:u64,
+		BaseDelayMs: u64,
 
-		MaxDelayMs:u64,
+		MaxDelayMs: u64,
 	) -> u64 {
 		// Shared bounded doubling: base * 2^attempt, capped and saturating.
 		let CappedDelay =
@@ -499,14 +502,14 @@ pub mod Utility {
 
 	/// Format `Bytes` with binary units: `B`, or two-decimal `KB`, `MB`, `GB`
 	/// or `TB`.
-	pub fn FormatBytes(Bytes:u64) -> String {
-		const KB:u64 = 1024;
+	pub fn FormatBytes(Bytes: u64) -> String {
+		const KB: u64 = 1024;
 
-		const MB:u64 = KB * 1024;
+		const MB: u64 = KB * 1024;
 
-		const GB:u64 = MB * 1024;
+		const GB: u64 = MB * 1024;
 
-		const TB:u64 = GB * 1024;
+		const TB: u64 = GB * 1024;
 
 		if Bytes >= TB {
 			format!("{:.2} TB", Bytes as f64 / TB as f64)
@@ -528,10 +531,10 @@ pub mod Utility {
 	///
 	/// Returns `AirError::Internal` for a missing number, unparseable number,
 	/// missing unit or unknown unit.
-	pub fn ParseDurationToMillis(DurationStr:&str) -> Result<u64> {
+	pub fn ParseDurationToMillis(DurationStr: &str) -> Result<u64> {
 		let input = DurationStr.trim().to_lowercase();
 
-		let mut total_millis:u64 = 0;
+		let mut total_millis: u64 = 0;
 
 		let mut pos = 0;
 
@@ -562,7 +565,7 @@ pub mod Utility {
 
 			let num_str = &input[start..pos];
 
-			let num_value:f64 = num_str.parse().map_err(|_| {
+			let num_value: f64 = num_str.parse().map_err(|_| {
 				AirError::Internal(format!(
 					"Invalid number '{}' in duration '{}'",
 					num_str, DurationStr

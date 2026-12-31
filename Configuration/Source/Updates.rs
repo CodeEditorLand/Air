@@ -5,9 +5,9 @@
 //! - `Checksum`, `Contract`, `Lifecycle` and `Manager`: the category routers
 //!   for the update children.
 //!   - `Checksum`: `ChecksumUtil` checksum helpers.
-//!   - `Contract`: `PackageFormat`, `PlatformConfiguration`, `PlatformMetadata`,
-//!     `UpdateChannel`, `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry`,
-//!     `VersionCompare`.
+//!   - `Contract`: `PackageFormat`, `PlatformConfiguration`,
+//!     `PlatformMetadata`, `UpdateChannel`, `UpdateInfo`, `UpdateStatus`,
+//!     `UpdateTelemetry`, `VersionCompare`.
 //!   - `Lifecycle`: `DownloadSession`, `InstallationStatus`, `RollbackHistory`,
 //!     `RollbackState`.
 //!   - `Manager`: `UpdateManager`.

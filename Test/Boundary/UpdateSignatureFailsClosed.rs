@@ -6,8 +6,8 @@
 //!   delegates to the shared `Common::Domain::UpdateSignature::Verify::Fn`
 //!   base64 Ed25519 verifier (key from `LAND_UPDATE_PUBLIC_KEY`): a signed
 //!   package fails closed when the key is unset, an invalid key/signature is
-//!   refused, and download, apply and `VerifyUpdate` all call
-//!   `VerifySignature` and `VerifyPlatformSignature`.
+//!   refused, and download, apply and `VerifyUpdate` all call `VerifySignature`
+//!   and `VerifyPlatformSignature`.
 //!
 //! ## Limits
 //!
@@ -16,13 +16,13 @@
 
 #[test]
 fn Update_Signature_Fails_Closed() {
-	let Shared = std::fs::read_to_string(
-		concat!(
-			env!("CARGO_MANIFEST_DIR"),
-			"/../Common/Configuration/Source/Domain/UpdateSignature/Verify.rs"
-		),
-	)
-	.unwrap_or_else(|Error| panic!("read Common UpdateSignature/Verify.rs: {Error}"));
+	let Shared = std::fs::read_to_string(concat!(
+		env!("CARGO_MANIFEST_DIR"),
+		"/../Common/Configuration/Source/Domain/UpdateSignature/Verify.rs"
+	))
+	.unwrap_or_else(|Error| {
+		panic!("read Common UpdateSignature/Verify.rs: {Error}")
+	});
 
 	for Marker in [
 		"LAND_UPDATE_PUBLIC_KEY",
