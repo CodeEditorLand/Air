@@ -10,7 +10,7 @@
 /// Returns a message naming the effective address when it cannot be parsed
 /// or resolved.
 pub(crate) fn Fn(
-	config:&Struct,
+	config:&ConfigurationAirConfiguration,
 
 	bind_override:Option<&str>,
 ) -> Result<(), String> {
@@ -43,6 +43,6 @@ use LibraryAir::dev_log;
 
 use crate::{
 	Support::Address::ResolveBindAddress::Fn as ResolveBindAddress,
-	LibraryAir::ConfigurationConfigurationManager::Struct,
+	ConfigurationAirConfiguration,
 	*,
 };
