@@ -1,4 +1,4 @@
-impl Struct {
+impl SamplingConfiguration {
 	/// Validate rates and limits.
 	///
 	/// # Errors
@@ -36,4 +36,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::{AirError, Result, Tracing::SamplingConfig::Struct};
+use crate::{AirError, Result, Tracing::SamplingConfig::SamplingConfiguration};

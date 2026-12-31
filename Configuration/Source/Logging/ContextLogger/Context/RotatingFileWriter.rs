@@ -6,7 +6,7 @@ pub mod ImplWrite;
 
 /// File writer that appends through `LogManager` so the configured rotation
 /// policy (size, time, compression and retention) applies to tracing output.
-pub struct Struct {
+pub struct ContextRotatingFileWriter {
 	/// Current log file path.
 	Path:PathBuf,
 
@@ -38,15 +38,15 @@ use crate::{
 	Logging::{
 		LogContext::{
 			GetLogContext::Fn as GetLogContext,
-			LogContext::Struct as LogContext,
+			LogContext::LogContextLogContext as LogContext,
 		},
-		LogManager::Struct as LogManager,
+		LogManager::LoggingLogManager as LogManager,
 		LogRotationConfig::{
-			LogRotation::Enum as LogRotation,
-			LogRotationConfig::Struct as LogRotationConfig,
+			LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+			LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 		},
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct as SensitiveDataFilter,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter as SensitiveDataFilter,
 	},
 	Result,
 	dev_log,

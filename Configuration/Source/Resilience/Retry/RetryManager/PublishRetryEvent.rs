@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryManager {
 	/// Send `event` on the broadcast channel, ignoring the absence of
 	/// subscribers.
 	pub fn PublishRetryEvent(&self, event:RetryEvent) {
@@ -13,8 +13,8 @@ use tokio::sync::broadcast;
 
 use crate::{
 	Resilience::Retry::{
-		RetryEvent::Struct as RetryEvent,
-		RetryManager::Struct,
+		RetryEvent::RetryRetryEvent as RetryEvent,
+		RetryManager::RetryRetryManager,
 	},
 	dev_log,
 };

@@ -238,18 +238,18 @@ mod Test {
 	use Hosted::Time::Manual_Clock;
 
 	use crate::Security::{
-		SecurityAuditor::Struct as SecurityAuditor,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditor,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	};
 	use super::super::super::{
-		ChecksumVerifier::Struct as ChecksumVerifier,
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimiter::RateLimiterStruct::Struct as RateLimiter,
-		SecureBytes::Struct as SecureBytes,
-		SecureStorage::SecureStorageStruct::Struct as SecureStorage,
-		TokenBucket::Struct as TokenBucket,
+		ChecksumVerifier::SecurityChecksumVerifier as ChecksumVerifier,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimiter::RateLimiterStruct::RateLimiterRateLimiterStruct as RateLimiter,
+		SecureBytes::SecuritySecureBytes as SecureBytes,
+		SecureStorage::SecureStorageStruct::SecureStorageSecureStorageStruct as SecureStorage,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	};
 }
 

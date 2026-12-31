@@ -1,3 +1,3 @@
-impl<T> Trait for T {}
+impl<T> AirClientIntoRequestExt for T {}
 
-use super::Trait;
+use super::AirClientIntoRequestExt;

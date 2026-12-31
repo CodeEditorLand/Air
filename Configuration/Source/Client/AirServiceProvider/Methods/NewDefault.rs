@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirServiceProvider {
 	/// Connects using [`DefaultAirServerAddress`].
 	///
 	/// # Errors
@@ -17,9 +17,9 @@ use crate::{
 	Client::{
 		AirClient::{
 			DefaultAirServerAddress::Const as DefaultAirServerAddress,
-			Struct as AirClient,
+			ClientAirClient as AirClient,
 		},
-		AirServiceProvider::Struct,
+		AirServiceProvider::ClientAirServiceProvider,
 	},
 	dev_log,
 };

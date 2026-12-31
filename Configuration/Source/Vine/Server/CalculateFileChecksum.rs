@@ -9,7 +9,7 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
 	})?;
 
-	let mut hasher = Hosted::Digest::Stream::Struct::New();
+	let mut hasher = Hosted::Digest::Stream::DigestStream::New();
 
 	let mut buffer = vec![0u8; 8192];
 
@@ -42,21 +42,21 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ApplicationState::Struct,
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ApplicationState::ApplicationStateApplicationState,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::Generated::{
 		air as air_generated,

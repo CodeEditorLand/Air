@@ -57,7 +57,7 @@ pub mod Validate;
 
 /// Sandbox configuration for a plugin; the host, not this struct, enforces it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct PluginSandboxConfiguration {
 	/// Whether the sandbox is enabled for the plugin; default `true`.
 	pub enabled:bool,
 

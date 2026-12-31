@@ -1,5 +1,5 @@
 impl ConfigValidator for AuthConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		if config.Authentication.Enabled {
 			if config.Authentication.CredentialsPath.is_empty() {
 				return Err(AirError::Configuration(
@@ -77,10 +77,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::AuthConfigValidator::Struct as AuthConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::AuthConfigValidator::AuthConfigurationValidator as AuthConfigValidator,
 		},
 	},
 	Result,

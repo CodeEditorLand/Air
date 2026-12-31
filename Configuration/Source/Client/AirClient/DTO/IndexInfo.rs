@@ -10,7 +10,7 @@
 //!   daemon's index response.
 
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DTOIndexInfo {
 	/// Number of files indexed.
 	pub files_indexed:u32,
 

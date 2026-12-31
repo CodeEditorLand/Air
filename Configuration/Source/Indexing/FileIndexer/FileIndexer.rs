@@ -6,9 +6,9 @@ pub mod Get;
 
 /// File indexer: walks directories into the shared index, answers file and
 /// symbol searches, reports statistics and recovers a corrupted index.
-pub struct Struct {
+pub struct FileIndexerFileIndexer {
 	/// Shared application state.
-	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+	pub AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
 	/// Shared file index with metadata and symbols.
 	pub file_index:Arc<RwLock<FileIndex>>,
@@ -51,10 +51,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -64,9 +64,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

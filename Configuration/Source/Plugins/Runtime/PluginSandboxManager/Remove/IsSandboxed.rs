@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginSandboxManager {
 	/// Return whether the stored config for `plugin_id` has `enabled` set;
 	/// `false` when no config is stored.
 	pub async fn IsSandboxed(&self, plugin_id:&str) -> bool {
@@ -11,8 +11,8 @@ use std::sync::Arc;
 
 use crate::{
 	Plugins::Runtime::{
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
-		PluginSandboxManager::Struct,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+		PluginSandboxManager::RuntimePluginSandboxManager,
 	},
 	Result,
 };

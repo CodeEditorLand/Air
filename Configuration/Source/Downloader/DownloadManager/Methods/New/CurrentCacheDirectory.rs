@@ -1,11 +1,11 @@
-impl Struct {
+impl DownloaderDownloadManager {
 	/// Return the live downloader cache directory, expanding the configured
 	/// `Downloader.CacheDirectory` and creating it when missing.
 	pub async fn CurrentCacheDirectory(&self) -> Result<PathBuf> {
 		let config = self.AppState.GetConfiguration().await.Downloader.clone();
 
 		let CacheDirectory =
-			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&config.CacheDirectory)?;
 
 		if !CacheDirectory.exists() {
 			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
@@ -30,20 +30,20 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::Struct,
-		RateLimit::Struct as TokenBucket,
+		DownloadManager::DownloaderDownloadManager,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

@@ -13,7 +13,7 @@
 
 /// One active IPC connection.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesConnectionInfoRow {
 	/// Connection identifier.
 	pub id:String,
 

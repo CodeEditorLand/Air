@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Increment `authentication_operations`, and `authentication_failures`
 	/// when `Success` is `false`.
 	pub fn RecordAuthenticationOperation(&self, Success:bool) {
@@ -19,8 +19,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

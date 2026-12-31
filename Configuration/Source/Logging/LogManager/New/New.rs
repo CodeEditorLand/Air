@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
 	/// # Errors
@@ -34,8 +34,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

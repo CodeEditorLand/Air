@@ -71,14 +71,14 @@ use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::UpdateIndex::Update::{
-			UpdateBatchResult::Struct as UpdateBatchResult,
+			UpdateBatchResult::UpdateUpdateBatchResult as UpdateBatchResult,
 			UpdateSingleFile::Fn as UpdateSingleFile,
 		},
 	},

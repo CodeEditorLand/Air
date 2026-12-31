@@ -13,7 +13,7 @@
 
 /// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractPluginManifest {
 	/// Plugin metadata.
 	pub plugin:PluginMetadata,
 
@@ -27,6 +27,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Plugins::{
-	Contract::PluginMetadata::Struct as PluginMetadata,
-	Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	Contract::PluginMetadata::ContractPluginMetadata as PluginMetadata,
+	Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 };

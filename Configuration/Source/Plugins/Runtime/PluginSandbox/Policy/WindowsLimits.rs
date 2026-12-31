@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use crate::Plugins::Runtime::{
 	PluginSandbox::Policy::{CPURate, MemoryBytes, Timeout},
-	PluginSandboxConfig::Struct as PluginSandboxConfig,
+	PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 };
 
 /// Kills every process in the job when the last job handle closes
@@ -31,7 +31,7 @@ pub const JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK:u32 = 0x1000;
 
 /// Windows Job Object limits derived from a sandbox config.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Struct {
+pub struct PolicyWindowsLimits {
 	/// `JOBOBJECT_BASIC_LIMIT_INFORMATION.LimitFlags`.
 	pub LimitFlags:u32,
 
@@ -57,7 +57,7 @@ pub struct Struct {
 /// `PROCESS_MEMORY` and `JOB_MEMORY` (with both byte limits) are set when
 /// `MaxMemoryMb` is `Some`. The breakaway flags are never set, so child
 /// processes stay in the job.
-pub fn Fn(config:&PluginSandboxConfig) -> Option<Struct> {
+pub fn Fn(config:&PluginSandboxConfig) -> Option<PolicyWindowsLimits> {
 	if !config.enabled {
 		return None;
 	}
@@ -72,7 +72,7 @@ pub fn Fn(config:&PluginSandboxConfig) -> Option<Struct> {
 			JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_JOB_MEMORY;
 	}
 
-	Some(Struct {
+	Some(PolicyWindowsLimits {
 		LimitFlags,
 
 		ProcessMemoryLimit:Memory.unwrap_or(0),

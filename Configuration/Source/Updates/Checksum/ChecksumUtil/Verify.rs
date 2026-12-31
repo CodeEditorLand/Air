@@ -10,5 +10,5 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> bool {
 
 use crate::Updates::Checksum::ChecksumUtil::{
 	VerifyDetailed::Fn as verify_detailed,
-	VerifyOutcome::Enum as VerifyOutcome,
+	VerifyOutcome::ChecksumUtilVerifyOutcome as VerifyOutcome,
 };

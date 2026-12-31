@@ -1,4 +1,4 @@
-impl Struct {
+impl ContextContextLogger {
 	/// Install the global `tracing` subscriber for this logger instance and
 	/// mark it initialized; a second call on the same instance returns `Ok`.
 	///
@@ -181,21 +181,21 @@ use tracing_appender::rolling::Rotation;
 use crate::{
 	Logging::{
 		ContextLogger::Context::{
-			ContextLogger::Struct,
+			ContextLogger::ContextContextLogger,
 			RetainFileGuard::Fn as RetainFileGuard,
-			RotatingFileWriter::Struct as RotatingFileWriter,
+			RotatingFileWriter::ContextRotatingFileWriter as RotatingFileWriter,
 		},
 		LogContext::{
 			GetLogContext::Fn as GetLogContext,
-			LogContext::Struct as LogContext,
+			LogContext::LogContextLogContext as LogContext,
 		},
-		LogManager::Struct as LogManager,
+		LogManager::LoggingLogManager as LogManager,
 		LogRotationConfig::{
-			LogRotation::Enum as LogRotation,
-			LogRotationConfig::Struct as LogRotationConfig,
+			LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+			LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 		},
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct as SensitiveDataFilter,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter as SensitiveDataFilter,
 	},
 	Result,
 	dev_log,

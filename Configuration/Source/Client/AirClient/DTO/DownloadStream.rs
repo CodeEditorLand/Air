@@ -23,7 +23,7 @@ pub mod New;
 pub mod Next;
 
 /// Async iterator over download stream chunks.
-pub struct Struct {
+pub struct DTODownloadStream {
 	inner:tonic::codec::Streaming<DownloadStreamResponse>,
 }
 

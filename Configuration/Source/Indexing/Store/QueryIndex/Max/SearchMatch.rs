@@ -1,6 +1,6 @@
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MaxSearchMatch {
 	/// Line number (1-indexed)
 	pub line_number:u32,
 
@@ -27,8 +27,8 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::Struct as FileIndex,
-		FileMetadata::Struct as FileMetadata,
+		FileIndex::ContractFileIndex as FileIndex,
+		FileMetadata::ContractFileMetadata as FileMetadata,
 	},
 	Result,
 	dev_log,

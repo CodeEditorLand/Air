@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginManager {
 	/// Compare dot-separated components left to right; return `true` at the
 	/// first component where `actual` is greater, `false` where it is less,
 	/// `true` when all components are equal, and skip any component that
@@ -39,26 +39,26 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
-			PluginPermission::Enum as PluginPermission,
+			Plugin::ContractPlugin as Plugin,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
+			PluginPermission::ContractPluginPermission as PluginPermission,
 		},
 		Model::{
-			PluginInfo::Struct as PluginInfo,
-			PluginMessage::Struct as PluginMessage,
-			PluginRegistry::Struct as PluginRegistry,
-			PluginState::Enum as PluginState,
-			PluginValidationResult::Enum as PluginValidationResult,
+			PluginInfo::ModelPluginInfo as PluginInfo,
+			PluginMessage::ModelPluginMessage as PluginMessage,
+			PluginRegistry::ModelPluginRegistry as PluginRegistry,
+			PluginState::ModelPluginState as PluginState,
+			PluginValidationResult::ModelPluginValidationResult as PluginValidationResult,
 		},
 		Runtime::{
 			APIVersion::{
-				APIVersion::Struct as APIVersion,
-				APIVersionManager::Struct as APIVersionManager,
+				APIVersion::APIVersionAPIVersion as APIVersion,
+				APIVersionManager::APIVersionAPIVersionManager as APIVersionManager,
 			},
-			PluginLoader::PluginLoader::Struct as PluginLoader,
-			PluginManager::Struct,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::PluginLoader::PluginLoaderPluginLoader as PluginLoader,
+			PluginManager::RuntimePluginManager,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

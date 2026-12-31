@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingSensitiveDataFilter {
 	/// Build a filter from `Config`; an invalid custom pattern is logged and
 	/// skipped.
 	///
@@ -37,8 +37,8 @@ use std::sync::Arc;
 
 use crate::{
 	Logging::{
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter,
 	},
 	Result,
 	dev_log,

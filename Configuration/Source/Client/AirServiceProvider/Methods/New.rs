@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirServiceProvider {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// provider.
 	///
@@ -30,9 +30,9 @@ use crate::{
 	Client::{
 		AirClient::{
 			DefaultAirServerAddress::Const as DefaultAirServerAddress,
-			Struct as AirClient,
+			ClientAirClient as AirClient,
 		},
-		AirServiceProvider::Struct,
+		AirServiceProvider::ClientAirServiceProvider,
 	},
 	dev_log,
 };

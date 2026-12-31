@@ -1,4 +1,4 @@
-impl std::fmt::Display for Struct {
+impl std::fmt::Display for SymbolSymbolStatistics {
 	fn fmt(&self, f:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		write!(f, "Total symbols: {}", self.total)?;
 
@@ -19,12 +19,12 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		Process::ExtractSymbols::Symbol::SymbolStatistics::{
-			Struct as SymbolStatistics,
-			Struct,
+			SymbolSymbolStatistics as SymbolStatistics,
+			SymbolSymbolStatistics,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::Struct as SymbolInfo,
-			SymbolKind::Enum as SymbolKind,
+			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,

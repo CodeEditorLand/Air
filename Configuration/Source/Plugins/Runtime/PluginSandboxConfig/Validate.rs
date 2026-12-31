@@ -1,4 +1,4 @@
-impl Struct {
+impl PluginSandboxConfiguration {
 	/// Validate the sandbox limits and access lists.
 	///
 	/// Refuses a zero `MaxMemoryMb`, a `MaxCPUPercent` that is not finite or
@@ -76,4 +76,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::{AirError, Plugins::Runtime::PluginSandboxConfig::Struct, Result};
+use crate::{AirError, Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration, Result};

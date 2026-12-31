@@ -3,7 +3,7 @@ pub mod ImplConfigValidator;
 /// Validator for the performance section: `MemoryLimitMb` in `[64, 16384]`,
 /// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
 /// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
-pub struct Struct;
+pub struct PerformanceConfigurationValidator;
 
 use std::{
 	path::{Path, PathBuf},

@@ -9,12 +9,12 @@
 use crate::{AirError, Result};
 
 /// Process-group token for a sandboxed plugin child on Unix.
-pub struct Struct {
+pub struct PluginSandboxUnix {
 	/// Process id of the direct child, which is also its process group id.
 	pub pid:i32,
 }
 
-impl Struct {
+impl PluginSandboxUnix {
 	/// Kill the child's process group with `SIGKILL`.
 	///
 	/// A process group that is already gone (`ESRCH`) is treated as success.

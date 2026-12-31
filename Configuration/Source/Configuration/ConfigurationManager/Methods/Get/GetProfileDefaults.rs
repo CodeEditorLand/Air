@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationConfigurationManager {
 	/// Return the preset for `profile`: `prod` sets `warn` logging with
 	/// console off and 1024 MB / 80 %, `staging` sets `info` and 768 MB /
 	/// 70 %, and `dev`, `custom` or any unknown name get `debug`, console on
@@ -54,19 +54,19 @@ use crate::{
 	Configuration::{
 		AirConfiguration::{
 			Default::{
-				AuthConfig::Struct as AuthConfig,
-				gRPCConfig::Struct as gRPCConfig,
+				AuthConfig::AuthConfiguration as AuthConfig,
+				gRPCConfig::gRPCConfiguration as gRPCConfig,
 			},
-			Default2::UpdateConfig::Struct as UpdateConfig,
-			Default3::DownloadConfig::Struct as DownloadConfig,
-			Default4::IndexingConfig::Struct as IndexingConfig,
-			Default5::LoggingConfig::Struct as LoggingConfig,
-			Default6::PerformanceConfig::Struct as PerformanceConfig,
-			Struct as AirConfig,
+			Default2::UpdateConfig::UpdateConfiguration as UpdateConfig,
+			Default3::DownloadConfig::DownloadConfiguration as DownloadConfig,
+			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
+			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
+			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::{
 			GetProfileDefaults::Fn as GetProfileDefaults,
-			Struct,
+			ConfigurationConfigurationManager,
 		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,

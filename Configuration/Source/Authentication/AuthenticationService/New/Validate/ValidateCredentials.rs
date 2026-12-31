@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Validate user credentials
 	pub(in crate::Authentication::AuthenticationService::New) async fn ValidateCredentials(
 		&self,
@@ -8,7 +8,7 @@ impl Struct {
 		Password:&str,
 
 		Provider:&str,
-	) -> Result<crate::Authentication::AuthSession::Credentials::Struct> {
+	) -> Result<crate::Authentication::AuthSession::Credentials::AuthSessionCredentials> {
 		let CredentialsStore = self.Credentials.lock().await;
 
 		let Key = format!("{}:{}", Provider, Username);
@@ -51,9 +51,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

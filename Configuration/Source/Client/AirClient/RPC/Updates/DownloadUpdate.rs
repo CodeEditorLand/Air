@@ -43,7 +43,7 @@ impl AirClient {
 		checksum:String,
 
 		headers:BBTreeMap<String, String>,
-	) -> Result<FileInfo::Struct, AirError> {
+	) -> Result<FileInfo::DTOFileInfo, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading update from: {}", url);
 
 		let Client = self.Client().ok_or_else(|| {
@@ -76,7 +76,7 @@ impl AirClient {
 						Response.file_path
 					);
 
-					Ok(FileInfo::Struct {
+					Ok(FileInfo::DTOFileInfo {
 						checksum:Response.checksum,
 						file_path:Response.file_path,
 						file_size:Response.file_size,
@@ -113,7 +113,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::FileInfo, Struct as AirClient},
+	Client::AirClient::{DTO::FileInfo, ClientAirClient as AirClient},
 	Vine::Generated::air::DownloadRequest,
 	dev_log,
 };

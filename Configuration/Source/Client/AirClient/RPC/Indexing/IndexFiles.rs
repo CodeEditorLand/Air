@@ -39,7 +39,7 @@ impl AirClient {
 		exclude_patterns:Vec<String>,
 
 		max_depth:u32,
-	) -> Result<IndexInfo::Struct, AirError> {
+	) -> Result<IndexInfo::DTOIndexInfo, AirError> {
 		dev_log!("grpc", "[AirClient] Indexing files in: {}", path);
 
 		let Client = self.Client().ok_or_else(|| {
@@ -92,7 +92,7 @@ impl AirClient {
 					Response.total_size
 				);
 
-				Ok(IndexInfo::Struct {
+				Ok(IndexInfo::DTOIndexInfo {
 					files_indexed:Response.files_indexed,
 					total_size:Response.total_size,
 				})
@@ -118,7 +118,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::IndexInfo, Struct as AirClient},
+	Client::AirClient::{DTO::IndexInfo, ClientAirClient as AirClient},
 	Vine::Generated::air::IndexRequest,
 	dev_log,
 };

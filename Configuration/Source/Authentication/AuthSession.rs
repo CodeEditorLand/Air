@@ -35,7 +35,7 @@ pub mod Credentials {
 
 	/// A user's stored credential record.
 	#[derive(Debug, Clone, Serialize, Deserialize)]
-	pub struct Struct {
+	pub struct AuthSessionCredentials {
 		/// Identifier of the user.
 		#[serde(rename = "UserID")]
 		pub UserID:String,
@@ -59,7 +59,7 @@ pub mod Credentials {
 
 /// An authenticated session record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct AuthenticationAuthSession {
 	/// Identifier of the session.
 	#[serde(rename = "SessionID")]
 	pub SessionID:String,

@@ -28,7 +28,7 @@ pub fn Fn(
 			return Ok(None);
 		}
 
-		return Ok(Some(Arc::new(Windows::Struct::Create(
+		return Ok(Some(Arc::new(Windows::PluginSandboxWindows::Create(
 			Config,
 			Child.Raw_Handle().ok_or_else(|| {
 				AirError::Plugin(
@@ -57,7 +57,7 @@ pub fn Fn(
 		})?;
 
 		return Ok(Some(Arc::new(
-			crate::Plugins::Runtime::PluginSandbox::Unix::Struct { pid:PID },
+			crate::Plugins::Runtime::PluginSandbox::Unix::PluginSandboxUnix { pid:PID },
 		)));
 	}
 
@@ -81,7 +81,7 @@ use crate::{
 	AirError,
 	Plugins::Runtime::{
 		PluginSandbox::Guard,
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	},
 	Result,
 };

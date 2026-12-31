@@ -1,4 +1,4 @@
-impl Struct {
+impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with an `auth:` prefix so log
 	/// greps still hit.
 	pub fn Authentication(Message:impl Into<String>) -> VineError {
@@ -6,6 +6,6 @@ impl Struct {
 	}
 }
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;
 
-use crate::Vine::Error::AirCompat::Struct;
+use crate::Vine::Error::AirCompat::ErrorAirCompat;

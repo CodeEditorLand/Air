@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Return the seven built-in validators: gRPC, auth, update, downloader,
 	/// indexing, logging and performance.
 	pub(crate) fn DefaultValidators() -> Vec<Box<dyn ConfigValidator>> {
@@ -43,17 +43,17 @@ use crate::{
 	AirError,
 	Configuration::HotReload::{
 		Config::{
-			ConfigHotReload::Struct,
-			ConfigValidator::Trait as ConfigValidator,
+			ConfigHotReload::ConfigurationHotReload,
+			ConfigValidator::ConfigurationValidator as ConfigValidator,
 		},
 		gRPC::{
-			AuthConfigValidator::Struct as AuthConfigValidator,
-			DownloadConfigValidator::Struct as DownloadConfigValidator,
-			IndexingConfigValidator::Struct as IndexingConfigValidator,
-			LoggingConfigValidator::Struct as LoggingConfigValidator,
-			PerformanceConfigValidator::Struct as PerformanceConfigValidator,
-			UpdateConfigValidator::Struct as UpdateConfigValidator,
-			gRPCConfigValidator::Struct as gRPCConfigValidator,
+			AuthConfigValidator::AuthConfigurationValidator as AuthConfigValidator,
+			DownloadConfigValidator::DownloadConfigurationValidator as DownloadConfigValidator,
+			IndexingConfigValidator::IndexingConfigurationValidator as IndexingConfigValidator,
+			LoggingConfigValidator::LoggingConfigurationValidator as LoggingConfigValidator,
+			PerformanceConfigValidator::PerformanceConfigurationValidator as PerformanceConfigValidator,
+			UpdateConfigValidator::UpdateConfigurationValidator as UpdateConfigValidator,
+			gRPCConfigValidator::gRPCConfigurationValidator as gRPCConfigValidator,
 		},
 	},
 	Result,

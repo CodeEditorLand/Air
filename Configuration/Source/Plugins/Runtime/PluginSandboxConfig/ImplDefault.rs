@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for PluginSandboxConfiguration {
 	/// Return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network
 	/// or filesystem, no allowed paths.
 	fn default() -> Self {
@@ -22,4 +22,4 @@ impl Default for Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::Runtime::PluginSandboxConfig::Struct;
+use crate::Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration;

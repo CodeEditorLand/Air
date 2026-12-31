@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonManager {
 	/// Build a launchd plist labelled with `ServiceName`, running the current
 	/// executable with `--daemon --mode=launchd` as `RunAsUser` (or `root`).
 	pub fn GenerateLaunchdService(&self) -> Result<String> {
@@ -30,10 +30,10 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonManager::Struct,
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonManager::DaemonDaemonManager,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

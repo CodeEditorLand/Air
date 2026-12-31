@@ -14,7 +14,7 @@
 
 /// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResilienceCircuitEvent {
 	/// Circuit breaker name.
 	pub name:String,
 
@@ -33,4 +33,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Resilience::CircuitState::Enum as CircuitState;
+use crate::Resilience::CircuitState::ResilienceCircuitState as CircuitState;

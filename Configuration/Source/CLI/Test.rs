@@ -29,7 +29,7 @@ mod Test {
 	/// Parses `Air Status --Verbose` and asserts the flags and absent service.
 	#[test]
 	fn test_parse_status_command() {
-		match Run(Root::Struct::try_parse_from(["Air", "Status", "--Verbose"])
+		match Run(Root::CLIRootRow::try_parse_from(["Air", "Status", "--Verbose"])
 			.expect("Status must parse")
 			.Verb)
 		.expect("Run must map Status")
@@ -51,7 +51,7 @@ mod Test {
 	/// Parses `Air Config Set` and asserts the key and value are preserved.
 	#[test]
 	fn test_parse_config_set() {
-		match Run(Root::Struct::try_parse_from([
+		match Run(Root::CLIRootRow::try_parse_from([
 			"Air",
 			"Config",
 			"Set",
@@ -82,7 +82,7 @@ mod Test {
 	/// Parses `Air Start` and asserts the daemon options are carried.
 	#[test]
 	fn test_parse_start() {
-		match Run(Root::Struct::try_parse_from([
+		match Run(Root::CLIRootRow::try_parse_from([
 			"Air",
 			"Start",
 			"--Config",
@@ -110,7 +110,7 @@ mod Test {
 	#[test]
 	fn test_lowercase_verb_is_refused() {
 		assert!(
-			Root::Struct::try_parse_from(["Air", "status"]).is_err(),
+			Root::CLIRootRow::try_parse_from(["Air", "status"]).is_err(),
 			"a lowercase verb must not parse"
 		);
 	}
@@ -119,10 +119,10 @@ mod Test {
 
 	use crate::CLI::{
 		CommandTypes::{
-			Command::Enum as Command,
-			ConfigCommand::Enum as ConfigCommand,
+			Command::CommandTypesCommandEnum as Command,
+			ConfigCommand::ConfigurationCommand as ConfigCommand,
 		},
 		Root,
-		Run::{Fn as Run, Outcome::Enum as Outcome},
+		Run::{Fn as Run, Outcome::RunOutcomeEnum as Outcome},
 	};
 }

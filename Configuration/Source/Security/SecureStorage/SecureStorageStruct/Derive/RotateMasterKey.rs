@@ -1,4 +1,4 @@
-impl Struct {
+impl SecureStorageSecureStorageStruct {
 	/// Decrypt every stored credential, install `new_master_key`, increment
 	/// `key_version` and re-encrypt each credential with a fresh salt and
 	/// nonce.
@@ -153,16 +153,16 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
 		SecureStorage::{
-			EncryptedCredential::Struct as EncryptedCredential,
-			KeyRotationResult::Struct as KeyRotationResult,
-			SecureStorageStruct::Struct,
+			EncryptedCredential::SecureStorageEncryptedCredential as EncryptedCredential,
+			KeyRotationResult::SecureStorageKeyRotationResult as KeyRotationResult,
+			SecureStorageStruct::SecureStorageSecureStorageStruct,
 		},
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

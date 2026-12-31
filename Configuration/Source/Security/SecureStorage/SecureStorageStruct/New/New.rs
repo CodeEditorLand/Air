@@ -1,4 +1,4 @@
-impl Struct {
+impl SecureStorageSecureStorageStruct {
 	/// Create a store around `master_key`, set `key_version` to 1 and spawn a
 	/// `KeyGenerated` audit event.
 	pub fn New(master_key:Vec<u8>, auditor:SecurityAuditorType) -> Self {
@@ -29,7 +29,7 @@ impl Struct {
 
 		let auditor_clone = auditor.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			auditor_clone.LogEvent(event).await;
 		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -61,12 +61,12 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
-		SecureStorage::SecureStorageStruct::Struct,
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
+		SecureStorage::SecureStorageStruct::SecureStorageSecureStorageStruct,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

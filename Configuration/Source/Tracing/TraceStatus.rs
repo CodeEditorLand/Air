@@ -15,7 +15,7 @@
 
 /// Trace status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum Enum {
+pub enum TracingTraceStatus {
 	/// At least one span is still running or uncompleted.
 	InProgress,
 

@@ -19,7 +19,7 @@
 
 /// One `Config` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum Enum {
+pub enum ConfigurationOperation {
 	/// Read one configuration key
 	#[value(name = "Get")]
 	Get,

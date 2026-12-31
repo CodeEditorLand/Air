@@ -48,7 +48,7 @@ pub mod Install;
 
 /// Daemon lifecycle manager: PID file, service files and shutdown flag.
 #[derive(Debug)]
-pub struct Struct {
+pub struct DaemonDaemonManager {
 	/// PID file path
 	PIDFilePath:PathBuf,
 
@@ -83,9 +83,9 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

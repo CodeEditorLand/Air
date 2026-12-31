@@ -74,7 +74,7 @@ pub mod ParallelDownloadResult;
 pub mod ImplDefault;
 
 /// Download manager: queue, transfers, retries, verification and statistics.
-pub struct Struct {
+pub struct DownloaderDownloadManager {
 	/// Application state reference
 	AppState:Arc<AppState>,
 
@@ -95,7 +95,7 @@ pub struct Struct {
 	ClientTimeoutSecs:Arc<AtomicU64>,
 
 	/// Checksum verifier helper
-	ChecksumVerifier:Arc<crate::Security::ChecksumVerifier::Struct>,
+	ChecksumVerifier:Arc<crate::Security::ChecksumVerifier::SecurityChecksumVerifier>,
 
 	/// Bandwidth limiter for global control
 	BandwidthLimiter:Arc<Semaphore>,
@@ -124,19 +124,19 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		RateLimit::Struct as TokenBucket,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

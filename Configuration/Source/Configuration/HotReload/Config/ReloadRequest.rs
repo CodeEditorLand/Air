@@ -1,5 +1,5 @@
 /// Reload request from external sources.
-pub enum Enum {
+pub enum ConfigurationReloadRequest {
 	/// Manual reload request.
 	Manual,
 
@@ -40,7 +40,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Struct,
+	Configuration::AirConfiguration::ConfigurationAirConfiguration,
 	Result,
 	dev_log,
 };

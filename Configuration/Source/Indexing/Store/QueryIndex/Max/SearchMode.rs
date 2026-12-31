@@ -1,6 +1,6 @@
 /// How the query text is matched against files.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Enum {
+pub enum MaxSearchMode {
 	/// Literal text search
 	Literal,
 
@@ -21,8 +21,8 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::Struct as FileIndex,
-		FileMetadata::Struct as FileMetadata,
+		FileIndex::ContractFileIndex as FileIndex,
+		FileMetadata::ContractFileMetadata as FileMetadata,
 	},
 	Result,
 	dev_log,

@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for HealthCheckConfiguration {
 	fn default() -> Self {
 		Self {
 			ConsecutiveFailuresThreshold:3,
@@ -18,4 +18,4 @@ impl Default for Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Record::HealthCheckConfig::Struct;
+use crate::HealthCheck::Record::HealthCheckConfig::HealthCheckConfiguration;

@@ -1,9 +1,9 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
 		let manager = self.clone();
 
-		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			manager.BackgroundTask().await;
 		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -41,20 +41,20 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::Struct,
+		Manager::UpdateManager::ManagerUpdateManager,
 	},
 	dev_log,
 };

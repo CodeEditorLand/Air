@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Return how long the last successful reload took, if any.
 	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {
 		*self.last_reload_duration.read().await
@@ -32,7 +32,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

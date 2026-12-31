@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceBulkheadExecutor {
 	/// Run `f` under the bulkhead's queue, permit and timeout rules.
 	///
 	/// # Errors
@@ -118,9 +118,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

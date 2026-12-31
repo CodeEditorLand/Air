@@ -1,5 +1,5 @@
 #[async_trait]
-impl PluginHooks for Struct {
+impl PluginHooks for PluginLoaderLoadedPlugin {
 	async fn OnLoad(&self) -> Result<()> {
 		// Loading a native-executable plugin starts it; a manifest-only plugin
 		// refuses here instead of pretending it loaded.
@@ -21,15 +21,15 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::LoadedPlugin::{Struct as LoadedPlugin, Struct},
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::LoadedPlugin::{PluginLoaderLoadedPlugin as LoadedPlugin, PluginLoaderLoadedPlugin},
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

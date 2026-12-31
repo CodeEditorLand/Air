@@ -78,18 +78,18 @@ use tokio::{
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::{
 			Background::ConfigWatchEnabled::Fn as ConfigWatchEnabled,
 			Max::{
-				BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+				BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 				StartBackgroundTasks::Fn as StartBackgroundTasks,
 				StartDebounceProcessor::Fn as StartDebounceProcessor,
 				StartFileWatcher::Fn as StartFileWatcher,
 			},
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

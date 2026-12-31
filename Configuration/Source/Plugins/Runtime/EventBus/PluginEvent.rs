@@ -1,6 +1,6 @@
 /// Events published through the bus during the plugin lifecycle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum EventBusPluginEvent {
 	/// A plugin finished loading (`plugin_id`).
 	Loaded { plugin_id:String },
 

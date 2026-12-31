@@ -1,4 +1,4 @@
-impl Struct {
+impl HandleDebouncedEventHandler {
 	/// Record a change for `path`: a new entry starts with suppressed count
 	/// 0; an existing entry gets the new time, the maximum change type and an
 	/// incremented suppressed count. The shared coalescer owns the pending
@@ -60,14 +60,14 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch::{
-			FileChangeInfo::Struct as FileChangeInfo,
+			FileChangeInfo::HandleFileChangeInfo as FileChangeInfo,
 			Handle::{
-				DebouncedEventHandler::Struct,
-				FileChangeType::Enum as FileChangeType,
+				DebouncedEventHandler::HandleDebouncedEventHandler,
+				FileChangeType::HandleFileChangeType as FileChangeType,
 			},
 		},
 	},

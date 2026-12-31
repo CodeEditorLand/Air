@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonManager {
 	/// Read the shutdown-requested flag.
 	pub async fn IsShutdownRequested(&self) -> bool {
 		self.ShutdownRequested.load(Ordering::Acquire)
@@ -20,10 +20,10 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonManager::Struct,
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonManager::DaemonDaemonManager,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

@@ -13,7 +13,7 @@
 
 /// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesStatusResponse {
 	/// Whether the daemon process is running.
 	pub daemon_running:bool,
 
@@ -33,6 +33,6 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceStatus::Struct as ServiceStatus;
+use crate::CLI::ResponseTypes::ServiceStatus::ResponseTypesServiceStatusRow as ServiceStatus;
 
 use bbtree::unsync::BBTreeMap;

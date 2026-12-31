@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsData {
 	/// `errors_total / requests_total` as a percentage; `0.0` when
 	/// `requests_total` is 0.
 	pub fn ErrorRate(&self) -> f64 {
@@ -12,4 +12,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Metrics::MetricsData::Struct;
+use crate::Metrics::MetricsData::MetricsMetricsData;

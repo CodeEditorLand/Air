@@ -52,4 +52,4 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use super::super::Contract::FileMetadata::Struct as FileMetadata;
+use super::super::Contract::FileMetadata::ContractFileMetadata as FileMetadata;

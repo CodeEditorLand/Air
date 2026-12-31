@@ -1,6 +1,6 @@
 use crate::{
 	AirError,
-	Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	Result,
 };
 

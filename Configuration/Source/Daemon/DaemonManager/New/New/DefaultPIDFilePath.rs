@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonManager {
 	/// Return the platform default PID path: `/var/run/Air.pid` on Linux,
 	/// `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on
 	/// Windows and `./Air.pid` otherwise.
@@ -33,10 +33,10 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonManager::Struct,
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonManager::DaemonDaemonManager,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

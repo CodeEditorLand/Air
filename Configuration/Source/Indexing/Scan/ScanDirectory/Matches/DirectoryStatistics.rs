@@ -1,6 +1,6 @@
 /// Counts from one directory walk.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MatchesDirectoryStatistics {
 	/// Number of regular files encountered.
 	pub file_count:u64,
 
@@ -28,8 +28,8 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	Result,
 	dev_log,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingStructuredLogEntry {
 	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
 	/// `Message` longer than 10000 bytes.
 	///
@@ -32,4 +32,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Logging::StructuredLogEntry::Struct, Result, dev_log};
+use crate::{Logging::StructuredLogEntry::LoggingStructuredLogEntry, Result, dev_log};

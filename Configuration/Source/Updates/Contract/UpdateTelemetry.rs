@@ -16,7 +16,7 @@
 
 /// Serializable record of one update operation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractUpdateTelemetry {
 	/// Identifier for this telemetry event.
 	pub event_id:String,
 

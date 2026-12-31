@@ -12,7 +12,7 @@
 
 /// Health status of one service.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub enum Enum {
+pub enum ContractHealthStatus {
 	/// Service is healthy.
 	Healthy,
 

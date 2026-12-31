@@ -1,6 +1,6 @@
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MaxSearchQuery {
 	/// Search text
 	pub query:String,
 
@@ -31,10 +31,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
-		Store::QueryIndex::Max::SearchMode::Enum as SearchMode,
+		Store::QueryIndex::Max::SearchMode::MaxSearchMode as SearchMode,
 	},
 	Result,
 	dev_log,

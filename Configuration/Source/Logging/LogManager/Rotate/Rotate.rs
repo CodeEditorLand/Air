@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// Rename the current file to a timestamped name, compress it when
 	/// enabled, clean up old logs and reset the recorded size to `0`.
 	///
@@ -50,8 +50,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

@@ -13,7 +13,7 @@
 
 /// Plugin lifecycle state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ModelPluginState {
 	/// Plugin is not loaded.
 	#[serde(rename = "unloaded")]
 	Unloaded,

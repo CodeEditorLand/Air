@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for EventBusPluginEventBus {
 	fn default() -> Self { Self::new() }
 }
 
@@ -10,8 +10,8 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Plugins::Runtime::EventBus::PluginEventBus::{
-		Struct as PluginEventBus,
-		Struct,
+		EventBusPluginEventBus as PluginEventBus,
+		EventBusPluginEventBus,
 	},
 	Result,
 	dev_log,

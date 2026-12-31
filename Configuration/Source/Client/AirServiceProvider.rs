@@ -40,7 +40,7 @@ pub mod Methods;
 /// High-level provider over [`AirClient`]. Holds the client in an
 /// `Arc` so consumers can share one channel across the application.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ClientAirServiceProvider {
 	/// Shared underlying gRPC client.
 	client:Arc<AirClient>,
 }
@@ -51,7 +51,7 @@ use crate::{
 	AirError,
 	Client::AirClient::{
 		DefaultAirServerAddress::Const as DefaultAirServerAddress,
-		Struct as AirClient,
+		ClientAirClient as AirClient,
 	},
 	dev_log,
 };

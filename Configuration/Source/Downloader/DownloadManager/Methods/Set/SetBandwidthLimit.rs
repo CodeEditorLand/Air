@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderDownloadManager {
 	/// Set the global bandwidth limit to `mb_per_sec` clamped to
 	/// `[1, 1000]`: the token bucket rate becomes that many bytes per second
 	/// with a 5x burst, and `BandwidthLimiter` is replaced with one permit
@@ -37,20 +37,20 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::Struct,
-		RateLimit::Struct as TokenBucket,
+		DownloadManager::DownloaderDownloadManager,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

@@ -30,7 +30,7 @@ pub mod Validate;
 
 /// Sampling configuration for trace generation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SamplingConfiguration {
 	/// Sample rate (0.0 to 1.0) - fraction of traces to collect.
 	pub sample_rate:f64,
 

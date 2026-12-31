@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Reload the configuration from `config_path`, retrying up to
 	/// `max_retries` times with exponential backoff, then rolling back when
 	/// auto-rollback is on. On success updates `last_reload`,
@@ -151,7 +151,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

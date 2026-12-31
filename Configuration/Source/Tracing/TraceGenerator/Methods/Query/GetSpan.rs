@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Get a span by ID.
 	///
 	/// # Errors
@@ -14,5 +14,5 @@ impl Struct {
 use crate::{
 	AirError,
 	Result,
-	Tracing::{TraceGenerator::Struct, TraceSpan::Struct as TraceSpan},
+	Tracing::{TraceGenerator::TracingTraceGenerator, TraceSpan::TracingTraceSpan as TraceSpan},
 };

@@ -15,7 +15,7 @@
 
 /// Plugin capability and permission descriptor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractPluginCapability {
 	/// Capability name.
 	pub name:String,
 

@@ -13,7 +13,7 @@
 
 /// Platform-specific daemon information.
 #[derive(Debug)]
-pub struct Struct {
+pub struct DaemonPlatformInfo {
 	/// Platform the daemon runs on.
 	pub Platform:Platform,
 
@@ -24,4 +24,4 @@ pub struct Struct {
 	pub RunAsUser:Option<String>,
 }
 
-use crate::Daemon::Platform::Enum as Platform;
+use crate::Daemon::Platform::DaemonPlatformEnum as Platform;

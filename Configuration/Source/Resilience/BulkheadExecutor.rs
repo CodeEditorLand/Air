@@ -31,7 +31,7 @@ pub mod Get;
 
 /// Bulkhead semaphore for resource isolation with metrics.
 #[derive(Debug)]
-pub struct Struct {
+pub struct ResilienceBulkheadExecutor {
 	/// Bulkhead name used in logs and statistics.
 	name:String,
 
@@ -67,8 +67,8 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

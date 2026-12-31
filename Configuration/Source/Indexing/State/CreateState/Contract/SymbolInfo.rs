@@ -1,7 +1,7 @@
 /// Symbol information extracted from files for the outline view and
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractSymbolInfo {
 	/// Symbol name (function, class, variable, etc.).
 	pub name:String,
 
@@ -20,4 +20,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use super::SymbolKind::Enum as SymbolKind;
+use super::SymbolKind::ContractSymbolKind as SymbolKind;

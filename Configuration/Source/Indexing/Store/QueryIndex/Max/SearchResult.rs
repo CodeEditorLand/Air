@@ -1,6 +1,6 @@
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MaxSearchResult {
 	/// File path
 	pub path:String,
 
@@ -25,10 +25,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
-		Store::QueryIndex::Max::SearchMatch::Struct as SearchMatch,
+		Store::QueryIndex::Max::SearchMatch::MaxSearchMatch as SearchMatch,
 	},
 	Result,
 	dev_log,

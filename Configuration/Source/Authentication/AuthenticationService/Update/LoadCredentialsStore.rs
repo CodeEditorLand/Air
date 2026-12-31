@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Load credentials store from file
 	pub(in crate::Authentication::AuthenticationService) async fn LoadCredentialsStore(
 		FilePath:&std::path::Path,
@@ -16,7 +16,7 @@ impl Struct {
 				Credentials:{
 					let Eliminated:BBTreeMap<
 						String,
-						crate::Authentication::AuthSession::Credentials::Struct,
+						crate::Authentication::AuthSession::Credentials::AuthSessionCredentials,
 					> = serde_json::from_str(&Content).map_err(|e| {
 						AirError::Authentication(format!(
 							"Failed to parse credentials file: {}",
@@ -50,9 +50,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

@@ -16,7 +16,7 @@
 
 /// Bulkhead statistics for metrics export.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResilienceBulkheadStatistics {
 	/// Bulkhead name.
 	pub name:String,
 

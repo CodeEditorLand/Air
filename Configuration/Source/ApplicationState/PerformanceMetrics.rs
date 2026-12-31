@@ -9,13 +9,16 @@
 //!   travels with the successful and failed counts (mechanism: type).
 //!
 //! ## Limits
+//! - Classification: external wire/API snapshot payload (serde Serialize/Deserialize,
+//!   projected into gRPC performance responses and CLI output) — boundary payload
+//!   preserved verbatim, not a Container row.
 //!
 //! - Holds no validation or arithmetic: it does not check that successful plus
 //!   failed equals total or that `AverageResponseTime` is derived.
 
 /// Performance counters for the daemon.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ApplicationStatePerformanceMetrics {
 	/// Total requests observed.
 	pub TotalRequest:u64,
 

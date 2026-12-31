@@ -1,6 +1,6 @@
 /// Reload statistics for monitoring.
 #[derive(Debug, Clone, Default)]
-pub struct Struct {
+pub struct ConfigurationReloadStats {
 	/// Every `Reload` call, including retries inside one call.
 	pub(crate) total_attempts:u64,
 

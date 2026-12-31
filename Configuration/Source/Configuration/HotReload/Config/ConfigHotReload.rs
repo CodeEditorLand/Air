@@ -12,7 +12,7 @@ pub mod Get;
 /// validators and watcher task handle through `Arc`; the spawned reload
 /// processor holds a clone so it can call `Reload`.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ConfigurationHotReload {
 	/// Current active configuration
 	active_config:Arc<RwLock<AirConfig>>,
 
@@ -100,13 +100,13 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		HotReload::Config::{
-			ConfigChangeEvent::Struct as ConfigChangeEvent,
-			ConfigChangeRecord::Struct as ConfigChangeRecord,
-			ConfigValidator::Trait as ConfigValidator,
-			ReloadRequest::Enum as ReloadRequest,
-			ReloadStats::Struct as ReloadStats,
+			ConfigChangeEvent::ConfigurationChangeEvent as ConfigChangeEvent,
+			ConfigChangeRecord::ConfigurationChangeRecord as ConfigChangeRecord,
+			ConfigValidator::ConfigurationValidator as ConfigValidator,
+			ReloadRequest::ConfigurationReloadRequest as ReloadRequest,
+			ReloadStats::ConfigurationReloadStats as ReloadStats,
 		},
 	},
 	Result,

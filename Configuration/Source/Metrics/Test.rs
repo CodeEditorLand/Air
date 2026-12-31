@@ -58,5 +58,5 @@ mod Test {
 		assert!(!text.contains(&u64::MAX.to_string()), "{text}");
 	}
 
-	use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
+	use crate::Metrics::MetricsCollector::MetricsMetricsCollector as MetricsCollector;
 }

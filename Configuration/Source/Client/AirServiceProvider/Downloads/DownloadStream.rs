@@ -25,7 +25,7 @@ impl AirServiceProvider {
 		url:String,
 
 		headers:BBTreeMap<String, String>,
-	) -> Result<DownloadStreamDTO::Struct, AirError> {
+	) -> Result<DownloadStreamDTO::DTODownloadStream, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -44,7 +44,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::DownloadStream as DownloadStreamDTO,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

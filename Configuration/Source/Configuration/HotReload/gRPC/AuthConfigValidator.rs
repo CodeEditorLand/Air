@@ -3,7 +3,7 @@ pub mod ImplConfigValidator;
 /// Validator for the authentication section: credentials path non-empty and
 /// free of `..` when enabled; `TokenExpirationHours` in `[1, 8760]` and
 /// `MaxSessions` in `[1, 1000]`.
-pub struct Struct;
+pub struct AuthConfigurationValidator;
 
 use std::{
 	path::{Path, PathBuf},

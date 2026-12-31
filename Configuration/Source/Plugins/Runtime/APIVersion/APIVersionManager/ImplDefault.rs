@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for APIVersionAPIVersionManager {
 	fn default() -> Self { Self::new() }
 }
 
@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	Plugins::Runtime::APIVersion::APIVersionManager::{
-		Struct as APIVersionManager,
-		Struct,
+		APIVersionAPIVersionManager as APIVersionManager,
+		APIVersionAPIVersionManager,
 	},
 	Result,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl LogContextLogContext {
 	/// Extend metadata with all entries from `Metadata`.
 	pub fn WithMetadataMap(mut self, Metadata:BBTreeMap<String, String>) -> Self {
 		self.Metadata.extend(Metadata);
@@ -11,7 +11,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Logging::LogContext::LogContext::Struct,
+	Logging::LogContext::LogContext::LogContextLogContext,
 	Result,
 	Utility::GenerateRequestID,
 	dev_log,

@@ -18,4 +18,4 @@ pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();
 
 use std::sync::OnceLock;
 
-use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
+use crate::Metrics::MetricsCollector::MetricsMetricsCollector as MetricsCollector;

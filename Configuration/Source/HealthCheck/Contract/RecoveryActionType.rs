@@ -14,7 +14,7 @@
 
 /// Recovery action types.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ContractRecoveryActionType {
 	/// Restart the service.
 	RestartService,
 

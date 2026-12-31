@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonManager {
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
 	pub fn DetectPlatformInfo() -> PlatformInfo {
@@ -33,10 +33,10 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonManager::Struct,
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonManager::DaemonDaemonManager,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

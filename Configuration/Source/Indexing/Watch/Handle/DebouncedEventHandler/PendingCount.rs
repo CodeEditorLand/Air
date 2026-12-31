@@ -1,4 +1,4 @@
-impl Struct {
+impl HandleDebouncedEventHandler {
 	/// Return the number of pending changes.
 	pub async fn PendingCount(&self) -> usize {
 		self.pending_changes
@@ -14,10 +14,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::Handle::DebouncedEventHandler::Struct,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::Handle::DebouncedEventHandler::HandleDebouncedEventHandler,
 	},
 	Result,
 	dev_log,

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Run every registered validator against `config` in descending
 	/// `priority` order, stopping at the first error and incrementing
 	/// `validation_errors`.
@@ -84,8 +84,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
-		HotReload::Config::ConfigHotReload::Struct,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
+		HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

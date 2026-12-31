@@ -1,6 +1,6 @@
 /// Individual configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationChange {
 	/// Dotted snake_case path of the changed field.
 	pub path:String,
 

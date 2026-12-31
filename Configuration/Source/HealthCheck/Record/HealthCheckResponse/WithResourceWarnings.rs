@@ -1,4 +1,4 @@
-impl Struct {
+impl RecordHealthCheckResponseRow {
 	/// Replace `ResourceWarnings` and return the response.
 	pub fn WithResourceWarnings(
 		mut self,
@@ -16,13 +16,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	HealthCheck::{
-		Contract::HealthStatus::Enum as HealthStatus,
+		Contract::HealthStatus::ContractHealthStatus as HealthStatus,
 		Record::{
-			HealthCheckResponse::Struct,
-			HealthStatistics::Struct as HealthStatistics,
-			PerformanceIndicators::Struct as PerformanceIndicators,
-			ResourceWarning::Struct as ResourceWarning,
-			ServiceHealth::Struct as ServiceHealth,
+			HealthCheckResponse::RecordHealthCheckResponseRow,
+			HealthStatistics::RecordHealthStatistics as HealthStatistics,
+			PerformanceIndicators::RecordPerformanceIndicators as PerformanceIndicators,
+			ResourceWarning::RecordResourceWarning as ResourceWarning,
+			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
 		},
 	},
 	Utility,

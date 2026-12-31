@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Return an error if `timeout` is zero or exceeds one hour.
 	///
 	/// # Errors
@@ -20,4 +20,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

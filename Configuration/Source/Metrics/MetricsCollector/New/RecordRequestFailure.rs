@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Record one failed request: add 1 to `requests_total`,
 	/// `requests_failed` and `errors_total`, add the latency in milliseconds
 	/// to the latency counters, update min/max latency, and increment
@@ -56,8 +56,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

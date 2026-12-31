@@ -15,7 +15,7 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	))?;
 
 	Hosted::File::Port::Async::Adapter::New(
-		Hosted::File::Port::Local::Struct::New(),
+		Hosted::File::Port::Local::PortLocal::New(),
 	)
 	.Atomic_Replace(&index_file, content.as_bytes())
 	.await
@@ -40,11 +40,11 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 
 use std::path::Path;
 
-use Hosted::File::Port::{Async, Async::Trait as _, Local};
+use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	Result,
 	dev_log,
 };

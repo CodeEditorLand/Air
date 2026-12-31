@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Start background tasks.
 	///
 	/// # Errors
@@ -10,7 +10,7 @@ impl Struct {
 	) -> Result<tokio::task::JoinHandle<()>> {
 		let Service = self.clone();
 
-		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			Service.BackgroundTask().await;
 		}).expect("Hosted::Execution spawn requires a Tokio runtime");
 
@@ -32,9 +32,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

@@ -14,7 +14,7 @@
 
 /// Result of a health-check sweep across all services.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesHealthCheckResponse {
 	/// Whether every service passed its health check.
 	pub overall_healthy:bool,
 
@@ -31,6 +31,6 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceHealthDetail::Struct as ServiceHealthDetail;
+use crate::CLI::ResponseTypes::ServiceHealthDetail::ResponseTypesServiceHealthDetail as ServiceHealthDetail;
 
 use bbtree::unsync::BBTreeMap;

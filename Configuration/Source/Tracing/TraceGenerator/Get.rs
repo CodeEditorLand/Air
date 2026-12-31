@@ -18,4 +18,4 @@ pub fn Fn() -> &'static TraceGenerator {
 	Instance::Const.get_or_init(TraceGenerator::new)
 }
 
-use crate::Tracing::TraceGenerator::{Instance, Struct as TraceGenerator};
+use crate::Tracing::TraceGenerator::{Instance, TracingTraceGenerator as TraceGenerator};

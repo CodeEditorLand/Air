@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(
 		global_deadline:Duration,
@@ -13,4 +13,4 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

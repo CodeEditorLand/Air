@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceBulkheadExecutor {
 	/// Return a snapshot of current load, limits and counters.
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {
 		BulkheadStatistics {
@@ -31,9 +31,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

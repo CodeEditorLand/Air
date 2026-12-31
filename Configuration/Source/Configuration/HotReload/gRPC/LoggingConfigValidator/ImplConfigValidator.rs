@@ -1,5 +1,5 @@
 impl ConfigValidator for LoggingConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];
 
 		A!(Guard(
@@ -67,10 +67,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::LoggingConfigValidator::Struct as LoggingConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::LoggingConfigValidator::LoggingConfigurationValidator as LoggingConfigValidator,
 		},
 	},
 	Result,

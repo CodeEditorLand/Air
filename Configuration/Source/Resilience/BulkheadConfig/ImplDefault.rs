@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for BulkheadConfiguration {
 	/// Return the default bulkhead limits: 10 concurrent, 100 queued, 30 s.
 	fn default() -> Self {
 		Self { max_concurrent:10, max_queue:100, timeout_secs:30 }
@@ -7,4 +7,4 @@ impl Default for Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Resilience::BulkheadConfig::Struct;
+use crate::Resilience::BulkheadConfig::BulkheadConfiguration;

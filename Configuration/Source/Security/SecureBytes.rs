@@ -28,7 +28,7 @@ pub mod Is;
 
 /// Secure byte array that zeroizes its bytes on drop.
 #[derive(Clone, Deserialize, Serialize)]
-pub struct Struct {
+pub struct SecuritySecureBytes {
 	/// The underlying bytes; zeroized on drop.
 	pub(crate) Data:Vec<u8>,
 }

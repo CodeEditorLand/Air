@@ -1,6 +1,6 @@
 /// Configuration change record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationChangeRecord {
 	/// When the change happened.
 	pub timestamp:DateTime<Utc>,
 
@@ -44,7 +44,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigChange::Struct as ConfigChange,
+	Configuration::HotReload::Config::ConfigChange::ConfigurationChange as ConfigChange,
 	Result,
 	dev_log,
 };

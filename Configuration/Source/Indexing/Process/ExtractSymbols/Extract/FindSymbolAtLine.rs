@@ -12,8 +12,8 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::Struct as SymbolInfo,
-			SymbolKind::Enum as SymbolKind,
+			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,

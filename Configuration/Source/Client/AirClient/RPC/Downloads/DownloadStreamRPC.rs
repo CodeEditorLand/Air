@@ -36,7 +36,7 @@ impl AirClient {
 		url:String,
 
 		headers:BBTreeMap<String, String>,
-	) -> Result<DownloadStream::Struct, AirError> {
+	) -> Result<DownloadStream::DTODownloadStream, AirError> {
 		dev_log!("grpc", "[AirClient] Starting stream download from: {}", url);
 
 		let Client = self.Client().ok_or_else(|| {
@@ -59,7 +59,7 @@ impl AirClient {
 					"[AirClient] Stream download initiated successfully"
 				);
 
-				Ok(DownloadStream::Struct::new(Response.into_inner()))
+				Ok(DownloadStream::DTODownloadStream::new(Response.into_inner()))
 			},
 
 			Err(Status) => {
@@ -83,7 +83,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::DownloadStream, Struct as AirClient},
+	Client::AirClient::{DTO::DownloadStream, ClientAirClient as AirClient},
 	Vine::Generated::air::DownloadStreamRequest,
 	dev_log,
 };

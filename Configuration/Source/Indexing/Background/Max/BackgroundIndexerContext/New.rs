@@ -1,9 +1,9 @@
-impl Struct {
+impl MaxBackgroundIndexerContext {
 	/// Create a context with a clear corruption flag, empty watcher slot,
 	/// fresh debounce handler, shutdown generation zero and five semaphore
 	/// permits.
 	pub fn new(
-		app_state:Arc<crate::ApplicationState::ApplicationState::Struct>,
+		app_state:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
 		file_index:Arc<RwLock<FileIndex>>,
 	) -> Self {
@@ -46,10 +46,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		Background::{
-			Max::BackgroundIndexerContext::Struct,
+			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext,
 			MaxWatchProcessors::Const as MaxWatchProcessors,
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

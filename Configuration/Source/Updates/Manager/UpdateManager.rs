@@ -107,9 +107,9 @@ pub mod SelectResumableSession;
 pub mod CalculateDirectoryChecksum;
 
 /// Update manager implementation with full lifecycle support
-pub struct Struct {
+pub struct ManagerUpdateManager {
 	/// Application state
-	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+	AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
 	/// Current update status
 	update_status:Arc<RwLock<UpdateStatus>>,
@@ -133,7 +133,7 @@ pub struct Struct {
 	update_channel:UpdateChannel,
 
 	/// Platform-specific configuration
-	platform_config:PlatformConfig,
+	platform_config:PlatformConfiguration,
 
 	/// Background task handle for cancellation
 	background_task:Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
@@ -216,18 +216,18 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
 	},
 	dev_log,

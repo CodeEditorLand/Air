@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderRateLimit {
 	/// Adjust the sustained rate. Burst capacity is reset to 5× the new rate.
 	pub fn SetRate(&mut self, bytes_per_sec:u64) {
 		self.refill_rate = bytes_per_sec as f64;
@@ -9,4 +9,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use crate::{Downloader::RateLimit::Struct, Result};
+use crate::{Downloader::RateLimit::DownloaderRateLimit, Result};

@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Generate a session token
 	pub(in crate::Authentication::AuthenticationService::New) async fn GenerateSessionToken(
 		&self,
@@ -41,9 +41,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

@@ -1,4 +1,4 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Create a new update manager with the directories, rollback history and
 	/// status initialised.
 	///
@@ -9,12 +9,12 @@ impl Struct {
 	/// history cannot be read, and `AirError::Internal` when the service status
 	/// cannot be updated.
 	pub async fn new(
-		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+		AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 	) -> Result<Self> {
 		let ConfigurationSnapshot = AppState.GetConfiguration().await;
 
 		// Expand cache directory path
-		let cache_directory = ConfigurationManager::Struct::ExpandPath(
+		let cache_directory = ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 			&ConfigurationSnapshot.Downloader.CacheDirectory,
 		)?;
 
@@ -41,9 +41,9 @@ impl Struct {
 		))?;
 
 		// Determine platform-specific configuration
-		let PlatformConfig = Self::DetectPlatform();
+		let PlatformConfiguration = Self::DetectPlatform();
 
-		let PlatformConfigClone = PlatformConfig.clone();
+		let PlatformConfigClone = PlatformConfiguration.clone();
 
 		// Determine update channel from configuration
 		let update_channel = Self::ResolveUpdateChannel(
@@ -114,7 +114,7 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"updates",
-				crate::ApplicationState::ServiceStatus::Enum::Running,
+				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
@@ -122,8 +122,8 @@ impl Struct {
 		dev_log!(
 			"update",
 			"[UpdateManager] Update service initialized for platform: {}/{}",
-			PlatformConfig.platform,
-			PlatformConfig.arch
+			PlatformConfiguration.platform,
+			PlatformConfiguration.arch
 		);
 
 		Ok(manager)
@@ -151,20 +151,20 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::Struct,
+		Manager::UpdateManager::ManagerUpdateManager,
 	},
 	dev_log,
 };

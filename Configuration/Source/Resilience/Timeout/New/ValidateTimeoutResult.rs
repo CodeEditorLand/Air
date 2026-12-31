@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
 	///
 	/// # Errors
@@ -19,4 +19,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

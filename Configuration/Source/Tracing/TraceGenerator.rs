@@ -55,7 +55,7 @@
 
 /// Trace ID generator and manager with sampling support
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct TracingTraceGenerator {
 	trace_spans:Arc<BBTreeMap<String, TraceSpan>>,
 
 	sampling_config:Arc<RwLock<SamplingConfig>>,
@@ -85,6 +85,6 @@ use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
 use crate::Tracing::{
-	SamplingConfig::Struct as SamplingConfig,
-	TraceSpan::Struct as TraceSpan,
+	SamplingConfig::SamplingConfiguration as SamplingConfig,
+	TraceSpan::TracingTraceSpan as TraceSpan,
 };

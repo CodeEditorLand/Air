@@ -1,4 +1,4 @@
-impl Clone for Struct {
+impl Clone for ResilienceBulkheadExecutor {
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
 		Self {
@@ -31,9 +31,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

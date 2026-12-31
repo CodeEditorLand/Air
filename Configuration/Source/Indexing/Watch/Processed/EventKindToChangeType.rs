@@ -18,10 +18,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::Handle::FileChangeType::Enum as FileChangeType,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::Handle::FileChangeType::HandleFileChangeType as FileChangeType,
 	},
 	Result,
 	dev_log,

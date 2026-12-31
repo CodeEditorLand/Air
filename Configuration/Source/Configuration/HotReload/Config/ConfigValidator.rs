@@ -1,11 +1,11 @@
 /// Configuration validation trait.
-pub trait Trait: Send + Sync {
+pub trait ConfigurationValidator: Send + Sync {
 	/// Validate a configuration.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` describing the rejected field.
-	fn validate(&self, config:&Struct) -> Result<()>;
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()>;
 
 	/// Validator name, used in logs and error messages.
 	fn name(&self) -> &str;
@@ -41,7 +41,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Struct,
+	Configuration::AirConfiguration::ConfigurationAirConfiguration,
 	Result,
 	dev_log,
 };

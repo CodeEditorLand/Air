@@ -1,6 +1,6 @@
 /// The whole in-memory file index.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractFileIndex {
 	/// Indexed files with complete metadata.
 	pub files:BBTreeMap<PathBuf, FileMetadata>,
 
@@ -31,7 +31,7 @@ use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::{
-	FileMetadata::Struct as FileMetadata,
-	SymbolInfo::Struct as SymbolInfo,
-	SymbolLocation::Struct as SymbolLocation,
+	FileMetadata::ContractFileMetadata as FileMetadata,
+	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolLocation::ContractSymbolLocation as SymbolLocation,
 };

@@ -22,7 +22,7 @@ pub mod ImplDefault;
 /// The pending map, sliding deadline, bounded capacity and generation-checked
 /// ticks are owned by `Hosted::Debounce::Coalescer`; this struct only merges
 /// the higher-precedence change kind and counts suppressed events.
-pub struct Struct {
+pub struct HandleDebouncedEventHandler {
 	/// Pending changes keyed by path.
 	pending_changes:
 		std::sync::Mutex<Hosted::Debounce::Coalescer<PathBuf, FileChangeInfo>>,
@@ -40,18 +40,18 @@ pub(crate) const Max_Pending:usize = 65_536;
 mod Test {
 	#[tokio::test]
 	async fn add_change_merges_maximum_kind_and_suppressed_count() {
-		let Handler = super::Struct::new();
+		let Handler = super::HandleDebouncedEventHandler::new();
 
 		let Path = std::path::PathBuf::from("/repo/a.ts");
 
 		let Kind =
-			crate::Indexing::Watch::Handle::FileChangeType::Enum::Created;
+			crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Created;
 
 		Handler.AddChange(Path.clone(), Kind);
 
 		Handler.AddChange(
 			Path.clone(),
-			crate::Indexing::Watch::Handle::FileChangeType::Enum::Modified,
+			crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified,
 		);
 
 		Handler.AddChange(Path.clone(), Kind);
@@ -65,7 +65,7 @@ mod Test {
 
 			assert_eq!(
 				Info.change_type,
-				crate::Indexing::Watch::Handle::FileChangeType::Enum::Modified
+				crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified
 			);
 
 			assert_eq!(Info.suppressed_count, 2);
@@ -80,13 +80,13 @@ mod Test {
 	async fn pending_change_deadline_follows_the_injected_clock() {
 		let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
 
-		let Handler = super::Struct::with_clock(Clock.clone());
+		let Handler = super::HandleDebouncedEventHandler::with_clock(Clock.clone());
 
 		let Path = std::path::PathBuf::from("/repo/a.ts");
 
 		Handler.AddChange(
 			Path.clone(),
-			crate::Indexing::Watch::Handle::FileChangeType::Enum::Modified,
+			crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified,
 		);
 
 		{
@@ -121,10 +121,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::FileChangeInfo::Struct as FileChangeInfo,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::FileChangeInfo::HandleFileChangeInfo as FileChangeInfo,
 	},
 	Result,
 	dev_log,

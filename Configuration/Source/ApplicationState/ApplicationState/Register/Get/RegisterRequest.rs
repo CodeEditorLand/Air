@@ -1,4 +1,4 @@
-impl Struct {
+impl ApplicationStateApplicationState {
 	/// Register a new request in `Pending` state after validating its IDs.
 	///
 	/// # Errors
@@ -34,13 +34,13 @@ impl Struct {
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
-			RequestStatus {
+			RequestStatusRow::From_Body(RequestID.clone(), RequestStatusBody {
 				Progress:None,
 				RequestID:RequestID.clone(),
 				Service,
 				StartedAt:Utility::CurrentTimestamp(),
 				Status:RequestState::Pending,
-			},
+			}),
 		);
 
 		dev_log!("lifecycle", "Request registered: {}", RequestID);
@@ -57,18 +57,18 @@ use systemstat::{Platform, System};
 use crate::{
 	AirError,
 	ApplicationState::{
-		ApplicationState::Struct,
-		ConnectionHealthReport::Struct as ConnectionHealthReport,
-		ConnectionInfo::Struct as ConnectionInfo,
-		ConnectionType::Enum as ConnectionType,
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		RequestState::Enum as RequestState,
-		RequestStatus::Struct as RequestStatus,
-		ResourceUsage::Struct as ResourceUsage,
-		ServiceStatus::Enum as ServiceStatus,
+		ApplicationState::ApplicationStateApplicationState,
+		ConnectionHealthReport::ApplicationStateConnectionHealthReport as ConnectionHealthReport,
+		ConnectionInfo::ApplicationStateConnectionInfo as ConnectionInfo,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		PerformanceMetrics::ApplicationStatePerformanceMetrics as PerformanceMetrics,
+		RequestState::ApplicationStateRequestState as RequestState,
+		RequestStatus::{RequestStatusRow, ApplicationStateRequestStatus as RequestStatusBody},
+		ResourceUsage::ApplicationStateResourceUsage as ResourceUsage,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		ConfigurationManager,
 	},
 	Result,

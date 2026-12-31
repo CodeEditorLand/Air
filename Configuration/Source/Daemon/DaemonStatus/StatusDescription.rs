@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonStatus {
 	/// Describe the state as running with its PID, a stale PID file, or not
 	/// running.
 	pub fn StatusDescription(&self) -> String {
@@ -12,4 +12,4 @@ impl Struct {
 	}
 }
 
-use crate::Daemon::{DaemonStatus::Struct, Platform::Enum as Platform};
+use crate::Daemon::{DaemonStatus::DaemonDaemonStatus, Platform::DaemonPlatformEnum as Platform};

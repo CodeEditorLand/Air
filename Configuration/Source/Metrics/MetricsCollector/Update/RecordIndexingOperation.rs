@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Increment `indexing_operations` and replace `indexing_entries` with
 	/// `EntriesIndexed`.
 	pub fn RecordIndexingOperation(&self, EntriesIndexed:u64) {
@@ -16,8 +16,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

@@ -23,7 +23,7 @@ pub mod New;
 pub mod Increment;
 
 /// Counter with a ceiling that resets to zero on overflow.
-pub(crate) struct Struct {
+pub(crate) struct MetricsMetricGuard {
 	/// Current counter value.
 	pub(crate) current:u64,
 

@@ -119,12 +119,12 @@ use ::Reactor::{
 use tokio::sync::oneshot;
 
 use crate::{
-	ApplicationState::ApplicationState::Struct as App_State,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as App_State,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::{self, Handle::FileChangeType::Enum as FileChangeType},
+		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::{self, Handle::FileChangeType::HandleFileChangeType as FileChangeType},
 	},
 	dev_log,
 };
@@ -926,7 +926,7 @@ impl Owner {
 		let Generation = self.Generation;
 
 		let Ok(Task) = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				tokio::time::sleep(Delay).await;
 
@@ -957,7 +957,7 @@ impl Owner {
 		let Generation = self.Generation;
 
 		let Ok(Task) = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::Enum::Background,
+			Hosted::Execution::Lane::ExecutionLane::Background,
 			async move {
 				tokio::time::sleep(Delay).await;
 
@@ -1340,7 +1340,7 @@ impl Owner {
 
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::Enum::Background,
+					Hosted::Execution::Lane::ExecutionLane::Background,
 					async move {
 						let _ = Operations.cancel(Op).await;
 					},
@@ -1975,7 +1975,7 @@ impl Drop for Handle_Inner {
 			let Actor = self.Actor.clone();
 
 			let _ = Hosted::Execution::Spawn::Owned(
-				Hosted::Execution::Lane::Enum::Background,
+				Hosted::Execution::Lane::ExecutionLane::Background,
 				async move {
 					let _ = Actor.send(Command::Shutdown { Reply:None }).await;
 				},
@@ -2219,7 +2219,7 @@ pub fn Start(
 					// bounded fallback: each admitted operation settles
 					// exactly once.
 					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::Enum::Background,
+						Hosted::Execution::Lane::ExecutionLane::Background,
 						async move {
 							let _ = Retry.send(Pending).await;
 						},
@@ -2521,7 +2521,7 @@ async fn Scan_Configured(
 	let Directory = Config.IndexDirectory.clone();
 
 	let Index_Directory =
-		crate::Configuration::ConfigurationManager::Struct::ExpandPath(
+		crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 			&Directory,
 		)
 		.map_err(|Error| {
@@ -2539,7 +2539,7 @@ async fn Scan_Configured(
 		)
 	})?;
 
-	let Indexer = crate::Indexing::FileIndexer::FileIndexer::Struct {
+	let Indexer = crate::Indexing::FileIndexer::FileIndexer::FileIndexerFileIndexer {
 		AppState:Context.app_state.clone(),
 
 		file_index:Context.file_index.clone(),
@@ -2697,9 +2697,9 @@ mod Tests {
 		Root:&std::path::Path,
 
 		Enabled:bool,
-	) -> crate::Configuration::AirConfiguration::Struct {
+	) -> crate::Configuration::AirConfiguration::ConfigurationAirConfiguration {
 		let mut Config =
-			crate::Configuration::AirConfiguration::Struct::default();
+			crate::Configuration::AirConfiguration::ConfigurationAirConfiguration::default();
 
 		Config.Indexing.Enabled = Enabled;
 

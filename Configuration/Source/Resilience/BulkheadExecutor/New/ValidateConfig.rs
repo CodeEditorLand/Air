@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceBulkheadExecutor {
 	/// Validate that `max_concurrent`, `max_queue` and `timeout_secs` are all
 	/// greater than zero.
 	///
@@ -32,9 +32,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

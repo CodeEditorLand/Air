@@ -44,6 +44,6 @@ impl AirServiceProvider {
 
 use crate::{
 	AirError,
-	Client::AirServiceProvider::Struct as AirServiceProvider,
+	Client::AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	dev_log,
 };

@@ -15,7 +15,7 @@
 /// Implemented for every `T` via the blanket impl below. The current
 /// per-domain method impls call `tonic::Request::new` directly instead of
 /// `into_request()`.
-pub trait Trait {
+pub trait AirClientIntoRequestExt {
 	/// Wraps `self` in a `tonic::Request`.
 	fn into_request(self) -> tonic::Request<Self>
 	where

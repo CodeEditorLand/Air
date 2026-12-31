@@ -1,5 +1,5 @@
 #[async_trait]
-impl Plugin for Struct {
+impl Plugin for PluginLoaderLoadedPlugin {
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	/// Return the effective sandbox configuration; `None` means the default
@@ -92,18 +92,18 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
 			PluginLoader::{
-				LoadedPlugin::{Struct as LoadedPlugin, Struct},
-				MainKind::Enum as Main_Kind,
+				LoadedPlugin::{PluginLoaderLoadedPlugin as LoadedPlugin, PluginLoaderLoadedPlugin},
+				MainKind::PluginLoaderMainKind as Main_Kind,
 			},
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

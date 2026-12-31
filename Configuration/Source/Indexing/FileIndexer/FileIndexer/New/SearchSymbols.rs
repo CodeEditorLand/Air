@@ -1,4 +1,4 @@
-impl Struct {
+impl FileIndexerFileIndexer {
 	/// Return at most `max_results` symbols whose name contains `query`
 	/// case-insensitively, for go-to-symbol.
 	///
@@ -31,7 +31,7 @@ use crate::{
 	Indexing::{
 		FileIndexer::FileIndexer::{
 			New::CollectSymbols::Fn as CollectSymbols,
-			Struct,
+			FileIndexerFileIndexer,
 		},
 		IndexResult,
 		IndexResult::Statistics,
@@ -46,10 +46,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -59,9 +59,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

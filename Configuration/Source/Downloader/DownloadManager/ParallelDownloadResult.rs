@@ -1,6 +1,6 @@
 /// Chunked download result; currently unused.
 #[derive(Debug)]
-struct Struct {
+struct DownloadManagerParallelDownloadResult {
 	/// Chunks that were downloaded.
 	chunks:Vec<ChunkInfo>,
 
@@ -18,20 +18,20 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::ChunkInfo::Struct as ChunkInfo,
-		RateLimit::Struct as TokenBucket,
+		DownloadManager::ChunkInfo::DownloadManagerChunkInfo as ChunkInfo,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

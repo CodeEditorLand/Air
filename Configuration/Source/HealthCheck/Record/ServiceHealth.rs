@@ -14,7 +14,7 @@
 
 /// One service's recorded health and the evidence of its last check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordServiceHealthRow {
 	/// Service name.
 	pub ServiceName:String,
 
@@ -44,6 +44,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::HealthCheck::Contract::{
-	HealthCheckLevel::Enum as HealthCheckLevel,
-	HealthStatus::Enum as HealthStatus,
+	HealthCheckLevel::ContractHealthCheckLevel as HealthCheckLevel,
+	HealthStatus::ContractHealthStatus as HealthStatus,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Clone the active configuration.
 	pub async fn GetConfig(&self) -> AirConfig {
 		self.active_config.read().await.clone()
@@ -33,8 +33,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
-		HotReload::Config::ConfigHotReload::Struct,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
+		HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

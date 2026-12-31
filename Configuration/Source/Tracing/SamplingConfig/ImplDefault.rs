@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for SamplingConfiguration {
 	fn default() -> Self {
 		Self {
 			critical_sample_rate:1.0,
@@ -14,4 +14,4 @@ impl Default for Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::{AirError, Result, Tracing::SamplingConfig::Struct};
+use crate::{AirError, Result, Tracing::SamplingConfig::SamplingConfiguration};

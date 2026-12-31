@@ -23,7 +23,7 @@ pub mod EnforceLimit;
 
 /// Rollback history for automatic and manual rollback.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::Updates) struct Struct {
+pub(in crate::Updates) struct LifecycleRollbackHistory {
 	/// Previous versions available for rollback.
 	pub(in crate::Updates) versions:Vec<RollbackState>,
 
@@ -88,9 +88,9 @@ mod tests {
 		assert!(history.versions.is_empty());
 	}
 
-	use super::{Struct as RollbackHistory, *};
+	use super::{LifecycleRollbackHistory as RollbackHistory, *};
 }
 
 use serde::{Deserialize, Serialize};
 
-use crate::Updates::Lifecycle::RollbackState::Struct as RollbackState;
+use crate::Updates::Lifecycle::RollbackState::LifecycleRollbackState as RollbackState;

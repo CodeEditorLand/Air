@@ -2,7 +2,7 @@ pub mod ImplDefault;
 
 /// Per-download configuration including URL, destination, checksum, and limits.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DownloadConfiguration {
 	/// Source URL.
 	pub url:String,
 
@@ -36,4 +36,4 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
-use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
+use crate::Downloader::Type::DownloadPriority::TypeDownloadPriority as DownloadPriority;

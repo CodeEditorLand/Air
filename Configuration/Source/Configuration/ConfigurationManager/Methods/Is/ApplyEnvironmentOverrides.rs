@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationConfigurationManager {
 	/// Apply environment overrides to `config` for the eleven variables
 	/// `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
 	/// `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
@@ -230,17 +230,17 @@ use crate::{
 	Configuration::{
 		AirConfiguration::{
 			Default::{
-				AuthConfig::Struct as AuthConfig,
-				gRPCConfig::Struct as gRPCConfig,
+				AuthConfig::AuthConfiguration as AuthConfig,
+				gRPCConfig::gRPCConfiguration as gRPCConfig,
 			},
-			Default2::UpdateConfig::Struct as UpdateConfig,
-			Default3::DownloadConfig::Struct as DownloadConfig,
-			Default4::IndexingConfig::Struct as IndexingConfig,
-			Default5::LoggingConfig::Struct as LoggingConfig,
-			Default6::PerformanceConfig::Struct as PerformanceConfig,
-			Struct as AirConfig,
+			Default2::UpdateConfig::UpdateConfiguration as UpdateConfig,
+			Default3::DownloadConfig::DownloadConfiguration as DownloadConfig,
+			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
+			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
+			ConfigurationAirConfiguration as AirConfig,
 		},
-		ConfigurationManager::Struct,
+		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,
 			Validate::Fn as ValidateAgainstSchema,

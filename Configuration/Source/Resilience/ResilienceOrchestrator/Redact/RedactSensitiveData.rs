@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceResilienceOrchestrator {
 	/// Redact labelled credentials and bearer tokens in an error message.
 	///
 	/// Covers URL userinfo (`scheme://user:pass@host`),
@@ -87,21 +87,21 @@ use regex::Regex;
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct as BulkheadExecutor,
-		BulkheadStatistics::Struct as BulkheadStatistics,
-		CircuitBreaker::Struct as CircuitBreaker,
-		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
-		CircuitState::Enum as CircuitState,
-		CircuitStatistics::Struct as CircuitStatistics,
-		ResilienceOrchestrator::Struct,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor as BulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
+		CircuitBreaker::ResilienceCircuitBreaker as CircuitBreaker,
+		CircuitBreakerConfig::CircuitBreakerConfiguration as CircuitBreakerConfig,
+		CircuitState::ResilienceCircuitState as CircuitState,
+		CircuitStatistics::ResilienceCircuitStatistics as CircuitStatistics,
+		ResilienceOrchestrator::ResilienceResilienceOrchestrator,
 		Retry::{
-			ErrorClass::Enum as ErrorClass,
-			RetryEvent::Struct as RetryEvent,
-			RetryManager::Struct as RetryManager,
-			RetryPolicy::Struct as RetryPolicy,
+			ErrorClass::RetryErrorClass as ErrorClass,
+			RetryEvent::RetryRetryEvent as RetryEvent,
+			RetryManager::RetryRetryManager as RetryManager,
+			RetryPolicy::RetryRetryPolicy as RetryPolicy,
 		},
-		Timeout::Struct as TimeoutManager,
+		Timeout::ResilienceTimeout as TimeoutManager,
 	},
 	dev_log,
 };

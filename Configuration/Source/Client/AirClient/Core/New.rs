@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirClient {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// client.
 	///
@@ -62,7 +62,7 @@ use tokio::sync::Mutex;
 
 use crate::{
 	AirError,
-	Client::AirClient::Struct,
+	Client::AirClient::ClientAirClient,
 	Vine::Generated::air::air_service_client::AirServiceClient,
 	dev_log,
 };

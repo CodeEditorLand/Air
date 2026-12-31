@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for SensitiveDataConfiguration {
 	fn default() -> Self {
 		Self {
 			CustomPatterns:Vec::new(),
@@ -12,4 +12,4 @@ impl Default for Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Logging::SensitiveDataConfig::Struct;
+use crate::Logging::SensitiveDataConfig::SensitiveDataConfiguration;

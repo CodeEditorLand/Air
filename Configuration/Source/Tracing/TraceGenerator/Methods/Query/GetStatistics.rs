@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {
 		let mut trace_ids = bbtree::unsync::BBTreeSet::new();
@@ -46,7 +46,7 @@ impl Struct {
 }
 
 use crate::Tracing::{
-	SpanStatus::Enum as SpanStatus,
-	TraceGenerator::Struct,
-	TraceStatistics::Struct as TraceStatistics,
+	SpanStatus::TracingSpanStatus as SpanStatus,
+	TraceGenerator::TracingTraceGenerator,
+	TraceStatistics::TracingTraceStatistics as TraceStatistics,
 };

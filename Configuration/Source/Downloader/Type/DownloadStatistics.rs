@@ -1,6 +1,6 @@
 /// Aggregate statistics across all downloads in this session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypeDownloadStatistics {
 	/// Download attempts recorded.
 	pub TotalDownloads:u64,
 

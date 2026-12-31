@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryBudget {
 	/// Create an empty budget allowing `MaxPerMinute` attempts per minute.
 	pub fn new(MaxPerMinute:u32) -> Self {
 		Self::With_Clock(
@@ -22,4 +22,4 @@ use std::{sync::Arc, time::Duration};
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
-use crate::{Resilience::Retry::RetryBudget::Struct, dev_log};
+use crate::{Resilience::Retry::RetryBudget::RetryRetryBudget, dev_log};

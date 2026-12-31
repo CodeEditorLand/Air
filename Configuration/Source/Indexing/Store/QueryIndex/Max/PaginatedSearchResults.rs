@@ -3,7 +3,7 @@ pub mod ImplIntoIterator;
 
 /// One page of ranked search results and the total count.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MaxPaginatedSearchResults {
 	/// Current page of results
 	pub results:Vec<SearchResult>,
 
@@ -28,10 +28,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
-		Store::QueryIndex::Max::SearchResult::Struct as SearchResult,
+		Store::QueryIndex::Max::SearchResult::MaxSearchResult as SearchResult,
 	},
 	Result,
 	dev_log,

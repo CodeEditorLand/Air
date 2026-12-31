@@ -50,6 +50,6 @@ pub(super) fn Fn(
 use std::path::PathBuf;
 
 use crate::CLI::{
-	CommandTypes::ConfigCommand::Enum as ConfigCommand,
-	Verb::ConfigOperation::Enum as ConfigOperation,
+	CommandTypes::ConfigCommand::ConfigurationCommand as ConfigCommand,
+	Verb::ConfigOperation::ConfigurationOperation as ConfigOperation,
 };

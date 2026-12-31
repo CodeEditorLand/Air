@@ -26,7 +26,7 @@ impl AirClient {
 		request_id:String,
 
 		path:String,
-	) -> Result<ExtendedFileInfo::Struct, AirError> {
+	) -> Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError> {
 		let PathDisplay = path.clone();
 
 		dev_log!("grpc", "[AirClient] Getting file info for: {}", path);
@@ -64,7 +64,7 @@ impl AirClient {
 					Response.exists
 				);
 
-				Ok(ExtendedFileInfo::Struct {
+				Ok(ExtendedFileInfo::DTOExtendedFileInfo {
 					checksum:Response.checksum,
 					exists:Response.exists,
 					mime_type:Response.mime_type,
@@ -93,7 +93,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::ExtendedFileInfo, Struct as AirClient},
+	Client::AirClient::{DTO::ExtendedFileInfo, ClientAirClient as AirClient},
 	Vine::Generated::air::FileInfoRequest,
 	dev_log,
 };

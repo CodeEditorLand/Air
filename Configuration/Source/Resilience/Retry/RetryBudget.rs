@@ -7,7 +7,7 @@ pub mod CanRetry;
 /// Per-service retry budget: tracks attempt timestamps and enforces the
 /// calls-per-minute cap from `RetryPolicy::BudgetPerMinute`.
 #[derive(Clone)]
-pub struct Struct {
+pub struct RetryRetryBudget {
 	/// Monotonic uptime timestamps of attempts within the last minute.
 	Attempts:Vec<Duration>,
 
@@ -18,7 +18,7 @@ pub struct Struct {
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for RetryRetryBudget {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

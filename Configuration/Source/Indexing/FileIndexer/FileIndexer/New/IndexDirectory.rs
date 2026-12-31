@@ -1,4 +1,4 @@
-impl Struct {
+impl FileIndexerFileIndexer {
 	/// Scan a directory, index its files in parallel, record symbols, remove
 	/// deleted files, update metadata, save the index and return the run
 	/// counters. `exclude_patterns` filters files and directory subtrees by
@@ -20,7 +20,7 @@ impl Struct {
 		exclude_patterns:Vec<String>,
 
 		max_depth:u32,
-	) -> Result<IndexResult::Struct> {
+	) -> Result<IndexResult::IndexingIndexResult> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		let start_time = Clock.Uptime();
@@ -58,7 +58,7 @@ impl Struct {
 
 			let config_for_task = config_clone.clone();
 
-			index_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+			index_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				let _permit = permit;
 
 				IndexFileInternal(&file_path, &config_for_task, &[]).await
@@ -164,7 +164,7 @@ impl Struct {
 			duration
 		);
 
-		Ok(IndexResult::Struct {
+		Ok(IndexResult::IndexingIndexResult {
 			duration_seconds:duration,
 			files_indexed,
 			files_with_errors,
@@ -185,7 +185,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer,
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{
@@ -199,10 +199,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -212,9 +212,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

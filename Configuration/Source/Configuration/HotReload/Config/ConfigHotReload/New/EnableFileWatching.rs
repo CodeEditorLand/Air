@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Watch the configuration file's parent directory (or the path itself
 	/// when no existing parent is available) and send
 	/// `ReloadRequest::FileChange` for every non-access event naming the file.
@@ -74,7 +74,7 @@ impl Struct {
 
 		let config_path_clone = config_path.clone();
 
-		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let _Watcher = watcher;
 
 			while let Some(event) = rx.recv().await {
@@ -145,8 +145,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigHotReload::Struct,
-		ReloadRequest::Enum as ReloadRequest,
+		ConfigHotReload::ConfigurationHotReload,
+		ReloadRequest::ConfigurationReloadRequest as ReloadRequest,
 	},
 	Result,
 	dev_log,

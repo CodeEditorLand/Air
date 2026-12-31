@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceBulkheadExecutor {
 	/// Return `(current_requests, queue_size)`.
 	pub async fn GetLoad(&self) -> (u32, u32) {
 		(
@@ -18,9 +18,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

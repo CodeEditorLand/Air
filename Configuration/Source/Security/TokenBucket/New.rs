@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityTokenBucket {
 	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
 	/// second.
 	pub(crate) fn new(capacity:f64, refill_rate:f64) -> Self {
@@ -25,4 +25,4 @@ impl Struct {
 
 use Hosted::Time::Clock as _;
 
-use crate::Security::TokenBucket::Struct;
+use crate::Security::TokenBucket::SecurityTokenBucket;

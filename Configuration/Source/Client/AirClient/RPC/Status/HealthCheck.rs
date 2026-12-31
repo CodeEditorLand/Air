@@ -65,7 +65,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::Struct as AirClient,
+	Client::AirClient::ClientAirClient as AirClient,
 	Vine::Generated::air::HealthCheckRequest,
 	dev_log,
 };

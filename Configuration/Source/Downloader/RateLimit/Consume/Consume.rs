@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderRateLimit {
 	/// Wait until `bytes` tokens are available, then consume them.
 	/// Polls at most every 100 ms so Tokio's timer wheel stays responsive.
 	///
@@ -27,4 +27,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use crate::{Downloader::RateLimit::Struct, Result};
+use crate::{Downloader::RateLimit::DownloaderRateLimit, Result};

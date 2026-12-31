@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Create a new trace span in `Started` state.
 	///
 	/// # Errors
@@ -84,9 +84,9 @@ use crate::{
 	AirError,
 	Result,
 	Tracing::{
-		SpanStatus::Enum as SpanStatus,
-		TraceGenerator::Struct,
-		TraceSpan::Struct as TraceSpan,
+		SpanStatus::TracingSpanStatus as SpanStatus,
+		TraceGenerator::TracingTraceGenerator,
+		TraceSpan::TracingTraceSpan as TraceSpan,
 	},
 	dev_log,
 };

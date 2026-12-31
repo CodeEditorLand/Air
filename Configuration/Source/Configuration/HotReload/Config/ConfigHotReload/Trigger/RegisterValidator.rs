@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Append a validator to the chain; it runs on the next validation in
 	/// priority order.
 	pub async fn RegisterValidator(&self, validator:Box<dyn ConfigValidator>) {
@@ -42,8 +42,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigHotReload::Struct,
-		ConfigValidator::Trait as ConfigValidator,
+		ConfigHotReload::ConfigurationHotReload,
+		ConfigValidator::ConfigurationValidator as ConfigValidator,
 	},
 	Result,
 	dev_log,

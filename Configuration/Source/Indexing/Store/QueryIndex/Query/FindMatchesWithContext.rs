@@ -71,11 +71,11 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::{
-			Max::SearchMatch::Struct as SearchMatch,
+			Max::SearchMatch::MaxSearchMatch as SearchMatch,
 			Query::FindWholeWordMatch::Fn as FindWholeWordMatch,
 		},
 	},

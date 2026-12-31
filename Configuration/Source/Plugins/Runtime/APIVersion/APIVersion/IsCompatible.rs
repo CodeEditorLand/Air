@@ -1,4 +1,4 @@
-impl Struct {
+impl APIVersionAPIVersion {
 	/// `true` when `other` is compatible: same major, minor ≥ self.minor.
 	pub fn IsCompatible(&self, other:&APIVersion) -> bool {
 		self.major == other.major && other.minor >= self.minor
@@ -8,6 +8,6 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Plugins::Runtime::APIVersion::APIVersion::{Struct, Struct as APIVersion},
+	Plugins::Runtime::APIVersion::APIVersion::{APIVersionAPIVersion, APIVersionAPIVersion as APIVersion},
 	Result,
 };

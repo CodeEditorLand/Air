@@ -27,7 +27,7 @@ pub mod Events;
 pub mod ImplClone;
 
 /// Security auditor for logging security events.
-pub struct Struct {
+pub struct SecuritySecurityAuditor {
 	/// Event history.
 	Events:Arc<RwLock<Vec<SecurityEvent>>>,
 
@@ -41,9 +41,9 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Security::{
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

@@ -1,6 +1,6 @@
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum HandleProcessedChangeResult {
 	/// The index update succeeded.
 	Success,
 
@@ -14,8 +14,8 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	Result,
 	dev_log,
 };

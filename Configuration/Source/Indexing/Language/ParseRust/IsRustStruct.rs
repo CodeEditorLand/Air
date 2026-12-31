@@ -15,6 +15,6 @@ pub fn Fn(line:&str) -> bool {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::Struct as SymbolInfo,
-	SymbolKind::Enum as SymbolKind,
+	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolKind::ContractSymbolKind as SymbolKind,
 };

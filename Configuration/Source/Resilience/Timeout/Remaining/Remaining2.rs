@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Panic-safe `remaining()`. Returns `None` on panic (fail-open).
 	pub fn Remaining(&self) -> Option<Duration> {
 		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -18,4 +18,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

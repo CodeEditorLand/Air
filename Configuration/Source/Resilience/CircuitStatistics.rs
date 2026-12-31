@@ -22,7 +22,7 @@ pub mod ImplDeserialize;
 
 /// Circuit breaker statistics for metrics export.
 #[derive(Debug, Clone, Serialize)]
-pub struct Struct {
+pub struct ResilienceCircuitStatistics {
 	/// Circuit breaker name.
 	pub Name:String,
 
@@ -47,4 +47,4 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use crate::Resilience::CircuitState::Enum as CircuitState;
+use crate::Resilience::CircuitState::ResilienceCircuitState as CircuitState;

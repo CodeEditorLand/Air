@@ -1,4 +1,4 @@
-impl Struct {
+impl APIVersionAPIVersionManager {
 	/// Create a manager at `APIVersion::current()` with that version recorded
 	/// as compatible.
 	pub fn new() -> Self {
@@ -16,8 +16,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	Plugins::Runtime::APIVersion::{
-		APIVersion::Struct as APIVersion,
-		APIVersionManager::Struct,
+		APIVersion::APIVersionAPIVersion as APIVersion,
+		APIVersionManager::APIVersionAPIVersionManager,
 	},
 	Result,
 };

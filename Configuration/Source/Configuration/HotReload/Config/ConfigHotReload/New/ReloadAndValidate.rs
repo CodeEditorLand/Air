@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Call `Reload`; kept as a separate name for callers that expect a
 	/// reload-and-validate entry point.
 	///
@@ -35,7 +35,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

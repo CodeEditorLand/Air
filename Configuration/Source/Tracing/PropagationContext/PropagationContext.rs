@@ -1,6 +1,6 @@
 /// Trace context propagated across service boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct PropagationContextPropagationContext {
 	/// Trace identifier shared by every span of one trace.
 	#[serde(rename = "TraceID")]
 	pub TraceID:String,
@@ -21,10 +21,10 @@ pub struct Struct {
 thread_local! {
 
 	/// Thread-local slot holding the active propagation context.
-	pub static Current: std::cell::RefCell<Option<Struct>> =
+	pub static Current: std::cell::RefCell<Option<PropagationContextPropagationContext>> =
 		std::cell::RefCell::new(None);
 }
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Result, Tracing::TraceGenerator::Struct as TraceGenerator};
+use crate::{Result, Tracing::TraceGenerator::TracingTraceGenerator as TraceGenerator};

@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryManager {
 	/// Create a manager for `Policy` with an empty budget map and an event
 	/// channel of capacity 1000.
 	pub fn new(Policy:RetryPolicy) -> Self {
@@ -33,8 +33,8 @@ use tokio::sync::broadcast;
 
 use crate::{
 	Resilience::Retry::{
-		RetryManager::Struct,
-		RetryPolicy::Struct as RetryPolicy,
+		RetryManager::RetryRetryManager,
+		RetryPolicy::RetryRetryPolicy as RetryPolicy,
 	},
 	dev_log,
 };

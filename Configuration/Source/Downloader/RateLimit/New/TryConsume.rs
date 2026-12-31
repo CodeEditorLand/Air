@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderRateLimit {
 	/// Refill, then take up to `bytes` tokens immediately and return how many
 	/// were taken. Never blocks; the caller decides what to do with the
 	/// remaining deficit.
@@ -23,4 +23,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use crate::{Downloader::RateLimit::Struct, Result};
+use crate::{Downloader::RateLimit::DownloaderRateLimit, Result};

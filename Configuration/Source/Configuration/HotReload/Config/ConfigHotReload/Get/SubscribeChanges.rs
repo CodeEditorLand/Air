@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Subscribe to configuration change notifications.
 	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {
 		self.change_sender.subscribe()
@@ -33,8 +33,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigChangeEvent::Struct as ConfigChangeEvent,
-		ConfigHotReload::Struct,
+		ConfigChangeEvent::ConfigurationChangeEvent as ConfigChangeEvent,
+		ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

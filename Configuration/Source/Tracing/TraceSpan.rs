@@ -17,7 +17,7 @@
 
 /// A single span in a trace.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TracingTraceSpan {
 	/// Span identifier.
 	pub span_id:String,
 
@@ -57,8 +57,8 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Tracing::{
-	SpanEvent::Struct as SpanEvent,
-	SpanStatus::Enum as SpanStatus,
+	SpanEvent::TracingSpanEvent as SpanEvent,
+	SpanStatus::TracingSpanStatus as SpanStatus,
 };
 
 use bbtree::unsync::BBTreeMap;

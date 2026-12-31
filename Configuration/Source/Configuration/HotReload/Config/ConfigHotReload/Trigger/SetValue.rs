@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Set the dotted path `path` to `value` in a copy of the active
 	/// configuration, validate it, write the file and call `Reload`.
 	///
@@ -84,7 +84,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

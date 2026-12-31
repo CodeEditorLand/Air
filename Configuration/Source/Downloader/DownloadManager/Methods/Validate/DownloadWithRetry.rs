@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderDownloadManager {
 	/// Download with retry and a circuit breaker: build a retry policy from
 	/// `config.MaxRetries`, check the breaker and cancellation state before
 	/// each attempt, run `PerformDownload`, verify the checksum when one is
@@ -24,7 +24,7 @@ impl Struct {
 
 		config:&DownloadConfig,
 	) -> Result<DownloadResult> {
-		let RetryPolicy = crate::Resilience::Retry::RetryPolicy::Struct {
+		let RetryPolicy = crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
 			BackoffMultiplier:2.0,
 
 			BudgetPerMinute:100,
@@ -40,13 +40,13 @@ impl Struct {
 			MaxRetries:config.MaxRetries,
 		};
 
-		let RetryManager = crate::Resilience::Retry::RetryManager::Struct::new(
+		let RetryManager = crate::Resilience::Retry::RetryManager::RetryRetryManager::new(
 			RetryPolicy.clone(),
 		);
 
-		let CircuitBreaker = crate::Resilience::CircuitBreaker::Struct::new(
+		let CircuitBreaker = crate::Resilience::CircuitBreaker::ResilienceCircuitBreaker::new(
 			"downloader".to_string(),
-			crate::Resilience::CircuitBreakerConfig::Struct::default(),
+			crate::Resilience::CircuitBreakerConfig::CircuitBreakerConfiguration::default(),
 		);
 
 		// `CanRetry` inserts the per-service budget on its first call and
@@ -59,7 +59,7 @@ impl Struct {
 		loop {
 			// Check circuit breaker state
 			if CircuitBreaker.GetState().await
-				== crate::Resilience::CircuitState::Enum::Open
+				== crate::Resilience::CircuitState::ResilienceCircuitState::Open
 			{
 				A!(Guard(
 					CircuitBreaker.AttemptRecovery().await,
@@ -203,23 +203,23 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
 		DownloadManager::{
 			ExpectedChecksumFromConfig::Fn as ExpectedChecksumFromConfig,
-			Struct,
+			DownloaderDownloadManager,
 		},
-		RateLimit::Struct as TokenBucket,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

@@ -1,4 +1,4 @@
-impl Struct {
+impl LogContextLogContext {
 	/// Require non-empty `RequestID`, `TraceID` and `Operation`.
 	///
 	/// # Errors
@@ -25,7 +25,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Logging::LogContext::LogContext::Struct,
+	Logging::LogContext::LogContext::LogContextLogContext,
 	Result,
 	Utility::GenerateRequestID,
 	dev_log,

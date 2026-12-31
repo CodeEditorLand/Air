@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Increment `downloads_total`, add `Bytes` to `downloads_bytes_total`,
 	/// and increment `downloads_completed` or `downloads_failed`.
 	pub fn RecordDownload(&self, Success:bool, Bytes:u64) {
@@ -22,8 +22,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

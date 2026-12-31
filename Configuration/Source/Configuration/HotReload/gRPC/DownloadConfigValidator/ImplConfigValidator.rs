@@ -1,5 +1,5 @@
 impl ConfigValidator for DownloadConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		if config.Downloader.Enabled {
 			if config.Downloader.CacheDirectory.is_empty() {
 				return Err(AirError::Configuration(
@@ -84,10 +84,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::DownloadConfigValidator::Struct as DownloadConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::DownloadConfigValidator::DownloadConfigurationValidator as DownloadConfigValidator,
 		},
 	},
 	Result,

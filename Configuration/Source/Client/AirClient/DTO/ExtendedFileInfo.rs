@@ -12,7 +12,7 @@
 
 /// Extended information for one file.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DTOExtendedFileInfo {
 	/// Whether the file exists on the daemon side.
 	pub exists:bool,
 

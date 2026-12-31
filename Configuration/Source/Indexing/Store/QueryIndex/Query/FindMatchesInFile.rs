@@ -40,12 +40,12 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::{
 			Find::CalculateRelevance::Fn as CalculateRelevance,
-			Max::SearchResult::Struct as SearchResult,
+			Max::SearchResult::MaxSearchResult as SearchResult,
 			Query::FindMatchesWithContext::Fn as FindMatchesWithContext,
 		},
 	},

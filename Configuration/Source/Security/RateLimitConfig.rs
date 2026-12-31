@@ -19,7 +19,7 @@ pub mod ImplDefault;
 
 /// Rate limiting configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RateLimitConfiguration {
 	/// Requests per second per IP; default 100.
 	pub requests_per_second_ip:u32,
 

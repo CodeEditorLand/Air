@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Generate a new trace ID with panic recovery
 	pub fn GenerateTraceID() -> String {
 		std::panic::catch_unwind(Hosted::Identity::UUID::Mint).unwrap_or_else(
@@ -16,4 +16,4 @@ impl Struct {
 	}
 }
 
-use crate::{Tracing::TraceGenerator::Struct, dev_log};
+use crate::{Tracing::TraceGenerator::TracingTraceGenerator, dev_log};

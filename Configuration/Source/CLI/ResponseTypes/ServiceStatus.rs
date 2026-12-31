@@ -13,7 +13,7 @@
 
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesServiceStatusRow {
 	/// Service name.
 	pub name:String,
 
@@ -33,6 +33,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::CLI::ResponseTypes::{
-	ServiceHealth::Enum as ServiceHealth,
-	StatusResponse::Struct as StatusResponse,
+	ServiceHealth::ResponseTypesServiceHealth as ServiceHealth,
+	StatusResponse::ResponseTypesStatusResponse as StatusResponse,
 };

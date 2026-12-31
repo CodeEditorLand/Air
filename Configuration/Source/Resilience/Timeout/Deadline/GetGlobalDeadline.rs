@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Return the global deadline as a monotonic uptime reading, or `None`
 	/// when none is set.
 	pub fn GetGlobalDeadline(&self) -> Option<Duration> { self.global_deadline }
@@ -6,4 +6,4 @@ impl Struct {
 
 use std::time::Duration;
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

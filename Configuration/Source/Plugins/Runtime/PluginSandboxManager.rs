@@ -33,7 +33,7 @@ pub mod New;
 pub mod Remove;
 
 /// Registry of per-plugin sandbox configurations.
-pub struct Struct {
+pub struct RuntimePluginSandboxManager {
 	/// Configurations keyed by plugin id.
 	sandboxes:Arc<BBTreeMap<String, PluginSandboxConfig>>,
 }
@@ -43,6 +43,6 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use crate::{
-	Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	Result,
 };

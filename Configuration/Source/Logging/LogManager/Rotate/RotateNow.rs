@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// Public entry point for callers that rotate on a schedule (for example
 	/// the context logger's daily rotation); renames and cleans up the current
 	/// file exactly like `Rotate`.
@@ -22,8 +22,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

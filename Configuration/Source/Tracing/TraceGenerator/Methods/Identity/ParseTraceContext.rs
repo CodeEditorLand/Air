@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Parse a W3C `traceparent` value from a trace context header.
 	///
 	/// # Errors
@@ -66,8 +66,8 @@ use crate::{
 	AirError,
 	Result,
 	Tracing::{
-		PropagationContext::PropagationContext::Struct as PropagationContext,
-		TraceGenerator::Struct,
+		PropagationContext::PropagationContext::PropagationContextPropagationContext as PropagationContext,
+		TraceGenerator::TracingTraceGenerator,
 	},
 };
 use super::{IsHexID::Fn as IsHexID, IsValidID::Fn as IsValidID};

@@ -191,4 +191,4 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 }
 
 use crate::*;
-use super::LoggingSettings::Struct as LoggingSettings;
+use super::LoggingSettings::LoggingLoggingSettings as LoggingSettings;

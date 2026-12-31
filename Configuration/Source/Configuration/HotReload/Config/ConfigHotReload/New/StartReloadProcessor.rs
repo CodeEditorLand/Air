@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces
 	/// requests by the current `debounce_delay` (500 ms by default, changed
 	/// by `SetDebounceDelay`), logs which kind arrived and calls `Reload`.
@@ -9,7 +9,7 @@ impl Struct {
 	) {
 		let manager = self.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			while let Some(request) = reload_rx.recv().await {
 				if !manager.enabled.load(Ordering::Acquire) {
 					continue;
@@ -115,8 +115,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigHotReload::Struct,
-		ReloadRequest::Enum as ReloadRequest,
+		ConfigHotReload::ConfigurationHotReload,
+		ReloadRequest::ConfigurationReloadRequest as ReloadRequest,
 	},
 	Result,
 	dev_log,

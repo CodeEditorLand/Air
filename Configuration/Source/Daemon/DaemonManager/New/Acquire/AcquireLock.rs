@@ -1,4 +1,4 @@
-impl Struct {
+impl DaemonDaemonManager {
 	/// Take the PID lock and the single-instance slot: refuse when shutdown
 	/// was requested or `IsAlreadyRunning` is true, then write the PID file
 	/// through a `.tmp` sibling (directory `0o700`, file `0o600` on Unix),
@@ -167,10 +167,10 @@ use tokio::sync::Mutex;
 use crate::{
 	AirError,
 	Daemon::{
-		DaemonManager::Struct,
-		DaemonStatus::Struct as DaemonStatus,
-		Platform::Enum as Platform,
-		PlatformInfo::Struct as PlatformInfo,
+		DaemonManager::DaemonDaemonManager,
+		DaemonStatus::DaemonDaemonStatus as DaemonStatus,
+		Platform::DaemonPlatformEnum as Platform,
+		PlatformInfo::DaemonPlatformInfo as PlatformInfo,
 	},
 	Result,
 	dev_log,

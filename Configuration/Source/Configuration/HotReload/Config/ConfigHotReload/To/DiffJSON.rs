@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Walk the new JSON object against the old one, recording changed or
 	/// added leaves under a dotted snake_case `prefix`. Keys present only in
 	/// `old` are not reported.
@@ -87,8 +87,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigChange::Struct as ConfigChange,
-		ConfigHotReload::Struct,
+		ConfigChange::ConfigurationChange as ConfigChange,
+		ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

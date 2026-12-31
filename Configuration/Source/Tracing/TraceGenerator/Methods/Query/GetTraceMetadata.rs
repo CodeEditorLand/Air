@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Derive trace metadata from the spans recorded for `<trace_id>`.
 	///
 	/// # Errors
@@ -58,9 +58,9 @@ use crate::{
 	AirError,
 	Result,
 	Tracing::{
-		SpanStatus::Enum as SpanStatus,
-		TraceGenerator::Struct,
-		TraceMetadata::Struct as TraceMetadata,
-		TraceStatus::Enum as TraceStatus,
+		SpanStatus::TracingSpanStatus as SpanStatus,
+		TraceGenerator::TracingTraceGenerator,
+		TraceMetadata::TracingTraceMetadata as TraceMetadata,
+		TraceStatus::TracingTraceStatus as TraceStatus,
 	},
 };

@@ -12,8 +12,8 @@ use crate::{
 	Tracing::{
 		PropagationContext::PropagationContext::{
 			Current,
-			Struct as PropagationContext,
+			PropagationContextPropagationContext as PropagationContext,
 		},
-		TraceGenerator::Struct as TraceGenerator,
+		TraceGenerator::TracingTraceGenerator as TraceGenerator,
 	},
 };

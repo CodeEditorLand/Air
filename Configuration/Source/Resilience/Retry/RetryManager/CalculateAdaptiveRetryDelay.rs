@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryManager {
 	/// Look up `ErrorType` in `ErrorClassification` and return the delay for
 	/// that class: `(attempt + 1) * 5 s` for `RateLimited`,
 	/// `InitialIntervalMs * 2^attempt` capped at `MaxIntervalMs` for
@@ -46,6 +46,6 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
 use crate::{
-	Resilience::Retry::{ErrorClass::Enum as ErrorClass, RetryManager::Struct},
+	Resilience::Retry::{ErrorClass::RetryErrorClass as ErrorClass, RetryManager::RetryRetryManager},
 	dev_log,
 };

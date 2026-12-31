@@ -237,12 +237,12 @@ impl From<String> for AirError {
 	fn from(err:String) -> Self { AirError::Internal(err) }
 }
 
-impl From<(crate::HealthCheck::Contract::HealthStatus::Enum, Option<String>)>
+impl From<(crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus, Option<String>)>
 	for AirError
 {
 	fn from(
 		(status, message):(
-			crate::HealthCheck::Contract::HealthStatus::Enum,
+			crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus,
 			Option<String>,
 		),
 	) -> Self {

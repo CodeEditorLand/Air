@@ -34,7 +34,7 @@
 /// kept as the string the caller passed in so logs / `Debug` see the
 /// original form (`http://[::1]:50053`, etc.).
 #[derive(Clone)]
-pub struct Struct {
+pub struct ClientAirClient {
 	/// Underlying tonic gRPC client wrapped in `Arc<Mutex<>>` for shared,
 	/// thread-safe access from multiple call sites.
 	client:Option<Arc<Mutex<AirServiceClient<Channel>>>>,

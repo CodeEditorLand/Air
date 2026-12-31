@@ -23,7 +23,7 @@ impl AirClient {
 		&self,
 
 		request_id:String,
-	) -> Result<ResourceUsage::Struct, AirError> {
+	) -> Result<ResourceUsage::DTOResourceUsageRow, AirError> {
 		dev_log!("grpc", "[AirClient] Getting resource usage");
 
 		let Client = self.Client().ok_or_else(|| {
@@ -56,7 +56,7 @@ impl AirClient {
 
 				dev_log!("grpc", "[AirClient] Resource usage retrieved");
 
-				Ok(ResourceUsage::Struct {
+				Ok(ResourceUsage::DTOResourceUsageRow {
 					cpu_usage_percent:Response.cpu_usage_percent,
 					disk_usage_mb:Response.disk_usage_mb,
 					memory_usage_mb:Response.memory_usage_mb,
@@ -86,7 +86,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::ResourceUsage, Struct as AirClient},
+	Client::AirClient::{DTO::ResourceUsage, ClientAirClient as AirClient},
 	Vine::Generated::air::ResourceUsageRequest,
 	dev_log,
 };

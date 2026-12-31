@@ -1056,22 +1056,22 @@ mod Test {
 
 	use crate::Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginDependency::Struct as PluginDependency,
-			PluginHooks::Trait as PluginHooks,
-			PluginMetadata::Struct as PluginMetadata,
-			PluginPermission::Enum as PluginPermission,
+			Plugin::ContractPlugin as Plugin,
+			PluginDependency::ContractPluginDependency as PluginDependency,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
+			PluginPermission::ContractPluginPermission as PluginPermission,
 		},
 		Model::{
-			PluginMessage::Struct as PluginMessage,
-			PluginState::Enum as PluginState,
-			PluginValidationResult::Enum as PluginValidationResult,
+			PluginMessage::ModelPluginMessage as PluginMessage,
+			PluginState::ModelPluginState as PluginState,
+			PluginValidationResult::ModelPluginValidationResult as PluginValidationResult,
 		},
 		Runtime::{
-			APIVersion::APIVersion::Struct as APIVersion,
-			PluginManager::Struct as PluginManager,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
-			PluginSandboxManager::Struct as PluginSandboxManager,
+			APIVersion::APIVersion::APIVersionAPIVersion as APIVersion,
+			PluginManager::RuntimePluginManager as PluginManager,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+			PluginSandboxManager::RuntimePluginSandboxManager as PluginSandboxManager,
 		},
 	};
 }

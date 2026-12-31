@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Store memory in bytes, CPU in hundredths of a percent, active
 	/// connections and active threads.
 	pub fn UpdateResourceMetrics(
@@ -41,8 +41,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

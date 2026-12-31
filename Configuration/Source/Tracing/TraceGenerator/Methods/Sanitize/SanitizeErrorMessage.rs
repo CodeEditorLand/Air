@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.
 	pub(crate) fn SanitizeErrorMessage(&self, message:&str) -> String {
@@ -39,4 +39,4 @@ use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
 
-use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceGenerator::TracingTraceGenerator;

@@ -13,7 +13,7 @@
 
 /// Plugin information for listing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ModelPluginInfo {
 	/// Plugin id.
 	pub id:String,
 
@@ -33,6 +33,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Plugins::{
-	Contract::PluginMetadata::Struct as PluginMetadata,
-	Model::PluginState::Enum as PluginState,
+	Contract::PluginMetadata::ContractPluginMetadata as PluginMetadata,
+	Model::PluginState::ModelPluginState as PluginState,
 };

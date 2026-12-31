@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginSandboxManager {
 	/// Validate `plugin_id` and `config`, then store `config` under
 	/// `plugin_id`, replacing any existing config.
 	///
@@ -33,8 +33,8 @@ use std::sync::Arc;
 
 use crate::{
 	Plugins::Runtime::{
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
-		PluginSandboxManager::Struct,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+		PluginSandboxManager::RuntimePluginSandboxManager,
 	},
 	Result,
 };

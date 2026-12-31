@@ -1,5 +1,5 @@
 #[async_trait]
-impl AirService for Struct {
+impl AirService for ServerAirVinegRPCService {
 	/// Handle authentication requests from Mountain
 	async fn authenticate(
 		&self,
@@ -37,7 +37,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						ErrorMessage.clone(),
 					),
 					None,
@@ -70,7 +70,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -97,7 +97,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -158,7 +158,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						ErrorMessage.to_string(),
 					),
 					None,
@@ -188,7 +188,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						ErrorMessage.clone(),
 					),
 					None,
@@ -207,7 +207,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -251,7 +251,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.clone(),
 						),
 						None,
@@ -273,7 +273,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -341,7 +341,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -366,7 +366,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&download_request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -424,7 +424,7 @@ impl AirService for Struct {
 								.UpdateRequestStatus(
 									&download_request_id,
 
-									crate::ApplicationState::RequestState::Enum::Failed(error_msg.clone()),
+									crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(error_msg.clone()),
 
 									None,
 								)
@@ -464,12 +464,12 @@ impl AirService for Struct {
 
 					let id = callback_request_id.clone();
 
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 						let _ = state
 					.UpdateRequestStatus(
 						&id,
 
-						crate::ApplicationState::RequestState::Enum::InProgress,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::InProgress,
 
 						Some(progress),
 					)
@@ -484,7 +484,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -512,7 +512,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&download_request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -577,7 +577,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -596,7 +596,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -706,7 +706,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -728,7 +728,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -799,7 +799,7 @@ impl AirService for Struct {
 							.UpdateRequestStatus(
 								&request_id,
 
-								crate::ApplicationState::RequestState::Enum::Failed(error_msg.to_string()),
+								crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(error_msg.to_string()),
 
 								None,
 							)
@@ -837,7 +837,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -866,7 +866,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.clone(),
 						),
 						None,
@@ -888,7 +888,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.clone(),
 						),
 						None,
@@ -910,7 +910,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -970,7 +970,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -990,7 +990,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1013,7 +1013,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1034,7 +1034,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1052,7 +1052,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.to_string(),
 					),
 					None,
@@ -1096,7 +1096,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Completed,
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 						Some(100.0),
 					)
 					.await
@@ -1109,7 +1109,7 @@ impl AirService for Struct {
 
 				let self_clone = self.clone();
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 					tokio::time::sleep(tokio::time::Duration::from_secs(2))
 						.await;
 
@@ -1175,7 +1175,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							error_msg.clone(),
 						),
 						None,
@@ -1195,7 +1195,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.clone(),
 						),
 						None,
@@ -1220,7 +1220,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							e.to_string(),
 						),
 						None,
@@ -1288,7 +1288,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -1306,7 +1306,7 @@ impl AirService for Struct {
 			self.AppState
 				.UpdateRequestStatus(
 					&request_id,
-					crate::ApplicationState::RequestState::Enum::Failed(
+					crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 						error_msg.clone(),
 					),
 					None,
@@ -1341,7 +1341,7 @@ impl AirService for Struct {
 				self.AppState
 					.UpdateRequestStatus(
 						&request_id,
-						crate::ApplicationState::RequestState::Enum::Failed(
+						crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 							error_msg.clone(),
 						),
 						None,
@@ -1371,7 +1371,7 @@ impl AirService for Struct {
 		let AppState = self.AppState.clone();
 
 		// Spawn streaming task
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			// Send an initial empty response
 			if tx
 				.send(Ok(DownloadStreamResponse {
@@ -1420,7 +1420,7 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-							crate::ApplicationState::RequestState::Enum::Failed(
+							crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 								error,
 							),
 							None,
@@ -1455,7 +1455,7 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-							crate::ApplicationState::RequestState::Enum::Failed(
+							crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 								error,
 							),
 							None,
@@ -1518,7 +1518,7 @@ impl AirService for Struct {
 							.UpdateRequestStatus(
 								&download_request_id,
 
-								crate::ApplicationState::RequestState::Enum::Failed(error),
+								crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(error),
 
 								None,
 							)
@@ -1559,7 +1559,7 @@ impl AirService for Struct {
 								.UpdateRequestStatus(
 									&download_request_id,
 
-									crate::ApplicationState::RequestState::Enum::Cancelled,
+									crate::ApplicationState::RequestState::ApplicationStateRequestState::Cancelled,
 
 									None,
 								)
@@ -1603,7 +1603,7 @@ impl AirService for Struct {
 											.UpdateRequestStatus(
 												&download_request_id,
 
-												crate::ApplicationState::RequestState::Enum::InProgress,
+												crate::ApplicationState::RequestState::ApplicationStateRequestState::InProgress,
 
 												Some(progress),
 											)
@@ -1637,7 +1637,7 @@ impl AirService for Struct {
 											.UpdateRequestStatus(
 												&download_request_id,
 
-												crate::ApplicationState::RequestState::Enum::Failed(
+												crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 													"Client disconnected".to_string(),
 												),
 
@@ -1687,7 +1687,7 @@ impl AirService for Struct {
 									.UpdateRequestStatus(
 										&download_request_id,
 
-										crate::ApplicationState::RequestState::Enum::Failed(error),
+										crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(error),
 
 										None,
 									)
@@ -1732,7 +1732,7 @@ impl AirService for Struct {
 						.UpdateRequestStatus(
 							&download_request_id,
 
-							crate::ApplicationState::RequestState::Enum::Completed,
+							crate::ApplicationState::RequestState::ApplicationStateRequestState::Completed,
 
 							Some(100.0),
 						)
@@ -1784,7 +1784,7 @@ impl AirService for Struct {
 					AppState
 						.UpdateRequestStatus(
 							&download_request_id,
-							crate::ApplicationState::RequestState::Enum::Failed(
+							crate::ApplicationState::RequestState::ApplicationStateRequestState::Failed(
 								error,
 							),
 							None,
@@ -2618,20 +2618,20 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::{
 		Generated::{
@@ -2674,7 +2674,7 @@ use crate::{
 			},
 		},
 		Server::{
-			AirVinegRPCService::Struct,
+			AirVinegRPCService::ServerAirVinegRPCService,
 			CalculateChunkChecksum::Fn as CalculateChunkChecksum,
 			CalculateFileChecksum::Fn as CalculateFileChecksum,
 			MatchURLScheme::Fn as MatchURLScheme,

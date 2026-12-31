@@ -13,7 +13,7 @@ pub mod WithMetadataMap;
 /// Context for structured logging with request, trace and span ids and
 /// optional user, session and metadata fields.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct LogContextLogContext {
 	/// Request correlation id (serde key `RequestID`).
 	#[serde(rename = "RequestID")]
 	pub RequestID:String,
@@ -44,7 +44,7 @@ pub struct Struct {
 thread_local! {
 
 	/// Current thread's log context, if any.
-	pub static Current: std::cell::RefCell<Option<Struct>> =
+	pub static Current: std::cell::RefCell<Option<LogContextLogContext>> =
 		std::cell::RefCell::new(None);
 }
 

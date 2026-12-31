@@ -35,7 +35,7 @@ impl AirClient {
 		current_version:String,
 
 		channel:String,
-	) -> Result<UpdateInfo::Struct, AirError> {
+	) -> Result<UpdateInfo::DTOUpdateInfo, AirError> {
 		dev_log!(
 			"grpc",
 			"[AirClient] Checking for updates for version '{}'",
@@ -65,7 +65,7 @@ impl AirClient {
 					Response.update_available
 				);
 
-				Ok(UpdateInfo::Struct {
+				Ok(UpdateInfo::DTOUpdateInfo {
 					download_url:Response.download_url,
 					release_notes:Response.release_notes,
 					update_available:Response.update_available,
@@ -93,7 +93,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::UpdateInfo, Struct as AirClient},
+	Client::AirClient::{DTO::UpdateInfo, ClientAirClient as AirClient},
 	Vine::Generated::air::UpdateCheckRequest,
 	dev_log,
 };

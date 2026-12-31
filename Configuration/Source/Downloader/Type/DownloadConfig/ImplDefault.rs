@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for DownloadConfiguration {
 	fn default() -> Self {
 		Self {
 			ChunkSize:1024 * 1024,
@@ -27,6 +27,6 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 use serde::{Deserialize, Serialize};
 
 use crate::Downloader::Type::{
-	DownloadConfig::{Struct as DownloadConfig, Struct},
-	DownloadPriority::Enum as DownloadPriority,
+	DownloadConfig::{DownloadConfiguration as DownloadConfig, DownloadConfiguration},
+	DownloadPriority::TypeDownloadPriority as DownloadPriority,
 };

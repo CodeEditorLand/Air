@@ -77,7 +77,7 @@ mod Test {
 	/// Assert a fresh manager has no last-reload timestamp.
 	#[tokio::test]
 	async fn test_config_hot_reload_creation() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		let temp_file = NamedTempFile::new().unwrap();
 
@@ -98,7 +98,7 @@ mod Test {
 	/// address from the written file.
 	#[tokio::test]
 	async fn test_get_set_value() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		let temp_file = NamedTempFile::new().unwrap();
 
@@ -134,7 +134,7 @@ mod Test {
 	/// changes the value observed through `GetDebounceDelay`.
 	#[tokio::test]
 	async fn test_set_debounce_delay_updates_shared_delay() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		let temp_file = NamedTempFile::new().unwrap();
 
@@ -163,19 +163,19 @@ mod Test {
 	/// entry.
 	#[tokio::test]
 	async fn test_compute_changes() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		let manager =
 			ConfigHotReload::New(PathBuf::from("/tmp/test.toml"), config)
 				.await
 				.expect("Failed to create manager");
 
-		let mut new_config = AirConfiguration::Struct::default();
+		let mut new_config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		new_config.gRPC.BindAddress = "[::1]:50054".to_string();
 
 		let changes = manager
-			.ComputeChanges(&AirConfiguration::Struct::default(), &new_config);
+			.ComputeChanges(&AirConfiguration::ConfigurationAirConfiguration::default(), &new_config);
 
 		assert!(!changes.is_empty());
 
@@ -188,13 +188,13 @@ mod Test {
 		AirConfiguration,
 		HotReload::{
 			Config::{
-				ConfigHotReload::Struct as ConfigHotReload,
-				ConfigValidator::Trait as ConfigValidator,
+				ConfigHotReload::ConfigurationHotReload as ConfigHotReload,
+				ConfigValidator::ConfigurationValidator as ConfigValidator,
 			},
 			gRPC::{
-				AuthConfigValidator::Struct as AuthConfigValidator,
-				PerformanceConfigValidator::Struct as PerformanceConfigValidator,
-				gRPCConfigValidator::Struct as gRPCConfigValidator,
+				AuthConfigValidator::AuthConfigurationValidator as AuthConfigValidator,
+				PerformanceConfigValidator::PerformanceConfigurationValidator as PerformanceConfigValidator,
+				gRPCConfigValidator::gRPCConfigurationValidator as gRPCConfigValidator,
 			},
 		},
 	};
@@ -228,7 +228,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Struct,
+	Configuration::AirConfiguration::ConfigurationAirConfiguration,
 	Result,
 	dev_log,
 };

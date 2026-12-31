@@ -1,4 +1,4 @@
-impl Clone for Struct {
+impl Clone for SecuritySecurityAuditor {
 	/// Clone shares the event history and retention with the original.
 	fn clone(&self) -> Self {
 		Self { Events:self.Events.clone(), retention:self.retention }
@@ -11,10 +11,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Security::{
-		SecurityAuditor::Struct,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityAuditor::SecuritySecurityAuditor,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

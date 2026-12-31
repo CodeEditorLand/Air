@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsAggregationValidator {
 	/// Create a validator whose window is `validation_window_secs` seconds
 	/// and whose `last_timestamp` is now.
 	pub(crate) fn new(validation_window_secs:u64) -> Self {
@@ -16,4 +16,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Metrics::AggregationValidator::Struct, dev_log};
+use crate::{Metrics::AggregationValidator::MetricsAggregationValidator, dev_log};

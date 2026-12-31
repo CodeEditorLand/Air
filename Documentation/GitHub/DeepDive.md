@@ -198,7 +198,7 @@ pub struct Struct {
     pub ConfigurationPath: Arc<RwLock<Option<String>>>,
     pub BindAddress: Arc<RwLock<String>>,
     pub ServiceStatus: Arc<BBTreeMap<String, ServiceStatus>>,
-    pub ActiveRequest: Arc<BBTreeMap<String, RequestStatus>>,
+    pub ActiveRequest: Arc<BBTreeMap<String, RequestStatusRow>>,
     pub Metrics: Arc<RwLock<PerformanceMetrics>>,
     pub Resources: Arc<RwLock<ResourceUsage>>,
     pub Connection: Arc<BBTreeMap<String, ConnectionInfo>>,
@@ -214,8 +214,11 @@ connection monitor calls it with 300 seconds every minute.
 
 Supporting types in the same directory keep that state described rather than
 implied: `ConnectionInfo`, `ConnectionType`, `ConnectionHealthReport`,
-`ServiceStatus`, `RequestState`, `RequestStatus`, `PerformanceMetrics` and
-`ResourceUsage`. `ConnectionType` has `MountainMain`, `MountainWorker`,
+`ServiceStatus`, `RequestState`, `RequestStatusRow`, `PerformanceMetrics` and
+`ResourceUsage`. `RequestStatusRow` is the canonical Container row alias (Kind
+`AirRequestStatus`, `NoticeID = RequestID`, columns `RequestID`, `Service`,
+`StartedAt`, `Status`, `Progress`); the `ActiveRequest` map holds Container
+rows. `ConnectionType` has `MountainMain`, `MountainWorker`,
 [`Cocoon`][Cocoon] 🦋, [`Wind`][Wind] 🍃 and `External`. `ServiceStatus` has
 `Starting`, `Running`, `Stopping`, `Stopped` and `Error(String)`.
 

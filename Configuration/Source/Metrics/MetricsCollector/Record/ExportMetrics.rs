@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Render the exported counters as Prometheus text lines.
 	///
 	/// Includes request, error, resource, authentication, download, indexing
@@ -9,7 +9,7 @@ impl Struct {
 	pub fn ExportMetrics(&self) -> Result<String> {
 		let metrics_data = self.GetMetricsData();
 
-		let mut output = Hosted::Text::Builder::Struct::New();
+		let mut output = Hosted::Text::Builder::TextBuilderRow::New();
 
 		output.Line(
 			"# HELP air_requests_total Total number of requests processed by \
@@ -269,8 +269,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

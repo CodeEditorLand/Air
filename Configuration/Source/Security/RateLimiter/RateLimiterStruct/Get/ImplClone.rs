@@ -1,4 +1,4 @@
-impl Clone for Struct {
+impl Clone for RateLimiterRateLimiterStruct {
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {
@@ -21,9 +21,9 @@ use std::{sync::Arc, time::Duration};
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
-		RateLimiter::RateLimiterStruct::Struct,
-		TokenBucket::Struct as TokenBucket,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
+		RateLimiter::RateLimiterStruct::RateLimiterRateLimiterStruct,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

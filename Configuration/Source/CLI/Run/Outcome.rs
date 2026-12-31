@@ -18,7 +18,7 @@
 
 /// What one parsed verb asks the binary to do.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum RunOutcomeEnum {
 	/// Start the daemon with the given options.
 	Daemon {
 		/// The configuration file the daemon reads.
@@ -29,5 +29,5 @@ pub enum Enum {
 	},
 
 	/// Execute one CLI command.
-	Command(crate::CLI::CommandTypes::Command::Enum),
+	Command(crate::CLI::CommandTypes::Command::CommandTypesCommandEnum),
 }

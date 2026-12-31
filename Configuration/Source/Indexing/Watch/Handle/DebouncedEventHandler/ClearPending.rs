@@ -1,4 +1,4 @@
-impl Struct {
+impl HandleDebouncedEventHandler {
 	/// Flush all pending changes from the shared coalescer and return how many
 	/// were removed.
 	pub async fn ClearPending(&self) -> usize {
@@ -16,10 +16,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::Handle::DebouncedEventHandler::Struct,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::Handle::DebouncedEventHandler::HandleDebouncedEventHandler,
 	},
 	Result,
 	dev_log,

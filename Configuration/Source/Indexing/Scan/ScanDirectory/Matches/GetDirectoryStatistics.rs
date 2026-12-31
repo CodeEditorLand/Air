@@ -11,7 +11,7 @@ pub async fn Fn(
 	max_depth:Option<usize>,
 ) -> Result<DirectoryStatistics> {
 	let directory_path =
-		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
+		crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(path)?;
 
 	A!(Guard(
 		directory_path.exists() && directory_path.is_dir(),
@@ -109,10 +109,10 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		Scan::ScanDirectory::Matches::DirectoryStatistics::Struct as DirectoryStatistics,
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Scan::ScanDirectory::Matches::DirectoryStatistics::MatchesDirectoryStatistics as DirectoryStatistics,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	},
 	Result,
 	dev_log,

@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerAirVinegRPCService {
 	/// Downloads a file with exponential backoff retry (2^retry seconds),
 	/// calling `progress_callback` on success and on each retry attempt.
 	///
@@ -17,7 +17,7 @@ impl Struct {
 		checksum:String,
 
 		progress_callback:Option<Box<dyn Fn(f32) + Send>>,
-	) -> Result<crate::Downloader::Type::DownloadResult::Struct> {
+	) -> Result<crate::Downloader::Type::DownloadResult::TypeDownloadResult> {
 		let config = self.AppState.GetConfiguration().await.Downloader.clone();
 
 		let mut retries = 0;
@@ -113,20 +113,20 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::{
 		Generated::{
@@ -168,7 +168,7 @@ use crate::{
 				air_service_server::AirService,
 			},
 		},
-		Server::AirVinegRPCService::Struct,
+		Server::AirVinegRPCService::ServerAirVinegRPCService,
 	},
 	dev_log,
 };

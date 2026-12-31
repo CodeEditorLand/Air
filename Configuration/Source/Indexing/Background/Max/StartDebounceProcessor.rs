@@ -5,7 +5,7 @@
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 	let mut shutdown = context.shutdown.subscribe();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let Generation = *shutdown.borrow();
 
 		dev_log!("indexing", "[StartWatcher] Debounce processor started");
@@ -113,10 +113,10 @@ use tokio::{
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
-		Background::Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

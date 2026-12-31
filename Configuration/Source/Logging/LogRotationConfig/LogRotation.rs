@@ -2,7 +2,7 @@ pub mod ImplDefault;
 
 /// Log rotation strategies
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-pub enum Enum {
+pub enum LogRotationConfigurationLogRotation {
 	/// Rotate daily
 	Daily,
 

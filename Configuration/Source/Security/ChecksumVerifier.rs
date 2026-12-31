@@ -31,7 +31,7 @@ pub mod New;
 pub mod Calculate;
 
 /// Checksum verification for file integrity.
-pub struct Struct;
+pub struct SecurityChecksumVerifier;
 
 use std::path::Path;
 

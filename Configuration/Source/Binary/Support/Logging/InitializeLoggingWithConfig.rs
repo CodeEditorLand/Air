@@ -72,6 +72,6 @@ use LibraryAir::dev_log;
 
 use crate::*;
 use super::{
-	LoggingSettings::Struct as LoggingSettings,
+	LoggingSettings::LoggingLoggingSettings as LoggingSettings,
 	ResolveLoggingSettings::Fn as ResolveLoggingSettings,
 };

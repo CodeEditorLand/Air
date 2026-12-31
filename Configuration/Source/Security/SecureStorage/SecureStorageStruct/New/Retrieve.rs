@@ -1,4 +1,4 @@
-impl Struct {
+impl SecureStorageSecureStorageStruct {
 	/// Decrypt the credential stored under `key` and log an `AuthSuccess` event
 	/// when present; returns `Ok(None)` when absent.
 	///
@@ -67,12 +67,12 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
-		SecureStorage::SecureStorageStruct::Struct,
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
+		SecureStorage::SecureStorageStruct::SecureStorageSecureStorageStruct,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

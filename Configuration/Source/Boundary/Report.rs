@@ -5,4 +5,4 @@ pub fn Fn(AirRoot:&Path) -> Result<Summary, String> {
 
 use std::path::Path;
 
-use crate::Boundary::Summary::Type as Summary;
+use crate::Boundary::Summary::BoundarySummaryType as Summary;

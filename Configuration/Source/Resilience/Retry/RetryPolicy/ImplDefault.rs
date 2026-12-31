@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for RetryRetryPolicy {
 	/// Return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0,
 	/// 0.1 jitter, 100 attempts/min and the built-in classifications.
 	fn default() -> Self {
@@ -67,8 +67,8 @@ use tokio::sync::broadcast;
 
 use crate::{
 	Resilience::Retry::{
-		ErrorClass::Enum as ErrorClass,
-		RetryPolicy::{Struct as RetryPolicy, Struct},
+		ErrorClass::RetryErrorClass as ErrorClass,
+		RetryPolicy::{RetryRetryPolicy as RetryPolicy, RetryRetryPolicy},
 	},
 	dev_log,
 };

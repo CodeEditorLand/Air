@@ -1,4 +1,4 @@
-impl Struct {
+impl SecureStorageSecureStorageStruct {
 	/// Encrypt `credential` under `key`, replacing any existing entry, and log
 	/// a `ConfigChange` event.
 	///
@@ -87,15 +87,15 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
 		SecureStorage::{
-			EncryptedCredential::Struct as EncryptedCredential,
-			SecureStorageStruct::Struct,
+			EncryptedCredential::SecureStorageEncryptedCredential as EncryptedCredential,
+			SecureStorageStruct::SecureStorageSecureStorageStruct,
 		},
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

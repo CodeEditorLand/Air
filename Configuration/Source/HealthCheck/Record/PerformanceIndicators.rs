@@ -17,7 +17,7 @@ pub mod ImplDefault;
 
 /// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordPerformanceIndicators {
 	/// 99th percentile response time in milliseconds.
 	pub ResponseTimeP99Ms:f64,
 
@@ -39,4 +39,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Contract::DegradationLevel::Enum as DegradationLevel;
+use crate::HealthCheck::Contract::DegradationLevel::ContractDegradationLevel as DegradationLevel;

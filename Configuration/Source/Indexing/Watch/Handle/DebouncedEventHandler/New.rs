@@ -1,4 +1,4 @@
-impl Struct {
+impl HandleDebouncedEventHandler {
 	/// Create an empty handler over the shared bounded debounce coalescer.
 	pub fn new() -> Self {
 		Self::with_clock(std::sync::Arc::new(Hosted::Time::System_Clock::New()))
@@ -28,10 +28,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::Handle::DebouncedEventHandler::Struct,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::Handle::DebouncedEventHandler::HandleDebouncedEventHandler,
 	},
 	Result,
 	dev_log,

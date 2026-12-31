@@ -24,7 +24,7 @@ impl AirServiceProvider {
 		&self,
 
 		metric_type:Option<String>,
-	) -> Result<AirMetrics::Struct, AirError> {
+	) -> Result<AirMetrics::DTOAirMetrics, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -41,7 +41,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::AirMetrics,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

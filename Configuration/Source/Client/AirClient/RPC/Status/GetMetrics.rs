@@ -36,7 +36,7 @@ impl AirClient {
 		request_id:String,
 
 		metric_type:Option<String>,
-	) -> Result<AirMetrics::Struct, AirError> {
+	) -> Result<AirMetrics::DTOAirMetrics, AirError> {
 		dev_log!(
 			"grpc",
 			"[AirClient] Getting metrics (type: {:?})",
@@ -61,7 +61,7 @@ impl AirClient {
 
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
-				Ok(AirMetrics::Struct {
+				Ok(AirMetrics::DTOAirMetrics {
 					average_response_time:A!(Metric(
 						Response.metrics,
 						"average_response_time"
@@ -106,7 +106,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::AirMetrics, Struct as AirClient},
+	Client::AirClient::{DTO::AirMetrics, ClientAirClient as AirClient},
 	Vine::Generated::air::MetricsRequest,
 	dev_log,
 };

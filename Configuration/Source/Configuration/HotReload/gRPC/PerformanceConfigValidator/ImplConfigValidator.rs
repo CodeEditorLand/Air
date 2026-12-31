@@ -1,5 +1,5 @@
 impl ConfigValidator for PerformanceConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		// Validate range [64, 16384]
 		if config.Performance.MemoryLimitMb < 64
 			|| config.Performance.MemoryLimitMb > 16384
@@ -78,10 +78,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::PerformanceConfigValidator::Struct as PerformanceConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::PerformanceConfigValidator::PerformanceConfigurationValidator as PerformanceConfigValidator,
 		},
 	},
 	Result,

@@ -17,7 +17,7 @@ impl AirServiceProvider {
 	/// # Errors
 	///
 	/// Returns the client's `AirError` when the RPC fails.
-	pub async fn GetStatus(&self) -> Result<AirStatus::Struct, AirError> {
+	pub async fn GetStatus(&self) -> Result<AirStatus::DTOAirStatus, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -34,7 +34,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::AirStatus,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

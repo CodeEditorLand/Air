@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginSandboxManager {
 	/// Return a clone of the stored config for `plugin_id`, or `None`.
 	pub async fn GetSandbox(
 		&self,
@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use crate::{
 	Plugins::Runtime::{
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
-		PluginSandboxManager::Struct,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+		PluginSandboxManager::RuntimePluginSandboxManager,
 	},
 	Result,
 };

@@ -113,14 +113,14 @@ pub mod Unsupported;
 /// Platform guard for a sandboxed child: a Windows Job Object or a Unix
 /// process-group token.
 #[cfg(windows)]
-pub type Guard = Windows::Struct;
+pub type Guard = Windows::PluginSandboxWindows;
 
 /// Platform guard for a sandboxed child: a Windows Job Object or a Unix
 /// process-group token.
 #[cfg(unix)]
-pub type Guard = Unix::Struct;
+pub type Guard = Unix::PluginSandboxUnix;
 
 /// Platform guard for a sandboxed child: a placeholder on targets without an
 /// implemented OS sandbox.
 #[cfg(not(any(windows, unix)))]
-pub type Guard = Unsupported::Struct;
+pub type Guard = Unsupported::PluginSandboxUnsupported;

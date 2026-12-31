@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Replace attribute values whose keys contain a sensitive term with
 	/// `[REDACTED]`.
 	pub(crate) fn SanitizeAttributes(
@@ -37,6 +37,6 @@ impl Struct {
 }
 
 
-use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceGenerator::TracingTraceGenerator;
 
 use bbtree::unsync::BBTreeMap;

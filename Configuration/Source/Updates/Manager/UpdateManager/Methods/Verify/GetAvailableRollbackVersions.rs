@@ -1,4 +1,4 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Return the versions currently listed in the rollback history.
 	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
 		self.rollback_history
@@ -31,20 +31,20 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::Struct,
+		Manager::UpdateManager::ManagerUpdateManager,
 	},
 	dev_log,
 };

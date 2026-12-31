@@ -424,18 +424,18 @@ mod Test {
 	use Hosted::Time::Manual_Clock;
 
 	use super::super::super::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct as BulkheadExecutor,
-		CircuitBreaker::Struct as CircuitBreaker,
-		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
-		CircuitState::Enum as CircuitState,
-		ResilienceOrchestrator::Struct as ResilienceOrchestrator,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor as BulkheadExecutor,
+		CircuitBreaker::ResilienceCircuitBreaker as CircuitBreaker,
+		CircuitBreakerConfig::CircuitBreakerConfiguration as CircuitBreakerConfig,
+		CircuitState::ResilienceCircuitState as CircuitState,
+		ResilienceOrchestrator::ResilienceResilienceOrchestrator as ResilienceOrchestrator,
 		Retry::{
-			ErrorClass::Enum as ErrorClass,
-			RetryBudget::Struct as RetryBudget,
-			RetryManager::Struct as RetryManager,
-			RetryPolicy::Struct as RetryPolicy,
+			ErrorClass::RetryErrorClass as ErrorClass,
+			RetryBudget::RetryRetryBudget as RetryBudget,
+			RetryManager::RetryRetryManager as RetryManager,
+			RetryPolicy::RetryRetryPolicy as RetryPolicy,
 		},
-		Timeout::Struct as TimeoutManager,
+		Timeout::ResilienceTimeout as TimeoutManager,
 	};
 }

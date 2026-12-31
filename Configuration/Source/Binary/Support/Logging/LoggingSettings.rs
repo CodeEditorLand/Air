@@ -1,5 +1,5 @@
 /// Resolved logging settings for one process.
-pub(crate) struct Struct {
+pub(crate) struct LoggingLoggingSettings {
 	/// Whether to use the JSON tracing format.
 	pub(super) json_output:bool,
 
@@ -14,4 +14,4 @@ pub(crate) struct Struct {
 	pub(super) rotation:Option<LogRotationConfig>,
 }
 
-use LibraryAir::Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig;
+use LibraryAir::Logging::LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig;

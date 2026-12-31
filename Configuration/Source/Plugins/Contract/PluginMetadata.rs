@@ -14,7 +14,7 @@
 
 /// Plugin metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractPluginMetadata {
 	/// Unique plugin id; alphanumeric, `-` and `_`, at most 100 bytes.
 	pub id:String,
 
@@ -45,4 +45,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::Contract::PluginDependency::Struct as PluginDependency;
+use crate::Plugins::Contract::PluginDependency::ContractPluginDependency as PluginDependency;

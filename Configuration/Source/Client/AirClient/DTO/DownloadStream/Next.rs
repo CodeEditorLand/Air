@@ -1,4 +1,4 @@
-impl Struct {
+impl DTODownloadStream {
 	/// Returns the next chunk from the stream. `None` when the stream ends.
 	///
 	/// # Errors
@@ -7,10 +7,10 @@ impl Struct {
 	/// an error; `None` marks normal end of stream.
 	pub async fn next(
 		&mut self,
-	) -> Option<Result<DownloadStreamChunk::Struct, AirError>> {
+	) -> Option<Result<DownloadStreamChunk::DTODownloadStreamChunk, AirError>> {
 		match futures_util::stream::StreamExt::next(&mut self.inner).await {
 			Some(Ok(Response)) => {
-				Some(Ok(DownloadStreamChunk::Struct {
+				Some(Ok(DownloadStreamChunk::DTODownloadStreamChunk {
 					completed:Response.completed,
 					data:Response.chunk,
 					downloaded:Response.downloaded,
@@ -36,7 +36,7 @@ impl Struct {
 
 use crate::{
 	AirError,
-	Client::AirClient::DTO::{DownloadStream::Struct, DownloadStreamChunk},
+	Client::AirClient::DTO::{DownloadStream::DTODownloadStream, DownloadStreamChunk},
 	Vine::Generated::air::DownloadStreamResponse,
 	dev_log,
 };

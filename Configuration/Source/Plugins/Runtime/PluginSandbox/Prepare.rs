@@ -67,6 +67,6 @@ use std::path::Path;
 use crate::AirError;
 
 use crate::{
-	Plugins::Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	Result,
 };

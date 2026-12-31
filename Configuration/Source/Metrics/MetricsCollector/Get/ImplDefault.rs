@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for MetricsMetricsCollector {
 	fn default() -> Self {
 		Self {
 			active_connections:Arc::new(AtomicU64::new(0)),
@@ -62,8 +62,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

@@ -1,4 +1,4 @@
-impl Struct {
+impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with a `transport:` prefix.
 	/// Use [`VineError::TonicTransportError`] directly when constructing
 	/// from a `tonic::transport::Error` source.
@@ -7,6 +7,6 @@ impl Struct {
 	}
 }
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;
 
-use crate::Vine::Error::AirCompat::Struct;
+use crate::Vine::Error::AirCompat::ErrorAirCompat;

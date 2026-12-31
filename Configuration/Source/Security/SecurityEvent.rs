@@ -15,7 +15,7 @@
 
 /// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecuritySecurityEvent {
 	/// Event timestamp.
 	pub Timestamp:u64,
 
@@ -44,8 +44,8 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Security::{
-	SecurityEventType::Enum as SecurityEventType,
-	SecuritySeverity::Enum as SecuritySeverity,
+	SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+	SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 };
 
 use bbtree::unsync::BBTreeMap;

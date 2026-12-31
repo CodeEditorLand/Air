@@ -14,6 +14,6 @@ pub fn Fn(
 }
 
 use super::super::Contract::{
-	SymbolInfo::Struct as SymbolInfo,
-	SymbolKind::Enum as SymbolKind,
+	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolKind::ContractSymbolKind as SymbolKind,
 };

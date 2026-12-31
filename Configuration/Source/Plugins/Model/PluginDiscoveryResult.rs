@@ -13,7 +13,7 @@
 
 /// Plugin discovery result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ModelPluginDiscoveryResult {
 	/// Discovered plugin id.
 	pub plugin_id:String,
 
@@ -29,4 +29,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Plugins::Contract::PluginMetadata::Struct as PluginMetadata;
+use crate::Plugins::Contract::PluginMetadata::ContractPluginMetadata as PluginMetadata;

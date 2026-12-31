@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Minimum of `operation_timeout` and remaining deadline time.
 	pub fn RemainingTimeout(&self) -> Duration {
 		match self.remaining() {
@@ -11,4 +11,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

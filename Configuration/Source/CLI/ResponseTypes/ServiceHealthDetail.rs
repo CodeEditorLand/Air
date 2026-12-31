@@ -14,7 +14,7 @@
 
 /// Fine-grained health detail for one service.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesServiceHealthDetail {
 	/// Service name.
 	pub name:String,
 

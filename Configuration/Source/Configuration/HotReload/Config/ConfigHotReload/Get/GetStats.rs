@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Clone the current reload statistics.
 	pub async fn GetStats(&self) -> ReloadStats {
 		self.stats.read().await.clone()
@@ -33,8 +33,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigHotReload::Struct,
-		ReloadStats::Struct as ReloadStats,
+		ConfigHotReload::ConfigurationHotReload,
+		ReloadStats::ConfigurationReloadStats as ReloadStats,
 	},
 	Result,
 	dev_log,

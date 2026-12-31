@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Create a new authentication service.
 	///
 	/// # Errors
@@ -7,13 +7,13 @@ impl Struct {
 	/// `AirError::Authentication` when the credentials file cannot be read or
 	/// parsed, key generation fails, or the service status update fails.
 	pub async fn New(
-		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+		AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 	) -> Result<Self> {
 		let AuthenticationConfig =
 			AppState.GetConfiguration().await.Authentication.clone();
 
 		// Expand credentials path
-		let CredentialsPath = ConfigurationManager::Struct::ExpandPath(
+		let CredentialsPath = ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 			&AuthenticationConfig.CredentialsPath,
 		)?;
 
@@ -44,7 +44,7 @@ impl Struct {
 				.AppState
 				.UpdateServiceStatus(
 					"authentication",
-					crate::ApplicationState::ServiceStatus::Enum::Running,
+					crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 				)
 				.await
 		))?;
@@ -65,9 +65,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

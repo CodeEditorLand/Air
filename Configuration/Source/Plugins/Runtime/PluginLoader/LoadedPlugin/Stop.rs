@@ -1,4 +1,4 @@
-impl Struct {
+impl PluginLoaderLoadedPlugin {
 	/// Kills and reaps the running child, if any.
 	///
 	/// When a sandbox guard is live it is terminated first, so the whole
@@ -34,15 +34,15 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::LoadedPlugin::Struct,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::LoadedPlugin::PluginLoaderLoadedPlugin,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

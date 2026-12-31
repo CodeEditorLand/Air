@@ -1,6 +1,6 @@
 /// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct BackgroundWatcherStatus {
 	/// Whether a watcher is stored on the context.
 	pub is_running:bool,
 
@@ -28,7 +28,7 @@ use tokio::{
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

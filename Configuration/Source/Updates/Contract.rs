@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `PackageFormat`, `PlatformConfig`, `PlatformMetadata`, `UpdateChannel`,
+//! - `PackageFormat`, `PlatformConfiguration`, `PlatformMetadata`, `UpdateChannel`,
 //!   `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry` and `VersionCompare`: the
 //!   update records and version comparison surface.
 //!
@@ -12,7 +12,7 @@
 
 pub mod PackageFormat;
 
-pub mod PlatformConfig;
+pub mod PlatformConfiguration;
 
 pub mod PlatformMetadata;
 

@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for LogRotationConfiguration {
 	fn default() -> Self {
 		Self {
 			Compress:true,
@@ -23,8 +23,8 @@ use tracing_appender::rolling::Rotation;
 
 use crate::{
 	Logging::LogRotationConfig::{
-		LogRotation::Enum as LogRotation,
-		LogRotationConfig::{Struct as LogRotationConfig, Struct},
+		LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+		LogRotationConfig::{LogRotationConfiguration as LogRotationConfig, LogRotationConfiguration},
 	},
 	Result,
 	dev_log,

@@ -57,7 +57,7 @@ pub async fn Fn(
 
 		let config_clone = config.clone();
 
-		tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let _permit = permit;
 
 			crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
@@ -130,13 +130,13 @@ use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
-		Store::UpdateIndex::Update::UpdateBatchResult::Struct as UpdateBatchResult,
+		Store::UpdateIndex::Update::UpdateBatchResult::UpdateUpdateBatchResult as UpdateBatchResult,
 	},
 	Result,
 	dev_log,

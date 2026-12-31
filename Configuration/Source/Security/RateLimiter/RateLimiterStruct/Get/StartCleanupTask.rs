@@ -1,4 +1,4 @@
-impl Struct {
+impl RateLimiterRateLimiterStruct {
 	/// Spawn a task that prunes stale buckets every `cleanup_interval` and
 	/// return its handle.
 	pub fn StartCleanupTask(&self) -> tokio::task::JoinHandle<()> {
@@ -10,7 +10,7 @@ impl Struct {
 
 		let Clock = self.Clock.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let mut interval = tokio::time::interval(cleanup_interval);
 
 			loop {
@@ -33,12 +33,12 @@ use Hosted::Time::Clock as _;
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
 		RateLimiter::{
 			PruneStale::Fn as PruneStale,
-			RateLimiterStruct::Struct,
+			RateLimiterStruct::RateLimiterRateLimiterStruct,
 		},
-		TokenBucket::Struct as TokenBucket,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

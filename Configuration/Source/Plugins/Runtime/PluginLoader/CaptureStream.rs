@@ -10,7 +10,7 @@ pub fn Fn<R>(
 	Output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
 ) where
 	R: tokio::io::AsyncRead + Unpin + Send + 'static, {
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 		let mut Lines = BufReader::new(Stream).lines();
 
 		while let Ok(Some(Line)) = Lines.next_line().await {
@@ -45,18 +45,18 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
 			PluginLoader::{
 				MaxOutputLineChars::Const as Max_Output_Line_Chars,
 				MaxOutputLines::Const as Max_Output_Lines,
 			},
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

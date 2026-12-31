@@ -53,7 +53,7 @@ pub mod Get;
 pub mod Redact;
 
 /// Orchestrator combining retry, circuit breaking and bulkhead limits.
-pub struct Struct {
+pub struct ResilienceResilienceOrchestrator {
 	/// Retry policy and per-service budgets.
 	retry_manager:Arc<RetryManager>,
 
@@ -70,20 +70,20 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct as BulkheadExecutor,
-		BulkheadStatistics::Struct as BulkheadStatistics,
-		CircuitBreaker::Struct as CircuitBreaker,
-		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
-		CircuitState::Enum as CircuitState,
-		CircuitStatistics::Struct as CircuitStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor as BulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
+		CircuitBreaker::ResilienceCircuitBreaker as CircuitBreaker,
+		CircuitBreakerConfig::CircuitBreakerConfiguration as CircuitBreakerConfig,
+		CircuitState::ResilienceCircuitState as CircuitState,
+		CircuitStatistics::ResilienceCircuitStatistics as CircuitStatistics,
 		Retry::{
-			ErrorClass::Enum as ErrorClass,
-			RetryEvent::Struct as RetryEvent,
-			RetryManager::Struct as RetryManager,
-			RetryPolicy::Struct as RetryPolicy,
+			ErrorClass::RetryErrorClass as ErrorClass,
+			RetryEvent::RetryRetryEvent as RetryEvent,
+			RetryManager::RetryRetryManager as RetryManager,
+			RetryPolicy::RetryRetryPolicy as RetryPolicy,
 		},
-		Timeout::Struct as TimeoutManager,
+		Timeout::ResilienceTimeout as TimeoutManager,
 	},
 	dev_log,
 };

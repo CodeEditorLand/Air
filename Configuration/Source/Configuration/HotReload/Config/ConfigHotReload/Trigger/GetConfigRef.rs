@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Borrow the active configuration through a read guard.
 	pub async fn GetConfigRef(
 		&self,
@@ -35,8 +35,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
-		HotReload::Config::ConfigHotReload::Struct,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
+		HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

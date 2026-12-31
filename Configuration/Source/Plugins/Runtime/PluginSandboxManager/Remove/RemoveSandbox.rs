@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginSandboxManager {
 	/// Remove the config for `plugin_id`; absent ids are ignored.
 	pub async fn RemoveSandbox(&self, plugin_id:&str) {
 		self.sandboxes.remove(plugin_id);
@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use crate::{
 	Plugins::Runtime::{
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
-		PluginSandboxManager::Struct,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+		PluginSandboxManager::RuntimePluginSandboxManager,
 	},
 	Result,
 };

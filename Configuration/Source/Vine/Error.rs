@@ -24,4 +24,4 @@ pub mod Result;
 
 pub mod AirCompat;
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;

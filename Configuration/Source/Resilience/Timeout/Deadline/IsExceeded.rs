@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Panic-safe `DeadlinePassed()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {
 		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -18,4 +18,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

@@ -1,8 +1,8 @@
-//! # LibraryAir::Updates::Contract::PlatformConfig: platform-specific update configuration
+//! # LibraryAir::Updates::Contract::PlatformConfiguration: platform-specific update configuration
 //!
 //! ## Contract
 //!
-//! - `PlatformConfig`: record of `platform`, `arch` and `package_format`.
+//! - `PlatformConfiguration`: record of `platform`, `arch` and `package_format`.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,7 @@
 
 /// Platform-specific update configuration.
 #[derive(Debug, Clone)]
-pub(in crate::Updates) struct PlatformConfig {
+pub(in crate::Updates) struct PlatformConfiguration {
 	/// Operating system name (`windows`, `macos`, `linux` or `unknown`).
 	pub(in crate::Updates) platform:String,
 

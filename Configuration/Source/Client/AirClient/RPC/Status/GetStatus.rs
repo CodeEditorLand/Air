@@ -26,7 +26,7 @@ impl AirClient {
 		&self,
 
 		request_id:String,
-	) -> Result<AirStatus::Struct, AirError> {
+	) -> Result<AirStatus::DTOAirStatus, AirError> {
 		dev_log!("grpc", "[AirClient] Getting Air daemon status");
 
 		let Client = self.Client().ok_or_else(|| {
@@ -48,7 +48,7 @@ impl AirClient {
 					Response.active_requests
 				);
 
-				Ok(AirStatus::Struct {
+				Ok(AirStatus::DTOAirStatus {
 					active_requests:Response.active_requests,
 					average_response_time:Response.average_response_time,
 					cpu_usage_percent:Response.cpu_usage_percent,
@@ -81,7 +81,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::AirStatus, Struct as AirClient},
+	Client::AirClient::{DTO::AirStatus, ClientAirClient as AirClient},
 	Vine::Generated::air::StatusRequest,
 	dev_log,
 };

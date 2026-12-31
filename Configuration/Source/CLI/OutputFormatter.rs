@@ -30,10 +30,10 @@ pub mod Format;
 pub mod Format2;
 
 /// Namespace for CLI response and help formatters; holds no state.
-pub struct Struct;
+pub struct CLIOutputFormatter;
 
 use crate::CLI::ResponseTypes::{
-	MetricsResponse::Struct as MetricsResponse,
-	ServiceHealth::Enum as ServiceHealth,
-	StatusResponse::Struct as StatusResponse,
+	MetricsResponse::ResponseTypesMetricsResponse as MetricsResponse,
+	ServiceHealth::ResponseTypesServiceHealth as ServiceHealth,
+	StatusResponse::ResponseTypesStatusResponse as StatusResponse,
 };

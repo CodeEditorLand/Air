@@ -1,4 +1,4 @@
-impl Struct {
+impl RateLimiterRateLimiterStruct {
 	/// Return the IP bucket status, or the config defaults when absent.
 	pub async fn GetIPStatus(&self, ip:&str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {
@@ -31,9 +31,9 @@ use std::{sync::Arc, time::Duration};
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
-		RateLimiter::RateLimiterStruct::Struct,
-		TokenBucket::Struct as TokenBucket,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
+		RateLimiter::RateLimiterStruct::RateLimiterRateLimiterStruct,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

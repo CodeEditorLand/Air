@@ -1,4 +1,4 @@
-impl Struct {
+impl EventBusPluginEventBus {
 	/// Append `handler` to the handler list.
 	pub async fn RegisterHandler(&self, handler:Box<dyn PluginEventHandler>) {
 		self.handlers.write().await.push(handler);
@@ -13,8 +13,8 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Plugins::Runtime::EventBus::{
-		PluginEventBus::Struct,
-		PluginEventHandler::Trait as PluginEventHandler,
+		PluginEventBus::EventBusPluginEventBus,
+		PluginEventHandler::EventBusPluginEventHandler as PluginEventHandler,
 	},
 	Result,
 	dev_log,

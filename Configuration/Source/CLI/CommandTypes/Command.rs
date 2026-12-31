@@ -15,7 +15,7 @@
 
 /// Top-level CLI command.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum CommandTypesCommandEnum {
 	/// Query daemon or service status.
 	Status {
 		/// Optional service name to filter by.
@@ -69,6 +69,6 @@ pub enum Enum {
 }
 
 use crate::CLI::CommandTypes::{
-	ConfigCommand::Enum as ConfigCommand,
-	DebugCommand::Enum as DebugCommand,
+	ConfigCommand::ConfigurationCommand as ConfigCommand,
+	DebugCommand::CommandTypesDebugCommand as DebugCommand,
 };

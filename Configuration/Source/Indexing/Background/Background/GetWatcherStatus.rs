@@ -47,13 +47,13 @@ use tokio::{
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::{
-			Background::WatcherStatus::Struct as WatcherStatus,
-			Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+			Background::WatcherStatus::BackgroundWatcherStatus as WatcherStatus,
+			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

@@ -55,7 +55,7 @@ use tokio::sync::{Mutex, RwLock};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Configuration::ConfigurationManager,
 	Indexing::{
 		IndexResult,
@@ -71,10 +71,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -84,9 +84,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

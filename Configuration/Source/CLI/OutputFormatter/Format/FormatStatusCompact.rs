@@ -1,4 +1,4 @@
-impl Struct {
+impl CLIOutputFormatter {
 	pub(super) fn FormatStatusCompact(response:&StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {
 			"🟢 Running"
@@ -6,7 +6,7 @@ impl Struct {
 			"🔴 Stopped"
 		};
 
-		let mut output = Hosted::Text::Builder::Struct::New();
+		let mut output = Hosted::Text::Builder::TextBuilderRow::New();
 
 		output.Line(&format!("Air Daemon {}", daemon_status));
 
@@ -41,10 +41,10 @@ impl Struct {
 }
 
 use crate::CLI::{
-	OutputFormatter::Struct,
+	OutputFormatter::CLIOutputFormatter,
 	ResponseTypes::{
-		MetricsResponse::Struct as MetricsResponse,
-		ServiceHealth::Enum as ServiceHealth,
-		StatusResponse::Struct as StatusResponse,
+		MetricsResponse::ResponseTypesMetricsResponse as MetricsResponse,
+		ServiceHealth::ResponseTypesServiceHealth as ServiceHealth,
+		StatusResponse::ResponseTypesStatusResponse as StatusResponse,
 	},
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityChecksumVerifier {
 	/// Calculate the lowercase SHA-256 hex digest of a file.
 	///
 	/// # Errors
@@ -17,4 +17,4 @@ use std::path::Path;
 
 use subtle::ConstantTimeEq;
 
-use crate::{AirError, Result, Security::ChecksumVerifier::Struct};
+use crate::{AirError, Result, Security::ChecksumVerifier::SecurityChecksumVerifier};

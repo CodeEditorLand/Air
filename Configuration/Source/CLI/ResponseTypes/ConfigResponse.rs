@@ -14,7 +14,7 @@
 
 /// One configuration key/value read result.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationResponse {
 	/// Configuration key, when present.
 	pub key:Option<String>,
 

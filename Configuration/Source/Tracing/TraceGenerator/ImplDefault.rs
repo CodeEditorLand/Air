@@ -1,5 +1,5 @@
-impl Default for Struct {
+impl Default for TracingTraceGenerator {
 	fn default() -> Self { Self::new() }
 }
 
-use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceGenerator::TracingTraceGenerator;

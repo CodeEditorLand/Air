@@ -1,6 +1,6 @@
 /// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct gRPCConfiguration {
 	/// Bind address for gRPC server
 	/// Validation: Must be a valid IP:port or hostname:port combination
 	/// Format: `[IPv6]`:port or IPv4:port or hostname:port

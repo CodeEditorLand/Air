@@ -1,4 +1,4 @@
-impl Clone for Struct {
+impl Clone for AuthenticationAuthenticationService {
 	fn clone(&self) -> Self {
 		Self {
 			AeadAlgo:self.AeadAlgo,
@@ -27,9 +27,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

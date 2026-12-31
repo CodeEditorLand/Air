@@ -20,8 +20,8 @@ use crate::{
 		},
 		Process::ExtractSymbols::Symbol::DeduplicateSymbols::Fn as DeduplicateSymbols,
 		State::CreateState::Contract::{
-			SymbolInfo::Struct as SymbolInfo,
-			SymbolKind::Enum as SymbolKind,
+			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,

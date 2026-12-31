@@ -41,5 +41,5 @@ pub fn Fn(sampling_config:Option<SamplingConfig>) -> crate::Result<()> {
 use crate::Tracing::TraceGenerator::{
 	Instance,
 	SamplingConfig,
-	Struct as TraceGenerator,
+	TracingTraceGenerator as TraceGenerator,
 };

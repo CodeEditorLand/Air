@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceCircuitBreaker {
 	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
 	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
 		(*self.EventTx).clone()
@@ -17,11 +17,11 @@ use tokio::sync::{RwLock, broadcast};
 
 use crate::{
 	Resilience::{
-		CircuitBreaker::Struct,
-		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
-		CircuitEvent::Struct as CircuitEvent,
-		CircuitState::Enum as CircuitState,
-		CircuitStatistics::Struct as CircuitStatistics,
+		CircuitBreaker::ResilienceCircuitBreaker,
+		CircuitBreakerConfig::CircuitBreakerConfiguration as CircuitBreakerConfig,
+		CircuitEvent::ResilienceCircuitEvent as CircuitEvent,
+		CircuitState::ResilienceCircuitState as CircuitState,
+		CircuitStatistics::ResilienceCircuitStatistics as CircuitStatistics,
 	},
 	dev_log,
 };

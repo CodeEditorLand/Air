@@ -19,7 +19,7 @@ impl AirServiceProvider {
 	/// Returns the client's `AirError` when the RPC fails.
 	pub async fn GetResourceUsage(
 		&self,
-	) -> Result<ResourceUsage::Struct, AirError> {
+	) -> Result<ResourceUsage::DTOResourceUsageRow, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -36,7 +36,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::ResourceUsage,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

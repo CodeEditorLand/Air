@@ -1,6 +1,6 @@
 /// Result reported by `RotateMasterKey`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecureStorageKeyRotationResult {
 	/// Version before rotation.
 	pub old_key_version:u32,
 
@@ -29,11 +29,11 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

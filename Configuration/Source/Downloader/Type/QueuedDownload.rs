@@ -1,6 +1,6 @@
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TypeQueuedDownload {
 	/// Download id assigned when the entry was queued.
 	#[serde(rename = "DownloadID")]
 	pub DownloadID:String,
@@ -31,4 +31,4 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
-use crate::Downloader::Type::DownloadPriority::Enum as DownloadPriority;
+use crate::Downloader::Type::DownloadPriority::TypeDownloadPriority as DownloadPriority;

@@ -1,4 +1,4 @@
-impl Struct {
+impl ErrorAirCompat {
 	/// Builds [`VineError::RequestTimeout`] with the real sidecar identifier,
 	/// timeout in milliseconds and method name.
 	pub fn TimeoutWith(
@@ -18,6 +18,6 @@ impl Struct {
 	}
 }
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;
 
-use crate::Vine::Error::AirCompat::Struct;
+use crate::Vine::Error::AirCompat::ErrorAirCompat;

@@ -1,5 +1,5 @@
 impl ConfigValidator for gRPCConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		if config.gRPC.BindAddress.is_empty() {
 			return Err(AirError::Configuration(
 				"gRPC bind address cannot be empty".to_string(),
@@ -7,7 +7,7 @@ impl ConfigValidator for gRPCConfigValidator {
 		}
 
 		// Validate address format
-		if !crate::Configuration::ConfigurationManager::Struct::IsValidAddress(
+		if !crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::IsValidAddress(
 			&config.gRPC.BindAddress,
 		) {
 			return Err(AirError::Configuration(format!(
@@ -74,10 +74,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::gRPCConfigValidator::Struct as gRPCConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::gRPCConfigValidator::gRPCConfigurationValidator as gRPCConfigValidator,
 		},
 	},
 	Result,

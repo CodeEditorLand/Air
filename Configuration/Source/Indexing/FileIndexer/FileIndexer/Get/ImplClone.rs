@@ -1,4 +1,4 @@
-impl Clone for Struct {
+impl Clone for FileIndexerFileIndexer {
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),
@@ -27,7 +27,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::FileIndexer::{Struct as FileIndexer, Struct},
+		FileIndexer::FileIndexer::{FileIndexerFileIndexer as FileIndexer, FileIndexerFileIndexer},
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{
@@ -41,10 +41,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -54,9 +54,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

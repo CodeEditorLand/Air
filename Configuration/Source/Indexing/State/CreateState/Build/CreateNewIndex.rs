@@ -21,6 +21,6 @@ pub fn Fn() -> FileIndex {
 use bbtree::unsync::BBTreeMap;
 
 use super::{
-	super::Contract::FileIndex::Struct as FileIndex,
+	super::Contract::FileIndex::ContractFileIndex as FileIndex,
 	GenerateIndexVersion::Fn as GenerateIndexVersion,
 };

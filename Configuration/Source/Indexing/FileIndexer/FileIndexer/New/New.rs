@@ -1,4 +1,4 @@
-impl Struct {
+impl FileIndexerFileIndexer {
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service
 	/// `Running`.
@@ -9,7 +9,7 @@ impl Struct {
 	/// directory cannot be created, the index cannot be backed up, consistency
 	/// validation fails, or the service status update fails.
 	pub async fn New(
-		AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+		AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 	) -> Result<Self> {
 		let IndexingConfig = AppState.GetConfiguration().await.Indexing.clone();
 
@@ -50,7 +50,7 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"indexing",
-				crate::ApplicationState::ServiceStatus::Enum::Running,
+				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
@@ -76,7 +76,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer,
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{
@@ -90,10 +90,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -103,9 +103,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

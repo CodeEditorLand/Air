@@ -7,7 +7,7 @@ pub fn Fn() -> Option<LogContext> {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Logging::LogContext::LogContext::{Current, Struct as LogContext},
+	Logging::LogContext::LogContext::{Current, LogContextLogContext as LogContext},
 	Result,
 	Utility::GenerateRequestID,
 	dev_log,

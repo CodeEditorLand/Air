@@ -1,4 +1,4 @@
-impl Struct {
+impl LogRotationConfiguration {
 	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
 	/// above 365.
 	///
@@ -34,7 +34,7 @@ use serde::{Deserialize, Serialize};
 use tracing_appender::rolling::Rotation;
 
 use crate::{
-	Logging::LogRotationConfig::LogRotationConfig::Struct,
+	Logging::LogRotationConfig::LogRotationConfig::LogRotationConfiguration,
 	Result,
 	dev_log,
 };

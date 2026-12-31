@@ -9,13 +9,16 @@
 //!   the same struct (mechanism: type).
 //!
 //! ## Limits
+//! - Classification: external wire/API health snapshot payload (serde
+//!   Serialize/Deserialize) — boundary payload preserved verbatim, not a
+//!   Container row.
 //!
 //! - Carries no consistency check: healthy plus stale is not verified against
 //!   `TotalConnection`, and `LastChecked` is not checked for freshness.
 
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ApplicationStateConnectionHealthReport {
 	/// Number of tracked connections.
 	pub TotalConnection:usize,
 

@@ -18,6 +18,6 @@ pub mod Internal;
 ///
 /// Each method builds a canonical [`VineError`] value under Air's prior
 /// variant name.
-pub struct Struct;
+pub struct ErrorAirCompat;
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;

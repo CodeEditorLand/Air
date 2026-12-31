@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceBulkheadExecutor {
 	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
 	/// zeroed counters.
 	pub fn new(name:String, config:BulkheadConfig) -> Self {
@@ -34,9 +34,9 @@ use std::{
 
 use crate::{
 	Resilience::{
-		BulkheadConfig::Struct as BulkheadConfig,
-		BulkheadExecutor::Struct,
-		BulkheadStatistics::Struct as BulkheadStatistics,
+		BulkheadConfig::BulkheadConfiguration as BulkheadConfig,
+		BulkheadExecutor::ResilienceBulkheadExecutor,
+		BulkheadStatistics::ResilienceBulkheadStatistics as BulkheadStatistics,
 	},
 	dev_log,
 };

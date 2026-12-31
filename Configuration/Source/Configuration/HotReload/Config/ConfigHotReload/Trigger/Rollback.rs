@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Re-validate `previous_config`, make it active, record a rollback entry
 	/// with empty changes and broadcast the event. Increments
 	/// `rollback_attempts`.
@@ -26,7 +26,7 @@ impl Struct {
 
 		*self.active_config.write().await = previous.clone();
 		let new_hash =
-			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+			crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(
 				&previous,
 			)?;
 
@@ -105,9 +105,9 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigChangeEvent::Struct as ConfigChangeEvent,
-		ConfigChangeRecord::Struct as ConfigChangeRecord,
-		ConfigHotReload::Struct,
+		ConfigChangeEvent::ConfigurationChangeEvent as ConfigChangeEvent,
+		ConfigChangeRecord::ConfigurationChangeRecord as ConfigChangeRecord,
+		ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

@@ -11,7 +11,7 @@ pub mod LoadFromDiscovery;
 pub mod ImplDefault;
 
 /// Plugin loader for discovering and loading plugins.
-pub struct Struct {
+pub struct PluginLoaderPluginLoader {
 	/// Directories searched by `DiscoverAll`, in order.
 	PluginPaths:Vec<String>,
 }
@@ -24,13 +24,13 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
-		Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
+		Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	},
 	Result,
 	dev_log,

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Set whether a failed reload attempts `Rollback`.
 	pub async fn SetAutoRollback(&self, enabled:bool) {
 		self.auto_rollback_enabled.store(enabled, Ordering::Release);
@@ -38,7 +38,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

@@ -1,6 +1,6 @@
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractFileMetadata {
 	/// File path.
 	pub path:PathBuf,
 

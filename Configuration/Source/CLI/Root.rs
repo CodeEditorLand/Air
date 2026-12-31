@@ -25,10 +25,10 @@
 	version = crate::CLI::Version::Identity,
 	about = "Air: the native background daemon for Land"
 )]
-pub struct Struct {
+pub struct CLIRootRow {
 	/// The verb to run, or none when the binary was started bare.
 	#[command(subcommand)]
-	pub Verb:Option<crate::CLI::Verb::Enum>,
+	pub Verb:Option<crate::CLI::Verb::CLIVerbEnum>,
 }
 
 use clap::Parser;

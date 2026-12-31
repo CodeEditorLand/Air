@@ -29,7 +29,7 @@
 /// Plugin trait: metadata, sandbox configuration, permissions, message
 /// handling, state and capability checks on top of `PluginHooks`.
 #[async_trait]
-pub trait Trait: PluginHooks + Send + Sync {
+pub trait ContractPlugin: PluginHooks + Send + Sync {
 	/// Return the plugin's metadata.
 	fn metadata(&self) -> &PluginMetadata;
 
@@ -80,12 +80,12 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			PluginHooks::Trait as PluginHooks,
-			PluginMetadata::Struct as PluginMetadata,
-			PluginPermission::Enum as PluginPermission,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
+			PluginPermission::ContractPluginPermission as PluginPermission,
 		},
-		Model::PluginMessage::Struct as PluginMessage,
-		Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+		Model::PluginMessage::ModelPluginMessage as PluginMessage,
+		Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	},
 	Result,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	pub fn CompressFile(&self, path:&str) -> crate::Result<()> {
 		let Source = std::fs::File::open(path).map_err(|e| {
@@ -59,8 +59,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderRateLimit {
 	/// Create a bucket with `bytes_per_sec` sustained throughput and
 	/// a burst buffer of `capacity_factor` seconds' worth of tokens.
 	pub fn new(bytes_per_sec:u64, capacity_factor:f64) -> Self {
@@ -31,4 +31,4 @@ use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Clock as _;
 
-use crate::{Downloader::RateLimit::Struct, Result};
+use crate::{Downloader::RateLimit::DownloaderRateLimit, Result};

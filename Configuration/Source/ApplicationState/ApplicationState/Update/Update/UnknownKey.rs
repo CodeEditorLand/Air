@@ -1,4 +1,4 @@
-impl Struct {
+impl ApplicationStateApplicationState {
 	/// Build the error for a key the section does not define.
 	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
 		AirError::Configuration(format!(
@@ -16,18 +16,18 @@ use systemstat::{Platform, System};
 use crate::{
 	AirError,
 	ApplicationState::{
-		ApplicationState::Struct,
-		ConnectionHealthReport::Struct as ConnectionHealthReport,
-		ConnectionInfo::Struct as ConnectionInfo,
-		ConnectionType::Enum as ConnectionType,
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		RequestState::Enum as RequestState,
-		RequestStatus::Struct as RequestStatus,
-		ResourceUsage::Struct as ResourceUsage,
-		ServiceStatus::Enum as ServiceStatus,
+		ApplicationState::ApplicationStateApplicationState,
+		ConnectionHealthReport::ApplicationStateConnectionHealthReport as ConnectionHealthReport,
+		ConnectionInfo::ApplicationStateConnectionInfo as ConnectionInfo,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		PerformanceMetrics::ApplicationStatePerformanceMetrics as PerformanceMetrics,
+		RequestState::ApplicationStateRequestState as RequestState,
+		RequestStatus::ApplicationStateRequestStatus as RequestStatus,
+		ResourceUsage::ApplicationStateResourceUsage as ResourceUsage,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		ConfigurationManager,
 	},
 	Result,

@@ -1,4 +1,4 @@
-impl Struct {
+impl APIVersionAPIVersion {
 	/// Parse from `"major.minor.patch"` or `"major.minor.patch.pre"`.
 	///
 	/// # Errors
@@ -31,4 +31,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Plugins::Runtime::APIVersion::APIVersion::Struct, Result};
+use crate::{Plugins::Runtime::APIVersion::APIVersion::APIVersionAPIVersion, Result};

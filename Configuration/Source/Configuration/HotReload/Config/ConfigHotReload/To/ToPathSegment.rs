@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Convert a serde field name to the dotted configuration-path segment used
 	/// by `GetValue`/`SetConfigValue` (e.g. `gRPC` -> `grpc`, `BindAddress` ->
 	/// `bind_address`).
@@ -66,7 +66,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

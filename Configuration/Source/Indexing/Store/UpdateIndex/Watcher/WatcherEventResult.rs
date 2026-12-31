@@ -1,6 +1,6 @@
 /// Counters from one watcher event.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct WatcherWatcherEventResult {
 	/// Paths whose update call returned `Ok`.
 	pub updated:u32,
 
@@ -15,10 +15,10 @@ use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::Struct as FileIndex,
-		FileMetadata::Struct as FileMetadata,
+		FileIndex::ContractFileIndex as FileIndex,
+		FileMetadata::ContractFileMetadata as FileMetadata,
 	},
 	Result,
 	dev_log,

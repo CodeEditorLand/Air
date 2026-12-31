@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Complete a span, recording `<error>` and marking it `Failed` when
 	/// present, and return its duration in milliseconds.
 	///
@@ -41,5 +41,5 @@ impl Struct {
 use crate::{
 	AirError,
 	Result,
-	Tracing::{SpanStatus::Enum as SpanStatus, TraceGenerator::Struct},
+	Tracing::{SpanStatus::TracingSpanStatus as SpanStatus, TraceGenerator::TracingTraceGenerator},
 };

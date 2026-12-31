@@ -1,4 +1,4 @@
-impl Struct {
+impl MetricsAggregationValidator {
 	/// Log a warning and reset `last_timestamp` when more than
 	/// `validation_window` has elapsed; always returns `Ok(())`.
 	pub(crate) fn validate(&mut self) -> std::result::Result<(), String> {
@@ -22,4 +22,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Metrics::AggregationValidator::Struct, dev_log};
+use crate::{Metrics::AggregationValidator::MetricsAggregationValidator, dev_log};

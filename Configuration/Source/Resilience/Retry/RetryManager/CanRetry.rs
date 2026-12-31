@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryManager {
 	/// Return whether the service budget allows another attempt; inserts a
 	/// budget for an unseen service and returns `false` without recording an
 	/// attempt on that call.
@@ -27,8 +27,8 @@ use tokio::sync::broadcast;
 
 use crate::{
 	Resilience::Retry::{
-		RetryBudget::Struct as RetryBudget,
-		RetryManager::Struct,
+		RetryBudget::RetryRetryBudget as RetryBudget,
+		RetryManager::RetryRetryManager,
 	},
 	dev_log,
 };

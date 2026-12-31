@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// Set the file currently being written so `Rotate` can rename it.
 	pub fn SetCurrentFile(&self, path:&Path) {
 		if let Ok(mut Current) = self.CurrentFile.lock() {
@@ -20,8 +20,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

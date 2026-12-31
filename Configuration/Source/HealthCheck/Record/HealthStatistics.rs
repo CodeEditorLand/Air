@@ -19,7 +19,7 @@ pub mod OverallHealthPercentage;
 
 /// Health statistics.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordHealthStatistics {
 	/// Services registered for monitoring.
 	pub TotalServices:usize,
 

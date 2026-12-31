@@ -6,7 +6,7 @@
 /// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
 /// task's join error.
 pub async fn Fn(path:&Path) -> Result<()> {
-	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, {
+	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, {
 		let path = path.to_path_buf();
 
 		move || {
@@ -38,8 +38,8 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	Result,
 	dev_log,
 };

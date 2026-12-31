@@ -14,12 +14,12 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::Max::{
-			PaginatedSearchResults::Struct as PaginatedSearchResults,
-			SearchResult::Struct as SearchResult,
+			PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
+			SearchResult::MaxSearchResult as SearchResult,
 		},
 	},
 	Result,

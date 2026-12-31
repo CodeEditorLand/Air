@@ -46,12 +46,12 @@ pub mod Save;
 pub mod Cleanup;
 
 /// Authentication service implementation
-pub struct Struct {
+pub struct AuthenticationAuthenticationService {
 	/// Application state
-	pub AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+	pub AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
 	/// Active sessions
-	pub Sessions:Arc<BBTreeMap<String, AuthSession::Struct>>,
+	pub Sessions:Arc<BBTreeMap<String, AuthSession::AuthenticationAuthSession>>,
 
 	/// Credentials storage
 	pub Credentials:Arc<Mutex<CredentialsStore>>,
@@ -78,8 +78,8 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

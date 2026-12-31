@@ -1,4 +1,4 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Verify the package's platform code signature for the host package
 	/// format through `Common::Domain::PlatformSignature::Verify::Fn`:
 	/// Windows Authenticode, macOS Gatekeeper/package assessment, and on
@@ -30,11 +30,11 @@ impl Struct {
 
 use std::path::Path;
 
-use Common::Domain::PlatformSignature::Kind::Enum as PlatformKind;
+use Common::Domain::PlatformSignature::Kind::PlatformSignatureKindEnum as PlatformKind;
 
 use crate::{
 	AirError,
 	Result,
 	Updates::Contract::PackageFormat::PackageFormat,
-	Updates::Manager::UpdateManager::Struct,
+	Updates::Manager::UpdateManager::ManagerUpdateManager,
 };

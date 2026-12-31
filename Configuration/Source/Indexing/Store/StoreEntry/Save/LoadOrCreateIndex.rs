@@ -45,7 +45,7 @@ use std::path::{Path, PathBuf};
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Store::StoreEntry::Save::{
 			BackupCorruptedIndex::Fn as BackupCorruptedIndex,
 			CreateNewIndex::Fn as CreateNewIndex,

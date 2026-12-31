@@ -24,7 +24,7 @@ pub mod Validate;
 
 /// Inter-plugin message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ModelPluginMessage {
 	/// Message id; generated as a UUID v4 by `new`.
 	pub id:String,
 

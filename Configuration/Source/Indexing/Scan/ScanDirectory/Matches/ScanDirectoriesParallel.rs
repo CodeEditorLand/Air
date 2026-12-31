@@ -47,7 +47,7 @@ pub async fn Fn(
 
 		let exclude_patterns_clone = exclude_patterns.clone();
 
-		scan_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+		scan_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 			let _permit = permit;
 
 			ScanDirectory(
@@ -116,13 +116,13 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Scan::ScanDirectory::Scan::{
 			ScanDirectory::Fn as ScanDirectory,
-			ScanDirectoryResult::Struct as ScanDirectoryResult,
+			ScanDirectoryResult::ScanScanDirectoryResult as ScanDirectoryResult,
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	},
 	Result,
 	dev_log,

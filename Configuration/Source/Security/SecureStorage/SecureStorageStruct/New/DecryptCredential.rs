@@ -1,4 +1,4 @@
-impl Struct {
+impl SecureStorageSecureStorageStruct {
 	/// Decode base64 `cipher_text` and XOR it with the repeating subkey, nonce
 	/// and salt bytes.
 	pub fn DecryptCredential(
@@ -59,15 +59,15 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
 		SecureStorage::{
-			SecureStorageStruct::Struct,
+			SecureStorageStruct::SecureStorageSecureStorageStruct,
 			StandardDecode::Fn as StandardDecode,
 		},
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

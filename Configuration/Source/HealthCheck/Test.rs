@@ -166,18 +166,18 @@ mod Test {
 
 	use crate::{
 		ApplicationState::{
-			ApplicationState::Struct as ApplicationState,
-			ConnectionInfo::Struct as ConnectionInfo,
-			ConnectionType::Enum as ConnectionType,
-			ServiceStatus::Enum as ServiceStatus,
+			ApplicationState::ApplicationStateApplicationState as ApplicationState,
+			ConnectionInfo::ApplicationStateConnectionInfo as ConnectionInfo,
+			ConnectionType::ApplicationStateConnectionType as ConnectionType,
+			ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 		},
-		Configuration::AirConfiguration::Struct as AirConfig,
+		Configuration::AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		HealthCheck::{
 			Contract::{
-				HealthCheckLevel::Enum as HealthCheckLevel,
-				HealthStatus::Enum as HealthStatus,
+				HealthCheckLevel::ContractHealthCheckLevel as HealthCheckLevel,
+				HealthStatus::ContractHealthStatus as HealthStatus,
 			},
-			Manager::HealthCheckManager::Struct as HealthCheckManager,
+			Manager::HealthCheckManager::ManagerHealthCheckManager as HealthCheckManager,
 		},
 	};
 }

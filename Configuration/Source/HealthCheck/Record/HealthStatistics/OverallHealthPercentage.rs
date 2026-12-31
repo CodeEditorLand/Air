@@ -1,4 +1,4 @@
-impl Struct {
+impl RecordHealthStatistics {
 	/// Healthy services as a percentage of all services; `0.0` when none are
 	/// registered.
 	pub fn OverallHealthPercentage(&self) -> f64 {
@@ -12,4 +12,4 @@ impl Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Record::HealthStatistics::Struct;
+use crate::HealthCheck::Record::HealthStatistics::RecordHealthStatistics;

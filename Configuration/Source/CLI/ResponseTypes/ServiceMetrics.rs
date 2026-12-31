@@ -14,7 +14,7 @@
 
 /// Per-service request counts and latency measurements.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesServiceMetrics {
 	/// Service name.
 	pub name:String,
 

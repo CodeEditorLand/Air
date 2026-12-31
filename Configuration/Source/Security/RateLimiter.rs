@@ -42,8 +42,8 @@ use std::{sync::Arc, time::Duration};
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
-		TokenBucket::Struct as TokenBucket,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

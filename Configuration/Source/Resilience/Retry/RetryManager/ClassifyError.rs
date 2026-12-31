@@ -1,4 +1,4 @@
-impl Struct {
+impl RetryRetryManager {
 	/// Return the first `ErrorClassification` entry whose key (with `_` as a
 	/// space) is a case-insensitive substring of `ErrorMessage`, or `Unknown`
 	/// when none matches.
@@ -24,6 +24,6 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
 use crate::{
-	Resilience::Retry::{ErrorClass::Enum as ErrorClass, RetryManager::Struct},
+	Resilience::Retry::{ErrorClass::RetryErrorClass as ErrorClass, RetryManager::RetryRetryManager},
 	dev_log,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Return the change history, newest first, limited to `limit` entries
 	/// when given.
 	pub async fn GetChangeHistory(
@@ -44,8 +44,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigChangeRecord::Struct as ConfigChangeRecord,
-		ConfigHotReload::Struct,
+		ConfigChangeRecord::ConfigurationChangeRecord as ConfigChangeRecord,
+		ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

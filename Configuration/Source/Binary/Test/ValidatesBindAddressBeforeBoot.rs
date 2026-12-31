@@ -35,7 +35,7 @@ fn validates_bind_address_before_boot() {
 	);
 }
 
-use LibraryAir::Configuration::AirConfiguration::Struct as AirConfig;
+use LibraryAir::Configuration::AirConfiguration::ConfigurationAirConfiguration as AirConfig;
 
 use crate::{
 	Support::Daemon::ValidateConfiguration::Fn as ValidateConfiguration,

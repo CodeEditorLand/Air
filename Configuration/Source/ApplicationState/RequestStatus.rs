@@ -8,13 +8,16 @@
 //!   so no percentage has to be invented (mechanism: type).
 //!
 //! ## Limits
+//! - Classification: internal runtime status row; `RequestStatusKind` binds the
+//!   body and `RequestStatusRow = Common::Notice::Container<RequestStatusKind>`
+//!   is the canonical Container row (NoticeID RequestID).
 //!
 //! - Does not validate the progress range or state transitions; bounds checking
 //!   is done by the state owner when updating.
 
-/// Status record for a tracked request.
+/// Body of the status record for a tracked request Container row.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct ApplicationStateRequestStatus {
 	/// Identifier of the request.
 	pub RequestID:String,
 
@@ -31,4 +34,10 @@ pub struct Struct {
 	pub Progress:Option<f32>,
 }
 
-use crate::ApplicationState::RequestState::Enum as RequestState;
+/// Kind subject for one tracked request status row.
+Common::Notice::Define_Notice_Kind!(RequestStatusKind, "AirRequestStatus", ApplicationStateRequestStatus, Columns = ["RequestID", "Service", "StartedAt", "Status", "Progress"]);
+
+/// Canonical Container row for one tracked request status.
+pub type RequestStatusRow = Common::Notice::Container<RequestStatusKind>;
+
+use crate::ApplicationState::RequestState::ApplicationStateRequestState as RequestState;

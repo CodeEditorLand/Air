@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Add multiple attributes to a span after sanitizing them.
 	///
 	/// # Errors
@@ -28,6 +28,6 @@ impl Struct {
 }
 
 
-use crate::{AirError, Result, Tracing::TraceGenerator::Struct};
+use crate::{AirError, Result, Tracing::TraceGenerator::TracingTraceGenerator};
 
 use bbtree::unsync::BBTreeMap;

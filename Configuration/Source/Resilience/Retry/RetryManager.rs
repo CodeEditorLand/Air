@@ -24,7 +24,7 @@ pub mod ValidatePolicy;
 
 /// Applies `RetryPolicy`: computes delays, tracks budgets per service,
 /// classifies errors, and publishes `RetryEvent`s.
-pub struct Struct {
+pub struct RetryRetryManager {
 	/// Policy used for delays, classification and budgets.
 	Policy:RetryPolicy,
 
@@ -38,7 +38,7 @@ pub struct Struct {
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for RetryRetryManager {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
@@ -56,9 +56,9 @@ use tokio::sync::broadcast;
 
 use crate::{
 	Resilience::Retry::{
-		RetryBudget::Struct as RetryBudget,
-		RetryEvent::Struct as RetryEvent,
-		RetryPolicy::Struct as RetryPolicy,
+		RetryBudget::RetryRetryBudget as RetryBudget,
+		RetryEvent::RetryRetryEvent as RetryEvent,
+		RetryPolicy::RetryRetryPolicy as RetryPolicy,
 	},
 	dev_log,
 };

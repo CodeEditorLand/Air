@@ -29,6 +29,12 @@
 //!
 //! ## Limits
 //!
+//! - Classification: operational runtime state owner (holds `Arc`/`RwLock`/
+//!   `Mutex`/`BBTreeMap` and background handles) — a mechanism around Container
+//!   rows, not a Container row; `ActiveRequest` values are `RequestStatusRow`
+//!   Container rows and the snapshot payloads (`ResourceUsage`,
+//!   `PerformanceMetrics`, `ConnectionInfo`, `ConnectionHealthReport`) are
+//!   boundary values preserved verbatim.
 //! - No cross-map transaction: a reader scanning one map sees a consistent map,
 //!   not a snapshot across maps.
 //! - `GetNextMountainConnection` returns the first active Mountain entry, not a
@@ -75,7 +81,7 @@ pub mod Update;
 
 /// Application state structure
 #[derive(Debug)]
-pub struct Struct {
+pub struct ApplicationStateApplicationState {
 	/// Live configuration; `UpdateConfiguration` replaces the stored value.
 	pub Configuration:Arc<RwLock<AirConfig>>,
 
@@ -102,7 +108,7 @@ pub struct Struct {
 	pub ServiceStatus:Arc<BBTreeMap<String, ServiceStatus>>,
 
 	/// Active request tracking
-	pub ActiveRequest:Arc<BBTreeMap<String, RequestStatus>>,
+	pub ActiveRequest:Arc<BBTreeMap<String, RequestStatusRow>>,
 
 	/// Performance metrics
 	pub Metrics:Arc<RwLock<PerformanceMetrics>>,
@@ -130,17 +136,17 @@ use systemstat::{Platform, System};
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionHealthReport::Struct as ConnectionHealthReport,
-		ConnectionInfo::Struct as ConnectionInfo,
-		ConnectionType::Enum as ConnectionType,
-		PerformanceMetrics::Struct as PerformanceMetrics,
-		RequestState::Enum as RequestState,
-		RequestStatus::Struct as RequestStatus,
-		ResourceUsage::Struct as ResourceUsage,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionHealthReport::ApplicationStateConnectionHealthReport as ConnectionHealthReport,
+		ConnectionInfo::ApplicationStateConnectionInfo as ConnectionInfo,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		PerformanceMetrics::ApplicationStatePerformanceMetrics as PerformanceMetrics,
+		RequestState::ApplicationStateRequestState as RequestState,
+		RequestStatus::RequestStatusRow as RequestStatusRow,
+		ResourceUsage::ApplicationStateResourceUsage as ResourceUsage,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		ConfigurationManager,
 	},
 	Result,

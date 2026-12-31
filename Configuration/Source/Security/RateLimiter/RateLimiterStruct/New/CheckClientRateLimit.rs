@@ -1,4 +1,4 @@
-impl Struct {
+impl RateLimiterRateLimiterStruct {
 	/// Consume one token from the client bucket and return whether it was
 	/// available; inserts a full bucket when the client is unseen, then
 	/// consumes one token from it.
@@ -47,9 +47,9 @@ use std::{sync::Arc, time::Duration};
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
-		RateLimiter::RateLimiterStruct::Struct,
-		TokenBucket::Struct as TokenBucket,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
+		RateLimiter::RateLimiterStruct::RateLimiterRateLimiterStruct,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Return the debounce delay currently applied by the reload processor.
 	pub async fn GetDebounceDelay(&self) -> Duration {
 		*self.debounce_delay.read().await
@@ -32,7 +32,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerAirVinegRPCService {
 	/// Checks a client protocol version against `crate::ProtocolVersion`; a
 	/// newer version returns `Status::failed_precondition`, an older version
 	/// only logs a warning.
@@ -42,20 +42,20 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::{
 		Generated::{
@@ -97,7 +97,7 @@ use crate::{
 				air_service_server::AirService,
 			},
 		},
-		Server::AirVinegRPCService::Struct,
+		Server::AirVinegRPCService::ServerAirVinegRPCService,
 	},
 	dev_log,
 };

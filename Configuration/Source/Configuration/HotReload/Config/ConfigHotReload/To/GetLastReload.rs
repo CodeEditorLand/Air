@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Return when the last successful reload completed, if any.
 	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {
 		*self.last_reload.read().await
@@ -32,7 +32,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

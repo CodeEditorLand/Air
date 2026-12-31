@@ -30,10 +30,10 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Scan::ScanDirectory::Matches::MatchesPattern::Fn as MatchesPattern,
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	},
 	Result,
 	dev_log,

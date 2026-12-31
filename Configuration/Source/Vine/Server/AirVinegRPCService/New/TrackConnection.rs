@@ -1,4 +1,4 @@
-impl Struct {
+impl ServerAirVinegRPCService {
 	/// Reads connection metadata from the request headers, updates
 	/// `ActiveConnections` and registers the connection with `AppState`.
 	///
@@ -42,7 +42,7 @@ impl Struct {
 				ClientID:ClientID.clone(),
 				ClientVersion:ClientVersion.clone(),
 				ConnectionType:
-					crate::ApplicationState::ConnectionType::Enum::MountainMain,
+					crate::ApplicationState::ConnectionType::ApplicationStateConnectionType::MountainMain,
 				LastRequestTime:crate::Utility::CurrentTimestamp(),
 				ProtocolVersion,
 				RequestCount:0,
@@ -66,7 +66,7 @@ impl Struct {
 
 				ProtocolVersion,
 
-				crate::ApplicationState::ConnectionType::Enum::MountainMain,
+				crate::ApplicationState::ConnectionType::ApplicationStateConnectionType::MountainMain,
 			)
 			.await
 			|> Internal_Status)?;
@@ -84,20 +84,20 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::{
 		Generated::{
@@ -140,8 +140,8 @@ use crate::{
 			},
 		},
 		Server::{
-			AirVinegRPCService::Struct,
-			ConnectionMetadata::Struct as ConnectionMetadata,
+			AirVinegRPCService::ServerAirVinegRPCService,
+			ConnectionMetadata::ServerConnectionMetadata as ConnectionMetadata,
 		},
 	},
 	dev_log,

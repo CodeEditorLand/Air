@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginManager {
 	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
 	/// and return their plugin ids.
 	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
@@ -26,26 +26,26 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
-			PluginPermission::Enum as PluginPermission,
+			Plugin::ContractPlugin as Plugin,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
+			PluginPermission::ContractPluginPermission as PluginPermission,
 		},
 		Model::{
-			PluginInfo::Struct as PluginInfo,
-			PluginMessage::Struct as PluginMessage,
-			PluginRegistry::Struct as PluginRegistry,
-			PluginState::Enum as PluginState,
-			PluginValidationResult::Enum as PluginValidationResult,
+			PluginInfo::ModelPluginInfo as PluginInfo,
+			PluginMessage::ModelPluginMessage as PluginMessage,
+			PluginRegistry::ModelPluginRegistry as PluginRegistry,
+			PluginState::ModelPluginState as PluginState,
+			PluginValidationResult::ModelPluginValidationResult as PluginValidationResult,
 		},
 		Runtime::{
 			APIVersion::{
-				APIVersion::Struct as APIVersion,
-				APIVersionManager::Struct as APIVersionManager,
+				APIVersion::APIVersionAPIVersion as APIVersion,
+				APIVersionManager::APIVersionAPIVersionManager as APIVersionManager,
 			},
-			PluginLoader::PluginLoader::Struct as PluginLoader,
-			PluginManager::Struct,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::PluginLoader::PluginLoaderPluginLoader as PluginLoader,
+			PluginManager::RuntimePluginManager,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

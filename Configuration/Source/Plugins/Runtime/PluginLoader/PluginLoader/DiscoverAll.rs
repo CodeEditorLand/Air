@@ -1,4 +1,4 @@
-impl Struct {
+impl PluginLoaderPluginLoader {
 	/// Call `DiscoverInPath` for each configured path and collect the
 	/// results; a failing path is logged and skipped.
 	///
@@ -36,15 +36,15 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::PluginLoader::Struct,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::PluginLoader::PluginLoaderPluginLoader,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

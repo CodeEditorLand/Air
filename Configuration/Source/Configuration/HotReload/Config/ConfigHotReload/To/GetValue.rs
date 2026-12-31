@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Read the nested value at dotted `path` from the active configuration.
 	/// Each path segment is matched against serde field names through
 	/// `ToPathSegment`, so `grpc.bind_address` finds `gRPC.BindAddress`.
@@ -64,7 +64,7 @@ use chrono::{DateTime, Utc};
 
 use crate::{
 	AirError,
-	Configuration::HotReload::Config::ConfigHotReload::Struct,
+	Configuration::HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	Result,
 	dev_log,
 };

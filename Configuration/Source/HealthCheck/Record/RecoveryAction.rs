@@ -15,7 +15,7 @@
 
 /// Recovery action configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordRecoveryAction {
 	/// Action name, used as the map key.
 	pub Name:String,
 
@@ -38,6 +38,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::HealthCheck::Contract::{
-	RecoveryActionType::Enum as RecoveryActionType,
-	RecoveryTrigger::Enum as RecoveryTrigger,
+	RecoveryActionType::ContractRecoveryActionType as RecoveryActionType,
+	RecoveryTrigger::ContractRecoveryTrigger as RecoveryTrigger,
 };

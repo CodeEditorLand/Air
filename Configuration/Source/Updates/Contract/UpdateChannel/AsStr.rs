@@ -1,4 +1,4 @@
-impl Enum {
+impl ContractUpdateChannel {
 	/// Lowercase channel name used in configuration and telemetry.
 	pub fn AsStr(&self) -> &'static str {
 		match self {
@@ -13,4 +13,4 @@ impl Enum {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Updates::Contract::UpdateChannel::{Enum, Enum as UpdateChannel};
+use crate::Updates::Contract::UpdateChannel::{ContractUpdateChannel, ContractUpdateChannel as UpdateChannel};

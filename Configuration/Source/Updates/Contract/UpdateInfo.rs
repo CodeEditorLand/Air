@@ -11,10 +11,12 @@
 //!
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   verification and installation.
+//! - Classification: external wire DTO (serde JSON shape of the update server
+//!   contract) — boundary payload preserved verbatim, not a Container row.
 
 /// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractUpdateInfoRow {
 	/// Semantic version (e.g., "1.2.3").
 	pub version:String,
 
@@ -64,6 +66,6 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Updates::Contract::PlatformMetadata::Struct as PlatformMetadata;
+use crate::Updates::Contract::PlatformMetadata::ContractPlatformMetadata as PlatformMetadata;
 
 use bbtree::unsync::BBTreeMap;

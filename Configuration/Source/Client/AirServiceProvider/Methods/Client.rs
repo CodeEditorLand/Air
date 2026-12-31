@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirServiceProvider {
 	/// Shared reference to the underlying client.
 	pub fn Client(&self) -> &Arc<AirClient> { &self.client }
 }
@@ -10,9 +10,9 @@ use crate::{
 	Client::{
 		AirClient::{
 			DefaultAirServerAddress::Const as DefaultAirServerAddress,
-			Struct as AirClient,
+			ClientAirClient as AirClient,
 		},
-		AirServiceProvider::Struct,
+		AirServiceProvider::ClientAirServiceProvider,
 	},
 	dev_log,
 };

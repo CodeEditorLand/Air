@@ -1,4 +1,4 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Fetch update information from the configured update server.
 	///
 	/// Queries the server with platform, architecture, version and channel,
@@ -11,7 +11,7 @@ impl Struct {
 		let Channel = Self::ResolveUpdateChannel(&config.Channel);
 
 		// Setup resilience patterns
-		let retry_policy = crate::Resilience::Retry::RetryPolicy::Struct {
+		let retry_policy = crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
 			BackoffMultiplier:2.0,
 
 			BudgetPerMinute:50,
@@ -28,13 +28,13 @@ impl Struct {
 		};
 
 		let _retry_manager =
-			crate::Resilience::Retry::RetryManager::Struct::new(
+			crate::Resilience::Retry::RetryManager::RetryRetryManager::new(
 				retry_policy.clone(),
 			);
 
-		let circuit_breaker = crate::Resilience::CircuitBreaker::Struct::new(
+		let circuit_breaker = crate::Resilience::CircuitBreaker::ResilienceCircuitBreaker::new(
 			"updates".to_string(),
-			crate::Resilience::CircuitBreakerConfig::Struct::default(),
+			crate::Resilience::CircuitBreakerConfig::CircuitBreakerConfiguration::default(),
 		);
 
 		let current_version = Common::Generated::BuildInfo::Version;
@@ -44,7 +44,7 @@ impl Struct {
 		loop {
 			// Check circuit breaker state before attempting request
 			if circuit_breaker.GetState().await
-				== crate::Resilience::CircuitState::Enum::Open
+				== crate::Resilience::CircuitState::ResilienceCircuitState::Open
 			{
 				if !circuit_breaker.AttemptRecovery().await {
 					dev_log!(
@@ -253,20 +253,20 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::{Struct, Struct as UpdateManager},
+		Manager::UpdateManager::{ManagerUpdateManager, ManagerUpdateManager as UpdateManager},
 	},
 	dev_log,
 };

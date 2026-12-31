@@ -35,20 +35,20 @@ pub mod DebugCommand;
 /// # Errors
 ///
 /// Returns a message when a `Config` operation is missing a required flag.
-pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
+pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 	match Verb {
-		None => Ok(Outcome::Enum::Daemon { Config:None, Bind:None }),
+		None => Ok(Outcome::RunOutcomeEnum::Daemon { Config:None, Bind:None }),
 
-		Some(Enum::Start { Config, Bind }) => {
-			Ok(Outcome::Enum::Daemon {
+		Some(CLIVerbEnum::Start { Config, Bind }) => {
+			Ok(Outcome::RunOutcomeEnum::Daemon {
 				Config:Config.map(|Each| Each.display().to_string()),
 
 				Bind,
 			})
 		},
 
-		Some(Enum::Status { Service, Verbose, JSON }) => {
-			Ok(Outcome::Enum::Command(Command::Status {
+		Some(CLIVerbEnum::Status { Service, Verbose, JSON }) => {
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Status {
 				service:Service,
 
 				verbose:Verbose,
@@ -57,29 +57,29 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			}))
 		},
 
-		Some(Enum::Restart { Service, Force }) => {
-			Ok(Outcome::Enum::Command(Command::Restart {
+		Some(CLIVerbEnum::Restart { Service, Force }) => {
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Restart {
 				service:Service,
 
 				force:Force,
 			}))
 		},
 
-		Some(Enum::Config { Operation, Key, Value, Validate, JSON, Path }) => {
+		Some(CLIVerbEnum::Config { Operation, Key, Value, Validate, JSON, Path }) => {
 			ConfigCommand::Fn(Operation, Key, Value, Validate, JSON, Path)
-				.map(|Each| Outcome::Enum::Command(Command::Config(Each)))
+				.map(|Each| Outcome::RunOutcomeEnum::Command(Command::Config(Each)))
 		},
 
-		Some(Enum::Metrics { JSON, Service }) => {
-			Ok(Outcome::Enum::Command(Command::Metrics {
+		Some(CLIVerbEnum::Metrics { JSON, Service }) => {
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Metrics {
 				json:JSON,
 
 				service:Service,
 			}))
 		},
 
-		Some(Enum::Logs { Service, Tail, Filter, Follow }) => {
-			Ok(Outcome::Enum::Command(Command::Logs {
+		Some(CLIVerbEnum::Logs { Service, Tail, Filter, Follow }) => {
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Logs {
 				service:Service,
 
 				tail:Tail,
@@ -90,7 +90,7 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			}))
 		},
 
-		Some(Enum::Debug {
+		Some(CLIVerbEnum::Debug {
 			Operation,
 			Service,
 			JSON,
@@ -98,11 +98,11 @@ pub fn Fn(Verb:Option<Enum>) -> Result<Outcome::Enum, String> {
 			Verbose,
 			Level,
 		}) => {
-			Ok(Outcome::Enum::Command(Command::Debug(DebugCommand::Fn(
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Debug(DebugCommand::Fn(
 				Operation, Service, JSON, Format, Verbose, Level,
 			))))
 		},
 	}
 }
 
-use crate::CLI::{CommandTypes::Command::Enum as Command, Verb::Enum};
+use crate::CLI::{CommandTypes::Command::CommandTypesCommandEnum as Command, Verb::CLIVerbEnum};

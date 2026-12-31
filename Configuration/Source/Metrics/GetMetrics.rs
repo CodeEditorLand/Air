@@ -23,4 +23,4 @@ pub fn Fn() -> &'static MetricsCollector {
 	Instance::Const.get_or_init(|| MetricsCollector::default())
 }
 
-use crate::Metrics::MetricsCollector::Struct as MetricsCollector;
+use crate::Metrics::MetricsCollector::MetricsMetricsCollector as MetricsCollector;

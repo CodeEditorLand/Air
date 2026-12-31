@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for LoggingSensitiveDataFilter {
 	fn default() -> Self {
 		let Patterns = [
 			r"(?i)password[=[:space:]]+\S+",
@@ -24,8 +24,8 @@ use std::sync::Arc;
 
 use crate::{
 	Logging::{
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter,
 	},
 	Result,
 	dev_log,

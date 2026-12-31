@@ -5,9 +5,9 @@ pub mod Download;
 /// The concrete `AirService` implementation holding shared service handles and
 /// active connection metadata.
 #[derive(Clone)]
-pub struct Struct {
+pub struct ServerAirVinegRPCService {
 	/// Shared application state.
-	AppState:Arc<crate::ApplicationState::ApplicationState::Struct>,
+	AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
 	/// Authentication service used by `authenticate`.
 	AuthService:Arc<AuthenticationService>,
@@ -35,20 +35,20 @@ use async_trait::async_trait;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ConnectionType::Enum as ConnectionType,
-		ServiceStatus::Enum as ServiceStatus,
+		ConnectionType::ApplicationStateConnectionType as ConnectionType,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
-	Authentication::AuthenticationService::Struct as AuthenticationService,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct as FileIndexer,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
-			SearchMode::Enum as SearchMode,
-			SearchQuery::Struct as SearchQuery,
+			SearchMode::MaxSearchMode as SearchMode,
+			SearchQuery::MaxSearchQuery as SearchQuery,
 		},
 	},
 	Result,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Utility::CurrentTimestamp,
 	Vine::{
 		Generated::{
@@ -90,7 +90,7 @@ use crate::{
 				air_service_server::AirService,
 			},
 		},
-		Server::ConnectionMetadata::Struct as ConnectionMetadata,
+		Server::ConnectionMetadata::ServerConnectionMetadata as ConnectionMetadata,
 	},
 	dev_log,
 };

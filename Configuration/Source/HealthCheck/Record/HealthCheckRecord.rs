@@ -15,7 +15,7 @@
 
 /// Health check record for history tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordHealthCheckRecord {
 	/// Check time in milliseconds since the UNIX epoch.
 	pub Timestamp:u64,
 
@@ -34,4 +34,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::HealthCheck::Contract::HealthStatus::Enum as HealthStatus;
+use crate::HealthCheck::Contract::HealthStatus::ContractHealthStatus as HealthStatus;

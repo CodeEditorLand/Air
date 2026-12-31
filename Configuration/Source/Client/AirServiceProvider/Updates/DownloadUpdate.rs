@@ -29,7 +29,7 @@ impl AirServiceProvider {
 		destination_path:String,
 
 		checksum:String,
-	) -> Result<FileInfo::Struct, AirError> {
+	) -> Result<FileInfo::DTOFileInfo, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -55,7 +55,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::FileInfo,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

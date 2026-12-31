@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Panic-safe `RemainingTimeout()`. Falls back to 30 s on invalid/panic.
 	pub fn EffectiveTimeout(&self) -> Duration {
 		std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -25,4 +25,4 @@ impl Struct {
 
 use std::time::{Duration, Instant};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

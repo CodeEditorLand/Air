@@ -53,7 +53,7 @@ pub mod Get;
 /// MetricsCollector for collecting and exporting Prometheus metrics with
 /// thread safety.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct MetricsMetricsCollector {
 	/// Total requests recorded.
 	pub(crate) requests_total:Arc<AtomicU64>,
 
@@ -136,7 +136,7 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

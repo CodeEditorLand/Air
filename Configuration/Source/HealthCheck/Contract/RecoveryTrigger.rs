@@ -18,7 +18,7 @@
 
 /// Recovery trigger conditions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum Enum {
+pub enum ContractRecoveryTrigger {
 	/// Trigger after N consecutive failures.
 	ConsecutiveFailures(u32),
 

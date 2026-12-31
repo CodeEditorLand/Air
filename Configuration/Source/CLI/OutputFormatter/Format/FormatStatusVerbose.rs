@@ -1,6 +1,6 @@
-impl Struct {
+impl CLIOutputFormatter {
 	pub(super) fn FormatStatusVerbose(response:&StatusResponse) -> String {
-		let mut output = Hosted::Text::Builder::Struct::New();
+		let mut output = Hosted::Text::Builder::TextBuilderRow::New();
 
 		output.Line("╔════════════════════════════════════════╗");
 
@@ -66,10 +66,10 @@ impl Struct {
 }
 
 use crate::CLI::{
-	OutputFormatter::Struct,
+	OutputFormatter::CLIOutputFormatter,
 	ResponseTypes::{
-		MetricsResponse::Struct as MetricsResponse,
-		ServiceHealth::Enum as ServiceHealth,
-		StatusResponse::Struct as StatusResponse,
+		MetricsResponse::ResponseTypesMetricsResponse as MetricsResponse,
+		ServiceHealth::ResponseTypesServiceHealth as ServiceHealth,
+		StatusResponse::ResponseTypesStatusResponse as StatusResponse,
 	},
 };

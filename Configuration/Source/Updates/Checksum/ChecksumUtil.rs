@@ -114,6 +114,6 @@ mod tests {
 		SHA512Hex::Fn as SHA512Hex,
 		Verify::Fn as verify,
 		VerifyDetailed::Fn as verify_detailed,
-		VerifyOutcome::Enum as VerifyOutcome,
+		VerifyOutcome::ChecksumUtilVerifyOutcome as VerifyOutcome,
 	};
 }

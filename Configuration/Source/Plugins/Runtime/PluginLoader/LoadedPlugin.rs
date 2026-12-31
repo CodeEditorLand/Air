@@ -11,7 +11,7 @@ pub mod ImplPlugin;
 /// Plugin loaded from its manifest: manifest metadata, effective sandbox
 /// configuration, resolved entry point, the running child process and the
 /// live OS sandbox guard attached to it.
-pub struct Struct {
+pub struct PluginLoaderLoadedPlugin {
 	pub metadata:PluginMetadata,
 
 	/// Effective sandbox configuration: the manifest's `sandbox` section, or
@@ -54,16 +54,16 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::MainKind::Enum as Main_Kind,
+			PluginLoader::MainKind::PluginLoaderMainKind as Main_Kind,
 			PluginSandbox::Guard,
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

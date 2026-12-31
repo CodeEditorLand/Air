@@ -34,6 +34,6 @@ pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
 }
 
 use crate::Indexing::State::CreateState::Contract::{
-	FileIndex::Struct as FileIndex,
-	SymbolInfo::Struct as SymbolInfo,
+	FileIndex::ContractFileIndex as FileIndex,
+	SymbolInfo::ContractSymbolInfo as SymbolInfo,
 };

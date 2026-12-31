@@ -6,11 +6,11 @@
 /// Returns `AirError::FileSystem` when metadata cannot be read, or the
 /// blocking task's join error.
 pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
-	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, {
+	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, {
 		let file_path = file_path.to_path_buf();
 
 		move || {
-			let Port = Hosted::File::Port::Local::Struct::New();
+			let Port = Hosted::File::Port::Local::PortLocal::New();
 
 			let Metadata = Port.Stat(&file_path).map_err(|e| {
 				AirError::FileSystem(format!(
@@ -27,6 +27,6 @@ pub async fn Fn(file_path:&PathBuf) -> Result<u64> {
 
 use std::path::PathBuf;
 
-use Hosted::File::Port::{Local, Provider, Provider::Trait as _};
+use Hosted::File::Port::{Local, Provider, Provider::PortProvider as _};
 
 use crate::{AirError, Result};

@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Create a hot-reload manager for `config_path` with `initial_config`
 	/// active, the default validator chain registered, auto-rollback on,
 	/// `max_retries` 3 and a 1 s retry delay.
@@ -61,7 +61,7 @@ impl Struct {
 
 		// Initialize last config hash
 		let hash =
-			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+			crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(
 				&initial_config,
 			)?;
 
@@ -102,10 +102,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		HotReload::Config::{
-			ConfigHotReload::Struct,
-			ReloadStats::Struct as ReloadStats,
+			ConfigHotReload::ConfigurationHotReload,
+			ReloadStats::ConfigurationReloadStats as ReloadStats,
 		},
 	},
 	Result,

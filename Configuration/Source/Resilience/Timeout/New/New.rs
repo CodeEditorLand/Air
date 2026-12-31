@@ -1,4 +1,4 @@
-impl Struct {
+impl ResilienceTimeout {
 	/// Create with an operation-scoped timeout and no global deadline.
 	pub fn new(operation_timeout:Duration) -> Self {
 		Self::With_Clock(
@@ -19,4 +19,4 @@ impl Struct {
 
 use std::{sync::Arc, time::Duration};
 
-use crate::{Resilience::Timeout::Struct, dev_log};
+use crate::{Resilience::Timeout::ResilienceTimeout, dev_log};

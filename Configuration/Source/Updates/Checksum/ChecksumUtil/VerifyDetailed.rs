@@ -39,5 +39,5 @@ use crate::Updates::Checksum::ChecksumUtil::{
 	MD5Hex::Fn as MD5Hex,
 	SHA256Hex::Fn as SHA256Hex,
 	SHA512Hex::Fn as SHA512Hex,
-	VerifyOutcome::Enum as VerifyOutcome,
+	VerifyOutcome::ChecksumUtilVerifyOutcome as VerifyOutcome,
 };

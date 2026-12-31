@@ -9,7 +9,7 @@ pub mod RegisterCompatible;
 pub mod ImplDefault;
 
 /// Tracks the current host API version and a set of compatible peer versions.
-pub struct Struct {
+pub struct APIVersionAPIVersionManager {
 	/// Host version used for compatibility checks.
 	CurrentVersion:APIVersion,
 
@@ -20,6 +20,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Plugins::Runtime::APIVersion::APIVersion::Struct as APIVersion,
+	Plugins::Runtime::APIVersion::APIVersion::APIVersionAPIVersion as APIVersion,
 	Result,
 };

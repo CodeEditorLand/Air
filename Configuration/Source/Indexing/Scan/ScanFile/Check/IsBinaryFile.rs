@@ -12,5 +12,5 @@ pub fn Fn(metadata:&FileMetadata) -> bool {
 
 use crate::Indexing::{
 	Scan::ScanFile::Check::IsTextFile::Fn as IsTextFile,
-	State::CreateState::Contract::FileMetadata::Struct as FileMetadata,
+	State::CreateState::Contract::FileMetadata::ContractFileMetadata as FileMetadata,
 };

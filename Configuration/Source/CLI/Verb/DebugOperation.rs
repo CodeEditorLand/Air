@@ -19,7 +19,7 @@
 
 /// One `Debug` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
-pub enum Enum {
+pub enum VerbDebugOperation {
 	/// Dump daemon or service state
 	#[value(name = "DumpState")]
 	DumpState,

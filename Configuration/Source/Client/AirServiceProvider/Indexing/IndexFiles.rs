@@ -33,7 +33,7 @@ impl AirServiceProvider {
 		exclude_patterns:Vec<String>,
 
 		max_depth:u32,
-	) -> Result<IndexInfo::Struct, AirError> {
+	) -> Result<IndexInfo::DTOIndexInfo, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -53,7 +53,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::IndexInfo,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

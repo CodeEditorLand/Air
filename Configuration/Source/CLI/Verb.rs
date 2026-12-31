@@ -31,7 +31,7 @@ pub mod DebugOperation;
 
 /// The Air verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
-pub enum Enum {
+pub enum CLIVerbEnum {
 	/// Start the daemon
 	#[command(name = "Start")]
 	Start {
@@ -77,7 +77,7 @@ pub enum Enum {
 	Config {
 		/// The configuration operation to run
 		#[arg(value_enum)]
-		Operation:ConfigOperation::Enum,
+		Operation:ConfigOperation::ConfigurationOperation,
 
 		/// The configuration key (`Get`, `Set`)
 		#[arg(long = "Key", alias = "key")]
@@ -137,7 +137,7 @@ pub enum Enum {
 	Debug {
 		/// The debug operation to run
 		#[arg(value_enum)]
-		Operation:DebugOperation::Enum,
+		Operation:DebugOperation::VerbDebugOperation,
 
 		/// Only this service (`DumpState`, `HealthCheck`)
 		#[arg(long = "Service", short = 's', alias = "service")]
@@ -162,7 +162,7 @@ pub enum Enum {
 			default_value = "Basic",
 			alias = "level"
 		)]
-		Level:crate::CLI::CommandTypes::DiagnosticLevel::Enum,
+		Level:crate::CLI::CommandTypes::DiagnosticLevel::CommandTypesDiagnosticLevel,
 	},
 }
 

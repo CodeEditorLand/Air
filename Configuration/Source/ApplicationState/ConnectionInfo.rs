@@ -9,6 +9,9 @@
 //!   `IsActive` travel in the record (mechanism: type).
 //!
 //! ## Limits
+//! - Classification: external wire/API connection snapshot payload (serde
+//!   Serialize/Deserialize with ConnectionID/ClientID wire keys) — boundary
+//!   payload preserved verbatim, not a Container row.
 //!
 //! - Holds no liveness logic: `IsActive` is a stored flag and nothing here
 //!   refreshes or expires it.
@@ -16,7 +19,7 @@
 
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ApplicationStateConnectionInfo {
 	/// Daemon-assigned connection identifier.
 	#[serde(rename = "ConnectionID")]
 	pub ConnectionID:String,
@@ -43,4 +46,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::ApplicationState::ConnectionType::Enum as ConnectionType;
+use crate::ApplicationState::ConnectionType::ApplicationStateConnectionType as ConnectionType;

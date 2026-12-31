@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirServiceProvider {
 	/// Whether the underlying client is connected.
 	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }
 }
@@ -10,9 +10,9 @@ use crate::{
 	Client::{
 		AirClient::{
 			DefaultAirServerAddress::Const as DefaultAirServerAddress,
-			Struct as AirClient,
+			ClientAirClient as AirClient,
 		},
-		AirServiceProvider::Struct,
+		AirServiceProvider::ClientAirServiceProvider,
 	},
 	dev_log,
 };

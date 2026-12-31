@@ -19,4 +19,4 @@ pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();
 
 use std::sync::OnceLock;
 
-use crate::Tracing::TraceGenerator::Struct as TraceGenerator;
+use crate::Tracing::TraceGenerator::TracingTraceGenerator as TraceGenerator;

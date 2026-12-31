@@ -1,4 +1,4 @@
-impl Struct {
+impl ContextRotatingFileWriter {
 	/// Build a writer for `LogPath` using `Config`'s size, retention and
 	/// rotation settings; the directory and file name come from `LogPath` so
 	/// the configured `Logging.FilePath` wins over `Config`'s defaults.
@@ -60,18 +60,18 @@ use tracing_appender::rolling::Rotation;
 
 use crate::{
 	Logging::{
-		ContextLogger::Context::RotatingFileWriter::Struct,
+		ContextLogger::Context::RotatingFileWriter::ContextRotatingFileWriter,
 		LogContext::{
 			GetLogContext::Fn as GetLogContext,
-			LogContext::Struct as LogContext,
+			LogContext::LogContextLogContext as LogContext,
 		},
-		LogManager::Struct as LogManager,
+		LogManager::LoggingLogManager as LogManager,
 		LogRotationConfig::{
-			LogRotation::Enum as LogRotation,
-			LogRotationConfig::Struct as LogRotationConfig,
+			LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+			LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 		},
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct as SensitiveDataFilter,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter as SensitiveDataFilter,
 	},
 	Result,
 	dev_log,

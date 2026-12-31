@@ -1,4 +1,4 @@
-impl Struct {
+impl CLIOutputFormatter {
 	/// Renders a metrics response as pretty JSON or a boxed human summary.
 	pub fn FormatMetrics(response:&MetricsResponse, json:bool) -> String {
 		if json {
@@ -11,10 +11,10 @@ impl Struct {
 }
 
 use crate::CLI::{
-	OutputFormatter::Struct,
+	OutputFormatter::CLIOutputFormatter,
 	ResponseTypes::{
-		MetricsResponse::Struct as MetricsResponse,
-		ServiceHealth::Enum as ServiceHealth,
-		StatusResponse::Struct as StatusResponse,
+		MetricsResponse::ResponseTypesMetricsResponse as MetricsResponse,
+		ServiceHealth::ResponseTypesServiceHealth as ServiceHealth,
+		StatusResponse::ResponseTypesStatusResponse as StatusResponse,
 	},
 };

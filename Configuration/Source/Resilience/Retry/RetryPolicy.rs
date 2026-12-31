@@ -3,7 +3,7 @@ pub mod ImplDefault;
 
 /// Retry policy configuration - controls all delay and budget parameters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RetryRetryPolicy {
 	/// Maximum retries after the first attempt; default 3.
 	pub MaxRetries:u32,
 
@@ -32,4 +32,4 @@ use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
-use crate::{Resilience::Retry::ErrorClass::Enum as ErrorClass, dev_log};
+use crate::{Resilience::Retry::ErrorClass::RetryErrorClass as ErrorClass, dev_log};

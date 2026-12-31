@@ -46,7 +46,7 @@ use std::path::PathBuf;
 
 use tokio::sync::RwLock;
 pub use Handle::{
-	DebouncedEventHandler::Struct as DebouncedEventHandler,
+	DebouncedEventHandler::HandleDebouncedEventHandler as DebouncedEventHandler,
 	FileChangeInfo,
 };
 pub use Processed::{
@@ -58,8 +58,8 @@ pub use Processed::{
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::Struct as FileIndex,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	Result,
 	dev_log,
 };

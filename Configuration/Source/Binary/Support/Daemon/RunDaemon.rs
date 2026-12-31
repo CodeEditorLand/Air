@@ -34,7 +34,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// boot error captured from this point lands in the project. No-op in
 	// release builds and when `Capture=false`. Idempotent.
 	// -------------------------------------------------------------------------
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::Enum::Air).await;
+	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Air).await;
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Args] Parse command line arguments before logging setup so a
@@ -212,7 +212,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	// Load configuration with timeout
 	let configuration:std::sync::Arc<
-		LibraryAir::Configuration::AirConfiguration::Struct,
+		LibraryAir::Configuration::AirConfiguration::ConfigurationAirConfiguration,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
 		config_manager.LoadConfiguration(),
@@ -336,10 +336,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Trace!("[Boot] [State] Initializing application state...");
 
 	let AppState:std::sync::Arc<
-		LibraryAir::ApplicationState::ApplicationState::Struct,
+		LibraryAir::ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	> = match tokio::time::timeout(
 		Duration::from_secs(10),
-		LibraryAir::ApplicationState::ApplicationState::Struct::New(
+		LibraryAir::ApplicationState::ApplicationState::ApplicationStateApplicationState::New(
 			configuration.clone(),
 		),
 	)
@@ -443,7 +443,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 			let AppStateForReload = AppState.clone();
 
-			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				loop {
 					match Changes.recv().await {
 						Ok(Event) => {
@@ -702,17 +702,17 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// file index that the gRPC indexing/search handlers also read.
 	// -------------------------------------------------------------------------
 	let BackgroundIndexingContext:Arc<
-		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct,
+		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext,
 
 	> = Arc::new(
-		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::Struct::new(
+		LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext::new(
 			AppState.clone(),
 
 			file_indexer.file_index.clone(),
 		),
 	);
 
-	let BackgroundWatchPaths:Vec<std::path::PathBuf> = match LibraryAir::Configuration::ConfigurationManager::Struct::ExpandPath(
+	let BackgroundWatchPaths:Vec<std::path::PathBuf> = match LibraryAir::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 		&configuration.Indexing.IndexDirectory,
 	) {
 		Ok(Directory) if Directory.exists() => vec![Directory],
@@ -990,7 +990,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Trace!("[Boot] [Monitoring] Starting background monitoring tasks...");
 
 	// Start connection monitoring background task
-	let connection_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, {
+	let connection_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, {
 		let AppState = AppState.clone();
 
 		let health_manager = health_manager.clone();
@@ -1089,7 +1089,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	}
 
 	// Start health monitoring background task
-	let health_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, {
+	let health_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, {
 		let health_manager = health_manager.clone();
 
 		async move {

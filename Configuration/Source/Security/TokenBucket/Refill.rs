@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityTokenBucket {
 	/// Add tokens for the time elapsed since the last refill, capped at
 	/// `capacity`.
 	pub(crate) fn refill(&mut self) {
@@ -15,4 +15,4 @@ impl Struct {
 
 use Hosted::Time::Clock as _;
 
-use crate::Security::TokenBucket::Struct;
+use crate::Security::TokenBucket::SecurityTokenBucket;

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
 	Result,
 	Tracing::{
-		PropagationContext::PropagationContext::Struct as PropagationContext,
-		TraceGenerator::Struct as TraceGenerator,
+		PropagationContext::PropagationContext::PropagationContextPropagationContext as PropagationContext,
+		TraceGenerator::TracingTraceGenerator as TraceGenerator,
 	},
 };

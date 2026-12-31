@@ -1,5 +1,5 @@
 impl ConfigValidator for IndexingConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		if config.Indexing.Enabled {
 			if config.Indexing.IndexDirectory.is_empty() {
 				return Err(AirError::Configuration(
@@ -85,10 +85,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::IndexingConfigValidator::Struct as IndexingConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::IndexingConfigValidator::IndexingConfigurationValidator as IndexingConfigValidator,
 		},
 	},
 	Result,

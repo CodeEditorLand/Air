@@ -35,7 +35,7 @@ pub mod TryConsume;
 
 /// Rate limit bucket using the token bucket algorithm.
 #[derive(Clone)]
-pub(crate) struct Struct {
+pub(crate) struct SecurityTokenBucket {
 	/// Tokens currently available for consumption.
 	pub(crate) tokens:f64,
 
@@ -52,7 +52,7 @@ pub(crate) struct Struct {
 	Clock:std::sync::Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for SecurityTokenBucket {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")

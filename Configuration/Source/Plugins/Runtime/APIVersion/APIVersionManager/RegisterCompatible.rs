@@ -1,4 +1,4 @@
-impl Struct {
+impl APIVersionAPIVersionManager {
 	/// Record `version` as compatible when it passes `IsCompatible` and is not
 	/// already recorded; an incompatible or duplicate version is ignored.
 	pub fn RegisterCompatible(&mut self, version:APIVersion) {
@@ -14,8 +14,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	Plugins::Runtime::APIVersion::{
-		APIVersion::Struct as APIVersion,
-		APIVersionManager::Struct,
+		APIVersion::APIVersionAPIVersion as APIVersion,
+		APIVersionManager::APIVersionAPIVersionManager,
 	},
 	Result,
 };

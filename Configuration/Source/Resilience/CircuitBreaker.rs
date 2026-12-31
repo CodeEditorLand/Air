@@ -51,7 +51,7 @@ pub mod Get;
 
 /// Circuit breaker for fault isolation with state consistency validation and
 /// event publishing.
-pub struct Struct {
+pub struct ResilienceCircuitBreaker {
 	/// Breaker name used in events and errors.
 	Name:String,
 
@@ -83,7 +83,7 @@ pub struct Struct {
 	Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
-impl std::fmt::Debug for Struct {
+impl std::fmt::Debug for ResilienceCircuitBreaker {
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
@@ -106,10 +106,10 @@ use tokio::sync::{RwLock, broadcast};
 
 use crate::{
 	Resilience::{
-		CircuitBreakerConfig::Struct as CircuitBreakerConfig,
-		CircuitEvent::Struct as CircuitEvent,
-		CircuitState::Enum as CircuitState,
-		CircuitStatistics::Struct as CircuitStatistics,
+		CircuitBreakerConfig::CircuitBreakerConfiguration as CircuitBreakerConfig,
+		CircuitEvent::ResilienceCircuitEvent as CircuitEvent,
+		CircuitState::ResilienceCircuitState as CircuitState,
+		CircuitStatistics::ResilienceCircuitStatistics as CircuitStatistics,
 	},
 	dev_log,
 };

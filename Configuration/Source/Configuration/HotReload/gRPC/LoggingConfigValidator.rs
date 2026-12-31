@@ -2,7 +2,7 @@ pub mod ImplConfigValidator;
 
 /// Validator for the logging section: `Level` in `trace|debug|info|warn|error`,
 /// `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`.
-pub struct Struct;
+pub struct LoggingConfigurationValidator;
 
 use std::{
 	path::{Path, PathBuf},

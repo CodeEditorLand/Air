@@ -1,5 +1,5 @@
 impl ConfigValidator for UpdateConfigValidator {
-	fn validate(&self, config:&Struct) -> Result<()> {
+	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
 		if config.Updates.Enabled {
 			if config.Updates.UpdateServerURL.is_empty() {
 				return Err(AirError::Configuration(
@@ -19,7 +19,7 @@ impl ConfigValidator for UpdateConfigValidator {
 			));
 
 			// Validate URL format
-			if !crate::Configuration::ConfigurationManager::Struct::IsValidURL(
+			if !crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
 				&config.Updates.UpdateServerURL,
 			) {
 				return Err(AirError::Configuration(format!(
@@ -77,10 +77,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		HotReload::{
-			Config::ConfigValidator::Trait as ConfigValidator,
-			gRPC::UpdateConfigValidator::Struct as UpdateConfigValidator,
+			Config::ConfigValidator::ConfigurationValidator as ConfigValidator,
+			gRPC::UpdateConfigValidator::UpdateConfigurationValidator as UpdateConfigValidator,
 		},
 	},
 	Result,

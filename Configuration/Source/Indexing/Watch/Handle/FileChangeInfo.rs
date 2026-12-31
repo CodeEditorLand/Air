@@ -1,6 +1,6 @@
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct HandleFileChangeInfo {
 	/// Path the change belongs to.
 	pub path:PathBuf,
 
@@ -20,10 +20,10 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
-		Watch::Handle::FileChangeType::Enum as FileChangeType,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Watch::Handle::FileChangeType::HandleFileChangeType as FileChangeType,
 	},
 	Result,
 	dev_log,

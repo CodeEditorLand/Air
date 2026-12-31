@@ -1,4 +1,4 @@
-impl Struct {
+impl ClientAirServiceProvider {
 	/// Wraps an existing [`AirClient`] handle. Useful when the gRPC
 	/// channel is created elsewhere or shared with a non-provider call
 	/// site.
@@ -20,9 +20,9 @@ use crate::{
 	Client::{
 		AirClient::{
 			DefaultAirServerAddress::Const as DefaultAirServerAddress,
-			Struct as AirClient,
+			ClientAirClient as AirClient,
 		},
-		AirServiceProvider::Struct,
+		AirServiceProvider::ClientAirServiceProvider,
 	},
 	dev_log,
 };

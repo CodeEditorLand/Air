@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Get all spans for a trace, or an empty list when none exist.
 	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
 		let mut Spans = Vec::new();
@@ -17,5 +17,5 @@ impl Struct {
 
 use crate::{
 	Result,
-	Tracing::{TraceGenerator::Struct, TraceSpan::Struct as TraceSpan},
+	Tracing::{TraceGenerator::TracingTraceGenerator, TraceSpan::TracingTraceSpan as TraceSpan},
 };

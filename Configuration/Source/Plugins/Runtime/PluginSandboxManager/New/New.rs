@@ -1,4 +1,4 @@
-impl Struct {
+impl RuntimePluginSandboxManager {
 	/// Create an empty sandbox registry.
 	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
 }
@@ -9,8 +9,8 @@ use bbtree::BBTreeMap;
 
 use crate::{
 	Plugins::Runtime::{
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
-		PluginSandboxManager::Struct,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
+		PluginSandboxManager::RuntimePluginSandboxManager,
 	},
 	Result,
 };

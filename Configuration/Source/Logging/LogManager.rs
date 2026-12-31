@@ -48,7 +48,7 @@ pub mod Rotate;
 
 /// Log file manager holding the rotation policy and the shared current file
 /// path and size.
-pub struct Struct {
+pub struct LoggingLogManager {
 	/// Rotation policy and log directory.
 	Config:LogRotationConfig,
 
@@ -72,7 +72,7 @@ use std::{
 
 use crate::{
 	AirError,
-	Logging::LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+	Logging::LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	Result,
 	dev_log,
 };

@@ -21,10 +21,10 @@ use crate::{
 			ParseRust::ExtractRustSymbols::Fn as ExtractRustSymbols,
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
-		Process::ExtractSymbols::Symbol::SymbolStatistics::Struct as SymbolStatistics,
+		Process::ExtractSymbols::Symbol::SymbolStatistics::SymbolSymbolStatistics as SymbolStatistics,
 		State::CreateState::Contract::{
-			SymbolInfo::Struct as SymbolInfo,
-			SymbolKind::Enum as SymbolKind,
+			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,

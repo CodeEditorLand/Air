@@ -28,7 +28,7 @@ pub mod Statistics {
 
 	/// Counts and totals describing an index at one update.
 	#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
-	pub struct Struct {
+	pub struct IndexResultStatistics {
 		/// Number of files in the index.
 		pub file_count:u32,
 
@@ -52,7 +52,7 @@ pub mod Statistics {
 
 /// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct IndexingIndexResult {
 	/// Number of files successfully indexed.
 	pub files_indexed:u32,
 

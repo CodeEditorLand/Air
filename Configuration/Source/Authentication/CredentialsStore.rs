@@ -15,9 +15,9 @@
 
 /// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct AuthenticationCredentialsStore {
 	/// Stored credentials keyed by owner identifier.
-	pub Credentials:BBTreeMap<String, AuthSession::Credentials::Struct>,
+	pub Credentials:BBTreeMap<String, AuthSession::Credentials::AuthSessionCredentials>,
 
 	/// Path the credentials store is persisted to.
 	pub FilePath:String,

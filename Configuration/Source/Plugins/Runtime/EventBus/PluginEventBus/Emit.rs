@@ -1,4 +1,4 @@
-impl Struct {
+impl EventBusPluginEventBus {
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.
 	pub async fn Emit(&self, event:PluginEvent) {
@@ -28,8 +28,8 @@ use tokio::sync::RwLock;
 
 use crate::{
 	Plugins::Runtime::EventBus::{
-		PluginEvent::Enum as PluginEvent,
-		PluginEventBus::Struct,
+		PluginEvent::EventBusPluginEvent as PluginEvent,
+		PluginEventBus::EventBusPluginEventBus,
 	},
 	Result,
 	dev_log,

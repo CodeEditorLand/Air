@@ -30,7 +30,7 @@ impl AirServiceProvider {
 		path:String,
 
 		max_results:u32,
-	) -> Result<Vec<FileResult::Struct>, AirError> {
+	) -> Result<Vec<FileResult::DTOFileResult>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -48,7 +48,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::FileResult,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

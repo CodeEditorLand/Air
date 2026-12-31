@@ -1,6 +1,6 @@
-impl Struct {
+impl ManagerUpdateManager {
 	/// Detect the current platform and configure platform-specific settings.
-	pub(in crate::Updates) fn DetectPlatform() -> PlatformConfig {
+	pub(in crate::Updates) fn DetectPlatform() -> PlatformConfiguration {
 		let platform = match Hosted::Platform::OS::Const {
 			"windows" => "windows",
 
@@ -33,7 +33,7 @@ impl Struct {
 			_ => PackageFormat::LinuxAppImage,
 		};
 
-		PlatformConfig {
+		PlatformConfiguration {
 			arch:arch.to_string(),
 
 			package_format,
@@ -63,20 +63,20 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfig,
-			PlatformMetadata::Struct as PlatformMetadata,
-			UpdateChannel::Enum as UpdateChannel,
-			UpdateInfo::Struct as UpdateInfo,
-			UpdateStatus::Struct as UpdateStatus,
-			UpdateTelemetry::Struct as UpdateTelemetry,
+			PlatformConfig::PlatformConfiguration,
+			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
+			UpdateChannel::ContractUpdateChannel as UpdateChannel,
+			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,
+			UpdateStatus::ContractUpdateStatus as UpdateStatus,
+			UpdateTelemetry::ContractUpdateTelemetry as UpdateTelemetry,
 		},
 		Lifecycle::{
 			DownloadSession::DownloadSession,
-			InstallationStatus::Enum as InstallationStatus,
-			RollbackHistory::Struct as RollbackHistory,
-			RollbackState::Struct as RollbackState,
+			InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
+			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
+			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::Struct,
+		Manager::UpdateManager::ManagerUpdateManager,
 	},
 	dev_log,
 };

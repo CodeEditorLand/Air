@@ -1,4 +1,4 @@
-impl Struct {
+impl LoggingLogManager {
 	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
 	fn ShouldRotate(&self) -> bool {
 		self.CurrentSize.load(Ordering::Acquire) >= self.Config.MaxFileSizeBytes
@@ -18,8 +18,8 @@ use std::{
 use crate::{
 	AirError,
 	Logging::{
-		LogManager::Struct,
-		LogRotationConfig::LogRotationConfig::Struct as LogRotationConfig,
+		LogManager::LoggingLogManager,
+		LogRotationConfig::LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Result,
 	dev_log,

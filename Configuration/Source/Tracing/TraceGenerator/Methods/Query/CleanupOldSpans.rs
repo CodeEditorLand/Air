@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Remove completed spans whose end time is at least `<older_than_ms>`
 	/// old, defaulting to `trace_ttl_ms`, and return the count removed.
 	///
@@ -37,4 +37,4 @@ impl Struct {
 	}
 }
 
-use crate::{AirError, Result, Tracing::TraceGenerator::Struct};
+use crate::{AirError, Result, Tracing::TraceGenerator::TracingTraceGenerator};

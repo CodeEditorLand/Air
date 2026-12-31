@@ -173,51 +173,51 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 use std::{env, net::SocketAddr, path::{Path, PathBuf}, sync::Arc, time::Duration};
 
 use LibraryAir::{
-	ApplicationState::ConnectionType::Enum as ConnectionType,
-	Authentication::AuthenticationService::Struct as AuthenticationService,
+	ApplicationState::ConnectionType::ApplicationStateConnectionType as ConnectionType,
+	Authentication::AuthenticationService::AuthenticationAuthenticationService as AuthenticationService,
 	CLI::{
 		CommandTypes::{
-			Command::Enum as Command,
-			ConfigCommand::Enum as ConfigCommand,
-			DebugCommand::Enum as DebugCommand,
+			Command::CommandTypesCommandEnum as Command,
+			ConfigCommand::ConfigurationCommand as ConfigCommand,
+			DebugCommand::CommandTypesDebugCommand as DebugCommand,
 		},
-		OutputFormatter::Struct as OutputFormatter,
-		Root::Struct as CLIRoot,
-		Run::{Fn as RunCLI, Outcome::Enum as CLIOutcome},
+		OutputFormatter::CLIOutputFormatter as OutputFormatter,
+		Root::CLIRootRow as CLIRoot,
+		Run::{Fn as RunCLI, Outcome::RunOutcomeEnum as CLIOutcome},
 	},
-	Client::AirServiceProvider::Struct as AirServiceProvider,
+	Client::AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	Configuration::{
-		AirConfiguration::Struct,
+		AirConfiguration::ConfigurationAirConfiguration,
 		ConfigurationManager,
-		HotReload::Config::ConfigHotReload::Struct as ConfigHotReload,
+		HotReload::Config::ConfigHotReload::ConfigurationHotReload as ConfigHotReload,
 	},
-	Daemon::DaemonManager::Struct as DaemonManager,
+	Daemon::DaemonManager::DaemonDaemonManager as DaemonManager,
 	DefaultBindAddress,
 	DefaultConfigFile,
-	Downloader::DownloadManager::Struct as DownloadManager,
+	Downloader::DownloadManager::DownloaderDownloadManager as DownloadManager,
 	HealthCheck::{
-		Contract::HealthCheckLevel::Enum as HealthCheckLevel,
-		Manager::HealthCheckManager::Struct as HealthCheckManager,
-		Record::HealthStatistics::Struct as HealthStatistics,
+		Contract::HealthCheckLevel::ContractHealthCheckLevel as HealthCheckLevel,
+		Manager::HealthCheckManager::ManagerHealthCheckManager as HealthCheckManager,
+		Record::HealthStatistics::RecordHealthStatistics as HealthStatistics,
 	},
-	Indexing::FileIndexer::FileIndexer::Struct as FileIndexer,
+	Indexing::FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 	Logging::LogRotationConfig::{
-		LogRotation::Enum as LogRotation,
-		LogRotationConfig::Struct as LogRotationConfig,
+		LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+		LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	Metrics,
 	ProtocolVersion,
 	Tracing,
-	Updates::Manager::UpdateManager::Struct as UpdateManager,
+	Updates::Manager::UpdateManager::ManagerUpdateManager as UpdateManager,
 	Version,
 	Vine::{
 		Generated::air::air_service_server::AirServiceServer,
-		Server::AirVinegRPCService::Struct as AirVinegRPCService,
+		Server::AirVinegRPCService::ServerAirVinegRPCService as AirVinegRPCService,
 	},
 	dev_log,
 };
 use clap::Parser;
 use tokio::{signal, time::interval};
 // Import types from Air (the crate root)
-use LibraryAir::ApplicationState::ApplicationState::Struct as AppState;
+use LibraryAir::ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState;
 

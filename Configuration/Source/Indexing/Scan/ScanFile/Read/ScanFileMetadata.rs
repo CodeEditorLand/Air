@@ -40,7 +40,7 @@ use crate::{
 	AirError,
 	Indexing::{
 		Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString,
-		State::CreateState::Contract::FileMetadata::Struct as FileMetadata,
+		State::CreateState::Contract::FileMetadata::ContractFileMetadata as FileMetadata,
 	},
 	Result,
 };

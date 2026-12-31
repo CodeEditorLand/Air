@@ -1,4 +1,4 @@
-impl Struct {
+impl DTODownloadStream {
 	/// Wraps a tonic streaming response.
 	pub fn new(Stream:tonic::codec::Streaming<DownloadStreamResponse>) -> Self {
 		Self { inner:Stream }
@@ -7,7 +7,7 @@ impl Struct {
 
 use crate::{
 	AirError,
-	Client::AirClient::DTO::{DownloadStream::Struct, DownloadStreamChunk},
+	Client::AirClient::DTO::{DownloadStream::DTODownloadStream, DownloadStreamChunk},
 	Vine::Generated::air::DownloadStreamResponse,
 	dev_log,
 };

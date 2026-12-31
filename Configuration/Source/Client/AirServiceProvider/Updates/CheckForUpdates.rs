@@ -29,7 +29,7 @@ impl AirServiceProvider {
 		current_version:String,
 
 		channel:String,
-	) -> Result<Option<UpdateInfo::Struct>, AirError> {
+	) -> Result<Option<UpdateInfo::DTOUpdateInfo>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
@@ -51,7 +51,7 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::DTO::UpdateInfo,
-		AirServiceProvider::Struct as AirServiceProvider,
+		AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	},
 	dev_log,
 };

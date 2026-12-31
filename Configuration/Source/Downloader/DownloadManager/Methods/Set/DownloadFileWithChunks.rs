@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderDownloadManager {
 	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,
 	/// a HEAD request for the size, a fall back to `DownloadFile` below
 	/// 50 MiB, up to four concurrent `Range` fetches into a
@@ -86,7 +86,7 @@ impl Struct {
 				.await?
 				.join(sanitized_url.split('/').last().unwrap_or("download.bin"))
 		} else {
-			ConfigurationManager::Struct::ExpandPath(&destination)?
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&destination)?
 		};
 
 		// Create temporary directory for chunks
@@ -134,7 +134,7 @@ impl Struct {
 
 			let completed_tracker = completed_tracker.clone();
 
-			let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, async move {
+			let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
 				manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;
 
 				// Update progress
@@ -223,20 +223,20 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::{ChunkInfo::Struct as ChunkInfo, Struct},
-		RateLimit::Struct as TokenBucket,
+		DownloadManager::{ChunkInfo::DownloadManagerChunkInfo as ChunkInfo, DownloaderDownloadManager},
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

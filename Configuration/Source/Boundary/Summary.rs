@@ -1,4 +1,4 @@
 /// Product-plane boundary report.
-pub type Type = Common::Boundary::Summary;
+pub type BoundarySummaryType = Common::Boundary::Summary;
 
 use std::path::Path;

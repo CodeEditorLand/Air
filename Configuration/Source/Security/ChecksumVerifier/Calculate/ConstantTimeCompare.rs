@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityChecksumVerifier {
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.
 	pub fn ConstantTimeCompare(&self, a:&str, b:&str) -> bool {
@@ -14,4 +14,4 @@ use std::path::Path;
 
 use subtle::ConstantTimeEq;
 
-use crate::{AirError, Result, Security::ChecksumVerifier::Struct};
+use crate::{AirError, Result, Security::ChecksumVerifier::SecurityChecksumVerifier};

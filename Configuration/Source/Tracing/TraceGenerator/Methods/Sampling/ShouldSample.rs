@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Determine if a trace should be sampled based on configuration.
 	pub async fn ShouldSample(&self, is_critical:bool) -> bool {
 		let config = self.sampling_config.read().await;
@@ -13,4 +13,4 @@ impl Struct {
 	}
 }
 
-use crate::Tracing::TraceGenerator::Struct;
+use crate::Tracing::TraceGenerator::TracingTraceGenerator;

@@ -13,7 +13,7 @@
 
 /// One resource measurement over its threshold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordResourceWarning {
 	/// Kind of resource measured.
 	pub WarningType:ResourceWarningType,
 
@@ -36,6 +36,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::HealthCheck::Contract::{
-	ResourceWarningType::Enum as ResourceWarningType,
-	WarningSeverity::Enum as WarningSeverity,
+	ResourceWarningType::ContractResourceWarningType as ResourceWarningType,
+	WarningSeverity::ContractWarningSeverity as WarningSeverity,
 };

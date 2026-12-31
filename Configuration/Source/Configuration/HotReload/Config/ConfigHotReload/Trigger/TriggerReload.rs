@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Send `ReloadRequest::Manual` to the request channel.
 	///
 	/// The request processor debounces the request and calls `Reload`.
@@ -43,8 +43,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::HotReload::Config::{
-		ConfigHotReload::Struct,
-		ReloadRequest::Enum as ReloadRequest,
+		ConfigHotReload::ConfigurationHotReload,
+		ReloadRequest::ConfigurationReloadRequest as ReloadRequest,
 	},
 	Result,
 	dev_log,

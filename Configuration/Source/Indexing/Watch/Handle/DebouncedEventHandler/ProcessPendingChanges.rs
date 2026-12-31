@@ -1,4 +1,4 @@
-impl Struct {
+impl HandleDebouncedEventHandler {
 	/// Tick the shared coalescer and apply every pending change whose sliding
 	/// deadline has passed (500 ms after its latest change), returning one
 	/// outcome per applied change in ascending path order.
@@ -91,16 +91,16 @@ use tokio::sync::RwLock;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch::{
 			Handle::{
-				DebouncedEventHandler::Struct,
-				FileChangeType::Enum as FileChangeType,
-				ProcessedChangeResult::Enum as ProcessedChangeResult,
+				DebouncedEventHandler::HandleDebouncedEventHandler,
+				FileChangeType::HandleFileChangeType as FileChangeType,
+				ProcessedChangeResult::HandleProcessedChangeResult as ProcessedChangeResult,
 			},
-			Processed::ProcessedChange::Struct as ProcessedChange,
+			Processed::ProcessedChange::ProcessedProcessedChange as ProcessedChange,
 		},
 	},
 	Result,

@@ -15,7 +15,7 @@
 
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesMetricsResponse {
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 
@@ -50,6 +50,6 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::CLI::ResponseTypes::ServiceMetrics::Struct as ServiceMetrics;
+use crate::CLI::ResponseTypes::ServiceMetrics::ResponseTypesServiceMetrics as ServiceMetrics;
 
 use bbtree::unsync::BBTreeMap;

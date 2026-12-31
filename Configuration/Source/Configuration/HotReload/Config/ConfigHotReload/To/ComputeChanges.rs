@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
 	pub(crate) fn ComputeChanges(
 		&self,
@@ -48,10 +48,10 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		HotReload::Config::{
-			ConfigChange::Struct as ConfigChange,
-			ConfigHotReload::Struct,
+			ConfigChange::ConfigurationChange as ConfigChange,
+			ConfigHotReload::ConfigurationHotReload,
 		},
 	},
 	Result,

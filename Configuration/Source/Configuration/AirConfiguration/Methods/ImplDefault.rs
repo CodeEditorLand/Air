@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for ConfigurationAirConfiguration {
 	fn default() -> Self {
 		Self {
 			Authentication:AuthConfig {
@@ -92,13 +92,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::Configuration::AirConfiguration::{
 	Default::{
-		AuthConfig::Struct as AuthConfig,
+		AuthConfig::AuthConfiguration as AuthConfig,
 		DefaultProfile::Fn as DefaultProfile,
 		DefaultSchemaVersion::Fn as DefaultSchemaVersion,
 		DefaultgRPCBindAddress::Fn as DefaultgRPCBindAddress,
 		DefaultgRPCMaxConnections::Fn as DefaultgRPCMaxConnections,
 		DefaultgRPCRequestTimeout::Fn as DefaultgRPCRequestTimeout,
-		gRPCConfig::Struct as gRPCConfig,
+		gRPCConfig::gRPCConfiguration as gRPCConfig,
 	},
 	Default2::{
 		DefaultAuthCredentialsPath::Fn as DefaultAuthCredentialsPath,
@@ -107,7 +107,7 @@ use crate::Configuration::AirConfiguration::{
 		DefaultAuthTokenExpiration::Fn as DefaultAuthTokenExpiration,
 		DefaultUpdateCheckInterval::Fn as DefaultUpdateCheckInterval,
 		DefaultUpdateEnabled::Fn as DefaultUpdateEnabled,
-		UpdateConfig::Struct as UpdateConfig,
+		UpdateConfig::UpdateConfiguration as UpdateConfig,
 	},
 	Default3::{
 		DefaultDownloadEnabled::Fn as DefaultDownloadEnabled,
@@ -116,7 +116,7 @@ use crate::Configuration::AirConfiguration::{
 		DefaultUpdateAutoInstall::Fn as DefaultUpdateAutoInstall,
 		DefaultUpdateChannel::Fn as DefaultUpdateChannel,
 		DefaultUpdateServerURL::Fn as DefaultUpdateServerURL,
-		DownloadConfig::Struct as DownloadConfig,
+		DownloadConfig::DownloadConfiguration as DownloadConfig,
 	},
 	Default4::{
 		DefaultDownloadCacheDir::Fn as DefaultDownloadCacheDir,
@@ -125,7 +125,7 @@ use crate::Configuration::AirConfiguration::{
 		DefaultIndexingEnabled::Fn as DefaultIndexingEnabled,
 		DefaultIndexingFileTypes::Fn as DefaultIndexingFileTypes,
 		DefaultIndexingMaxFileSize::Fn as DefaultIndexingMaxFileSize,
-		IndexingConfig::Struct as IndexingConfig,
+		IndexingConfig::IndexingConfiguration as IndexingConfig,
 	},
 	Default5::{
 		DefaultIndexingDirectory::Fn as DefaultIndexingDirectory,
@@ -134,7 +134,7 @@ use crate::Configuration::AirConfiguration::{
 		DefaultLoggingFilePath::Fn as DefaultLoggingFilePath,
 		DefaultLoggingLevel::Fn as DefaultLoggingLevel,
 		DefaultMaxParallelIndexing::Fn as DefaultMaxParallelIndexing,
-		LoggingConfig::Struct as LoggingConfig,
+		LoggingConfig::LoggingConfiguration as LoggingConfig,
 	},
 	Default6::{
 		DefaultLoggingMaxFileSize::Fn as DefaultLoggingMaxFileSize,
@@ -143,7 +143,7 @@ use crate::Configuration::AirConfiguration::{
 		DefaultPerfDiskLimit::Fn as DefaultPerfDiskLimit,
 		DefaultPerfMemoryLimit::Fn as DefaultPerfMemoryLimit,
 		DefaultPerfTaskInterval::Fn as DefaultPerfTaskInterval,
-		PerformanceConfig::Struct as PerformanceConfig,
+		PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
 	},
-	Struct,
+	ConfigurationAirConfiguration,
 };

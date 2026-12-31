@@ -15,7 +15,7 @@
 
 /// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractPluginDependency {
 	/// ID of the required plugin (serde key `PluginID`).
 	#[serde(rename = "PluginID")]
 	pub PluginID:String,

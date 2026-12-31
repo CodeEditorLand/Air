@@ -2,7 +2,7 @@
 #[derive(
 	Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord,
 )]
-pub enum Enum {
+pub enum TypeDownloadPriority {
 	/// Runs first.
 	High = 3,
 

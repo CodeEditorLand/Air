@@ -10,10 +10,10 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::Struct as FileIndex,
-		FileMetadata::Struct as FileMetadata,
-		SymbolInfo::Struct as SymbolInfo,
-		SymbolLocation::Struct as SymbolLocation,
+		FileIndex::ContractFileIndex as FileIndex,
+		FileMetadata::ContractFileMetadata as FileMetadata,
+		SymbolInfo::ContractSymbolInfo as SymbolInfo,
+		SymbolLocation::ContractSymbolLocation as SymbolLocation,
 	},
 	Result,
 };

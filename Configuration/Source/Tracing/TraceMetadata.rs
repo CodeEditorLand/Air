@@ -16,7 +16,7 @@
 
 /// Distributed trace metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TracingTraceMetadata {
 	/// Trace identifier.
 	pub trace_id:String,
 
@@ -44,4 +44,4 @@ pub struct Struct {
 
 use serde::{Deserialize, Serialize};
 
-use crate::Tracing::TraceStatus::Enum as TraceStatus;
+use crate::Tracing::TraceStatus::TracingTraceStatus as TraceStatus;

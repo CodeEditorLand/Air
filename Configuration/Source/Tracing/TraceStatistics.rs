@@ -16,7 +16,7 @@
 
 /// Trace statistics for monitoring.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct TracingTraceStatistics {
 	/// Number of distinct traces observed.
 	pub total_traces:u64,
 

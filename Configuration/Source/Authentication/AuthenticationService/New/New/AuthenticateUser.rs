@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Authenticate a user and return a signed session token.
 	///
 	/// # Errors
@@ -58,7 +58,7 @@ impl Struct {
 			)));
 		}
 
-		let Session = AuthSession::Struct {
+		let Session = AuthSession::AuthenticationAuthSession {
 			CreatedAt:chrono::Utc::now(),
 
 			ExpiresAt:chrono::Utc::now()
@@ -98,9 +98,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

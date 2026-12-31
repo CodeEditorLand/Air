@@ -14,7 +14,7 @@
 
 /// One structured log line.
 #[derive(Debug, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ResponseTypesLogEntry {
 	/// UTC timestamp of the log line.
 	pub timestamp:DateTime<Utc>,
 

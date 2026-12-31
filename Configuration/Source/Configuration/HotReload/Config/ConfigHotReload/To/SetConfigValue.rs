@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Set one of the known dotted paths on `config`, parsing booleans and
 	/// integers from `value`. `logging.level` is lower-cased.
 	///
@@ -134,8 +134,8 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
-		HotReload::Config::ConfigHotReload::Struct,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
+		HotReload::Config::ConfigHotReload::ConfigurationHotReload,
 	},
 	Result,
 	dev_log,

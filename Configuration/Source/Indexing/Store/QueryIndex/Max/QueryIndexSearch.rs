@@ -156,16 +156,16 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::{
 			Max::{
 				MaxSearchResultsDefault::Const as MaxSearchResultsDefault,
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				SanitizeSearchQuery::Fn as SanitizeSearchQuery,
-				SearchMode::Enum as SearchMode,
-				SearchQuery::Struct as SearchQuery,
+				SearchMode::MaxSearchMode as SearchMode,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			Query::{
 				QueryIndexExact::Fn as QueryIndexExact,

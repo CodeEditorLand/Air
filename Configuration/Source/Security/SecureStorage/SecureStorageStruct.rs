@@ -5,7 +5,7 @@ pub mod New;
 pub mod Derive;
 
 /// Credential store using a PBKDF2-derived subkey XOR cipher.
-pub struct Struct {
+pub struct SecureStorageSecureStorageStruct {
 	/// Encrypted credentials storage.
 	credentials:Arc<BBTreeMap<String, EncryptedCredential>>,
 
@@ -35,12 +35,12 @@ use crate::{
 	AirError,
 	Result,
 	Security::{
-		SecureBytes::Struct as SecureBytesType,
-		SecureStorage::EncryptedCredential::Struct as EncryptedCredential,
-		SecurityAuditor::Struct as SecurityAuditorType,
-		SecurityEvent::Struct as SecurityEvent,
-		SecurityEventType::Enum as SecurityEventType,
-		SecuritySeverity::Enum as SecuritySeverity,
+		SecureBytes::SecuritySecureBytes as SecureBytesType,
+		SecureStorage::EncryptedCredential::SecureStorageEncryptedCredential as EncryptedCredential,
+		SecurityAuditor::SecuritySecurityAuditor as SecurityAuditorType,
+		SecurityEvent::SecuritySecurityEvent as SecurityEvent,
+		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
+		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	},
 	dev_log,
 };

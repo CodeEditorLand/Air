@@ -9,13 +9,17 @@
 //!   same struct (mechanism: type).
 //!
 //! ## Limits
+//! - Classification: external wire/API snapshot payload (serde Serialize/Deserialize,
+//!   projected into gRPC resource responses and CLI output) — boundary payload
+//!   preserved verbatim, not a Container row; measurement rows live in
+//!   HealthCheck::Record.
 //!
 //! - Holds no sampling or validation logic: the writer supplies every value and
 //!   nothing here checks units or freshness.
 
 /// A resource-usage sample for the daemon process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ApplicationStateResourceUsage {
 	/// Memory usage in megabytes.
 	pub MemoryUsageMb:f64,
 

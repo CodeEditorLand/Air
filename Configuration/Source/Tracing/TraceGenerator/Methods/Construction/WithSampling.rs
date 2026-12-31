@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Create a new trace generator with custom sampling.
 	///
 	/// # Errors
@@ -26,8 +26,8 @@ use crate::{
 	AirError,
 	Result,
 	Tracing::{
-		SamplingConfig::Struct as SamplingConfig,
-		TraceGenerator::Struct,
-		TraceSpan::Struct as TraceSpan,
+		SamplingConfig::SamplingConfiguration as SamplingConfig,
+		TraceGenerator::TracingTraceGenerator,
+		TraceSpan::TracingTraceSpan as TraceSpan,
 	},
 };

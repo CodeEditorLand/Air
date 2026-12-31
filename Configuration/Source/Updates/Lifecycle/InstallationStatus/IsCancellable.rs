@@ -1,4 +1,4 @@
-impl Enum {
+impl LifecycleInstallationStatus {
 	/// Check if the current status allows cancellation.
 	pub fn IsCancellable(&self) -> bool {
 		matches!(
@@ -14,6 +14,6 @@ impl Enum {
 use serde::{Deserialize, Serialize};
 
 use crate::Updates::Lifecycle::InstallationStatus::{
-	Enum,
-	Enum as InstallationStatus,
+	LifecycleInstallationStatus,
+	LifecycleInstallationStatus as InstallationStatus,
 };

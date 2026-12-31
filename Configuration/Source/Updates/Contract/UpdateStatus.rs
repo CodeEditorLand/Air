@@ -14,7 +14,7 @@
 
 /// Update status with comprehensive state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ContractUpdateStatus {
 	/// Last time updates were checked.
 	pub last_check:Option<chrono::DateTime<chrono::Utc>>,
 
@@ -58,6 +58,6 @@ pub struct Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::Updates::{
-	Contract::UpdateChannel::Enum as UpdateChannel,
-	Lifecycle::InstallationStatus::Enum as InstallationStatus,
+	Contract::UpdateChannel::ContractUpdateChannel as UpdateChannel,
+	Lifecycle::InstallationStatus::LifecycleInstallationStatus as InstallationStatus,
 };

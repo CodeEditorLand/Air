@@ -1,7 +1,7 @@
-impl Struct {
+impl MetricsMetricsCollector {
 	/// Snapshot the counters into a `MetricsData` with `timestamp` from
 	/// `Utility::CurrentTimestamp`.
-	pub fn GetMetricsData(&self) -> crate::Metrics::MetricsData::Struct {
+	pub fn GetMetricsData(&self) -> crate::Metrics::MetricsData::MetricsMetricsData {
 		let latency_avg =
 			if self.request_latency_count.load(Ordering::Relaxed) > 0 {
 				self.request_latency_sum_ms.load(Ordering::Relaxed) as f64
@@ -10,7 +10,7 @@ impl Struct {
 				0.0
 			};
 
-		crate::Metrics::MetricsData::Struct {
+		crate::Metrics::MetricsData::MetricsMetricsData {
 			active_connections:self.active_connections.load(Ordering::Relaxed),
 
 			active_threads:self.threads_active.load(Ordering::Relaxed),
@@ -81,8 +81,8 @@ use std::sync::{
 use crate::{
 	AirError,
 	Metrics::{
-		AggregationValidator::Struct as AggregationValidator,
-		MetricsCollector::Struct,
+		AggregationValidator::MetricsAggregationValidator as AggregationValidator,
+		MetricsCollector::MetricsMetricsCollector,
 		MinMaxUpdate::MinMaxUpdate,
 	},
 	Result,

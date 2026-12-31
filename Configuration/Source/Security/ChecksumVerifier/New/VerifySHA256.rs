@@ -1,4 +1,4 @@
-impl Struct {
+impl SecurityChecksumVerifier {
 	/// Verify a file against `expected_checksum` with constant-time comparison.
 	///
 	/// # Errors
@@ -26,4 +26,4 @@ use std::path::Path;
 
 use subtle::ConstantTimeEq;
 
-use crate::{AirError, Result, Security::ChecksumVerifier::Struct};
+use crate::{AirError, Result, Security::ChecksumVerifier::SecurityChecksumVerifier};

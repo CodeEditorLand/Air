@@ -6,7 +6,7 @@ pub mod ToTracingRotation;
 
 /// Configuration for log rotation and management
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct LogRotationConfiguration {
 	/// Maximum size of a single log file in bytes before rotation
 	pub MaxFileSizeBytes:u64,
 
@@ -32,7 +32,7 @@ use serde::{Deserialize, Serialize};
 use tracing_appender::rolling::Rotation;
 
 use crate::{
-	Logging::LogRotationConfig::LogRotation::Enum as LogRotation,
+	Logging::LogRotationConfig::LogRotation::LogRotationConfigurationLogRotation as LogRotation,
 	Result,
 	dev_log,
 };

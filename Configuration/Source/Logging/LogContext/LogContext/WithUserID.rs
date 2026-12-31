@@ -1,4 +1,4 @@
-impl Struct {
+impl LogContextLogContext {
 	/// Set `UserID`.
 	pub fn WithUserID(mut self, UserID:String) -> Self {
 		self.UserID = Some(UserID);
@@ -11,7 +11,7 @@ impl Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::{
-	Logging::LogContext::LogContext::Struct,
+	Logging::LogContext::LogContext::LogContextLogContext,
 	Result,
 	Utility::GenerateRequestID,
 	dev_log,

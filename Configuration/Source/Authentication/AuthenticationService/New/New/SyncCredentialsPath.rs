@@ -1,4 +1,4 @@
-impl Struct {
+impl AuthenticationAuthenticationService {
 	/// Reload the credentials store when the live
 	/// `Authentication.CredentialsPath` differs from the loaded store's path.
 	///
@@ -12,7 +12,7 @@ impl Struct {
 		let AuthenticationConfig =
 			self.AppState.GetConfiguration().await.Authentication.clone();
 
-		let ConfiguredPath = ConfigurationManager::Struct::ExpandPath(
+		let ConfiguredPath = ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 			&AuthenticationConfig.CredentialsPath,
 		)?;
 
@@ -45,9 +45,9 @@ use crate::{
 	AirError,
 	Authentication::{
 		AuthSession,
-		AuthenticationService::Struct,
-		CredentialsStore::Struct as CredentialsStore,
-		CryptoKeys::Struct as CryptoKeys,
+		AuthenticationService::AuthenticationAuthenticationService,
+		CredentialsStore::AuthenticationCredentialsStore as CredentialsStore,
+		CryptoKeys::AuthenticationCryptoKeys as CryptoKeys,
 	},
 	Configuration::ConfigurationManager,
 	Result,

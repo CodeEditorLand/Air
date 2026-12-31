@@ -119,7 +119,7 @@ use std::{
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Process::{
 			ExtractSymbols::Extract::ExtractSymbols::Fn as ExtractSymbols,
@@ -134,8 +134,8 @@ use crate::{
 			GetPermissionsString::Fn as GetPermissionsString,
 		},
 		State::CreateState::Contract::{
-			FileMetadata::Struct as FileMetadata,
-			SymbolInfo::Struct as SymbolInfo,
+			FileMetadata::ContractFileMetadata as FileMetadata,
+			SymbolInfo::ContractSymbolInfo as SymbolInfo,
 		},
 	},
 	Result,

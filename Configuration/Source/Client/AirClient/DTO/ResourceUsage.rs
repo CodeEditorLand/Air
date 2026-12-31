@@ -11,7 +11,7 @@
 //!   client owns populating it.
 
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DTOResourceUsageRow {
 	/// Memory usage in megabytes.
 	pub memory_usage_mb:f64,
 

@@ -49,8 +49,8 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::{
 			Find::{
@@ -58,7 +58,7 @@ use crate::{
 				FindRegexMatches::Fn as FindRegexMatches,
 				MatchesFilters::Fn as MatchesFilters,
 			},
-			Max::SearchResult::Struct as SearchResult,
+			Max::SearchResult::MaxSearchResult as SearchResult,
 		},
 	},
 	Result,

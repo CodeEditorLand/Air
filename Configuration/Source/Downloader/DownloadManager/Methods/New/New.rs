@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderDownloadManager {
 	/// Create a manager for `AppState`: expand and create the cache
 	/// directory, build a secured HTTP client with the configured timeout,
 	/// and install the default token bucket (100 MB/s, 5x burst) and
@@ -15,7 +15,7 @@ impl Struct {
 
 		// Expand and validate cache directory path
 		let CacheDirectory =
-			ConfigurationManager::Struct::ExpandPath(&config.CacheDirectory)?;
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&config.CacheDirectory)?;
 
 		// Clone CacheDirectory before moving
 		let CacheDirectoryClone = CacheDirectory.clone();
@@ -57,7 +57,7 @@ impl Struct {
 			CacheDirectory:CacheDirectoryCloneForInit,
 
 			ChecksumVerifier:Arc::new(
-				crate::Security::ChecksumVerifier::Struct::New(),
+				crate::Security::ChecksumVerifier::SecurityChecksumVerifier::New(),
 			),
 
 			ConcurrentLimiter,
@@ -80,7 +80,7 @@ impl Struct {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
-				crate::ApplicationState::ServiceStatus::Enum::Running,
+				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 			)
 			.await
 			.map_err(|e| AirError::Internal(e.to_string()))?;
@@ -106,20 +106,20 @@ use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct as AppState,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::Struct,
-		RateLimit::Struct as TokenBucket,
+		DownloadManager::DownloaderDownloadManager,
+		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
-			DownloadConfig::Struct as DownloadConfig,
-			DownloadPriority::Enum as DownloadPriority,
-			DownloadResult::Struct as DownloadResult,
-			DownloadState::Enum as DownloadState,
-			DownloadStatistics::Struct as DownloadStatistics,
-			DownloadStatus::Struct as DownloadStatus,
-			ProgressCallback::Type as ProgressCallback,
-			QueuedDownload::Struct as QueuedDownload,
+			DownloadConfig::DownloadConfiguration as DownloadConfig,
+			DownloadPriority::TypeDownloadPriority as DownloadPriority,
+			DownloadResult::TypeDownloadResult as DownloadResult,
+			DownloadState::TypeDownloadState as DownloadState,
+			DownloadStatistics::TypeDownloadStatistics as DownloadStatistics,
+			DownloadStatus::TypeDownloadStatus as DownloadStatus,
+			ProgressCallback::TypeProgressCallback as ProgressCallback,
+			QueuedDownload::TypeQueuedDownload as QueuedDownload,
 		},
 	},
 	Result,

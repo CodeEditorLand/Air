@@ -23,15 +23,15 @@ use crate::{
 	Logging::{
 		LogContext::{
 			GetLogContext::Fn as GetLogContext,
-			LogContext::Struct as LogContext,
+			LogContext::LogContextLogContext as LogContext,
 		},
-		LogManager::Struct as LogManager,
+		LogManager::LoggingLogManager as LogManager,
 		LogRotationConfig::{
-			LogRotation::Enum as LogRotation,
-			LogRotationConfig::Struct as LogRotationConfig,
+			LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+			LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 		},
-		SensitiveDataConfig::Struct as SensitiveDataConfig,
-		SensitiveDataFilter::Struct as SensitiveDataFilter,
+		SensitiveDataConfig::SensitiveDataConfiguration as SensitiveDataConfig,
+		SensitiveDataFilter::LoggingSensitiveDataFilter as SensitiveDataFilter,
 	},
 	Result,
 	dev_log,

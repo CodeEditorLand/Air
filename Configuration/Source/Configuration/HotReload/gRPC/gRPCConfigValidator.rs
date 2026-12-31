@@ -2,7 +2,7 @@ pub mod ImplConfigValidator;
 
 /// Validator for the gRPC section: bind address form, `MaxConnections` in
 /// `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`.
-pub struct Struct;
+pub struct gRPCConfigurationValidator;
 
 use std::{
 	path::{Path, PathBuf},

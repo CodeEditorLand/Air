@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Mark a span as active.
 	///
 	/// # Errors
@@ -20,5 +20,5 @@ impl Struct {
 use crate::{
 	AirError,
 	Result,
-	Tracing::{SpanStatus::Enum as SpanStatus, TraceGenerator::Struct},
+	Tracing::{SpanStatus::TracingSpanStatus as SpanStatus, TraceGenerator::TracingTraceGenerator},
 };

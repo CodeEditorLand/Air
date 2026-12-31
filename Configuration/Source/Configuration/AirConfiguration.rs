@@ -46,7 +46,7 @@ pub mod Default6;
 
 /// Main configuration structure; every field has a serde default.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct ConfigurationAirConfiguration {
 	/// Configuration schema version for migration tracking (default
 	/// `"1.0.0"`).
 	#[serde(
@@ -86,12 +86,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::Configuration::AirConfiguration::{
 	Default::{
-		AuthConfig::Struct as AuthConfig,
-		gRPCConfig::Struct as gRPCConfig,
+		AuthConfig::AuthConfiguration as AuthConfig,
+		gRPCConfig::gRPCConfiguration as gRPCConfig,
 	},
-	Default2::UpdateConfig::Struct as UpdateConfig,
-	Default3::DownloadConfig::Struct as DownloadConfig,
-	Default4::IndexingConfig::Struct as IndexingConfig,
-	Default5::LoggingConfig::Struct as LoggingConfig,
-	Default6::PerformanceConfig::Struct as PerformanceConfig,
+	Default2::UpdateConfig::UpdateConfiguration as UpdateConfig,
+	Default3::DownloadConfig::DownloadConfiguration as DownloadConfig,
+	Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+	Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
+	Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
 };

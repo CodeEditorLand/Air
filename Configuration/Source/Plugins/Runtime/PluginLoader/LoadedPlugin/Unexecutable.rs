@@ -1,4 +1,4 @@
-impl Struct {
+impl PluginLoaderLoadedPlugin {
 	/// The explicit refusal for an entry this host cannot execute.
 	pub fn Unexecutable(&self) -> AirError {
 		AirError::Plugin(format!(
@@ -22,15 +22,15 @@ use crate::{
 	AirError,
 	Plugins::{
 		Contract::{
-			Plugin::Trait as Plugin,
-			PluginHooks::Trait as PluginHooks,
-			PluginManifest::Struct as PluginManifest,
-			PluginMetadata::Struct as PluginMetadata,
+			Plugin::ContractPlugin as Plugin,
+			PluginHooks::ContractPluginHooks as PluginHooks,
+			PluginManifest::ContractPluginManifest as PluginManifest,
+			PluginMetadata::ContractPluginMetadata as PluginMetadata,
 		},
-		Model::PluginDiscoveryResult::Struct as PluginDiscoveryResult,
+		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::{LoadedPlugin::Struct, MainKind::Enum as Main_Kind},
-			PluginSandboxConfig::Struct as PluginSandboxConfig,
+			PluginLoader::{LoadedPlugin::PluginLoaderLoadedPlugin, MainKind::PluginLoaderMainKind as Main_Kind},
+			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},
 	Result,

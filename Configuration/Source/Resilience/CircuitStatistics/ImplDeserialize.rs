@@ -1,4 +1,4 @@
-impl<'de> Deserialize<'de> for Struct {
+impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
 	where
@@ -100,6 +100,6 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 use crate::Resilience::{
-	CircuitState::Enum as CircuitState,
-	CircuitStatistics::{Struct, Struct as CircuitStatistics},
+	CircuitState::ResilienceCircuitState as CircuitState,
+	CircuitStatistics::{ResilienceCircuitStatistics, ResilienceCircuitStatistics as CircuitStatistics},
 };

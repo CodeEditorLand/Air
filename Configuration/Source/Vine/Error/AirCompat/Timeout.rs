@@ -1,4 +1,4 @@
-impl Struct {
+impl ErrorAirCompat {
 	/// Builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and
 	/// `TimeoutMilliseconds` set to placeholder defaults (`"unknown"` and
 	/// `0`); the message is stored in `MethodName`. Use `TimeoutWith` when the
@@ -14,6 +14,6 @@ impl Struct {
 	}
 }
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;
 
-use crate::Vine::Error::AirCompat::Struct;
+use crate::Vine::Error::AirCompat::ErrorAirCompat;

@@ -1,4 +1,4 @@
 /// `Result<T, VineError>` convenience alias.
-pub type Type<T> = Vine::Error::Result::Type<T>;
+pub type ErrorResultType<T> = Vine::Error::Result::ErrorResultType<T>;
 
-use Vine::Error::VineError::Enum as VineError;
+use Vine::Error::VineError::ErrorVineError as VineError;

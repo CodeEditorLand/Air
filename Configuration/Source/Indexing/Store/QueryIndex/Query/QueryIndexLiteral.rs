@@ -98,12 +98,12 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::Struct as FileIndex,
-			FileMetadata::Struct as FileMetadata,
+			FileIndex::ContractFileIndex as FileIndex,
+			FileMetadata::ContractFileMetadata as FileMetadata,
 		},
 		Store::QueryIndex::{
 			Find::MatchesFilters::Fn as MatchesFilters,
-			Max::SearchResult::Struct as SearchResult,
+			Max::SearchResult::MaxSearchResult as SearchResult,
 			Query::FindMatchesInFile::Fn as FindMatchesInFile,
 		},
 	},

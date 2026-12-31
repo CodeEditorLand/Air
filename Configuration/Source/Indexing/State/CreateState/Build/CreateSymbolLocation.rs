@@ -6,6 +6,6 @@ pub fn Fn(file_path:PathBuf, line:u32, symbol:SymbolInfo) -> SymbolLocation {
 use std::path::PathBuf;
 
 use super::super::Contract::{
-	SymbolInfo::Struct as SymbolInfo,
-	SymbolLocation::Struct as SymbolLocation,
+	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolLocation::ContractSymbolLocation as SymbolLocation,
 };

@@ -14,7 +14,7 @@ use crate::{
 	AirError,
 	Plugins::Runtime::{
 		PluginSandbox::Policy::WindowsLimits,
-		PluginSandboxConfig::Struct as PluginSandboxConfig,
+		PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	},
 	Result,
 };
@@ -123,11 +123,11 @@ fn LastError(Operation:&str) -> AirError {
 ///
 /// `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` is always configured, so closing the
 /// handle (including in `Drop`) terminates every process still in the job.
-pub struct Struct {
+pub struct PluginSandboxWindows {
 	Handle:usize,
 }
 
-impl Struct {
+impl PluginSandboxWindows {
 	/// Create a Job Object from `config`, apply its limits and assign the
 	/// process behind `ProcessHandle` to it.
 	///
@@ -257,7 +257,7 @@ impl Struct {
 	}
 }
 
-impl Drop for Struct {
+impl Drop for PluginSandboxWindows {
 	fn drop(&mut self) {
 		if self.Handle != 0 {
 			unsafe {

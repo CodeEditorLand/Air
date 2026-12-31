@@ -1,4 +1,4 @@
-impl Struct {
+impl ConfigurationHotReload {
 	/// Perform one reload attempt: read and parse the file, validate it,
 	/// compare its hash with the active one, then swap, record the change and
 	/// broadcast the event. Read and parse failures increment `parse_errors`.
@@ -52,7 +52,7 @@ impl Struct {
 
 		// Check for actual changes
 		let new_hash =
-			crate::Configuration::ConfigurationManager::Struct::ComputeHash(
+			crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(
 				&new_config,
 			)?;
 
@@ -156,11 +156,11 @@ use chrono::{DateTime, Utc};
 use crate::{
 	AirError,
 	Configuration::{
-		AirConfiguration::Struct as AirConfig,
+		AirConfiguration::ConfigurationAirConfiguration as AirConfig,
 		HotReload::Config::{
-			ConfigChangeEvent::Struct as ConfigChangeEvent,
-			ConfigChangeRecord::Struct as ConfigChangeRecord,
-			ConfigHotReload::Struct,
+			ConfigChangeEvent::ConfigurationChangeEvent as ConfigChangeEvent,
+			ConfigChangeRecord::ConfigurationChangeRecord as ConfigChangeRecord,
+			ConfigHotReload::ConfigurationHotReload,
 		},
 	},
 	Result,

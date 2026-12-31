@@ -1,10 +1,10 @@
-impl Struct {
+impl FileIndexerFileIndexer {
 	/// Count files, size, symbols and languages from the current index.
 	///
 	/// # Errors
 	///
 	/// Never returns `Err`; the `Result` matches the service call surface.
-	pub async fn GetIndexStatistics(&self) -> Result<Statistics::Struct> {
+	pub async fn GetIndexStatistics(&self) -> Result<Statistics::IndexResultStatistics> {
 		let index = self.file_index.read().await;
 
 		let mut language_counts:BBTreeMap<String, u32> = BBTreeMap::new();
@@ -23,7 +23,7 @@ impl Struct {
 			}
 		}
 
-		Ok(Statistics::Struct {
+		Ok(Statistics::IndexResultStatistics {
 			file_count:index.files.len() as u32,
 			index_version:index.index_version.clone(),
 			language_counts,
@@ -45,7 +45,7 @@ use crate::{
 	AirError,
 	Configuration::ConfigurationManager,
 	Indexing::{
-		FileIndexer::FileIndexer::Struct,
+		FileIndexer::FileIndexer::FileIndexerFileIndexer,
 		IndexResult,
 		IndexResult::Statistics,
 		Scan::{
@@ -59,10 +59,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::Struct as FileIndex,
-					FileMetadata::Struct as FileMetadata,
-					SymbolInfo::Struct as SymbolInfo,
-					SymbolLocation::Struct as SymbolLocation,
+					FileIndex::ContractFileIndex as FileIndex,
+					FileMetadata::ContractFileMetadata as FileMetadata,
+					SymbolInfo::ContractSymbolInfo as SymbolInfo,
+					SymbolLocation::ContractSymbolLocation as SymbolLocation,
 				},
 			},
 			UpdateState::{
@@ -72,9 +72,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::Struct as PaginatedSearchResults,
+				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::Struct as SearchQuery,
+				SearchQuery::MaxSearchQuery as SearchQuery,
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

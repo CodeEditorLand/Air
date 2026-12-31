@@ -9,4 +9,4 @@ pub fn Fn(metadata:&FileMetadata) -> bool {
 		|| metadata.language.is_some()
 }
 
-use crate::Indexing::State::CreateState::Contract::FileMetadata::Struct as FileMetadata;
+use crate::Indexing::State::CreateState::Contract::FileMetadata::ContractFileMetadata as FileMetadata;

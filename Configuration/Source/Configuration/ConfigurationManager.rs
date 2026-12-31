@@ -65,7 +65,7 @@ pub mod ImportFromJSON;
 pub mod Load;
 
 /// Air configuration manager: file, environment and validation lifecycle.
-pub struct Struct {
+pub struct ConfigurationConfigurationManager {
 	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
@@ -88,15 +88,15 @@ use crate::{
 	Configuration::{
 		AirConfiguration::{
 			Default::{
-				AuthConfig::Struct as AuthConfig,
-				gRPCConfig::Struct as gRPCConfig,
+				AuthConfig::AuthConfiguration as AuthConfig,
+				gRPCConfig::gRPCConfiguration as gRPCConfig,
 			},
-			Default2::UpdateConfig::Struct as UpdateConfig,
-			Default3::DownloadConfig::Struct as DownloadConfig,
-			Default4::IndexingConfig::Struct as IndexingConfig,
-			Default5::LoggingConfig::Struct as LoggingConfig,
-			Default6::PerformanceConfig::Struct as PerformanceConfig,
-			Struct as AirConfig,
+			Default2::UpdateConfig::UpdateConfiguration as UpdateConfig,
+			Default3::DownloadConfig::DownloadConfiguration as DownloadConfig,
+			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
+			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
+			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
+			ConfigurationAirConfiguration as AirConfig,
 		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,

@@ -26,7 +26,7 @@ pub async fn Fn(
 	max_depth:u32,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
 	let directory_path =
-		crate::Configuration::ConfigurationManager::Struct::ExpandPath(path)?;
+		crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	A!(Guard(
@@ -172,7 +172,7 @@ pub async fn Fn(
 			let patterns = include_patterns.clone();
 
 			async move {
-				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::Enum::Background, move || -> Verdict {
+				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || -> Verdict {
 					let metadata = Compositional::Recover! {
 						Result: std::fs::metadata(&file_path),
 						Miss: return Verdict::Error,
@@ -277,18 +277,18 @@ use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
-	Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Scan::ScanDirectory::{
 			Matches::MatchesExclude::Fn as MatchesExclude,
 			Scan::{
 				CheckDirectoryPermissions::Fn as CheckDirectoryPermissions,
 				MatchesPatterns::Fn as MatchesPatterns,
-				ScanDirectoryResult::Struct as ScanDirectoryResult,
+				ScanDirectoryResult::ScanScanDirectoryResult as ScanDirectoryResult,
 			},
-			Verdict::Enum as Verdict,
+			Verdict::ScanVerdictEnum as Verdict,
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 	},
 	Result,
 	dev_log,

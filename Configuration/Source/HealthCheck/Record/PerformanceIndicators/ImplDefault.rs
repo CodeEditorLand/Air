@@ -1,4 +1,4 @@
-impl Default for Struct {
+impl Default for RecordPerformanceIndicators {
 	fn default() -> Self {
 		Self {
 			BottleneckService:None,
@@ -19,6 +19,6 @@ impl Default for Struct {
 use serde::{Deserialize, Serialize};
 
 use crate::HealthCheck::{
-	Contract::DegradationLevel::Enum as DegradationLevel,
-	Record::PerformanceIndicators::Struct,
+	Contract::DegradationLevel::ContractDegradationLevel as DegradationLevel,
+	Record::PerformanceIndicators::RecordPerformanceIndicators,
 };

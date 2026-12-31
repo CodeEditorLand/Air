@@ -35,8 +35,8 @@ pub(super) fn Fn(
 
 use crate::CLI::{
 	CommandTypes::{
-		DebugCommand::Enum as DebugCommand,
-		DiagnosticLevel::Enum as DiagnosticLevel,
+		DebugCommand::CommandTypesDebugCommand as DebugCommand,
+		DiagnosticLevel::CommandTypesDiagnosticLevel as DiagnosticLevel,
 	},
-	Verb::DebugOperation::Enum as DebugOperation,
+	Verb::DebugOperation::VerbDebugOperation as DebugOperation,
 };

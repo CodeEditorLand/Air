@@ -36,7 +36,7 @@ impl AirClient {
 		path:String,
 
 		max_results:u32,
-	) -> Result<Vec<FileResult::Struct>, AirError> {
+	) -> Result<Vec<FileResult::DTOFileResult>, AirError> {
 		dev_log!(
 			"grpc",
 			"[AirClient] Searching for files with query: '{}' in: {}",
@@ -75,11 +75,11 @@ impl AirClient {
 					)));
 				}
 
-				let Hits:Vec<FileResult::Struct> = Response
+				let Hits:Vec<FileResult::DTOFileResult> = Response
 					.results
 					.into_iter()
 					.map(|Hit| {
-						FileResult::Struct {
+						FileResult::DTOFileResult {
 							line_number:Hit.line_number,
 
 							match_preview:Hit.match_preview,
@@ -120,7 +120,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::FileResult, Struct as AirClient},
+	Client::AirClient::{DTO::FileResult, ClientAirClient as AirClient},
 	Vine::Generated::air::SearchRequest,
 	dev_log,
 };

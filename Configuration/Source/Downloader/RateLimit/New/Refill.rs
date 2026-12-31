@@ -1,4 +1,4 @@
-impl Struct {
+impl DownloaderRateLimit {
 	/// Replenish tokens from elapsed clock uptime, capped at `capacity`.
 	/// `TryConsume` and `consume` call this themselves.
 	pub fn refill(&mut self) {
@@ -19,4 +19,4 @@ use std::time::Duration;
 
 use Hosted::Time::Clock as _;
 
-use crate::{Downloader::RateLimit::Struct, Result};
+use crate::{Downloader::RateLimit::DownloaderRateLimit, Result};

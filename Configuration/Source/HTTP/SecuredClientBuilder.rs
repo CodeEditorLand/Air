@@ -31,7 +31,7 @@ pub fn Fn(dns_port:u16) -> Result<reqwest::ClientBuilder> {
 	{
 		if Mist::Function::Enabled::Fn() {
 			let resolver =
-				Arc::new(Mist::Resolver::Loopback::Struct::New(dns_port));
+				Arc::new(Mist::Resolver::Loopback::ResolverLoopback::New(dns_port));
 
 			return Ok(reqwest::Client::builder().dns_resolver(resolver));
 		}

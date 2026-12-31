@@ -31,7 +31,7 @@ mod Test {
 	/// and authentication and console logging enabled.
 	#[test]
 	fn test_default_configuration() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		assert_eq!(config.SchemaVersion, "1.0.0");
 
@@ -66,14 +66,14 @@ mod Test {
 	#[test]
 	fn test_path_expansion() {
 		assert_eq!(
-			ConfigurationManager::Struct::ExpandPath("~/test").unwrap(),
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath("~/test").unwrap(),
 			dirs::home_dir()
 				.expect("Cannot determine home directory")
 				.join("test")
 		);
 
 		assert_eq!(
-			ConfigurationManager::Struct::ExpandPath("/tmp/test").unwrap(),
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath("/tmp/test").unwrap(),
 			PathBuf::from("/tmp/test")
 		);
 	}
@@ -82,36 +82,36 @@ mod Test {
 	/// port and rejects a bare word.
 	#[test]
 	fn test_address_validation() {
-		assert!(ConfigurationManager::Struct::IsValidAddress("[::1]:50053"));
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidAddress("[::1]:50053"));
 
-		assert!(ConfigurationManager::Struct::IsValidAddress(
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidAddress(
 			"127.0.0.1:50053"
 		));
 
-		assert!(ConfigurationManager::Struct::IsValidAddress(
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidAddress(
 			"localhost:50053"
 		));
 
-		assert!(!ConfigurationManager::Struct::IsValidAddress("invalid"));
+		assert!(!ConfigurationManager::ConfigurationConfigurationManager::IsValidAddress("invalid"));
 	}
 
 	/// Assert `IsValidURL` checks URL syntax only, accepting `http://` as
 	/// well as `https://`.
 	#[test]
 	fn test_url_validation() {
-		assert!(ConfigurationManager::Struct::IsValidURL(
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
 			"https://example.com"
 		));
 
-		assert!(ConfigurationManager::Struct::IsValidURL(
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
 			"https://updates.editor.land"
 		));
 
-		assert!(!ConfigurationManager::Struct::IsValidURL("not-a-url"));
+		assert!(!ConfigurationManager::ConfigurationConfigurationManager::IsValidURL("not-a-url"));
 
 		// `IsValidURL` only checks URL syntax; the HTTPS requirement for update
 		// servers is enforced separately by the configuration validators.
-		assert!(ConfigurationManager::Struct::IsValidURL(
+		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
 			"http://insecure.com"
 		));
 	}
@@ -135,7 +135,7 @@ mod Test {
 	/// `Profile` and `gRPC.BindAddress`.
 	#[tokio::test]
 	async fn test_export_import_json() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
 		let json_str = ConfigurationManager::ExportToJSON::Fn(&config).unwrap();
 
@@ -153,13 +153,13 @@ mod Test {
 	/// after a field changes.
 	#[test]
 	fn test_compute_hash() {
-		let config = AirConfiguration::Struct::default();
+		let config = AirConfiguration::ConfigurationAirConfiguration::default();
 
-		let hash1 = ConfigurationManager::Struct::ComputeHash(&config).unwrap();
+		let hash1 = ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(&config).unwrap();
 
 		assert_eq!(
 			hash1,
-			ConfigurationManager::Struct::ComputeHash(&config).unwrap()
+			ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(&config).unwrap()
 		);
 
 		let mut modified = config;
@@ -168,7 +168,7 @@ mod Test {
 
 		assert_ne!(
 			hash1,
-			ConfigurationManager::Struct::ComputeHash(&modified).unwrap()
+			ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(&modified).unwrap()
 		);
 	}
 

@@ -17,7 +17,7 @@
 //!   process.
 
 /// Plugin registry entry.
-pub struct Struct {
+pub struct ModelPluginRegistry {
 	/// Shared plugin instance.
 	pub plugin:Arc<Box<dyn Plugin>>,
 
@@ -42,7 +42,7 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 
 use crate::Plugins::{
-	Contract::Plugin::Trait as Plugin,
-	Model::PluginState::Enum as PluginState,
-	Runtime::PluginSandboxConfig::Struct as PluginSandboxConfig,
+	Contract::Plugin::ContractPlugin as Plugin,
+	Model::PluginState::ModelPluginState as PluginState,
+	Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 };

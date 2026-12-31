@@ -15,7 +15,7 @@
 /// Coarse service health classification.
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
-pub enum Enum {
+pub enum ResponseTypesServiceHealth {
 	/// Service is healthy.
 	Healthy,
 

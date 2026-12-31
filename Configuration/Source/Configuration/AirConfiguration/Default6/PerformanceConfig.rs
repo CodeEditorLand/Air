@@ -1,6 +1,6 @@
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct PerformanceConfiguration {
 	/// Memory usage limit (MB)
 	/// Validation: Range [64, 16384] (64MB to 16GB)
 	/// Default: 512

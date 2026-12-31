@@ -1,4 +1,4 @@
-impl Struct {
+impl RateLimiterRateLimiterStruct {
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
 	pub fn New(config:RateLimitConfig) -> Self {
@@ -35,9 +35,9 @@ use bbtree::BBTreeMap;
 use crate::{
 	Result,
 	Security::{
-		RateLimitConfig::Struct as RateLimitConfig,
-		RateLimitStatus::Struct as RateLimitStatus,
-		RateLimiter::RateLimiterStruct::Struct,
-		TokenBucket::Struct as TokenBucket,
+		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,
+		RateLimitStatus::SecurityRateLimitStatus as RateLimitStatus,
+		RateLimiter::RateLimiterStruct::RateLimiterRateLimiterStruct,
+		TokenBucket::SecurityTokenBucket as TokenBucket,
 	},
 };

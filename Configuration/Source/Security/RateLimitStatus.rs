@@ -13,7 +13,7 @@
 
 /// Rate limit status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct SecurityRateLimitStatus {
 	/// Tokens currently available.
 	pub remaining_tokens:u32,
 

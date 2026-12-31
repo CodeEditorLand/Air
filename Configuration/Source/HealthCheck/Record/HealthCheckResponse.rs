@@ -24,7 +24,7 @@ pub mod WithResourceWarnings;
 
 /// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Struct {
+pub struct RecordHealthCheckResponseRow {
 	/// Aggregate status reported by the caller.
 	pub OverallStatus:HealthStatus,
 
@@ -49,12 +49,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
 	HealthCheck::{
-		Contract::HealthStatus::Enum as HealthStatus,
+		Contract::HealthStatus::ContractHealthStatus as HealthStatus,
 		Record::{
-			HealthStatistics::Struct as HealthStatistics,
-			PerformanceIndicators::Struct as PerformanceIndicators,
-			ResourceWarning::Struct as ResourceWarning,
-			ServiceHealth::Struct as ServiceHealth,
+			HealthStatistics::RecordHealthStatistics as HealthStatistics,
+			PerformanceIndicators::RecordPerformanceIndicators as PerformanceIndicators,
+			ResourceWarning::RecordResourceWarning as ResourceWarning,
+			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
 		},
 	},
 	Utility,

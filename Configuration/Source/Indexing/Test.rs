@@ -245,7 +245,7 @@ mod Test {
 	}
 
 	use crate::{
-		Configuration::AirConfiguration::Default4::IndexingConfig::Struct as IndexingConfig,
+		Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 		Indexing::{
 			FileIndexer::FileIndexer::New::CollectSymbols::Fn as CollectSymbols,
 			Scan::ScanDirectory::{
@@ -253,10 +253,10 @@ mod Test {
 				Scan::ScanDirectory::Fn as ScanDirectory,
 			},
 			State::CreateState::Contract::{
-				FileIndex::Struct as FileIndex,
-				SymbolInfo::Struct as SymbolInfo,
-				SymbolKind::Enum as SymbolKind,
-				SymbolLocation::Struct as SymbolLocation,
+				FileIndex::ContractFileIndex as FileIndex,
+				SymbolInfo::ContractSymbolInfo as SymbolInfo,
+				SymbolKind::ContractSymbolKind as SymbolKind,
+				SymbolLocation::ContractSymbolLocation as SymbolLocation,
 			},
 		},
 	};

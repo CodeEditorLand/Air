@@ -3,7 +3,7 @@ pub mod ImplConfigValidator;
 /// Validator for the indexing section when `Enabled`: index directory
 /// non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
 /// `[1, 1024]` and `UpdateIntervalMinutes` in `[1, 1440]`.
-pub struct Struct;
+pub struct IndexingConfigurationValidator;
 
 use std::{
 	path::{Path, PathBuf},

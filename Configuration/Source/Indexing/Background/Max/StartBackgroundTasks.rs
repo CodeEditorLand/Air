@@ -22,7 +22,7 @@ pub async fn Fn(
 
 	let shutdown = context.shutdown.subscribe();
 
-	Ok(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::Enum::Background, BackgroundTask(context, shutdown)).expect("Hosted::Execution spawn requires a Tokio runtime"))
+	Ok(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, BackgroundTask(context, shutdown)).expect("Hosted::Execution spawn requires a Tokio runtime"))
 }
 
 use std::{
@@ -41,13 +41,13 @@ use tokio::{
 
 use crate::{
 	AirError,
-	ApplicationState::ApplicationState::Struct,
+	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::{
 			Background::BackgroundTask::Fn as BackgroundTask,
-			Max::BackgroundIndexerContext::Struct as BackgroundIndexerContext,
+			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 		},
-		State::CreateState::Contract::FileIndex::Struct as FileIndex,
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
 		Watch,
 	},
 	Result,

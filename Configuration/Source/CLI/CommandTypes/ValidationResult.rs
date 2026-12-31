@@ -11,7 +11,7 @@
 
 /// Result of argument validation for a parsed command.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum CommandTypesValidationResult {
 	/// Arguments are valid.
 	Valid,
 

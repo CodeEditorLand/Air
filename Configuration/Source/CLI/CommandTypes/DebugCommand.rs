@@ -13,7 +13,7 @@
 
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
-pub enum Enum {
+pub enum CommandTypesDebugCommand {
 	/// Dump daemon or service state.
 	DumpState {
 		/// Optional service name to dump.
@@ -45,4 +45,4 @@ pub enum Enum {
 	},
 }
 
-use crate::CLI::CommandTypes::DiagnosticLevel::Enum as DiagnosticLevel;
+use crate::CLI::CommandTypes::DiagnosticLevel::CommandTypesDiagnosticLevel as DiagnosticLevel;

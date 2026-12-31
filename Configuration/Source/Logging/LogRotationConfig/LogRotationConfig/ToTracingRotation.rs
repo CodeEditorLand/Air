@@ -1,4 +1,4 @@
-impl Struct {
+impl LogRotationConfiguration {
 	/// Map `Rotation` to the `tracing_appender` rotation; `Minutely` and
 	/// `Never` both become `Rotation::NEVER`.
 	pub fn ToTracingRotation(&self) -> Rotation {
@@ -21,8 +21,8 @@ use tracing_appender::rolling::Rotation;
 
 use crate::{
 	Logging::LogRotationConfig::{
-		LogRotation::Enum as LogRotation,
-		LogRotationConfig::Struct,
+		LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+		LogRotationConfig::LogRotationConfiguration,
 	},
 	Result,
 	dev_log,

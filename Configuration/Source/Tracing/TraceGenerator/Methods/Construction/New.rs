@@ -1,4 +1,4 @@
-impl Struct {
+impl TracingTraceGenerator {
 	/// Create a new trace generator with default sampling.
 	pub fn new() -> Self {
 		Self {
@@ -15,7 +15,7 @@ use bbtree::BBTreeMap;
 use tokio::sync::RwLock;
 
 use crate::Tracing::{
-	SamplingConfig::Struct as SamplingConfig,
-	TraceGenerator::Struct,
-	TraceSpan::Struct as TraceSpan,
+	SamplingConfig::SamplingConfiguration as SamplingConfig,
+	TraceGenerator::TracingTraceGenerator,
+	TraceSpan::TracingTraceSpan as TraceSpan,
 };

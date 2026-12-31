@@ -1,4 +1,4 @@
-impl Struct {
+impl ManagerHealthCheckManager {
 	/// Log that the gRPC server would be restarted and succeed.
 	///
 	/// # Errors
@@ -23,21 +23,21 @@ use tokio::sync::RwLock;
 use crate::{
 	AirError,
 	ApplicationState::{
-		ApplicationState::Struct as ApplicationState,
-		ServiceStatus::Enum as ServiceStatus,
+		ApplicationState::ApplicationStateApplicationState as ApplicationState,
+		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},
 	HealthCheck::{
 		Contract::{
-			HealthCheckLevel::Enum as HealthCheckLevel,
-			HealthStatus::Enum as HealthStatus,
+			HealthCheckLevel::ContractHealthCheckLevel as HealthCheckLevel,
+			HealthStatus::ContractHealthStatus as HealthStatus,
 		},
-		Manager::HealthCheckManager::Struct,
+		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
-			HealthCheckConfig::Struct as HealthCheckConfig,
-			HealthCheckRecord::Struct as HealthCheckRecord,
-			HealthStatistics::Struct as HealthStatistics,
-			RecoveryAction::Struct as RecoveryAction,
-			ServiceHealth::Struct as ServiceHealth,
+			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
+			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
+			HealthStatistics::RecordHealthStatistics as HealthStatistics,
+			RecoveryAction::RecordRecoveryAction as RecoveryAction,
+			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

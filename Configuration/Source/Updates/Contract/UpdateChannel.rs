@@ -16,7 +16,7 @@ pub mod AsStr;
 
 /// Update channel configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-pub enum Enum {
+pub enum ContractUpdateChannel {
 	/// Stable release channel.
 	Stable,
 

@@ -11,7 +11,7 @@
 //!   verification.
 
 #[derive(Debug, Clone)]
-pub struct Struct {
+pub struct DTOUpdateInfo {
 	/// Whether the daemon reports an update as available.
 	pub update_available:bool,
 
