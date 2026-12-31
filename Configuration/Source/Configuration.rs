@@ -28,6 +28,8 @@ pub use ConfigurationManager::ConfigurationConfigurationManager;
 pub mod HotReload;
 
 pub mod Schema;
+pub use Schema::GenerateSchema;
+pub use Schema::Validate;
 
 #[cfg(test)]
 mod Test;

@@ -76,6 +76,8 @@ pub mod CLI;
 pub mod Client;
 
 pub mod Configuration;
+pub use Configuration::ConfigurationConfigurationManager;
+pub use Configuration::ConfigurationManager;
 
 pub mod Daemon;
 

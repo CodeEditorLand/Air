@@ -191,8 +191,8 @@ pub(crate) fn Fn(Config:Option<&ConfigManagerStruct>) -> LoggingSettings {
 }
 
 use crate::{
-	Configuration::ConfigurationConfigurationManager::Struct as ConfigManagerStruct,
-	Configuration::ConfigurationManager::ExpandPath,
+	LibraryAir::ConfigurationConfigurationManager::Struct as ConfigManagerStruct,
+	LibraryAir::ConfigurationManager::ExpandPath,
 	*,
 };
 use super::LoggingSettings::LoggingLoggingSettings as LoggingSettings;
