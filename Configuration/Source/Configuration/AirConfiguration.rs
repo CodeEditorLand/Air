@@ -95,3 +95,6 @@ use crate::Configuration::AirConfiguration::{
 	Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 	Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
 };
+
+/// Re-export the main configuration struct for external use.
+pub use ConfigurationAirConfiguration;

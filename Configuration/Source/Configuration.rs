@@ -20,6 +20,7 @@
 //! own.
 
 pub mod AirConfiguration;
+pub use AirConfiguration::ConfigurationAirConfiguration;
 
 pub mod ConfigurationManager;
 
