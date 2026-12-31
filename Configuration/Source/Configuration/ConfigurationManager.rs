@@ -1,4 +1,4 @@
-//! # Configuration::ConfigurationManager: Air's configuration lifecycle
+﻿//! # Configuration::ConfigurationManager: Air's configuration lifecycle
 //!
 //! ## Contract
 //!
@@ -66,6 +66,8 @@ pub mod Load;
 
 /// Air configuration manager: file, environment and validation lifecycle.
 pub struct ConfigurationConfigurationManager {
+	/// Type alias for the configuration manager struct.
+	pub type Struct = ConfigurationConfigurationManager;
 	/// Path to the configuration file; `None` means the default location.
 	ConfigPath:Option<PathBuf>,
 
@@ -78,6 +80,8 @@ pub struct ConfigurationConfigurationManager {
 	/// Prefix for environment-variable overrides.
 	EnvironmentPrefix:String,
 }
+
+pub type Struct = ConfigurationConfigurationManager;
 
 use std::{env, path::{Path, PathBuf}};
 
