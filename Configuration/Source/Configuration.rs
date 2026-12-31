@@ -20,8 +20,10 @@
 //! own.
 
 pub mod AirConfiguration;
+pub use AirConfiguration::ConfigurationAirConfiguration;
 
 pub mod ConfigurationManager;
+pub use ConfigurationManager::ConfigurationConfigurationManager;
 
 pub mod HotReload;
 

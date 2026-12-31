@@ -157,10 +157,6 @@ mod tests {
 	use crate::Updates::Manager::UpdateManager::SelectResumableSession::Fn as SelectResumableSession;
 }
 
-use std::{env, path::{Path, PathBuf}};
-
-use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,

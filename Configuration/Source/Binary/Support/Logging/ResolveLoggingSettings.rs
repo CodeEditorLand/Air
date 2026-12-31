@@ -6,7 +6,7 @@
 /// created). `RUST_LOG` wins over `Logging.Level`; the rotation policy uses
 /// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
 /// so rotated files stay readable by the `Logs` command.
-pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
+pub(crate) fn Fn(Config:Option<&ConfigManagerStruct>) -> LoggingSettings {
 	// Validate environment variables
 	let json_output = match Hosted::Environment::Read::String("AIR_LOG_JSON") {
 		Some(val) if !val.is_empty() => {
@@ -100,7 +100,7 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 				let ConfiguredPath = ConfiguredPath.trim();
 
 				if !ConfiguredPath.is_empty() {
-					match ConfigurationManager::Struct::ExpandPath(
+					match ExpandPath(
 						ConfiguredPath,
 					) {
 						Ok(Expanded) => {
@@ -190,5 +190,9 @@ pub(crate) fn Fn(Config:Option<&Struct>) -> LoggingSettings {
 	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
 }
 
-use crate::*;
+use crate::{
+	Configuration::ConfigurationConfigurationManager::Struct as ConfigManagerStruct,
+	Configuration::ConfigurationManager::ExpandPath,
+	*,
+};
 use super::LoggingSettings::LoggingLoggingSettings as LoggingSettings;
