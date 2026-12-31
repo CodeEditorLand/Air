@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Calculate the MD5 hex digest of `<data>`.
 	pub(crate) fn CalculateMd5(&self, data:&[u8]) -> String {
 		format!("{:x}", md5::compute(data))
@@ -25,7 +25,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

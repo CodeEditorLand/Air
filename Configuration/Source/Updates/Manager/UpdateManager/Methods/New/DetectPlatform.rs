@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Detect the current platform and configure platform-specific settings.
 	pub(in crate::Updates) fn DetectPlatform() -> PlatformConfiguration {
 		let platform = match Hosted::Platform::OS::Const {
@@ -63,7 +63,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

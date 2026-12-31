@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Map a configured `Updates.Channel` name onto the update channel enum;
 	/// unknown names fall back to `Stable`.
 	pub(crate) fn ResolveUpdateChannel(Channel:&str) -> UpdateChannel {
@@ -32,7 +32,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

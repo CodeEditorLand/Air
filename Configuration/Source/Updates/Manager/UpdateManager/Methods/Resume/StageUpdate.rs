@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Copy the downloaded package into a version-specific staging directory
 	/// and verify its checksum.
 	///
@@ -86,7 +86,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

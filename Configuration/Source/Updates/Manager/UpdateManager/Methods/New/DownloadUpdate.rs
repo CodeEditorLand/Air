@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Download an update package with resumable transfer support.
 	///
 	/// Validates disk space, resumes from a partial temp file, tracks progress
@@ -482,7 +482,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

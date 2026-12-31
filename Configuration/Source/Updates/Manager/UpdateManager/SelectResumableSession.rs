@@ -1,4 +1,4 @@
-/// Pick the first resumable session for `download_url`: incomplete, not
+﻿/// Pick the first resumable session for `download_url`: incomplete, not
 /// cancelled and matching the URL.
 pub(in crate::Updates) fn Fn<'a, I>(
 	sessions:I,
@@ -34,7 +34,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

@@ -1,4 +1,4 @@
-impl Clone for ManagerUpdateManager {
+﻿impl Clone for ManagerUpdateManager {
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),
@@ -44,7 +44,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

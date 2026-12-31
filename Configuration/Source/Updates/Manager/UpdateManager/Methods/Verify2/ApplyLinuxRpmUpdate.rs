@@ -1,4 +1,4 @@
-impl ManagerUpdateManager {
+﻿impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (RPM)
 	#[cfg(all(target_os = "linux", feature = "rpm"))]
 	pub(crate) async fn ApplyLinuxRpmUpdate(&self, file_path:&Path) -> Result<()> {
@@ -101,7 +101,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

@@ -1,6 +1,6 @@
 /// Build one key/value update map per configuration section from `Config`.
 pub(crate) fn Fn(
-	Config:&Struct,
+	Config:&ConfigurationAirConfiguration,
 ) -> Vec<(&'static str, BBTreeMap<String, String>)> {
 	let mut Sections = Vec::new();
 

@@ -1,4 +1,4 @@
-/// Return a deterministic SHA-256 digest of a directory tree.
+﻿/// Return a deterministic SHA-256 digest of a directory tree.
 ///
 /// Entries are sorted by file name; each entry contributes its name, a
 /// file/directory marker and its content (or child digest), so two identical
@@ -89,7 +89,7 @@ use crate::{
 	Updates::{
 		Contract::{
 			PackageFormat::PackageFormat,
-			PlatformConfig::PlatformConfiguration,
+			PlatformConfiguration::PlatformConfiguration,
 			PlatformMetadata::ContractPlatformMetadata as PlatformMetadata,
 			UpdateChannel::ContractUpdateChannel as UpdateChannel,
 			UpdateInfo::ContractUpdateInfoRow as UpdateInfo,

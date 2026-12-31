@@ -11,6 +11,8 @@
 //! - A plain record: it measures nothing itself and does not distinguish which
 //!   files failed; `FileIndexer::IndexDirectory` fills the fields.
 
+use bbtree::unsync::BBTreeMap;
+
 pub mod Statistics {
 	//! # Indexing::IndexResult::Statistics: the index's summary
 	//!
@@ -25,6 +27,8 @@ pub mod Statistics {
 	//! - A plain record: it computes nothing and does not check that the counts
 	//!   match `last_updated` or `index_version`; `FileIndexer` fills it from
 	//!   the in-memory index.
+
+	use super::BBTreeMap;
 
 	/// Counts and totals describing an index at one update.
 	#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -69,4 +73,3 @@ pub struct IndexingIndexResult {
 	pub files_with_errors:u32,
 }
 
-use bbtree::unsync::BBTreeMap;
