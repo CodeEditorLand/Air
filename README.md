@@ -230,7 +230,7 @@ for a sign-in and receives a token.
     `ApplicationState` tracks `ResourceUsage` and stored resource limits;
     `SetResourceLimits` keeps an omitted cap unchanged, `CheckResourceLimits`
     compares the caps with the last sampled usage when asked, and
-    `RegisterConnection` refuses more than 10 [Mountain][Mountain] ⛰️
+    `RegisterConnection` refuses more than 10 [`Mountain`][Mountain] ⛰️
     connections per client; no background sampler enforces the caps.
 
 - **Plugin Runtime Limits.**
@@ -363,7 +363,7 @@ and `Configuration/Source/Binary/Support/`. `RunDaemon` in
 | Unit                                                                         | Entry point                                | Responsibility                                                                                                                                                        |
 | ---------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI/`                                                  | `Root::CLIRootRow::parse` / `CLI::Run::Fn` | Parses the PascalCase verb surface and maps it to daemon options or a CLI command                                                                                     |
-| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                            | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [Vine][Vine] 🌿 bind, monitors and shutdown     |
+| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                            | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [`Vine`][Vine] 🌿 bind, monitors and shutdown     |
 | `Configuration/Source/Binary/Support/Logging/InitializeLoggingWithConfig.rs` | `InitializeLoggingWithConfig`              | Installs the structured logger from `AIR_LOG_JSON`/`AIR_LOG_FILE`/`AIR_LOG_DIR`, `RUST_LOG`, and the configured `Logging.FilePath`/`Level`/rotation settings          |
 | `Configuration/Source/Binary/Support/Daemon/WaitForShutdownSignal.rs`        | `WaitForShutdownSignal`                    | Awaits `SIGINT`/`SIGTERM`; `RunDaemon` then drains in-flight work, stops services and releases the daemon lock                                                        |
 | `Configuration/Source/Binary/Support/Address/ResolveBindAddress.rs`          | `ResolveBindAddress`                       | Uses `--Bind`, then configured `gRPC.BindAddress`, then `DefaultBindAddress` (`[::1]:50053`); `RunDaemon` logs [**Cocoon**][Cocoon] 🦋's port (`50052`) for reference |
@@ -563,7 +563,7 @@ Typical usage flow:
 1. **Spawn:** [**Mountain**][Mountain] ⛰️'s `AirStart` spawns [**Air**][Air] 🪁
    when `AirIntegration` is compiled and `Spawn` is not `0` or `false`, and
    passes the bind address, gRPC address, log directory and `VINE_AUTH_TOKEN`.
-   [Mountain][Mountain] ⛰️ does not probe for an existing daemon; the PID-file
+   [`Mountain`][Mountain] ⛰️ does not probe for an existing daemon; the PID-file
    check refuses a second instance.
 2. **Connect:** [**Mountain**][Mountain] ⛰️ connects through [**Vine**][Vine] 🌿
    as `air-main` to [**Air**][Air] 🪁's local port `[::1]:50053`.
@@ -698,7 +698,7 @@ dev_log!("lifecycle", "Air daemon starting");
 | `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxAppImageUpdate.rs`     |
 | `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxDebUpdate.rs`            |
 | `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxRpmUpdate.rs`               |
-| `MistDNS`  | Compiles [Mist][Mist] 🌫️'s `DNS` feature and attaches `Mist::Resolver::Loopback` when `Mist::Function::Enabled::Fn()` holds (`MistDNS=Enabled`) |
+| `MistDNS`  | Compiles [`Mist`][Mist] 🌫️'s `DNS` feature and attaches `Mist::Resolver::Loopback` when `Mist::Function::Enabled::Fn()` holds (`MistDNS=Enabled`) |
 
 ### Build with Features 📦
 

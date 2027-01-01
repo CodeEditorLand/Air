@@ -217,7 +217,7 @@ are relative to the Element root; the code tree lives under
 | `Configuration/Source/DevLog.rs`           | Tag-filtered development logging, `otel_span!`, `NowNano` and the console gate                                                                                                                                                                                                                                                                               |
 | `Configuration/Source/Downloader.rs`       | Module root for the download queue, chunks, retries and rate limit                                                                                                                                                                                                                                                                                           |
 | `Configuration/Source/HealthCheck.rs`      | Module root for probes, history, degradation levels and recovery                                                                                                                                                                                                                                                                                             |
-| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [Mist][Mist] 🌫️ DNS                                                                                                                                                                                                                                                                                        |
+| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [`Mist`][Mist] 🌫️ DNS                                                                                                                                                                                                                                                                                        |
 | `Configuration/Source/Indexing.rs`         | Module root for file indexing, symbols, scanning, storage and search                                                                                                                                                                                                                                                                                         |
 | `Configuration/Source/Logging.rs`          | Module root for the context logger, rotation and sensitive-data filtering                                                                                                                                                                                                                                                                                    |
 | `Configuration/Source/Metrics.rs`          | Module root for process-wide counters and Prometheus text export                                                                                                                                                                                                                                                                                             |
@@ -571,7 +571,7 @@ reads or mutates it, and health reporting reads it back out.
 `ApplicationState::New` seeds zeroed metrics and resources, empty maps and the
 six service names in `Starting` state. `RegisterConnection` refuses empty IDs,
 protocol version 0, duplicate connection IDs and more than 10
-[Mountain][Mountain] ⛰️ connections per client. `UpdateConfiguration` validates
+[`Mountain`][Mountain] ⛰️ connections per client. `UpdateConfiguration` validates
 the patched configuration through `ConfigurationManager::ImportFromJSON`,
 persists it through `ConfigurationManager::SaveConfiguration` and swaps the live
 configuration; `ReplaceConfiguration` validates a hot-reloaded configuration and
@@ -599,7 +599,7 @@ Representative files:
 >
 > `ServiceStatus::Error` carries a `String`, so a failed service reports why it
 > failed rather than only that it did. `GetNextMountainConnection` returns the
-> first active [Mountain][Mountain] ⛰️ entry rather than a round-robin choice.
+> first active [`Mountain`][Mountain] ⛰️ entry rather than a round-robin choice.
 
 ### Plugin System 🧩
 
@@ -667,7 +667,7 @@ methods live beneath `Configuration/Source/Client/AirServiceProvider/`.
 >
 > Both layers are cheap to clone; the interior `tokio::sync::Mutex` serialises
 > concurrent RPCs onto the one channel. [`Air`][Air] 🪁 does not ship a
-> [Mountain][Mountain] ⛰️ client: it is the server that [Mountain][Mountain] ⛰️
+> [`Mountain`][Mountain] ⛰️ client: it is the server that [`Mountain`][Mountain] ⛰️
 > calls, and its outbound network access is HTTP through
 > `Configuration/Source/HTTP.rs`.
 
@@ -1061,7 +1061,7 @@ sequenceDiagram
 >
 > Step 1 runs from [`Mountain`][Mountain] ⛰️'s `AirStart` service, gated on the
 > `AirIntegration` feature and the `Spawn` environment variable.
-> [Mountain][Mountain] ⛰️ returns `Ok(())` on every failure path and the
+> [`Mountain`][Mountain] ⛰️ returns `Ok(())` on every failure path and the
 > workbench continues in degraded mode when [`Air`][Air] 🪁 is unavailable.
 > [`Air`][Air] 🪁's PID-file lock refuses a second daemon when the PID file names
 > a live [`Air`][Air] 🪁 process.
@@ -1110,7 +1110,7 @@ The daemon reads these environment variables:
 | `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                       |
 | `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                            |
 | `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`      |
-| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [`Air`][Air] 🪁 |
+| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [`Mountain`][Mountain] ⛰️ when spawning [`Air`][Air] 🪁 |
 | `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature              |
 
 > [!WARNING]

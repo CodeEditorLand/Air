@@ -37,7 +37,7 @@ resilience, security and observability.
 | Library       | `LibraryAir` at `Configuration/Source/Library.rs`                                                     |
 | Binary        | [`Air`][Air] 🪁 at `Configuration/Source/Binary.rs`                                                   |
 | Wire contract | `Proto/Air.proto`; one service, `AirService`, with 17 RPCs                                            |
-| Default bind  | `[::1]:50053`; [`Cocoon`][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`        |
+| Default bind  | `[::1]:50053`; [`Cocoon`][Cocoon] 🦋 uses `[::1]:50052` and [`Mountain`][Mountain] ⛰️ uses `50051`        |
 | Runtime       | one process, one `Tokio` runtime                                                                      |
 | Build         | `Configuration/Build.rs` compiles the proto into Cargo's OUT_DIR as air.rs                            |
 | Features      | none by default; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                   |
@@ -167,7 +167,7 @@ Each row is a directory or file that exists at the root of
 | `Configuration/Source/DevLog.rs`           | Tag-filtered development logging, `otel_span!`, `NowNano` and console gate         |
 | `Configuration/Source/Downloader.rs`       | Module root for the download queue, chunks, retries and rate limit                 |
 | `Configuration/Source/HealthCheck.rs`      | Module root for probes, history, degradation levels and recovery                   |
-| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [Mist][Mist] 🌫️ DNS              |
+| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [`Mist`][Mist] 🌫️ DNS              |
 | `Configuration/Source/Indexing.rs`         | Module root for file indexing, symbols, scanning, storage and search               |
 | `Configuration/Source/Logging.rs`          | Module root for the context logger, rotation and sensitive-data filtering          |
 | `Configuration/Source/Metrics.rs`          | Module root for process-wide counters and Prometheus text export                   |
@@ -206,9 +206,9 @@ pub struct Struct {
 ```
 
 Connections are registered on arrival and reaped by timeout, so a
-[Mountain][Mountain] ⛰️ that dies without closing its channel does not leak a
+[`Mountain`][Mountain] ⛰️ that dies without closing its channel does not leak a
 slot. `RegisterConnection` refuses empty IDs, protocol version 0, duplicate
-connection IDs and more than 10 [Mountain][Mountain] ⛰️ connections per client.
+connection IDs and more than 10 [`Mountain`][Mountain] ⛰️ connections per client.
 `CleanupStaleConnections` removes entries older than the supplied timeout; the
 connection monitor calls it with 300 seconds every minute.
 
@@ -236,7 +236,7 @@ sample sleeps one second) and leaves disk and network figures unchanged.
 >
 > `ServiceStatus::Error` carries a `String`, so a failed service reports why it
 > failed rather than only that it did. `GetNextMountainConnection` returns the
-> first active [Mountain][Mountain] ⛰️ entry, not a round-robin choice. A reader
+> first active [`Mountain`][Mountain] ⛰️ entry, not a round-robin choice. A reader
 > scanning one map sees a consistent map, not a snapshot across maps.
 
 ### File Indexing 🔎
@@ -411,7 +411,7 @@ channel.
 > the server that [`Mountain`][Mountain] ⛰️ calls; its outbound network access
 > is HTTP through `Configuration/Source/HTTP.rs`.
 
-### [Vine][Vine] 🌿 Server
+### [`Vine`][Vine] 🌿 Server
 
 `Configuration/Source/Vine/` is [`Air`][Air] 🪁's side of the bus. It hosts the
 service on the configured address and wires the shared `ApplicationState` into
@@ -654,7 +654,7 @@ sequenceDiagram
 - [`Air`][Air] 🪁 listens on `[::1]:50053` (reserved for the [`Air`][Air] 🪁
   daemon).
 - [`Cocoon`][Cocoon] 🦋 uses `[::1]:50052` (the VS Code extension host).
-- [Mountain][Mountain] ⛰️ uses `50051` (its own [Vine][Vine] 🌿 server).
+- [`Mountain`][Mountain] ⛰️ uses `50051` (its own [`Vine`][Vine] 🌿 server).
 
 **`Configuration/Source/Downloader/DownloadManager/Methods/Get/PauseDownload.rs`**
 
@@ -696,16 +696,16 @@ download `Completed` or `Failed`.
 
 | Connecting Element          | Direction         | Mechanism                                     | Description                                                                                                                                                 |
 | --------------------------- | ----------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [`Air`][Air] 🪁 and connects as `air-main`; [`Air`][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
+| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [`Vine`][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [`Mountain`][Mountain] spawns [`Air`][Air] 🪁 and connects as `air-main`; [`Air`][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
 | [**Vine**][Vine] 🌿         | Inbound/outbound  | Protocol layer                                | `Proto/Air.proto` defines the service; [`Vine`][Vine] supplies route policy, session token, interceptor and optional TLS                                    |
 | [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                         | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
 | [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(TelemetryTier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                 |
 | **Console**                 | Library           | Dev log and OTLP                              | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
 | [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [`Cocoon`][Cocoon] occupies `[::1]:50052`; [`Air`][Air] 🪁 logs that port at startup for reference                                                              |
-| [**Cache**][Cache] 📦       | None              | None                                          | [`Cache`][Cache] runs inside [Mountain][Mountain] ⛰️; [`Air`][Air] 🪁 does not depend on [`Cache`][Cache]                                                         |
+| [**Cache**][Cache] 📦       | None              | None                                          | [`Cache`][Cache] runs inside [`Mountain`][Mountain] ⛰️; [`Air`][Air] 🪁 does not depend on [`Cache`][Cache]                                                         |
 | [**Maintain**][Maintain] 💪🏻 | Build-time        | None                                          | Build and maintenance tooling; not linked into the daemon binary                                                                                            |
 
-The [Mist][Mist] 🌫️ integration is conditional on the `MistDNS` feature and the
+The [`Mist`][Mist] 🌫️ integration is conditional on the `MistDNS` feature and the
 runtime gate. `Configuration/Source/HTTP/SecuredClientBuilder.rs` returns a
 builder whose resolver is `Mist::Resolver::Loopback` on `DNSPort()` when the
 `MistDNS` feature is compiled and `Mist::Function::Enabled::Fn()` holds.
@@ -714,23 +714,23 @@ builds its client through `SecuredClientWithTimeout(DNSPort(), 30 s)`, so
 `*.editor.land` resolution stays on the local resolver when the feature and
 runtime gate are active.
 
-[`Air`][Air] 🪁 is spawned automatically by [Mountain][Mountain] ⛰️ at startup,
-from [Mountain][Mountain] ⛰️'s `AirStart` service, gated on the `AirIntegration`
+[`Air`][Air] 🪁 is spawned automatically by [`Mountain`][Mountain] ⛰️ at startup,
+from [`Mountain`][Mountain] ⛰️'s `AirStart` service, gated on the `AirIntegration`
 build feature and the `Spawn` environment variable (`0` or `false` disables it).
-[Mountain][Mountain] ⛰️ resolves the [`Air`][Air] 🪁 binary from the Tauri
+[`Mountain`][Mountain] ⛰️ resolves the [`Air`][Air] 🪁 binary from the Tauri
 resource directory, `CARGO_TARGET_DIR`, the sibling Element target directory or
 the working-tree layout, spawns it detached with `VINE_AUTH_TOKEN`,
 `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains its
-stdout/stderr into [Mountain][Mountain] ⛰️'s dev log, reaps the child, and
-connects through [Vine][Vine] 🌿 as `air-main`.
+stdout/stderr into [`Mountain`][Mountain] ⛰️'s dev log, reaps the child, and
+connects through [`Vine`][Vine] 🌿 as `air-main`.
 
-[Mountain][Mountain] ⛰️ does not probe for an existing daemon; a second
+[`Mountain`][Mountain] ⛰️ does not probe for an existing daemon; a second
 [`Air`][Air] 🪁 refuses to start when the PID file names a live [`Air`][Air] 🪁
 process.
 
 > [!WARNING]
 >
-> [Mountain][Mountain] ⛰️ degrades gracefully when [`Air`][Air] 🪁 is unavailable:
+> [`Mountain`][Mountain] ⛰️ degrades gracefully when [`Air`][Air] 🪁 is unavailable:
 > `AirStart` returns `Ok(())` on every failure path, and the workbench continues
 > without update, index or system-monitor capability.
 
@@ -751,7 +751,7 @@ process.
 | Log rotation             | `Logging.MaxFileSizeMb`, `Logging.MaxFiles`                      | Daily rotation with compression off; defaults 10 MB and 5 files                 |
 | Update public key        | `LAND_UPDATE_PUBLIC_KEY`                                         | Base64 Ed25519 key; a signed package fails closed when unset                    |
 | Telemetry                | `Common::Telemetry`                                              | OTLP only, opt-in in development; `DevLog` spans are debug-only                 |
-| [Mist][Mist] 🌫️ DNS      | `MistDNS` feature plus runtime `Mist::Function::Enabled`         | Optional loopback resolver; off by default                                      |
+| [`Mist`][Mist] 🌫️ DNS      | `MistDNS` feature plus runtime `Mist::Function::Enabled`         | Optional loopback resolver; off by default                                      |
 
 The configuration file is modelled by `AirConfig` in
 `Configuration/Source/Configuration/AirConfiguration.rs`, which groups settings
@@ -791,7 +791,7 @@ returns eleven mappings:
 | `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                             |
 | `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                                  |
 | `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`            |
-| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [`Air`][Air] 🪁       |
+| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [`Mountain`][Mountain] ⛰️ when spawning [`Air`][Air] 🪁       |
 
 Hot reload is implemented in `Configuration/Source/Configuration/HotReload.rs`
 and its `Config` and `gRPC` children. `ConfigHotReload::New` stores the initial

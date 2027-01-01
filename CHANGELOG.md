@@ -1,7 +1,7 @@
 # Changelog - [`Air`][Air] 🪁
 
 [`Air`][Air] 🪁 is our background daemon sidecar - the Rust process
-[Mountain][Mountain] ⛰️ spawns for updates, downloads, cryptographic signing,
+[`Mountain`][Mountain] ⛰️ spawns for updates, downloads, cryptographic signing,
 and the long-running indexing work we don't want blocking the workbench. This
 file records what we built in our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
@@ -9,7 +9,7 @@ file records what we built in our voice, version by version. Format adapted from
 ## [v2.1] - Full Workbench Lift
 
 We brought [`Air`][Air] 🪁's diagnostic surface in line with the rest of the
-sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'s and
+sidecar fleet so its log output reads the same as [`Mountain`][Mountain] ⛰️'s and
 [`Cocoon`][Cocoon] 🦋's during a workbench boot.
 
 ### Added
@@ -19,7 +19,7 @@ sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'
   honours the same `LAND_DEV_LOG=short|long` knob the rest of the fleet does,
   and tags its lines with the subsystem so we can grep for `[updater]`,
   `[indexer]`, `[downloader]`, etc. without false positives from
-  [Mountain][Mountain] ⛰️.
+  [`Mountain`][Mountain] ⛰️.
 
 ### Changed
 
@@ -41,7 +41,7 @@ indexer, and authentication surface.
 
 - **TODO closure**: a single commit (ca1542c) closed **35 subsystems** that had
   been sitting as stubs - 529 insertions across 35 files. Each stub became a
-  real implementation tied to a real call site in [Mountain][Mountain] ⛰️ or the
+  real implementation tied to a real call site in [`Mountain`][Mountain] ⛰️ or the
   workbench.
 - **DNS resolver layer** in `Source/HTTP/client.rs` (160 lines) with a local
   resolver for security hardening - we don't want our updater resolving against
@@ -58,10 +58,10 @@ indexer, and authentication surface.
     - **`Indexing/`** (7 modules) covering file scanning, watching, and storage
       queries.
     - **`HTTP/`** - DNS security, local resolver, resilient HTTP client.
-    - **`Mountain/`** - the daemon's side of [Mountain][Mountain] ⛰️
+    - **`Mountain/`** - the daemon's side of [`Mountain`][Mountain] ⛰️
       communication.
     - **`Vine/Server/AirVinegRPCService.rs`** (281 lines) - the gRPC handler
-      [Mountain][Mountain] ⛰️ calls into.
+      [`Mountain`][Mountain] ⛰️ calls into.
     - **`Binary/Monitor/`** for health monitoring and state tracking.
     - **`Binary/Shutdown/`** for graceful shutdown coordination.
     - **`Configuration/HotReload.rs`** for config-reload detection.

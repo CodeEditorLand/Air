@@ -185,11 +185,11 @@ initializes `FileIndexer` without starting them.
   UI, run the extension host or own the compiled VS Code tree. [`Rest`][Rest] ⛱️
   owns the compiled tree, [`Mountain`][Mountain] ⛰️ owns the Tauri backend and
   [`Cocoon`][Cocoon] 🦋 owns the extension host.
-- **Server, not a [Mountain][Mountain] ⛰️ client.** [`Air`][Air] 🪁 serves
+- **Server, not a [`Mountain`][Mountain] ⛰️ client.** [`Air`][Air] 🪁 serves
   `AirService` and does not call [`Mountain`][Mountain] ⛰️ over gRPC. Its
   `Configuration/Source/Client/` module is for CLI commands, scripts and tests.
   Its outbound network access is HTTP through `Configuration/Source/HTTP.rs`.
-- **[Vine][Vine] 🌿 boundary.** The [`Vine`][Vine] 🌿 server uses a session
+- **[`Vine`][Vine] 🌿 boundary.** The [`Vine`][Vine] 🌿 server uses a session
   token (`VINE_AUTH_TOKEN`), route-policy assertion and optional TLS. The
   default bind address is loopback `[::1]:50053`.
   `Vine::Route::Guard::Assert_Bind` refuses a non-loopback address on
