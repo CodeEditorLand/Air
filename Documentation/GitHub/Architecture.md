@@ -256,7 +256,7 @@ second-level units a reader meets when opening the tree.
 | `Configuration/Source/Updates/Manager/UpdateManager/Methods/`                                                                                                                                       | `Configuration/Source/Updates/Manager` | `New`, `Verify`, `Verify2`, `Resume`, `Live` and `Calculate` method groups                                                                                                   |
 | `Configuration/Source/Updates/Lifecycle/`                                                                                                                                                           | `Updates`                              | `DownloadSession`, `InstallationStatus`, `RollbackHistory`, `RollbackState`                                                                                                  |
 | `Configuration/Source/Updates/Contract/`                                                                                                                                                            | `Updates`                              | `UpdateInfo`, `UpdateChannel`, `UpdateStatus`, `UpdateTelemetry`, `PackageFormat`, platform metadata and version comparison                                                  |
-| `Configuration/Source/Updates/Checksum/`                                                                                                                                                            | `Updates`                              | `ChecksumUtil` for SHA-256, SHA-512, MD5 and CRC32 helpers and verification outcomes                                                                                         |
+| `Configuration/Source/Updates/Checksum/`                                                                                                                                                            | `Updates`                              | `ChecksumUtil` for SHA-256, SHA-512, CRC32 and legacy upstream-feed MD5 compatibility helpers and verification outcomes                                                                                         |
 | `Configuration/Source/Downloader/DownloadManager/Methods/`                                                                                                                                          | `Downloader`                           | `New`, `Get`, `Set`, `Queue`, `Validate` and `Calculate` method groups                                                                                                       |
 | `Configuration/Source/Downloader/Type/`                                                                                                                                                             | `Downloader`                           | `DownloadConfig`, `DownloadStatus`, `DownloadResult`, `DownloadState`, `DownloadPriority`, `QueuedDownload`, `DownloadStatistics`, `ProgressCallback`                        |
 | `Configuration/Source/Downloader/RateLimit/`                                                                                                                                                        | `Downloader`                           | Token bucket construction, refill and consumption                                                                                                                            |
@@ -814,8 +814,10 @@ password, token, API key, secret, Authorization, credit-card and SSN patterns in
 error text before it enters a retry event or log.
 
 `Configuration/Source/Security/` covers the inbound side: `ChecksumVerifier.rs`
-computes and verifies SHA-256 and MD5 digests and compares equal-length values
-in constant time; `RateLimiter.rs` and `TokenBucket.rs` enforce per-IP and
+computes and verifies SHA-256 digests and compares equal-length values in
+constant time (legacy MD5 was retired there and exists only as an optional
+upstream update-feed additional checksum); `RateLimiter.rs` and `TokenBucket.rs`
+enforce per-IP and
 per-client token buckets with a 300-second cleanup interval; `SecureBytes.rs`
 zeroizes its buffer on drop and compares in constant time; `SecureStorage.rs`
 provides a credential store with PBKDF2-HMAC-SHA256 derived subkeys and

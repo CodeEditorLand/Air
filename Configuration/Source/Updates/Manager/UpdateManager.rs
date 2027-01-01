@@ -1,4 +1,4 @@
-﻿//! # LibraryAir::Updates::Manager::UpdateManager: update lifecycle authority
+//! # LibraryAir::Updates::Manager::UpdateManager: update lifecycle authority
 //!
 //! ## Contract
 //!
@@ -13,10 +13,13 @@
 //! - `DownloadUpdate(&UpdateInfo) -> Result<()>`: validates disk space for
 //!   twice the package size, reuses an incomplete matching `DownloadSession`
 //!   (or starts a new one), resumes a partial temp file with a `Range` header,
-//!   streams chunks, verifies the primary checksum, every additional checksum
-//!   and the optional signature, then renames the temp file into place.
+//!   streams chunks, verifies the primary SHA-256 checksum, every additional
+//!   checksum (the `md5`/`sha512`/`crc32` entries exist only for upstream
+//!   feed compatibility; MD5 is never the sole integrity gate), and the
+//!   optional signature, then renames the temp file into place.
 //! - `ApplyUpdate(&UpdateInfo) -> Result<()>`: re-verifies checksum, extra
-//!   checksums and signature (fails closed when a signature is present and
+//!   checksums and signature, verifying the primary checksum as SHA-256
+//!   (fails closed when a signature is present and
 //!   `LAND_UPDATE_PUBLIC_KEY` is unset), verifies the platform code signature
 //!   for the host package format through `PlatformSignature::Verify::Fn`,
 //!   creates a backup, dispatches on the platform package format, and rolls
@@ -67,6 +70,11 @@
 //!   checksum, signature or backup errors return `Err` without rolling back.
 //! - `VerifyChecksumWithAlgorithm` rejects an unknown algorithm name with
 //!   `AirError::Configuration` instead of skipping it.
+//! - The primary `UpdateInfo.checksum` is always verified as SHA-256; the
+//!   optional `UpdateInfo.checksums` map may carry `sha512`, `crc32` or legacy
+//!   `md5` only for upstream feed compatibility, and those additional checks
+//!   are verified alongside (never instead of) the SHA-256 primary checksum
+//!   and the Ed25519/platform code signatures.
 //! - Disk space is enforced on Windows through `GetDiskFreeSpaceExW` and on
 //!   Unix through `statvfs`; a failed free-space probe returns
 //!   `AirError::FileSystem`, and a shortfall returns `AirError::Configuration`

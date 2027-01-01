@@ -1,5 +1,10 @@
-﻿impl ManagerUpdateManager {
-	/// Calculate the MD5 hex digest of `<data>`.
+impl ManagerUpdateManager {
+	/// Calculate the legacy MD5 hex digest of `<data>`.
+	///
+	/// Upstream update-feed compatibility only: `VerifyChecksumWithAlgorithm`
+	/// calls this for an optional `md5` entry in `UpdateInfo.checksums`. The
+	/// primary `UpdateInfo.checksum` is always verified as SHA-256 and the
+	/// update also verifies the Ed25519 and platform code signatures.
 	pub(crate) fn CalculateMd5(&self, data:&[u8]) -> String {
 		format!("{:x}", md5::compute(data))
 	}

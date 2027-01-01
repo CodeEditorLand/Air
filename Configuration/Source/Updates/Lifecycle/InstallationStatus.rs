@@ -44,7 +44,8 @@ pub enum LifecycleInstallationStatus {
 	/// Verifying cryptographic signatures.
 	VerifyingSignature,
 
-	/// Verifying checksums (SHA256, MD5, etc.).
+	/// Verifying checksums (SHA-256 primary; optional upstream-feed
+	/// `sha512`/`crc32`/legacy `md5` additional checksums).
 	VerifyingChecksums,
 
 	/// Staging update for pre-installation verification.

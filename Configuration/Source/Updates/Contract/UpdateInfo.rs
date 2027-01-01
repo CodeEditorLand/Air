@@ -26,10 +26,12 @@ pub struct ContractUpdateInfoRow {
 	/// Release notes and changelog.
 	pub release_notes:String,
 
-	/// Primary checksum (SHA256 recommended).
+	/// Primary checksum; `UpdateManager` verifies it as SHA-256.
 	pub checksum:String,
 
-	/// Alternative checksums for verification.
+	/// Alternative upstream-feed checksums (`sha256`, `sha512`, `crc32`, and
+	/// legacy `md5` for feed compatibility only); verified in addition to the
+	/// primary SHA-256 checksum and signatures, never as the sole gate.
 	pub checksums:BBTreeMap<String, String>,
 
 	/// Size of update package in bytes.

@@ -1,7 +1,13 @@
-﻿impl ManagerUpdateManager {
+impl ManagerUpdateManager {
 	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,
-	/// `md5` or `crc32`); an unknown name is rejected with
-	/// `AirError::Configuration`.
+	/// `crc32`, or legacy compatibility `md5`); an unknown name is rejected
+	/// with `AirError::Configuration`.
+	///
+	/// `md5` is kept only for upstream update-feed compatibility: an `md5`
+	/// entry in `UpdateInfo.checksums` is an additional check. The primary
+	/// `UpdateInfo.checksum` is always verified as SHA-256 and every update
+	/// also verifies the Ed25519 signature (fail closed) and the platform
+	/// code signature; MD5 is never the sole integrity gate.
 	///
 	/// # Errors
 	///
@@ -29,6 +35,7 @@
 
 			"sha512" => self.CalculateSHA512(&content),
 
+			// Upstream update-feed compatibility only; never the sole gate.
 			"md5" => self.CalculateMd5(&content),
 
 			"crc32" => self.CalculateCRC32(&content),

@@ -733,7 +733,7 @@ cargo build --release --features "appimage,deb,rpm"
 | `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification           |
 | `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
 | `notify`, `ignore`                                  | Filesystem watching and recursive directory traversal           |
-| `ring`, `zeroize`, `subtle`, `md5`                  | Cryptographic signing, secure memory, and checksums             |
+| `ring`, `zeroize`, `subtle`, `md5`                  | Cryptographic signing, secure memory, SHA-256 checksums and legacy update-feed MD5 compatibility             |
 | `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
 | `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
 | `toml`, `dirs`                                      | Configuration file loading and path discovery                   |
@@ -752,7 +752,7 @@ operations from the main application process:
 | **Network**               | Loopback-only `gRPC` on `[::1]:50053` by default with a session token (`VINE_AUTH_TOKEN`), route-policy assertion and optional TLS; optional [`Mist`][Mist] 🌫️ DNS isolation for outbound HTTP (`MistDNS`) |
 | **Credentials**           | Stored passwords encrypted with AES-256-GCM; signing and encryption keys are generated in memory and not persisted                                                                                         |
 | **Rate Limiting**         | Token bucket rate limiting by IP or client                                                                                                                                                                 |
-| **Checksum Verification** | Downloaded artifacts verified with `SHA-256`, `SHA-512`, `MD5` or `CRC32` when checksums are provided                                                                                                      |
+| **Checksum Verification** | Downloaded artifacts verified with the primary `SHA-256` checksum, optional upstream-feed `SHA-512`/`CRC32`/`MD5` additional checksums, Ed25519 signature (fail-closed) and platform code signature                                                                                                      |
 | **Audit Logging**         | Security audit subsystem with severity-classified events                                                                                                                                                   |
 | **Singleton Enforcement** | PID-file check prevents a second daemon when the PID file names a live [Air][Air] 🪁 process; it is not an OS-level lock                                                                                   |
 

@@ -10,8 +10,6 @@
 //!   a byte slice.
 //! - `VerifySHA256(<Path>, <Expected>) -> Result<bool>`: compares the computed
 //!   hex digest with `Expected` using `subtle::ConstantTimeEq`.
-//! - `CalculateMd5(<Path>) -> Result<String>`: legacy MD5 hex digest; a read
-//!   error becomes `AirError::FileSystem` (mechanism: `Result`).
 //! - `ConstantTimeCompare(<A>, <B>) -> bool`: compares two strings with
 //!   `ConstantTimeEq`, returning `false` on a length mismatch.
 //!
@@ -20,7 +18,11 @@
 //! - Constant-time comparison covers equal-length content only; both
 //!   `VerifySHA256` and `ConstantTimeCompare` return `false` immediately when
 //!   lengths differ, so length is not hidden.
-//! - `CalculateMd5` is legacy and not collision-resistant.
+//! - This security owner exposes no MD5 digest. MD5 was retired here and
+//!   survives only as an optional `md5` entry in an upstream update feed's
+//!   additional `UpdateInfo.checksums` map
+//!   (`Updates::Manager::UpdateManager`), never as a primary or sole
+//!   integrity gate.
 //! - The verifier does not stream files; each call reads the whole file into
 //!   memory.
 

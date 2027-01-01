@@ -581,8 +581,10 @@ retries while attempts remain, the error is retryable and the budget allows.
 credit-card and SSN patterns before error text enters a retry event or log.
 
 `Configuration/Source/Security/` covers the inbound side: `ChecksumVerifier`
-computes and verifies SHA-256 and MD5 digests and compares equal-length values
-in constant time; `RateLimiter` and `TokenBucket` enforce per-IP and per-client
+computes and verifies SHA-256 digests and compares equal-length values in
+constant time (legacy MD5 was retired there and exists only as an optional
+upstream update-feed additional checksum); `RateLimiter` and `TokenBucket`
+enforce per-IP and per-client
 token buckets with a 300-second cleanup interval; `SecureBytes` zeroizes its
 buffer on drop and compares in constant time; `SecureStorage` provides a
 credential store with PBKDF2-HMAC-SHA256 derived subkeys and master-key

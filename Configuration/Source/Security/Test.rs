@@ -43,17 +43,20 @@ mod Test {
 		assert!(denied_count > 0);
 	}
 
-	/// Assertion: `CalculateSHA256Bytes` returns a non-empty 64-character hex
-	/// string.
+	/// Assertion: `CalculateSHA256Bytes` returns the exact lowercase SHA-256
+	/// hex digest; the security verifier exposes SHA-256 only.
 	#[tokio::test]
 	async fn test_checksum_verification() {
 		let verifier = ChecksumVerifier::New();
 
-		let checksum = verifier.CalculateSHA256Bytes(b"test data");
+		let checksum = verifier.CalculateSHA256Bytes(b"abc");
+
+		assert_eq!(
+			checksum,
+			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+		);
 
 		assert_eq!(checksum.len(), 64); // SHA-256 hex is 64 chars
-
-		assert!(!checksum.is_empty());
 	}
 
 	/// Assertion: storing then retrieving a value returns the same string.

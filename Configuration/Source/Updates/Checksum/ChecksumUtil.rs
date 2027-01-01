@@ -4,14 +4,15 @@
 //!
 //! - `SHA256Hex(data) -> String`, `SHA512Hex(data) -> String`, `MD5Hex(data) ->
 //!   String`, `CRC32Hex(data) -> String`: lowercase hex digests, with CRC-32
-//!   zero-padded to 8 digits.
+//!   zero-padded to 8 digits. `MD5Hex` is upstream update-feed compatibility
+//!   only, never a primary or sole integrity gate.
 //! - `SHA256File(path) -> Result<String, io::Error>`: reads the file and
 //!   returns its SHA-256 hex digest.
 //! - `verify_detailed(data, algorithm, expected) -> VerifyOutcome`: compares
-//!   `data`'s digest for `sha256`, `sha512`, `md5` or `crc32` (case-insensitive
-//!   name) against `expected` (case-insensitive hex, trimmed) in constant time
-//!   over the digest bytes and distinguishes `Match`, `Mismatch` and
-//!   `UnknownAlgorithm`.
+//!   `data`'s digest for `sha256`, `sha512`, `crc32` or compatibility `md5`
+//!   (case-insensitive name) against `expected` (case-insensitive hex,
+//!   trimmed) in constant time over the digest bytes and distinguishes
+//!   `Match`, `Mismatch` and `UnknownAlgorithm`.
 //! - `verify(data, algorithm, expected) -> bool`: convenience wrapper returning
 //!   `true` only when `verify_detailed` reports `Match`.
 //! - Refuses an unknown algorithm name when `verify_detailed` runs (mechanism:
@@ -26,6 +27,9 @@
 //! - `SHA256File` reads the whole file into memory.
 //! - These helpers duplicate `UpdateManager`'s private hashing; they are not
 //!   used by `UpdateManager`.
+//! - `md5` is accepted only to verify optional upstream feed compatibility
+//!   entries; update integrity requires the SHA-256 primary checksum and the
+//!   Ed25519/platform signatures verified by `UpdateManager`.
 
 pub mod SHA256Hex;
 
@@ -100,6 +104,13 @@ mod tests {
 			verify_detailed(b"abc", "md5", &MD5Hex(b"abc")),
 			VerifyOutcome::Match
 		);
+
+		assert_eq!(MD5Hex(b"abc"), "900150983cd24fb0d6963f7d28e17f72");
+		assert_eq!(
+			verify_detailed(b"abc", "md5", "00000000000000000000000000000000"),
+			VerifyOutcome::Mismatch
+		);
+		assert!(!verify(b"abc", "md5", "00000000000000000000000000000000"));
 
 		assert_eq!(
 			verify_detailed(b"abc", "sha512", &SHA512Hex(b"abc")),
