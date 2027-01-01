@@ -33,7 +33,7 @@ pub struct ApplicationStateRequestStatus {
 	pub Progress:Option<f32>,
 }
 
-/// Kind subject for one tracked request status row.
+// Kind subject for one tracked request status row.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct RequestStatusKind;
 
