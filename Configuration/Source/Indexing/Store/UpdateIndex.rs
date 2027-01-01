@@ -30,8 +30,8 @@
 //! - `ProcessWatcherEvent` ignores `UpdateSingleFile` errors and counts a
 //!   `Create` or `Modify` that removed a missing file (`Ok(None)`) as updated.
 //! - `RebuildIndex` logs per-file failures but reports only
-//!   `scan_result.errors` in `error_count`, and waits forever on the semaphore
-//!   when `MaxParallelIndexing` is 0.
+//!   `scan_result.Body.errors` in `error_count`, and waits forever on the
+//!   semaphore when `MaxParallelIndexing` is 0.
 //! - `ValidateAndRepairIndex` does not repair dangling references: it logs a
 //!   consistency error, increments `repaired_files` once, and only drops empty
 //!   map entries.

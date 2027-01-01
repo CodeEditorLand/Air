@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SymbolInfo`, `SymbolKind`, `SymbolLocation`, `FileMetadata`, `FileIndex`
-//!   and `MaxFileSizeBytes`: the serialisable index state types and the
-//!   per-file size ceiling.
+//!   and `MaxFileSizeBytes`: the index state rows (Container rows over their
+//!   bodies) and the per-file size ceiling.
 //!
 //! ## Limits
 //!

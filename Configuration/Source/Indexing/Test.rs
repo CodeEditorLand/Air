@@ -8,7 +8,12 @@
 //!   subtrees) and `max_depth` (with `0` keeping the default bound of 10).
 //! - Proves: `CollectSymbols` matches symbol names case-insensitively and never
 //!   returns more than `max_results` entries.
-//! - Refuses: nothing at this level; assertions fail the test run.
+//! - Proves: file metadata, symbol, search, scan, index-result, watch, update
+//!   and watcher rows accept valid bodies, reject empty paths or names, line 0,
+//!   invalid child rows, negative durations, impossible repair counts and
+//!   pages past `total_pages`, and derive stable `NoticeID` identities.
+//! - Refuses: the row validators reject the invalid bodies above; assertions
+//!   fail the test run.
 //!
 //! ## Limits
 //!

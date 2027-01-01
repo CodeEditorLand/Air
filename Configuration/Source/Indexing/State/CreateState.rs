@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Contract::{SymbolInfo, SymbolKind, SymbolLocation, FileMetadata,
-//!   FileIndex, MaxFileSizeBytes}`: serialisable index state types;
-//!   `SymbolKind` values 0-25 follow the VS Code symbol-kind numbering.
+//!   FileIndex, MaxFileSizeBytes}`: index state rows (Container rows over
+//!   their bodies); `SymbolKind` values 0-25 follow the VS Code symbol-kind
+//!   numbering.
 //! - `Build::CreateNewIndex() -> FileIndex`: empty maps, generated version,
 //!   `Utc::now()` update time and an empty checksum.
 //! - `Build::GenerateIndexVersion() -> String`: `{CARGO_PKG_VERSION}-{unix
