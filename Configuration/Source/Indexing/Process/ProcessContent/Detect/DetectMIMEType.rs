@@ -1,12 +1,13 @@
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.
 ///
-/// Classification rows live in `MIMEClassification::Indexing`: `Shared` rows
-/// resolve through `Hosted::MIME::FromExtension::Bare`, `Override` rows are
-/// source-language classification spellings that deliberately differ from the
-/// bare HTTP type `Hosted::MIME` publishes, and `Policy` rows are Air-only
-/// source-language and archive types. Every `Hosted::MIME` row Air classifies
-/// is in `Shared` or `Override`, and the unit tests below keep that invariant.
+/// Classification rows live in `MIMEClassification`: `Authored` holds the
+/// Air-only policy rows and deliberate overrides, and `Rows()` adds the
+/// upstream rows derived from the generated `Generated_ContributionLanguage`
+/// projection (`Shared` through `Hosted::MIME::FromExtension::Bare`, `Override`
+/// where the upstream media type differs, `Policy` where Hosted has no row).
+/// Every `Hosted::MIME` row Air classifies is in `Shared` or `Override`, and the
+/// unit tests below keep that invariant.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
 		Some(Extension) => {
@@ -31,31 +32,35 @@ mod tests {
 	use super::Fn;
 
 	use crate::Indexing::Process::ProcessContent::Detect::MIMEClassification::{
+		Authored,
 		Class,
-		Indexing,
 		Media_Type,
+		Rows,
 		Service,
 		Service_Media_Type,
 		Validate,
+		Validate_Rows,
 	};
 
 	fn Detect(Extension:&str, Content:&[u8]) -> String {
 		Fn(&std::path::PathBuf::from(format!("file.{Extension}")), Content)
 	}
 
-	/// Every indexing and service row agrees with the canonical `Hosted::MIME`
-	/// table: shared rows resolve through it, override rows shadow it, and
-	/// policy rows stay absent from it.
+	/// The authored, effective and service tables agree with the canonical
+	/// `Hosted::MIME` table: shared rows resolve through it, override rows
+	/// shadow it and policy rows stay absent from it.
 	#[test]
 	fn rows_validate_against_hosted_mime() {
-		Validate(&Indexing).expect("indexing rows agree with Hosted::MIME");
+		Validate(&Authored).expect("authored rows agree with Hosted::MIME");
+
+		Validate_Rows(&Rows()).expect("effective rows agree with Hosted::MIME");
 
 		Validate(&Service).expect("service rows agree with Hosted::MIME");
 
 		assert_eq!(
 			Media_Type("js"),
 			Some("text/javascript"),
-			"override row resolves its declared type"
+			"upstream override row resolves its declared type"
 		);
 	}
 
@@ -63,11 +68,9 @@ mod tests {
 	/// a leading-dot-free upper-case extension.
 	#[test]
 	fn shared_rows_match_hosted_mime_bare() {
-		for Row in Indexing
-			.Rows
-			.iter()
-			.filter(|Each| Each.Class == Class::Enum::Shared)
-		{
+		let Effective = Rows();
+
+		for Row in Effective.iter().filter(|Each| Each.Class == Class::Enum::Shared) {
 			let Extension = Row.Extension;
 
 			let Expected = Hosted::MIME::FromExtension::Bare::Fn(Extension)
@@ -89,11 +92,9 @@ mod tests {
 	/// local row silently re-implements a canonical table entry.
 	#[test]
 	fn policy_rows_do_not_duplicate_hosted_mime() {
-		for Row in Indexing
-			.Rows
-			.iter()
-			.filter(|Each| Each.Class == Class::Enum::Policy)
-		{
+		let Effective = Rows();
+
+		for Row in Effective.iter().filter(|Each| Each.Class == Class::Enum::Policy) {
 			assert_eq!(
 				Hosted::MIME::FromExtension::Bare::Fn(Row.Extension),
 				None,
@@ -110,11 +111,9 @@ mod tests {
 	/// it, and unknown extensions still fall back to content detection.
 	#[test]
 	fn overrides_shadow_hosted_mime_only_where_documented() {
-		for Row in Indexing
-			.Rows
-			.iter()
-			.filter(|Each| Each.Class == Class::Enum::Override)
-		{
+		let Effective = Rows();
+
+		for Row in Effective.iter().filter(|Each| Each.Class == Class::Enum::Override) {
 			let Hosted = Hosted::MIME::FromExtension::Bare::Fn(Row.Extension);
 
 			assert!(
@@ -149,6 +148,30 @@ mod tests {
 		assert_eq!(Detect("unknown", b"#!/bin/sh"), "text/x-shellscript");
 
 		assert_eq!(Detect("unknown", b""), "application/octet-stream");
+	}
+
+	/// Every generated upstream row resolves, an authored policy row shadows a
+	/// differing upstream spelling (`php`), and upstream extension media types
+	/// (javascript, shellscript, less, scss) are derived instead of hand-listed.
+	#[test]
+	fn upstream_rows_derive_and_authored_policy_overrides() {
+		for Row in crate::Generated_ContributionLanguage::Rows {
+			assert!(
+				Media_Type(Row.Extension).is_some(),
+				"upstream row {} has no classification",
+				Row.Extension
+			);
+		}
+
+		assert_eq!(Media_Type("php"), Some("text/x-php"));
+
+		assert_eq!(Media_Type("sh"), Some("text/x-shellscript"));
+
+		assert_eq!(Media_Type("less"), Some("text/x-less"));
+
+		assert_eq!(Media_Type("scss"), Some("text/x-scss"));
+
+		assert_eq!(Media_Type("md"), Some("text/markdown"));
 	}
 
 	/// The daemon file-service lookup layers its typed policy rows above the
