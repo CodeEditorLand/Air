@@ -50,7 +50,7 @@ pub struct Table {
 
 /// Indexing classifier rows: the shared Hosted selection, the source-language
 /// overrides and the Air-only policy types.
-pub const Indexing:Table = Table {
+pub static Indexing:Table = Table {
 	Rows:&[
 		Row { Extension:"css", MediaType:"", Class:Class::Enum::Shared },
 		Row { Extension:"htm", MediaType:"", Class:Class::Enum::Shared },
@@ -108,7 +108,7 @@ pub const Indexing:Table = Table {
 };
 
 /// Daemon file-service policy rows layered above `Hosted::MIME`.
-pub const Service:Table = Table {
+pub static Service:Table = Table {
 	Rows:&[
 		Row { Extension:"rs", MediaType:"text/x-rust", Class:Class::Enum::Policy },
 		Row { Extension:"ts", MediaType:"application/typescript", Class:Class::Enum::Policy },
