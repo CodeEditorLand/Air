@@ -1,183 +1,110 @@
-/// Generate the Draft-07 JSON Schema for `AirConfiguration`.
+/// Generate the Draft-07 JSON Schema for `AirConfiguration` from the typed schema
+/// rows.
 ///
-/// The returned object describes `SchemaVersion`, `Profile` and every
-/// sub-configuration section (gRPC, Authentication, Updates, Downloader,
-/// Indexing, Logging, Performance) with their types, enums, ranges and
-/// formats, and requires `SchemaVersion` and `Profile`.
+/// Renders the typed root fields, section rows, bounds, enums, patterns and
+/// formats of `Configuration::Schema::Row::Const` into the JSON object; the
+/// required root names are the row owner's `Required` list.
 pub fn Fn() -> JSONValue {
-	json!({
-		"$schema": "http://json-schema.org/draft-07/schema#",
-		"description": "Configuration schema for Air daemon",
-		"properties": {
-			"Authentication": {
-				"description": "Authentication configuration",
-				"properties": {
-					"CredentialsPath": {"type": "string"},
-					"Enabled": {"type": "boolean"},
-					"MaxSessions": {
-						"maximum": 1000,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"TokenExpirationHours": {
-						"maximum": 8760,
-						"minimum": 1,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			},
-			"Downloader": {
-				"properties": {
-					"CacheDirectory": {"type": "string"},
-					"DownloadTimeoutSecs": {
-						"maximum": 3600,
-						"minimum": 10,
-						"type": "integer"
-					},
-					"Enabled": {"type": "boolean"},
-					"MaxConcurrentDownloads": {
-						"maximum": 50,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"MaxRetries": {
-						"maximum": 10,
-						"minimum": 0,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			},
-			"Indexing": {
-				"properties": {
-					"Enabled": {"type": "boolean"},
-					"FileTypes": {
-						"items": {"type": "string"},
-						"type": "array"
-					},
-					"IndexDirectory": {"type": "string"},
-					"MaxFileSizeMb": {
-						"maximum": 1024,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"MaxParallelIndexing": {
-						"maximum": 64,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"UpdateIntervalMinutes": {
-						"maximum": 1440,
-						"minimum": 1,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			},
-			"Logging": {
-				"properties": {
-					"ConsoleEnabled": {"type": "boolean"},
-					"FilePath": {"type": ["string", "null"]},
-					"Level": {
-						"enum": ["trace", "debug", "info", "warn", "error"],
-						"type": "string"
-					},
-					"MaxFileSizeMb": {
-						"maximum": 1000,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"MaxFiles": {
-						"maximum": 50,
-						"minimum": 1,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			},
-			"Performance": {
-				"properties": {
-					"BackgroundTaskIntervalSecs": {
-						"maximum": 3600,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"CPULimitPercent": {
-						"maximum": 100,
-						"minimum": 10,
-						"type": "integer"
-					},
-					"DiskLimitMb": {
-						"maximum": 102400,
-						"minimum": 100,
-						"type": "integer"
-					},
-					"MemoryLimitMb": {
-						"maximum": 16384,
-						"minimum": 64,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			},
-			"Profile": {
-				"description": "Profile name (dev, staging, prod, custom)",
-				"enum": ["dev", "staging", "prod", "custom"],
-				"type": "string"
-			},
-			"SchemaVersion": {
-				"description": "Configuration schema version for migration tracking",
-				"pattern": "^\\d+\\.\\d+\\.\\d+$",
-				"type": "string"
-			},
-			"Updates": {
-				"properties": {
-					"AutoDownload": {"type": "boolean"},
-					"AutoInstall": {"type": "boolean"},
-					"Channel": {
-						"enum": ["stable", "insiders", "preview"],
-						"type": "string"
-					},
-					"CheckIntervalHours": {
-						"maximum": 168,
-						"minimum": 1,
-						"type": "integer"
-					},
-					"Enabled": {"type": "boolean"},
-					"UpdateServerURL": {
-						"pattern": "^https://",
-						"type": "string"
-					}
-				},
-				"type": "object"
-			},
-			"gRPC": {
-				"description": "gRPC server configuration",
-				"properties": {
-					"BindAddress": {
-						"description": "gRPC server bind address",
-						"format": "hostname-port",
-						"type": "string"
-					},
-					"MaxConnections": {
-						"maximum": 10000,
-						"minimum": 10,
-						"type": "integer"
-					},
-					"RequestTimeoutSecs": {
-						"maximum": 3600,
-						"minimum": 1,
-						"type": "integer"
-					}
-				},
-				"type": "object"
-			}
-		},
-		"required": ["SchemaVersion", "Profile"],
-		"title": "Air Configuration Schema",
-		"type": "object"
-	})
+	let Schema = crate::Configuration::Schema::Row::Const;
+
+	let mut Properties = Map::new();
+
+	for Field in Schema.Fields {
+		Properties.insert(Field.Name.to_string(), Render_Field(Field));
+	}
+
+	for Section in Schema.Sections {
+		let mut Section_Fields = Map::new();
+
+		for Field in Section.Fields {
+			Section_Fields.insert(Field.Name.to_string(), Render_Field(Field));
+		}
+
+		let mut Object = Map::new();
+
+		Object.insert("type".to_string(), json!("object"));
+
+		if !Section.Description.is_empty() {
+			Object.insert("description".to_string(), json!(Section.Description));
+		}
+
+		Object.insert("properties".to_string(), Value::Object(Section_Fields));
+
+		Properties.insert(Section.Name.to_string(), Value::Object(Object));
+	}
+
+	let mut Out = Map::new();
+
+	Out.insert("$schema".to_string(), json!(Schema.Schema));
+
+	Out.insert("description".to_string(), json!(Schema.Description));
+
+	Out.insert("properties".to_string(), Value::Object(Properties));
+
+	Out.insert("required".to_string(), json!(Schema.Required));
+
+	Out.insert("title".to_string(), json!(Schema.Title));
+
+	Out.insert("type".to_string(), json!("object"));
+
+	Value::Object(Out)
 }
 
-use serde_json::{Value as JSONValue, json};
+/// Render one typed property row as its JSON Schema object.
+fn Render_Field(Field:&Field) -> JSONValue {
+	let mut Out = Map::new();
+
+	match Field.Kind {
+		FieldType::Enum::String => {
+			Out.insert("type".to_string(), json!("string"));
+		},
+
+		FieldType::Enum::Boolean => {
+			Out.insert("type".to_string(), json!("boolean"));
+		},
+
+		FieldType::Enum::Integer => {
+			Out.insert("type".to_string(), json!("integer"));
+
+			if let Some(Minimum) = Field.Minimum {
+				Out.insert("minimum".to_string(), json!(Minimum));
+			}
+
+			if let Some(Maximum) = Field.Maximum {
+				Out.insert("maximum".to_string(), json!(Maximum));
+			}
+		},
+
+		FieldType::Enum::StringOrNull => {
+			Out.insert("type".to_string(), json!(["string", "null"]));
+		},
+
+		FieldType::Enum::StringArray => {
+			Out.insert("type".to_string(), json!("array"));
+
+			Out.insert("items".to_string(), json!({"type": "string"}));
+		},
+	}
+
+	if !Field.Values.is_empty() {
+		Out.insert("enum".to_string(), json!(Field.Values));
+	}
+
+	if !Field.Pattern.is_empty() {
+		Out.insert("pattern".to_string(), json!(Field.Pattern));
+	}
+
+	if !Field.Format.is_empty() {
+		Out.insert("format".to_string(), json!(Field.Format));
+	}
+
+	if !Field.Description.is_empty() {
+		Out.insert("description".to_string(), json!(Field.Description));
+	}
+
+	Value::Object(Out)
+}
+
+use serde_json::{Map, Value, json};
+
+use crate::Configuration::Schema::Row::{Field, FieldType};

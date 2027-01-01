@@ -185,6 +185,56 @@ mod Test {
 		assert!(Schema.get("properties").is_some());
 	}
 
+	/// Assert the generated schema covers every serialized `AirConfiguration`
+	/// property and names both required root fields, so a new configuration
+	/// field cannot drift from the typed schema rows.
+	#[test]
+	fn test_generated_schema_covers_configuration_fields() {
+		let Config = AirConfiguration::ConfigurationAirConfiguration::default();
+
+		let Exported = ConfigurationManager::ExportToJSON::Fn(&Config).unwrap();
+
+		let Parsed:serde_json::Value =
+			serde_json::from_str(&Exported).expect("serialized defaults");
+
+		let Schema = Schema::GenerateSchema::Fn();
+
+		let Properties = Schema
+			.get("properties")
+			.and_then(|Each| Each.as_object())
+			.expect("schema properties");
+
+		for (Name, Value) in Parsed.as_object().expect("configuration object") {
+			let Property = Properties
+				.get(Name)
+				.unwrap_or_else(|| panic!("schema lost property `{Name}`"));
+
+			if let Some(Section_Fields) = Property
+				.get("properties")
+				.and_then(|Each| Each.as_object())
+			{
+				for Field in Value.as_object().expect("section object").keys() {
+					assert!(
+						Section_Fields.contains_key(Field),
+						"schema section `{Name}` lost field `{Field}`"
+					);
+				}
+			}
+		}
+
+		let Required:Vec<&str> = Schema
+			.get("required")
+			.and_then(|Each| Each.as_array())
+			.expect("schema required list")
+			.iter()
+			.filter_map(|Each| Each.as_str())
+			.collect();
+
+		for Name in ["SchemaVersion", "Profile"] {
+			assert!(Required.contains(&Name), "schema requires `{Name}`");
+		}
+	}
+
 	use std::path::PathBuf;
 
 	use super::*;
