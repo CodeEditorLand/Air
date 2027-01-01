@@ -162,6 +162,109 @@ mod Test {
 		);
 	}
 
+	/// Assertion: health rows are canonical Container measurement rows with
+	/// NoticeID, .Body access, Validate and populated ContainerMeasure.
+	#[tokio::test]
+	async fn test_health_rows_are_container_measurements() {
+		let state = TestState(AirConfig::default()).await;
+
+		let manager = HealthCheckManager::new(None);
+
+		manager.AttachApplicationState(state);
+
+		manager
+			.RegisterService(
+				"authentication".to_string(),
+				HealthCheckLevel::Alive,
+			)
+			.await
+			.unwrap();
+
+		let Service = manager
+			.GetServiceHealth("authentication")
+			.await
+			.expect("service health row");
+
+		assert!(Service.Validate().is_ok());
+
+		assert_eq!(
+			Service.NoticeID,
+			"AirHealthCheckServiceHealth:authentication"
+		);
+
+		assert_eq!(Service.Body.ServiceName, "authentication");
+
+		assert!(Service.Measure.Validate().is_ok());
+
+		assert_eq!(Service.Measure.Count.Value(), 1);
+
+		let _ = manager.CheckService("authentication").await.unwrap();
+
+		let History:Vec<HealthCheckRecordRow> = manager
+			.GetHealthHistory(Some("authentication"), Some(1))
+			.await;
+
+		assert_eq!(History.len(), 1);
+
+		assert!(History[0].Validate().is_ok());
+
+		assert!(History[0].NoticeID.starts_with("AirHealthCheckRecord:"));
+
+		assert!(History[0].Measure.Validate().is_ok());
+
+		assert_eq!(History[0].Body.ServiceName, "authentication");
+
+		let Statistics:HealthStatisticsRow = manager.GetHealthStatistics().await;
+
+		assert!(Statistics.Validate().is_ok());
+
+		assert_eq!(Statistics.NoticeID, "AirHealthCheckStatistics");
+
+		assert!(Statistics.Measure.Validate().is_ok());
+
+		assert_eq!(Statistics.Body.TotalServices, 1);
+
+		assert!(Statistics.Body.OverallHealthPercentage() >= 0.0);
+
+		let Action = RecoveryActionBody {
+			Name:"restart-authentication".to_string(),
+
+			ServiceName:"authentication".to_string(),
+
+			Trigger:RecoveryTrigger::ServiceUnresponsive,
+
+			Action:RecoveryActionType::RestartService,
+
+			MaxRetries:2,
+
+			RetryCount:0,
+		};
+
+		let Action_Row = Action.Into_Row();
+
+		assert!(Action_Row.Validate().is_ok());
+
+		assert_eq!(
+			Action_Row.NoticeID,
+			"AirHealthCheckRecoveryAction:restart-authentication"
+		);
+
+		assert!(Action_Row.Measure.Validate().is_ok());
+
+		manager.RegisterRecoveryAction(Action_Row).await.unwrap();
+
+		let Indicators = PerformanceIndicatorsBody::default().Into_Row();
+
+		assert!(Indicators.Validate().is_ok());
+
+		assert_eq!(
+			Indicators.NoticeID,
+			"AirHealthCheckPerformanceIndicators"
+		);
+
+		assert!(Indicators.Measure.Validate().is_ok());
+	}
+
 	use std::sync::Arc;
 
 	use crate::{
@@ -176,8 +279,16 @@ mod Test {
 			Contract::{
 				HealthCheckLevel::ContractHealthCheckLevel as HealthCheckLevel,
 				HealthStatus::ContractHealthStatus as HealthStatus,
+				RecoveryActionType::ContractRecoveryActionType as RecoveryActionType,
+				RecoveryTrigger::ContractRecoveryTrigger as RecoveryTrigger,
 			},
 			Manager::HealthCheckManager::ManagerHealthCheckManager as HealthCheckManager,
+			Record::{
+				HealthCheckRecord::HealthCheckRecordRow,
+				HealthStatistics::HealthStatisticsRow,
+				PerformanceIndicators::RecordPerformanceIndicators as PerformanceIndicatorsBody,
+				RecoveryAction::RecordRecoveryAction as RecoveryActionBody,
+			},
 		},
 	};
 }

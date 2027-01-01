@@ -38,6 +38,33 @@ pub struct ContractFileMetadata {
 	pub symbol_count:u32,
 }
 
+/// Validates one indexed file metadata row body.
+fn Validate_FileMetadata(Body:&ContractFileMetadata) -> Result<(), String> {
+	if Body.path.as_os_str().is_empty() {
+		return Err(String::from("AirIndexingFileMetadata needs a non-empty path"));
+	}
+
+	Ok(())
+}
+
+// Kind subject for one indexed file metadata row.
+Common::Define_Notice_Kind!(FileMetadataKind, "AirIndexingFileMetadata", ContractFileMetadata, Columns = ["path", "size", "modified", "mime_type", "language", "line_count", "checksum", "is_symlink", "permissions", "encoding", "indexed_at", "symbol_count"], Validate = Validate_FileMetadata);
+
+/// Canonical Container row for one indexed file metadata record.
+pub type FileMetadataRow = Common::Notice::Container<FileMetadataKind>;
+
+impl ContractFileMetadata {
+	/// Stable NoticeID for one file metadata row: its file path.
+	pub fn Notice_ID(&self) -> String {
+		format!("AirIndexingFileMetadata:{}", self.path.display())
+	}
+
+	/// Converts this body into its canonical Container row.
+	pub fn Into_Row(self) -> FileMetadataRow {
+		FileMetadataRow::From_Body(self.Notice_ID(), self)
+	}
+}
+
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};

@@ -27,14 +27,14 @@ pub fn Fn(
 				);
 
 				if distance <= max_distance {
-					matches.push(SearchMatch {
+					matches.push(SearchMatchBody {
 						context_after:Vec::new(),
 						context_before:Vec::new(),
 						line_content:line.to_string(),
 						line_number:line_idx as u32 + 1,
 						match_end:pos + query.len(),
 						match_start:pos,
-					});
+					}.Into_Row());
 				}
 			},
 
@@ -53,12 +53,12 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::QueryIndex::{
 			Find::CalculateLevenshteinDistance::Fn as CalculateLevenshteinDistance,
-			Max::SearchMatch::MaxSearchMatch as SearchMatch,
+			Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
 		},
 	},
 	Result,

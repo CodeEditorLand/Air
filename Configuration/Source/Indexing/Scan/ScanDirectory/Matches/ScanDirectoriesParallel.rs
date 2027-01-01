@@ -24,7 +24,7 @@ pub async fn Fn(
 
 	let mut all_files = Vec::new();
 
-	let mut total_result = ScanDirectoryResult {
+	let mut total_result = ScanDirectoryResultBody {
 		errors:0,
 
 		files_found:0,
@@ -68,13 +68,13 @@ pub async fn Fn(
 			Ok(Ok((files, result))) => {
 				all_files.extend(files);
 
-				total_result.files_found += result.files_found;
+				total_result.files_found += result.Body.files_found;
 
-				total_result.files_skipped += result.files_skipped;
+				total_result.files_skipped += result.Body.files_skipped;
 
-				total_result.errors += result.errors;
+				total_result.errors += result.Body.errors;
 
-				total_result.total_size += result.total_size;
+				total_result.total_size += result.Body.total_size;
 			},
 
 			Ok(Err(e)) => {
@@ -99,7 +99,7 @@ pub async fn Fn(
 		}
 	}
 
-	Ok((all_files, total_result))
+	Ok((all_files, total_result.Into_Row()))
 }
 
 use std::{
@@ -120,9 +120,9 @@ use crate::{
 	Indexing::{
 		Scan::ScanDirectory::Scan::{
 			ScanDirectory::Fn as ScanDirectory,
-			ScanDirectoryResult::ScanScanDirectoryResult as ScanDirectoryResult,
+			ScanDirectoryResult::{ScanScanDirectoryResult as ScanDirectoryResultBody, ScanDirectoryResultRow as ScanDirectoryResult},
 		},
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	},
 	Result,
 	dev_log,

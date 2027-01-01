@@ -1,4 +1,4 @@
-impl<'a> IntoIterator for &'a PaginatedSearchResults {
+impl<'a> IntoIterator for &'a PaginatedSearchResultsBody {
 	type Item = &'a SearchResult;
 
 	type IntoIter = std::slice::Iter<'a, SearchResult>;
@@ -14,12 +14,12 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::QueryIndex::Max::{
-			PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
-			SearchResult::MaxSearchResult as SearchResult,
+			PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+			SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
 		},
 	},
 	Result,

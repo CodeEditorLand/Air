@@ -116,7 +116,7 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch,
 	},
 	Result,

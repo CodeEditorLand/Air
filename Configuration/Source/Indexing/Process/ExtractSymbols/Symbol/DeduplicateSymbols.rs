@@ -4,7 +4,7 @@ pub fn Fn(symbols:Vec<SymbolInfo>) -> Vec<SymbolInfo> {
 
 	symbols
 		.into_iter()
-		.filter(|s| seen.insert((s.name.clone(), s.line)))
+		.filter(|s| seen.insert((s.Body.name.clone(), s.Body.line)))
 		.collect()
 }
 
@@ -17,7 +17,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

@@ -59,7 +59,7 @@ pub use Processed::{
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	Result,
 	dev_log,
 };

@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	Result,
 	dev_log,
 };

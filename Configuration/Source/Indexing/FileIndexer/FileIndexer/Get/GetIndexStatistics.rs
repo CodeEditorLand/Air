@@ -4,17 +4,17 @@ impl FileIndexerFileIndexer {
 	/// # Errors
 	///
 	/// Never returns `Err`; the `Result` matches the service call surface.
-	pub async fn GetIndexStatistics(&self) -> Result<Statistics::IndexResultStatistics> {
+	pub async fn GetIndexStatistics(&self) -> Result<Statistics::IndexResultStatisticsRow> {
 		let index = self.file_index.read().await;
 
 		let mut language_counts:BBTreeMap<String, u32> = BBTreeMap::new();
 
-		let total_size = index.files.values().map(|m| m.size).sum();
+		let total_size = index.Body.files.values().map(|m| m.Body.size).sum();
 
-		let total_symbols = index.files.values().map(|m| m.symbol_count).sum();
+		let total_symbols = index.Body.files.values().map(|m| m.Body.symbol_count).sum();
 
-		for metadata in index.files.values() {
-			match &metadata.language {
+		for metadata in index.Body.files.values() {
+			match &metadata.Body.language {
 				Some(lang) => {
 					*language_counts.entry(lang.clone()).or_insert(0) += 1;
 				},
@@ -24,13 +24,14 @@ impl FileIndexerFileIndexer {
 		}
 
 		Ok(Statistics::IndexResultStatistics {
-			file_count:index.files.len() as u32,
-			index_version:index.index_version.clone(),
+			file_count:index.Body.files.len() as u32,
+			index_version:index.Body.index_version.clone(),
 			language_counts,
-			last_updated:index.last_updated,
+			last_updated:index.Body.last_updated,
 			total_size,
 			total_symbols,
-		})
+		}
+		.Into_Row())
 	}
 }
 
@@ -59,10 +60,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::ContractFileIndex as FileIndex,
-					FileMetadata::ContractFileMetadata as FileMetadata,
-					SymbolInfo::ContractSymbolInfo as SymbolInfo,
-					SymbolLocation::ContractSymbolLocation as SymbolLocation,
+					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 				},
 			},
 			UpdateState::{
@@ -72,9 +73,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
+				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::MaxSearchQuery as SearchQuery,
+				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

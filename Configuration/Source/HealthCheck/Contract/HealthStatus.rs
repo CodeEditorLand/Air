@@ -26,4 +26,22 @@ pub enum ContractHealthStatus {
 	Unknown,
 }
 
+impl ContractHealthStatus {
+	/// Health support score in 0..=100 for ContainerMeasure rows.
+	pub fn Support_Score(&self) -> f64 {
+		match self {
+			Self::Healthy => 100.0,
+
+			Self::Degraded => 50.0,
+
+			Self::Unhealthy | Self::Unknown => 0.0,
+		}
+	}
+
+	/// Whether the service is healthy.
+	pub fn Is_Healthy(&self) -> bool {
+		matches!(self, Self::Healthy)
+	}
+}
+
 use serde::{Deserialize, Serialize};

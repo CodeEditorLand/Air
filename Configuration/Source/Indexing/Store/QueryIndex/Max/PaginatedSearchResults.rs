@@ -20,6 +20,37 @@ pub struct MaxPaginatedSearchResults {
 	pub page_size:u32,
 }
 
+/// Validates one paginated search result row body.
+fn Validate_PaginatedSearchResults(Body:&MaxPaginatedSearchResults) -> Result<(), String> {
+	if Body.page > Body.total_pages {
+		return Err(String::from("AirIndexingPaginatedSearchResults page is past total_pages"));
+	}
+
+	for Result in &Body.results {
+		Result.Validate()?;
+	}
+
+	Ok(())
+}
+
+// Kind subject for one paginated search result row.
+Common::Define_Notice_Kind!(PaginatedSearchResultsKind, "AirIndexingPaginatedSearchResults", MaxPaginatedSearchResults, Columns = ["results", "total_count", "page", "total_pages", "page_size"], Validate = Validate_PaginatedSearchResults);
+
+/// Canonical Container row for one page of search results.
+pub type PaginatedSearchResultsRow = Common::Notice::Container<PaginatedSearchResultsKind>;
+
+impl MaxPaginatedSearchResults {
+	/// Stable NoticeID for one paginated search result row: its page.
+	pub fn Notice_ID(&self) -> String {
+		format!("AirIndexingPaginatedSearchResults:{}", self.page)
+	}
+
+	/// Converts this body into its canonical Container row.
+	pub fn Into_Row(self) -> PaginatedSearchResultsRow {
+		PaginatedSearchResultsRow::From_Body(self.Notice_ID(), self)
+	}
+}
+
 use std::path::PathBuf;
 
 use regex::Regex;
@@ -28,10 +59,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
-		Store::QueryIndex::Max::SearchResult::MaxSearchResult as SearchResult,
+		Store::QueryIndex::Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
 	},
 	Result,
 	dev_log,

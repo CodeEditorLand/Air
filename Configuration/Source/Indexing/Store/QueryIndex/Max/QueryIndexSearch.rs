@@ -17,28 +17,28 @@ pub async fn Fn(
 	dev_log!(
 		"indexing",
 		"[QueryIndex] Searching for: '{}' (mode: {:?})",
-		query.query,
-		query.mode
+		query.Body.query,
+		query.Body.mode
 	);
 
 	// Sanitize search query
-	let sanitized_query = SanitizeSearchQuery(&query.query)?;
+	let sanitized_query = SanitizeSearchQuery(&query.Body.query)?;
 
 	// Build search parameters
-	let case_sensitive = query.case_sensitive;
+	let case_sensitive = query.Body.case_sensitive;
 
-	let whole_word = query.whole_word;
+	let whole_word = query.Body.whole_word;
 
-	let max_results = if query.max_results == 0 {
+	let max_results = if query.Body.max_results == 0 {
 		MaxSearchResultsDefault
 	} else {
-		query.max_results.min(1000) // Cap at 1000 results
+		query.Body.max_results.min(1000) // Cap at 1000 results
 	};
 
 	let mut all_results = Vec::new();
 
 	// Search based on mode
-	match query.mode {
+	match &query.Body.mode {
 		SearchMode::Literal => {
 			QueryIndexLiteral(
 				&sanitized_query,
@@ -53,7 +53,7 @@ pub async fn Fn(
 		},
 
 		SearchMode::Regex => {
-			match &query.regex {
+			match &query.Body.regex {
 				Some(regex) => {
 					QueryIndexRegex(
 						regex,
@@ -114,7 +114,7 @@ pub async fn Fn(
 	// matches from the unordered index maps always come out in the same
 	// order.
 	all_results.sort_by(|a, b| {
-		b.relevance.total_cmp(&a.relevance).then_with(|| a.path.cmp(&b.path))
+		b.Body.relevance.total_cmp(&a.Body.relevance).then_with(|| a.Body.path.cmp(&b.Body.path))
 	});
 
 	// Calculate pagination
@@ -123,7 +123,7 @@ pub async fn Fn(
 	let total_pages =
 		if max_results == 0 { 0 } else { total_count.div_ceil(max_results) };
 
-	let page = query.page.min(total_pages.saturating_sub(1));
+	let page = query.Body.page.min(total_pages.saturating_sub(1));
 
 	// Extract current page
 
@@ -139,13 +139,13 @@ pub async fn Fn(
 		total_pages
 	);
 
-	Ok(PaginatedSearchResults {
+	Ok(PaginatedSearchResultsBody {
 		page,
 		page_size:max_results,
 		results:page_results,
 		total_count,
 		total_pages,
-	})
+	}.Into_Row())
 }
 
 use std::path::PathBuf;
@@ -156,16 +156,16 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::QueryIndex::{
 			Max::{
 				MaxSearchResultsDefault::Const as MaxSearchResultsDefault,
-				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
+				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
 				SanitizeSearchQuery::Fn as SanitizeSearchQuery,
 				SearchMode::MaxSearchMode as SearchMode,
-				SearchQuery::MaxSearchQuery as SearchQuery,
+				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
 			},
 			Query::{
 				QueryIndexExact::Fn as QueryIndexExact,

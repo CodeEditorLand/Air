@@ -259,7 +259,7 @@ pub async fn Fn(
 
 	Ok((
 		files_to_scan,
-		ScanDirectoryResult { errors, files_found, files_skipped, total_size },
+		ScanDirectoryResultBody { errors, files_found, files_skipped, total_size }.Into_Row(),
 	))
 }
 
@@ -284,11 +284,11 @@ use crate::{
 			Scan::{
 				CheckDirectoryPermissions::Fn as CheckDirectoryPermissions,
 				MatchesPatterns::Fn as MatchesPatterns,
-				ScanDirectoryResult::ScanScanDirectoryResult as ScanDirectoryResult,
+				ScanDirectoryResult::{ScanScanDirectoryResult as ScanDirectoryResultBody, ScanDirectoryResultRow as ScanDirectoryResult},
 			},
 			Verdict::ScanVerdictEnum as Verdict,
 		},
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	},
 	Result,
 	dev_log,

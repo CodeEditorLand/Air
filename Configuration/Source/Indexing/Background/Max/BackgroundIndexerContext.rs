@@ -57,7 +57,7 @@ use tokio::{
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch,
 	},
 	Result,

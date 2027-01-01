@@ -16,7 +16,7 @@ pub fn Fn<'a>(
 		.filter(|s| {
 			match &pattern_lower {
 				Some(pattern) => {
-					if !s.name.to_lowercase().contains(pattern.as_str()) {
+					if !s.Body.name.to_lowercase().contains(pattern.as_str()) {
 						return false;
 					}
 				},
@@ -26,7 +26,7 @@ pub fn Fn<'a>(
 
 			match kind {
 				Some(k) => {
-					if s.kind != *k {
+					if s.Body.kind != *k {
 						return false;
 					}
 				},
@@ -36,7 +36,7 @@ pub fn Fn<'a>(
 
 			match line_range {
 				Some((start, end)) => {
-					if s.line < start || s.line > end {
+					if s.Body.line < start || s.Body.line > end {
 						return false;
 					}
 				},
@@ -58,7 +58,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

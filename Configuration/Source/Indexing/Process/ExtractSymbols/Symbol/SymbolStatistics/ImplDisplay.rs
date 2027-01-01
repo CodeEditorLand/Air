@@ -23,7 +23,7 @@ use crate::{
 			SymbolSymbolStatistics,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

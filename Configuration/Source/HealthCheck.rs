@@ -9,7 +9,10 @@
 //!     `WarningSeverity`.
 //!   - `Record`: `HealthCheckConfig`, `HealthCheckRecord`,
 //!     `HealthCheckResponse`, `HealthStatistics`, `PerformanceIndicators`,
-//!     `RecoveryAction`, `ResourceWarning`, `ServiceHealth`.
+//!     `RecoveryAction`, `ResourceWarning`, `ServiceHealth`; the five
+//!     measurement rows are canonical `Common::Notice` Container rows
+//!     (`*Kind` + `*Row` + `ContainerMeasure`), while
+//!     `HealthCheckResponse`/`ResourceWarning` stay boundary serde payloads.
 //!   - `Manager`: `HealthCheckManager`.
 //!   - `Test`: health check manager unit tests.
 //!

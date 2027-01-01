@@ -43,7 +43,7 @@ pub fn Fn(
 					.map(|s| s.to_string())
 					.collect();
 
-				matches.push(SearchMatch {
+				matches.push(SearchMatchBody {
 					context_after:lines[line_idx + 1..context_end]
 						.iter()
 						.map(|s| s.to_string())
@@ -53,7 +53,7 @@ pub fn Fn(
 					line_number:line_idx as u32 + 1,
 					match_end,
 					match_start,
-				});
+				}.Into_Row());
 			},
 
 			_ => {},
@@ -71,11 +71,11 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::QueryIndex::{
-			Max::SearchMatch::MaxSearchMatch as SearchMatch,
+			Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
 			Query::FindWholeWordMatch::Fn as FindWholeWordMatch,
 		},
 	},

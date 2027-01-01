@@ -35,7 +35,7 @@ use crate::{
 			StopBackgroundTasks::Fn as StopBackgroundTasks,
 			StopFileWatcher::Fn as StopFileWatcher,
 		},
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch,
 	},
 	Result,

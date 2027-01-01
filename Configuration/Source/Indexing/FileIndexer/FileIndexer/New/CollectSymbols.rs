@@ -14,7 +14,7 @@ pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
 
 	let query_lower = query.to_lowercase();
 
-	for (symbol_name, locations) in &index.symbol_index {
+	for (symbol_name, locations) in &index.Body.symbol_index {
 		if results.len() >= limit {
 			break;
 		}
@@ -25,7 +25,7 @@ pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
 					break;
 				}
 
-				results.push(loc.symbol.clone());
+				results.push(loc.Body.symbol.clone());
 			}
 		}
 	}
@@ -34,6 +34,6 @@ pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
 }
 
 use crate::Indexing::State::CreateState::Contract::{
-	FileIndex::ContractFileIndex as FileIndex,
-	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 };

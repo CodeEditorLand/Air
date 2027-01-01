@@ -89,7 +89,7 @@ use crate::{
 				StartFileWatcher::Fn as StartFileWatcher,
 			},
 		},
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch,
 	},
 	Result,

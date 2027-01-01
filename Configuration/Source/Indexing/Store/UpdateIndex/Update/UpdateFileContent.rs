@@ -12,8 +12,8 @@ pub async fn Fn(
 	metadata:&FileMetadata,
 ) -> Result<()> {
 	// Only index text files
-	if !metadata.mime_type.starts_with("text/")
-		&& !metadata.mime_type.contains("json")
+	if !metadata.Body.mime_type.starts_with("text/")
+		&& !metadata.Body.mime_type.contains("json")
 	{
 		return Ok(());
 	}
@@ -23,7 +23,7 @@ pub async fn Fn(
 	})?;
 
 	// Remove file from existing content index entries
-	for (_, files) in index.content_index.iter_mut() {
+	for (_, files) in index.Body.content_index.iter_mut() {
 		files.retain(|p| p != file_path);
 	}
 
@@ -37,7 +37,7 @@ pub async fn Fn(
 		if token.len() > 2 {
 			// Only index tokens longer than 2 characters
 			index
-				.content_index
+				.Body.content_index
 				.entry(token)
 				.or_insert_with(Vec::new)
 				.push(file_path.clone());
@@ -56,8 +56,8 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
 	Result,
 	dev_log,

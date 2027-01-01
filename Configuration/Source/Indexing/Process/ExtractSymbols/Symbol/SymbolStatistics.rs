@@ -11,6 +11,29 @@ pub struct SymbolSymbolStatistics {
 	pub by_kind:BBTreeMap<SymbolKind, usize>,
 }
 
+/// Validates one symbol statistics row body.
+fn Validate_SymbolStatistics(_Body:&SymbolSymbolStatistics) -> Result<(), String> {
+	Ok(())
+}
+
+// Kind subject for one symbol statistics row.
+Common::Define_Notice_Kind!(SymbolStatisticsKind, "AirIndexingSymbolStatistics", SymbolSymbolStatistics, Columns = ["total", "by_kind"], Validate = Validate_SymbolStatistics);
+
+/// Canonical Container row for one symbol statistics snapshot.
+pub type SymbolStatisticsRow = Common::Notice::Container<SymbolStatisticsKind>;
+
+impl SymbolSymbolStatistics {
+	/// Stable NoticeID for one symbol statistics row.
+	pub fn Notice_ID(&self) -> String {
+		String::from("AirIndexingSymbolStatistics:Symbols")
+	}
+
+	/// Converts this body into its canonical Container row.
+	pub fn Into_Row(self) -> SymbolStatisticsRow {
+		SymbolStatisticsRow::From_Body(self.Notice_ID(), self)
+	}
+}
+
 use std::path::PathBuf;
 
 use crate::{
@@ -20,7 +43,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

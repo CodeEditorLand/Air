@@ -4,13 +4,17 @@ impl ManagerHealthCheckManager {
 	///
 	/// # Errors
 	///
-	/// Never returns `Err` today; the `Result` is kept for the call site.
+	/// Returns `AirError::Internal` when the recovery action row validation fails.
 	pub async fn RegisterRecoveryAction(
 		&self,
 
 		action:RecoveryAction,
 	) -> Result<()> {
-		let _ = self.RecoveryActions.insert(action.Name.clone(), action);
+		action.Validate().map_err(AirError::Internal)?;
+
+		let _ = self
+			.RecoveryActions
+			.insert(action.Body.Name.clone(), action);
 
 		Ok(())
 	}
@@ -34,10 +38,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

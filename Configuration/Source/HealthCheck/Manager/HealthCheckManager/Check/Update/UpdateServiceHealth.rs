@@ -21,26 +21,26 @@ impl ManagerHealthCheckManager {
 		if self
 			.ServiceHealth
 			.update(ServiceName, |_, ServiceHealth| {
-				ServiceHealth.Status = status.clone();
+				ServiceHealth.Body.Status = status.clone();
 
-				ServiceHealth.LastCheck = Utility::CurrentTimestamp();
+				ServiceHealth.Body.LastCheck = Utility::CurrentTimestamp();
 
-				ServiceHealth.ResponseTimeMs = Some(ResponseTime);
+				ServiceHealth.Body.ResponseTimeMs = Some(ResponseTime);
 
 				match status {
 					HealthStatus::Healthy => {
-						ServiceHealth.LastSuccess =
+						ServiceHealth.Body.LastSuccess =
 							Some(Utility::CurrentTimestamp());
 
-						ServiceHealth.FailureCount = 0;
+						ServiceHealth.Body.FailureCount = 0;
 
-						ServiceHealth.ErrorMessage = None;
+						ServiceHealth.Body.ErrorMessage = None;
 					},
 
 					HealthStatus::Degraded | HealthStatus::Unhealthy => {
-						ServiceHealth.FailureCount += 1;
+						ServiceHealth.Body.FailureCount += 1;
 
-						ServiceHealth.ErrorMessage = ErrorMessage.clone();
+						ServiceHealth.Body.ErrorMessage = ErrorMessage.clone();
 					},
 
 					HealthStatus::Unknown => {
@@ -48,6 +48,10 @@ impl ManagerHealthCheckManager {
 						// Keep existing state
 					},
 				}
+
+				let Measure = ServiceHealth.Body.Measure();
+
+				ServiceHealth.Measure = Measure;
 			})
 			.is_none()
 		{
@@ -87,10 +91,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

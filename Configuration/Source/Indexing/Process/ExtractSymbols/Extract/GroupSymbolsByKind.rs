@@ -6,7 +6,7 @@ pub fn Fn(
 
 	for symbol in symbols {
 		grouped
-			.entry(symbol.kind.clone())
+			.entry(symbol.Body.kind.clone())
 			.or_insert_with(Vec::new)
 			.push(symbol);
 	}
@@ -23,7 +23,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

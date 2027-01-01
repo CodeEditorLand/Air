@@ -22,8 +22,8 @@ pub fn Fn(
 	encoding:Option<String>,
 
 	symbol_count:u32,
-) -> FileMetadata {
-	FileMetadata {
+) -> FileMetadataBody {
+	FileMetadataBody {
 		checksum,
 
 		encoding,
@@ -48,8 +48,9 @@ pub fn Fn(
 
 		symbol_count,
 	}
+	.Into_Row()
 }
 
 use std::path::PathBuf;
 
-use super::super::Contract::FileMetadata::ContractFileMetadata as FileMetadata;
+use super::super::Contract::FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata};

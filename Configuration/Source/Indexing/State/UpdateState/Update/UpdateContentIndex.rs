@@ -12,7 +12,7 @@ pub fn Fn(
 	tokens:Vec<String>,
 ) -> Result<()> {
 	// Remove file from existing content index entries
-	for (_, files) in index.content_index.iter_mut() {
+	for (_, files) in index.Body.content_index.iter_mut() {
 		files.retain(|p| p != file_path);
 	}
 
@@ -21,7 +21,7 @@ pub fn Fn(
 		if token.len() > 2 {
 			// Only index tokens longer than 2 characters
 			index
-				.content_index
+				.Body.content_index
 				.entry(token)
 				.or_insert_with(Vec::new)
 				.push(file_path.clone());
@@ -36,10 +36,10 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
-		SymbolInfo::ContractSymbolInfo as SymbolInfo,
-		SymbolLocation::ContractSymbolLocation as SymbolLocation,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 	},
 	Result,
 };

@@ -21,12 +21,14 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 			AirError::FileSystem(format!("Failed to read index file: {}", e))
 		})?;
 
-	let index:FileIndex = serde_json::from_str(&content).map_err(|e| {
+	let Body:FileIndexBody = serde_json::from_str(&content).map_err(|e| {
 		AirError::Serialization(format!("Failed to parse index file: {}", e))
 	})?;
 
+	let index:FileIndex = Body.Into_Row();
+
 	// Verify index structure
-	if index.index_version.is_empty() || index.index_checksum.is_empty() {
+	if index.Body.index_version.is_empty() || index.Body.index_checksum.is_empty() {
 		return Err(AirError::Serialization(
 			"Index missing version or checksum".to_string(),
 		));
@@ -34,10 +36,10 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 
 	let expected_checksum = CalculateIndexChecksum(&index)?;
 
-	if index.index_checksum != expected_checksum {
+	if index.Body.index_checksum != expected_checksum {
 		return Err(AirError::Serialization(format!(
 			"Index checksum mismatch: expected {}, got {}",
-			expected_checksum, index.index_checksum
+			expected_checksum, index.Body.index_checksum
 		)));
 	}
 
@@ -51,7 +53,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	Result,
 	dev_log,
 };

@@ -134,7 +134,7 @@ pub async fn Fn(
 
 				let mut paths_to_remove = Vec::new();
 
-				for indexed_path in index.files.keys() {
+				for indexed_path in index.Body.files.keys() {
 					if indexed_path.starts_with(&path) {
 						paths_to_remove.push(indexed_path.clone());
 					}
@@ -180,7 +180,7 @@ use tokio::sync::RwLock;
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	Result,
 	dev_log,
 };

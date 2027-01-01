@@ -7,14 +7,14 @@
 pub fn Fn(index:&FileIndex) -> Result<String> {
 	let checksum_input = format!(
 		"{}:{}:{}:{}",
-		index.files.len(),
-		index.content_index.len(),
-		index.symbol_index.len(),
-		index.last_updated.timestamp()
+		index.Body.files.len(),
+		index.Body.content_index.len(),
+		index.Body.symbol_index.len(),
+		index.Body.last_updated.timestamp()
 	);
 
 	Ok(Hosted::Digest::Bytes::Fn(checksum_input.as_bytes()))
 }
 
 use crate::Result;
-use super::super::Contract::FileIndex::ContractFileIndex as FileIndex;
+use super::super::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex};

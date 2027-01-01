@@ -14,31 +14,31 @@ pub fn Fn(
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
 	// Check if file already exists and update accordingly
-	let is_new = !index.files.contains_key(&file_path);
+	let is_new = !index.Body.files.contains_key(&file_path);
 
 	// Add or update file metadata
-	index.files.insert(file_path.clone(), metadata.clone());
+	index.Body.files.insert(file_path.clone(), metadata.clone());
 
 	// Update symbol index
 	if is_new {
 		// Clear old symbols for this file if any
-		index.file_symbols.remove(&file_path);
+		index.Body.file_symbols.remove(&file_path);
 	}
 
 	// Add new symbols
-	index.file_symbols.insert(file_path.clone(), symbols.clone());
+	index.Body.file_symbols.insert(file_path.clone(), symbols.clone());
 
 	// Update symbol index for cross-referencing
 	for symbol in symbols {
 		index
-			.symbol_index
-			.entry(symbol.name.clone())
+			.Body.symbol_index
+			.entry(symbol.Body.name.clone())
 			.or_insert_with(Vec::new)
-			.push(SymbolLocation {
+			.push(SymbolLocationBody {
 				file_path:file_path.clone(),
-				line:symbol.line,
+				line:symbol.Body.line,
 				symbol,
-			});
+			}.Into_Row());
 	}
 
 	Ok(())
@@ -49,10 +49,10 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
-		SymbolInfo::ContractSymbolInfo as SymbolInfo,
-		SymbolLocation::ContractSymbolLocation as SymbolLocation,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 	},
 	Result,
 };

@@ -20,7 +20,7 @@ impl ManagerHealthCheckManager {
 			self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
 				TotalServices += 1;
 
-				match ServiceHealth.Status {
+				match ServiceHealth.Body.Status {
 					HealthStatus::Healthy => HealthyServices += 1,
 
 					HealthStatus::Degraded => DegradedServices += 1,
@@ -34,7 +34,7 @@ impl ManagerHealthCheckManager {
 			});
 
 		// Get health statistics
-		let mut Statistics = HealthStatistics {
+		let mut Body = HealthStatisticsBody {
 			AverageResponseTimeMs:0.0,
 
 			DegradedServices,
@@ -57,7 +57,7 @@ impl ManagerHealthCheckManager {
 			let mut SuccessfulChecks = 0;
 
 			for Record in history.iter() {
-				match Record.ResponseTimeMs {
+				match Record.Body.ResponseTimeMs {
 					Some(ResponseTime) => {
 						TotalResponseTime += ResponseTime;
 					},
@@ -65,19 +65,26 @@ impl ManagerHealthCheckManager {
 					None => {},
 				}
 
-				if Record.Status == HealthStatus::Healthy {
+				if Record.Body.Status == HealthStatus::Healthy {
 					SuccessfulChecks += 1;
 				}
 			}
 
-			Statistics.AverageResponseTimeMs =
+			Body.AverageResponseTimeMs =
 				TotalResponseTime as f64 / history.len() as f64;
 
-			Statistics.SuccessRate =
+			Body.SuccessRate =
 				SuccessfulChecks as f64 / history.len() as f64 * 100.0;
 		}
 
-		Statistics
+		let Row = Body.Into_Row();
+
+		debug_assert!(
+			Row.Validate().is_ok(),
+			"health statistics row must validate"
+		);
+
+		Row
 	}
 }
 
@@ -99,10 +106,11 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			HealthStatistics::RecordHealthStatistics as HealthStatisticsBody,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

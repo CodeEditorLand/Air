@@ -94,7 +94,7 @@ pub async fn Fn(
 	);
 
 	Ok((
-		FileMetadata {
+		FileMetadataBody {
 			checksum,
 			encoding,
 			indexed_at:chrono::Utc::now(),
@@ -107,7 +107,8 @@ pub async fn Fn(
 			permissions,
 			size:file_size,
 			symbol_count:symbols.len() as u32,
-		},
+		}
+		.Into_Row(),
 		symbols,
 	))
 }
@@ -134,8 +135,8 @@ use crate::{
 			GetPermissionsString::Fn as GetPermissionsString,
 		},
 		State::CreateState::Contract::{
-			FileMetadata::ContractFileMetadata as FileMetadata,
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 		},
 	},
 	Result,

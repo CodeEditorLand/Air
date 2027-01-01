@@ -1,6 +1,6 @@
 /// Sort symbols in place by ascending line number.
 pub fn Fn(symbols:&mut Vec<SymbolInfo>) {
-	symbols.sort_by(|a, b| a.line.cmp(&b.line));
+	symbols.sort_by(|a, b| a.Body.line.cmp(&b.Body.line));
 }
 
 use std::path::PathBuf;
@@ -12,7 +12,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

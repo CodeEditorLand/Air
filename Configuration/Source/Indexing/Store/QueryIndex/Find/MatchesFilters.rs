@@ -37,7 +37,7 @@ pub fn Fn(
 	// Check language filter
 	match language_filter {
 		Some(lang) => {
-			if metadata.language.as_deref() != Some(lang) {
+			if metadata.Body.language.as_deref() != Some(lang) {
 				return false;
 			}
 		},
@@ -55,8 +55,8 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
 	Result,
 	dev_log,

@@ -20,7 +20,7 @@ use crate::{
 		},
 		Process::ExtractSymbols::Symbol::DeduplicateSymbols::Fn as DeduplicateSymbols,
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

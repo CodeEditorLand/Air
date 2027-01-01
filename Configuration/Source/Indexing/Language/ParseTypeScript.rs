@@ -56,6 +56,6 @@ pub mod ExtractGenericParameters;
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

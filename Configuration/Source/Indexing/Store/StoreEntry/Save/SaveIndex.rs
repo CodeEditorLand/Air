@@ -10,7 +10,7 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
 	let content = A!(Serialization(
-		serde_json::to_string_pretty(index),
+		serde_json::to_string_pretty(&index.Body),
 		"Failed to serialize index"
 	))?;
 
@@ -31,8 +31,8 @@ pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
 		"indexing",
 		"[StoreEntry] Index saved to: {} ({} files, {} symbols)",
 		index_file.display(),
-		index.files.len(),
-		index.symbol_index.len()
+		index.Body.files.len(),
+		index.Body.symbol_index.len()
 	);
 
 	Ok(())
@@ -44,7 +44,7 @@ use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	Result,
 	dev_log,
 };

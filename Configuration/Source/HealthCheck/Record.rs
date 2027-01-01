@@ -5,7 +5,12 @@
 //! - `HealthCheckConfig`, `HealthCheckRecord`, `HealthCheckResponse`,
 //!   `HealthStatistics`, `PerformanceIndicators`, `RecoveryAction`,
 //!   `ResourceWarning` and `ServiceHealth`: the configuration, history and
-//!   report records.
+//!   report records. `HealthCheckRecord`, `HealthStatistics`,
+//!   `PerformanceIndicators`, `RecoveryAction` and `ServiceHealth` are
+//!   canonical `Common::Notice` Container measurement rows (`<Name>Kind` +
+//!   `<Name>Row` + populated `ContainerMeasure`, `NoticeID` and `Validate`);
+//!   `HealthCheckResponse`, `HealthCheckConfig` and `ResourceWarning` stay
+//!   boundary serde payloads.
 //!
 //! ## Limits
 //!

@@ -10,7 +10,10 @@ impl ManagerHealthCheckManager {
 	) {
 		let Some((FailureCount, ResponseTimeMs)) =
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
-				(ServiceHealth.FailureCount, ServiceHealth.ResponseTimeMs)
+				(
+					ServiceHealth.Body.FailureCount,
+					ServiceHealth.Body.ResponseTimeMs,
+				)
 			})
 		else {
 			return;
@@ -70,10 +73,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

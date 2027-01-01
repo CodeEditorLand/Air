@@ -23,7 +23,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("struct") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
@@ -33,7 +33,7 @@ pub fn Fn(
 							kind:SymbolKind::Struct,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -56,7 +56,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("impl") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
@@ -66,7 +66,7 @@ pub fn Fn(
 							kind:SymbolKind::Method,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -89,7 +89,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("fn") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
@@ -99,7 +99,7 @@ pub fn Fn(
 							kind:SymbolKind::Function,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -122,7 +122,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("mod") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}::",
@@ -132,7 +132,7 @@ pub fn Fn(
 							kind:SymbolKind::Module,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -155,7 +155,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("enum") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
@@ -165,7 +165,7 @@ pub fn Fn(
 							kind:SymbolKind::Enum,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -188,7 +188,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("trait") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
@@ -198,7 +198,7 @@ pub fn Fn(
 							kind:SymbolKind::Interface,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -222,7 +222,7 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("type") {
 					Some(col) => {
-						symbols.push(SymbolInfo {
+						symbols.push(SymbolInfoBody {
 							column:col as u32,
 							full_path:format!(
 								"{}::{}",
@@ -232,7 +232,7 @@ pub fn Fn(
 							kind:SymbolKind::TypeParameter,
 							line:line_num,
 							name:name.to_string(),
-						});
+						}.Into_Row());
 					},
 
 					None => {},
@@ -256,7 +256,7 @@ pub fn Fn(
 				if !name.is_empty() {
 					match line.find("const") {
 						Some(col) => {
-							symbols.push(SymbolInfo {
+							symbols.push(SymbolInfoBody {
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
@@ -266,7 +266,7 @@ pub fn Fn(
 								kind:SymbolKind::Constant,
 								line:line_num,
 								name:name.to_string(),
-							});
+							}.Into_Row());
 						},
 
 						None => {},
@@ -291,7 +291,7 @@ pub fn Fn(
 				if !name.is_empty() {
 					match line.find("static") {
 						Some(col) => {
-							symbols.push(SymbolInfo {
+							symbols.push(SymbolInfoBody {
 								column:col as u32,
 								full_path:format!(
 									"{}::{}",
@@ -301,7 +301,7 @@ pub fn Fn(
 								kind:SymbolKind::Variable,
 								line:line_num,
 								name:name.to_string(),
-							});
+							}.Into_Row());
 						},
 
 						None => {},
@@ -319,6 +319,6 @@ pub fn Fn(
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

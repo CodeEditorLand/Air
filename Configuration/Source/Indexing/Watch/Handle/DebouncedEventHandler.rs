@@ -64,11 +64,11 @@ mod Test {
 			let Info = Pending.Get(&Path).expect("pending change");
 
 			assert_eq!(
-				Info.change_type,
+				Info.Body.change_type,
 				crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified
 			);
 
-			assert_eq!(Info.suppressed_count, 2);
+			assert_eq!(Info.Body.suppressed_count, 2);
 		}
 
 		assert_eq!(Handler.ClearPending().await, 1);
@@ -123,8 +123,8 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
-		Watch::FileChangeInfo::HandleFileChangeInfo as FileChangeInfo,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		Watch::FileChangeInfo::{HandleFileChangeInfo as FileChangeInfoBody, FileChangeInfoRow as FileChangeInfo},
 	},
 	Result,
 	dev_log,

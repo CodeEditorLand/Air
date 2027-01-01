@@ -8,7 +8,7 @@
 pub async fn Fn(index:&mut FileIndex) -> Result<u32> {
 	let mut paths_to_remove = Vec::new();
 
-	let all_paths:Vec<_> = index.files.keys().cloned().collect();
+	let all_paths:Vec<_> = index.Body.files.keys().cloned().collect();
 
 	// One async existence check per indexed file, bounded by the blocking
 	// pool, then the removals apply in the collected order.
@@ -57,8 +57,8 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
 	Result,
 	dev_log,

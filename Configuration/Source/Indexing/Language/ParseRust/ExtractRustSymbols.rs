@@ -33,7 +33,7 @@ use std::path::PathBuf;
 use crate::Indexing::{
 	Language::ParseRust::ExtractRustSymbolsFromLine::Fn as ExtractRustSymbolsFromLine,
 	State::CreateState::Contract::{
-		SymbolInfo::ContractSymbolInfo as SymbolInfo,
+		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 		SymbolKind::ContractSymbolKind as SymbolKind,
 	},
 };

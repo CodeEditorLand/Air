@@ -8,14 +8,14 @@ pub fn Fn(content:&str, regex:&Regex) -> Vec<SearchMatch> {
 		let line_number = line_idx as u32 + 1;
 
 		for mat in regex.find_iter(line) {
-			matches.push(SearchMatch {
+			matches.push(SearchMatchBody {
 				context_after:Vec::new(),
 				context_before:Vec::new(),
 				line_content:line.to_string(),
 				line_number,
 				match_end:mat.end(),
 				match_start:mat.start(),
-			});
+			}.Into_Row());
 		}
 	}
 
@@ -30,10 +30,10 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
-		Store::QueryIndex::Max::SearchMatch::MaxSearchMatch as SearchMatch,
+		Store::QueryIndex::Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
 	},
 	Result,
 	dev_log,

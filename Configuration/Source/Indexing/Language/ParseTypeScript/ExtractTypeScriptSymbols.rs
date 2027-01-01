@@ -33,7 +33,7 @@ use std::path::PathBuf;
 use crate::Indexing::{
 	Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine::Fn as ExtractTypeScriptSymbolsFromLine,
 	State::CreateState::Contract::{
-		SymbolInfo::ContractSymbolInfo as SymbolInfo,
+		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 		SymbolKind::ContractSymbolKind as SymbolKind,
 	},
 };

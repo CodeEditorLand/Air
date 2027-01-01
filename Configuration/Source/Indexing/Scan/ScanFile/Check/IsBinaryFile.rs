@@ -3,14 +3,14 @@
 /// `application/x-gzip` or `application/x-bzip2`.
 pub fn Fn(metadata:&FileMetadata) -> bool {
 	!IsTextFile(metadata)
-		|| metadata.mime_type == "application/octet-stream"
-		|| metadata.mime_type == "application/zip"
-		|| metadata.mime_type == "application/x-tar"
-		|| metadata.mime_type == "application/x-gzip"
-		|| metadata.mime_type == "application/x-bzip2"
+		|| metadata.Body.mime_type == "application/octet-stream"
+		|| metadata.Body.mime_type == "application/zip"
+		|| metadata.Body.mime_type == "application/x-tar"
+		|| metadata.Body.mime_type == "application/x-gzip"
+		|| metadata.Body.mime_type == "application/x-bzip2"
 }
 
 use crate::Indexing::{
 	Scan::ScanFile::Check::IsTextFile::Fn as IsTextFile,
-	State::CreateState::Contract::FileMetadata::ContractFileMetadata as FileMetadata,
+	State::CreateState::Contract::FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 };

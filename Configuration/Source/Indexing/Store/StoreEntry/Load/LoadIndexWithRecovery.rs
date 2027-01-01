@@ -53,7 +53,7 @@ use std::path::{Path, PathBuf};
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Store::StoreEntry::Save::LoadOrCreateIndex::Fn as LoadOrCreateIndex,
 	},
 	Result,

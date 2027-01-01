@@ -142,7 +142,11 @@ mod Test {
 
 		assert!(!names.contains(&"notes.txt".to_string()), "{names:?}");
 
-		assert_eq!(result.files_found, 2);
+		assert!(result.Validate().is_ok());
+
+		assert!(!result.NoticeID.is_empty());
+
+		assert_eq!(result.Body.files_found, 2);
 
 		let (all, _) = ScanDirectory(
 			&path,
@@ -179,12 +183,12 @@ mod Test {
 
 	/// Build a symbol location for `name` at line 1 of `/tmp/a.rs`.
 	fn symbol_location(name:&str) -> SymbolLocation {
-		SymbolLocation {
+		let Row = SymbolLocationBody {
 			file_path:std::path::PathBuf::from("/tmp/a.rs"),
 
 			line:1,
 
-			symbol:SymbolInfo {
+			symbol:SymbolInfoBody {
 				name:name.to_string(),
 
 				kind:SymbolKind::Function,
@@ -194,8 +198,16 @@ mod Test {
 				column:0,
 
 				full_path:name.to_string(),
-			},
+			}
+			.Into_Row(),
 		}
+		.Into_Row();
+
+		assert!(Row.Validate().is_ok());
+
+		assert!(Row.NoticeID.contains(name));
+
+		Row
 	}
 
 	/// Assertion: `CollectSymbols` matches names case-insensitively and never
@@ -215,7 +227,7 @@ mod Test {
 
 		symbol_index.insert("beta".to_string(), vec![symbol_location("beta")]);
 
-		let index = FileIndex {
+		let index = FileIndexBody {
 			files:bbtree::unsync::BBTreeMap::new(),
 
 			content_index:bbtree::unsync::BBTreeMap::new(),
@@ -229,7 +241,12 @@ mod Test {
 			index_version:"1".to_string(),
 
 			index_checksum:String::new(),
-		};
+		}
+		.Into_Row();
+
+		assert!(index.Validate().is_ok());
+
+		assert!(!index.NoticeID.is_empty());
 
 		assert_eq!(CollectSymbols(&index, "alpha", 1).len(), 1);
 
@@ -253,10 +270,10 @@ mod Test {
 				Scan::ScanDirectory::Fn as ScanDirectory,
 			},
 			State::CreateState::Contract::{
-				FileIndex::ContractFileIndex as FileIndex,
-				SymbolInfo::ContractSymbolInfo as SymbolInfo,
+				FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+				SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 				SymbolKind::ContractSymbolKind as SymbolKind,
-				SymbolLocation::ContractSymbolLocation as SymbolLocation,
+				SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 			},
 		},
 	};

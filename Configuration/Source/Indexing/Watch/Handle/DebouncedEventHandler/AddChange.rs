@@ -13,21 +13,21 @@ impl HandleDebouncedEventHandler {
 
 		let Info = match Pending.Get(&path) {
 			Some(Existing) => {
-				FileChangeInfo {
-					change_type:change_type.max(Existing.change_type),
+				FileChangeInfoBody {
+					change_type:change_type.max(Existing.Body.change_type),
 
 					last_seen:now,
 
 					path:path.clone(),
 
-					suppressed_count:Existing
+					suppressed_count:Existing.Body
 						.suppressed_count
 						.saturating_add(1),
-				}
+				}.Into_Row()
 			},
 
 			None => {
-				FileChangeInfo {
+				FileChangeInfoBody {
 					change_type,
 
 					last_seen:now,
@@ -35,7 +35,7 @@ impl HandleDebouncedEventHandler {
 					path:path.clone(),
 
 					suppressed_count:0,
-				}
+				}.Into_Row()
 			},
 		};
 
@@ -62,9 +62,9 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch::{
-			FileChangeInfo::HandleFileChangeInfo as FileChangeInfo,
+			FileChangeInfo::{HandleFileChangeInfo as FileChangeInfoBody, FileChangeInfoRow as FileChangeInfo},
 			Handle::{
 				DebouncedEventHandler::HandleDebouncedEventHandler,
 				FileChangeType::HandleFileChangeType as FileChangeType,

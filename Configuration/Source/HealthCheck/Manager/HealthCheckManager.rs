@@ -14,9 +14,9 @@
 //!   history record, triggers recovery when enabled and returns the status.
 //! - `GetOverallHealth(&self) -> HealthStatus`: `Unhealthy` if any service is,
 //!   else `Degraded` if any is, else `Healthy` if any is, else `Unknown`.
-//! - `GetHealthHistory(&self, <Service>, <Limit>) -> Vec<HealthCheckRecord>`:
-//!   newest-first records, optionally filtered and limited.
-//! - `GetHealthStatistics(&self) -> HealthStatistics`: status counts plus the
+//! - `GetHealthHistory(&self, <Service>, <Limit>) -> Vec<HealthCheckRecordRow>`:
+//!   newest-first record rows, optionally filtered and limited.
+//! - `GetHealthStatistics(&self) -> HealthStatisticsRow`: status counts plus the
 //!   average response time and healthy-record percentage over history.
 //! - `MUST` record every check that updates a service in `HealthHistory`
 //!   (mechanism: `RecordHealthCheck` after `UpdateServiceHealth`).
@@ -57,13 +57,13 @@ pub mod Restartg;
 /// Health check manager: status map, history, recovery rules and thresholds.
 #[derive(Debug)]
 pub struct ManagerHealthCheckManager {
-	/// Service health status
+	/// Service health status Container rows, keyed by service name.
 	ServiceHealth:Arc<BBTreeMap<String, ServiceHealth>>,
 
-	/// Health check history
+	/// Health check history Container rows.
 	HealthHistory:Arc<RwLock<Vec<HealthCheckRecord>>>,
 
-	/// Recovery actions, keyed by action name; stored but not consulted
+	/// Recovery action Container rows, keyed by action name; stored but not consulted
 	RecoveryActions:Arc<BBTreeMap<String, RecoveryAction>>,
 
 	/// Health check configuration
@@ -91,10 +91,10 @@ use crate::{
 		},
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

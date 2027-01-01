@@ -86,13 +86,14 @@ pub async fn Fn(
 
 	let total_size = TotalSize.load(std::sync::atomic::Ordering::Relaxed);
 
-	Ok(DirectoryStatistics {
+	Ok(DirectoryStatisticsBody {
 		directory_count:DirectoryCount
 			.load(std::sync::atomic::Ordering::Relaxed),
 		file_count,
 		hidden_count:HiddenCount.load(std::sync::atomic::Ordering::Relaxed),
 		total_size,
-	})
+	}
+	.Into_Row())
 }
 
 use std::{
@@ -111,8 +112,8 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		Scan::ScanDirectory::Matches::DirectoryStatistics::MatchesDirectoryStatistics as DirectoryStatistics,
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		Scan::ScanDirectory::Matches::DirectoryStatistics::{MatchesDirectoryStatistics as DirectoryStatisticsBody, DirectoryStatisticsRow as DirectoryStatistics},
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 	},
 	Result,
 	dev_log,

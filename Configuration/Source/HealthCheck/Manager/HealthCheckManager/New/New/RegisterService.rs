@@ -4,7 +4,7 @@ impl ManagerHealthCheckManager {
 	///
 	/// # Errors
 	///
-	/// Never returns `Err` today; the `Result` is kept for the call site.
+	/// Returns `AirError::Internal` when the service health row validation fails.
 	pub async fn RegisterService(
 		&self,
 
@@ -12,18 +12,23 @@ impl ManagerHealthCheckManager {
 
 		CheckLevel:HealthCheckLevel,
 	) -> Result<()> {
+		let Row = ServiceHealthBody {
+			CheckLevel:CheckLevel.clone(),
+			ErrorMessage:None,
+			FailureCount:0,
+			LastCheck:0,
+			LastSuccess:None,
+			ResponseTimeMs:None,
+			ServiceName:ServiceName.clone(),
+			Status:HealthStatus::Unknown,
+		}
+		.Into_Row();
+
+		Row.Validate().map_err(AirError::Internal)?;
+
 		let _ = self.ServiceHealth.insert(
 			ServiceName.clone(),
-			ServiceHealth {
-				CheckLevel:CheckLevel.clone(),
-				ErrorMessage:None,
-				FailureCount:0,
-				LastCheck:0,
-				LastSuccess:None,
-				ResponseTimeMs:None,
-				ServiceName:ServiceName.clone(),
-				Status:HealthStatus::Unknown,
-			},
+			Row,
 		);
 
 		dev_log!(
@@ -55,10 +60,11 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
+			ServiceHealth::RecordServiceHealthRow as ServiceHealthBody,
 		},
 	},
 	Result,

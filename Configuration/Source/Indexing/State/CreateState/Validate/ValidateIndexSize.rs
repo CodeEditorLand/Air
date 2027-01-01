@@ -9,16 +9,16 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 
 	const MaxSymbols:usize = 10_000_000;
 
-	if index.files.len() > MaxIndexedFiles {
+	if index.Body.files.len() > MaxIndexedFiles {
 		return Err(AirError::Internal(format!(
 			"Index exceeds maximum file count: {} > {}",
-			index.files.len(),
+			index.Body.files.len(),
 			MaxIndexedFiles
 		)));
 	}
 
 	let total_symbols:usize =
-		index.file_symbols.values().map(|v| v.len()).sum();
+		index.Body.file_symbols.values().map(|v| v.len()).sum();
 
 	if total_symbols > MaxSymbols {
 		return Err(AirError::Internal(format!(
@@ -31,4 +31,4 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 }
 
 use crate::{AirError, Result};
-use super::super::Contract::FileIndex::ContractFileIndex as FileIndex;
+use super::super::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex};

@@ -123,7 +123,7 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch::{self, Handle::FileChangeType::HandleFileChangeType as FileChangeType},
 	},
 	dev_log,
@@ -2729,21 +2729,24 @@ mod Tests {
 					.await
 					.expect("build application state"),
 			),
-			Arc::new(tokio::sync::RwLock::new(FileIndex {
-				files:BBTreeMap::new(),
+			Arc::new(tokio::sync::RwLock::new(
+				FileIndexBody {
+					files:BBTreeMap::new(),
 
-				content_index:BBTreeMap::new(),
+					content_index:BBTreeMap::new(),
 
-				symbol_index:BBTreeMap::new(),
+					symbol_index:BBTreeMap::new(),
 
-				file_symbols:BBTreeMap::new(),
+					file_symbols:BBTreeMap::new(),
 
-				last_updated:chrono::Utc::now(),
+					last_updated:chrono::Utc::now(),
 
-				index_version:String::new(),
+					index_version:String::from("test"),
 
-				index_checksum:String::new(),
-			})),
+					index_checksum:String::new(),
+				}
+				.Into_Row(),
+			)),
 		))
 	}
 
@@ -2883,7 +2886,7 @@ mod Tests {
 
 		assert_eq!(Single.Generation, 1);
 
-		assert!(Context.file_index.read().await.files.contains_key(&A));
+		assert!(Context.file_index.read().await.Body.files.contains_key(&A));
 
 		let Batch = Handle
 			.IndexBatch(vec![A.clone(), B.clone()])
@@ -2894,7 +2897,7 @@ mod Tests {
 
 		assert_eq!(Batch.Files_Indexed, 2);
 
-		assert!(Context.file_index.read().await.files.contains_key(&B));
+		assert!(Context.file_index.read().await.Body.files.contains_key(&B));
 
 		let View = Handle.Snapshot();
 
@@ -3346,9 +3349,9 @@ mod Tests {
 
 		assert_eq!(After.Counters.Completed, 1);
 
-		assert!(Context.file_index.read().await.files.contains_key(&One));
+		assert!(Context.file_index.read().await.Body.files.contains_key(&One));
 
-		assert!(Context.file_index.read().await.files.contains_key(&Two));
+		assert!(Context.file_index.read().await.Body.files.contains_key(&Two));
 
 		// Draining an empty pending map replies with an empty batch report.
 		let Empty = Handle.Drain().await.expect("drain empty");
@@ -3415,7 +3418,7 @@ mod Tests {
 			View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Timed_Out)
 		);
 
-		assert!(!Context.file_index.read().await.files.contains_key(&A));
+		assert!(!Context.file_index.read().await.Body.files.contains_key(&A));
 	}
 
 	/// `Reconfigure` swaps settings and watcher/periodic activity without

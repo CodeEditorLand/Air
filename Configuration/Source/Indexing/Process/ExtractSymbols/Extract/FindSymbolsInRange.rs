@@ -8,7 +8,7 @@ pub fn Fn(
 ) -> Vec<&SymbolInfo> {
 	symbols
 		.iter()
-		.filter(|s| s.line >= start_line && s.line <= end_line)
+		.filter(|s| s.Body.line >= start_line && s.Body.line <= end_line)
 		.collect()
 }
 
@@ -21,7 +21,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

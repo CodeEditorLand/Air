@@ -23,8 +23,8 @@ impl ManagerHealthCheckManager {
 		let mut Triggered:Vec<String> = Vec::new();
 
 		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
-			if Action.ServiceName == ServiceName
-				&& Action.RetryCount < Action.MaxRetries
+			if Action.Body.ServiceName == ServiceName
+				&& Action.Body.RetryCount < Action.Body.MaxRetries
 			{
 				Triggered.push(Name.clone());
 			}
@@ -34,7 +34,12 @@ impl ManagerHealthCheckManager {
 
 		for Name in Triggered {
 			let _ = self.RecoveryActions.update(&Name, |_, Action| {
-				Action.RetryCount = Action.RetryCount.saturating_add(1);
+				Action.Body.RetryCount =
+					Action.Body.RetryCount.saturating_add(1);
+
+				let Measure = Action.Body.Measure();
+
+				Action.Measure = Measure;
 			});
 
 			dev_log!(
@@ -67,10 +72,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

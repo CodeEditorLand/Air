@@ -19,13 +19,13 @@ pub async fn Fn(
 	let start_time = Clock.Uptime();
 
 	// Clear current index
-	index.files.clear();
+	index.Body.files.clear();
 
-	index.content_index.clear();
+	index.Body.content_index.clear();
 
-	index.symbol_index.clear();
+	index.Body.symbol_index.clear();
 
-	index.file_symbols.clear();
+	index.Body.file_symbols.clear();
 
 	// Scan directories
 	let (files_to_index, scan_result) =
@@ -76,11 +76,11 @@ pub async fn Fn(
 	for task in tasks {
 		match task.await {
 			Ok(Ok((metadata, symbols))) => {
-				let file_size = metadata.size;
+				let file_size = metadata.Body.size;
 
 				crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
 					index,
-					metadata.path.clone(),
+					metadata.Body.path.clone(),
 					metadata,
 					symbols,
 				)?;
@@ -116,7 +116,7 @@ pub async fn Fn(
 			.Uptime()
 			.saturating_sub(start_time)
 			.as_secs_f64(),
-		error_count:scan_result.errors,
+		error_count:scan_result.Body.errors,
 		removed_count:0,
 		total_size,
 		updated_count,
@@ -133,8 +133,8 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::UpdateIndex::Update::UpdateBatchResult::UpdateUpdateBatchResult as UpdateBatchResult,
 	},

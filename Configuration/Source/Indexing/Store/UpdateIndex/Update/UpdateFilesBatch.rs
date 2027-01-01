@@ -29,7 +29,7 @@ pub async fn Fn(
 			Ok(Some(metadata)) => {
 				updated_count += 1;
 
-				total_size += metadata.size;
+				total_size += metadata.Body.size;
 			},
 
 			Ok(None) => {
@@ -74,8 +74,8 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::ContractFileIndex as FileIndex,
-			FileMetadata::ContractFileMetadata as FileMetadata,
+			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::UpdateIndex::Update::{
 			UpdateBatchResult::UpdateUpdateBatchResult as UpdateBatchResult,

@@ -7,7 +7,7 @@ pub fn Fn(
 
 	for (idx, symbol) in symbols.iter().enumerate() {
 		index
-			.entry(symbol.name.to_lowercase())
+			.entry(symbol.Body.name.to_lowercase())
 			.or_insert_with(Vec::new)
 			.push(idx);
 	}
@@ -24,7 +24,7 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::ContractSymbolInfo as SymbolInfo,
+			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

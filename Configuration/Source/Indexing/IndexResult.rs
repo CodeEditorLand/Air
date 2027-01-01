@@ -52,6 +52,28 @@ pub mod Statistics {
 		pub index_version:String,
 	}
 
+	/// Validates one index statistics row body.
+	fn Validate_IndexResultStatistics(_Body:&IndexResultStatistics) -> Result<(), String> {
+		Ok(())
+	}
+
+	// Kind subject for one index statistics row.
+	Common::Define_Notice_Kind!(IndexResultStatisticsKind, "AirIndexingIndexResultStatistics", IndexResultStatistics, Columns = ["file_count", "total_size", "total_symbols", "language_counts", "last_updated", "index_version"], Validate = Validate_IndexResultStatistics);
+
+	/// Canonical Container row for one index statistics snapshot.
+	pub type IndexResultStatisticsRow = Common::Notice::Container<IndexResultStatisticsKind>;
+
+	impl IndexResultStatistics {
+		/// Stable NoticeID for one index statistics row.
+		pub fn Notice_ID(&self) -> String {
+			String::from("AirIndexingIndexResultStatistics:Index")
+		}
+
+		/// Converts this body into its canonical Container row.
+		pub fn Into_Row(self) -> IndexResultStatisticsRow {
+			IndexResultStatisticsRow::From_Body(self.Notice_ID(), self)
+		}
+	}
 }
 
 /// Counters from one `IndexDirectory` run.
@@ -73,3 +95,25 @@ pub struct IndexingIndexResult {
 	pub files_with_errors:u32,
 }
 
+/// Validates one indexing run result row body.
+fn Validate_IndexResult(_Body:&IndexingIndexResult) -> Result<(), String> {
+	Ok(())
+}
+
+// Kind subject for one indexing run result row.
+Common::Define_Notice_Kind!(IndexResultKind, "AirIndexingIndexResult", IndexingIndexResult, Columns = ["files_indexed", "total_size", "duration_seconds", "symbols_extracted", "files_with_errors"], Validate = Validate_IndexResult);
+
+/// Canonical Container row for one indexing run result.
+pub type IndexResultRow = Common::Notice::Container<IndexResultKind>;
+
+impl IndexingIndexResult {
+	/// Stable NoticeID for one indexing run result row.
+	pub fn Notice_ID(&self) -> String {
+		String::from("AirIndexingIndexResult:Directory")
+	}
+
+	/// Converts this body into its canonical Container row.
+	pub fn Into_Row(self) -> IndexResultRow {
+		IndexResultRow::From_Body(self.Notice_ID(), self)
+	}
+}

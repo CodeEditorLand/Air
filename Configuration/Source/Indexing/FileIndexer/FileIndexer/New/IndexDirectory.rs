@@ -20,7 +20,7 @@ impl FileIndexerFileIndexer {
 		exclude_patterns:Vec<String>,
 
 		max_depth:u32,
-	) -> Result<IndexResult::IndexingIndexResult> {
+	) -> Result<IndexResult::IndexResultRow> {
 		let Clock = Hosted::Time::System_Clock::New();
 
 		let start_time = Clock.Uptime();
@@ -79,9 +79,9 @@ impl FileIndexerFileIndexer {
 		for task in index_tasks {
 			match task.await {
 				Ok(Ok((metadata, symbols))) => {
-					let file_path = metadata.path.clone();
+					let file_path = metadata.Body.path.clone();
 
-					index.files.insert(file_path.clone(), metadata.clone());
+					index.Body.files.insert(file_path.clone(), metadata.clone());
 
 					// Index content for search
 					match UpdateFileContent(&mut index, &file_path, &metadata)
@@ -102,7 +102,7 @@ impl FileIndexerFileIndexer {
 
 					// Index symbols
 					index
-						.file_symbols
+						.Body.file_symbols
 						.insert(file_path.clone(), symbols.clone());
 
 					symbols_extracted += symbols.len() as u32;
@@ -110,19 +110,19 @@ impl FileIndexerFileIndexer {
 					// Update symbol index
 					for symbol in symbols {
 						index
-							.symbol_index
-							.entry(symbol.name.clone())
+							.Body.symbol_index
+							.entry(symbol.Body.name.clone())
 							.or_insert_with(Vec::new)
-							.push(SymbolLocation {
+							.push(SymbolLocationBody {
 								file_path:file_path.clone(),
-								line:symbol.line,
+								line:symbol.Body.line,
 								symbol,
-							});
+							}.Into_Row());
 					}
 
 					files_indexed += 1;
 
-					total_size += metadata.size;
+					total_size += metadata.Body.size;
 				},
 
 				Ok(Err(_)) => {
@@ -170,7 +170,8 @@ impl FileIndexerFileIndexer {
 			files_with_errors,
 			symbols_extracted,
 			total_size,
-		})
+		}
+		.Into_Row())
 	}
 }
 
@@ -199,10 +200,10 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::ContractFileIndex as FileIndex,
-					FileMetadata::ContractFileMetadata as FileMetadata,
-					SymbolInfo::ContractSymbolInfo as SymbolInfo,
-					SymbolLocation::ContractSymbolLocation as SymbolLocation,
+					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 				},
 			},
 			UpdateState::{
@@ -212,9 +213,9 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::MaxPaginatedSearchResults as PaginatedSearchResults,
+				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::MaxSearchQuery as SearchQuery,
+				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

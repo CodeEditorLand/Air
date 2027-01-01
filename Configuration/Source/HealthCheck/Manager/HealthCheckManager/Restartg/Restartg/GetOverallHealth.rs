@@ -11,7 +11,7 @@ impl ManagerHealthCheckManager {
 
 		let _ =
 			self.ServiceHealth.scan::<String, ()>(.., |_, ServiceHealth| {
-				match ServiceHealth.Status {
+				match ServiceHealth.Body.Status {
 					HealthStatus::Healthy => HealthyCount += 1,
 
 					HealthStatus::Degraded => DegradedCount += 1,
@@ -54,10 +54,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

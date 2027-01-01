@@ -14,7 +14,7 @@ impl ManagerHealthCheckManager {
 	) {
 		let mut history = self.HealthHistory.write().await;
 
-		history.push(HealthCheckRecord {
+		let Row = HealthCheckRecordBody {
 			ErrorMessage:ErrorMessage.clone(),
 
 			ResponseTimeMs:Some(ResponseTime),
@@ -24,7 +24,20 @@ impl ManagerHealthCheckManager {
 			Status:status,
 
 			Timestamp:Utility::CurrentTimestamp(),
-		});
+		}
+		.Into_Row();
+
+		if let Err(Why) = Row.Validate() {
+			dev_log!(
+				"lifecycle",
+				"warn: [HealthCheck] refusing invalid health record: {}",
+				Why
+			);
+
+			return;
+		}
+
+		history.push(Row);
 
 		// Trim history to retention limit
 		if history.len() > self.config.HistoryRetention {
@@ -51,10 +64,11 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecord,
-			HealthStatistics::RecordHealthStatistics as HealthStatistics,
-			RecoveryAction::RecordRecoveryAction as RecoveryAction,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealth,
+			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
+			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecordBody,
+			HealthStatistics::HealthStatisticsRow as HealthStatistics,
+			RecoveryAction::RecoveryActionRow as RecoveryAction,
+			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},
 	},
 	Result,

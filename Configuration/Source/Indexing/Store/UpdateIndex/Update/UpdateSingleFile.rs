@@ -47,7 +47,7 @@ pub async fn Fn(
 	);
 
 	// Check if we need to update this file
-	let needs_update = match index.files.get(file_path) {
+	let needs_update = match index.Body.files.get(file_path) {
 		Some(old_metadata) => {
 			// Update if checksums don't match (content changed)
 			let checksum =
@@ -55,7 +55,7 @@ pub async fn Fn(
 					&A!(tokio::fs::read(file_path).await |> Default),
 				);
 
-			old_metadata.checksum != checksum
+			old_metadata.Body.checksum != checksum
 		},
 
 		None => {
@@ -67,7 +67,7 @@ pub async fn Fn(
 	if !needs_update {
 		dev_log!("indexing", "file unchanged: {}", file_path.display());
 
-		return Ok(index.files.get(file_path).cloned());
+		return Ok(index.Body.files.get(file_path).cloned());
 	}
 
 	let (metadata, symbols) = IndexFileInternal(file_path, config, &[]).await?;
@@ -92,7 +92,7 @@ pub async fn Fn(
 		"updated {} in {}ms ({} symbols)",
 		file_path.display(),
 		Clock.Uptime().saturating_sub(start_time).as_millis(),
-		metadata.symbol_count
+		metadata.Body.symbol_count
 	);
 
 	// Scan the file
@@ -113,8 +113,8 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
 	Result,
 	dev_log,

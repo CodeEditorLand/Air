@@ -1840,7 +1840,7 @@ impl AirService for ServerAirVinegRPCService {
 		match self
 			.FileIndexer
 			.SearchFiles(
-				SearchQuery {
+				SearchQueryBody {
 					case_sensitive:false,
 					max_results:RequestData.max_results,
 					mode:SearchMode::Literal,
@@ -1848,7 +1848,8 @@ impl AirService for ServerAirVinegRPCService {
 					query:RequestData.query.clone(),
 					regex:None,
 					whole_word:false,
-				},
+				}
+				.Into_Row(),
 				path,
 				None,
 			)
@@ -1858,13 +1859,13 @@ impl AirService for ServerAirVinegRPCService {
 				// Convert from internal SearchResult to proto FileResult
 				let mut file_results = Vec::new();
 
-				for r in search_results {
+				for r in search_results.Body.results {
 					// Create a preview from the first match if available
-					let (match_preview, line_number) = match r.matches.first() {
+					let (match_preview, line_number) = match r.Body.matches.first() {
 						Some(first_match) => {
 							(
-								first_match.line_content.clone(),
-								first_match.line_number,
+								first_match.Body.line_content.clone(),
+								first_match.Body.line_number,
 							)
 						},
 
@@ -1874,10 +1875,10 @@ impl AirService for ServerAirVinegRPCService {
 					// Get file size from metadata or filesystem
 					let size = match self
 						.FileIndexer
-						.GetFileInfo(r.path.clone())
+						.GetFileInfo(r.Body.path.clone())
 						.await
 					{
-						Ok(Some(metadata)) => metadata.size,
+						Ok(Some(metadata)) => metadata.Body.size,
 
 						_ => {
 							match std::fs::metadata(&r.path) {
@@ -1891,7 +1892,7 @@ impl AirService for ServerAirVinegRPCService {
 					file_results.push(FileResult {
 						line_number,
 						match_preview,
-						path:r.path,
+						path:r.Body.path,
 						size,
 					});
 				}
@@ -2627,7 +2628,7 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::MaxSearchQuery as SearchQuery,
+			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
 		},
 	},
 	Result,

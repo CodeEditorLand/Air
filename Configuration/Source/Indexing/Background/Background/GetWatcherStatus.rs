@@ -53,7 +53,7 @@ use crate::{
 			Background::WatcherStatus::BackgroundWatcherStatus as WatcherStatus,
 			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 		},
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch,
 	},
 	Result,

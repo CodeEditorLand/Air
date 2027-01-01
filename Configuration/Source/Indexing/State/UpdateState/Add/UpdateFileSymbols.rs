@@ -12,7 +12,7 @@ pub fn Fn(
 	symbols:Vec<SymbolInfo>,
 ) -> Result<()> {
 	A!(Guard(
-		index.files.contains_key(file_path),
+		index.Body.files.contains_key(file_path),
 		AirError::Internal(format!(
 			"Cannot update symbols for file not in index: {}",
 			file_path.display()
@@ -20,12 +20,12 @@ pub fn Fn(
 	));
 
 	// Remove old symbols from symbol index
-	match index.file_symbols.get(file_path) {
+	match index.Body.file_symbols.get(file_path) {
 		Some(old_symbols) => {
 			for old_symbol in old_symbols {
-				match index.symbol_index.get_mut(&old_symbol.name) {
+				match index.Body.symbol_index.get_mut(&old_symbol.Body.name) {
 					Some(locations) => {
-						locations.retain(|loc| loc.file_path != *file_path);
+						locations.retain(|loc| loc.Body.file_path != *file_path);
 					},
 
 					None => {},
@@ -37,18 +37,18 @@ pub fn Fn(
 	}
 
 	// Add new symbols
-	index.file_symbols.insert(file_path.clone(), symbols.clone());
+	index.Body.file_symbols.insert(file_path.clone(), symbols.clone());
 
 	for symbol in symbols {
 		index
-			.symbol_index
-			.entry(symbol.name.clone())
+			.Body.symbol_index
+			.entry(symbol.Body.name.clone())
 			.or_insert_with(Vec::new)
-			.push(SymbolLocation {
+			.push(SymbolLocationBody {
 				file_path:file_path.clone(),
-				line:symbol.line,
+				line:symbol.Body.line,
 				symbol,
-			});
+			}.Into_Row());
 	}
 
 	Ok(())
@@ -59,10 +59,10 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::ContractFileIndex as FileIndex,
-		FileMetadata::ContractFileMetadata as FileMetadata,
-		SymbolInfo::ContractSymbolInfo as SymbolInfo,
-		SymbolLocation::ContractSymbolLocation as SymbolLocation,
+		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
 	},
 	Result,
 };

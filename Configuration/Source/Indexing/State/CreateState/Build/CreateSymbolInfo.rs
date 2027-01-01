@@ -10,10 +10,10 @@ pub fn Fn(
 
 	full_path:String,
 ) -> SymbolInfo {
-	SymbolInfo { column, full_path, kind, line, name }
+	SymbolInfoBody { column, full_path, kind, line, name }.Into_Row()
 }
 
 use super::super::Contract::{
-	SymbolInfo::ContractSymbolInfo as SymbolInfo,
+	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

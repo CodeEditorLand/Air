@@ -14,7 +14,7 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 				dev_log!(
 					"indexing",
 					"[StoreEntry] Loaded index with {} files",
-					index.files.len()
+					index.Body.files.len()
 				);
 
 				Ok(index)
@@ -45,7 +45,7 @@ use std::path::{Path, PathBuf};
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndex,
+		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Store::StoreEntry::Save::{
 			BackupCorruptedIndex::Fn as BackupCorruptedIndex,
 			CreateNewIndex::Fn as CreateNewIndex,

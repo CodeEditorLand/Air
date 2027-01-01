@@ -18,7 +18,7 @@ pub async fn Fn(file_path:&PathBuf) -> Result<FileMetadata> {
 		})?,
 	);
 
-	Ok(FileMetadata {
+	Ok(FileMetadataBody {
 		checksum:String::new(),
 		encoding:None,
 		indexed_at:chrono::Utc::now(),
@@ -31,7 +31,8 @@ pub async fn Fn(file_path:&PathBuf) -> Result<FileMetadata> {
 		permissions:GetPermissionsString(&metadata),
 		size:metadata.len(),
 		symbol_count:0,
-	})
+	}
+	.Into_Row())
 }
 
 use std::path::PathBuf;
@@ -40,7 +41,7 @@ use crate::{
 	AirError,
 	Indexing::{
 		Scan::ScanFile::Check::GetPermissionsString::Fn as GetPermissionsString,
-		State::CreateState::Contract::FileMetadata::ContractFileMetadata as FileMetadata,
+		State::CreateState::Contract::FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
 	Result,
 };
