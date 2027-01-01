@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable daemon status with running flag, uptime, version,
+//! - `ResponseTypesStatusResponse`: serializable daemon status with running flag, uptime, version,
 //!   per-service status map and timestamp.
 //! - `MUST` serialize with the serde field names `daemon_running`,
 //!   `uptime_secs`, `version`, `services` and `timestamp`.

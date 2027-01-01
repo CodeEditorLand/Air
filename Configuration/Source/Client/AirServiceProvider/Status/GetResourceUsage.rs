@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetResourceUsage() -> Result<ResourceUsage::Struct, AirError>`: generates
+//! - `GetResourceUsage() -> Result<ResourceUsage::DTOResourceUsageRow, AirError>`: generates
 //!   a request id and returns the daemon's current resource-usage snapshot.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!

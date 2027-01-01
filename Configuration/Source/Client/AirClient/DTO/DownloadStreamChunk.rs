@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of one chunk from a streaming download: payload
+//! - `DTODownloadStreamChunk`: plain record of one chunk from a streaming download: payload
 //!   bytes, total and downloaded sizes, completion flag and error text.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: coarse health classification with `Healthy`, `Degraded`,
+//! - `ResponseTypesServiceHealth`: coarse health classification with `Healthy`, `Degraded`,
 //!   `Unhealthy` and `Unknown`; `Clone` and `Copy`.
 //! - `MUST` serialize variants as `HEALTHY`, `DEGRADED`, `UNHEALTHY` and
 //!   `UNKNOWN` (mechanism: `#[serde(rename_all = "UPPERCASE")]`).

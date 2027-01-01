@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of extended file information: existence flag, size,
+//! - `DTOExtendedFileInfo`: plain record of extended file information: existence flag, size,
 //!   MIME type, checksum and modified time.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the closed set of Air verbs, one variant per command spelling
+//! - `CLIVerbEnum`: the closed set of Air verbs, one variant per command spelling
 //!   (`Start`, `Status`, `Restart`, `Config`, `Metrics`, `Logs`, `Debug`).
 //! - `MUST` write out every command spelling with `#[command(name = "...")]`
 //!   and every long flag with `#[arg(long = "...")]` (mechanism: explicit

@@ -41,7 +41,7 @@ pub async fn Fn(index:&mut FileIndex, directory_path:&Path) -> Result<u32> {
 
 		// Remove from symbol index
 		for (_, locations) in index.Body.symbol_index.iter_mut() {
-			locations.retain(|loc| loc.file_path != path);
+			locations.retain(|loc| loc.Body.file_path != path);
 		}
 
 		// Remove from content index

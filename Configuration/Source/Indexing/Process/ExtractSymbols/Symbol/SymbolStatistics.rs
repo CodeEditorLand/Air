@@ -47,7 +47,6 @@ use crate::{
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
-	Result,
 };
 
 use bbtree::unsync::BBTreeMap;

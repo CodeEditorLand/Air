@@ -52,6 +52,5 @@ use crate::{
 		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		Watch::Handle::FileChangeType::HandleFileChangeType as FileChangeType,
 	},
-	Result,
 	dev_log,
 };

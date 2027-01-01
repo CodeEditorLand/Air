@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable tally of `total_traces`, `total_spans`,
+//! - `TracingTraceStatistics`: serializable tally of `total_traces`, `total_spans`,
 //!   `completed_spans`, `failed_spans` and `in_progress_spans`.
 //! - `MUST` report the per-state counts beside the total they came from so a
 //!   reader can compare parts against the whole (mechanism: fields on one

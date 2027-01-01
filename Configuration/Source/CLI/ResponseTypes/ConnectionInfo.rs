@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable metadata for one active IPC connection: id, remote
+//! - `ResponseTypesConnectionInfoRow`: serializable metadata for one active IPC connection: id, remote
 //!   address, connect time, optional service and active flag.
 //! - `MUST` serialize with the serde field names `id`, `remote_address`,
 //!   `connected_at`, `service` and `active`.

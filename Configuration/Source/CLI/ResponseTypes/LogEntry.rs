@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable log line with timestamp, level, optional service,
+//! - `ResponseTypesLogEntry`: serializable log line with timestamp, level, optional service,
 //!   message and optional JSON context.
 //! - `MUST` serialize with the serde field names `timestamp`, `level`,
 //!   `service`, `message` and `context`.

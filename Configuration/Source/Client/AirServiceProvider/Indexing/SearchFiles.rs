@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `SearchFiles(<Query>, <Path>, <MaxResults>) ->
-//!   Result<Vec<FileResult::Struct>, AirError>`: generates a request id and
+//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: generates a request id and
 //!   queries the daemon's full-text index for `<Query>` under `<Path>`.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!

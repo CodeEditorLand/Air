@@ -5,7 +5,7 @@
 //! - `Trait: Send + Sync`: async lifecycle hooks `OnLoad`, `OnStart`, `OnStop`,
 //!   `OnUnload` and `OnConfigChanged`, each defaulting to `Ok(())`.
 //! - `MUST` default every hook to `Ok(())` (mechanism: the default bodies in
-//!   `Trait`); a plugin may override any hook to return `Err`.
+//!   `ContractPluginHooks`); a plugin may override any hook to return `Err`.
 //!
 //! ## Limits
 //!

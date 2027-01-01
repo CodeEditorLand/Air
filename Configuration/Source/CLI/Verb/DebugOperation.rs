@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `DumpState`, `DumpConnections`, `HealthCheck` and `Diagnostics`,
+//! - `VerbDebugOperation`: `DumpState`, `DumpConnections`, `HealthCheck` and `Diagnostics`,
 //!   one variant per `Debug` operation.
 //! - `MUST` write out every value spelling with `#[value(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Carries no behaviour; `CLI::Run::Fn` maps the operation and its flags to a
-//!   `DebugCommand::Enum`.
+//!   `DebugCommand::CommandTypesDebugCommand`.
 //!
 //! Because: the operation is positional and closed, so a free-form string can
 //! never reach the handler.

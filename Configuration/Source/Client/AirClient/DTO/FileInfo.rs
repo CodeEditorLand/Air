@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of a downloaded file: path, size and checksum.
+//! - `DTOFileInfo`: plain record of a downloaded file: path, size and checksum.
 //!
 //! ## Limits
 //!

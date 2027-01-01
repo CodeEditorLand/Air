@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: `Serialize`/`Deserialize` record of one update operation with
+//! - `ContractUpdateTelemetry`: `Serialize`/`Deserialize` record of one update operation with
 //!   event id, current/target versions, channel, platform, operation, success,
 //!   duration in milliseconds, optional download size, optional error message
 //!   and timestamp.

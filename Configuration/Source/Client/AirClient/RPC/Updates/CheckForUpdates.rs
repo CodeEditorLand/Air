@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `CheckForUpdates(<RequestID>, <CurrentVersion>, <Channel>) ->
-//!   Result<UpdateInfo::Struct, AirError>`: calls
+//!   Result<UpdateInfo::DTOUpdateInfo, AirError>`: calls
 //!   `UpdateService.CheckForUpdates` and maps `update_available`, `version`,
-//!   `download_url` and `release_notes` into `UpdateInfo::Struct`.
+//!   `download_url` and `release_notes` into `UpdateInfo::DTOUpdateInfo`.
 //! - Refuses an uninitialised client and tonic RPC failures with
 //!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `IndexFiles(<Path>, <Patterns>, <ExcludePatterns>, <MaxDepth>) ->
-//!   Result<IndexInfo::Struct, AirError>`: generates a request id and forwards
+//!   Result<IndexInfo::DTOIndexInfo, AirError>`: generates a request id and forwards
 //!   an index pass under `<Path>` with include/exclude globs and a depth bound.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!

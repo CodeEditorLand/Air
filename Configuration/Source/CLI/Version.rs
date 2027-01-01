@@ -12,7 +12,7 @@
 //!
 //! - Does not format the value; `clap` prints it after the program name.
 //!
-//! Because: the CLI layer owns the version line, so `CLI::Root::Struct` names
+//! Because: the CLI layer owns the version line, so `CLI::Root::CLIRootRow` names
 //! one constant instead of repeating `env!` in its attribute.
 
 Hosted::Build_Version!();

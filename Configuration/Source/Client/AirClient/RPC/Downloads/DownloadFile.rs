@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `DownloadFile(<RequestID>, <URL>, <DestinationPath>, <Checksum>,
-//!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
-//!   `DownloaderService.DownloadFile`; returns `FileInfo::Struct` on `success`
+//!   <Headers>) -> Result<FileInfo::DTOFileInfo, AirError>`: calls
+//!   `DownloaderService.DownloadFile`; returns `FileInfo::DTOFileInfo` on `success`
 //!   and `AirError::Network(<Error>)` otherwise.
 //! - Refuses an uninitialised client and tonic RPC failures with
 //!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).

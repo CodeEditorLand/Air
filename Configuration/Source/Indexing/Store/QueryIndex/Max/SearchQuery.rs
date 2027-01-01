@@ -59,6 +59,5 @@ use crate::{
 		},
 		Store::QueryIndex::Max::SearchMode::MaxSearchMode as SearchMode,
 	},
-	Result,
 	dev_log,
 };

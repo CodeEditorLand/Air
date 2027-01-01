@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable trace summary holding `trace_id`, `root_span_id`,
+//! - `TracingTraceMetadata`: serializable trace summary holding `trace_id`, `root_span_id`,
 //!   `total_spans`, `root_operation`, `start_time`, `end_time`,
 //!   `total_duration_ms` and `status`.
 //! - `MUST` carry both `trace_id` and `root_span_id`, so a trace can be joined

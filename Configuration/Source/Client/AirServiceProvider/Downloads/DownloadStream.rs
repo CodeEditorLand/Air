@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `DownloadStream(<URL>, <Headers>) -> Result<DownloadStream::Struct,
+//! - `DownloadStream(<URL>, <Headers>) -> Result<DownloadStream::DTODownloadStream,
 //!   AirError>`: generates a request id and starts a streaming download from
 //!   `<URL>` with `<Headers>`, returning the client's stream wrapper.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
@@ -10,7 +10,7 @@
 //! ## Limits
 //!
 //! - Returns the wrapper only; chunk iteration and completion (`chunk.completed
-//!   == true`) belong to `AirClient::DownloadStream::Struct`.
+//!   == true`) belong to `AirClient::DownloadStream::DTODownloadStream`.
 
 impl AirServiceProvider {
 	/// Starts a streaming download from `url`. The returned wrapper

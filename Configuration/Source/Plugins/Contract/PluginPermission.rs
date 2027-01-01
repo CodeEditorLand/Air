@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable permission with variants `Filesystem { read, write,
+//! - `ContractPluginPermission`: serializable permission with variants `Filesystem { read, write,
 //!   paths }`, `Network { outbound, inbound, hosts }`, `System { cpu, memory
 //!   }`, `InterPlugin { plugins, actions }` and `Custom(String)`.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable snapshot of the update lifecycle: last check time,
+//! - `ContractUpdateStatus`: serializable snapshot of the update lifecycle: last check time,
 //!   availability, current/available versions, download progress and speed,
 //!   ETA, installation status, channel, size, release notes, restart flag and
 //!   last error.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of Air daemon metrics: memory MB, CPU percent,
+//! - `DTOAirMetrics`: plain record of Air daemon metrics: memory MB, CPU percent,
 //!   network Mbps, disk MB and average response time.
 //!
 //! ## Limits

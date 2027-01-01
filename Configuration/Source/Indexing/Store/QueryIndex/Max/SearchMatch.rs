@@ -57,6 +57,5 @@ use crate::{
 		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
-	Result,
 	dev_log,
 };

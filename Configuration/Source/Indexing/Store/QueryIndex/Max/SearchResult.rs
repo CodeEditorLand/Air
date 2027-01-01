@@ -61,6 +61,5 @@ use crate::{
 		},
 		Store::QueryIndex::Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
 	},
-	Result,
 	dev_log,
 };

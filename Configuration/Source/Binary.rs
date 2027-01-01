@@ -25,7 +25,7 @@
 //!   and, after a restart request, spawns the same executable with the same
 //!   arguments.
 //! - `ParseArguments()`: parses the PascalCase verb surface with
-//!   `CLI::Root::Struct::parse` and maps the verb through `CLI::Run::Fn` to
+//!   `CLI::Root::CLIRootRow::parse` and maps the verb through `CLI::Run::Fn` to
 //!   `(config_path, bind_address, optional_command)`; `None` and `Start` yield
 //!   the daemon options, every other verb yields the command to execute.
 //! - `CLI::HandleCommand::Fn(Command) -> Result<(), Box<dyn

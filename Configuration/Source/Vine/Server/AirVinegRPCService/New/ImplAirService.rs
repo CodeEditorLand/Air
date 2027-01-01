@@ -585,10 +585,10 @@ impl AirService for ServerAirVinegRPCService {
 
 				Ok(Response::new(air_generated::IndexResponse {
 					error:String::new(),
-					files_indexed:index_info.files_indexed,
+					files_indexed:index_info.Body.files_indexed,
 					request_id,
 					success:true,
-					total_size:index_info.total_size,
+					total_size:index_info.Body.total_size,
 				}))
 			},
 
@@ -1881,7 +1881,7 @@ impl AirService for ServerAirVinegRPCService {
 						Ok(Some(metadata)) => metadata.Body.size,
 
 						_ => {
-							match std::fs::metadata(&r.path) {
+							match std::fs::metadata(&r.Body.path) {
 								Ok(file_metadata) => file_metadata.len(),
 
 								_ => 0,

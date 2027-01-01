@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable fine-grained health detail for one service: name,
+//! - `ResponseTypesServiceHealthDetail`: serializable fine-grained health detail for one service: name,
 //!   healthy flag, response time, last check stamp and detail text.
 //! - `MUST` serialize with the serde field names `name`, `healthy`,
 //!   `response_time_ms`, `last_check` and `details`.

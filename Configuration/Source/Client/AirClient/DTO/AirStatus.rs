@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain snapshot of the Air daemon: version, uptime, request
+//! - `DTOAirStatus`: plain snapshot of the Air daemon: version, uptime, request
 //!   counters, average response time, memory/CPU usage and active requests.
 //!
 //! ## Limits

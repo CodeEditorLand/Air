@@ -22,7 +22,7 @@ pub fn Fn(
 	encoding:Option<String>,
 
 	symbol_count:u32,
-) -> FileMetadataBody {
+) -> FileMetadata {
 	FileMetadataBody {
 		checksum,
 

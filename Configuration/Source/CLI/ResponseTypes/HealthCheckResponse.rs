@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable result of a health-check sweep across all services,
+//! - `ResponseTypesHealthCheckResponse`: serializable result of a health-check sweep across all services,
 //!   with overall status, percentage, per-service detail and timestamp.
 //! - `MUST` serialize with the serde field names `overall_healthy`,
 //!   `overall_health_percentage`, `services` and `timestamp`.

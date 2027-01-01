@@ -13,7 +13,7 @@ pub fn Fn(index:&mut FileIndex, file_path:&PathBuf) -> Result<()> {
 
 	// Remove from symbol index
 	for (_, locations) in index.Body.symbol_index.iter_mut() {
-		locations.retain(|loc| loc.file_path != *file_path);
+		locations.retain(|loc| loc.Body.file_path != *file_path);
 	}
 
 	// Remove from content index

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetStatus() -> Result<AirStatus::Struct, AirError>`: generates a request
+//! - `GetStatus() -> Result<AirStatus::DTOAirStatus, AirError>`: generates a request
 //!   id and fetches the Air daemon's runtime status snapshot.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!

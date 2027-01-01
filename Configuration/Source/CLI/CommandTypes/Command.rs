@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: the top-level CLI commands `Status`, `Restart`, `Config`,
+//! - `CommandTypesCommandEnum`: the top-level CLI commands `Status`, `Restart`, `Config`,
 //!   `Metrics`, `Logs` and `Debug`, with inline fields for their flags and
 //!   optional service names.
-//! - `MUST` route config and debug details through `ConfigCommand::Enum` and
-//!   `DebugCommand::Enum` rather than flattening their flags here.
+//! - `MUST` route config and debug details through `ConfigCommand::ConfigurationCommand` and
+//!   `DebugCommand::CommandTypesDebugCommand` rather than flattening their flags here.
 //!
 //! ## Limits
 //!

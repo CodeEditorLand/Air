@@ -8,6 +8,29 @@ pub struct WatcherWatcherEventResult {
 	pub removed:u32,
 }
 
+/// Validates one watcher event result row body.
+fn Validate_WatcherEventResult(_Body:&WatcherWatcherEventResult) -> Result<(), String> {
+	Ok(())
+}
+
+// Kind subject for one watcher event result row.
+Common::Define_Notice_Kind!(WatcherEventResultKind, "AirIndexingWatcherEventResult", WatcherWatcherEventResult, Columns = ["updated", "removed"], Validate = Validate_WatcherEventResult);
+
+/// Canonical Container row for one watcher event result.
+pub type WatcherEventResultRow = Common::Notice::Container<WatcherEventResultKind>;
+
+impl WatcherWatcherEventResult {
+	/// Stable NoticeID for one watcher event result row.
+	pub fn Notice_ID(&self) -> String {
+		String::from("AirIndexingWatcherEventResult:Event")
+	}
+
+	/// Converts this body into its canonical Container row.
+	pub fn Into_Row(self) -> WatcherEventResultRow {
+		WatcherEventResultRow::From_Body(self.Notice_ID(), self)
+	}
+}
+
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
@@ -20,6 +43,6 @@ use crate::{
 		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 	},
-	Result,
 	dev_log,
 };
+

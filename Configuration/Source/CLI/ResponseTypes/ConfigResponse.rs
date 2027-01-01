@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable read result for one configuration key with its JSON
+//! - `ConfigurationResponse`: serializable read result for one configuration key with its JSON
 //!   value, source file path and modified stamp.
 //! - `MUST` serialize with the serde field names `key`, `value`, `path` and
 //!   `modified`.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the in-memory span store and sampling configuration; its methods
+//! - `TracingTraceGenerator`: the in-memory span store and sampling configuration; its methods
 //!   live under `Methods` (`Construction`, `Identity`, `Span`, `Query`,
 //!   `Sampling`, `Sanitize`) and `ImplDefault`.
 //! - `new() -> Self` / `Default`: creates an empty span store with default
@@ -50,7 +50,7 @@
 //!   substrings and regex patterns.
 //! - `CleanupOldSpans` only removes spans that have an `end_time`.
 //!
-//! Schema index: this file holds the `Struct` declaration and declares its
+//! Schema index: this file holds the `TracingTraceGenerator` declaration and declares its
 //! method and sibling modules.
 
 /// Trace ID generator and manager with sampling support

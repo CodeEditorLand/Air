@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of an available update: availability flag, version,
+//! - `DTOUpdateInfo`: plain record of an available update: availability flag, version,
 //!   download URL and release notes.
 //!
 //! ## Limits

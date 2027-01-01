@@ -3,16 +3,16 @@
 //! ## Contract
 //!
 //! - `DownloadStream(<RequestID>, <URL>, <Headers>) ->
-//!   Result<DownloadStream::Struct, AirError>`: calls
+//!   Result<DownloadStream::DTODownloadStream, AirError>`: calls
 //!   `DownloaderService.DownloadStream` and wraps the returned tonic stream in
-//!   `DownloadStream::Struct`.
+//!   `DownloadStream::DTODownloadStream`.
 //! - Refuses an uninitialised client and tonic RPC failures with
 //!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
 //! ## Limits
 //!
 //! - Returns as soon as the server accepts the stream; chunks and mid-stream
-//!   errors surface only through `DownloadStream::Struct::next`, and
+//!   errors surface only through `DownloadStream::DTODownloadStream::next`, and
 //!   `completed` is not inspected here.
 
 impl AirClient {

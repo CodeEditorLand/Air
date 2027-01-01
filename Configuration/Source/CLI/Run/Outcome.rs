@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Daemon { Config, Bind }` starts the daemon with those options,
+//! - `RunOutcomeEnum`: `Daemon { Config, Bind }` starts the daemon with those options,
 //!   and `Command(Command)` executes one CLI command through
 //!   `Binary::HandleCommand`.
 //! - `MUST` carry the daemon options as owned strings (mechanism:

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of indexing progress: files indexed and total size.
+//! - `DTOIndexInfo`: plain record of indexing progress: files indexed and total size.
 //!
 //! ## Limits
 //!

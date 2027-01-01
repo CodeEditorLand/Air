@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `AuthenticationService::New(AppState: Arc<ApplicationState::Struct>) ->
+//! - `AuthenticationService::New(AppState: Arc<ApplicationState::ApplicationStateApplicationState>) ->
 //!   Result<Self>`: expands the configured credentials path, loads or creates
 //!   the credentials store, generates an Ed25519 signing key and a 32-byte
 //!   AES-256-GCM encryption key, creates the session map and marks the

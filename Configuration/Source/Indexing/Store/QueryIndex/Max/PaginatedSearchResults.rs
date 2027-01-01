@@ -64,6 +64,5 @@ use crate::{
 		},
 		Store::QueryIndex::Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
 	},
-	Result,
 	dev_log,
 };

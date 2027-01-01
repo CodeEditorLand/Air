@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable span holding its own `span_id`, `trace_id`,
+//! - `TracingTraceSpan`: serializable span holding its own `span_id`, `trace_id`,
 //!   optional `parent_span_id`, `operation_name`, timing, `status`,
 //!   `attributes`, `Events` (serialized as `events`), `error` and
 //!   `duration_ms`.

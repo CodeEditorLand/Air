@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the whole stored configuration: schema version, profile, and the
+//! - `ConfigurationAirConfiguration`: the whole stored configuration: schema version, profile, and the
 //!   authentication, updates, downloader, indexing, logging, performance and
 //!   gRPC sections, each with its own defaults.
 //! - `Default for Struct`: populates every field from the same `Default*`

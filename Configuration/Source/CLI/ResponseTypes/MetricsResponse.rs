@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable performance snapshot with memory, CPU, disk,
+//! - `ResponseTypesMetricsResponse`: serializable performance snapshot with memory, CPU, disk,
 //!   connection and request counters plus per-service metrics.
 //! - `MUST` serialize with the serde field names `timestamp`, `memory_used_mb`,
 //!   `memory_available_mb`, `cpu_usage_percent`, `disk_used_mb`,

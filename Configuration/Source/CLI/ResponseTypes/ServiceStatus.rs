@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable status of one service inside a `StatusResponse`:
+//! - `ResponseTypesServiceStatusRow`: serializable status of one service inside a `StatusResponse`:
 //!   name, running flag, health, uptime and optional error.
 //! - `MUST` serialize with the serde field names `name`, `running`, `health`,
 //!   `uptime_secs` and `error`.

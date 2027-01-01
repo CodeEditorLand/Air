@@ -8,13 +8,14 @@ pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
 		if let Some(Handle) = context.reactor.lock().await.clone() {
 			let Snapshot = Handle.Snapshot();
 
-			return WatcherStatus {
+			return WatcherStatusBody {
 				is_running:Snapshot.Watcher_Running,
 
 				pending_count:Snapshot.Pending_Changes,
 
 				is_corrupted:Snapshot.Is_Corrupted,
-			};
+			}
+			.Into_Row();
 		}
 	}
 
@@ -22,13 +23,14 @@ pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
 
 	let pending_count = context.debounced_handler.PendingCount().await;
 
-	WatcherStatus {
+	WatcherStatusBody {
 		is_corrupted:context.corruption_detected.load(Ordering::Acquire),
 
 		is_running,
 
 		pending_count,
 	}
+	.Into_Row()
 }
 
 use std::{
@@ -50,7 +52,7 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::{
-			Background::WatcherStatus::BackgroundWatcherStatus as WatcherStatus,
+			Background::WatcherStatus::{BackgroundWatcherStatus as WatcherStatusBody, WatcherStatusRow as WatcherStatus},
 			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 		},
 		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},

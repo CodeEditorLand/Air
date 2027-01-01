@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetFileInfo(<Path>) -> Result<ExtendedFileInfo::Struct, AirError>`:
+//! - `GetFileInfo(<Path>) -> Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError>`:
 //!   generates a request id and returns metadata for `<Path>` (size, MIME type,
 //!   checksum, modified time, `exists`).
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).

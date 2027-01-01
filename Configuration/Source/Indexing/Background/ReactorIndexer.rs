@@ -2496,11 +2496,11 @@ async fn Index_Many(
 		Ok(Result) => {
 			let mut Report = Report::Empty(Job_Kind::Batch, Generation);
 
-			Report.Files_Indexed = Result.updated_count as usize;
+			Report.Files_Indexed = Result.Body.updated_count as usize;
 
-			Report.Files_Removed = Result.removed_count as usize;
+			Report.Files_Removed = Result.Body.removed_count as usize;
 
-			Report.Failures = Result.error_count as usize;
+			Report.Failures = Result.Body.error_count as usize;
 
 			Ok(Report)
 		},
@@ -2557,9 +2557,9 @@ async fn Scan_Configured(
 		Ok(Result) => {
 			let mut Report = Report::Empty(Job_Kind::Scan, Generation);
 
-			Report.Files_Indexed = Result.files_indexed as usize;
+			Report.Files_Indexed = Result.Body.files_indexed as usize;
 
-			Report.Failures = Result.files_with_errors as usize;
+			Report.Failures = Result.Body.files_with_errors as usize;
 
 			Ok(Report)
 		},

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `DownloadUpdate(<RequestID>, <URL>, <DestinationPath>, <Checksum>,
-//!   <Headers>) -> Result<FileInfo::Struct, AirError>`: calls
+//!   <Headers>) -> Result<FileInfo::DTOFileInfo, AirError>`: calls
 //!   `UpdateService.DownloadUpdate` with a `DownloadRequest`; returns
-//!   `FileInfo::Struct` on `success` and `AirError::Network(<Error>)`
+//!   `FileInfo::DTOFileInfo` on `success` and `AirError::Network(<Error>)`
 //!   otherwise.
 //! - Refuses an uninitialised client and tonic RPC failures with
 //!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).

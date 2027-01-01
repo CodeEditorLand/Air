@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable metadata carrying `package_format`,
+//! - `ContractPlatformMetadata`: serializable metadata carrying `package_format`,
 //!   `install_instructions`, `required_disk_space`, `requires_admin` and
 //!   `additional_params`.
 //!

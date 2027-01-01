@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `IndexFiles(<RequestID>, <Path>, <Patterns>, <ExcludePatterns>,
-//!   <MaxDepth>) -> Result<IndexInfo::Struct, AirError>`: forwards an index
+//!   <MaxDepth>) -> Result<IndexInfo::DTOIndexInfo, AirError>`: forwards an index
 //!   request to the daemon's `AirService`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).

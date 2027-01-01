@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable request counts and latency measurements for one
+//! - `ResponseTypesServiceMetrics`: serializable request counts and latency measurements for one
 //!   service: total, success and failed requests, average and p99 latency.
 //! - `MUST` serialize with the serde field names `name`, `requests_total`,
 //!   `requests_success`, `requests_failed`, `average_latency_ms` and

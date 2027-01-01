@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `SearchFiles(<RequestID>, <Query>, <Path>, <MaxResults>) ->
-//!   Result<Vec<FileResult::Struct>, AirError>`: issues a search request to the
+//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: issues a search request to the
 //!   daemon's `AirService`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).

@@ -70,7 +70,7 @@ pub async fn Fn(
 	// Update index metadata
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
-	Ok(WatcherEventResult { removed, updated })
+	Ok(WatcherEventResultBody { removed, updated }.Into_Row())
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
@@ -88,7 +88,7 @@ use crate::{
 		},
 		Store::UpdateIndex::{
 			Update::UpdateSingleFile::Fn as UpdateSingleFile,
-			Watcher::WatcherEventResult::WatcherWatcherEventResult as WatcherEventResult,
+			Watcher::WatcherEventResult::{WatcherWatcherEventResult as WatcherEventResultBody, WatcherEventResultRow as WatcherEventResult},
 		},
 	},
 	Result,

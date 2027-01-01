@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: `Get`, `Set`, `Reload`, `Show` and `Validate`, one variant per
+//! - `ConfigurationOperation`: `Get`, `Set`, `Reload`, `Show` and `Validate`, one variant per
 //!   `Config` operation.
 //! - `MUST` write out every value spelling with `#[value(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Carries no behaviour; `CLI::Run::Fn` maps the operation and its flags to a
-//!   `ConfigCommand::Enum`.
+//!   `ConfigCommand::ConfigurationCommand`.
 //!
 //! Because: the operation is positional and closed, so a free-form string can
 //! never reach the handler.

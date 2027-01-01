@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable span state with variants `Started`, `Active`,
+//! - `TracingSpanStatus`: serializable span state with variants `Started`, `Active`,
 //!   `Completed`, `Failed` and `Cancelled`.
 //! - `MUST` keep `Completed`, `Failed` and `Cancelled` distinct variants, so a
 //!   failed or cancelled span is never counted as a finished one (mechanism:

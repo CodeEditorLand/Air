@@ -4,7 +4,7 @@
 //!
 //! - `Struct { SessionID, UserID, Provider, Token, CreatedAt, ExpiresAt,
 //!   IsValid }`: a session's identity, provider, token and validity window.
-//! - `Credentials::Struct { UserID, Provider, EncryptedPassword, LastUsed,
+//! - `Credentials::AuthSessionCredentials { UserID, Provider, EncryptedPassword, LastUsed,
 //!   IsValid }`: the stored credential record for one user.
 //! - `MUST NOT` treat `IsValid` as clock-derived: it is a stored flag
 //!   (mechanism: type).

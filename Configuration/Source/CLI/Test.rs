@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Test::test_parse_status_command`: asserts `Root::Struct::try_parse_from`
+//! - `Test::test_parse_status_command`: asserts `Root::CLIRootRow::try_parse_from`
 //!   on `Air Status --Verbose` and `Run::Fn` yield `Command::Status` with
 //!   `verbose == true`, `json == false` and `service == None`.
 //! - `Test::test_parse_config_set`: asserts the parse of `Air Config Set --Key

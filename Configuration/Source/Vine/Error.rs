@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Result<T>`: alias for `Vine::Error::Result::Type<T>`.
+//! - `Result<T>`: alias for `Vine::Error::Result::ErrorResultType<T>`.
 //! - `AirCompat::Transport(Message) -> VineError` / `Serialization` /
 //!   `Authentication` / `Authorization`: build `VineError::RPCError` with a
 //!   `transport:`, `serialization:`, `auth:` or `authz:` prefix.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `GetMetrics(<MetricType>) -> Result<AirMetrics::Struct, AirError>`:
+//! - `GetMetrics(<MetricType>) -> Result<AirMetrics::DTOAirMetrics, AirError>`:
 //!   generates a request id and fetches daemon metrics with an optional type
 //!   filter (`None` requests all; daemon values `""`, `"performance"`,
 //!   `"requests"`).

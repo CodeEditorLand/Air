@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable debug dump of the daemon: timestamp, version,
+//! - `ResponseTypesDaemonState`: serializable debug dump of the daemon: timestamp, version,
 //!   uptime, service map, connections and plugin state.
 //! - `MUST` serialize with the serde field names `timestamp`, `version`,
 //!   `uptime_secs`, `services`, `connections` and `plugin_state`.

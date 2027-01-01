@@ -52,7 +52,7 @@ pub async fn Fn(
 	// Update index metadata
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
-	Ok(UpdateBatchResult {
+	Ok(UpdateBatchResultBody {
 		duration_seconds:Clock
 			.Uptime()
 			.saturating_sub(start_time)
@@ -61,7 +61,8 @@ pub async fn Fn(
 		removed_count,
 		total_size,
 		updated_count,
-	})
+	}
+	.Into_Row())
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
@@ -78,7 +79,7 @@ use crate::{
 			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
 		Store::UpdateIndex::Update::{
-			UpdateBatchResult::UpdateUpdateBatchResult as UpdateBatchResult,
+			UpdateBatchResult::{UpdateUpdateBatchResult as UpdateBatchResultBody, UpdateBatchResultRow as UpdateBatchResult},
 			UpdateSingleFile::Fn as UpdateSingleFile,
 		},
 	},

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait`: converts any sized value into a `tonic::Request<T>`;
+//! - `AirClientIntoRequestExt`: converts any sized value into a `tonic::Request<T>`;
 //!   blanket-implemented for every `T` in `ImplForT`.
 //!
 //! ## Limits

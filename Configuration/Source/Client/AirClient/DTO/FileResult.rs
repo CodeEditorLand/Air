@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of a file search match: path, size, match preview
+//! - `DTOFileResult`: plain record of a file search match: path, size, match preview
 //!   and line number.
 //!
 //! ## Limits

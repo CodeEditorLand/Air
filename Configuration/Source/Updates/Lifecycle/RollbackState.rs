@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable metadata needed to restore one previous version:
+//! - `LifecycleRollbackState`: serializable metadata needed to restore one previous version:
 //!   `version`, `backup_path`, `timestamp` and `checksum`.
 //!
 //! ## Limits

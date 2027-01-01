@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::Enum, String>`: map each parsed
+//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::RunOutcomeEnum, String>`: map each parsed
 //!   verb to the `CLI::CommandTypes::Command` the handler executes, or to the
 //!   daemon start options; `None` maps to `Daemon` with no config and no bind.
-//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //! - Refuses a `Config` operation without the flags it needs: `Get` needs
 //!   `--Key`, `Set` needs `--Key` and `--Value` (mechanism: `ok_or_else`).
@@ -15,7 +15,7 @@
 //! - Does not execute a command or start the daemon; `Binary::RunDaemon` and
 //!   `Binary::HandleCommand` own those.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
 //! cannot be parsed and then silently ignored.
 //!
 //! Implementation detail: `Config_Command` and `Debug_Command` are private

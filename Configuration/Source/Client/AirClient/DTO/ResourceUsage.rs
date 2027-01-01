@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: plain record of Air daemon resource usage: memory MB, CPU
+//! - `DTOResourceUsageRow`: plain record of Air daemon resource usage: memory MB, CPU
 //!   percent, disk MB, network Mbps, thread count and open file handles.
 //!
 //! ## Limits

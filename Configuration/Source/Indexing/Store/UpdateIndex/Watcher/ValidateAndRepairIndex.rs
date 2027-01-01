@@ -37,14 +37,15 @@ pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
 	// Update index metadata
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
-	Ok(RepairResult {
+	Ok(RepairResultBody {
 		duration_seconds:Clock
 			.Uptime()
 			.saturating_sub(start_time)
 			.as_secs_f64(),
 		removed_orphans,
 		repaired_files,
-	})
+	}
+	.Into_Row())
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
@@ -60,7 +61,7 @@ use crate::{
 			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
 			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
 		},
-		Store::UpdateIndex::Watcher::RepairResult::WatcherRepairResult as RepairResult,
+		Store::UpdateIndex::Watcher::RepairResult::{WatcherRepairResult as RepairResultBody, RepairResultRow as RepairResult},
 	},
 	Result,
 	dev_log,

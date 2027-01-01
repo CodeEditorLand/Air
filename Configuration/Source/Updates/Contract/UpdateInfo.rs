@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: serializable manifest returned by the update server: version,
+//! - `ContractUpdateInfoRow`: serializable manifest returned by the update server: version,
 //!   download URL, release notes, checksum(s), size, publication time,
 //!   mandatory and restart flags, minimum compatible version, delta fields,
 //!   signature and optional `platform_metadata`.

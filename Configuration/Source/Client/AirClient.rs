@@ -11,7 +11,7 @@
 //!   channel is stored and the original address string.
 //! - `Struct::Client() -> Option<&Arc<Mutex<AirServiceClient<Channel>>>>`:
 //!   exposes the shared channel handle to the per-domain RPC blocks.
-//! - `IntoRequestExt::Trait::into_request(self) -> tonic::Request<Self>`: wraps
+//! - `IntoRequestExt::AirClientIntoRequestExt::into_request(self) -> tonic::Request<Self>`: wraps
 //!   a sized value in a `tonic::Request`; blanket-implemented for every `T` in
 //!   `IntoRequestExt::ImplForT`.
 //! - `MUST` keep clones sharing one `Arc<Mutex<...>>` channel.
@@ -24,7 +24,7 @@
 //!   itself; each child owns its `impl Struct` block.
 //! - No reconnect or retry: once `new` fails, no channel is stored.
 //!
-//! Schema index: this file holds the `Struct` declaration and declares its
+//! Schema index: this file holds the `ClientAirClient` declaration and declares its
 //! children.
 
 /// Air gRPC client wrapper.

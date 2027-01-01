@@ -22,10 +22,10 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 	for (_, locations) in &index.Body.symbol_index {
 		for location in locations {
 			A!(Guard(
-				index.Body.files.contains_key(&location.file_path),
+				index.Body.files.contains_key(&location.Body.file_path),
 				AirError::Internal(format!(
 					"Symbol index references non-existent file: {}",
-					location.file_path.display()
+					location.Body.file_path.display()
 				))
 			));
 		}

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum`: serializable trace state with variants `InProgress`, `Completed`,
+//! - `TracingTraceStatus`: serializable trace state with variants `InProgress`, `Completed`,
 //!   `Failed` and `Cancelled`.
 //! - `MUST` keep `Failed` distinct from `Completed`, so a trace that broke is
 //!   not reported as one that finished (mechanism: distinct enum variants).
