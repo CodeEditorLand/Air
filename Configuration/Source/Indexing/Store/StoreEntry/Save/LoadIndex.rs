@@ -3,8 +3,9 @@
 ///
 /// # Errors
 ///
-/// Returns `AirError::FileSystem` when the file is missing or unreadable, or
-/// `AirError::Serialization` when parsing or checksum verification fails.
+/// Returns `AirError::FileSystem` when the file is missing or unreadable,
+/// `AirError::Serialization` when parsing or checksum verification fails, or
+/// `AirError::Validation` when a loaded row fails validation.
 pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
@@ -42,6 +43,8 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 			expected_checksum, index.Body.index_checksum
 		)));
 	}
+
+	index.Validate().map_err(AirError::Validation)?;
 
 	// Verify index checksum
 	use crate::Indexing::State::CreateState::Build::CalculateIndexChecksum::Fn as CalculateIndexChecksum;

@@ -4,9 +4,12 @@
 ///
 /// # Errors
 ///
-/// Returns `AirError::Serialization` when serialisation fails, or
+/// Returns `AirError::Validation` when `index` fails row validation,
+/// `AirError::Serialization` when serialisation fails, or
 /// `AirError::FileSystem` when the temp write or rename fails.
 pub async fn Fn(index_directory:&Path, index:&FileIndex) -> Result<()> {
+	index.Validate().map_err(AirError::Validation)?;
+
 	let index_file = index_directory.join("file_index.json");
 
 	let content = A!(Serialization(
