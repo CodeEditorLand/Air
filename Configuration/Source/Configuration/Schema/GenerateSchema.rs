@@ -5,6 +5,7 @@
 /// formats of `Configuration::Schema::Row::Const` into the JSON object; the
 /// required root names are the row owner's `Required` list.
 pub fn Fn() -> JSONValue {
+
 	let Schema = crate::Configuration::Schema::Row::Const;
 
 	let mut Properties = Map::new();
@@ -52,6 +53,7 @@ pub fn Fn() -> JSONValue {
 
 /// Render one typed property row as its JSON Schema object.
 fn Render_Field(Field:&Field) -> JSONValue {
+
 	let mut Out = Map::new();
 
 	match Field.Kind {

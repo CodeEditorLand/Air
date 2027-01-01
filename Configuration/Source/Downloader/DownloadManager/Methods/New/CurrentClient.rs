@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Return an HTTP client for the live `Downloader.DownloadTimeoutSecs`,
 	/// rebuilding the cached client when the configured timeout changed.
 	pub async fn CurrentClient(&self) -> Result<reqwest::Client> {
@@ -29,6 +30,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

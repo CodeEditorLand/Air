@@ -13,6 +13,7 @@
 /// Health status of one service.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ContractHealthStatus {
+
 	/// Service is healthy.
 	Healthy,
 
@@ -27,6 +28,7 @@ pub enum ContractHealthStatus {
 }
 
 impl ContractHealthStatus {
+
 	/// Health support score in 0..=100 for ContainerMeasure rows.
 	pub fn Support_Score(&self) -> f64 {
 		match self {

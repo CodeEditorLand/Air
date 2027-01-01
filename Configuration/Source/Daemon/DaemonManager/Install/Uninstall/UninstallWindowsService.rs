@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Remove the Windows service XML and log the `sc stop` and `sc delete`
 	/// commands that would unregister it.
 	///
@@ -9,6 +10,7 @@ impl DaemonDaemonManager {
 	pub async fn UninstallWindowsService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"C:\\ProgramData\\Air\\{}.xml",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -16,12 +18,15 @@ impl DaemonDaemonManager {
 		if fs::remove_file(&ServiceFilePath).is_ok() {
 			dev_log!(
 				"daemon",
+
 				"[Daemon] Windows service configuration removed"
 			);
 		} else {
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Service file {} not found",
+
 				ServiceFilePath
 			);
 		}

@@ -1,4 +1,5 @@
 impl ServerAirVinegRPCService {
+
 	/// Downloads a file with exponential backoff retry (2^retry seconds),
 	/// calling `progress_callback` on success and on each retry attempt.
 	///
@@ -27,7 +28,9 @@ impl ServerAirVinegRPCService {
 				.DownloadManager
 				.DownloadFile(
 					url.clone(),
+
 					DestinationPath.clone(),
+
 					checksum.clone(),
 				)
 				.await
@@ -53,19 +56,26 @@ impl ServerAirVinegRPCService {
 						// retry count.
 						let backoff_secs = Hosted::Backoff::Millis::Fn(
 							retries as u32,
+
 							1_000,
+
 							u64::MAX,
 						) / 1_000;
 
 						dev_log!(
 							"grpc",
+
 							"warn: [AirVinegRPCService] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {} - Backing off \
 							 {} seconds",
 							request_id,
+
 							retries,
+
 							config.MaxRetries,
+
 							e,
+
 							backoff_secs
 						);
 
@@ -89,10 +99,13 @@ impl ServerAirVinegRPCService {
 					} else {
 						dev_log!(
 							"grpc",
+
 							"error: [AirVinegRPCService] Download failed \
 							 after {} retries [ID: {}]: {}",
 							config.MaxRetries,
+
 							request_id,
+
 							e
 						);
 
@@ -107,7 +120,9 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
+
 use tokio_stream::StreamExt as TokioStreamExt;
+
 use async_trait::async_trait;
 
 use crate::{

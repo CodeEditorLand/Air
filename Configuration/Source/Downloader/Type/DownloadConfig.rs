@@ -3,6 +3,7 @@ pub mod ImplDefault;
 /// Per-download configuration including URL, destination, checksum, and limits.
 #[derive(Debug, Clone)]
 pub struct DownloadConfiguration {
+
 	/// Source URL.
 	pub url:String,
 

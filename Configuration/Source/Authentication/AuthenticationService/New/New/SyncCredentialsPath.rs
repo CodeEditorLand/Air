@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Reload the credentials store when the live
 	/// `Authentication.CredentialsPath` differs from the loaded store's path.
 	///
@@ -25,7 +26,9 @@ impl AuthenticationAuthenticationService {
 
 			dev_log!(
 				"lifecycle",
+
 				"[Authentication] Credentials path updated to {}",
+
 				ConfiguredPathString
 			);
 		}
@@ -37,8 +40,11 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

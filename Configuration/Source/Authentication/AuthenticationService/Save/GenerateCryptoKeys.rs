@@ -1,6 +1,8 @@
 impl AuthenticationAuthenticationService {
+
 	/// Generate cryptographic keys
 	pub(in crate::Authentication::AuthenticationService) fn GenerateCryptoKeys()
+
 	-> Result<CryptoKeys> {
 		// Generate signing key
 		let Rng = ring::rand::SystemRandom::new();
@@ -9,6 +11,7 @@ impl AuthenticationAuthenticationService {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate signing key: {}",
+
 					e
 				))
 			})?;
@@ -18,6 +21,7 @@ impl AuthenticationAuthenticationService {
 				.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to load signing key: {}",
+
 						e
 					))
 				})?;
@@ -30,12 +34,14 @@ impl AuthenticationAuthenticationService {
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
+
 					e
 				))
 			})
 			.map_err(|e| {
 				AirError::Authentication(format!(
 					"Failed to generate encryption key: {}",
+
 					e
 				))
 			})?;
@@ -47,8 +53,11 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

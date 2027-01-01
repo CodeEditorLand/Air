@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Download with retry and a circuit breaker: build a retry policy from
 	/// `config.MaxRetries`, check the breaker and cancellation state before
 	/// each attempt, run `PerformDownload`, verify the checksum when one is
@@ -46,6 +47,7 @@ impl DownloaderDownloadManager {
 
 		let CircuitBreaker = crate::Resilience::CircuitBreaker::ResilienceCircuitBreaker::new(
 			"downloader".to_string(),
+
 			crate::Resilience::CircuitBreakerConfig::CircuitBreakerConfiguration::default(),
 		);
 
@@ -63,6 +65,7 @@ impl DownloaderDownloadManager {
 			{
 				A!(Guard(
 					CircuitBreaker.AttemptRecovery().await,
+
 					AirError::Network(
 						"Circuit breaker is open, too many recent failures"
 							.to_string()
@@ -93,8 +96,11 @@ impl DownloaderDownloadManager {
 						Some(ref ExpectedChecksum) => {
 							self.UpdateDownloadStatus(
 								DownloadID,
+
 								DownloadState::Verifying,
+
 								Some(100.0),
+
 								None,
 							)
 							.await?;
@@ -106,9 +112,11 @@ impl DownloaderDownloadManager {
 								Err(e) => {
 									dev_log!(
 										"update",
+
 										"warn: [DownloadManager] Checksum \
 										 verification failed [ID: {}]: {}",
 										DownloadID,
+
 										e
 									);
 
@@ -126,12 +134,16 @@ impl DownloaderDownloadManager {
 
 										dev_log!(
 											"update",
+
 											"[DownloadManager] Retrying \
 											 download [ID: {}] (attempt \
 											 {}/{}) after {:?}",
 											DownloadID,
+
 											attempt + 1,
+
 											config.MaxRetries + 1,
+
 											delay
 										);
 
@@ -171,11 +183,15 @@ impl DownloaderDownloadManager {
 
 						dev_log!(
 							"update",
+
 							"warn: [DownloadManager] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {}",
 							DownloadID,
+
 							attempt + 1,
+
 							config.MaxRetries + 1,
+
 							e
 						);
 
@@ -198,7 +214,9 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

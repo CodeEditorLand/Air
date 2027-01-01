@@ -26,6 +26,7 @@ pub const Emoji: &str = "🪁";
 
 /// Render this Element's index card from `Model`.
 pub fn Template(Model: &Model) -> impl View + use<'_> {
+
 	let cx = Cx::new();
 
 	view! {
@@ -37,4 +38,5 @@ use topcoat::{
 	context::Cx,
 	view::{View, view},
 };
+
 use ::TemplateCore::Model::TemplateCoreModelRow as Model;

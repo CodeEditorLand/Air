@@ -1,6 +1,7 @@
 /// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
 pub struct DownloadManagerChunkInfo {
+
 	/// First byte of the range, inclusive.
 	pub start:u64,
 
@@ -21,6 +22,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

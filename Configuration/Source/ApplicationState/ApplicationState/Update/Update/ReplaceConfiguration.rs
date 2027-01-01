@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Swap in a configuration that the hot-reload manager already read from
 	/// disk.
 	///
@@ -20,6 +21,7 @@ impl ApplicationStateApplicationState {
 		let JSON = serde_json::to_string(&NewConfig).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize reloaded configuration: {}",
+
 				e
 			))
 		})?;
@@ -35,6 +37,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

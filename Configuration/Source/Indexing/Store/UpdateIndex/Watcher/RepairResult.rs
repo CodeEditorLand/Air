@@ -1,6 +1,7 @@
 /// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]
 pub struct WatcherRepairResult {
+
 	/// One when consistency validation reported an error, else zero.
 	pub repaired_files:u32,
 
@@ -13,6 +14,7 @@ pub struct WatcherRepairResult {
 
 /// Validates one validation-and-repair result row body.
 fn Validate_RepairResult(Body:&WatcherRepairResult) -> Result<(), String> {
+
 	if Body.repaired_files > 1 {
 		return Err(String::from(
 			"AirIndexingWatcherRepairResult repaired_files is zero or one",
@@ -35,6 +37,7 @@ Common::Define_Notice_Kind!(RepairResultKind, "AirIndexingWatcherRepairResult", 
 pub type RepairResultRow = Common::Notice::Container<RepairResultKind>;
 
 impl WatcherRepairResult {
+
 	/// Stable NoticeID for one validation-and-repair result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingWatcherRepairResult:Repair")
@@ -49,6 +52,7 @@ impl WatcherRepairResult {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

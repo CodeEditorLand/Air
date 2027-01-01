@@ -14,6 +14,7 @@
 /// Platform-specific daemon information.
 #[derive(Debug)]
 pub struct DaemonPlatformInfo {
+
 	/// Platform the daemon runs on.
 	pub Platform:Platform,
 

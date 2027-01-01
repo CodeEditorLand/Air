@@ -1,4 +1,5 @@
 impl SecurityChecksumVerifier {
+
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.
 	pub fn ConstantTimeCompare(&self, a:&str, b:&str) -> bool {

@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Log that the downloader service would be restarted and succeed.
 	///
 	/// # Errors
@@ -9,6 +10,7 @@ impl ManagerHealthCheckManager {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Restarting downloader service"
 		);
 

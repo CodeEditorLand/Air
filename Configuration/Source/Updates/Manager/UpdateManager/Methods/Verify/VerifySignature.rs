@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Verify an Ed25519 signature of the package against the base64 public
 	/// key in `LAND_UPDATE_PUBLIC_KEY` through the shared
 	/// `Common::Domain::UpdateSignature::Verify::Fn`.

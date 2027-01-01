@@ -5,6 +5,7 @@
 ///
 /// Propagates `CalculateIndexChecksum`, which never fails.
 pub fn Fn(index:&mut FileIndex) -> Result<()> {
+
 	index.Body.last_updated = chrono::Utc::now();
 
 	index.Body.index_version = GenerateIndexVersion();

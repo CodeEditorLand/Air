@@ -23,6 +23,7 @@ pub mod ImplDefault;
 /// ticks are owned by `Hosted::Debounce::Coalescer`; this struct only merges
 /// the higher-precedence change kind and counts suppressed events.
 pub struct HandleDebouncedEventHandler {
+
 	/// Pending changes keyed by path.
 	pending_changes:
 		std::sync::Mutex<Hosted::Debounce::Coalescer<PathBuf, FileChangeInfo>>,
@@ -51,6 +52,7 @@ mod Test {
 
 		Handler.AddChange(
 			Path.clone(),
+
 			crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified,
 		);
 
@@ -65,6 +67,7 @@ mod Test {
 
 			assert_eq!(
 				Info.Body.change_type,
+
 				crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified
 			);
 
@@ -86,6 +89,7 @@ mod Test {
 
 		Handler.AddChange(
 			Path.clone(),
+
 			crate::Indexing::Watch::Handle::FileChangeType::HandleFileChangeType::Modified,
 		);
 
@@ -97,6 +101,7 @@ mod Test {
 
 			assert!(matches!(
 				Pending.Tick(Generation),
+
 				Hosted::Debounce::Tick_Outcome::Pending
 			));
 

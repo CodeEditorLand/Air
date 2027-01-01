@@ -10,6 +10,7 @@ pub async fn Fn(
 
 	index:&FileIndex,
 ) -> Result<SearchResult> {
+
 	let content = tokio::fs::read_to_string(file_path).await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to read file: {}", e))
 	})?;

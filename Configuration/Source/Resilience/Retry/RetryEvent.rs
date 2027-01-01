@@ -1,6 +1,7 @@
 /// Telemetry event published after every retry attempt.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RetryRetryEvent {
+
 	/// Service name the attempt belongs to.
 	pub Service:String,
 
@@ -23,6 +24,7 @@ pub struct RetryRetryEvent {
 use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::ErrorClass::RetryErrorClass as ErrorClass, dev_log};

@@ -1,4 +1,5 @@
 impl Default for RuntimePluginSandboxManager {
+
 	/// Return an empty registry, equivalent to `new()`.
 	fn default() -> Self { Self::new() }
 }

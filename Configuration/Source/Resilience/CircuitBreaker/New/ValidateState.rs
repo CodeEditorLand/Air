@@ -1,4 +1,5 @@
 impl ResilienceCircuitBreaker {
+
 	/// Validate state consistency across all counters.
 	///
 	/// # Errors
@@ -17,6 +18,7 @@ impl ResilienceCircuitBreaker {
 				if successes != 0 {
 					return Err(format!(
 						"Inconsistent state: Closed but has {} successes",
+
 						successes
 					));
 				}
@@ -24,9 +26,11 @@ impl ResilienceCircuitBreaker {
 				if failures >= self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
+
 						"warn: [CircuitBreaker] State inconsistency: Closed \
 						 but failure count ({}) >= threshold ({})",
 						failures,
+
 						self.Config.FailureThreshold
 					);
 				}
@@ -36,9 +40,11 @@ impl ResilienceCircuitBreaker {
 				if failures < self.Config.FailureThreshold {
 					dev_log!(
 						"resilience",
+
 						"warn: [CircuitBreaker] State inconsistency: Open but \
 						 failure count ({}) < threshold ({})",
 						failures,
+
 						self.Config.FailureThreshold
 					);
 				}

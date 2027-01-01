@@ -5,6 +5,7 @@
 /// are applied through the context logger; `AIR_LOG_FILE`, `AIR_LOG_DIR` and
 /// `RUST_LOG` remain explicit environment overrides.
 pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) {
+
 	let Settings = ResolveLoggingSettings(Config);
 
 	match match Settings.rotation.clone() {
@@ -74,6 +75,7 @@ use crate::{
 	ConfigurationAirConfiguration,
 	*,
 };
+
 use super::{
 	LoggingSettings::LoggingLoggingSettings as LoggingSettings,
 	ResolveLoggingSettings::Fn as ResolveLoggingSettings,

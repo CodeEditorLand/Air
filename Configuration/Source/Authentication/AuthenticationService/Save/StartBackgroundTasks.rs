@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Start background tasks.
 	///
 	/// # Errors
@@ -24,8 +25,11 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

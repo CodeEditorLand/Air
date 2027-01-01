@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Load configuration from the file, environment overrides and defaults.
 	///
 	/// Priority is: code defaults, then the configuration file when it exists,
@@ -20,7 +21,9 @@ impl ConfigurationConfigurationManager {
 		if ConfigPath.exists() {
 			dev_log!(
 				"config",
+
 				"Loading configuration from: {}",
+
 				ConfigPath.display()
 			);
 
@@ -40,7 +43,9 @@ impl ConfigurationConfigurationManager {
 
 		dev_log!(
 			"config",
+
 			"Configuration loaded successfully (profile: {})",
+
 			config.Profile
 		);
 

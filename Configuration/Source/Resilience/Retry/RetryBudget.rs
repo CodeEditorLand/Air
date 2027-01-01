@@ -8,6 +8,7 @@ pub mod CanRetry;
 /// calls-per-minute cap from `RetryPolicy::BudgetPerMinute`.
 #[derive(Clone)]
 pub struct RetryRetryBudget {
+
 	/// Monotonic uptime timestamps of attempts within the last minute.
 	Attempts:Vec<Duration>,
 
@@ -19,6 +20,7 @@ pub struct RetryRetryBudget {
 }
 
 impl std::fmt::Debug for RetryRetryBudget {
+
 	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
@@ -31,6 +33,7 @@ impl std::fmt::Debug for RetryRetryBudget {
 use std::{sync::Arc, time::Duration};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::dev_log;

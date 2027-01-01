@@ -5,13 +5,16 @@
 ///
 /// Returns `AirError::Internal` naming the first dangling reference found.
 pub fn Fn(index:&FileIndex) -> Result<()> {
+
 	// Check that all files in content_index exist in files
 	for (_, files) in &index.Body.content_index {
 		for file_path in files {
 			A!(Guard(
 				index.Body.files.contains_key(file_path),
+
 				AirError::Internal(format!(
 					"Content index references non-existent file: {}",
+
 					file_path.display()
 				))
 			));
@@ -23,8 +26,10 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 		for location in locations {
 			A!(Guard(
 				index.Body.files.contains_key(&location.Body.file_path),
+
 				AirError::Internal(format!(
 					"Symbol index references non-existent file: {}",
+
 					location.Body.file_path.display()
 				))
 			));
@@ -35,8 +40,10 @@ pub fn Fn(index:&FileIndex) -> Result<()> {
 	for (file_path, _) in &index.Body.file_symbols {
 		A!(Guard(
 			index.Body.files.contains_key(file_path),
+
 			AirError::Internal(format!(
 				"File symbols references non-existent file: {}",
+
 				file_path.display()
 			))
 		));

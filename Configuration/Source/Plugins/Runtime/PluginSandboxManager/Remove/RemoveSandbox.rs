@@ -1,4 +1,5 @@
 impl RuntimePluginSandboxManager {
+
 	/// Remove the config for `plugin_id`; absent ids are ignored.
 	pub async fn RemoveSandbox(&self, plugin_id:&str) {
 		self.sandboxes.remove(plugin_id);

@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Clone every tracked download status, ordered by id.
 	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {
 		self.ActiveDownloads
@@ -14,6 +15,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

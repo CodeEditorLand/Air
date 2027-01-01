@@ -6,6 +6,7 @@ pub mod Get;
 
 /// Rate limiter with per-IP and per-client tracking.
 pub struct RateLimiterRateLimiterStruct {
+
 	/// Limits and bucket sizes.
 	config:RateLimitConfig,
 

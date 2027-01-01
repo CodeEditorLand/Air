@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Get resource usage
 	pub async fn GetResourceUsage(&self) -> ResourceUsage {
 		self.Resources.read().await.clone()
@@ -8,6 +9,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,6 +1,7 @@
 /// The whole in-memory file index.
 #[derive(Debug, Clone)]
 pub struct ContractFileIndex {
+
 	/// Indexed files with complete metadata.
 	pub files:BBTreeMap<PathBuf, FileMetadata>,
 
@@ -27,6 +28,7 @@ pub struct ContractFileIndex {
 
 /// Validates one in-memory file index row body.
 fn Validate_FileIndex(Body:&ContractFileIndex) -> Result<(), String> {
+
 	if Body.index_version.trim().is_empty() {
 		return Err(String::from("AirIndexingFileIndex needs a non-empty index_version"));
 	}
@@ -53,6 +55,7 @@ Common::Define_Notice_Kind!(FileIndexKind, "AirIndexingFileIndex", ContractFileI
 pub type FileIndexRow = Common::Notice::Container<FileIndexKind>;
 
 impl ContractFileIndex {
+
 	/// Stable NoticeID for the one in-memory file index.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingFileIndex:Land")
@@ -67,6 +70,7 @@ impl ContractFileIndex {
 /// Persisted JSON shape of one symbol location; preserves the file_index.json wire shape.
 #[derive(serde::Serialize, serde::Deserialize)]
 struct PersistedSymbolLocation {
+
 	file_path:PathBuf,
 
 	line:u32,
@@ -75,6 +79,7 @@ struct PersistedSymbolLocation {
 }
 
 impl PersistedSymbolLocation {
+
 	fn From_Row(Row:&SymbolLocation) -> Self {
 		Self {
 			file_path:Row.Body.file_path.clone(),
@@ -100,6 +105,7 @@ impl PersistedSymbolLocation {
 /// Persisted JSON shape of the in-memory index; rows serialize through their bodies unchanged.
 #[derive(serde::Serialize, serde::Deserialize)]
 struct PersistedFileIndex {
+
 	files:BBTreeMap<PathBuf, FileMetadataBody>,
 
 	content_index:BBTreeMap<String, Vec<PathBuf>>,
@@ -116,6 +122,7 @@ struct PersistedFileIndex {
 }
 
 impl PersistedFileIndex {
+
 	fn From_Body(Index:&ContractFileIndex) -> Self {
 		Self {
 			files:Index
@@ -211,12 +218,14 @@ impl PersistedFileIndex {
 }
 
 impl Serialize for ContractFileIndex {
+
 	fn serialize<S:serde::Serializer>(&self, Serializer:S) -> Result<S::Ok, S::Error> {
 		PersistedFileIndex::From_Body(self).serialize(Serializer)
 	}
 }
 
 impl<'de> Deserialize<'de> for ContractFileIndex {
+
 	fn deserialize<D:serde::Deserializer<'de>>(Deserializer:D) -> Result<Self, D::Error> {
 		PersistedFileIndex::deserialize(Deserializer).map(PersistedFileIndex::Into_Body)
 	}
@@ -225,6 +234,7 @@ impl<'de> Deserialize<'de> for ContractFileIndex {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::{

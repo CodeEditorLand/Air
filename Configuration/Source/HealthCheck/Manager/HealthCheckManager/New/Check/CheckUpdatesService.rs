@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Probe the updates service through its recorded application state.
 	pub(super) async fn CheckUpdatesService(
 		&self,

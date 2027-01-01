@@ -4,6 +4,7 @@ pub mod ImplDisplay;
 /// Total and per-kind counts of a symbol list.
 #[derive(Debug, Clone)]
 pub struct SymbolSymbolStatistics {
+
 	/// Total number of symbols counted.
 	pub total:usize,
 
@@ -13,6 +14,7 @@ pub struct SymbolSymbolStatistics {
 
 /// Validates one symbol statistics row body.
 fn Validate_SymbolStatistics(_Body:&SymbolSymbolStatistics) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -23,6 +25,7 @@ Common::Define_Notice_Kind!(SymbolStatisticsKind, "AirIndexingSymbolStatistics",
 pub type SymbolStatisticsRow = Common::Notice::Container<SymbolStatisticsKind>;
 
 impl SymbolSymbolStatistics {
+
 	/// Stable NoticeID for one symbol statistics row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingSymbolStatistics:Symbols")

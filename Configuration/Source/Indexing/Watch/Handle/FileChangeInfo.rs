@@ -1,6 +1,7 @@
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
 pub struct HandleFileChangeInfo {
+
 	/// Path the change belongs to.
 	pub path:PathBuf,
 
@@ -16,6 +17,7 @@ pub struct HandleFileChangeInfo {
 
 /// Validates one pending file change row body.
 fn Validate_FileChangeInfo(Body:&HandleFileChangeInfo) -> Result<(), String> {
+
 	if Body.path.as_os_str().is_empty() {
 		return Err(String::from("AirIndexingFileChangeInfo needs a non-empty path"));
 	}
@@ -30,6 +32,7 @@ Common::Define_Notice_Kind!(FileChangeInfoKind, "AirIndexingFileChangeInfo", Han
 pub type FileChangeInfoRow = Common::Notice::Container<FileChangeInfoKind>;
 
 impl HandleFileChangeInfo {
+
 	/// Stable NoticeID for one pending file change row: its path.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingFileChangeInfo:{}", self.path.display())

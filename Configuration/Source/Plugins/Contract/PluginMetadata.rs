@@ -15,6 +15,7 @@
 /// Plugin metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginMetadata {
+
 	/// Unique plugin id; alphanumeric, `-` and `_`, at most 100 bytes.
 	pub id:String,
 

@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Run `launchctl unload -w` (failure ignored) and remove the plist when
 	/// present.
 	///
@@ -8,6 +9,7 @@ impl DaemonDaemonManager {
 	pub async fn UninstallLaunchdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/Library/LaunchDaemons/{}.plist",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -17,6 +19,7 @@ impl DaemonDaemonManager {
 
 		let _ = Hosted::Process::Run::Await(
 			&Specification,
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;
@@ -27,7 +30,9 @@ impl DaemonDaemonManager {
 		} else {
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Service file {} not found",
+
 				ServiceFilePath
 			);
 		}

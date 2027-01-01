@@ -17,6 +17,7 @@
 /// Body of the status record for a tracked request Container row.
 #[derive(Debug, Clone)]
 pub struct ApplicationStateRequestStatus {
+
 	/// Identifier of the request.
 	pub RequestID:String,
 
@@ -38,24 +39,43 @@ pub struct ApplicationStateRequestStatus {
 pub struct RequestStatusKind;
 
 impl Common::Notice::Kind for RequestStatusKind {
+
 	type Body = ApplicationStateRequestStatus;
+
 	type Status = Common::Notice::NoticeStatus::Enum;
+
 	type Authority = String;
+
 	type Rule = Common::Notice::RuleFields;
+
 	type Origin = Common::Notice::OriginFields;
+
 	type Measure = Common::Notice::ContainerMeasure;
+
 	type Context = Common::Notice::ContextFields;
+
 	type Link = Common::Notice::LinkFields;
+
 	type Ability = Common::Notice::AbilityFields;
+
 	type View = Common::Notice::ViewFields;
+
 	type Store = Common::Notice::StoreFields;
+
 	type Layout = Common::Notice::LayoutFields;
+
 	type Wire = Common::Notice::WireFields;
+
 	type Shape = Common::Notice::ShapeFields;
+
 	type Channel = Common::Notice::Channel;
+
 	type Facets = Common::Notice::NoFacets;
+
 	const Name:&'static str = "AirRequestStatus";
+
 	fn Columns() -> &'static [&'static str] { &["RequestID", "Service", "StartedAt", "Status", "Progress"] }
+
 	fn Validate(_Body: &Self::Body) -> Result<(), String> { Ok(()) }
 }
 

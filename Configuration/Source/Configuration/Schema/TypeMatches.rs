@@ -1,5 +1,6 @@
 /// Report whether `instance` has the JSON type named `Name`.
 pub(crate) fn Fn(Name:&str, instance:&JSONValue) -> bool {
+
 	match Name {
 		"object" => instance.is_object(),
 
@@ -13,7 +14,9 @@ pub(crate) fn Fn(Name:&str, instance:&JSONValue) -> bool {
 
 		"integer" => {
 			instance.is_i64()
+
 				|| instance.is_u64()
+
 				|| instance.as_f64().map(|F| F.fract() == 0.0).unwrap_or(false)
 		},
 

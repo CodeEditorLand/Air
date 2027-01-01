@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Create a manager with empty maps and history and `config` (or
 	/// `HealthCheckConfig::default()` when `None`).
 	pub fn new(config:Option<HealthCheckConfig>) -> Self {
@@ -19,6 +20,7 @@ impl ManagerHealthCheckManager {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

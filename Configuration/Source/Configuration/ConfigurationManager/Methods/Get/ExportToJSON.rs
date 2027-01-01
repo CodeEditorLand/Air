@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Serialise `config` to pretty JSON.
 	///
 	/// # Errors

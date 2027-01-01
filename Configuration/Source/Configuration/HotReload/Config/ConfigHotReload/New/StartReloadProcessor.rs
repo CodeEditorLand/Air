@@ -1,4 +1,5 @@
 impl ConfigurationHotReload {
+
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces
 	/// requests by the current `debounce_delay` (500 ms by default, changed
 	/// by `SetDebounceDelay`), logs which kind arrived and calls `Reload`.
@@ -44,12 +45,14 @@ impl ConfigurationHotReload {
 					ReloadRequest::Manual => {
 						dev_log!(
 							"config",
+
 							"[HotReload] Processing manual reload request"
 						);
 					},
 					ReloadRequest::Signal => {
 						dev_log!(
 							"config",
+
 							"[HotReload] Processing signal-based reload \
 							 request"
 						);
@@ -57,6 +60,7 @@ impl ConfigurationHotReload {
 					ReloadRequest::FileChange => {
 						dev_log!(
 							"config",
+
 							"[HotReload] Processing file change reload request"
 						);
 					},
@@ -69,6 +73,7 @@ impl ConfigurationHotReload {
 					Ok(()) => {
 						dev_log!(
 							"config",
+
 							"[HotReload] Request processed and configuration \
 							 reloaded"
 						);
@@ -77,7 +82,9 @@ impl ConfigurationHotReload {
 					Err(e) => {
 						dev_log!(
 							"config",
+
 							"error: [HotReload] Reload request failed: {}",
+
 							e
 						);
 					},
@@ -97,11 +104,13 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
+
 use notify::{
 	Event,
 	EventKind,
@@ -110,6 +119,7 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
+
 use chrono::{DateTime, Utc};
 
 use crate::{

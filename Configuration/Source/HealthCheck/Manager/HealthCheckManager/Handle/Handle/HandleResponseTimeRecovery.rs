@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Log a response-time warning, with different text for `grpc`,
 	/// `connections` and other services, then fire every registered
 	/// `RecoveryAction` whose trigger is `ResponseTimeExceeds(limit)` with
@@ -12,8 +13,11 @@ impl ManagerHealthCheckManager {
 	) {
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Handling response time recovery for {}: {}ms",
+
 			ServiceName,
+
 			ResponseTime
 		);
 
@@ -21,6 +25,7 @@ impl ManagerHealthCheckManager {
 			"grpc" => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 gRPC server for {}",
 					ServiceName
@@ -30,6 +35,7 @@ impl ManagerHealthCheckManager {
 			"connections" => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 connections for {}",
 					ServiceName
@@ -39,6 +45,7 @@ impl ManagerHealthCheckManager {
 			_ => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: [HealthCheck] Response time recovery: Generic \
 					 optimization for {}",
 					ServiceName
@@ -76,8 +83,11 @@ impl ManagerHealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
+
 				"[HealthCheck] Firing response-time recovery action '{}' for {}",
+
 				Name,
+
 				ServiceName
 			);
 

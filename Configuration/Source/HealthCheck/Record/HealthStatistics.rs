@@ -22,6 +22,7 @@ pub mod OverallHealthPercentage;
 /// Health statistics.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordHealthStatistics {
+
 	/// Services registered for monitoring.
 	pub TotalServices:usize,
 
@@ -46,10 +47,12 @@ pub struct RecordHealthStatistics {
 
 /// Validation hook for one health statistics body.
 pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), String> {
+
 	if Body
 		.HealthyServices
 		.saturating_add(Body.DegradedServices)
 		.saturating_add(Body.UnhealthyServices)
+
 		> Body.TotalServices
 	{
 		return Err(String::from(
@@ -64,6 +67,7 @@ pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), Str
 	}
 
 	if !Body.SuccessRate.is_finite()
+
 		|| Body.SuccessRate < 0.0
 		|| Body.SuccessRate > 100.0
 	{
@@ -77,9 +81,13 @@ pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), Str
 
 Common::Define_Notice_Kind!(
 	HealthStatisticsKind,
+
 	"AirHealthCheckStatistics",
+
 	RecordHealthStatistics,
+
 	Columns = ["TotalServices", "HealthyServices", "DegradedServices", "UnhealthyServices", "TotalChecks", "AverageResponseTimeMs", "SuccessRate"],
+
 	Validate = Validate_HealthStatistics
 );
 
@@ -87,10 +95,12 @@ Common::Define_Notice_Kind!(
 pub type HealthStatisticsRow = Common::Notice::Container<HealthStatisticsKind>;
 
 impl RecordHealthStatistics {
+
 	/// Builds one canonical Container row with identity and derived ContainerMeasure.
 	pub fn Into_Row(self) -> HealthStatisticsRow {
 		let mut Row = HealthStatisticsRow::From_Body(
 			String::from("AirHealthCheckStatistics"),
+
 			self,
 		);
 
@@ -116,16 +126,19 @@ impl RecordHealthStatistics {
 
 			Coverage:Common::Notice::ContainerRatio::Coverage(
 				Common::Notice::ContainerCount::New(self.HealthyServices as u64),
+
 				Common::Notice::ContainerCount::New(Services),
 			),
 
 			Fulfillment:Common::Notice::ContainerRatio::Fulfillment(
 				Common::Notice::ContainerCount::New(Serving),
+
 				Common::Notice::ContainerCount::New(Services),
 			),
 
 			Support_Score:Common::Notice::ContainerScore::New(
 				self.SuccessRate.clamp(0.0, 100.0),
+
 				Common::Notice::ContainerWeight::New(1),
 			),
 

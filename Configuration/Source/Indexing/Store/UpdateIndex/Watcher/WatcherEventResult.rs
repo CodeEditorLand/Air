@@ -1,6 +1,7 @@
 /// Counters from one watcher event.
 #[derive(Debug, Clone)]
 pub struct WatcherWatcherEventResult {
+
 	/// Paths whose update call returned `Ok`.
 	pub updated:u32,
 
@@ -10,6 +11,7 @@ pub struct WatcherWatcherEventResult {
 
 /// Validates one watcher event result row body.
 fn Validate_WatcherEventResult(_Body:&WatcherWatcherEventResult) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -20,6 +22,7 @@ Common::Define_Notice_Kind!(WatcherEventResultKind, "AirIndexingWatcherEventResu
 pub type WatcherEventResultRow = Common::Notice::Container<WatcherEventResultKind>;
 
 impl WatcherWatcherEventResult {
+
 	/// Stable NoticeID for one watcher event result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingWatcherEventResult:Event")
@@ -34,6 +37,7 @@ impl WatcherWatcherEventResult {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

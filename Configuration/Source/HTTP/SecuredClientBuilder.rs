@@ -27,6 +27,7 @@
 /// }
 /// ```
 pub fn Fn(dns_port:u16) -> Result<reqwest::ClientBuilder> {
+
 	#[cfg(feature = "MistDNS")]
 	{
 		if Mist::Function::Enabled::Fn() {

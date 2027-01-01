@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Create a new trace span in `Started` state.
 	///
 	/// # Errors
@@ -59,10 +60,13 @@ impl TracingTraceGenerator {
 		if trace_span_count >= config.max_spans_per_trace {
 			dev_log!(
 				"air",
+
 				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping \
 				 span {}",
 				trace_id,
+
 				config.max_spans_per_trace,
+
 				span_id
 			);
 

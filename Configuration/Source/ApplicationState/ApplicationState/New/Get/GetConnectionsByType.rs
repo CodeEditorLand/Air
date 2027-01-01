@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Get connections by type, including inactive entries.
 	pub async fn GetConnectionsByType(
 		&self,
@@ -16,6 +17,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

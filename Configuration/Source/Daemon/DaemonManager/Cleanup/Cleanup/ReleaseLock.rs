@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Take the PID lock, clear `IsRunning` and the checksum, remove the PID
 	/// file when present and remove any `.tmp` sibling.
 	///
@@ -24,6 +25,7 @@ impl DaemonDaemonManager {
 				Ok(_) => {
 					dev_log!(
 						"daemon",
+
 						"[Daemon] PID file removed successfully"
 					);
 				},
@@ -31,12 +33,15 @@ impl DaemonDaemonManager {
 				Err(e) => {
 					dev_log!(
 						"daemon",
+
 						"error: [Daemon] Failed to remove PID file: {}",
+
 						e
 					);
 
 					return Err(AirError::FileSystem(format!(
 						"Failed to remove PID file: {}",
+
 						e
 					)));
 				},

@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Register a new request in `Pending` state after validating its IDs.
 	///
 	/// # Errors
@@ -28,12 +29,14 @@ impl ApplicationStateApplicationState {
 		if self.ActiveRequest.contains_key(&RequestID) {
 			return Err(AirError::Configuration(format!(
 				"Request {} already exists",
+
 				RequestID
 			)));
 		}
 
 		let _ = self.ActiveRequest.insert(
 			RequestID.clone(),
+
 			RequestStatusRow::From_Body(RequestID.clone(), RequestStatusBody {
 				Progress:None,
 				RequestID:RequestID.clone(),
@@ -52,6 +55,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Generate the service file text for the detected platform.
 	///
 	/// # Errors

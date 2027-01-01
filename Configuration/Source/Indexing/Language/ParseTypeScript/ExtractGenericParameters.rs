@@ -5,6 +5,7 @@
 /// appears before the first `<` (malformed input) instead of slicing inverted
 /// bounds.
 pub fn Fn(line:&str) -> Vec<String> {
+
 	let mut generics = Vec::new();
 
 	match line.find('<') {

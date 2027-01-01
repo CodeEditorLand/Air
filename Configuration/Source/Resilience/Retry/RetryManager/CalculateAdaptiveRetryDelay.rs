@@ -1,4 +1,5 @@
 impl RetryRetryManager {
+
 	/// Look up `ErrorType` in `ErrorClassification` and return the delay for
 	/// that class: `(attempt + 1) * 5 s` for `RateLimited`,
 	/// `InitialIntervalMs * 2^attempt` capped at `MaxIntervalMs` for
@@ -26,7 +27,9 @@ impl RetryRetryManager {
 			ErrorClass::ServerError => {
 				Duration::from_millis(Hosted::Backoff::Millis::Fn(
 					attempt,
+
 					self.Policy.InitialIntervalMs,
+
 					self.Policy.MaxIntervalMs,
 				))
 			},
@@ -43,6 +46,7 @@ impl RetryRetryManager {
 use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{

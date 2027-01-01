@@ -25,6 +25,7 @@ pub mod WithResourceWarnings;
 /// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordHealthCheckResponseRow {
+
 	/// Aggregate status reported by the caller.
 	pub OverallStatus:HealthStatus,
 

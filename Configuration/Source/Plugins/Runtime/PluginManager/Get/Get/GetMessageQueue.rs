@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Return a snapshot of the delivered inter-plugin messages in send
 	/// order; the queue keeps at most the most recent 1000 messages.
 	pub async fn GetMessageQueue(&self) -> Vec<PluginMessage> {
@@ -9,7 +10,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

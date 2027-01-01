@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Walk up from `path` until the device id changes and return that
 	/// directory; on Windows return the drive root and on other targets
 	/// return `path`.
@@ -13,6 +14,7 @@ impl DownloaderDownloadManager {
 			let mut current = path.canonicalize().map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to canonicalize path: {}",
+
 					e
 				))
 			})?;
@@ -25,6 +27,7 @@ impl DownloaderDownloadManager {
 				let metadata = std::fs::metadata(&current).map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get metadata: {}",
+
 						e
 					))
 				})?;
@@ -49,6 +52,7 @@ impl DownloaderDownloadManager {
 							.map_err(|e| {
 								AirError::FileSystem(format!(
 									"Failed to get parent metadata: {}",
+
 									e
 								))
 							})?;
@@ -103,6 +107,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

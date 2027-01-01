@@ -2,6 +2,7 @@
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractSymbolInfo {
+
 	/// Symbol name (function, class, variable, etc.).
 	pub name:String,
 
@@ -20,6 +21,7 @@ pub struct ContractSymbolInfo {
 
 /// Validates one symbol info row body.
 fn Validate_SymbolInfo(Body:&ContractSymbolInfo) -> Result<(), String> {
+
 	if Body.name.trim().is_empty() {
 		return Err(String::from("AirIndexingSymbolInfo needs a non-empty name"));
 	}
@@ -42,6 +44,7 @@ Common::Define_Notice_Kind!(SymbolInfoKind, "AirIndexingSymbolInfo", ContractSym
 pub type SymbolInfoRow = Common::Notice::Container<SymbolInfoKind>;
 
 impl ContractSymbolInfo {
+
 	/// Stable NoticeID for one symbol info row: its qualified path, name, line and column.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSymbolInfo:{}:{}:{}:{}", self.full_path, self.name, self.line, self.column)

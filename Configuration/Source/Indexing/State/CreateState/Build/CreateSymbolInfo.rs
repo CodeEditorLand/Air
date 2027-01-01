@@ -10,6 +10,7 @@ pub fn Fn(
 
 	full_path:String,
 ) -> SymbolInfo {
+
 	SymbolInfoBody { column, full_path, kind, line, name }.Into_Row()
 }
 

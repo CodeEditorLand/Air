@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Create a new authentication service.
 	///
 	/// # Errors
@@ -44,6 +45,7 @@ impl AuthenticationAuthenticationService {
 				.AppState
 				.UpdateServiceStatus(
 					"authentication",
+
 					crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 				)
 				.await
@@ -56,9 +58,13 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

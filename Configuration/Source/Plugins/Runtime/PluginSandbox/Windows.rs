@@ -22,6 +22,7 @@ use crate::{
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct BasicLimitInformation {
+
 	PerProcessUserTimeLimit:i64,
 
 	PerJobUserTimeLimit:i64,
@@ -44,6 +45,7 @@ struct BasicLimitInformation {
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct IOCounters {
+
 	ReadOperationCount:u64,
 
 	WriteOperationCount:u64,
@@ -60,6 +62,7 @@ struct IOCounters {
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct ExtendedLimitInformation {
+
 	BasicLimitInformation:BasicLimitInformation,
 
 	IOInfo:IOCounters,
@@ -76,6 +79,7 @@ struct ExtendedLimitInformation {
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct CPURateControlInformation {
+
 	ControlFlags:u32,
 
 	CPURate:u32,
@@ -111,10 +115,12 @@ unsafe extern "system" {
 
 /// Build the `AirError::Plugin` for a failed `kernel32` call.
 fn LastError(Operation:&str) -> AirError {
+
 	let Code = unsafe { GetLastError() };
 
 	AirError::Plugin(format!(
 		"Sandbox job object {} failed with Windows error {}",
+
 		Operation, Code
 	))
 }
@@ -124,10 +130,12 @@ fn LastError(Operation:&str) -> AirError {
 /// `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` is always configured, so closing the
 /// handle (including in `Drop`) terminates every process still in the job.
 pub struct PluginSandboxWindows {
+
 	Handle:usize,
 }
 
 impl PluginSandboxWindows {
+
 	/// Create a Job Object from `config`, apply its limits and assign the
 	/// process behind `ProcessHandle` to it.
 	///
@@ -153,6 +161,7 @@ impl PluginSandboxWindows {
 		let Raw = unsafe {
 			CreateJobObjectW(
 				std::ptr::null_mut::<c_void>(),
+
 				std::ptr::null::<u16>(),
 			)
 		};
@@ -180,12 +189,15 @@ impl PluginSandboxWindows {
 		let Status = unsafe {
 			SetInformationJobObject(
 				Raw,
+
 				{
 					let Eliminated:u32 = 9;
 
 					Eliminated
 				},
+
 				(&Extended as *const ExtendedLimitInformation).cast::<c_void>(),
+
 				std::mem::size_of::<ExtendedLimitInformation>() as u32,
 			)
 		};
@@ -212,12 +224,15 @@ impl PluginSandboxWindows {
 			let Status = unsafe {
 				SetInformationJobObject(
 					Raw,
+
 					{
 						let Eliminated:u32 = 15;
 
 						Eliminated
 					},
+
 					(&CPU as *const CPURateControlInformation).cast::<c_void>(),
+
 					std::mem::size_of::<CPURateControlInformation>() as u32,
 				)
 			};
@@ -258,6 +273,7 @@ impl PluginSandboxWindows {
 }
 
 impl Drop for PluginSandboxWindows {
+
 	fn drop(&mut self) {
 		if self.Handle != 0 {
 			unsafe {

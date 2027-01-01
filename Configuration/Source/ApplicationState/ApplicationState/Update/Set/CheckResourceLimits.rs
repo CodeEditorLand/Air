@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Check whether the stored resource caps are exceeded by the last sampled
 	/// resource usage.
 	///
@@ -32,6 +33,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

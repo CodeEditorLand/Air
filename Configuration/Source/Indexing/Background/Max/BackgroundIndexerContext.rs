@@ -4,6 +4,7 @@ pub mod New;
 /// Shared state for the watcher, debounce processor and periodic re-index
 /// tasks.
 pub struct MaxBackgroundIndexerContext {
+
 	/// Shared application state.
 	pub app_state:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
@@ -36,7 +37,9 @@ pub struct MaxBackgroundIndexerContext {
 	pub reactor: Arc<
 		tokio::sync::Mutex<
 			Option<crate::Indexing::Background::ReactorIndexer::Handle>,
+
 		>,
+
 	>,
 }
 

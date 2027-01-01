@@ -1,4 +1,5 @@
 impl SecurityChecksumVerifier {
+
 	/// Verify a file against `expected_checksum` with constant-time comparison.
 	///
 	/// # Errors

@@ -23,6 +23,7 @@ pub mod ImplDeserialize;
 /// Circuit breaker statistics for metrics export.
 #[derive(Debug, Clone, Serialize)]
 pub struct ResilienceCircuitStatistics {
+
 	/// Circuit breaker name.
 	pub Name:String,
 

@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
 	/// values are refused with `AirError::Configuration`.
 	pub fn ApplyConfigurationUpdates(
@@ -230,6 +231,7 @@ impl ApplicationStateApplicationState {
 				_ => {
 					return Err(AirError::Configuration(format!(
 						"Unknown configuration section: {}",
+
 						Section
 					)));
 				},
@@ -243,7 +245,9 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

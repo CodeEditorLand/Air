@@ -32,6 +32,7 @@ pub mod DebugOperation;
 /// The Air verbs, one command seam at a time.
 #[derive(Subcommand, Debug, Clone)]
 pub enum CLIVerbEnum {
+
 	/// Start the daemon
 	#[command(name = "Start")]
 	Start {

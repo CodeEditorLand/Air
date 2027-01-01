@@ -1,4 +1,5 @@
 impl PluginLoaderLoadedPlugin {
+
 	/// Kills and reaps the running child, if any.
 	///
 	/// When a sandbox guard is live it is terminated first, so the whole

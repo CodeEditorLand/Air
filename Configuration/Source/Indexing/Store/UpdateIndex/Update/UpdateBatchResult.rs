@@ -1,6 +1,7 @@
 /// Counters from a batch update or rebuild.
 #[derive(Debug, Clone)]
 pub struct UpdateUpdateBatchResult {
+
 	/// Files updated or added.
 	pub updated_count:u32,
 
@@ -19,6 +20,7 @@ pub struct UpdateUpdateBatchResult {
 
 /// Validates one batch update result row body.
 fn Validate_UpdateBatchResult(Body:&UpdateUpdateBatchResult) -> Result<(), String> {
+
 	if !Body.duration_seconds.is_finite() || Body.duration_seconds < 0.0 {
 		return Err(String::from(
 			"AirIndexingUpdateBatchResult needs a non-negative finite duration_seconds",
@@ -35,6 +37,7 @@ Common::Define_Notice_Kind!(UpdateBatchResultKind, "AirIndexingUpdateBatchResult
 pub type UpdateBatchResultRow = Common::Notice::Container<UpdateBatchResultKind>;
 
 impl UpdateUpdateBatchResult {
+
 	/// Stable NoticeID for one batch update result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingUpdateBatchResult:Batch")
@@ -49,6 +52,7 @@ impl UpdateUpdateBatchResult {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

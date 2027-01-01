@@ -1,4 +1,5 @@
 impl ClientAirClient {
+
 	/// Address of the Air daemon.
 	pub fn address(&self) -> &str { &self.address }
 }

@@ -116,6 +116,7 @@ pub mod CalculateDirectoryChecksum;
 
 /// Update manager implementation with full lifecycle support
 pub struct ManagerUpdateManager {
+
 	/// Application state
 	AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
@@ -179,20 +180,25 @@ mod tests {
 	fn selects_incomplete_non_cancelled_matching_session() {
 		let sessions = vec![
 			Session("done", "https://example.test/a", true, false),
+
 			Session("cancelled", "https://example.test/a", false, true),
+
 			Session("other", "https://example.test/b", false, false),
+
 			Session("live", "https://example.test/a", false, false),
 		];
 
 		assert_eq!(
 			SelectResumableSession(sessions.iter(), "https://example.test/a")
 				.map(|session| session.session_id.as_str()),
+
 			Some("live")
 		);
 
 		assert!(
 			SelectResumableSession(
 				sessions.iter(),
+
 				"https://example.test/missing"
 			)
 			.is_none()
@@ -200,6 +206,7 @@ mod tests {
 	}
 
 	use super::*;
+
 	use crate::Updates::Manager::UpdateManager::SelectResumableSession::Fn as SelectResumableSession;
 }
 
@@ -210,11 +217,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

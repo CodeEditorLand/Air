@@ -57,6 +57,7 @@ pub mod Restartg;
 /// Health check manager: status map, history, recovery rules and thresholds.
 #[derive(Debug)]
 pub struct ManagerHealthCheckManager {
+
 	/// Service health status Container rows, keyed by service name.
 	ServiceHealth:Arc<BBTreeMap<String, ServiceHealth>>,
 
@@ -76,6 +77,7 @@ pub struct ManagerHealthCheckManager {
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

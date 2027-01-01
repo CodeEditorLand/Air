@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Mark a span as active.
 	///
 	/// # Errors

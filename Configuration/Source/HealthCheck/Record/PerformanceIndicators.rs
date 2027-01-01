@@ -22,6 +22,7 @@ pub mod ImplDefault;
 /// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordPerformanceIndicators {
+
 	/// 99th percentile response time in milliseconds.
 	pub ResponseTimeP99Ms:f64,
 
@@ -43,9 +44,12 @@ pub struct RecordPerformanceIndicators {
 
 /// Validation hook for one performance indicators body.
 pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Result<(), String> {
+
 	for (Label, Value) in [
 		("ResponseTimeP99Ms", Body.ResponseTimeP99Ms),
+
 		("ResponseTimeP95Ms", Body.ResponseTimeP95Ms),
+
 		("RequestThroughputPerSec", Body.RequestThroughputPerSec),
 	] {
 		if !Value.is_finite() || Value < 0.0 {
@@ -56,6 +60,7 @@ pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Resu
 	}
 
 	if !Body.ErrorRatePercent.is_finite()
+
 		|| Body.ErrorRatePercent < 0.0
 		|| Body.ErrorRatePercent > 100.0
 	{
@@ -69,9 +74,13 @@ pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Resu
 
 Common::Define_Notice_Kind!(
 	PerformanceIndicatorsKind,
+
 	"AirHealthCheckPerformanceIndicators",
+
 	RecordPerformanceIndicators,
+
 	Columns = ["ResponseTimeP99Ms", "ResponseTimeP95Ms", "RequestThroughputPerSec", "ErrorRatePercent", "DegradationLevel", "BottleneckService"],
+
 	Validate = Validate_PerformanceIndicators
 );
 
@@ -79,10 +88,12 @@ Common::Define_Notice_Kind!(
 pub type PerformanceIndicatorsRow = Common::Notice::Container<PerformanceIndicatorsKind>;
 
 impl RecordPerformanceIndicators {
+
 	/// Builds one canonical Container row with identity and derived ContainerMeasure.
 	pub fn Into_Row(self) -> PerformanceIndicatorsRow {
 		let mut Row = PerformanceIndicatorsRow::From_Body(
 			String::from("AirHealthCheckPerformanceIndicators"),
+
 			self,
 		);
 
@@ -97,6 +108,7 @@ impl RecordPerformanceIndicators {
 
 		let Serving = matches!(
 			&self.DegradationLevel,
+
 			DegradationLevel::Optimal | DegradationLevel::Acceptable
 		);
 
@@ -109,6 +121,7 @@ impl RecordPerformanceIndicators {
 
 			Coverage:Common::Notice::ContainerRatio::Coverage(
 				Common::Notice::ContainerCount::New(Available),
+
 				Common::Notice::ContainerCount::New(100),
 			),
 
@@ -118,11 +131,13 @@ impl RecordPerformanceIndicators {
 
 					false => 0,
 				}),
+
 				Common::Notice::ContainerCount::New(1),
 			),
 
 			Support_Score:Common::Notice::ContainerScore::New(
 				Available as f64,
+
 				Common::Notice::ContainerWeight::New(1),
 			),
 

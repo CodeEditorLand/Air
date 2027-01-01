@@ -1,4 +1,5 @@
 impl HandleDebouncedEventHandler {
+
 	/// Tick the shared coalescer and apply every pending change whose sliding
 	/// deadline has passed (500 ms after its latest change), returning one
 	/// outcome per applied change in ascending path order.
@@ -33,9 +34,11 @@ impl HandleDebouncedEventHandler {
 		for (path, change_info) in expired_paths {
 			dev_log!(
 				"indexing",
+
 				"[WatchFile] Processing debounced change for {} (suppressed: \
 				 {})",
 				path.display(),
+
 				change_info.Body.suppressed_count
 			);
 

@@ -1,4 +1,5 @@
 impl MetricsMetricsCollector {
+
 	/// Store memory in bytes, CPU in hundredths of a percent, active
 	/// connections and active threads.
 	pub fn UpdateResourceMetrics(
@@ -23,11 +24,15 @@ impl MetricsMetricsCollector {
 
 		dev_log!(
 			"metrics",
+
 			"[Metrics] Updated resource metrics - Memory: {}B, CPU: {:.1}%, \
 			 Connections: {}, Threads: {}",
 			MemoryBytes,
+
 			CPUPercent,
+
 			ActiveConns,
+
 			ActiveThreads
 		);
 	}

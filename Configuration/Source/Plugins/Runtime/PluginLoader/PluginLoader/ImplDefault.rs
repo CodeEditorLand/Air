@@ -1,4 +1,5 @@
 impl Default for PluginLoaderPluginLoader {
+
 	fn default() -> Self { Self::new() }
 }
 

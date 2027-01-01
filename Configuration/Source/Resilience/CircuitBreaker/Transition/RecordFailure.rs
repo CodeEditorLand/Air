@@ -1,4 +1,5 @@
 impl ResilienceCircuitBreaker {
+
 	/// Record a failed call and update the last failure time; opens the circuit
 	/// at `FailureThreshold` in `Closed`, or from `HalfOpen`.
 	pub async fn RecordFailure(&self) {
@@ -17,6 +18,7 @@ impl ResilienceCircuitBreaker {
 					let _ = self
 						.TransitionState(
 							CircuitState::Open,
+
 							"Failure threshold reached",
 						)
 						.await;
@@ -30,6 +32,7 @@ impl ResilienceCircuitBreaker {
 				let _ = self
 					.TransitionState(
 						CircuitState::Open,
+
 						"Failure in half-open state",
 					)
 					.await;
@@ -51,6 +54,7 @@ use std::{
 };
 
 use Hosted::Time::Clock as _;
+
 use tokio::sync::{RwLock, broadcast};
 
 use crate::{

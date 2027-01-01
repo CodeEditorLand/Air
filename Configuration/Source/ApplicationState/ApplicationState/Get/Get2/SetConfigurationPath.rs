@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Record the configuration file path the daemon was started with.
 	///
 	/// `None` makes `UpdateConfiguration` persist to the default config path.
@@ -10,6 +11,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

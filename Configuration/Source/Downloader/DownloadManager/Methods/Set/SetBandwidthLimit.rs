@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Set the global bandwidth limit to `mb_per_sec` clamped to
 	/// `[1, 1000]`: the token bucket rate becomes that many bytes per second
 	/// with a 5x burst, and `BandwidthLimiter` is replaced with one permit
@@ -20,8 +21,11 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Bandwidth limit set to {} MB/s ({} bytes/s)",
+
 			mb_per_sec,
+
 			bytes_per_sec
 		);
 	}
@@ -33,6 +37,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

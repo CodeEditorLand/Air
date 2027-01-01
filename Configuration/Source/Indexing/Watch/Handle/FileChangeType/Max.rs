@@ -1,4 +1,5 @@
 impl HandleFileChangeType {
+
 	/// Return the higher-precedence change type: `Removed` over `Modified`
 	/// over `Created`.
 	pub fn max(self, other:Self) -> Self {

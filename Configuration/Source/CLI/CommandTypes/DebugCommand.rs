@@ -14,6 +14,7 @@
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
 pub enum CommandTypesDebugCommand {
+
 	/// Dump daemon or service state.
 	DumpState {
 		/// Optional service name to dump.

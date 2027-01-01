@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Report whether the PID file names a live Air process.
 	///
 	/// A missing file returns `Ok(false)`; a malformed file is logged, cleaned
@@ -28,6 +29,7 @@ impl DaemonDaemonManager {
 		if parts.len() < 2 {
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Invalid PID file format, treating as stale"
 			);
 
@@ -54,6 +56,7 @@ impl DaemonDaemonManager {
 					if cksum != StoredChecksum {
 						dev_log!(
 							"daemon",
+
 							"warn: [Daemon] PID file checksum mismatch, file \
 							 may be corrupted"
 						); // Don't automatically delete - could be a different daemon instance
@@ -73,7 +76,9 @@ impl DaemonDaemonManager {
 			// Clean up stale PID file with validation
 			dev_log!(
 				"daemon",
+
 				"warn: [Daemon] Detected stale PID file for PID {}",
+
 				pid
 			);
 

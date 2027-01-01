@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Mark `DownloadID` `Cancelled`, remove its `.tmp` file when present,
 	/// increment `CancelledDownloads` and decrement `ActiveDownloads`.
 	///
@@ -8,14 +9,19 @@ impl DownloaderDownloadManager {
 	pub async fn CancelDownload(&self, DownloadID:&str) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Cancelling download [ID: {}]",
+
 			DownloadID
 		);
 
 		self.UpdateDownloadStatus(
 			DownloadID,
+
 			DownloadState::Cancelled,
+
 			None,
+
 			None,
 		)
 		.await?;
@@ -52,6 +58,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

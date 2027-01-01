@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Signal the daemon loop that a restart was requested.
 	pub fn RequestRestart(&self) { self.RestartNotify.notify_one(); }
 }
@@ -6,6 +7,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

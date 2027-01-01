@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Remove completed spans whose end time is at least `<older_than_ms>`
 	/// old, defaulting to `trace_ttl_ms`, and return the count removed.
 	///

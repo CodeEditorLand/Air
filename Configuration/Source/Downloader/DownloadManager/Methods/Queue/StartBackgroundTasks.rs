@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Spawn `BackgroundTaskLoop` and return its handle.
 	///
 	/// # Errors
@@ -27,6 +28,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

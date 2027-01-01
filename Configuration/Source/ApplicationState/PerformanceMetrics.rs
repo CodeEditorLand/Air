@@ -19,6 +19,7 @@
 /// Performance counters for the daemon.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStatePerformanceMetrics {
+
 	/// Total requests observed.
 	pub TotalRequest:u64,
 

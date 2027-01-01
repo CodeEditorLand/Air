@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Recursively copy `<src>` into `<dst>`.
 	///
 	/// # Errors
@@ -13,6 +14,7 @@
 		let mut entries = tokio::fs::read_dir(src).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read directory {:?}: {}",
+
 				src, e
 			))
 		})?;
@@ -20,6 +22,7 @@
 		tokio::fs::create_dir_all(dst).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create directory {:?}: {}",
+
 				dst, e
 			))
 		})?;
@@ -39,6 +42,7 @@
 				tokio::fs::copy(&src_path, &dst_path).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to copy file {:?}: {}",
+
 						src_path, e
 					))
 				})?;
@@ -59,10 +63,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

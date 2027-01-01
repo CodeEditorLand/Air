@@ -16,6 +16,7 @@
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum ResponseTypesServiceHealth {
+
 	/// Service is healthy.
 	Healthy,
 

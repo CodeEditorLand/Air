@@ -4,6 +4,7 @@
 ///
 /// Propagates `Struct::ImportFromJSON`'s `Result`.
 pub fn Fn(json_str:&str) -> Result<AirConfig> {
+
 	ConfigurationConfigurationManager::ImportFromJSON(json_str)
 }
 

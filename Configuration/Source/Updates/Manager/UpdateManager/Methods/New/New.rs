@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Create a new update manager with the directories, rollback history and
 	/// status initialised.
 	///
@@ -21,6 +22,7 @@
 		// Create cache directory if it doesn't exist
 		A!(Configuration(
 			tokio::fs::create_dir_all(&cache_directory).await,
+
 			"Failed to create cache directory"
 		))?;
 
@@ -29,6 +31,7 @@
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&staging_directory).await,
+
 			"Failed to create staging directory"
 		))?;
 
@@ -37,6 +40,7 @@
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&backup_directory).await,
+
 			"Failed to create backup directory"
 		))?;
 
@@ -61,6 +65,7 @@
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to read rollback history: {}",
+
 							e
 						))
 					})?,
@@ -114,6 +119,7 @@
 			.AppState
 			.UpdateServiceStatus(
 				"updates",
+
 				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 			)
 			.await
@@ -121,8 +127,11 @@
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update service initialized for platform: {}/{}",
+
 			PlatformConfiguration.platform,
+
 			PlatformConfiguration.arch
 		);
 
@@ -137,11 +146,14 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

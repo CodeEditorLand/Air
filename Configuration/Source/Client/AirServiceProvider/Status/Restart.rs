@@ -13,6 +13,7 @@
 //! - Does not wait for the relaunched daemon to come back up.
 
 impl AirServiceProvider {
+
 	/// Ask the daemon to restart, optionally naming a service and forcing the
 	/// operation.
 	///
@@ -31,10 +32,13 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] Restart (request_id: {}, service: {:?}, \
 			 force: {})",
 			RequestID,
+
 			service,
+
 			force
 		);
 

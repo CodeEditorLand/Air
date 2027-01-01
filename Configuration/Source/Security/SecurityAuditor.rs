@@ -28,6 +28,7 @@ pub mod ImplClone;
 
 /// Security auditor for logging security events.
 pub struct SecuritySecurityAuditor {
+
 	/// Event history.
 	Events:Arc<RwLock<Vec<SecurityEvent>>>,
 

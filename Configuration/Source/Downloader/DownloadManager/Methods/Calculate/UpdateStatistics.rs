@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Fold one finished download into the statistics: on success add bytes
 	/// and time, recompute `AverageDownloadRate` and raise
 	/// `PeakDownloadRate` when the rate is higher; on failure count a failed
@@ -52,6 +53,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

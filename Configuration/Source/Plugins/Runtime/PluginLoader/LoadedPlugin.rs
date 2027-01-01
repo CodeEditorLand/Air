@@ -12,6 +12,7 @@ pub mod ImplPlugin;
 /// configuration, resolved entry point, the running child process and the
 /// live OS sandbox guard attached to it.
 pub struct PluginLoaderLoadedPlugin {
+
 	pub metadata:PluginMetadata,
 
 	/// Effective sandbox configuration: the manifest's `sandbox` section, or

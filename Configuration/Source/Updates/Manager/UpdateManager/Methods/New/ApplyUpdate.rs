@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Apply an update, rolling back to a fresh backup if installation fails.
 	///
 	/// Re-verifies checksum, extra checksums and signature (fails closed when a
@@ -24,8 +25,11 @@
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Applying update: {} (from {})",
+
 			update_info.version,
+
 			current_version
 		);
 
@@ -38,7 +42,9 @@
 		if !file_path.exists() {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] Update file not found: {:?}",
+
 				file_path
 			);
 
@@ -63,7 +69,9 @@
 		for (algorithm, expected_checksum) in &update_info.checksums {
 			self.VerifyChecksumWithAlgorithm(
 				&file_path,
+
 				algorithm,
+
 				expected_checksum,
 			)
 			.await?;
@@ -100,7 +108,9 @@
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Backup created: {:?}",
+
 			backup_info.backup_path
 		);
 
@@ -173,6 +183,7 @@
 			Err(e) => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] Installation failed, initiating \
 					 rollback: {}",
 					e
@@ -191,7 +202,9 @@
 					Err(rollback_err) => {
 						dev_log!(
 							"update",
+
 							"error: [UpdateManager] Rollback also failed: {}",
+
 							rollback_err
 						);
 
@@ -213,14 +226,19 @@
 
 						self.RecordTelemetry(
 							"install",
+
 							false,
+
 							Clock
 								.Uptime()
 								.saturating_sub(start_time)
 								.as_millis() as u64,
+
 							None,
+
 							Some(format!(
 								"Update and rollback failed: {}",
+
 								rollback_err
 							)),
 						)
@@ -228,6 +246,7 @@
 
 						return Err(AirError::Internal(format!(
 							"Installation failed and rollback failed: {} / {}",
+
 							e, rollback_err
 						)));
 					},
@@ -235,6 +254,7 @@
 					Ok(_) => {
 						dev_log!(
 							"update",
+
 							"[UpdateManager] Rollback successful"
 						);
 
@@ -253,18 +273,23 @@
 
 						self.RecordTelemetry(
 							"install",
+
 							false,
+
 							Clock
 								.Uptime()
 								.saturating_sub(start_time)
 								.as_millis() as u64,
+
 							None,
+
 							Some(e.to_string()),
 						)
 						.await;
 
 						return Err(AirError::Internal(format!(
 							"Installation failed, rollback successful: {}",
+
 							e
 						)));
 					},
@@ -297,6 +322,7 @@
 		let history_json = serde_json::to_string(&*history).map_err(|e| {
 			AirError::Internal(format!(
 				"Failed to serialize rollback history: {}",
+
 				e
 			))
 		})?;
@@ -305,12 +331,14 @@
 
 		tokio::fs::write(
 			&BackupDirectory.join("rollback_history.json"),
+
 			history_json,
 		)
 		.await
 		.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to save rollback history: {}",
+
 				e
 			))
 		})?;
@@ -326,17 +354,24 @@
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Update {} applied successfully in {:.2}s",
+
 			update_info.version,
+
 			Clock.Uptime().saturating_sub(start_time).as_secs_f64()
 		);
 
 		// Record telemetry
 		self.RecordTelemetry(
 			"install",
+
 			true,
+
 			Clock.Uptime().saturating_sub(start_time).as_millis() as u64,
+
 			Some(update_info.size),
+
 			None,
 		)
 		.await;
@@ -352,10 +387,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

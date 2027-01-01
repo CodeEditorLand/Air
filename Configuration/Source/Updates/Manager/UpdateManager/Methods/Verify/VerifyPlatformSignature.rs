@@ -1,4 +1,5 @@
 impl ManagerUpdateManager {
+
 	/// Verify the package's platform code signature for the host package
 	/// format through `Common::Domain::PlatformSignature::Verify::Fn`:
 	/// Windows Authenticode, macOS Gatekeeper/package assessment, and on

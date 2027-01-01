@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Create a new trace generator with custom sampling.
 	///
 	/// # Errors
@@ -20,6 +21,7 @@ impl TracingTraceGenerator {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::RwLock;
 
 use crate::{

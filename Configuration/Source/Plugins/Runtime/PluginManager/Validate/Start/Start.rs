@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Start a plugin: no-op when already `Running`; otherwise set `Starting`,
 	/// await `OnStart` under `StartupTimeout`, and set `Running` with
 	/// `StartedAt` on success or `Error` with the message on failure.
@@ -13,7 +14,9 @@ impl RuntimePluginManager {
 			.read(PluginID, |_, registry| {
 				(
 					registry.state,
+
 					registry.sandbox.enabled,
+
 					registry.plugin.clone(),
 				)
 			})
@@ -24,7 +27,9 @@ impl RuntimePluginManager {
 		if CurrentState == PluginState::Running {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Plugin {} already running",
+
 				PluginID
 			);
 
@@ -40,6 +45,7 @@ impl RuntimePluginManager {
 		if self.EnableSandbox && SandboxEnabled {
 			dev_log!(
 				"extensions",
+
 				"[PluginManager] Starting plugin {} with sandbox enabled \
 				 (OS limits applied on spawn)",
 				PluginID
@@ -59,7 +65,9 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"[PluginManager] Plugin started: {}",
+
 					PluginID
 				);
 
@@ -75,8 +83,11 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin start failed: {}: {}",
+
 					PluginID,
+
 					e
 				);
 
@@ -89,18 +100,22 @@ impl RuntimePluginManager {
 
 					registry.error = Some(format!(
 						"Startup timeout after {:?}",
+
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
+
 					"error: [PluginManager] Plugin start timeout: {}",
+
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} startup timeout",
+
 					PluginID
 				)))
 			},
@@ -111,7 +126,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,6 +1,7 @@
 /// Map a notify event kind to `Created`, `Modified` or `Removed`; other
 /// kinds map to `None`.
 pub fn Fn(kind:notify::EventKind) -> Option<FileChangeType> {
+
 	match kind {
 		notify::EventKind::Create(_) => Some(FileChangeType::Created),
 

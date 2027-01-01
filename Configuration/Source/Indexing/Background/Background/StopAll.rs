@@ -1,5 +1,6 @@
 /// Signal the background tasks to stop and drop the stored watcher.
 pub async fn Fn(context:&BackgroundIndexerContext) {
+
 	// When the opt-in owner handle is stored on the context (feature
 	// `ReactorIndexing`), stop through it and await the stop reply.
 	#[cfg(feature = "ReactorIndexing")]

@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Return the plugin's `permissions`.
 	///
 	/// # Errors
@@ -20,7 +21,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

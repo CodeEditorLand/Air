@@ -2,6 +2,7 @@
 pub fn Fn(
 	symbols:&[SymbolInfo],
 ) -> BBTreeMap<SymbolKind, Vec<&SymbolInfo>> {
+
 	let mut grouped = BBTreeMap::new();
 
 	for symbol in symbols {

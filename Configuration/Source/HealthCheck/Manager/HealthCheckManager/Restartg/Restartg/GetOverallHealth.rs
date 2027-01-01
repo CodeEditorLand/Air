@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Return `Unhealthy` when any service is unhealthy, else `Degraded` when
 	/// any is degraded, else `Healthy` when any is healthy, else `Unknown`.
 	/// `Unknown` services are ignored.

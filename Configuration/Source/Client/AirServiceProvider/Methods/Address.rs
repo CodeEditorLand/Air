@@ -1,4 +1,5 @@
 impl ClientAirServiceProvider {
+
 	/// Address string the underlying client was created with.
 	pub fn Address(&self) -> &str { self.client.address() }
 }

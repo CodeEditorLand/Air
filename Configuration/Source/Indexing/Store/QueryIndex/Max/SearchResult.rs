@@ -1,6 +1,7 @@
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct MaxSearchResult {
+
 	/// File path
 	pub path:String,
 
@@ -19,6 +20,7 @@ pub struct MaxSearchResult {
 
 /// Validates one search result row body.
 fn Validate_SearchResult(Body:&MaxSearchResult) -> Result<(), String> {
+
 	if Body.path.trim().is_empty() {
 		return Err(String::from("AirIndexingSearchResult needs a non-empty path"));
 	}
@@ -37,6 +39,7 @@ Common::Define_Notice_Kind!(SearchResultKind, "AirIndexingSearchResult", MaxSear
 pub type SearchResultRow = Common::Notice::Container<SearchResultKind>;
 
 impl MaxSearchResult {
+
 	/// Stable NoticeID for one search result row: its file path.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSearchResult:{}", self.path)

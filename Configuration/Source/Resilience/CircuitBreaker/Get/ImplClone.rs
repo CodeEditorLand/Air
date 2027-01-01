@@ -1,4 +1,5 @@
 impl Clone for ResilienceCircuitBreaker {
+
 	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {
 		Self {

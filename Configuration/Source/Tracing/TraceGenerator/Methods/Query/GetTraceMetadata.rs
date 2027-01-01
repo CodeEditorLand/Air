@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Derive trace metadata from the spans recorded for `<trace_id>`.
 	///
 	/// # Errors
@@ -15,6 +16,7 @@ impl TracingTraceGenerator {
 		if trace_spans.is_empty() {
 			return Err(AirError::Internal(format!(
 				"Trace not found: {}",
+
 				trace_id
 			)));
 		}

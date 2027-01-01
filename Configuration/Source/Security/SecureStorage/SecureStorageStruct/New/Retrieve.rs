@@ -1,4 +1,5 @@
 impl SecureStorageSecureStorageStruct {
+
 	/// Decrypt the credential stored under `key` and log an `AuthSuccess` event
 	/// when present; returns `Ok(None)` when absent.
 	///
@@ -19,7 +20,9 @@ impl SecureStorageSecureStorageStruct {
 
 				let credential = self.DecryptCredential(
 					&encrypted.cipher_text,
+
 					&nonce,
+
 					&salt,
 				)?;
 
@@ -58,9 +61,13 @@ use std::sync::{
 	};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

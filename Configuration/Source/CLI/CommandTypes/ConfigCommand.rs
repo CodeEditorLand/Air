@@ -13,6 +13,7 @@
 /// Configuration management sub-commands.
 #[derive(Debug, Clone)]
 pub enum ConfigurationCommand {
+
 	/// Read one configuration key.
 	Get {
 		/// Configuration key in dot notation.

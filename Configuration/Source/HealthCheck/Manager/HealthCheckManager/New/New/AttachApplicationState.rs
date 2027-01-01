@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Attach the application state read by the probes; later calls are
 	/// ignored.
 	pub fn AttachApplicationState(&self, state:Arc<ApplicationState>) {

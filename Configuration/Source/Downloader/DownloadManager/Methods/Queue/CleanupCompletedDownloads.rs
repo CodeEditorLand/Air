@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Remove entries whose state is `Completed`, `Failed` or `Cancelled`
 	/// from the tracking map.
 	pub async fn CleanupCompletedDownloads(&self) {
@@ -7,6 +8,7 @@ impl DownloaderDownloadManager {
 		let _ = self.ActiveDownloads.scan::<String, ()>(.., |Key, download| {
 			if matches!(
 				download.status,
+
 				DownloadState::Completed
 					| DownloadState::Failed
 					| DownloadState::Cancelled
@@ -26,7 +28,9 @@ impl DownloaderDownloadManager {
 		if cleaned_count > 0 {
 			dev_log!(
 				"update",
+
 				"[DownloadManager] Cleaned up {} completed downloads",
+
 				cleaned_count
 			);
 		}
@@ -39,6 +43,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

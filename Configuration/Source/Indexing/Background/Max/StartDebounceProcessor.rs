@@ -3,6 +3,7 @@
 /// five seconds while the corruption flag is set. The task exits when the
 /// context's shutdown generation changes.
 pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
+
 	let mut shutdown = context.shutdown.subscribe();
 
 	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
@@ -38,6 +39,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 				if context.corruption_detected.load(Ordering::Acquire) {
 					dev_log!(
 						"indexing",
+
 						"warn: [StartWatcher] Index corrupted, pausing \
 						 debounce processing"
 					);
@@ -78,7 +80,9 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 						if !changes.is_empty() {
 							dev_log!(
 								"indexing",
+
 								"[StartWatcher] Processed {} debounced changes",
+
 								changes.len()
 							);
 						}
@@ -86,6 +90,7 @@ pub fn Fn(context:Arc<BackgroundIndexerContext>) -> JoinHandle<()> {
 					Err(e) => {
 						dev_log!(
 							"indexing",
+
 							"error: [StartWatcher] Failed to process pending \
 							 changes: {}",
 							e

@@ -1,4 +1,5 @@
 impl Clone for FileIndexerFileIndexer {
+
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),

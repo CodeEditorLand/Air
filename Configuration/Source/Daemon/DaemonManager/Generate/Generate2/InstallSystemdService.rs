@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Write the systemd unit through a `.tmp` sibling, set mode `0o644` and
 	/// run `systemctl daemon-reload`. The reload result is ignored.
 	///
@@ -12,6 +13,7 @@ impl DaemonDaemonManager {
 
 		let ServiceFilePath = format!(
 			"/etc/systemd/system/{}.service",
+
 			self.PlatformInfo.ServiceName
 		);
 
@@ -20,7 +22,9 @@ impl DaemonDaemonManager {
 
 		// Validate service content
 		if !ServiceFileContent.contains("[Unit]")
+
 			|| !ServiceFileContent.contains("[Service]")
+
 		{
 			return Err(AirError::Configuration(
 				"Generated service file is invalid".to_string(),
@@ -31,6 +35,7 @@ impl DaemonDaemonManager {
 		fs::write(&TempPath, &ServiceFileContent).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to write temporary service file: {}",
+
 				e
 			))
 		})?;
@@ -42,6 +47,7 @@ impl DaemonDaemonManager {
 
 			AirError::FileSystem(format!(
 				"Failed to rename service file: {}",
+
 				e
 			))
 		})?;
@@ -52,6 +58,7 @@ impl DaemonDaemonManager {
 
 			AirError::FileSystem(format!(
 				"Failed to rename service file: {}",
+
 				e
 			))
 		})?;
@@ -61,11 +68,13 @@ impl DaemonDaemonManager {
 		{
 			fs::set_permissions(
 				&ServiceFilePath,
+
 				fs::Permissions::from_mode(0o644),
 			)
 			.map_err(|e| {
 				dev_log!(
 					"daemon",
+
 					"error: [Daemon] Failed to set service file \
 						 permissions: {}",
 					e
@@ -78,7 +87,9 @@ impl DaemonDaemonManager {
 
 		dev_log!(
 			"daemon",
+
 			"[Daemon] Systemd service installed at {}",
+
 			ServiceFilePath
 		);
 
@@ -88,6 +99,7 @@ impl DaemonDaemonManager {
 
 		let _ = Hosted::Process::Run::Await(
 			&Specification,
+
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;

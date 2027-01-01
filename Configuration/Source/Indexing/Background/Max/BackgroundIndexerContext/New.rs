@@ -1,4 +1,5 @@
 impl MaxBackgroundIndexerContext {
+
 	/// Create a context with a clear corruption flag, empty watcher slot,
 	/// fresh debounce handler, shutdown generation zero and five semaphore
 	/// permits.

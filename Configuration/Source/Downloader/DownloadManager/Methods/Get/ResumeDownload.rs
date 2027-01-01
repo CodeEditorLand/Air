@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Set a `Paused` download to `Resuming` and then `Downloading`.
 	///
 	/// # Errors
@@ -11,8 +12,11 @@ impl DownloaderDownloadManager {
 				if status.status == DownloadState::Paused {
 					self.UpdateDownloadStatus(
 						DownloadID,
+
 						DownloadState::Resuming,
+
 						None,
+
 						None,
 					)
 					.await?;
@@ -20,15 +24,20 @@ impl DownloaderDownloadManager {
 					// The download loop handles the actual resume
 					self.UpdateDownloadStatus(
 						DownloadID,
+
 						DownloadState::Downloading,
+
 						None,
+
 						None,
 					)
 					.await?;
 
 					dev_log!(
 						"update",
+
 						"[DownloadManager] Download resumed [ID: {}]",
+
 						DownloadID
 					);
 				} else {
@@ -55,6 +64,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

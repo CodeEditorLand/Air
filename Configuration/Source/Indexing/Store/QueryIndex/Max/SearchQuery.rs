@@ -1,6 +1,7 @@
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct MaxSearchQuery {
+
 	/// Search text
 	pub query:String,
 
@@ -25,6 +26,7 @@ pub struct MaxSearchQuery {
 
 /// Validates one search query row body.
 fn Validate_SearchQuery(_Body:&MaxSearchQuery) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -35,6 +37,7 @@ Common::Define_Notice_Kind!(SearchQueryKind, "AirIndexingSearchQuery", MaxSearch
 pub type SearchQueryRow = Common::Notice::Container<SearchQueryKind>;
 
 impl MaxSearchQuery {
+
 	/// Stable NoticeID for one search query row: query text and page.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSearchQuery:{}:{}", self.query, self.page)

@@ -14,6 +14,7 @@
 //!   to the daemon.
 
 impl AirServiceProvider {
+
 	/// Authenticates a user against the named provider (`"github"`,
 	/// `"gitlab"`, `"microsoft"`, ...) and returns the session token on
 	/// success.
@@ -34,7 +35,9 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
+
 			"[AirServiceProvider] Authenticate (request_id: {})",
+
 			RequestID
 		);
 

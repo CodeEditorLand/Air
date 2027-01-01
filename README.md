@@ -360,14 +360,14 @@ handling live in `Configuration/Source/Binary.rs`, `Configuration/Source/CLI/`
 and `Configuration/Source/Binary/Support/`. `RunDaemon` in
 `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs` owns the boot order.
 
-| Unit                                                                         | Entry point                            | Responsibility                                                                                                                                                        |
-| ---------------------------------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit                                                                         | Entry point                                | Responsibility                                                                                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI/`                                                  | `Root::CLIRootRow::parse` / `CLI::Run::Fn` | Parses the PascalCase verb surface and maps it to daemon options or a CLI command                                                                                     |
-| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                        | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [Vine][Vine] 🌿 bind, monitors and shutdown     |
-| `Configuration/Source/Binary/Support/Logging/InitializeLoggingWithConfig.rs` | `InitializeLoggingWithConfig`          | Installs the structured logger from `AIR_LOG_JSON`/`AIR_LOG_FILE`/`AIR_LOG_DIR`, `RUST_LOG`, and the configured `Logging.FilePath`/`Level`/rotation settings          |
-| `Configuration/Source/Binary/Support/Daemon/WaitForShutdownSignal.rs`        | `WaitForShutdownSignal`                | Awaits `SIGINT`/`SIGTERM`; `RunDaemon` then drains in-flight work, stops services and releases the daemon lock                                                        |
-| `Configuration/Source/Binary/Support/Address/ResolveBindAddress.rs`          | `ResolveBindAddress`                   | Uses `--Bind`, then configured `gRPC.BindAddress`, then `DefaultBindAddress` (`[::1]:50053`); `RunDaemon` logs [**Cocoon**][Cocoon] 🦋's port (`50052`) for reference |
-| `Configuration/Source/Binary/Support/State/WriteDaemonState.rs`              | `WriteDaemonState`                     | Publishes the bind address and config path for CLI invocations                                                                                                        |
+| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                            | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [Vine][Vine] 🌿 bind, monitors and shutdown     |
+| `Configuration/Source/Binary/Support/Logging/InitializeLoggingWithConfig.rs` | `InitializeLoggingWithConfig`              | Installs the structured logger from `AIR_LOG_JSON`/`AIR_LOG_FILE`/`AIR_LOG_DIR`, `RUST_LOG`, and the configured `Logging.FilePath`/`Level`/rotation settings          |
+| `Configuration/Source/Binary/Support/Daemon/WaitForShutdownSignal.rs`        | `WaitForShutdownSignal`                    | Awaits `SIGINT`/`SIGTERM`; `RunDaemon` then drains in-flight work, stops services and releases the daemon lock                                                        |
+| `Configuration/Source/Binary/Support/Address/ResolveBindAddress.rs`          | `ResolveBindAddress`                       | Uses `--Bind`, then configured `gRPC.BindAddress`, then `DefaultBindAddress` (`[::1]:50053`); `RunDaemon` logs [**Cocoon**][Cocoon] 🦋's port (`50052`) for reference |
+| `Configuration/Source/Binary/Support/State/WriteDaemonState.rs`              | `WriteDaemonState`                         | Publishes the bind address and config path for CLI invocations                                                                                                        |
 
 > [!NOTE]
 >
@@ -719,25 +719,25 @@ cargo build --release --features "appimage,deb,rpm"
 
 ### Key Dependencies 🧩
 
-| Crate / Package                                     | Purpose                                                         |
-| --------------------------------------------------- | --------------------------------------------------------------- |
-| `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation        |
-| `tonic-prost-build`                                 | Build-script `gRPC` and Protocol Buffer code generation         |
-| [**Vine**][Vine] 🌿                                 | Workspace `gRPC` protocol layer and transport                   |
-| [**Mist**][Mist] 🌫️                                 | Optional DNS resolver for the HTTP client (`MistDNS` feature)   |
-| [**Common**][Common] 🧑🏻‍🏭                             | Shared telemetry, boundary rules and workspace types            |
-| `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking           |
-| **Compositional**, **Composite**                    | Build directives and `Element_Assembly!` declaration            |
-| **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`) |
-| **Lexeme**                                          | Local lexeme and template helpers                               |
-| `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification           |
-| `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads        |
-| `notify`, `ignore`                                  | Filesystem watching and recursive directory traversal           |
-| `ring`, `zeroize`, `subtle`, `md5`                  | Cryptographic signing, secure memory, SHA-256 checksums and legacy update-feed MD5 compatibility             |
-| `crc32fast`, `flate2`                               | Checksum and compression helpers                                |
-| `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                 |
-| `toml`, `dirs`                                      | Configuration file loading and path discovery                   |
-| `systemstat`                                        | System resource monitoring for health checks                    |
+| Crate / Package                                     | Purpose                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `tonic`, `prost`, `tonic-prost`                     | `gRPC` server/client and Protocol Buffer code generation                                         |
+| `tonic-prost-build`                                 | Build-script `gRPC` and Protocol Buffer code generation                                          |
+| [**Vine**][Vine] 🌿                                 | Workspace `gRPC` protocol layer and transport                                                    |
+| [**Mist**][Mist] 🌫️                                 | Optional DNS resolver for the HTTP client (`MistDNS` feature)                                    |
+| [**Common**][Common] 🧑🏻‍🏭                             | Shared telemetry, boundary rules and workspace types                                             |
+| `bbtree`                                            | Concurrent `BBTreeMap` for active connection tracking                                            |
+| **Compositional**, **Composite**                    | Build directives and `Element_Assembly!` declaration                                             |
+| **Console**                                         | Shared dev-log filtering (`DevLog`) and telemetry (`Telemetry`)                                  |
+| **Lexeme**                                          | Local lexeme and template helpers                                                                |
+| `reqwest`                                           | `HTTPS` downloads with `TLS` certificate verification                                            |
+| `tokio`                                             | Async runtime, signals, tasks, and `Semaphore` bulkheads                                         |
+| `notify`, `ignore`                                  | Filesystem watching and recursive directory traversal                                            |
+| `ring`, `zeroize`, `subtle`, `md5`                  | Cryptographic signing, secure memory, SHA-256 checksums and legacy update-feed MD5 compatibility |
+| `crc32fast`, `flate2`                               | Checksum and compression helpers                                                                 |
+| `tracing`, `tracing-subscriber`, `tracing-appender` | Structured `JSON` logging with span propagation                                                  |
+| `toml`, `dirs`                                      | Configuration file loading and path discovery                                                    |
+| `systemstat`                                        | System resource monitoring for health checks                                                     |
 
 ---
 
@@ -752,7 +752,7 @@ operations from the main application process:
 | **Network**               | Loopback-only `gRPC` on `[::1]:50053` by default with a session token (`VINE_AUTH_TOKEN`), route-policy assertion and optional TLS; optional [`Mist`][Mist] 🌫️ DNS isolation for outbound HTTP (`MistDNS`) |
 | **Credentials**           | Stored passwords encrypted with AES-256-GCM; signing and encryption keys are generated in memory and not persisted                                                                                         |
 | **Rate Limiting**         | Token bucket rate limiting by IP or client                                                                                                                                                                 |
-| **Checksum Verification** | Downloaded artifacts verified with the primary `SHA-256` checksum, optional upstream-feed `SHA-512`/`CRC32`/`MD5` additional checksums, Ed25519 signature (fail-closed) and platform code signature                                                                                                      |
+| **Checksum Verification** | Downloaded artifacts verified with the primary `SHA-256` checksum, optional upstream-feed `SHA-512`/`CRC32`/`MD5` additional checksums, Ed25519 signature (fail-closed) and platform code signature        |
 | **Audit Logging**         | Security audit subsystem with severity-classified events                                                                                                                                                   |
 | **Singleton Enforcement** | PID-file check prevents a second daemon when the PID file names a live [Air][Air] 🪁 process; it is not an OS-level lock                                                                                   |
 

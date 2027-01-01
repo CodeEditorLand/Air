@@ -1,4 +1,5 @@
 impl PluginLoaderLoadedPlugin {
+
 	/// Spawns `main` when no child is running; an already-running child is
 	/// left alone and an exited child is replaced.
 	///
@@ -36,8 +37,11 @@ impl PluginLoaderLoadedPlugin {
 
 					dev_log!(
 						"extensions",
+
 						"error: [Plugin {}] main process exited: {}",
+
 						self.metadata.id,
+
 						Code
 					);
 
@@ -53,6 +57,7 @@ impl PluginLoaderLoadedPlugin {
 				Err(Error) => {
 					return Err(AirError::Plugin(format!(
 						"plugin '{}' main process state could not be read: {Error}",
+
 						self.metadata.id
 					)));
 				},
@@ -67,8 +72,10 @@ impl PluginLoaderLoadedPlugin {
 
 		Specification.Environment = vec![
 			(String::from("AIR_PLUGIN_ID"), self.metadata.id.clone()),
+
 			(
 				String::from("AIR_PLUGIN_MANIFEST"),
+
 				self.manifest.to_string_lossy().into_owned(),
 			),
 		];
@@ -81,13 +88,17 @@ impl PluginLoaderLoadedPlugin {
 
 		let mut Child = Hosted::Process::Spawn::Live(
 			&Specification,
+
 			Hosted::Platform::Process::Policy::Owned,
+
 			None,
 		)
 		.map_err(|Error| {
 			AirError::Plugin(format!(
 				"plugin '{}' main '{}' failed to start: {Error}",
+
 				self.metadata.id,
+
 				self.main.display()
 			))
 		})?;
@@ -109,8 +120,11 @@ impl PluginLoaderLoadedPlugin {
 		if let Ok(Some(Stdout)) = Child.Take_Stdout_Async() {
 			Capture_Stream(
 				Stdout,
+
 				"stdout",
+
 				self.metadata.id.clone(),
+
 				Arc::clone(&self.output),
 			);
 		}
@@ -118,8 +132,11 @@ impl PluginLoaderLoadedPlugin {
 		if let Ok(Some(Stderr)) = Child.Take_Stderr_Async() {
 			Capture_Stream(
 				Stderr,
+
 				"stderr",
+
 				self.metadata.id.clone(),
+
 				Arc::clone(&self.output),
 			);
 		}
@@ -161,6 +178,7 @@ impl PluginLoaderLoadedPlugin {
 
 /// Renders one settled Hosted process outcome as the recorded `lastExit` text.
 pub(super) fn Exit_Text(Outcome:&Hosted::Process::Outcome) -> String {
+
 	match Outcome.ExitCode {
 		Some(Code) => format!("exit status: {Code}"),
 

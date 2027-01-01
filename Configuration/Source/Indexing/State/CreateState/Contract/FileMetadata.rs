@@ -1,6 +1,7 @@
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractFileMetadata {
+
 	/// File path.
 	pub path:PathBuf,
 
@@ -40,6 +41,7 @@ pub struct ContractFileMetadata {
 
 /// Validates one indexed file metadata row body.
 fn Validate_FileMetadata(Body:&ContractFileMetadata) -> Result<(), String> {
+
 	if Body.path.as_os_str().is_empty() {
 		return Err(String::from("AirIndexingFileMetadata needs a non-empty path"));
 	}
@@ -54,6 +56,7 @@ Common::Define_Notice_Kind!(FileMetadataKind, "AirIndexingFileMetadata", Contrac
 pub type FileMetadataRow = Common::Notice::Container<FileMetadataKind>;
 
 impl ContractFileMetadata {
+
 	/// Stable NoticeID for one file metadata row: its file path.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingFileMetadata:{}", self.path.display())

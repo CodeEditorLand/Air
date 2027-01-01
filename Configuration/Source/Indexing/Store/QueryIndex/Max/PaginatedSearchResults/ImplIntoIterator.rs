@@ -1,4 +1,5 @@
 impl IntoIterator for MaxPaginatedSearchResults {
+
 	type Item = SearchResult;
 
 	type IntoIter = std::vec::IntoIter<SearchResult>;

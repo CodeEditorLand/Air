@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Log a critical warning when `status` is `Unhealthy`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleCriticalAlerts(
 		&self,
@@ -13,6 +14,7 @@ impl ManagerHealthCheckManager {
 
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
 			 immediate attention required",
 			ServiceName
@@ -44,8 +46,11 @@ impl ManagerHealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
+
 				"[HealthCheck] Firing recovery action '{}' for {}",
+
 				Name,
+
 				ServiceName
 			);
 

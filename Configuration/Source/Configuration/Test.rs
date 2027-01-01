@@ -67,6 +67,7 @@ mod Test {
 	fn test_path_expansion() {
 		assert_eq!(
 			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath("~/test").unwrap(),
+
 			dirs::home_dir()
 				.expect("Cannot determine home directory")
 				.join("test")
@@ -74,6 +75,7 @@ mod Test {
 
 		assert_eq!(
 			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath("/tmp/test").unwrap(),
+
 			PathBuf::from("/tmp/test")
 		);
 	}
@@ -159,6 +161,7 @@ mod Test {
 
 		assert_eq!(
 			hash1,
+
 			ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(&config).unwrap()
 		);
 
@@ -168,6 +171,7 @@ mod Test {
 
 		assert_ne!(
 			hash1,
+
 			ConfigurationManager::ConfigurationConfigurationManager::ComputeHash(&modified).unwrap()
 		);
 	}
@@ -212,10 +216,12 @@ mod Test {
 			if let Some(Section_Fields) = Property
 				.get("properties")
 				.and_then(|Each| Each.as_object())
+
 			{
 				for Field in Value.as_object().expect("section object").keys() {
 					assert!(
 						Section_Fields.contains_key(Field),
+
 						"schema section `{Name}` lost field `{Field}`"
 					);
 				}

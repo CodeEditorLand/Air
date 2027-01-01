@@ -1,9 +1,11 @@
 impl ApplicationStateApplicationState {
+
 	/// Parse an unsigned 32-bit integer.
 	pub fn ParseU32(Key:&str, Value:&str) -> Result<u32> {
 		Value.parse::<u32>().map_err(|e| {
 			AirError::Configuration(format!(
 				"Invalid integer value '{}' for '{}': {}",
+
 				Value, Key, e
 			))
 		})
@@ -13,6 +15,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

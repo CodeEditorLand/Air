@@ -6,6 +6,7 @@ pub fn Fn(
 
 	end_line:u32,
 ) -> Vec<&SymbolInfo> {
+
 	symbols
 		.iter()
 		.filter(|s| s.Body.line >= start_line && s.Body.line <= end_line)

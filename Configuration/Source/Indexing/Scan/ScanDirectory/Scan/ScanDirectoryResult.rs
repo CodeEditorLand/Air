@@ -1,6 +1,7 @@
 /// Counters from one directory scan.
 #[derive(Debug, Clone)]
 pub struct ScanScanDirectoryResult {
+
 	/// Number of files accepted for indexing.
 	pub files_found:u32,
 
@@ -16,6 +17,7 @@ pub struct ScanScanDirectoryResult {
 
 /// Validates one directory scan result row body.
 fn Validate_ScanDirectoryResult(_Body:&ScanScanDirectoryResult) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -26,6 +28,7 @@ Common::Define_Notice_Kind!(ScanDirectoryResultKind, "AirIndexingScanDirectoryRe
 pub type ScanDirectoryResultRow = Common::Notice::Container<ScanDirectoryResultKind>;
 
 impl ScanScanDirectoryResult {
+
 	/// Stable NoticeID for one directory scan result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingScanDirectoryResult:Directory")
@@ -47,6 +50,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

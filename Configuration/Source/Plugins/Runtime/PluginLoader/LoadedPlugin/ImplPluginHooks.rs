@@ -1,5 +1,6 @@
 #[async_trait]
 impl PluginHooks for PluginLoaderLoadedPlugin {
+
 	async fn OnLoad(&self) -> Result<()> {
 		// Loading a native-executable plugin starts it; a manifest-only plugin
 		// refuses here instead of pretending it loaded.

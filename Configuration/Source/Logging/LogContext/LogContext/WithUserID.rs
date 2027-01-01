@@ -1,4 +1,5 @@
 impl LogContextLogContext {
+
 	/// Set `UserID`.
 	pub fn WithUserID(mut self, UserID:String) -> Self {
 		self.UserID = Some(UserID);

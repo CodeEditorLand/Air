@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Reject a path that is empty, contains `..`, starts with `\\` or `//`,
 	/// or contains a NUL byte.
 	///

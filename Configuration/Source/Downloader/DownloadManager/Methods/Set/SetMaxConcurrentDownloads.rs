@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
 	/// The log reports the unclamped value.
 	pub async fn SetMaxConcurrentDownloads(&mut self, max:usize) {
@@ -6,7 +7,9 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Max concurrent downloads set to {}",
+
 			max
 		);
 	}
@@ -18,6 +21,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

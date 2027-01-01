@@ -1,4 +1,5 @@
 impl Default for HandleDebouncedEventHandler {
+
 	fn default() -> Self { Self::new() }
 }
 

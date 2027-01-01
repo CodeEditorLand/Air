@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Create `destination`, append each chunk's file in ascending `start`
 	/// order and flush.
 	///
@@ -17,6 +18,7 @@ impl DownloaderDownloadManager {
 			tokio::fs::File::create(destination).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create destination file: {}",
+
 					e
 				))
 			})?;
@@ -36,14 +38,18 @@ impl DownloaderDownloadManager {
 			.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to write chunk to file: {}",
+
 					e
 				))
 			})?;
 
 			dev_log!(
 				"update",
+
 				"[DownloadManager] Reassembled chunk (bytes {}-{})",
+
 				chunk.start,
+
 				chunk.end
 			);
 		}
@@ -54,6 +60,7 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] All chunks reassembled successfully"
 		);
 
@@ -69,6 +76,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

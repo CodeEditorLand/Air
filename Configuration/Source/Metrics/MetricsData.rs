@@ -28,6 +28,7 @@ pub mod ErrorRate;
 /// Structured metrics data for serialization.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MetricsMetricsData {
+
 	/// Snapshot time in milliseconds since the UNIX epoch.
 	pub timestamp:u64,
 

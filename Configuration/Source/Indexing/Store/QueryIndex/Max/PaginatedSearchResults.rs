@@ -4,6 +4,7 @@ pub mod ImplIntoIterator;
 /// One page of ranked search results and the total count.
 #[derive(Debug, Clone)]
 pub struct MaxPaginatedSearchResults {
+
 	/// Current page of results
 	pub results:Vec<SearchResult>,
 
@@ -22,6 +23,7 @@ pub struct MaxPaginatedSearchResults {
 
 /// Validates one paginated search result row body.
 fn Validate_PaginatedSearchResults(Body:&MaxPaginatedSearchResults) -> Result<(), String> {
+
 	if Body.page > Body.total_pages {
 		return Err(String::from("AirIndexingPaginatedSearchResults page is past total_pages"));
 	}
@@ -40,6 +42,7 @@ Common::Define_Notice_Kind!(PaginatedSearchResultsKind, "AirIndexingPaginatedSea
 pub type PaginatedSearchResultsRow = Common::Notice::Container<PaginatedSearchResultsKind>;
 
 impl MaxPaginatedSearchResults {
+
 	/// Stable NoticeID for one paginated search result row: its page.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingPaginatedSearchResults:{}", self.page)

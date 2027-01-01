@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Append a record with the current timestamp and drop the oldest entry
 	/// when the list exceeds `HistoryRetention`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn RecordHealthCheck(
@@ -30,7 +31,9 @@ impl ManagerHealthCheckManager {
 		if let Err(Why) = Row.Validate() {
 			dev_log!(
 				"lifecycle",
+
 				"warn: [HealthCheck] refusing invalid health record: {}",
+
 				Why
 			);
 

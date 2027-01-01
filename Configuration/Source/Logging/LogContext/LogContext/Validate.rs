@@ -1,4 +1,5 @@
 impl LogContextLogContext {
+
 	/// Require non-empty `RequestID`, `TraceID` and `Operation`.
 	///
 	/// # Errors

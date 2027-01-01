@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0
 	/// and no recorded time.
 	///
@@ -14,12 +15,19 @@ impl ManagerHealthCheckManager {
 	) -> Result<()> {
 		let Row = ServiceHealthBody {
 			CheckLevel:CheckLevel.clone(),
+
 			ErrorMessage:None,
+
 			FailureCount:0,
+
 			LastCheck:0,
+
 			LastSuccess:None,
+
 			ResponseTimeMs:None,
+
 			ServiceName:ServiceName.clone(),
+
 			Status:HealthStatus::Unknown,
 		}
 		.Into_Row();
@@ -28,13 +36,17 @@ impl ManagerHealthCheckManager {
 
 		let _ = self.ServiceHealth.insert(
 			ServiceName.clone(),
+
 			Row,
 		);
 
 		dev_log!(
 			"lifecycle",
+
 			"[HealthCheck] Registered service for monitoring: {} ({:?})",
+
 			ServiceName,
+
 			CheckLevel
 		);
 

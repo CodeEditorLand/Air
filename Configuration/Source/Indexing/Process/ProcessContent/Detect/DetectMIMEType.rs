@@ -9,6 +9,7 @@
 /// Every `Hosted::MIME` row Air classifies is in `Shared` or `Override`, and the
 /// unit tests below keep that invariant.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
+
 	match file_path.extension() {
 		Some(Extension) => {
 			let Extension = Extension.to_string_lossy().to_lowercase();
@@ -59,7 +60,9 @@ mod tests {
 
 		assert_eq!(
 			Media_Type("js"),
+
 			Some("text/javascript"),
+
 			"upstream override row resolves its declared type"
 		);
 	}
@@ -82,7 +85,9 @@ mod tests {
 
 			assert_eq!(
 				Detect(&Extension.to_uppercase(), b""),
+
 				Expected,
+
 				"{Extension}"
 			);
 		}
@@ -97,9 +102,13 @@ mod tests {
 		for Row in Effective.iter().filter(|Each| Each.Class == Class::Enum::Policy) {
 			assert_eq!(
 				Hosted::MIME::FromExtension::Bare::Fn(Row.Extension),
+
 				None,
+
 				"local row {} duplicates Hosted::MIME with {}",
+
 				Row.Extension,
+
 				Row.MediaType
 			);
 
@@ -118,14 +127,19 @@ mod tests {
 
 			assert!(
 				Hosted.is_some(),
+
 				"override {} no longer shadows a Hosted::MIME row",
+
 				Row.Extension
 			);
 
 			assert_ne!(
 				Hosted,
+
 				Some(Row.MediaType),
+
 				"override {} repeats the Hosted::MIME type",
+
 				Row.Extension
 			);
 
@@ -142,6 +156,7 @@ mod tests {
 
 		assert_eq!(
 			Detect("png", &[0x89, b'P', b'N', b'G']),
+
 			"application/octet-stream"
 		);
 
@@ -158,7 +173,9 @@ mod tests {
 		for Row in crate::Generated_ContributionLanguage::Rows {
 			assert!(
 				Media_Type(Row.Extension).is_some(),
+
 				"upstream row {} has no classification",
+
 				Row.Extension
 			);
 		}
@@ -189,8 +206,11 @@ mod tests {
 		for Row in Service.Rows {
 			assert_eq!(
 				Hosted::MIME::FromExtension::Bare::Fn(Row.Extension),
+
 				None,
+
 				"service row {} duplicates Hosted::MIME",
+
 				Row.Extension
 			);
 		}

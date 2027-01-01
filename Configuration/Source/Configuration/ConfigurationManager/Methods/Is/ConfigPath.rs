@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Return the configuration path this manager reads and writes: the
 	/// explicit path when one was set, else `<config_dir>/Air/Air.toml`.
 	///

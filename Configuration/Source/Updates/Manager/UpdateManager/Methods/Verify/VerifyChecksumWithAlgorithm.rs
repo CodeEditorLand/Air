@@ -1,4 +1,5 @@
 impl ManagerUpdateManager {
+
 	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,
 	/// `crc32`, or legacy compatibility `md5`); an unknown name is rejected
 	/// with `AirError::Configuration`.
@@ -26,6 +27,7 @@ impl ManagerUpdateManager {
 		let content = tokio::fs::read(file_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read update file for {} checksum: {}",
+
 				algorithm, e
 			))
 		})?;
@@ -43,12 +45,15 @@ impl ManagerUpdateManager {
 			_ => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] Unknown checksum algorithm: {}",
+
 					algorithm
 				);
 
 				return Err(AirError::Configuration(format!(
 					"Unknown checksum algorithm: {}",
+
 					algorithm
 				)));
 			},
@@ -57,23 +62,30 @@ impl ManagerUpdateManager {
 		if actual_checksum.to_lowercase() != expected_checksum.to_lowercase() {
 			dev_log!(
 				"update",
+
 				"error: [UpdateManager] {} checksum verification failed: \
 				 expected {}, got {}",
 				algorithm,
+
 				expected_checksum,
+
 				actual_checksum
 			);
 
 			return Err(AirError::Network(format!(
 				"{} checksum verification failed",
+
 				algorithm
 			)));
 		}
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] {} checksum verified: {}",
+
 			algorithm,
+
 			actual_checksum
 		);
 
@@ -88,10 +100,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

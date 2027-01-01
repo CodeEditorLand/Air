@@ -11,6 +11,7 @@
 /// Panics when called from inside an existing Tokio runtime, because
 /// `Hosted::Execution::Runtime::Block_On_Owned` cannot start a runtime there.
 pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
+
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());
 
@@ -22,6 +23,7 @@ pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
 	.map_err(|e| {
 		AirError::Configuration(format!(
 			"Failed to create tokio runtime: {}",
+
 			e
 		))
 	})?;

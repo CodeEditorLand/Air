@@ -10,6 +10,7 @@ pub mod ImplDefault;
 
 /// Tracks the current host API version and a set of compatible peer versions.
 pub struct APIVersionAPIVersionManager {
+
 	/// Host version used for compatibility checks.
 	CurrentVersion:APIVersion,
 

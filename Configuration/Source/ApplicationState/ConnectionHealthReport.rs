@@ -19,6 +19,7 @@
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStateConnectionHealthReport {
+
 	/// Number of tracked connections.
 	pub TotalConnection:usize,
 

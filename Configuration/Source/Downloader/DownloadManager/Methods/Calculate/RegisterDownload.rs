@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Insert a `Pending` status for `DownloadID`, stamp `StartedAt` and
 	/// increment `ActiveDownloads`.
 	///
@@ -24,6 +25,7 @@ impl DownloaderDownloadManager {
 
 		let _ = self.ActiveDownloads.insert(
 			DownloadID.to_string(),
+
 			DownloadStatus {
 				ActualChecksum:None,
 				ChunksCompleted:0,
@@ -53,6 +55,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

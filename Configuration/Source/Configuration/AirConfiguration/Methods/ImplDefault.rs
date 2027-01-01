@@ -1,4 +1,5 @@
 impl Default for ConfigurationAirConfiguration {
+
 	fn default() -> Self {
 		Self {
 			Authentication:AuthConfig {

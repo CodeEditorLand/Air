@@ -1,6 +1,7 @@
 /// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]
 pub struct BackgroundWatcherStatus {
+
 	/// Whether a watcher is stored on the context.
 	pub is_running:bool,
 
@@ -13,6 +14,7 @@ pub struct BackgroundWatcherStatus {
 
 /// Validates one watcher status row body.
 fn Validate_WatcherStatus(_Body:&BackgroundWatcherStatus) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -23,6 +25,7 @@ Common::Define_Notice_Kind!(WatcherStatusKind, "AirIndexingWatcherStatus", Backg
 pub type WatcherStatusRow = Common::Notice::Container<WatcherStatusKind>;
 
 impl BackgroundWatcherStatus {
+
 	/// Stable NoticeID for one watcher status row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingWatcherStatus:Watcher")

@@ -1,4 +1,5 @@
 impl ResilienceCircuitBreaker {
+
 	/// Validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs`
 	/// are all greater than zero.
 	///

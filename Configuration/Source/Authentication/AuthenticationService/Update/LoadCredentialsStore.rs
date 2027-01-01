@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Load credentials store from file
 	pub(in crate::Authentication::AuthenticationService) async fn LoadCredentialsStore(
 		FilePath:&std::path::Path,
@@ -8,6 +9,7 @@ impl AuthenticationAuthenticationService {
 				tokio::fs::read_to_string(FilePath).await.map_err(|e| {
 					AirError::Authentication(format!(
 						"Failed to read credentials file: {}",
+
 						e
 					))
 				})?;
@@ -20,6 +22,7 @@ impl AuthenticationAuthenticationService {
 					> = serde_json::from_str(&Content).map_err(|e| {
 						AirError::Authentication(format!(
 							"Failed to parse credentials file: {}",
+
 							e
 						))
 					})?;
@@ -41,9 +44,13 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
+
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

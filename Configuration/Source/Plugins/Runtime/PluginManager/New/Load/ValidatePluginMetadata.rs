@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Refuse an empty id, an id over 100 bytes or with characters outside
 	/// alphanumeric, `-` and `_`, and an empty name, version or author.
 	///
@@ -26,6 +27,7 @@ impl RuntimePluginManager {
 			.id
 			.chars()
 			.all(|c| c.is_alphanumeric() || c == '-' || c == '_')
+
 		{
 			return Err(crate::AirError::Plugin(
 				"Plugin ID contains invalid characters".to_string(),
@@ -57,7 +59,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

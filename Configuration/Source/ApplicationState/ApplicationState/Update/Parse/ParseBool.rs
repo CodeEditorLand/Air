@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
 	pub fn ParseBool(Key:&str, Value:&str) -> Result<bool> {
 		match Hosted::Text::Flag::Parse(Value) {
@@ -7,6 +8,7 @@ impl ApplicationStateApplicationState {
 			None => {
 				Err(AirError::Configuration(format!(
 					"Invalid boolean value '{}' for '{}'",
+
 					Value, Key
 				)))
 			},
@@ -17,6 +19,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

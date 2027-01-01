@@ -15,6 +15,7 @@
 /// Severity level of one health warning.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ContractWarningSeverity {
+
 	/// Minor pressure that needs no immediate action.
 	Low,
 

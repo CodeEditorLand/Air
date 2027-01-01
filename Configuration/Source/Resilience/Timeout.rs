@@ -43,6 +43,7 @@ pub mod Deadline;
 
 /// Timeout manager with optional cascading global deadline.
 pub struct ResilienceTimeout {
+
 	/// Optional global deadline as monotonic uptime from `Clock`.
 	global_deadline:Option<Duration>,
 

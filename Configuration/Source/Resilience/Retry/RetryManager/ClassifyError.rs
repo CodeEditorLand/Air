@@ -1,4 +1,5 @@
 impl RetryRetryManager {
+
 	/// Return the first `ErrorClassification` entry whose key (with `_` as a
 	/// space) is a case-insensitive substring of `ErrorMessage`, or `Unknown`
 	/// when none matches.
@@ -21,6 +22,7 @@ impl RetryRetryManager {
 use std::{sync::Arc, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::broadcast;
 
 use crate::{

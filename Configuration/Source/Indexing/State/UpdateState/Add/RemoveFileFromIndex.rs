@@ -5,6 +5,7 @@
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn Fn(index:&mut FileIndex, file_path:&PathBuf) -> Result<()> {
+
 	// Remove from files index
 	index.Body.files.remove(file_path);
 

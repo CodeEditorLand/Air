@@ -12,6 +12,7 @@
 
 #[derive(Debug, Clone)]
 pub struct DTOResourceUsageRow {
+
 	/// Memory usage in megabytes.
 	pub memory_usage_mb:f64,
 

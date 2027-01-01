@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Add one attribute to a span.
 	///
 	/// # Errors

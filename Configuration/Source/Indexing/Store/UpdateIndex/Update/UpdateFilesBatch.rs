@@ -12,6 +12,7 @@ pub async fn Fn(
 
 	config:&IndexingConfig,
 ) -> Result<UpdateBatchResult> {
+
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -39,8 +40,11 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
+
 					"warn: [UpdateIndex] Failed to update file {}: {}",
+
 					file_path.display(),
+
 					e
 				);
 
@@ -68,6 +72,7 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
+
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl FileIndexerFileIndexer {
+
 	/// Return the indexed metadata for `path`, or `None` when the path is not
 	/// indexed.
 	///

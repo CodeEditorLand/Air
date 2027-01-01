@@ -1,4 +1,5 @@
 impl Default for SensitiveDataConfiguration {
+
 	fn default() -> Self {
 		Self {
 			CustomPatterns:Vec::new(),

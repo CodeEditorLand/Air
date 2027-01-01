@@ -14,6 +14,7 @@
 /// How far a service has fallen from optimal.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ContractDegradationLevel {
+
 	/// Operating at full health.
 	Optimal,
 

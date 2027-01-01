@@ -12,6 +12,7 @@
 
 #[derive(Debug, Clone)]
 pub struct DTOUpdateInfo {
+
 	/// Whether the daemon reports an update as available.
 	pub update_available:bool,
 

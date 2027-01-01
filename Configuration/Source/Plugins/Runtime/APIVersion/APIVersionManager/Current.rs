@@ -1,4 +1,5 @@
 impl APIVersionAPIVersionManager {
+
 	/// The host version used for compatibility checks.
 	pub fn current(&self) -> &APIVersion { &self.CurrentVersion }
 }

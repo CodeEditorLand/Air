@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Resume a paused download by reactivating its matching session (when
 	/// present) and delegating to `DownloadUpdate`, which reuses that session
 	/// id.
@@ -19,6 +20,7 @@
 		drop(Status);
 
 		if let Some(session) = self.ResumableSession(&update_info.download_url)
+
 		{
 			self.download_sessions.update(&session.session_id, |_, current| {
 				current.cancelled = false;
@@ -26,15 +28,20 @@
 
 			dev_log!(
 				"update",
+
 				"[UpdateManager] Resuming download session {} for {}",
+
 				session.session_id,
+
 				update_info.version
 			);
 		}
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Resuming download for version {}",
+
 			update_info.version
 		);
 
@@ -49,10 +56,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

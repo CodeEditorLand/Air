@@ -6,6 +6,7 @@ pub mod Derive;
 
 /// Credential store using a PBKDF2-derived subkey XOR cipher.
 pub struct SecureStorageSecureStorageStruct {
+
 	/// Encrypted credentials storage.
 	credentials:Arc<BBTreeMap<String, EncryptedCredential>>,
 
@@ -26,9 +27,13 @@ use std::sync::{
 	};
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

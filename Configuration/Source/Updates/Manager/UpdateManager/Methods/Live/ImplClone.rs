@@ -1,4 +1,5 @@
 ﻿impl Clone for ManagerUpdateManager {
+
 	fn clone(&self) -> Self {
 		Self {
 			AppState:self.AppState.clone(),
@@ -31,10 +32,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

@@ -1,20 +1,16 @@
 # [Air][Air] 🪁: Background Daemon
 
 [`Air`][Air] 🪁 is the persistent `Rust` daemon that runs alongside
-[`Mountain`][Mountain] ⛰️ and owns the background work of the
+[`Mountain`][Mountain] ⛰️ and owns the background work of the
 [**Land**][Land] 🏞️ Code Editor: update checks and installation, resumable
 downloads, authentication and credential handling, workspace indexing, health
 monitoring, configuration hot reload and a [`Vine`][Vine] 🌿 `gRPC` service. The
 crate is declared in `Cargo.toml` with a library target named `LibraryAir`
-rooted at
-[`Configuration/Source/Library.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Library.rs)
-and a single binary target named [`Air`][Air] 🪁 rooted at
-[`Configuration/Source/Binary.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Source/Binary.rs).
-The wire contract lives at
-[`Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto),
-and
-[`Configuration/Build.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Configuration/Build.rs)
-compiles it into Cargo's OUT_DIR as air.rs.
+rooted at [`Configuration/Source/Library.rs`][AirLibrary] and a single binary
+target named [`Air`][Air] 🪁 rooted at
+[`Configuration/Source/Binary.rs`][AirBinary]. The wire contract lives at
+[`Proto/Air.proto`][AirProto], and [`Configuration/Build.rs`][AirBuild] compiles
+it into Cargo's OUT_DIR as air.rs.
 
 ---
 
@@ -27,8 +23,8 @@ compiles it into Cargo's OUT_DIR as air.rs.
 5. [Data Flow](#data-flow)
 6. [Startup Sequence](#startup-sequence)
 7. [Configuration](#configuration)
-8. [Related Documentation](#related-documentation)
-9. [Shim Compatibility](#shim-compatibility)
+8. [Shim Compatibility](#shim-compatibility)
+9. [Related Documentation](#related-documentation)
 
 ---
 
@@ -50,7 +46,7 @@ single-purpose files rather than one large module.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                                              |
 | Binary target    | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                                            |
-| Default features | none; optional `appimage`, `deb`, `rpm` and `MistDNS`                                                                                                                  |
+| Default features | none; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                                                                                               |
 | Client role      | [Air][Air] 🪁 ships its own `gRPC` client (`Configuration/Source/Client/`) for CLI commands, scripts and tests; it does not call [`Mountain`][Mountain] ⛰️ over `gRPC` |
 | Server role      | [Air][Air] 🪁 hosts `AirService` (17 RPCs) on the configured bind address, default `[::1]:50053`                                                                       |
 | Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                                                |
@@ -60,7 +56,7 @@ single-purpose files rather than one large module.
 ## Architecture 🏗️
 
 [`Air`][Air] 🪁 is structured around a central [`Vine`][Vine] 🌿 `gRPC` server
-that receives task delegation from [`Mountain`][Mountain] ⛰️. Internal modules
+that receives task delegation from [`Mountain`][Mountain] ⛰️. Internal modules
 handle distinct responsibilities: updates, downloads, authentication, indexing,
 health, configuration, plugins, resilience, security and observability.
 
@@ -190,7 +186,7 @@ The assembly requires `clock` and `socket` and provides `daemon`.
 `Report` scans the [Air][Air] 🪁 tree with the silent-null scan enabled, and
 `Check` refuses as `air_boundary refused: <detail>`. The gate scans text rather
 than a `Rust` AST; [Air][Air] 🪁 has no generated tree, so the gate does not
-read [`Water`][Water] 💧 ledgers.
+read Water ledgers. Water is a retired research archive, not a current Element.
 
 `Test/Boundary.rs` runs `Common::Boundary_Tests!(Air)` and adds two focused
 tests: `Test/Boundary/UpdateSignatureFailsClosed.rs` and
@@ -256,7 +252,7 @@ second-level units a reader meets when opening the tree.
 | `Configuration/Source/Updates/Manager/UpdateManager/Methods/`                                                                                                                                       | `Configuration/Source/Updates/Manager` | `New`, `Verify`, `Verify2`, `Resume`, `Live` and `Calculate` method groups                                                                                                   |
 | `Configuration/Source/Updates/Lifecycle/`                                                                                                                                                           | `Updates`                              | `DownloadSession`, `InstallationStatus`, `RollbackHistory`, `RollbackState`                                                                                                  |
 | `Configuration/Source/Updates/Contract/`                                                                                                                                                            | `Updates`                              | `UpdateInfo`, `UpdateChannel`, `UpdateStatus`, `UpdateTelemetry`, `PackageFormat`, platform metadata and version comparison                                                  |
-| `Configuration/Source/Updates/Checksum/`                                                                                                                                                            | `Updates`                              | `ChecksumUtil` for SHA-256, SHA-512, CRC32 and legacy upstream-feed MD5 compatibility helpers and verification outcomes                                                                                         |
+| `Configuration/Source/Updates/Checksum/`                                                                                                                                                            | `Updates`                              | `ChecksumUtil` for SHA-256, SHA-512, CRC32 and legacy upstream-feed MD5 compatibility helpers and verification outcomes                                                      |
 | `Configuration/Source/Downloader/DownloadManager/Methods/`                                                                                                                                          | `Downloader`                           | `New`, `Get`, `Set`, `Queue`, `Validate` and `Calculate` method groups                                                                                                       |
 | `Configuration/Source/Downloader/Type/`                                                                                                                                                             | `Downloader`                           | `DownloadConfig`, `DownloadStatus`, `DownloadResult`, `DownloadState`, `DownloadPriority`, `QueuedDownload`, `DownloadStatistics`, `ProgressCallback`                        |
 | `Configuration/Source/Downloader/RateLimit/`                                                                                                                                                        | `Downloader`                           | Token bucket construction, refill and consumption                                                                                                                            |
@@ -375,13 +371,13 @@ The update manager owns the update lifecycle.
 methods live under
 `Configuration/Source/Updates/Manager/UpdateManager/Methods/`.
 
-| Phase    | Operation                                     | Description                                                                                                                                                                                                                                                                                                                         |
-| -------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Check    | `CheckForUpdates`                             | Fetches the configured update server's check endpoint with version, platform, architecture and channel, retries with backoff and a circuit breaker, ignores same or older versions and versions below `min_compatible_version`, updates `UpdateStatus`, records telemetry and auto-downloads when `Updates.AutoDownload` is enabled |
-| Download | `DownloadUpdate`                              | Validates disk space for twice the package size, reuses a matching `DownloadSession`, resumes a partial temp file with a `Range` header, streams chunks, verifies the primary checksum, every additional checksum and the optional signature, then renames the temp file into place                                                 |
+| Phase    | Operation                                     | Description                                                                                                                                                                                                                                                                                                                                                                  |
+| -------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check    | `CheckForUpdates`                             | Fetches the configured update server's check endpoint with version, platform, architecture and channel, retries with backoff and a circuit breaker, ignores same or older versions and versions below `min_compatible_version`, updates `UpdateStatus`, records telemetry and auto-downloads when `Updates.AutoDownload` is enabled                                          |
+| Download | `DownloadUpdate`                              | Validates disk space for twice the package size, reuses a matching `DownloadSession`, resumes a partial temp file with a `Range` header, streams chunks, verifies the primary checksum, every additional checksum and the optional signature, then renames the temp file into place                                                                                          |
 | Verify   | `VerifyUpdate`, `VerifyChecksumWithAlgorithm` | A missing or zero-length file returns `Ok(false)`; otherwise checks the manifest checksum(s), size, optional Ed25519 signature and the platform code signature through `Common::Domain::PlatformSignature` (Windows Authenticode, macOS Gatekeeper/pkgutil, Linux detached `.asc`/`.sig`; fail closed). A signed package fails closed when `LAND_UPDATE_PUBLIC_KEY` is unset |
-| Apply    | `ApplyUpdate`                                 | Re-verifies checksum(s), signature and the platform code signature, creates a backup of the executable, config and data directories, dispatches on `PackageFormat`, and rolls back to the backup when the install step returns `Err`                                                                                                                             |
-| Rollback | `RollbackToBackup`, `RollbackToVersion`       | Verifies the backup checksum and restores the executable, config and data directories; `RollbackHistory` keeps `max_versions = 5`                                                                                                                                                                                                   |
+| Apply    | `ApplyUpdate`                                 | Re-verifies checksum(s), signature and the platform code signature, creates a backup of the executable, config and data directories, dispatches on `PackageFormat`, and rolls back to the backup when the install step returns `Err`                                                                                                                                         |
+| Rollback | `RollbackToBackup`, `RollbackToVersion`       | Verifies the backup checksum and restores the executable, config and data directories; `RollbackHistory` keeps `max_versions = 5`                                                                                                                                                                                                                                            |
 
 Representative files:
 
@@ -455,19 +451,19 @@ Representative files:
 
 - `Configuration/Source/Downloader/DownloadManager/Methods/New/DownloadFileWithConfig.rs` -
   URL and destination validation, disk-space check, retry, checksum verification
-  and final status.
-- `Configuration/Source/Downloader/DownloadManager/Methods/Validate/DownloadWithRetry.rs` -
-  retry and circuit breaking.
-- `Configuration/Source/Downloader/DownloadManager/Methods/Validate/PerformDownload.rs` -
-  transfer loop.
-- `Configuration/Source/Downloader/DownloadManager/Methods/Queue/QueueDownload.rs`,
-  `ProcessQueue.rs`, `BackgroundTaskLoop.rs` - queue and background loop.
-- `Configuration/Source/Downloader/DownloadManager/Methods/Set/DownloadFileWithChunks.rs`,
-  `ReassembleChunks.rs` - chunked transfers.
-- `Configuration/Source/Downloader/DownloadManager/Methods/Set/SetBandwidthLimit.rs`,
-  `SetMaxConcurrentDownloads.rs` - runtime limits.
-- `Configuration/Source/Downloader/RateLimit.rs` - token bucket.
-- `Configuration/Source/Downloader/Type/DownloadConfig.rs`, `DownloadStatus.rs`,
+  and final status. -
+  `Configuration/Source/Downloader/DownloadManager/Methods/Validate/DownloadWithRetry.rs` -
+  retry and circuit breaking. -
+  `Configuration/Source/Downloader/DownloadManager/Methods/Validate/PerformDownload.rs` -
+  transfer loop. -
+  `Configuration/Source/Downloader/DownloadManager/Methods/Queue/QueueDownload.rs`,
+  `ProcessQueue.rs`, `BackgroundTaskLoop.rs` - queue and background loop. -
+  `Configuration/Source/Downloader/DownloadManager/Methods/Set/DownloadFileWithChunks.rs`,
+  `ReassembleChunks.rs` - chunked transfers. -
+  `Configuration/Source/Downloader/DownloadManager/Methods/Set/SetBandwidthLimit.rs`,
+  `SetMaxConcurrentDownloads.rs` - runtime limits. -
+  `Configuration/Source/Downloader/RateLimit.rs` - token bucket. -
+  `Configuration/Source/Downloader/Type/DownloadConfig.rs`, `DownloadStatus.rs`,
   `DownloadResult.rs` - request, status and result types.
 
 > [!WARNING]
@@ -529,16 +525,15 @@ and its methods live under
   creates the credentials store, generates an Ed25519 signing key pair and a
   32-byte AES-256-GCM encryption key in memory, creates the session map and
   marks the `authentication` service running.
+
 - `AuthenticateUser` refuses empty input, validates the stored credential by
   decrypting its `EncryptedPassword` with AES-256-GCM and comparing the
   plaintext, generates a URL-safe base64 token signed with the Ed25519 key,
   inserts an expiring session into `Sessions`, updates `LastUsed` and returns
-  the token.
-- `StartBackgroundTasks` spawns a 300-second loop that removes expired or
-  invalid sessions and saves the credentials store.
-- `SyncCredentialsPath` re-reads the live `Authentication.CredentialsPath` and
-  reloads the credentials store when the path changed; `AuthenticateUser` and
-  the periodic save call it before reading credentials.
+  the token. - `StartBackgroundTasks` spawns a 300-second loop that removes
+  expired or invalid sessions and saves the credentials
+  store.CredentialsPath`and reloads the credentials store when the path changed;`AuthenticateUser`
+  and the periodic save call it before reading credentials.
 
 The stored record shape is `AuthSession::Credentials::AuthSessionCredentials` in
 `Configuration/Source/Authentication/AuthSession.rs`: `UserID`, `Provider`,
@@ -576,7 +571,7 @@ reads or mutates it, and health reporting reads it back out.
 `ApplicationState::New` seeds zeroed metrics and resources, empty maps and the
 six service names in `Starting` state. `RegisterConnection` refuses empty IDs,
 protocol version 0, duplicate connection IDs and more than 10
-[Mountain][Mountain] ⛰️ connections per client. `UpdateConfiguration` validates
+[Mountain][Mountain] ⛰️ connections per client. `UpdateConfiguration` validates
 the patched configuration through `ConfigurationManager::ImportFromJSON`,
 persists it through `ConfigurationManager::SaveConfiguration` and swaps the live
 configuration; `ReplaceConfiguration` validates a hot-reloaded configuration and
@@ -588,16 +583,16 @@ disk and network figures unchanged.
 Representative files:
 
 - `Configuration/Source/ApplicationState/ApplicationState/New/New/New.rs` -
-  construction.
-- `Configuration/Source/ApplicationState/ApplicationState/New/New/RegisterConnection.rs` -
-  connection admission and limits.
-- `Configuration/Source/ApplicationState/ApplicationState/Register/Register/RegisterBackgroundTask.rs` -
-  background task tracking.
-- `Configuration/Source/ApplicationState/ApplicationState/Update/Update/UpdateConfiguration.rs`,
-  `ReplaceConfiguration.rs` - configuration updates.
-- `Configuration/Source/ApplicationState/ApplicationState/Get/Set/RequestRestart.rs`,
-  `WaitForRestartRequest.rs` - restart handoff.
-- `Configuration/Source/ApplicationState/ApplicationState/New/Get/CleanupStaleConnections.rs` -
+  construction. -
+  `Configuration/Source/ApplicationState/ApplicationState/New/New/RegisterConnection.rs` -
+  connection admission and limits. -
+  `Configuration/Source/ApplicationState/ApplicationState/Register/Register/RegisterBackgroundTask.rs` -
+  background task tracking. -
+  `Configuration/Source/ApplicationState/ApplicationState/Update/Update/UpdateConfiguration.rs`,
+  `ReplaceConfiguration.rs` - configuration updates. -
+  `Configuration/Source/ApplicationState/ApplicationState/Get/Set/RequestRestart.rs`,
+  `WaitForRestartRequest.rs` - restart handoff. -
+  `Configuration/Source/ApplicationState/ApplicationState/New/Get/CleanupStaleConnections.rs` -
   stale connection cleanup.
 
 > [!NOTE]
@@ -625,12 +620,14 @@ The `Plugin` trait extends `PluginHooks` and adds metadata, sandbox
 configuration, permissions, message handling, state and capability checks. Its
 defaults are closed: `permissions` returns an empty vector, `HasCapability` and
 `HasPermission` return `false`, and `Message` returns an error naming the sender
-unless a plugin overrides it. Native executable entries (a Windows .exe or a
-Unix file with an execute bit) run as child processes with `AIR_PLUGIN_ID` and
-`AIR_PLUGIN_MANIFEST` in the environment and captured stdout/stderr tails.
-JavaScript/TypeScript entries, `.wasm` modules, batch files and other
-non-executable entries are manifest-only, and their lifecycle hooks refuse
-explicitly because [Air][Air] 🪁 has no script or WASM plugin runtime.
+unless a plugin overrides it.
+
+Native executable entries (a Windows .exe or a Unix file with an execute bit)
+run as child processes with `AIR_PLUGIN_ID` and `AIR_PLUGIN_MANIFEST` in the
+environment and captured stdout/stderr tails. JavaScript/TypeScript entries,
+`.wasm` modules, batch files and other non-executable entries are manifest-only,
+and their lifecycle hooks refuse explicitly because [Air][Air] 🪁 has no script
+or WASM plugin runtime.
 
 > [!WARNING]
 >
@@ -651,8 +648,8 @@ not one.
   the shared channel behind `Arc<Mutex<AirServiceClient<Channel>>>`, and exposes
   `DefaultAirServerAddress::Const`, the constant `"[::1]:50053"`. Clones share
   one channel. A malformed address is `AirError::Validation`; a failed
-  connection is `AirError::Network`. There is no reconnect or retry.
-- **`AirServiceProvider`** - the high-level facade. It wraps `Arc<AirClient>`,
+  connection is `AirError::Network`. There is no reconnect or retry. -
+  **`AirServiceProvider`** - the high-level facade. It wraps `Arc<AirClient>`,
   generates a request id per call through `Utility::GenerateRequestID`, and
   forwards to the client. `CheckForUpdates` returns `Ok(Some(info))` when an
   update is offered and `Ok(None)` when the daemon reports no update.
@@ -681,14 +678,14 @@ into running services. The sequence is:
 
 | Step       | Unit                                                                                                                                          | Entry point                                                                                                                                                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Telemetry  | `Common::Telemetry`                                                                                                                           | `Common::Telemetry::Initialize::Fn(Tier::Air)`                                                                                                                                                                                       |
-| Arguments  | `Configuration/Source/CLI/`                                                                                                                   | `Root::CLIRootRow::parse`, `Run::Fn`; CLI commands initialize environment-only logging, run and exit                                                                                                                                     |
+| Telemetry  | `Common::Telemetry`                                                                                                                           | `Common::Telemetry::Initialize::Fn(TelemetryTier::Air)`                                                                                                                                                                              |
+| Arguments  | `Configuration/Source/CLI/`                                                                                                                   | `Root::CLIRootRow::parse`, `Run::Fn`; CLI commands initialize environment-only logging, run and exit                                                                                                                                 |
 | Validate   | `Configuration/Source/Binary/Support/Daemon/`                                                                                                 | `ValidateEnvironment`, `ValidateConfiguration`                                                                                                                                                                                       |
 | Observe    | `Configuration/Source/Metrics/`, `Configuration/Source/Tracing/`                                                                              | `GetMetrics::Initialize::Fn`, `TraceGenerator::Initialize::Fn(None)`                                                                                                                                                                 |
 | Configure  | `Configuration/Source/Configuration/`                                                                                                         | `ConfigurationManager::New::Fn`, `LoadConfiguration` under a 10-second timeout, schema and value validation                                                                                                                          |
 | Logging    | `Configuration/Source/Binary/Support/Logging/`                                                                                                | `InitializeLoggingWithConfig`, `ResolveLoggingSettings`; `SetConsoleEnabled`                                                                                                                                                         |
 | Lock       | `Configuration/Source/Daemon/`                                                                                                                | `DaemonManager::New`, `AcquireLock` under a 5-second timeout                                                                                                                                                                         |
-| State      | `Configuration/Source/ApplicationState/`                                                                                                      | `ApplicationState::ApplicationStateApplicationState::New` under a 10-second timeout, `SetConfigurationPath`, `AttachApplicationState`                                                                                                                          |
+| State      | `Configuration/Source/ApplicationState/`                                                                                                      | `ApplicationState::ApplicationStateApplicationState::New` under a 10-second timeout, `SetConfigurationPath`, `AttachApplicationState`                                                                                                |
 | Hot reload | `Configuration/Source/Configuration/HotReload/`                                                                                               | `ConfigHotReload::New`, `EnableFileWatching`, `SubscribeChanges`, `ReplaceConfiguration`                                                                                                                                             |
 | Services   | `Configuration/Source/Authentication/`, `Configuration/Source/Updates/`, `Configuration/Source/Downloader/`, `Configuration/Source/Indexing/` | `AuthenticationService::New`, `UpdateManager::new`, `DownloadManager::new`, `FileIndexer::New` under 10-second timeouts                                                                                                              |
 | Health     | `Configuration/Source/HealthCheck/`                                                                                                           | Register `authentication`, `updates`, `downloader` and `indexing` as `Functional`, `grpc` as `Responsive`, `connections` as `Alive`                                                                                                  |
@@ -773,7 +770,7 @@ the five service names every 30 seconds.
 `Configuration/Source/DevLog.rs` is separate from
 `Configuration/Source/Logging/`. It is tag-filtered developer tracing gated by
 the `Trace` environment variable, and the same tags work across
-[`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Wind`][Wind] 🍃 and
+[`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Wind`][Wind] 🍃 and
 [`Sky`][Sky] 🌌. With `Trace` unset the daemon is silent.
 
 | Value         | Effect                                                     |
@@ -817,13 +814,12 @@ error text before it enters a retry event or log.
 computes and verifies SHA-256 digests and compares equal-length values in
 constant time (legacy MD5 was retired there and exists only as an optional
 upstream update-feed additional checksum); `RateLimiter.rs` and `TokenBucket.rs`
-enforce per-IP and
-per-client token buckets with a 300-second cleanup interval; `SecureBytes.rs`
-zeroizes its buffer on drop and compares in constant time; `SecureStorage.rs`
-provides a credential store with PBKDF2-HMAC-SHA256 derived subkeys and
-master-key rotation; and `SecurityAuditor.rs` records each event as a typed
-`SecurityEvent` with `SecuritySeverity` (`Informational`, `Warning`, `Error`,
-`Critical`) and `SecurityEventType` (`AuthSuccess`, `AuthFailure`,
+enforce per-IP and per-client token buckets with a 300-second cleanup interval;
+`SecureBytes.rs` zeroizes its buffer on drop and compares in constant time;
+`SecureStorage.rs` provides a credential store with PBKDF2-HMAC-SHA256 derived
+subkeys and master-key rotation; and `SecurityAuditor.rs` records each event as
+a typed `SecurityEvent` with `SecuritySeverity` (`Informational`, `Warning`,
+`Error`, `Critical`) and `SecurityEventType` (`AuthSuccess`, `AuthFailure`,
 `RateLimitViolation`, `KeyRotation`, `ConfigChange`, `AccessDenied`,
 `KeyGenerated`, `DecryptionFailure`, `IntegrityCheckFailed`, `PolicyViolation`).
 Audit history is in memory only, bounded by the auditor's retention cap, and
@@ -1135,13 +1131,14 @@ configuration, hashes it and starts the reload request processor. `Reload`
 re-reads the file, applies the same `AIR_*` environment overrides and schema
 validation as startup, runs validators in descending priority, returns early
 when the hash is unchanged, and otherwise swaps the active configuration,
-records the diff and broadcasts a `ConfigChangeEvent`. It retries up to
-`max_retries` with exponential backoff and rolls back when auto-rollback is on.
-`EnableFileWatching` watches the configuration directory; each `Manual`,
-`Signal`, `FileChange` and `Periodic` request is debounced (the delay is fixed
-at 500 ms) before `Reload`. History is capped at 1000 records. `SetValue`
-refuses a path whose environment variable is set, writes the file and calls
-`Reload`.
+records the diff and broadcasts a `ConfigChangeEvent`.
+
+It retries up to `max_retries` with exponential backoff and rolls back when
+auto-rollback is on. `EnableFileWatching` watches the configuration directory;
+each `Manual`, `Signal`, `FileChange` and `Periodic` request is debounced (the
+delay is fixed at 500 ms) before `Reload`. History is capped at 1000 records.
+`SetValue` refuses a path whose environment variable is set, writes the file and
+calls `Reload`.
 
 `RunDaemon` subscribes to change events and applies successful reloads through
 `ApplicationState::ReplaceConfiguration`. The downloader re-reads the live
@@ -1157,29 +1154,6 @@ in place through their background task or index recovery.
 
 ---
 
-## Related Documentation 📚
-
-- [Air Deep Dive](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/DeepDive.md) -
-  internals, invariants and subsystem details
-- [Air README](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/README.md) -
-  documentation index, shape, source map and boundaries
-- [Cache](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) 📦 -
-  process-wide mmap and canonical-path caches
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  shared traits, boundary and telemetry
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  main backend application; spawns and connects to [Air][Air] 🪁
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  `gRPC` protocol layer, route policy, session token and TLS
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
-  optional local DNS resolver for the HTTP client
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  `gRPC` protocol specification
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline
-
----
-
 ## Shim Compatibility 🛡️
 
 | 🟠 Low-Level Shim                              | 🔵 Coverage Shim                   |
@@ -1191,39 +1165,111 @@ in place through their background task or index recovery.
 > This Element supports the Land deep-shim interception system. The shim
 > intercepts VS Code engine events at both the JavaScript prototype level (🟠
 > orange) and the application service level (🔵 blue). Gated behind `TierShim`
-> env var (default: `None` - zero overhead). See the
-> [Shim documentation](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Shim.md).
+> env var (default: `None` - zero overhead). See the [Shim
+> documentation][LandShim].
 
 **Shim Modules:** No shim-specific modules - events routed through
-[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
+[`Wind`][Wind] 🍃/[`Mountain`][Mountain] ⛰️/[`Cocoon`][Cocoon] 🦋.
+
+---
+
+## Related Documentation 📚
+
+- [Air Deep Dive][AirDeep] - implementation paths, lifecycle, invariants and
+  maintenance notes
+- [Air README][AirReadme] - documentation index, shape, source map and
+  boundaries
+- [Cache Architecture][CacheArch] 📦 - process-wide mmap and canonical-path
+  caches
+- [Common Architecture][CommonArch] 🧑🏻‍🏭 - shared contracts, boundary and
+  telemetry
+- [Echo Architecture][EchoArch] 📣 - work-stealing task scheduler
+- [Mountain Architecture][MountainArch] ⛰️ - main backend application; spawns
+  and connects to [Air][Air] 🪁
+- [Vine Architecture][VineArch] 🌿 - gRPC protocol layer, route policy, session
+  token and TLS
+- [Mist Architecture][MistArch] 🌫️ - optional local DNS resolver for the HTTP
+  client
+- [InterComponentProtocol][LandProto] - gRPC protocol specification
+- [BuildPipeline][LandBuild] - build pipeline
+- [Land Architecture][LandArch] - system architecture
 
 ---
 
 **Project Maintainers:** Source Open
-([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/Air) |
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) | [GitHub
+Repository][Air] |
 [Report an Issue](https://github.com/CodeEditorLand/Air/issues)
 
 ---
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirArch]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[AirDeep]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/DeepDive.md
+[AirReadme]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[CacheArch]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/Architecture.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[EchoArch]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[LandArch]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Architecture.md
+[LandBuild]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[LandProto]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[LandShim]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Shim.md
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[MistArch]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[VineArch]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md
+[AirLibrary]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Configuration/Source/Library.rs
+[AirBinary]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Configuration/Source/Binary.rs
+[AirProto]: https://github.com/CodeEditorLand/Air/blob/Current/Proto/Air.proto
+[AirBuild]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Configuration/Build.rs

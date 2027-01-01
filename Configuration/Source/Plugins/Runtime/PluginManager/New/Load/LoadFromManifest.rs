@@ -1,16 +1,20 @@
 impl RuntimePluginManager {
+
 	/// Read the plugin manifest at `path` and return its plugin id; refuses an
 	/// unreadable file, an invalid manifest or an empty id.
 	pub async fn LoadFromManifest(&self, path:&str) -> Result<String> {
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Loading plugin from manifest: {}",
+
 			path
 		);
 
 		let Text = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read plugin manifest {}: {}",
+
 				path, e
 			))
 		})?;
@@ -19,6 +23,7 @@ impl RuntimePluginManager {
 			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
 				AirError::Serialization(format!(
 					"Invalid plugin manifest {}: {}",
+
 					path, e
 				))
 			})?;
@@ -28,6 +33,7 @@ impl RuntimePluginManager {
 		if plugin_id.is_empty() {
 			return Err(AirError::Plugin(format!(
 				"Plugin manifest {} has an empty id",
+
 				path
 			)));
 		}
@@ -39,7 +45,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

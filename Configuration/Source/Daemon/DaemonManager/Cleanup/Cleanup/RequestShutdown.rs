@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Set the shutdown-requested flag so `AcquireLock` refuses.
 	///
 	/// # Errors

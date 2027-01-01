@@ -14,6 +14,7 @@
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResponseTypesServiceStatusRow {
+
 	/// Service name.
 	pub name:String,
 

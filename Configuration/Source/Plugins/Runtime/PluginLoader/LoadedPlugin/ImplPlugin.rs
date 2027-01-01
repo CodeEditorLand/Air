@@ -1,5 +1,6 @@
 #[async_trait]
 impl Plugin for PluginLoaderLoadedPlugin {
+
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	/// Return the effective sandbox configuration; `None` means the default

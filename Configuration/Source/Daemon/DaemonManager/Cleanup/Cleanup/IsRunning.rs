@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Read the `IsRunning` flag.
 	pub async fn IsRunning(&self) -> bool {
 		self.IsRunning.load(Ordering::Acquire)

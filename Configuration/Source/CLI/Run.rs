@@ -36,6 +36,7 @@ pub mod DebugCommand;
 ///
 /// Returns a message when a `Config` operation is missing a required flag.
 pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
+
 	match Verb {
 		None => Ok(Outcome::RunOutcomeEnum::Daemon { Config:None, Bind:None }),
 

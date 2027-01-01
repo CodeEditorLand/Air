@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Validate `message`, require the sender and a `Running` target to be
 	/// registered, consult `CheckInterPluginPermission`, and await the
 	/// target's `Message` under `OperationTimeout`. A delivered message is
@@ -22,13 +23,16 @@ impl RuntimePluginManager {
 			.read(&message.to, |_, registry| {
 				(
 					registry.state,
+
 					registry.plugin.clone(),
+
 					registry.plugin.metadata().clone(),
 				)
 			})
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Target plugin not found: {}",
+
 					message.to
 				))
 			})?;
@@ -36,6 +40,7 @@ impl RuntimePluginManager {
 		if TargetState != PluginState::Running {
 			return Err(AirError::Plugin(format!(
 				"Target plugin not running: {} (state: {:?})",
+
 				message.to, TargetState
 			)));
 		}
@@ -49,17 +54,21 @@ impl RuntimePluginManager {
 			.ok_or_else(|| {
 				AirError::Plugin(format!(
 					"Sender plugin not found: {}",
+
 					message.from
 				))
 			})?;
 
 		if !self.CheckInterPluginPermission(
 			&SenderMetadata,
+
 			&TargetMetadata,
+
 			&message,
 		) {
 			return Err(AirError::Plugin(format!(
 				"Permission denied: {} cannot send to {}",
+
 				message.from, message.to
 			)));
 		}
@@ -67,6 +76,7 @@ impl RuntimePluginManager {
 		// Send message with timeout
 		let SendResult = tokio::time::timeout(
 			self.OperationTimeout,
+
 			plugin.Message(&message.from, &message),
 		)
 		.await;
@@ -74,6 +84,7 @@ impl RuntimePluginManager {
 		let Reply = SendResult.map_err(|_| {
 			AirError::Plugin(format!(
 				"Message send timeout: {} -> {}",
+
 				message.from, message.to
 			))
 		})??;
@@ -96,7 +107,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

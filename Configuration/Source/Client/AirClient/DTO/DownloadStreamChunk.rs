@@ -13,6 +13,7 @@
 /// One chunk from a streaming download.
 #[derive(Debug, Clone)]
 pub struct DTODownloadStreamChunk {
+
 	/// Payload bytes of this chunk.
 	pub data:Vec<u8>,
 

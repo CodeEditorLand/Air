@@ -7,12 +7,15 @@
 /// `AirError::Serialization` when parsing or checksum verification fails, or
 /// `AirError::Validation` when a loaded row fails validation.
 pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
+
 	let index_file = index_directory.join("file_index.json");
 
 	A!(Guard(
 		index_file.exists(),
+
 		AirError::FileSystem(format!(
 			"Index file does not exist: {}",
+
 			index_file.display()
 		))
 	));
@@ -40,6 +43,7 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 	if index.Body.index_checksum != expected_checksum {
 		return Err(AirError::Serialization(format!(
 			"Index checksum mismatch: expected {}, got {}",
+
 			expected_checksum, index.Body.index_checksum
 		)));
 	}

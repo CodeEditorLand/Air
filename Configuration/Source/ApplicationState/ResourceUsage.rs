@@ -20,6 +20,7 @@
 /// A resource-usage sample for the daemon process.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStateResourceUsage {
+
 	/// Memory usage in megabytes.
 	pub MemoryUsageMb:f64,
 

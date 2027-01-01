@@ -6,6 +6,7 @@ use crate::{
 
 /// Escape `Value` for an SBPL string literal; refuses control characters.
 fn Escape(Value:&str) -> Result<String> {
+
 	if Value.chars().any(char::is_control) {
 		return Err(AirError::Plugin(
 			"Sandbox profile path contains a control character".to_string(),
@@ -35,6 +36,7 @@ pub fn Fn(
 
 	config:&PluginSandboxConfig,
 ) -> Result<Option<String>> {
+
 	if !config.enabled {
 		return Ok(None);
 	}
@@ -46,11 +48,17 @@ pub fn Fn(
 
 	let mut Lines:Vec<String> = vec![
 		"(version 1)".to_string(),
+
 		"(deny default)".to_string(),
+
 		"(allow process-fork)".to_string(),
+
 		format!("(allow process-exec (literal \"{}\"))", Main),
+
 		"(allow signal (target self))".to_string(),
+
 		"(allow sysctl-read)".to_string(),
+
 		"(allow mach-lookup)".to_string(),
 	];
 
@@ -61,11 +69,17 @@ pub fn Fn(
 	} else {
 		let mut ReadFilters:Vec<String> = vec![
 			format!("(literal \"{}\")", Main),
+
 			"(subpath \"/usr/lib\")".to_string(),
+
 			"(subpath \"/usr/share\")".to_string(),
+
 			"(subpath \"/System/Library\")".to_string(),
+
 			"(subpath \"/Library/Apple\")".to_string(),
+
 			"(literal \"/dev/null\")".to_string(),
+
 			"(literal \"/dev/urandom\")".to_string(),
 		];
 

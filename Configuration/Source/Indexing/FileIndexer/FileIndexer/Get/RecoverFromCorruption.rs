@@ -1,4 +1,5 @@
 impl FileIndexerFileIndexer {
+
 	/// Back up the index file, replace the in-memory index with an empty one
 	/// and clear the corruption flag.
 	///
@@ -8,6 +9,7 @@ impl FileIndexerFileIndexer {
 	pub async fn RecoverFromCorruption(&self) -> Result<()> {
 		dev_log!(
 			"indexing",
+
 			"[FileIndexer] Recovering from corrupted index..."
 		);
 

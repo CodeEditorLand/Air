@@ -7,6 +7,7 @@ pub(in crate::Updates) fn Fn<'a, I>(
 ) -> Option<&'a DownloadSession>
 where
 	I: IntoIterator<Item = &'a DownloadSession>, {
+
 	sessions.into_iter().find(|session| {
 		!session.complete
 			&& !session.cancelled
@@ -21,10 +22,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

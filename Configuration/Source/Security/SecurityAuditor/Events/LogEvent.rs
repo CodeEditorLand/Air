@@ -1,4 +1,5 @@
 impl SecuritySecurityAuditor {
+
 	/// Append `event`, drop the oldest when over `retention`, and log it via
 	/// `dev_log!`.
 	pub async fn LogEvent(&self, event:SecurityEvent) {
@@ -14,9 +15,13 @@ impl SecuritySecurityAuditor {
 		// Log to system logger
 		dev_log!(
 			"security",
+
 			"{:?}: {} - {}",
+
 			event.EventType,
+
 			event.Details,
+
 			event.SourceIP.as_deref().unwrap_or("N/A")
 		);
 	}

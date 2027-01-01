@@ -1,4 +1,5 @@
 impl RateLimiterRateLimiterStruct {
+
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
 	pub fn New(config:RateLimitConfig) -> Self {

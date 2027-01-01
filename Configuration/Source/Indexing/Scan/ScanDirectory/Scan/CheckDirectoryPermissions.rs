@@ -6,6 +6,7 @@
 /// Returns `AirError::FileSystem` when `read_dir` fails, or the blocking
 /// task's join error.
 pub async fn Fn(path:&Path) -> Result<()> {
+
 	Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, {
 		let path = path.to_path_buf();
 
@@ -13,7 +14,9 @@ pub async fn Fn(path:&Path) -> Result<()> {
 			std::fs::read_dir(&path).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Cannot read directory {}: {}",
+
 					path.display(),
+
 					e
 				))
 			})?;
@@ -34,6 +37,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

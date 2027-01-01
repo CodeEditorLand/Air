@@ -1,4 +1,5 @@
 impl Clone for RateLimiterRateLimiterStruct {
+
 	/// Clone shares the bucket maps and config with the original.
 	fn clone(&self) -> Self {
 		Self {

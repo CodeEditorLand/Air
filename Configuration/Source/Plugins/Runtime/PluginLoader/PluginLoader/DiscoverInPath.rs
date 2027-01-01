@@ -1,4 +1,5 @@
 impl PluginLoaderPluginLoader {
+
 	/// Scan `path` for plugin directories carrying a `plugin.json` manifest.
 	///
 	/// A missing directory yields an empty list; an unreadable or invalid
@@ -11,7 +12,9 @@ impl PluginLoaderPluginLoader {
 	) -> Result<Vec<PluginDiscoveryResult>> {
 		dev_log!(
 			"extensions",
+
 			"[PluginLoader] Discovering plugins in: {}",
+
 			path
 		);
 
@@ -24,7 +27,9 @@ impl PluginLoaderPluginLoader {
 			PathBuf::from(path)
 		} else if path == "~"
 			|| path.starts_with("~/")
+
 			|| path.starts_with("~\\")
+
 		{
 			crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 				path,
@@ -43,7 +48,9 @@ impl PluginLoaderPluginLoader {
 			tokio::fs::read_dir(&Expanded).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read plugin directory {}: {}",
+
 					Expanded.display(),
+
 					e
 				))
 			})?;
@@ -51,7 +58,9 @@ impl PluginLoaderPluginLoader {
 		while let Some(Entry) = Entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read plugin directory entry in {}: {}",
+
 				Expanded.display(),
+
 				e
 			))
 		})? {
@@ -74,8 +83,11 @@ impl PluginLoaderPluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginLoader] invalid manifest {}: {}",
+
 						ManifestPath.display(),
+
 						e
 					);
 

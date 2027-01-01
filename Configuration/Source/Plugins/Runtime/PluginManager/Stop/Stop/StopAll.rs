@@ -1,4 +1,5 @@
 impl RuntimePluginManager {
+
 	/// Stop every registered plugin in reverse map scan order; per-plugin
 	/// failures are logged and `Ok(())` is always returned.
 	pub async fn StopAll(&self) -> Result<()> {
@@ -12,7 +13,9 @@ impl RuntimePluginManager {
 
 		dev_log!(
 			"extensions",
+
 			"[PluginManager] Stopping {} plugins",
+
 			PluginIDs.len()
 		);
 
@@ -22,8 +25,11 @@ impl RuntimePluginManager {
 				Err(e) => {
 					dev_log!(
 						"extensions",
+
 						"warn: [PluginManager] Failed to stop plugin {}: {}",
+
 						plugin_id,
+
 						e
 					);
 				},
@@ -39,7 +45,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::RwLock;
 
 use crate::{

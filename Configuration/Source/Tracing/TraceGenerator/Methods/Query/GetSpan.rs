@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Get a span by ID.
 	///
 	/// # Errors

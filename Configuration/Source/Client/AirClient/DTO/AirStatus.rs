@@ -13,6 +13,7 @@
 /// Plain snapshot of the Air daemon.
 #[derive(Debug, Clone)]
 pub struct DTOAirStatus {
+
 	/// Daemon version string.
 	pub version:String,
 

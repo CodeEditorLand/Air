@@ -84,6 +84,7 @@ pub mod Statistics {
 /// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
 pub struct IndexingIndexResult {
+
 	/// Number of files successfully indexed.
 	pub files_indexed:u32,
 
@@ -102,6 +103,7 @@ pub struct IndexingIndexResult {
 
 /// Validates one indexing run result row body.
 fn Validate_IndexResult(_Body:&IndexingIndexResult) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -112,6 +114,7 @@ Common::Define_Notice_Kind!(IndexResultKind, "AirIndexingIndexResult", IndexingI
 pub type IndexResultRow = Common::Notice::Container<IndexResultKind>;
 
 impl IndexingIndexResult {
+
 	/// Stable NoticeID for one indexing run result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingIndexResult:Directory")

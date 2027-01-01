@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Read and parse the TOML configuration at `path`.
 	///
 	/// # Errors
@@ -9,7 +10,9 @@ impl ConfigurationConfigurationManager {
 		let content = tokio::fs::read_to_string(path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to read config file '{}': {}",
+
 				path.display(),
+
 				e
 			))
 		})?;
@@ -22,7 +25,9 @@ impl ConfigurationConfigurationManager {
 				toml::from_str(&content).map_err(|e| {
 					AirError::Configuration(format!(
 						"Failed to parse TOML config file '{}': {}",
+
 						path.display(),
+
 						e
 					))
 				})?;

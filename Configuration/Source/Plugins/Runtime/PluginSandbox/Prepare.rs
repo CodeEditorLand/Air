@@ -21,6 +21,7 @@ pub fn Fn(
 
 	Config:&PluginSandboxConfig,
 ) -> Result<Hosted::Process::Specification> {
+
 	let mut Specification = Hosted::Process::Specification::New(Main);
 
 	if !Config.enabled {

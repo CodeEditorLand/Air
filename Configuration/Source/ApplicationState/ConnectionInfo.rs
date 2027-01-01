@@ -20,6 +20,7 @@
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStateConnectionInfo {
+
 	/// Daemon-assigned connection identifier.
 	#[serde(rename = "ConnectionID")]
 	pub ConnectionID:String,

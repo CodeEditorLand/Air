@@ -54,6 +54,7 @@ pub mod Get;
 /// thread safety.
 #[derive(Debug, Clone)]
 pub struct MetricsMetricsCollector {
+
 	/// Total requests recorded.
 	pub(crate) requests_total:Arc<AtomicU64>,
 

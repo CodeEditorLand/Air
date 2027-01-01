@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Authenticate a user and return a signed session token.
 	///
 	/// # Errors
@@ -54,6 +55,7 @@ impl AuthenticationAuthenticationService {
 		if ActiveSessions >= AuthConfig.MaxSessions as usize {
 			return Err(AirError::Authentication(format!(
 				"Maximum concurrent sessions ({}) reached",
+
 				AuthConfig.MaxSessions
 			)));
 		}
@@ -62,6 +64,7 @@ impl AuthenticationAuthenticationService {
 			CreatedAt:chrono::Utc::now(),
 
 			ExpiresAt:chrono::Utc::now()
+
 				+ chrono::Duration::hours(TokenExpirationHours as i64),
 
 			IsValid:true,
@@ -90,8 +93,11 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

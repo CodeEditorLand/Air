@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Build a connection health report from the current connection table.
 	///
 	/// Connections with a heartbeat older than 120 s count as stale; active
@@ -51,7 +52,9 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

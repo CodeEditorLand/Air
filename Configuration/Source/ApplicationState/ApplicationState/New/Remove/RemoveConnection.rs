@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Remove a connection and log the removal.
 	///
 	/// An unknown connection ID logs a warning and still returns `Ok(())`.
@@ -17,9 +18,13 @@ impl ApplicationStateApplicationState {
 			Some(Connection) => {
 				dev_log!(
 					"lifecycle",
+
 					"Connection removed: {} (client: {}, type: {:?})",
+
 					ConnectionID,
+
 					Connection.ClientID,
+
 					Connection.ConnectionType
 				);
 
@@ -30,7 +35,9 @@ impl ApplicationStateApplicationState {
 			None => {
 				dev_log!(
 					"lifecycle",
+
 					"warn: Attempted to remove non-existent connection: {}",
+
 					ConnectionID
 				);
 			},
@@ -43,6 +50,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

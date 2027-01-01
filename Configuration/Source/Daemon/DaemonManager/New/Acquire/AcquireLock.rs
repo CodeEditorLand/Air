@@ -1,4 +1,5 @@
 impl DaemonDaemonManager {
+
 	/// Take the PID lock and the single-instance slot: refuse when shutdown
 	/// was requested or `IsAlreadyRunning` is true, then write the PID file
 	/// through a `.tmp` sibling (directory `0o700`, file `0o600` on Unix),
@@ -17,6 +18,7 @@ impl DaemonDaemonManager {
 		// again inside the guarded region would deadlock.
 		let _lock = match tokio::time::timeout(
 			Duration::from_secs(30),
+
 			self.PIDLock.lock(),
 		)
 		.await
@@ -59,6 +61,7 @@ impl DaemonDaemonManager {
 				fs::create_dir_all(parent).map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to create PID directory: {}",
+
 						e
 					))
 				})?;
@@ -68,11 +71,13 @@ impl DaemonDaemonManager {
 				{
 					fs::set_permissions(
 						parent,
+
 						fs::Permissions::from_mode(0o700),
 					)
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to set directory permissions: {}",
+
 							e
 						))
 					})?;
@@ -99,6 +104,7 @@ impl DaemonDaemonManager {
 		fs::write(&TempDir, &TempFileContent).map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to write temporary PID file: {}",
+
 				e
 			))
 		})?;
@@ -132,12 +138,15 @@ impl DaemonDaemonManager {
 
 			match fs::set_permissions(
 				&self.PIDFilePath,
+
 				fs::Permissions::from_mode(0o600),
 			) {
 				Err(e) => {
 					dev_log!(
 						"daemon",
+
 						"warn: [Daemon] Failed to set PID file permissions: {}",
+
 						e
 					);
 				},

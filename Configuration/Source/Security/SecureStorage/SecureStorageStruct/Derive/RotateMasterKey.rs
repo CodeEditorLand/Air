@@ -1,4 +1,5 @@
 impl SecureStorageSecureStorageStruct {
+
 	/// Decrypt every stored credential, install `new_master_key`, increment
 	/// `key_version` and re-encrypt each credential with a fresh salt and
 	/// nonce.
@@ -32,6 +33,7 @@ impl SecureStorageSecureStorageStruct {
 
 			plaintexts.push((
 				Key.clone(),
+
 				self.DecryptCredential(&Encrypted.cipher_text, &nonce, &salt)?,
 			));
 		}
@@ -82,8 +84,11 @@ impl SecureStorageSecureStorageStruct {
 
 		dev_log!(
 			"security",
+
 			"[Security] Master key rotation from version {} to {}",
+
 			old_key_version,
+
 			new_key_version
 		);
 
@@ -93,6 +98,7 @@ impl SecureStorageSecureStorageStruct {
 
 			Details:format!(
 				"Master key rotated from version {} to {}",
+
 				old_key_version, new_key_version
 			),
 
@@ -103,16 +109,19 @@ impl SecureStorageSecureStorageStruct {
 
 				meta.insert(
 					"old_key_version".to_string(),
+
 					old_key_version.to_string(),
 				);
 
 				meta.insert(
 					"new_key_version".to_string(),
+
 					new_key_version.to_string(),
 				);
 
 				meta.insert(
 					"credentials_rotated".to_string(),
+
 					credentials_rotated.to_string(),
 				);
 
@@ -144,9 +153,13 @@ use std::sync::{
 	};
 
 use bbtree::unsync::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use ring::pbkdf2;
+
 use rand::{Rng, rng};
+
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

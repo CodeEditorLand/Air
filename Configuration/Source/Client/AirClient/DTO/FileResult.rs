@@ -12,6 +12,7 @@
 /// One file search hit.
 #[derive(Debug, Clone)]
 pub struct DTOFileResult {
+
 	/// Matched file path.
 	pub path:String,
 

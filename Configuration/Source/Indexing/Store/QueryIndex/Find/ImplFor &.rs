@@ -1,4 +1,5 @@
 impl<'a> IntoIterator for &'a PaginatedSearchResultsBody {
+
 	type Item = &'a SearchResult;
 
 	type IntoIter = std::slice::Iter<'a, SearchResult>;

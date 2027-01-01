@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Delete files in the cache directory older than seven days, skipping
 	/// any path that is the destination of a tracked download.
 	///
@@ -16,6 +17,7 @@ impl DownloaderDownloadManager {
 			tokio::fs::read_dir(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read cache directory: {}",
+
 					e
 				))
 			})?;
@@ -28,6 +30,7 @@ impl DownloaderDownloadManager {
 			let metadata = entry.metadata().await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to get file metadata: {}",
+
 					e
 				))
 			})?;
@@ -60,10 +63,12 @@ impl DownloaderDownloadManager {
 
 				let age = now.signed_duration_since(chrono::DateTime::<
 					chrono::Utc,
+
 				>::from(
 					metadata.modified().map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to get modification time: {}",
+
 							e
 						))
 					})?,
@@ -74,7 +79,9 @@ impl DownloaderDownloadManager {
 						Ok(_) => {
 							dev_log!(
 								"update",
+
 								"[DownloadManager] Removed old cache file: {}",
+
 								entry.file_name().to_string_lossy()
 							);
 
@@ -84,9 +91,11 @@ impl DownloaderDownloadManager {
 						Err(e) => {
 							dev_log!(
 								"update",
+
 								"warn: [DownloadManager] Failed to remove \
 								 cache file {}: {}",
 								entry.file_name().to_string_lossy(),
+
 								e
 							);
 						},
@@ -98,7 +107,9 @@ impl DownloaderDownloadManager {
 		if cleaned_count > 0 {
 			dev_log!(
 				"update",
+
 				"[DownloadManager] Cleaned up {} old cache files",
+
 				cleaned_count
 			);
 		}
@@ -113,6 +124,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

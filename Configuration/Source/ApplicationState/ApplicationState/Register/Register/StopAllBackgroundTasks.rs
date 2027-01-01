@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Abort and drain all registered background tasks.
 	pub async fn StopAllBackgroundTasks(&self) -> Result<()> {
 		let mut BackgroundTask = self.BackgroundTask.lock().await;
@@ -21,6 +22,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,4 +1,5 @@
 impl ResilienceCircuitBreaker {
+
 	/// Return the current state.
 	pub async fn GetState(&self) -> CircuitState { *self.State.read().await }
 }

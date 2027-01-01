@@ -20,6 +20,7 @@
 /// Recovery action configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordRecoveryAction {
+
 	/// Action name, used as the map key.
 	pub Name:String,
 
@@ -41,6 +42,7 @@ pub struct RecordRecoveryAction {
 
 /// Validation hook for one recovery action body.
 pub fn Validate_RecoveryAction(Body:&RecordRecoveryAction) -> Result<(), String> {
+
 	if Body.Name.trim().is_empty() {
 		return Err(String::from(
 			"AirHealthCheckRecoveryAction: Name is required",
@@ -58,9 +60,13 @@ pub fn Validate_RecoveryAction(Body:&RecordRecoveryAction) -> Result<(), String>
 
 Common::Define_Notice_Kind!(
 	RecoveryActionKind,
+
 	"AirHealthCheckRecoveryAction",
+
 	RecordRecoveryAction,
+
 	Columns = ["Name", "ServiceName", "Trigger", "Action", "MaxRetries", "RetryCount"],
+
 	Validate = Validate_RecoveryAction
 );
 
@@ -68,6 +74,7 @@ Common::Define_Notice_Kind!(
 pub type RecoveryActionRow = Common::Notice::Container<RecoveryActionKind>;
 
 impl RecordRecoveryAction {
+
 	/// Builds one canonical Container row with identity and derived ContainerMeasure.
 	pub fn Into_Row(self) -> RecoveryActionRow {
 		let NoticeID = format!("AirHealthCheckRecoveryAction:{}", self.Name);
@@ -94,11 +101,13 @@ impl RecordRecoveryAction {
 
 			Coverage:Common::Notice::ContainerRatio::Progress(
 				Common::Notice::ContainerCount::New(Used),
+
 				Common::Notice::ContainerCount::New(Budget),
 			),
 
 			Fulfillment:Common::Notice::ContainerRatio::Progress(
 				Common::Notice::ContainerCount::New(Used),
+
 				Common::Notice::ContainerCount::New(Budget),
 			),
 
@@ -108,6 +117,7 @@ impl RecordRecoveryAction {
 
 					false => 0.0,
 				},
+
 				Common::Notice::ContainerWeight::New(1),
 			),
 

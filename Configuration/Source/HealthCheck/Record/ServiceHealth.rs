@@ -20,6 +20,7 @@
 /// One service's recorded health and the evidence of its last check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordServiceHealthRow {
+
 	/// Service name.
 	pub ServiceName:String,
 
@@ -48,6 +49,7 @@ pub struct RecordServiceHealthRow {
 
 /// Validation hook for one service health body.
 pub fn Validate_ServiceHealth(Body:&RecordServiceHealthRow) -> Result<(), String> {
+
 	if Body.ServiceName.trim().is_empty() {
 		return Err(String::from(
 			"AirHealthCheckServiceHealth: ServiceName is required",
@@ -59,9 +61,13 @@ pub fn Validate_ServiceHealth(Body:&RecordServiceHealthRow) -> Result<(), String
 
 Common::Define_Notice_Kind!(
 	ServiceHealthKind,
+
 	"AirHealthCheckServiceHealth",
+
 	RecordServiceHealthRow,
+
 	Columns = ["ServiceName", "Status", "LastCheck", "LastSuccess", "FailureCount", "ErrorMessage", "ResponseTimeMs", "CheckLevel"],
+
 	Validate = Validate_ServiceHealth
 );
 
@@ -69,6 +75,7 @@ Common::Define_Notice_Kind!(
 pub type ServiceHealthRow = Common::Notice::Container<ServiceHealthKind>;
 
 impl RecordServiceHealthRow {
+
 	/// Builds one canonical Container row with identity and derived ContainerMeasure.
 	pub fn Into_Row(self) -> ServiceHealthRow {
 		let NoticeID = format!("AirHealthCheckServiceHealth:{}", self.ServiceName);
@@ -101,6 +108,7 @@ impl RecordServiceHealthRow {
 
 					false => 0,
 				}),
+
 				Common::Notice::ContainerCount::New(1),
 			),
 
@@ -110,11 +118,13 @@ impl RecordServiceHealthRow {
 
 					false => 0,
 				}),
+
 				Common::Notice::ContainerCount::New(1),
 			),
 
 			Support_Score:Common::Notice::ContainerScore::New(
 				self.Status.Support_Score(),
+
 				Common::Notice::ContainerWeight::New(1),
 			),
 

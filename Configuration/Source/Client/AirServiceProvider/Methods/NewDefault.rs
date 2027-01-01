@@ -1,4 +1,5 @@
 impl ClientAirServiceProvider {
+
 	/// Connects using [`DefaultAirServerAddress`].
 	///
 	/// # Errors

@@ -1,6 +1,7 @@
 /// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone)]
 pub struct ContractSymbolLocation {
+
 	/// File containing the symbol.
 	pub file_path:PathBuf,
 
@@ -13,6 +14,7 @@ pub struct ContractSymbolLocation {
 
 /// Validates one symbol location row body.
 fn Validate_SymbolLocation(Body:&ContractSymbolLocation) -> Result<(), String> {
+
 	if Body.file_path.as_os_str().is_empty() {
 		return Err(String::from("AirIndexingSymbolLocation needs a non-empty file_path"));
 	}
@@ -33,6 +35,7 @@ Common::Define_Notice_Kind!(SymbolLocationKind, "AirIndexingSymbolLocation", Con
 pub type SymbolLocationRow = Common::Notice::Container<SymbolLocationKind>;
 
 impl ContractSymbolLocation {
+
 	/// Stable NoticeID for one symbol location row: file path, line and symbol NoticeID.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSymbolLocation:{}:{}:{}", self.file_path.display(), self.line, self.symbol.NoticeID)

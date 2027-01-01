@@ -34,6 +34,7 @@ pub mod Remove;
 
 /// Registry of per-plugin sandbox configurations.
 pub struct RuntimePluginSandboxManager {
+
 	/// Configurations keyed by plugin id.
 	sandboxes:Arc<BBTreeMap<String, PluginSandboxConfig>>,
 }

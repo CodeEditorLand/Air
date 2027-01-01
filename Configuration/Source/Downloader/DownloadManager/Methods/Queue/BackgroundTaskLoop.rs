@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Every 60 s: process one queued download, remove finished entries from
 	/// tracking and delete cache files older than seven days.
 	pub async fn BackgroundTaskLoop(&self) {
@@ -12,7 +13,9 @@ impl DownloaderDownloadManager {
 				Err(e) => {
 					dev_log!(
 						"update",
+
 						"error: [DownloadManager] Queue processing error: {}",
+
 						e
 					);
 				},
@@ -28,7 +31,9 @@ impl DownloaderDownloadManager {
 				Err(e) => {
 					dev_log!(
 						"update",
+
 						"error: [DownloadManager] Cache cleanup failed: {}",
+
 						e
 					);
 				},
@@ -45,6 +50,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

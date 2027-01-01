@@ -16,6 +16,7 @@
 /// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecuritySecurityEvent {
+
 	/// Event timestamp.
 	pub Timestamp:u64,
 

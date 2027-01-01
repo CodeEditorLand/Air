@@ -1,4 +1,5 @@
 impl AuthenticationAuthenticationService {
+
 	/// Update credentials usage timestamp
 	pub(in crate::Authentication::AuthenticationService) async fn UpdateCredentialsUsage(
 		&self,
@@ -12,6 +13,7 @@ impl AuthenticationAuthenticationService {
 		match CredentialsStore
 			.Credentials
 			.get_mut(&format!("{}:{}", Provider, Username))
+
 		{
 			Some(Credentials) => {
 				Credentials.LastUsed = Utc::now();
@@ -30,8 +32,11 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
+
 use tokio::sync::Mutex;
+
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
+
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

@@ -14,6 +14,7 @@
 /// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginManifest {
+
 	/// Plugin metadata.
 	pub plugin:PluginMetadata,
 

@@ -1,6 +1,7 @@
 /// One applied debounced change with its outcome.
 #[derive(Debug, Clone)]
 pub struct ProcessedProcessedChange {
+
 	/// Path the change belongs to.
 	pub path:PathBuf,
 
@@ -16,6 +17,7 @@ pub struct ProcessedProcessedChange {
 
 /// Validates one applied debounced change row body.
 fn Validate_ProcessedChange(Body:&ProcessedProcessedChange) -> Result<(), String> {
+
 	if Body.path.as_os_str().is_empty() {
 		return Err(String::from("AirIndexingProcessedChange needs a non-empty path"));
 	}
@@ -30,6 +32,7 @@ Common::Define_Notice_Kind!(ProcessedChangeKind, "AirIndexingProcessedChange", P
 pub type ProcessedChangeRow = Common::Notice::Container<ProcessedChangeKind>;
 
 impl ProcessedProcessedChange {
+
 	/// Stable NoticeID for one applied debounced change row: its path.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingProcessedChange:{}", self.path.display())

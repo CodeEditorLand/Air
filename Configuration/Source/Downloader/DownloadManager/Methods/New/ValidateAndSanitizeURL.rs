@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Trim `url`, reject it when empty, unparseable, not `http`/`https` or
 	/// without a host, drop any password, and return the string form.
 	///
@@ -62,8 +63,11 @@ impl DownloaderDownloadManager {
 					}
 
 					if host.starts_with("192.168.")
+
 						|| host.starts_with("10.")
+
 						|| host.starts_with("172.16.")
+
 					{
 						return Err(AirError::Network(
 							"Private network addresses are not allowed"
@@ -94,6 +98,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

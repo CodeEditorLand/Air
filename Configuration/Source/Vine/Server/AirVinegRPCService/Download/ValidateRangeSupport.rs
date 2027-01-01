@@ -1,4 +1,5 @@
 impl ServerAirVinegRPCService {
+
 	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
 	/// `bytes`.
 	///
@@ -16,6 +17,7 @@ impl ServerAirVinegRPCService {
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client builder: {}",
+
 						e
 					))
 				})?
@@ -24,6 +26,7 @@ impl ServerAirVinegRPCService {
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client for validation: {}",
+
 						e
 					))
 				})?;
@@ -32,6 +35,7 @@ impl ServerAirVinegRPCService {
 			client.head(url).send().await.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to send HEAD request: {}",
+
 					e
 				))
 			})?;
@@ -50,7 +54,9 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
+
 use tokio_stream::StreamExt as TokioStreamExt;
+
 use async_trait::async_trait;
 
 use crate::{

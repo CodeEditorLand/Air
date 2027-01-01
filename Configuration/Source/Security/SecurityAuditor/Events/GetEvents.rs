@@ -1,4 +1,5 @@
 impl SecuritySecurityAuditor {
+
 	/// Return events newest first, optionally filtered by `event_type` and
 	/// truncated to `limit`.
 	pub async fn GetEvents(

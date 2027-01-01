@@ -1,6 +1,7 @@
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]
 pub struct MaxSearchMatch {
+
 	/// Line number (1-indexed)
 	pub line_number:u32,
 
@@ -22,6 +23,7 @@ pub struct MaxSearchMatch {
 
 /// Validates one search match row body.
 fn Validate_SearchMatch(Body:&MaxSearchMatch) -> Result<(), String> {
+
 	if Body.line_number == 0 {
 		return Err(String::from("AirIndexingSearchMatch needs a 1-based line_number"));
 	}
@@ -36,6 +38,7 @@ Common::Define_Notice_Kind!(SearchMatchKind, "AirIndexingSearchMatch", MaxSearch
 pub type SearchMatchRow = Common::Notice::Container<SearchMatchKind>;
 
 impl MaxSearchMatch {
+
 	/// Stable NoticeID for one search match row: line number and match start.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSearchMatch:{}:{}", self.line_number, self.match_start)

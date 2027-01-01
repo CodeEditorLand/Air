@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Log a telemetry record; in debug builds also serialize it to the log.
 	pub(crate) async fn RecordTelemetry(
 		&self,
@@ -34,6 +35,7 @@
 
 			platform:format!(
 				"{}/{}",
+
 				self.platform_config.platform, self.platform_config.arch
 			),
 
@@ -52,12 +54,17 @@
 
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Telemetry: {} {} in {}ms - size: {:?}, success: \
 			 {}",
 			operation,
+
 			if success { "succeeded" } else { "failed" },
+
 			duration_ms,
+
 			download_size.map(|s| self.FormatSize(s as f64)),
+
 			success
 		);
 
@@ -69,7 +76,9 @@
 				Ok(telemetry_json) => {
 					dev_log!(
 						"update",
+
 						"[UpdateManager] Telemetry data: {}",
+
 						telemetry_json
 					); // In development, we log telemetry data
 
@@ -80,6 +89,7 @@
 				Err(_) => {
 					dev_log!(
 						"update",
+
 						"error: [UpdateManager] Failed to serialize telemetry"
 					);
 				},
@@ -103,10 +113,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

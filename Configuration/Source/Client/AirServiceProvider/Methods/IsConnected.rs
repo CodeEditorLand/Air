@@ -1,4 +1,5 @@
 impl ClientAirServiceProvider {
+
 	/// Whether the underlying client is connected.
 	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }
 }

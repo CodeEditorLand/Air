@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Create a manager for `AppState`: expand and create the cache
 	/// directory, build a secured HTTP client with the configured timeout,
 	/// and install the default token bucket (100 MB/s, 5x burst) and
@@ -27,6 +28,7 @@ impl DownloaderDownloadManager {
 		tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create cache directory: {}",
+
 				e
 			))
 		})?;
@@ -80,6 +82,7 @@ impl DownloaderDownloadManager {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
+
 				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Running,
 			)
 			.await
@@ -87,7 +90,9 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Initialized with cache directory: {}",
+
 			CacheDirectory.display()
 		);
 
@@ -101,7 +106,9 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use bbtree::BBTreeMap;
+
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

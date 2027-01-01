@@ -1,4 +1,5 @@
 impl LoggingLogManager {
+
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
 	/// # Errors

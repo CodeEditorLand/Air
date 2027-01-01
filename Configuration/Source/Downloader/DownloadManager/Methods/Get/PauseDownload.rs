@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
 	/// resumed or cancelled.
 	///
@@ -8,15 +9,20 @@ impl DownloaderDownloadManager {
 	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
 		self.UpdateDownloadStatus(
 			DownloadID,
+
 			DownloadState::Paused,
+
 			None,
+
 			None,
 		)
 		.await?;
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Download paused [ID: {}]",
+
 			DownloadID
 		);
 
@@ -30,6 +36,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

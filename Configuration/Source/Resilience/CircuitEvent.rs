@@ -15,6 +15,7 @@
 /// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResilienceCircuitEvent {
+
 	/// Circuit breaker name.
 	pub name:String,
 

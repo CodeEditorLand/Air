@@ -1,6 +1,7 @@
 /// Counts from one directory walk.
 #[derive(Debug, Clone)]
 pub struct MatchesDirectoryStatistics {
+
 	/// Number of regular files encountered.
 	pub file_count:u64,
 
@@ -16,6 +17,7 @@ pub struct MatchesDirectoryStatistics {
 
 /// Validates one directory statistics row body.
 fn Validate_DirectoryStatistics(_Body:&MatchesDirectoryStatistics) -> Result<(), String> {
+
 	Ok(())
 }
 
@@ -26,6 +28,7 @@ Common::Define_Notice_Kind!(DirectoryStatisticsKind, "AirIndexingDirectoryStatis
 pub type DirectoryStatisticsRow = Common::Notice::Container<DirectoryStatisticsKind>;
 
 impl MatchesDirectoryStatistics {
+
 	/// Stable NoticeID for one directory statistics row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingDirectoryStatistics:Directory")
@@ -47,6 +50,7 @@ use std::{
 };
 
 use futures::StreamExt;
+
 use tokio::sync::Semaphore;
 
 use crate::{

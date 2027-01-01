@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Get connection count by type
 	pub async fn GetConnectionCountByType(
 		&self,
@@ -22,6 +23,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

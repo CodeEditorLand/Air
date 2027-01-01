@@ -1,4 +1,5 @@
 impl ServerAirVinegRPCService {
+
 	/// Removes the `backup-<version>.marker` file when it exists.
 	///
 	/// # Errors
@@ -22,6 +23,7 @@ impl ServerAirVinegRPCService {
 				Err(e) => {
 					return Err(AirError::FileSystem(format!(
 						"Failed to cleanup rollback backup: {}",
+
 						e
 					)));
 				},
@@ -31,6 +33,7 @@ impl ServerAirVinegRPCService {
 
 			dev_log!(
 				"grpc",
+
 				"[AirVinegRPCService] Rollback backup cleaned up for version \
 				 {}",
 				version
@@ -44,7 +47,9 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
+
 use tokio_stream::StreamExt as TokioStreamExt;
+
 use async_trait::async_trait;
 
 use crate::{

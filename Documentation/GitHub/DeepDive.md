@@ -2,7 +2,7 @@
 
 This document is the technical deep dive for the [`Air`][Air] 🪁 background
 daemon within the [**Land**][Land] 🏞️ ecosystem. [**Air**][Air] 🪁 runs as a
-persistent sidecar process alongside [**Mountain**][Mountain] ⛰️, offloading
+persistent sidecar process alongside [**Mountain**][Mountain] ⛰️, offloading
 resource-intensive operations so the editor remains responsive.
 
 Everything below is checked against the crate's own `Configuration/Source/`
@@ -28,7 +28,7 @@ the behaviour the code implements.
 
 [**Air**][Air] 🪁 is a standalone `Rust` daemon structured around a central
 [`Vine`][Vine] 🌿 `gRPC` server that receives task delegation from
-[**Mountain**][Mountain] ⛰️. Internal modules handle distinct responsibilities:
+[**Mountain**][Mountain] ⛰️. Internal modules handle distinct responsibilities:
 updates, downloads, authentication, indexing, health, configuration, plugins,
 resilience, security and observability.
 
@@ -40,7 +40,7 @@ resilience, security and observability.
 | Default bind  | `[::1]:50053`; [Cocoon][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`        |
 | Runtime       | one process, one `Tokio` runtime                                                                      |
 | Build         | `Configuration/Build.rs` compiles the proto into Cargo's OUT_DIR as air.rs                            |
-| Features      | none by default; optional `appimage`, `deb`, `rpm` and `MistDNS`                                      |
+| Features      | none by default; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                   |
 | Assembly      | `Configuration/Source/Assembly.rs`: eight materials, requires `clock` and `socket`, provides `daemon` |
 | Boundary      | `Configuration/Source/Boundary.rs`: product-plane gate delegated to `Common::Boundary`                |
 | Tests         | `Test/Assembly.rs`, `Test/Boundary.rs` and in-crate `#[cfg(test)]` modules                            |
@@ -97,15 +97,15 @@ concern rather than by phase, so each step is independently testable.
 
 | Step       | Path                                                                                                                                          | Detail                                                                                                                                                                                                                                           |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Telemetry  | `Common::Telemetry`                                                                                                                           | `Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Air)` brings up shared OTLP telemetry; it is a no-op in release builds and when capture is off                                                                                 |
-| Arguments  | `Configuration/Source/CLI/`                                                                                                                   | `Root::CLIRootRow::parse` parses the verb; `Run::Fn` maps it to daemon options or a command. Commands initialize environment-only logging, execute and exit                                                                                          |
+| Telemetry  | `Common::Telemetry`                                                                                                                           | `Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTelemetryTier::Air)` brings up shared OTLP telemetry; it is a no-op in release builds and when capture is off                                                               |
+| Arguments  | `Configuration/Source/CLI/`                                                                                                                   | `Root::CLIRootRow::parse` parses the verb; `Run::Fn` maps it to daemon options or a command. Commands initialize environment-only logging, execute and exit                                                                                      |
 | Validate   | `Configuration/Source/Binary/Support/Daemon/`                                                                                                 | `ValidateEnvironment` rejects an empty `HOME` when set and requires a writable temp directory; `ValidateConfiguration` logs its checks                                                                                                           |
 | Observe    | `Configuration/Source/Metrics/`, `Configuration/Source/Tracing/`                                                                              | `GetMetrics::Initialize::Fn` and `TraceGenerator::Initialize::Fn(None)`; both are non-fatal on error                                                                                                                                             |
 | Configure  | `Configuration/Source/Configuration/`                                                                                                         | `ConfigurationManager::New::Fn` then `LoadConfiguration` under a 10-second timeout; schema and value validation follow                                                                                                                           |
 | Logging    | `Configuration/Source/Binary/Support/Logging/`                                                                                                | `InitializeLoggingWithConfig` resolves the log file, JSON mode, level and rotation; `SetConsoleEnabled` applies `Logging.ConsoleEnabled`                                                                                                         |
 | Lock       | `Configuration/Source/Daemon/`                                                                                                                | `DaemonManager::New(None)` then `AcquireLock` under a 5-second timeout; a second daemon refuses with an error                                                                                                                                    |
 | Health     | `Configuration/Source/HealthCheck/`                                                                                                           | `HealthCheckManager::new(None)` is created before state and attached after state exists                                                                                                                                                          |
-| State      | `Configuration/Source/ApplicationState/`                                                                                                      | `ApplicationState::ApplicationStateApplicationState::New` under a 10-second timeout; `SetConfigurationPath` records the explicit `--Config` path; `AttachApplicationState` wires probes                                                                                    |
+| State      | `Configuration/Source/ApplicationState/`                                                                                                      | `ApplicationState::ApplicationStateApplicationState::New` under a 10-second timeout; `SetConfigurationPath` records the explicit `--Config` path; `AttachApplicationState` wires probes                                                          |
 | Hot reload | `Configuration/Source/Configuration/HotReload/`                                                                                               | `ConfigHotReload::New` hashes the initial config, `EnableFileWatching` watches the file, `SubscribeChanges` feeds the apply task                                                                                                                 |
 | Services   | `Configuration/Source/Authentication/`, `Configuration/Source/Updates/`, `Configuration/Source/Downloader/`, `Configuration/Source/Indexing/` | `AuthenticationService::New`, `UpdateManager::new`, `DownloadManager::new` and `FileIndexer::New`, each under a 10-second timeout                                                                                                                |
 | Health reg | `Configuration/Source/HealthCheck/`                                                                                                           | `authentication`, `updates`, `downloader` and `indexing` are registered as `Functional`; `grpc` as `Responsive`; `connections` as `Alive`                                                                                                        |
@@ -206,9 +206,9 @@ pub struct Struct {
 ```
 
 Connections are registered on arrival and reaped by timeout, so a
-[Mountain][Mountain] ⛰️ that dies without closing its channel does not leak a
+[Mountain][Mountain] ⛰️ that dies without closing its channel does not leak a
 slot. `RegisterConnection` refuses empty IDs, protocol version 0, duplicate
-connection IDs and more than 10 [Mountain][Mountain] ⛰️ connections per client.
+connection IDs and more than 10 [Mountain][Mountain] ⛰️ connections per client.
 `CleanupStaleConnections` removes entries older than the supplied timeout; the
 connection monitor calls it with 300 seconds every minute.
 
@@ -362,8 +362,9 @@ JavaScript/TypeScript entries, `.wasm` modules, batch files and other
 non-executable entries are manifest-only, and their lifecycle hooks refuse
 explicitly because [Air][Air] 🪁 has no script or WASM plugin runtime. A spawned
 plugin is not OS-sandboxed: `PluginSandboxConfig` is stored and reported, but no
-memory, CPU, network or filesystem limit is applied. Crash detection is
-pull-based through `GetState` or the next `OnLoad`/`OnStart`.
+memory, CPU, network or filesystem limit is applied.
+
+Crash detection is pull-based through `GetState` or the next `OnLoad`/`OnStart`.
 
 Sandboxing (`PluginSandboxManager`), permissions (`PluginPermission`),
 capabilities (`PluginCapability`) and inter-plugin messaging (`EventBus`,
@@ -501,6 +502,7 @@ whether the PID names a live [Air][Air] 🪁 process. `ReleaseLock` clears the
 flag and checksum, then removes the PID file and any temp sibling.
 `GenerateServiceFile`, `InstallService` and `UninstallService` produce a systemd
 unit, launchd plist or Windows XML configuration for `Air-daemon`.
+
 `DaemonStatus`, `ExitCode`, `Platform` and `PlatformInfo` complete the
 directory.
 
@@ -517,7 +519,7 @@ directory.
 
 `Configuration/Source/DevLog.rs` is a tag-filtered logger controlled by the
 `Trace` environment variable, using the same tag vocabulary across
-[`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Wind`][Wind] 🍃 and
+[`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Wind`][Wind] 🍃 and
 [`Sky`][Sky] 🌌. With no `Trace` set, the daemon is silent.
 
 **`Configuration/Source/DevLog.rs`**
@@ -584,17 +586,17 @@ credit-card and SSN patterns before error text enters a retry event or log.
 computes and verifies SHA-256 digests and compares equal-length values in
 constant time (legacy MD5 was retired there and exists only as an optional
 upstream update-feed additional checksum); `RateLimiter` and `TokenBucket`
-enforce per-IP and per-client
-token buckets with a 300-second cleanup interval; `SecureBytes` zeroizes its
-buffer on drop and compares in constant time; `SecureStorage` provides a
-credential store with PBKDF2-HMAC-SHA256 derived subkeys and master-key
-rotation; and `SecurityAuditor` records each event as a typed `SecurityEvent`
-with `SecuritySeverity` (`Informational`, `Warning`, `Error`, `Critical`) and
-`SecurityEventType` (`AuthSuccess`, `AuthFailure`, `RateLimitViolation`,
-`KeyRotation`, `ConfigChange`, `AccessDenied`, `KeyGenerated`,
-`DecryptionFailure`, `IntegrityCheckFailed`, `PolicyViolation`). Audit history
-is in memory only, bounded by the auditor's retention cap, and writes through
-`dev_log!`.
+enforce per-IP and per-client token buckets with a 300-second cleanup interval;
+`SecureBytes` zeroizes its buffer on drop and compares in constant time;
+`SecureStorage` provides a credential store with PBKDF2-HMAC-SHA256 derived
+subkeys and master-key rotation; and `SecurityAuditor` records each event as a
+typed `SecurityEvent` with `SecuritySeverity` (`Informational`, `Warning`,
+`Error`, `Critical`) and `SecurityEventType` (`AuthSuccess`, `AuthFailure`,
+`RateLimitViolation`, `KeyRotation`, `ConfigChange`, `AccessDenied`,
+`KeyGenerated`, `DecryptionFailure`, `IntegrityCheckFailed`, `PolicyViolation`).
+
+Audit history is in memory only, bounded by the auditor's retention cap, and
+writes through `dev_log!`.
 
 > [!WARNING]
 >
@@ -608,7 +610,7 @@ is in memory only, bounded by the auditor's retention cap, and writes through
 
 ## Data Flow 📊
 
-The following sequence shows how [`Mountain`][Mountain] ⛰️ delegates an update
+The following sequence shows how [`Mountain`][Mountain] ⛰️ delegates an update
 task to [Air][Air] 🪁 and how [Air][Air] 🪁 answers the update, download and
 apply RPCs.
 
@@ -697,7 +699,7 @@ download `Completed` or `Failed`.
 | [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [Air][Air] 🪁 and connects as `air-main`; [Air][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
 | [**Vine**][Vine] 🌿         | Inbound/outbound  | Protocol layer                                | `Proto/Air.proto` defines the service; [`Vine`][Vine] supplies route policy, session token, interceptor and optional TLS                                    |
 | [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                         | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
-| [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(Tier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                          |
+| [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(TelemetryTier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                 |
 | **Console**                 | Library           | Dev log and OTLP                              | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
 | [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [Cocoon][Cocoon] occupies `[::1]:50052`; [Air][Air] 🪁 logs that port at startup for reference                                                              |
 | [**Cache**][Cache] 📦       | None              | None                                          | [Cache][Cache] runs inside [Mountain][Mountain] ⛰️; [Air][Air] 🪁 does not depend on [Cache][Cache]                                                         |
@@ -712,17 +714,19 @@ builds its client through `SecuredClientWithTimeout(DNSPort(), 30 s)`, so
 `*.editor.land` resolution stays on the local resolver when the feature and
 runtime gate are active.
 
-[Air][Air] 🪁 is spawned automatically by [Mountain][Mountain] ⛰️ at startup,
-from [Mountain][Mountain] ⛰️'s `AirStart` service, gated on the `AirIntegration`
+[Air][Air] 🪁 is spawned automatically by [Mountain][Mountain] ⛰️ at startup,
+from [Mountain][Mountain] ⛰️'s `AirStart` service, gated on the `AirIntegration`
 build feature and the `Spawn` environment variable (`0` or `false` disables it).
-[Mountain][Mountain] ⛰️ resolves the [Air][Air] 🪁 binary from the Tauri
+[Mountain][Mountain] ⛰️ resolves the [Air][Air] 🪁 binary from the Tauri
 resource directory, `CARGO_TARGET_DIR`, the sibling Element target directory or
 the working-tree layout, spawns it detached with `VINE_AUTH_TOKEN`,
 `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains its
-stdout/stderr into [Mountain][Mountain] ⛰️'s dev log, reaps the child, and
-connects through [Vine][Vine] 🌿 as `air-main`. [Mountain][Mountain] ⛰️ does not
-probe for an existing daemon; a second [Air][Air] 🪁 refuses to start when the
-PID file names a live [Air][Air] 🪁 process.
+stdout/stderr into [Mountain][Mountain] ⛰️'s dev log, reaps the child, and
+connects through [Vine][Vine] 🌿 as `air-main`.
+
+[Mountain][Mountain] ⛰️ does not probe for an existing daemon; a second
+[Air][Air] 🪁 refuses to start when the PID file names a live [Air][Air] 🪁
+process.
 
 > [!WARNING]
 >
@@ -797,6 +801,7 @@ validation as startup, runs validators in descending priority, returns early
 when the hash is unchanged, and otherwise swaps the active configuration,
 records the diff and broadcasts a `ConfigChangeEvent`. It retries up to
 `max_retries` with exponential backoff and rolls back when auto-rollback is on.
+
 `EnableFileWatching` watches the configuration directory; each `Manual`,
 `Signal`, `FileChange` and `Periodic` request is debounced (the delay is fixed
 at 500 ms) before `Reload`. History is capped at 1000 records. `SetValue`
@@ -827,52 +832,87 @@ in place through their background task or index recovery.
 
 ## Related Documentation 📚
 
-- [Air Architecture](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/Architecture.md) -
-  module map, services, data flow and configuration
-- [Air README](https://github.com/CodeEditorLand/Air/tree/Current/Documentation/GitHub/README.md) -
-  documentation index, shape, source map and boundaries
-- [Common](https://github.com/CodeEditorLand/Common/tree/Current/Documentation/GitHub/Architecture.md) 🧑🏻‍🏭 -
-  shared traits, boundary and telemetry
-- [Mountain](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) ⛰️ -
-  main backend application; spawns and connects to [Air][Air] 🪁
-- [Vine](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md) 🌿 -
-  `gRPC` protocol layer, route policy, session token and TLS
-- [Mist](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md) 🌫️ -
-  optional local DNS resolver
-- [Cache](https://github.com/CodeEditorLand/Cache/tree/Current/Documentation/GitHub/Architecture.md) 📦 -
-  process-wide mmap and canonical-path caches
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  `gRPC` protocol specification
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
-  build pipeline
+- [Architecture.md][AirArch] - responsibility, boundaries, components,
+  interfaces, data flow, startup sequence and configuration
+- [README.md][AirReadme] - documentation index, shape, source map and boundaries
+- [Cache][CacheArch] - process-wide mmap and canonical-path caches
+- [Common][CommonArch] - shared contracts, boundary and telemetry
+- [Echo][EchoArch] - work-stealing task scheduler
+- [Mountain][MountainArch] - main backend application; spawns and connects to
+  Air
+- [Vine][VineArch] - gRPC protocol layer, route policy, session token and TLS
+- [Mist][MistArch] - optional local DNS resolver
+- [Land Architecture][LandArch] - system architecture
+- [InterComponentProtocol][LandProto] - gRPC protocol specification
+- [BuildPipeline][LandBuild] - build pipeline
 
 ---
 
 **Project Maintainers:** Source Open
-([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/Air) |
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) | [GitHub
+Repository][Air] |
 [Report an Issue](https://github.com/CodeEditorLand/Air/issues)
 
 ---
 
 ## Reference Links 🔗
 
-[Air]: https://github.com/CodeEditorLand/Air
-[Cache]: https://github.com/CodeEditorLand/Cache
-[Cocoon]: https://github.com/CodeEditorLand/Cocoon
-[Common]: https://github.com/CodeEditorLand/Common
-[Echo]: https://github.com/CodeEditorLand/Echo
+[Air]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[AirArch]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/Architecture.md
+[AirDeep]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/DeepDive.md
+[AirReadme]:
+	https://github.com/CodeEditorLand/Air/blob/Current/Documentation/GitHub/README.md
+[Cache]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/README.md
+[CacheArch]:
+	https://github.com/CodeEditorLand/Cache/blob/Current/Documentation/GitHub/Architecture.md
+[Cocoon]:
+	https://github.com/CodeEditorLand/Cocoon/blob/Current/Documentation/GitHub/README.md
+[Common]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/README.md
+[CommonArch]:
+	https://github.com/CodeEditorLand/Common/blob/Current/Documentation/GitHub/Architecture.md
+[Echo]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/README.md
+[EchoArch]:
+	https://github.com/CodeEditorLand/Echo/blob/Current/Documentation/GitHub/Architecture.md
 [Editor]: https://github.com/DependencyCodeEditorLand/Editor
-[Exchange]: https://github.com/CodeEditorLand/Exchange
-[Grove]: https://github.com/CodeEditorLand/Grove
+[Exchange]:
+	https://github.com/CodeEditorLand/Exchange/blob/Current/Documentation/GitHub/README.md
+[Grove]:
+	https://github.com/CodeEditorLand/Grove/blob/Current/Documentation/GitHub/README.md
 [Land]: https://github.com/CodeEditorLand/Land
-[Maintain]: https://github.com/CodeEditorLand/Maintain
-[Mist]: https://github.com/CodeEditorLand/Mist
-[Mountain]: https://github.com/CodeEditorLand/Mountain
-[Rest]: https://github.com/CodeEditorLand/Rest
-[SideCar]: https://github.com/CodeEditorLand/SideCar
-[Sky]: https://github.com/CodeEditorLand/Sky
-[Vine]: https://github.com/CodeEditorLand/Vine
+[LandArch]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/Architecture.md
+[LandBuild]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/BuildPipeline.md
+[LandProto]:
+	https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/InterComponentProtocol.md
+[Maintain]:
+	https://github.com/CodeEditorLand/Maintain/blob/Current/Documentation/GitHub/README.md
+[Mist]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/README.md
+[MistArch]:
+	https://github.com/CodeEditorLand/Mist/blob/Current/Documentation/GitHub/Architecture.md
+[Mountain]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/README.md
+[MountainArch]:
+	https://github.com/CodeEditorLand/Mountain/blob/Current/Documentation/GitHub/Architecture.md
+[Rest]:
+	https://github.com/CodeEditorLand/Rest/blob/Current/Documentation/GitHub/README.md
+[SideCar]:
+	https://github.com/CodeEditorLand/SideCar/blob/Current/Documentation/GitHub/README.md
+[Sky]:
+	https://github.com/CodeEditorLand/Sky/blob/Current/Documentation/GitHub/README.md
+[Vine]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/README.md
+[VineArch]:
+	https://github.com/CodeEditorLand/Vine/blob/Current/Documentation/GitHub/Architecture.md
 [Water]: https://github.com/CodeEditorLand/Water
-[Wind]: https://github.com/CodeEditorLand/Wind
-[Worker]: https://github.com/CodeEditorLand/Worker
+[Wind]:
+	https://github.com/CodeEditorLand/Wind/blob/Current/Documentation/GitHub/README.md
+[Worker]:
+	https://github.com/CodeEditorLand/Worker/blob/Current/Documentation/GitHub/README.md

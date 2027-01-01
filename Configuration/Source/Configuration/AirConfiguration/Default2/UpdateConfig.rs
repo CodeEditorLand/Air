@@ -1,6 +1,7 @@
 /// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateConfiguration {
+
 	/// Enable update service.
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default2::DefaultUpdateEnabled::Fn"

@@ -16,6 +16,7 @@
 /// Aggregated performance metrics snapshot.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResponseTypesMetricsResponse {
+
 	/// Timestamp string supplied by the daemon.
 	pub timestamp:String,
 

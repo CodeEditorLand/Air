@@ -1,4 +1,5 @@
 ﻿impl ManagerUpdateManager {
+
 	/// Platform-specific update installation for Windows
 	#[cfg(target_os = "windows")]
 	pub(crate) async fn ApplyWindowsUpdate(
@@ -8,19 +9,24 @@
 	) -> Result<()> {
 		dev_log!(
 			"update",
+
 			"[UpdateManager] Installing Windows update: {:?}",
+
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
+
 				"warn: [UpdateManager] Windows update package is missing: {:?}",
+
 				file_path
 			);
 
 			return Err(AirError::FileSystem(format!(
 				"Windows update package not found: {:?}",
+
 				file_path
 			)));
 		}
@@ -37,13 +43,17 @@
 
 		match Hosted::Process::Spawn::Live(
 			&Specification,
+
 			Hosted::Platform::Process::Policy::Detached,
+
 			None,
 		) {
 			Ok(Child) => {
 				dev_log!(
 					"update",
+
 					"[UpdateManager] Windows updater started (pid {:?})",
+
 					Child.PID()
 				);
 
@@ -53,15 +63,19 @@
 			Err(Error) => {
 				dev_log!(
 					"update",
+
 					"error: [UpdateManager] cannot start '{}' ({}); update \
 					 package remains staged at {:?}",
 					Updater,
+
 					Error,
+
 					file_path
 				);
 
 				Err(AirError::Internal(format!(
 					"Windows updater '{}' could not be started: {}",
+
 					Updater, Error
 				)))
 			},
@@ -76,10 +90,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Get the first active Mountain connection.
 	///
 	/// Returns the first matching entry rather than a round-robin choice.
@@ -15,6 +16,7 @@ impl ApplicationStateApplicationState {
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
+
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -39,6 +41,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

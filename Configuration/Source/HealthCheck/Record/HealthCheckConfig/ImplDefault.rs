@@ -1,4 +1,5 @@
 impl Default for HealthCheckConfiguration {
+
 	fn default() -> Self {
 		Self {
 			ConsecutiveFailuresThreshold:3,

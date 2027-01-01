@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Return the free bytes available on the volume holding `path` through
 	/// `GetDiskFreeSpaceExW`.
 	///
@@ -9,7 +10,9 @@ impl DownloaderDownloadManager {
 	pub fn GetDiskSpaceWindows(&self, path:&Path) -> Result<u64> {
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Checking disk space at: {}",
+
 			path.display()
 		);
 
@@ -26,8 +29,11 @@ impl DownloaderDownloadManager {
 		let result = unsafe {
 			GetDiskFreeSpaceExW(
 				windows::core::PCWSTR(path_str.as_ptr()),
+
 				Some(&mut free_bytes_available as *mut u64),
+
 				Some(&mut total_bytes as *mut u64),
+
 				Some(&mut total_free_bytes as *mut u64),
 			)
 		};
@@ -35,16 +41,20 @@ impl DownloaderDownloadManager {
 		if let Err(error) = result {
 			return Err(AirError::FileSystem(format!(
 				"Failed to get disk space: {}",
+
 				error
 			)));
 		}
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Disk space at {}: {} bytes available, {} bytes \
 			 total",
 			path.display(),
+
 			free_bytes_available,
+
 			total_bytes
 		);
 
@@ -62,6 +72,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

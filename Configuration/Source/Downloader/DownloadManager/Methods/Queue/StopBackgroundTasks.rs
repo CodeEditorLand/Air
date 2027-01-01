@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Cancel every `Downloading` download, abort the background loop started
 	/// by `StartBackgroundTasks` and mark the `downloader` service `Stopped`.
 	pub async fn StopBackgroundTasks(&self) {
@@ -35,6 +36,7 @@ impl DownloaderDownloadManager {
 			.AppState
 			.UpdateServiceStatus(
 				"downloader",
+
 				crate::ApplicationState::ServiceStatus::ApplicationStateServiceStatus::Stopped,
 			)
 			.await;
@@ -47,6 +49,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

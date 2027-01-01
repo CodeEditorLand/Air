@@ -1,4 +1,5 @@
 impl ManagerHealthCheckManager {
+
 	/// Log that the connections service would be reset and succeed.
 	///
 	/// # Errors
@@ -9,6 +10,7 @@ impl ManagerHealthCheckManager {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
+
 			"warn: [HealthCheck] Recovery: Resetting connections service"
 		);
 

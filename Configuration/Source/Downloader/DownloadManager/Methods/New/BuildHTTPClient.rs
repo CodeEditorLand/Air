@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Build a secured HTTP client with connection pooling and `TimeoutSecs`
 	/// request timeout.
 	pub fn BuildHTTPClient(TimeoutSecs:u64) -> Result<reqwest::Client> {
@@ -6,6 +7,7 @@ impl DownloaderDownloadManager {
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",
+
 					e
 				))
 			})?
@@ -28,6 +30,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

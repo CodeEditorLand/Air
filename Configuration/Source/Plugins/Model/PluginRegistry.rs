@@ -18,6 +18,7 @@
 
 /// Plugin registry entry.
 pub struct ModelPluginRegistry {
+
 	/// Shared plugin instance.
 	pub plugin:Arc<Box<dyn Plugin>>,
 

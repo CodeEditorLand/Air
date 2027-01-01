@@ -1,6 +1,7 @@
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
 pub enum HandleProcessedChangeResult {
+
 	/// The index update succeeded.
 	Success,
 

@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Issue a HEAD request for `url` (30 s timeout) and return the
 	/// `Content-Length`.
 	///
@@ -20,8 +21,10 @@ impl DownloaderDownloadManager {
 
 		A!(Guard(
 			response.status().is_success(),
+
 			AirError::Network(format!(
 				"Failed to get file size: {}",
+
 				response.status()
 			))
 		));
@@ -38,6 +41,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

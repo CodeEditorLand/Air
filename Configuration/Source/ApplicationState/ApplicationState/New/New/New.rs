@@ -1,4 +1,5 @@
 impl ApplicationStateApplicationState {
+
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration:Arc<AirConfig>) -> Result<Self> {
 		let State = Self {
@@ -56,7 +57,9 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
+
 use tokio::sync::{Mutex, Notify, RwLock};
+
 use systemstat::{Platform, System};
 
 use crate::{

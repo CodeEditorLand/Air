@@ -1,4 +1,5 @@
 impl ResilienceCircuitBreaker {
+
 	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
 	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {
 		(*self.EventTx).clone()

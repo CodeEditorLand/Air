@@ -1,4 +1,5 @@
 impl DownloaderDownloadManager {
+
 	/// Append a `QueuedDownload` with a fresh id, sort the queue by
 	/// descending priority then ascending `AddedAt`, increment
 	/// `QueuedDownloads` and return the id.
@@ -75,8 +76,11 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
+
 			"[DownloadManager] Download queued [ID: {}] with priority {:?}",
+
 			DownloadID,
+
 			priority
 		);
 
@@ -90,6 +94,7 @@ use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
 	}, time::{Duration, Instant}};
 
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

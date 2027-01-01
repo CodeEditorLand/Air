@@ -3,6 +3,7 @@
 pub fn Fn(
 	symbols:&[SymbolInfo],
 ) -> BBTreeMap<String, Vec<usize>> {
+
 	let mut index = BBTreeMap::new();
 
 	for (idx, symbol) in symbols.iter().enumerate() {

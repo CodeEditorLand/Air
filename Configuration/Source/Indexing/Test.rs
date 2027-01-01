@@ -60,31 +60,41 @@ mod Test {
 
 		assert!(!MatchesExclude(
 			root,
+
 			std::path::Path::new("/work/src/main.rs"),
+
 			&[]
 		));
 
 		assert!(MatchesExclude(
 			root,
+
 			std::path::Path::new("/work/src/main.log"),
+
 			&["*.log".to_string()]
 		));
 
 		assert!(MatchesExclude(
 			root,
+
 			std::path::Path::new("/work/node_modules/pkg/index.js"),
+
 			&["node_modules".to_string()]
 		));
 
 		assert!(!MatchesExclude(
 			root,
+
 			std::path::Path::new("/work/src/main.rs"),
+
 			&["target".to_string()]
 		));
 
 		assert!(MatchesExclude(
 			root,
+
 			std::path::Path::new("/work/target/debug/app"),
+
 			&["target".to_string()]
 		));
 	}
@@ -110,12 +120,14 @@ mod Test {
 
 		std::fs::write(
 			root.join("src").join("deep").join("deep.rs"),
+
 			"fn deep() {}",
 		)
 		.unwrap();
 
 		std::fs::write(
 			root.join("skipme").join("ignored.rs"),
+
 			"fn ignored() {}",
 		)
 		.unwrap();
@@ -126,10 +138,15 @@ mod Test {
 
 		let (files, result) = ScanDirectory(
 			&path,
+
 			vec!["*.rs".to_string()],
+
 			&config,
+
 			2,
+
 			vec!["skipme".to_string()],
+
 			2,
 		)
 		.await
@@ -155,10 +172,15 @@ mod Test {
 
 		let (all, _) = ScanDirectory(
 			&path,
+
 			vec!["*.rs".to_string()],
+
 			&config,
+
 			2,
+
 			vec!["skipme".to_string()],
+
 			0,
 		)
 		.await
@@ -174,10 +196,15 @@ mod Test {
 
 		let (none, _) = ScanDirectory(
 			&path,
+
 			vec!["*.rs".to_string()],
+
 			&config,
+
 			2,
+
 			vec!["*.rs".to_string()],
+
 			0,
 		)
 		.await
@@ -227,6 +254,7 @@ mod Test {
 
 		symbol_index.insert(
 			"alphaTwo".to_string(),
+
 			vec![symbol_location("alphaTwo"), symbol_location("alphaTwo")],
 		);
 

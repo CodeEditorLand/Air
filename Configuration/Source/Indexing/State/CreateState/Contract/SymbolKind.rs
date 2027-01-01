@@ -1,6 +1,7 @@
 /// Symbol kind using the VS Code `SymbolKind` numbering 0-25.
 #[derive(Debug, Clone, Serialize, Deserialize, Hash, Eq, PartialEq, Ord, PartialOrd)]
 pub enum ContractSymbolKind {
+
 	/// File symbol kind (0).
 	File = 0,
 

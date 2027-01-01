@@ -1,4 +1,5 @@
 impl ContextRotatingFileWriter {
+
 	/// Return the current period index for `Rotation`; `Never` returns `0`.
 	pub fn CurrentPeriod(Rotation:LogRotation) -> u64 {
 		let Seconds = Hosted::Time::Now_Seconds::Fn();
@@ -27,6 +28,7 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
+
 use tracing_appender::rolling::Rotation;
 
 use crate::{

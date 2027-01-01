@@ -1,8 +1,10 @@
 impl LifecycleInstallationStatus {
+
 	/// Check if the current status represents progress.
 	pub fn IsInProgress(&self) -> bool {
 		matches!(
 			self,
+
 			InstallationStatus::CheckingPrerequisites
 				| InstallationStatus::Downloading
 				| InstallationStatus::VerifyingSignature

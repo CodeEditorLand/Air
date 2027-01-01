@@ -5,6 +5,7 @@ pub mod Max;
 /// Removed`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum HandleFileChangeType {
+
 	/// The path was created.
 	Created,
 

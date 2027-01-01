@@ -1,6 +1,7 @@
 /// How a plugin's `main` entry can be run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PluginLoaderMainKind {
+
 	/// A native executable spawned as a child process.
 	Executable,
 

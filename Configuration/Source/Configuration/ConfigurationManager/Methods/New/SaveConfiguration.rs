@@ -1,4 +1,5 @@
 impl ConfigurationConfigurationManager {
+
 	/// Validate `config`, back up the existing file when backup is on, then
 	/// write pretty TOML through the shared
 	/// `Hosted::File::Port::Local::Atomic_Replace` operation (sibling temporary
@@ -22,6 +23,7 @@ impl ConfigurationConfigurationManager {
 
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
+
 			"Failed to serialize config"
 		))?;
 
@@ -33,7 +35,9 @@ impl ConfigurationConfigurationManager {
 		.map_err(|Error| {
 			AirError::Configuration(format!(
 				"Failed to save config file '{}': {}",
+
 				ConfigPath.display(),
+
 				Error
 			))
 		})?;
@@ -47,6 +51,7 @@ impl ConfigurationConfigurationManager {
 use std::{env, path::{Path, PathBuf}};
 
 use serde::{Deserialize, Serialize};
+
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

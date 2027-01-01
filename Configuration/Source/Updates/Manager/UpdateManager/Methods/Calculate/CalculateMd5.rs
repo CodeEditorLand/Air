@@ -1,4 +1,5 @@
 impl ManagerUpdateManager {
+
 	/// Calculate the legacy MD5 hex digest of `<data>`.
 	///
 	/// Upstream update-feed compatibility only: `VerifyChecksumWithAlgorithm`
@@ -17,10 +18,12 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
+
 use md5;
 
 use crate::{

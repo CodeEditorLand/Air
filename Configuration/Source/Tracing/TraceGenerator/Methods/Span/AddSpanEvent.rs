@@ -1,4 +1,5 @@
 impl TracingTraceGenerator {
+
 	/// Add an event to a span.
 	///
 	/// # Errors
