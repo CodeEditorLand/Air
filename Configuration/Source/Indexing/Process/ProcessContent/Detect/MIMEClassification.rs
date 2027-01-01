@@ -26,7 +26,7 @@
 //! - Classification policy only: content sniffing stays in
 //!   `DetectMIMETypeFromContent::Fn` and rows never widen `Hosted::MIME`.
 
-/// Closed classification origin for one media-type row.
+// Closed classification origin for one media-type row.
 Common::Notice::Define_Closed_Module!(Class, Default = Shared, Shared, Override, Policy);
 
 /// One typed media-type classification row.

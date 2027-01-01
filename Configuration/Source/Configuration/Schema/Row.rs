@@ -20,7 +20,7 @@
 //! - Field names, kinds, bounds, enum labels, patterns and formats are authored
 //!   schema policy; validation execution stays with `Schema::Validate`.
 
-/// One JSON Schema property kind a typed field row renders.
+// One JSON Schema property kind a typed field row renders.
 Common::Notice::Define_Closed_Module!(FieldType, Default = String, String, Boolean, Integer, StringOrNull, StringArray);
 
 /// One typed JSON Schema property row.

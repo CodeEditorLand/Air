@@ -28,9 +28,9 @@ pub fn Fn() -> JSONValue {
 			Object.insert("description".to_string(), json!(Section.Description));
 		}
 
-		Object.insert("properties".to_string(), Value::Object(Section_Fields));
+		Object.insert("properties".to_string(), JSONValue::Object(Section_Fields));
 
-		Properties.insert(Section.Name.to_string(), Value::Object(Object));
+		Properties.insert(Section.Name.to_string(), JSONValue::Object(Object));
 	}
 
 	let mut Out = Map::new();
@@ -39,7 +39,7 @@ pub fn Fn() -> JSONValue {
 
 	Out.insert("description".to_string(), json!(Schema.Description));
 
-	Out.insert("properties".to_string(), Value::Object(Properties));
+	Out.insert("properties".to_string(), JSONValue::Object(Properties));
 
 	Out.insert("required".to_string(), json!(Schema.Required));
 
@@ -47,7 +47,7 @@ pub fn Fn() -> JSONValue {
 
 	Out.insert("type".to_string(), json!("object"));
 
-	Value::Object(Out)
+	JSONValue::Object(Out)
 }
 
 /// Render one typed property row as its JSON Schema object.
@@ -102,9 +102,9 @@ fn Render_Field(Field:&Field) -> JSONValue {
 		Out.insert("description".to_string(), json!(Field.Description));
 	}
 
-	Value::Object(Out)
+	JSONValue::Object(Out)
 }
 
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value as JSONValue, json};
 
 use crate::Configuration::Schema::Row::{Field, FieldType};
