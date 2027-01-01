@@ -7,15 +7,13 @@
 /// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
 /// so rotated files stay readable by the `Logs` command.
 pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettings {
-	// Validate environment variables
 	let json_output = match Hosted::Environment::Read::String("AIR_LOG_JSON") {
 		Some(val) if !val.is_empty() => {
 			let normalized = val.to_lowercase();
 
 			if normalized != "true" && normalized != "false" {
 				Hosted::Stdio::Warn::Fn(format_args!(
-					"Warning: Invalid AIR_LOG_JSON value '{}', expected \
-					 'true' or 'false'. Using default: false",
+					"Warning: Invalid AIR_LOG_JSON value '{}', expected 					 'true' or 'false'. Using default: false",
 					val
 				));
 
@@ -46,8 +44,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 							Some(path)
 						} else {
 							Hosted::Stdio::Warn::Fn(format_args!(
-								"Warning: Log file directory does not exist: \
-								 {}. Logging to stdout only.",
+								"Warning: Log file directory does not exist: 								 {}. Logging to stdout only.",
 								parent.display()
 							));
 
@@ -57,8 +54,8 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 
 					None => Some(path),
 				}
-			}
-		});
+			});
+	};
 
 	// Mountain passes AIR_LOG_DIR rather than AIR_LOG_FILE. When no explicit
 	// file is configured, write the daily log under that directory.
@@ -72,8 +69,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 				if !DirectoryPath.exists() {
 					if let Err(e) = std::fs::create_dir_all(&DirectoryPath) {
 						Hosted::Stdio::Warn::Fn(format_args!(
-							"Warning: Could not create log directory {}: \
-							 {}. Logging to stdout only.",
+							"Warning: Could not create log directory {}: 							 {}. Logging to stdout only.",
 							DirectoryPath.display(),
 							e
 						));
@@ -100,7 +96,8 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 				let ConfiguredPath = ConfiguredPath.trim();
 
 				if !ConfiguredPath.is_empty() {
-					match ExpandPath(
+					let Manager = ConfigurationConfigurationManager::New(None).expect("failed to create config manager");
+					match Manager.ExpandPath(
 						ConfiguredPath,
 					) {
 						Ok(Expanded) => {
@@ -110,8 +107,8 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 										std::fs::create_dir_all(Parent)
 									{
 										Hosted::BestEffort_Stderr!(
-											"Warning: Could not create log \
-											 directory {}: {}\n",
+											"Warning: Could not create log 											 directory {}: {}
+",
 											Parent.display(),
 											e
 										);
@@ -125,8 +122,8 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 
 						Err(e) => {
 							Hosted::BestEffort_Stderr!(
-								"Warning: Invalid Logging.FilePath '{}': \
-								 {}. Logging to stdout only.\n",
+								"Warning: Invalid Logging.FilePath '{}': 								 {}. Logging to stdout only.
+",
 								ConfiguredPath,
 								e
 							);
@@ -171,6 +168,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 				LogFilePrefix:LogPathBuf
 					.file_name()
 					.and_then(|Name| Name.to_str())
+					.map(str::to_string)
 					.unwrap_or("Air.log")
 					.to_string(),
 
@@ -190,9 +188,29 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
 }
 
-use crate::{
-	ConfigurationAirConfiguration,
+/// Intern one string in the shared pool and return its `u16` index.
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
+}
+
+use LibraryAir::{
+	Configuration::{
+		ConfigurationAirConfiguration,
+		ConfigurationManager::Methods::Get::ExpandPath,
+	},
+	Logging::LogRotationConfig::{
+		LogRotationConfiguration as LogRotationConfig,
+	},
+	Logging::LogRotationConfig::LogRotation::{
+		LogRotationConfigurationLogRotation as LogRotation,
+	},
 	*,
 };
-use Common::Configuration::ConfigurationManager::ExpandPath;
+use std::path::Path;
 use super::LoggingSettings::LoggingLoggingSettings as LoggingSettings;
