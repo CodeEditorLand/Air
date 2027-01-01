@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Struct { files_indexed, total_size, duration_seconds, symbols_extracted,
-//!   files_with_errors }`: the counters of one indexing run, including the
-//!   number of files that failed.
+//! - `IndexingIndexResult { files_indexed, total_size, duration_seconds,
+//!   symbols_extracted, files_with_errors }`: the body of one indexing-run
+//!   result, including the number of files that failed; `IndexResultKind`
+//!   binds this body and `IndexResultRow =
+//!   Common::Notice::Container<IndexResultKind>` is the canonical public row.
 //!
 //! ## Limits
 //!
@@ -16,11 +18,14 @@ use bbtree::unsync::BBTreeMap;
 pub mod Statistics {
 	//! # Indexing::IndexResult::Statistics: the index's summary
 	//!
-	//! ## Contract
-	//!
-	//! - `Struct { file_count, total_size, total_symbols, language_counts,
-	//!   last_updated, index_version }`: counts and totals describing an index,
-	//!   stamped with the update time and the version that produced it.
+	//! - `IndexResultStatistics { file_count, total_size, total_symbols,
+	//!   language_counts, last_updated, index_version }`: the body of one index
+	//!   statistics snapshot (counts and totals describing an index, stamped
+	//!   with the update time and the version that produced it);
+	//!   `IndexResultStatisticsKind` binds this body and
+	//!   `IndexResultStatisticsRow =
+	//!   Common::Notice::Container<IndexResultStatisticsKind>` is the canonical
+	//!   public row.
 	//!
 	//! ## Limits
 	//!

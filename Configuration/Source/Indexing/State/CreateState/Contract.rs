@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `SymbolInfo`, `SymbolKind`, `SymbolLocation`, `FileMetadata`, `FileIndex`
-//!   and `MaxFileSizeBytes`: the index state rows (Container rows over their
-//!   bodies) and the per-file size ceiling.
+//!   and `MaxFileSizeBytes`: the index state rows `SymbolInfoRow`,
+//!   `SymbolLocationRow`, `FileMetadataRow` and `FileIndexRow` (Container rows
+//!   over their bodies), the `SymbolKind` values and the per-file size
+//!   ceiling.
 //!
 //! ## Limits
 //!

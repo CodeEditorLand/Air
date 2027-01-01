@@ -5,7 +5,7 @@
 //! - `BackgroundIndexerContext`: shared state for the watcher and re-index
 //!   tasks: application state, file index, corruption flag, watcher slot,
 //!   five-permit indexing semaphore and debounced event handler.
-//! - `BackgroundIndexerContext::new(<AppState>, <FileIndex>) -> Self`: builds
+//! - `BackgroundIndexerContext::new(<AppState>, <FileIndexRow>) -> Self`: builds
 //!   the context with a clear corruption flag, empty watcher slot, fresh
 //!   debounce handler and five semaphore permits.
 //! - `StartFileWatcher(&BackgroundIndexerContext, <Paths>) -> Result<()>`:
@@ -30,7 +30,7 @@
 //!   generation so the debounce processor and periodic re-index task exit.
 //! - `StopAll(&BackgroundIndexerContext)`: signals the background tasks to stop
 //!   and drops the watcher.
-//! - `GetWatcherStatus(&BackgroundIndexerContext) -> WatcherStatus`: running
+//! - `GetWatcherStatus(&BackgroundIndexerContext) -> WatcherStatusRow`: running
 //!   flag, pending debounced count and corruption flag.
 //! - Refuses background tasks when indexing is disabled: `StartBackgroundTasks`
 //!   returns `AirError::Configuration` (mechanism: `Result`).

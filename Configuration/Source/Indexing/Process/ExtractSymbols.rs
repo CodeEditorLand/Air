@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `ExtractSymbols(<FilePath>, <Content>, <Language>) ->
-//!   Result<Vec<SymbolInfo>>`: decodes content lossily and returns symbols from
+//!   Result<Vec<SymbolInfoRow>>`: decodes content lossily and returns symbols from
 //!   `ParseRust` for `rust` or `ParseTypeScript` for `typescript` and
 //!   `javascript` (case-insensitive); any other language yields an empty list.
 //! - `GroupSymbolsByKind`, `SortSymbolsByLine`, `FilterSymbolsByName`,
 //!   `GetSymbolsByKind`, `FindSymbolAtLine`, `FindSymbolsInRange`,
 //!   `GetSymbolStatistics`, `ValidateSymbol`, `DeduplicateSymbols`,
 //!   `MergeSymbolLists`, `DeduplicateLists`, `CreateSymbolIndex` and
-//!   `FindSymbolsMatching`: in-memory helpers over `SymbolInfo` lists.
+//!   `FindSymbolsMatching`: in-memory helpers over `SymbolInfoRow` lists.
 //!
 //! ## Limits
 //!

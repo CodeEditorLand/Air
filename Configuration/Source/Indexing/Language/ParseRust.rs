@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ExtractRustSymbols(<Content>, <FilePath>) -> Vec<SymbolInfo>`: scans
+//! - `ExtractRustSymbols(<Content>, <FilePath>) -> Vec<SymbolInfoRow>`: scans
 //!   lines, skipping comment lines, and records a symbol for each line that
 //!   begins with `struct `, `impl `, `fn `, `mod `, `enum `, `trait `, `type `,
 //!   `const ` (without `=`) or `static `, with 1-based line, keyword column and

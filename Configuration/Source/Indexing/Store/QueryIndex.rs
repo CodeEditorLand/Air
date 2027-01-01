@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `QueryIndexSearch(&FileIndex, <Query>, <PathFilter>, <LanguageFilter>) ->
-//!   Result<PaginatedSearchResults>`: sanitizes the query, runs literal, regex,
+//! - `QueryIndexSearch(&FileIndexRow, <Query>, <PathFilter>, <LanguageFilter>) ->
+//!   Result<PaginatedSearchResultsRow>`: sanitizes the query, runs literal, regex,
 //!   fuzzy or exact matching, sorts by relevance descending and returns the
 //!   requested 0-indexed page (clamped) with `max_results` defaulting to 100
 //!   and capped at 1000.
@@ -11,8 +11,8 @@
 //!   characters and refuses a result longer than 1000 bytes.
 //! - `MatchesFilters(<Path>, <Metadata>, <PathFilter>, <LanguageFilter>) ->
 //!   bool`: path substring and exact language filters.
-//! - `SearchQuery`, `SearchMode`, `SearchResult`, `SearchMatch` and
-//!   `PaginatedSearchResults`: query, result and pagination rows whose bodies
+//! - `SearchQueryRow`, `SearchMode`, `SearchResultRow`, `SearchMatchRow` and
+//!   `PaginatedSearchResultsRow`: query, result and pagination rows whose bodies
 //!   carry the fields; a paginated result's body iterates over its `results`.
 //! - Refuses a sanitized query longer than 1000 bytes: `SanitizeSearchQuery`
 //!   returns `AirError::Validation` (mechanism: `Result`).

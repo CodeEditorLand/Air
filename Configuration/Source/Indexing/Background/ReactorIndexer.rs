@@ -16,7 +16,7 @@
 //!   watcher slot, the debounce timer, the periodic-scan timer, the pending
 //!   debounced-change map, every in-flight job keyed by its generational
 //!   `RequestKey`, a bounded outcome ledger and lifecycle counters. Workers
-//!   mutate the shared `FileIndex` behind its existing `RwLock`; no other
+//!   mutate the shared `FileIndexRow` behind its existing `RwLock`; no other
 //!   component writes it on the gated path.
 //! - `Handle::Start(<Index_Settings>) -> Result<u64, String>` starts a run
 //!   generation: it refuses a duplicate start, increments `Generation`, admits
@@ -78,9 +78,9 @@
 //! - Cancellation is cooperative at await points: an already-spawned per-file
 //!   task inside a full `FileIndexer::IndexDirectory` scan finishes and its
 //!   result is discarded when the scan future is dropped; the shared
-//!   `FileIndex` write lock is released with the dropped guard.
+//!   `FileIndexRow` write lock is released with the dropped guard.
 //! - A `Scan` and an `IndexFile`/`IndexBatch` job never mutate the index
-//!   concurrently (the existing `RwLock<FileIndex>` serializes writers), but a
+//!   concurrently (the existing `RwLock<FileIndexRow>` serializes writers), but a
 //!   batch may wait on the lock behind a scan; cancellation drops that wait.
 //! - Watcher observations are best-effort under mailbox saturation: overflow is
 //!   counted and never silently retried. The periodic scan is skipped
@@ -3530,4 +3530,3 @@ mod Tests {
 }
 
 use bbtree::unsync::BBTreeMap;
-

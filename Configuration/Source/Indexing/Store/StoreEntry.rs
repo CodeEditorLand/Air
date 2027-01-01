@@ -2,21 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `SaveIndex(<Directory>, &FileIndex) -> Result<()>`: serialises the index
-//!   to `file_index.json` through a temp file and rename.
-//! - `LoadIndex(<Directory>) -> Result<FileIndex>`: parses `file_index.json`
-//!   and refuses a missing version or checksum or a checksum mismatch.
-//! - `LoadOrCreateIndex(<Directory>) -> Result<FileIndex>`: loads the file, or
+//! - `SaveIndex(<Directory>, &FileIndexRow) -> Result<()>`: validates the rows
+//!   and serialises the index to `file_index.json` through a temp file and
+//!   rename.
+//! - `LoadIndex(<Directory>) -> Result<FileIndexRow>`: parses `file_index.json`,
+//!   validates the rows and refuses a missing version or checksum or a
+//!   checksum mismatch.
+//! - `LoadOrCreateIndex(<Directory>) -> Result<FileIndexRow>`: loads the file, or
 //!   backs it up and returns a new empty index when loading fails or the file
 //!   is absent.
-//! - `LoadIndexWithRecovery(<Directory>, <MaxRetries>) -> Result<FileIndex>`:
+//! - `LoadIndexWithRecovery(<Directory>, <MaxRetries>) -> Result<FileIndexRow>`:
 //!   retries `LoadOrCreateIndex` up to `MaxRetries` times with linear backoff.
 //! - `EnsureIndexDirectory`, `BackupCorruptedIndex`, `CleanupOldBackups`,
 //!   `ValidateIndexFormat`, `IndexFileExists`, `GetIndexFileSize` and
 //!   `GetIndexFilePath`: directory, backup and file inspection helpers.
 //! - Refuses a corrupt or tampered index file: `LoadIndex` returns
 //!   `AirError::Serialization` when the version or checksum is missing or the
-//!   checksum does not match (mechanism: `Result`).
+//!   checksum does not match; `LoadIndex` and `SaveIndex` return
+//!   `AirError::Validation` when a row is invalid (mechanism: `Result`).
 //!
 //! ## Limits
 //!

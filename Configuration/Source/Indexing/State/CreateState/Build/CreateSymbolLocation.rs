@@ -1,4 +1,4 @@
-/// Build a `SymbolLocation` from its fields.
+/// Build a `SymbolLocationRow` from its fields.
 pub fn Fn(file_path:PathBuf, line:u32, symbol:SymbolInfo) -> SymbolLocation {
 	SymbolLocationBody { file_path, line, symbol }.Into_Row()
 }

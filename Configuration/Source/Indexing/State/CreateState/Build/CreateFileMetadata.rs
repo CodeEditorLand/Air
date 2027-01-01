@@ -1,4 +1,4 @@
-/// Build a `FileMetadata` from its fields, stamping `indexed_at` with the
+/// Build a `FileMetadataRow` from its fields, stamping `indexed_at` with the
 /// current time.
 pub fn Fn(
 	path:PathBuf,

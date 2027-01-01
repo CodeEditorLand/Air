@@ -2,26 +2,26 @@
 //!
 //! ## Contract
 //!
-//! - `UpdateSingleFile(&mut FileIndex, <Path>, <Config>) ->
-//!   Result<Option<FileMetadata>>`: removes a missing file and returns `None`;
+//! - `UpdateSingleFile(&mut FileIndexRow, <Path>, <Config>) ->
+//!   Result<Option<FileMetadataRow>>`: removes a missing file and returns `None`;
 //!   otherwise compares the on-disk checksum with the indexed one, returns the
 //!   existing metadata when unchanged, or re-scans, replaces the entry and
 //!   updates index metadata.
-//! - `UpdateFileContent(&mut FileIndex, <Path>, &FileMetadata) -> Result<()>`:
+//! - `UpdateFileContent(&mut FileIndexRow, <Path>, &FileMetadataRow) -> Result<()>`:
 //!   for `text/` or JSON MIME types, replaces the file's `content_index`
 //!   entries with tokens longer than two characters.
-//! - `UpdateFilesBatch(&mut FileIndex, <Paths>, <Config>) ->
-//!   Result<UpdateBatchResult>`: applies `UpdateSingleFile` per path, counting
+//! - `UpdateFilesBatch(&mut FileIndexRow, <Paths>, <Config>) ->
+//!   Result<UpdateBatchResultRow>`: applies `UpdateSingleFile` per path, counting
 //!   updates, removals and logged failures, then updates metadata.
-//! - `ProcessWatcherEvent(&mut FileIndex, <Event>, <Config>) ->
-//!   Result<WatcherEventResult>`: maps create, modify and remove file events to
+//! - `ProcessWatcherEvent(&mut FileIndexRow, <Event>, <Config>) ->
+//!   Result<WatcherEventResultRow>`: maps create, modify and remove file events to
 //!   `UpdateSingleFile` or `RemoveFileFromIndex`, counting successes.
-//! - `CleanupRemovedFiles(&mut FileIndex) -> Result<u32>`: removes indexed
+//! - `CleanupRemovedFiles(&mut FileIndexRow) -> Result<u32>`: removes indexed
 //!   paths that no longer exist and updates metadata.
-//! - `RebuildIndex(&mut FileIndex, <Directories>, <Patterns>, <Config>) ->
-//!   Result<UpdateBatchResult>`: clears the index, scans the directories and
+//! - `RebuildIndex(&mut FileIndexRow, <Directories>, <Patterns>, <Config>) ->
+//!   Result<UpdateBatchResultRow>`: clears the index, scans the directories and
 //!   re-indexes files under `MaxParallelIndexing` permits.
-//! - `ValidateAndRepairIndex(&mut FileIndex) -> Result<RepairResult>`: logs a
+//! - `ValidateAndRepairIndex(&mut FileIndexRow) -> Result<RepairResultRow>`: logs a
 //!   consistency error, removes empty index entries and updates metadata.
 //!
 //! ## Limits

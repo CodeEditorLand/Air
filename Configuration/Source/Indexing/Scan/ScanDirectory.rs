@@ -4,24 +4,24 @@
 //!
 //! - `ScanDirectory(<Path>, <Patterns>, <Config>, <MaxParallel>,
 //!   <ExcludePatterns>, <MaxDepth>) -> Result<(Vec<PathBuf>,
-//!   ScanDirectoryResult)>`: expands and checks the directory, walks it with
+//!   ScanDirectoryResultRow)>`: expands and checks the directory, walks it with
 //!   `ignore::WalkBuilder` at depth `<MaxDepth>` (`0` keeps the default bound
 //!   of 10) with hidden entries included and symlinks not followed, prunes
 //!   excluded directories, skips excluded and symlink files, then validates
 //!   candidates in blocking tasks: rejects files over `MaxFileSizeMb`, names
 //!   not matching `Patterns` (or `Config.FileTypes` when `Patterns` is empty)
 //!   and unreadable files; per-file failures are counted, not returned.
-//! - `ScanAndRemoveDeleted(&mut FileIndex, <Directory>) -> Result<u32>`:
+//! - `ScanAndRemoveDeleted(&mut FileIndexRow, <Directory>) -> Result<u32>`:
 //!   removes indexed files under `<Directory>` that no longer exist from
 //!   `files`, `file_symbols`, `symbol_index` and `content_index`, returning the
 //!   count; an existence-check error is treated as still existing.
 //! - `ScanDirectoriesParallel(<Directories>, <Patterns>, <Config>,
 //!   <MaxParallel>, <ExcludePatterns>, <MaxDepth>) -> Result<(Vec<PathBuf>,
-//!   ScanDirectoryResult)>`: runs `ScanDirectory` per directory under a
+//!   ScanDirectoryResultRow)>`: runs `ScanDirectory` per directory under a
 //!   semaphore, forwarding the exclude list and depth bound, and logs each
 //!   failure as an error count.
 //! - `GetDirectoryStatistics(<Path>, <MaxDepth>) ->
-//!   Result<DirectoryStatistics>`: walks the directory with hidden entries
+//!   Result<DirectoryStatisticsRow>`: walks the directory with hidden entries
 //!   skipped, counting files, directories, hidden entries and total bytes.
 //! - `MatchesPatterns`, `MatchesPattern`, `MatchesExclude` and
 //!   `GetDefaultExcludePatterns`: filename pattern helpers;

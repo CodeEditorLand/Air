@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Read::IndexFileInternal(<FilePath>, <Config>, <Patterns>) ->
-//!   Result<(FileMetadata, Vec<SymbolInfo>)>`: reads metadata and content (30 s
+//!   Result<(FileMetadataRow, Vec<SymbolInfoRow>)>`: reads metadata and content (30 s
 //!   timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
 //!   checksum, detects encoding, MIME type and language, extracts symbols for
 //!   detected languages, counts newlines for `text/` MIME types and returns the
@@ -13,7 +13,7 @@
 //! - `Check::CalculateChecksum(<Content>) -> String`: lowercase SHA-256 hex.
 //! - `Check::GetPermissionsString(<Metadata>) -> String`: nine `rwx` characters
 //!   on Unix, `--------` elsewhere.
-//! - `Read::ScanFileMetadata(<FilePath>) -> Result<FileMetadata>`: metadata
+//! - `Read::ScanFileMetadata(<FilePath>) -> Result<FileMetadataRow>`: metadata
 //!   only, with empty checksum, no encoding, language or line count, and
 //!   `application/octet-stream` MIME type.
 //! - `Read::FileModifiedSince`, `Read::GetFileSize`, `Check::IsTextFile` and

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `HandleFileEvent(<Event>, &RwLock<FileIndex>, &IndexingConfig) ->
+//! - `HandleFileEvent(<Event>, &RwLock<FileIndexRow>, &IndexingConfig) ->
 //!   Result<()>`: on create-file and modify-data/rename-both events indexes
 //!   each path, on remove-file removes it, on create-folder only logs and on
 //!   remove-folder removes indexed paths starting with the folder; other kinds

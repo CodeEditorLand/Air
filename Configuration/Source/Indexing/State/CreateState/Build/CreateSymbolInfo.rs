@@ -1,4 +1,4 @@
-/// Build a `SymbolInfo` from its fields without validation.
+/// Build a `SymbolInfoRow` from its fields without validation.
 pub fn Fn(
 	name:String,
 

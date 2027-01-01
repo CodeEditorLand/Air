@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ExtractTypeScriptSymbols(<Content>, <FilePath>) -> Vec<SymbolInfo>`:
+//! - `ExtractTypeScriptSymbols(<Content>, <FilePath>) -> Vec<SymbolInfoRow>`:
 //!   scans lines, skipping comment lines, and records a symbol for lines
 //!   beginning with `class `, `interface `, `type `, `enum `, `function `,
 //!   `const `, `let `, `var ` or `namespace `, and for any line containing

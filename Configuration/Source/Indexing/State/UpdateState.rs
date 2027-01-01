@@ -2,23 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `AddFileToIndex(&mut FileIndex, <Path>, <Metadata>, <Symbols>) ->
+//! - `AddFileToIndex(&mut FileIndexRow, <Path>, <Metadata>, <Symbols>) ->
 //!   Result<()>`: inserts the metadata and replaces `file_symbols` for the
 //!   path, appending each symbol to `symbol_index`.
-//! - `RemoveFileFromIndex(&mut FileIndex, <Path>) -> Result<()>`: removes the
+//! - `RemoveFileFromIndex(&mut FileIndexRow, <Path>) -> Result<()>`: removes the
 //!   path from `files`, `file_symbols`, `symbol_index` locations and
 //!   `content_index`; `RemoveFilesFromIndex` repeats it for a slice.
-//! - `UpdateIndexMetadata(&mut FileIndex) -> Result<()>`: stamps the current
+//! - `UpdateIndexMetadata(&mut FileIndexRow) -> Result<()>`: stamps the current
 //!   time and generated version and recomputes the checksum.
 //! - `UpdateFileMetadata`, `UpdateFileSymbols`: replace metadata or symbols for
 //!   an existing file; `UpdateContentIndex` replaces the file's tokens in
 //!   `content_index` (tokens longer than two characters only).
-//! - `CleanupOrphanedEntries(&mut FileIndex) -> Result<u32>`: drops empty
+//! - `CleanupOrphanedEntries(&mut FileIndexRow) -> Result<u32>`: drops empty
 //!   `content_index` and `symbol_index` entries and returns the count.
-//! - `MergeIndexes(&mut FileIndex, <Source>) -> Result<u32>`: adds files not
+//! - `MergeIndexes(&mut FileIndexRow, <Source>) -> Result<u32>`: adds files not
 //!   already present, appends content and symbol entries, and updates metadata;
 //!   returns the number of new files.
-//! - `ValidateIndexConsistency(&FileIndex) -> Result<()>`: refuses any
+//! - `ValidateIndexConsistency(&FileIndexRow) -> Result<()>`: refuses any
 //!   `content_index`, `symbol_index` or `file_symbols` entry that names a file
 //!   absent from `files`.
 //! - `GetIndexSizeEstimate` and `NeedsUpdate`: rough byte estimate and age
