@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //! - Classification: external wire/API connection snapshot payload (serde
-//!   Serialize/Deserialize with ConnectionID/ClientID wire keys) — boundary
+//!   Serialize/Deserialize with ConnectionID/ClientID wire keys) - boundary
 //!   payload preserved verbatim, not a Container row.
 //!
 //! - Holds no liveness logic: `IsActive` is a stored flag and nothing here

@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //! - Classification: external wire/API snapshot payload (serde Serialize/Deserialize,
-//!   projected into gRPC performance responses and CLI output) — boundary payload
+//!   projected into gRPC performance responses and CLI output) - boundary payload
 //!   preserved verbatim, not a Container row.
 //!
 //! - Holds no validation or arithmetic: it does not check that successful plus

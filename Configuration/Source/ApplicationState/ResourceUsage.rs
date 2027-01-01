@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //! - Classification: external wire/API snapshot payload (serde Serialize/Deserialize,
-//!   projected into gRPC resource responses and CLI output) — boundary payload
+//!   projected into gRPC resource responses and CLI output) - boundary payload
 //!   preserved verbatim, not a Container row; measurement rows live in
 //!   HealthCheck::Record.
 //!

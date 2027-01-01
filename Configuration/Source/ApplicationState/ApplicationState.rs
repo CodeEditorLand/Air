@@ -30,7 +30,7 @@
 //! ## Limits
 //!
 //! - Classification: operational runtime state owner (holds `Arc`/`RwLock`/
-//!   `Mutex`/`BBTreeMap` and background handles) — a mechanism around Container
+//!   `Mutex`/`BBTreeMap` and background handles) - a mechanism around Container
 //!   rows, not a Container row; `ActiveRequest` values are `RequestStatusRow`
 //!   Container rows and the snapshot payloads (`ResourceUsage`,
 //!   `PerformanceMetrics`, `ConnectionInfo`, `ConnectionHealthReport`) are

@@ -12,7 +12,7 @@
 //! - Nothing at this level: serializable data struct only; `UpdateManager` owns
 //!   verification and installation.
 //! - Classification: external wire DTO (serde JSON shape of the update server
-//!   contract) — boundary payload preserved verbatim, not a Container row.
+//!   contract) - boundary payload preserved verbatim, not a Container row.
 
 /// Update information with comprehensive metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
