@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Get current configuration
 	pub async fn GetConfiguration(&self) -> Arc<AirConfig> {
 		Arc::new(self.Configuration.read().await.clone())
@@ -9,7 +8,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

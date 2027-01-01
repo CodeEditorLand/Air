@@ -1,11 +1,10 @@
 impl TracingTraceGenerator {
-
 	/// Mark a span as active.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Internal` when `<span_id>` is unknown.
-	pub async fn MarkSpanActive(&self, span_id:&str) -> Result<()> {
+	pub async fn MarkSpanActive(&self, span_id: &str) -> Result<()> {
 		match self.trace_spans.update(span_id, |_, span| {
 			span.status = SpanStatus::Active;
 		}) {
@@ -21,5 +20,8 @@ impl TracingTraceGenerator {
 use crate::{
 	AirError,
 	Result,
-	Tracing::{SpanStatus::TracingSpanStatus as SpanStatus, TraceGenerator::TracingTraceGenerator},
+	Tracing::{
+		SpanStatus::TracingSpanStatus as SpanStatus,
+		TraceGenerator::TracingTraceGenerator,
+	},
 };

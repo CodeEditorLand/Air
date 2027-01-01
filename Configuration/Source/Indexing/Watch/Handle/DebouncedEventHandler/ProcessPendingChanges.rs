@@ -1,5 +1,4 @@
 impl HandleDebouncedEventHandler {
-
 	/// Tick the shared coalescer and apply every pending change whose sliding
 	/// deadline has passed (500 ms after its latest change), returning one
 	/// outcome per applied change in ascending path order.
@@ -11,9 +10,9 @@ impl HandleDebouncedEventHandler {
 	pub async fn ProcessPendingChanges(
 		&self,
 
-		index_arc:&RwLock<FileIndex>,
+		index_arc: &RwLock<FileIndex>,
 
-		config:&IndexingConfig,
+		config: &IndexingConfig,
 	) -> Result<Vec<ProcessedChange>> {
 		let mut processed = Vec::new();
 
@@ -34,11 +33,9 @@ impl HandleDebouncedEventHandler {
 		for (path, change_info) in expired_paths {
 			dev_log!(
 				"indexing",
-
 				"[WatchFile] Processing debounced change for {} (suppressed: \
 				 {})",
 				path.display(),
-
 				change_info.Body.suppressed_count
 			);
 
@@ -76,12 +73,15 @@ impl HandleDebouncedEventHandler {
 				},
 			};
 
-			processed.push(ProcessedChangeBody {
-				change_type:change_info.Body.change_type,
-				path,
-				result,
-				suppressed_count:change_info.Body.suppressed_count,
-			}.Into_Row());
+			processed.push(
+				ProcessedChangeBody {
+					change_type: change_info.Body.change_type,
+					path,
+					result,
+					suppressed_count: change_info.Body.suppressed_count,
+				}
+				.Into_Row(),
+			);
 		}
 
 		Ok(processed)
@@ -96,14 +96,20 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch::{
 			Handle::{
 				DebouncedEventHandler::HandleDebouncedEventHandler,
 				FileChangeType::HandleFileChangeType as FileChangeType,
 				ProcessedChangeResult::HandleProcessedChangeResult as ProcessedChangeResult,
 			},
-			Processed::ProcessedChange::{ProcessedProcessedChange as ProcessedChangeBody, ProcessedChangeRow as ProcessedChange},
+			Processed::ProcessedChange::{
+				ProcessedChangeRow as ProcessedChange,
+				ProcessedProcessedChange as ProcessedChangeBody,
+			},
 		},
 	},
 	Result,

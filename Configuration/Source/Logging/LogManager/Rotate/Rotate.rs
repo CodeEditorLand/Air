@@ -1,5 +1,4 @@
 impl LoggingLogManager {
-
 	/// Rename the current file to a timestamped name, compress it when
 	/// enabled, clean up old logs and reset the recorded size to `0`.
 	///

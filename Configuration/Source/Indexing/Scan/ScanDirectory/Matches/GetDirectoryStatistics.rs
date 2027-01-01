@@ -6,17 +6,15 @@
 /// Returns an error when path expansion fails or the path is not an existing
 /// directory.
 pub async fn Fn(
-	path:&str,
+	path: &str,
 
-	max_depth:Option<usize>,
+	max_depth: Option<usize>,
 ) -> Result<DirectoryStatistics> {
-
 	let directory_path =
 		crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(path)?;
 
 	A!(Guard(
 		directory_path.exists() && directory_path.is_dir(),
-
 		AirError::FileSystem(format!("Invalid directory: {}", path))
 	));
 
@@ -60,7 +58,6 @@ pub async fn Fn(
 					Ok(metadata) => {
 						TotalSize.fetch_add(
 							metadata.len(),
-
 							std::sync::atomic::Ordering::Relaxed,
 						);
 					},
@@ -77,7 +74,6 @@ pub async fn Fn(
 					.path()
 					.components()
 					.any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
-
 			{
 				HiddenCount.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 			}
@@ -91,10 +87,10 @@ pub async fn Fn(
 	let total_size = TotalSize.load(std::sync::atomic::Ordering::Relaxed);
 
 	Ok(DirectoryStatisticsBody {
-		directory_count:DirectoryCount
+		directory_count: DirectoryCount
 			.load(std::sync::atomic::Ordering::Relaxed),
 		file_count,
-		hidden_count:HiddenCount.load(std::sync::atomic::Ordering::Relaxed),
+		hidden_count: HiddenCount.load(std::sync::atomic::Ordering::Relaxed),
 		total_size,
 	}
 	.Into_Row())
@@ -110,15 +106,20 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		Scan::ScanDirectory::Matches::DirectoryStatistics::{MatchesDirectoryStatistics as DirectoryStatisticsBody, DirectoryStatisticsRow as DirectoryStatistics},
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		Scan::ScanDirectory::Matches::DirectoryStatistics::{
+			DirectoryStatisticsRow as DirectoryStatistics,
+			MatchesDirectoryStatistics as DirectoryStatisticsBody,
+		},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 	},
 	Result,
 	dev_log,

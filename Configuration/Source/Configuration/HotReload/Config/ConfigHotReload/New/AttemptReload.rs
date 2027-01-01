@@ -1,5 +1,4 @@
 impl ConfigurationHotReload {
-
 	/// Perform one reload attempt: read and parse the file, validate it,
 	/// compare its hash with the active one, then swap, record the change and
 	/// broadcast the event. Read and parse failures increment `parse_errors`.
@@ -12,11 +11,8 @@ impl ConfigurationHotReload {
 		// Load new configuration
 		let content = A!(Take_Ok(
 			fs::read_to_string(&self.config_path).await,
-
 			Content,
-
 			e,
-
 			{
 				let mut stats = self.stats.write().await;
 
@@ -24,13 +20,12 @@ impl ConfigurationHotReload {
 
 				return Err(AirError::Configuration(format!(
 					"Failed to read config file: {}",
-
 					e
 				)));
 			}
 		));
 
-		let mut new_config:AirConfig =
+		let mut new_config: AirConfig =
 			A!(Take_Ok(toml::from_str(&content), Config, e, {
 				let mut stats = self.stats.write().await;
 
@@ -38,7 +33,6 @@ impl ConfigurationHotReload {
 
 				return Err(AirError::Configuration(format!(
 					"Failed to parse config file: {}",
-
 					e
 				)));
 			}));
@@ -69,7 +63,6 @@ impl ConfigurationHotReload {
 				if hash == &new_hash {
 					dev_log!(
 						"config",
-
 						"[HotReload] Configuration unchanged, skipping reload"
 					);
 
@@ -92,15 +85,15 @@ impl ConfigurationHotReload {
 		let changes = self.ComputeChanges(&old_config, &new_config);
 
 		let record = ConfigChangeRecord {
-			changes:changes.clone(),
+			changes: changes.clone(),
 
-			reason:"Reload".to_string(),
+			reason: "Reload".to_string(),
 
-			rollback_performed:false,
+			rollback_performed: false,
 
-			timestamp:Utc::now(),
+			timestamp: Utc::now(),
 
-			validated:true,
+			validated: true,
 		};
 
 		let mut history = self.change_history.write().await;
@@ -120,13 +113,13 @@ impl ConfigurationHotReload {
 		let event = ConfigChangeEvent {
 			changes,
 
-			new_config_hash:new_hash,
+			new_config_hash: new_hash,
 
-			old_config_hash:current_hash,
+			old_config_hash: current_hash,
 
-			success:true,
+			success: true,
 
-			timestamp:Utc::now(),
+			timestamp: Utc::now(),
 		};
 
 		let _ = self.change_sender.send(event);
@@ -145,13 +138,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -160,7 +151,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

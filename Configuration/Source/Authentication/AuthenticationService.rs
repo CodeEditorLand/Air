@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `AuthenticationService::New(AppState: Arc<ApplicationState::ApplicationStateApplicationState>) ->
-//!   Result<Self>`: expands the configured credentials path, loads or creates
-//!   the credentials store, generates an Ed25519 signing key and a 32-byte
-//!   AES-256-GCM encryption key, creates the session map and marks the
-//!   `authentication` service `Running`.
+//! - `AuthenticationService::New(AppState:
+//!   Arc<ApplicationState::ApplicationStateApplicationState>) -> Result<Self>`:
+//!   expands the configured credentials path, loads or creates the credentials
+//!   store, generates an Ed25519 signing key and a 32-byte AES-256-GCM
+//!   encryption key, creates the session map and marks the `authentication`
+//!   service `Running`.
 //! - `AuthenticateUser(Username, Password, Provider) -> Result<String>`:
 //!   refuses empty input, missing or invalid credentials, returns a URL-safe
 //!   base64 token, inserts an expiring session into `Sessions` and updates
@@ -70,13 +71,9 @@ pub struct AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

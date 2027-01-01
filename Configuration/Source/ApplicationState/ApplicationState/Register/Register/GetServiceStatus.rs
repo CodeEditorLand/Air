@@ -1,10 +1,9 @@
 impl ApplicationStateApplicationState {
-
 	/// Get service status
 	pub async fn GetServiceStatus(
 		&self,
 
-		Service:&str,
+		Service: &str,
 	) -> Option<ServiceStatus> {
 		self.ServiceStatus.get_cloned(Service)
 	}
@@ -13,7 +12,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

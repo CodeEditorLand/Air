@@ -1,13 +1,12 @@
 impl CLIOutputFormatter {
-
 	/// Renders a status response as pretty JSON, a detailed box or a compact
 	/// list.
 	pub fn FormatStatus(
-		response:&StatusResponse,
+		response: &StatusResponse,
 
-		verbose:bool,
+		verbose: bool,
 
-		json:bool,
+		json: bool,
 	) -> String {
 		if json {
 			serde_json::to_string_pretty(response)

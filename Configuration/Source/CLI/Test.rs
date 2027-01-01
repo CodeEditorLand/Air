@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Test::test_parse_status_command`: asserts `Root::CLIRootRow::try_parse_from`
-//!   on `Air Status --Verbose` and `Run::Fn` yield `Command::Status` with
-//!   `verbose == true`, `json == false` and `service == None`.
+//! - `Test::test_parse_status_command`: asserts
+//!   `Root::CLIRootRow::try_parse_from` on `Air Status --Verbose` and `Run::Fn`
+//!   yield `Command::Status` with `verbose == true`, `json == false` and
+//!   `service == None`.
 //! - `Test::test_parse_config_set`: asserts the parse of `Air Config Set --Key
 //!   grpc.bind_address --Value [::1]:50053` yields
 //!   `Command::Config(ConfigCommand::Set { key, value })` with both strings
@@ -29,11 +30,14 @@ mod Test {
 	/// Parses `Air Status --Verbose` and asserts the flags and absent service.
 	#[test]
 	fn test_parse_status_command() {
-		match Run(Root::CLIRootRow::try_parse_from(["Air", "Status", "--Verbose"])
-			.expect("Status must parse")
-			.Verb)
+		match Run(Root::CLIRootRow::try_parse_from([
+			"Air",
+			"Status",
+			"--Verbose",
+		])
+		.expect("Status must parse")
+		.Verb)
 		.expect("Run must map Status")
-
 		{
 			Outcome::Command(Command::Status { service, verbose, json }) => {
 				assert!(verbose);
@@ -54,23 +58,16 @@ mod Test {
 	fn test_parse_config_set() {
 		match Run(Root::CLIRootRow::try_parse_from([
 			"Air",
-
 			"Config",
-
 			"Set",
-
 			"--Key",
-
 			"grpc.bind_address",
-
 			"--Value",
-
 			"[::1]:50053",
 		])
 		.expect("Config Set must parse")
 		.Verb)
 		.expect("Run must map Config Set")
-
 		{
 			Outcome::Command(Command::Config(ConfigCommand::Set {
 				key,
@@ -92,21 +89,15 @@ mod Test {
 	fn test_parse_start() {
 		match Run(Root::CLIRootRow::try_parse_from([
 			"Air",
-
 			"Start",
-
 			"--Config",
-
 			"air.toml",
-
 			"--Bind",
-
 			"[::1]:50053",
 		])
 		.expect("Start must parse")
 		.Verb)
 		.expect("Run must map Start")
-
 		{
 			Outcome::Daemon { Config, Bind } => {
 				assert_eq!(Config.as_deref(), Some("air.toml"));
@@ -125,7 +116,6 @@ mod Test {
 	fn test_lowercase_verb_is_refused() {
 		assert!(
 			Root::CLIRootRow::try_parse_from(["Air", "status"]).is_err(),
-
 			"a lowercase verb must not parse"
 		);
 	}

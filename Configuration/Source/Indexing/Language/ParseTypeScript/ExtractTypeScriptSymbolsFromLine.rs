@@ -1,15 +1,14 @@
 /// Extract the class, interface, type, enum, function, arrow, const/let/var
 /// and namespace symbols declared on one line.
 pub fn Fn(
-	line_content:&str,
+	line_content: &str,
 
-	line_num:u32,
+	line_num: u32,
 
-	line:&str,
+	line: &str,
 
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 ) -> Vec<SymbolInfo> {
-
 	let mut symbols = Vec::new();
 
 	// Class
@@ -24,19 +23,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("class") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Class,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Class,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -59,19 +59,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("interface") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Interface,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Interface,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -95,19 +96,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("type") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::TypeParameter,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::TypeParameter,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -130,19 +132,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("enum") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Enum,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Enum,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -163,19 +166,20 @@ pub fn Fn(
 				if !name.contains("=") {
 					match line.find("function") {
 						Some(col) => {
-							symbols.push(SymbolInfoBody {
-								column:col as u32,
-								full_path:format!(
-									"{}::{}",
-
-									file_path.display(),
-
-									name
-								),
-								kind:SymbolKind::Function,
-								line:line_num,
-								name:name.to_string(),
-							}.Into_Row());
+							symbols.push(
+								SymbolInfoBody {
+									column: col as u32,
+									full_path: format!(
+										"{}::{}",
+										file_path.display(),
+										name
+									),
+									kind: SymbolKind::Function,
+									line: line_num,
+									name: name.to_string(),
+								}
+								.Into_Row(),
+							);
 						},
 
 						None => {},
@@ -209,24 +213,24 @@ pub fn Fn(
 
 				// Filter out keywords and non-names
 				if !func_name.is_empty()
-
 					&& func_name != "const"
 					&& func_name != "let"
 					&& func_name != "var"
 				{
-					symbols.push(SymbolInfoBody {
-						column:col as u32,
-						full_path:format!(
-							"{}::{}",
-
-							file_path.display(),
-
-							func_name
-						),
-						kind:SymbolKind::Function,
-						line:line_num,
-						name:func_name.to_string(),
-					}.Into_Row());
+					symbols.push(
+						SymbolInfoBody {
+							column: col as u32,
+							full_path: format!(
+								"{}::{}",
+								file_path.display(),
+								func_name
+							),
+							kind: SymbolKind::Function,
+							line: line_num,
+							name: func_name.to_string(),
+						}
+						.Into_Row(),
+					);
 				}
 			},
 
@@ -247,9 +251,7 @@ pub fn Fn(
 				// Unused flag: its operands test for `=>` and `function` but it
 				// is never read.
 				let _is_function_assignment = !line_content.contains("=>")
-
 					&& !line_content.contains("function")
-
 					&& (line_content.contains("=>")
 						|| rest.to_lowercase().contains("function"));
 
@@ -263,19 +265,20 @@ pub fn Fn(
 
 					match line.find(kw) {
 						Some(col) => {
-							symbols.push(SymbolInfoBody {
-								column:col as u32,
-								full_path:format!(
-									"{}::{}",
-
-									file_path.display(),
-
-									name
-								),
-								kind,
-								line:line_num,
-								name:name.to_string(),
-							}.Into_Row());
+							symbols.push(
+								SymbolInfoBody {
+									column: col as u32,
+									full_path: format!(
+										"{}::{}",
+										file_path.display(),
+										name
+									),
+									kind,
+									line: line_num,
+									name: name.to_string(),
+								}
+								.Into_Row(),
+							);
 						},
 
 						None => {},
@@ -299,19 +302,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("namespace") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Namespace,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Namespace,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -328,6 +332,9 @@ pub fn Fn(
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

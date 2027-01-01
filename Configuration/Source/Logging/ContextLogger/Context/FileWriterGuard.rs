@@ -2,7 +2,7 @@
 ///
 /// The guard must outlive `Initialize`; dropping it stops the writer worker
 /// and the daemon would stop writing to its log file after startup.
-pub static Const:Mutex<Option<tracing_appender::non_blocking::WorkerGuard>> =
+pub static Const: Mutex<Option<tracing_appender::non_blocking::WorkerGuard>> =
 	Mutex::new(None);
 
 use std::{
@@ -17,7 +17,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

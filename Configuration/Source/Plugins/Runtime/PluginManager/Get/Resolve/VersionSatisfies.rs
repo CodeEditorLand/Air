@@ -1,18 +1,16 @@
 impl RuntimePluginManager {
-
 	/// Compare dot-separated components left to right; return `true` at the
 	/// first component where `actual` is greater, `false` where it is less,
 	/// `true` when all components are equal, and skip any component that
 	/// fails to parse.
-	pub fn VersionSatisfies(&self, actual:&str, required:&str) -> bool {
-		let ActualParts:Vec<&str> = actual.split('.').collect();
+	pub fn VersionSatisfies(&self, actual: &str, required: &str) -> bool {
+		let ActualParts: Vec<&str> = actual.split('.').collect();
 
-		let RequiredParts:Vec<&str> = required.split('.').collect();
+		let RequiredParts: Vec<&str> = required.split('.').collect();
 
 		for (i, required_part) in RequiredParts.iter().enumerate() {
 			match (
 				ActualParts.get(i).unwrap_or(&"0").parse::<u32>(),
-
 				required_part.parse::<u32>(),
 			) {
 				(Ok(a), Ok(r)) => {
@@ -34,9 +32,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,7 +1,6 @@
 /// Error classification for adaptive retry policies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RetryErrorClass {
-
 	/// Transient: network timeouts, temporary failures.
 	Transient,
 
@@ -18,10 +17,12 @@ pub enum RetryErrorClass {
 	Unknown,
 }
 
-use std::{sync::Arc, time::{Duration, Instant}};
+use std::{
+	sync::Arc,
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::dev_log;

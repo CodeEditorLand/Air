@@ -1,16 +1,14 @@
 impl ConfigurationConfigurationManager {
-
 	/// Return the lowercase hex SHA-256 of the pretty TOML serialisation of
 	/// `config`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` when `config` cannot be serialised.
-	pub fn ComputeHash(config:&AirConfig) -> Result<String> {
+	pub fn ComputeHash(config: &AirConfig) -> Result<String> {
 		let config_str = toml::to_string_pretty(config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize config: {}",
-
 				e
 			))
 		})?;
@@ -19,7 +17,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -27,6 +28,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -36,7 +38,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -48,4 +49,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

@@ -16,19 +16,18 @@
 /// Plugin dependency specification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginDependency {
-
 	/// ID of the required plugin (serde key `PluginID`).
 	#[serde(rename = "PluginID")]
-	pub PluginID:String,
+	pub PluginID: String,
 
 	/// Minimum acceptable version of the dependency.
-	pub MinVersion:String,
+	pub MinVersion: String,
 
 	/// Optional maximum acceptable version; checked by `CheckDependencies`.
-	pub MaxVersion:Option<String>,
+	pub MaxVersion: Option<String>,
 
 	/// When `true`, a missing dependency does not fail registration.
-	pub optional:bool,
+	pub optional: bool,
 }
 
 use serde::{Deserialize, Serialize};

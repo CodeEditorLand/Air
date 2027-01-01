@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Get the first active Mountain connection.
 	///
 	/// Returns the first matching entry rather than a round-robin choice.
@@ -9,14 +8,13 @@ impl ApplicationStateApplicationState {
 	/// Returns `AirError::ServiceUnavailable` when no active Mountain
 	/// connection exists.
 	pub async fn GetNextMountainConnection(&self) -> Result<ConnectionInfo> {
-		let MountainConnection:Vec<ConnectionInfo> = self
+		let MountainConnection: Vec<ConnectionInfo> = self
 			.Connection
 			.range_cloned::<String, _>(..)
 			.map(|(_, c)| c)
 			.filter(|c| {
 				matches!(
 					c.ConnectionType,
-
 					ConnectionType::MountainMain
 						| ConnectionType::MountainWorker
 				) && c.IsActive
@@ -41,7 +39,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

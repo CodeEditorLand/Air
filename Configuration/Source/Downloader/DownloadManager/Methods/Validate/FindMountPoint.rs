@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Walk up from `path` until the device id changes and return that
 	/// directory; on Windows return the drive root and on other targets
 	/// return `path`.
@@ -8,13 +7,12 @@ impl DownloaderDownloadManager {
 	///
 	/// Returns `AirError::FileSystem` when `path` cannot be canonicalised or
 	/// its metadata cannot be read. `canonicalize` requires `path` to exist.
-	pub fn FindMountPoint(&self, path:&Path) -> Result<PathBuf> {
+	pub fn FindMountPoint(&self, path: &Path) -> Result<PathBuf> {
 		#[cfg(unix)]
 		{
 			let mut current = path.canonicalize().map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to canonicalize path: {}",
-
 					e
 				))
 			})?;
@@ -27,7 +25,6 @@ impl DownloaderDownloadManager {
 				let metadata = std::fs::metadata(&current).map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get metadata: {}",
-
 						e
 					))
 				})?;
@@ -52,7 +49,6 @@ impl DownloaderDownloadManager {
 							.map_err(|e| {
 								AirError::FileSystem(format!(
 									"Failed to get parent metadata: {}",
-
 									e
 								))
 							})?;
@@ -101,13 +97,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

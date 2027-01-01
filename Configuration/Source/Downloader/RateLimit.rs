@@ -37,7 +37,8 @@ mod Test {
 	fn refill_follows_the_injected_clock() {
 		let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
 
-		let mut Bucket = super::DownloaderRateLimit::With_Clock(1000, 1.0, Clock.clone());
+		let mut Bucket =
+			super::DownloaderRateLimit::With_Clock(1000, 1.0, Clock.clone());
 
 		assert_eq!(Bucket.TryConsume(1000), 1000);
 
@@ -54,26 +55,24 @@ mod Test {
 /// Token-bucket rate limiter. Stores the bucket state; wrap in `Arc<RwLock<_>>`
 /// to share across concurrent download tasks.
 pub struct DownloaderRateLimit {
-
 	/// Available tokens (bytes).
-	tokens:f64,
+	tokens: f64,
 
 	/// Burst capacity (bytes).
-	capacity:f64,
+	capacity: f64,
 
 	/// Bytes-per-second refill rate.
-	refill_rate:f64,
+	refill_rate: f64,
 
 	/// Monotonic uptime of the last refill from `Clock`.
-	last_refill:Duration,
+	last_refill: Duration,
 
 	/// Injected monotonic clock for refill elapsed time.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for DownloaderRateLimit {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("tokens", &self.tokens)

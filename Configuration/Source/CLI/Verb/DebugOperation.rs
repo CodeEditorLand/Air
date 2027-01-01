@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VerbDebugOperation`: `DumpState`, `DumpConnections`, `HealthCheck` and `Diagnostics`,
-//!   one variant per `Debug` operation.
+//! - `VerbDebugOperation`: `DumpState`, `DumpConnections`, `HealthCheck` and
+//!   `Diagnostics`, one variant per `Debug` operation.
 //! - `MUST` write out every value spelling with `#[value(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
 //! - Refuses a lowercase or unknown operation when clap parses the command line
@@ -20,7 +20,6 @@
 /// One `Debug` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum VerbDebugOperation {
-
 	/// Dump daemon or service state
 	#[value(name = "DumpState")]
 	DumpState,

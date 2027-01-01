@@ -1,11 +1,10 @@
 impl RuntimePluginManager {
-
 	/// Run `ValidatePlugin` for every registered plugin and return `(id,
 	/// result)` pairs in scan order.
 	pub async fn ValidateAllPlugins(
 		&self,
 	) -> Vec<(String, PluginValidationResult)> {
-		let mut Entries:Vec<(String, Arc<Box<dyn Plugin>>)> = Vec::new();
+		let mut Entries: Vec<(String, Arc<Box<dyn Plugin>>)> = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
 			Entries.push((id.clone(), registry.plugin.clone()));
@@ -26,9 +25,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

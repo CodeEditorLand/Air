@@ -1,5 +1,4 @@
 impl AuthenticationAuthenticationService {
-
 	/// Start background tasks.
 	///
 	/// # Errors
@@ -11,9 +10,13 @@ impl AuthenticationAuthenticationService {
 	) -> Result<tokio::task::JoinHandle<()>> {
 		let Service = self.clone();
 
-		let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			Service.BackgroundTask().await;
-		}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		let Handle = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				Service.BackgroundTask().await;
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		// Keep the abort handle so `StopBackgroundTasks` can cancel the loop.
 		*self.BackgroundTask.lock().await = Some(Handle.abort_handle());
@@ -25,11 +28,8 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

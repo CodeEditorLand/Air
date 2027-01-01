@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Create a timestamped backup of the executable, config directories and
 	/// data directories, and return its rollback record.
 	///
@@ -11,7 +10,7 @@
 	pub(crate) async fn CreateBackup(
 		&self,
 
-		version:&str,
+		version: &str,
 	) -> Result<RollbackState> {
 		let timestamp = chrono::Utc::now();
 
@@ -23,9 +22,7 @@
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Creating backup: {}",
-
 			backup_dir_name
 		);
 
@@ -33,7 +30,6 @@
 		tokio::fs::create_dir_all(&backup_path).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create backup directory: {}",
-
 				e
 			))
 		})?;
@@ -42,7 +38,6 @@
 		let exe_path = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get executable path: {}",
-
 				e
 			))
 		})?;
@@ -58,7 +53,6 @@
 		// Configuration files
 		let config_dirs = vec![
 			A!(dirs::config_dir() |> Default).join("FIDDEE"),
-
 			A!(dirs::home_dir() |> Default).join(".config/land"),
 		];
 
@@ -70,7 +64,6 @@
 					|e| {
 						AirError::FileSystem(format!(
 							"Failed to create backup config directory: {}",
-
 							e
 						))
 					},
@@ -81,9 +74,7 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Backed up config directory: {:?}",
-
 					config_dir
 				);
 			}
@@ -92,7 +83,6 @@
 		// Data directories
 		let data_dirs = vec![
 			A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-
 			A!(dirs::home_dir() |> Default).join(".local/share/land"),
 		];
 
@@ -103,7 +93,6 @@
 				tokio::fs::create_dir_all(&backup_data).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to create backup data directory: {}",
-
 						e
 					))
 				})?;
@@ -112,9 +101,7 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Backed up data directory: {:?}",
-
 					data_dir
 				);
 			}
@@ -125,9 +112,7 @@
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Backup created at: {:?}",
-
 			backup_path
 		);
 
@@ -135,7 +120,7 @@
 			backup_path,
 			checksum,
 			timestamp,
-			version:version.to_string(),
+			version: version.to_string(),
 		})
 	}
 }
@@ -147,12 +132,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

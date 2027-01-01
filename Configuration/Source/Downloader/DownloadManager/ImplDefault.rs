@@ -1,37 +1,40 @@
 impl Default for DownloadStatistics {
-
 	fn default() -> Self {
 		Self {
-			ActiveDownloads:0,
+			ActiveDownloads: 0,
 
-			AverageDownloadRate:0.0,
+			AverageDownloadRate: 0.0,
 
-			CancelledDownloads:0,
+			CancelledDownloads: 0,
 
-			FailedDownloads:0,
+			FailedDownloads: 0,
 
-			PeakDownloadRate:0,
+			PeakDownloadRate: 0,
 
-			QueuedDownloads:0,
+			QueuedDownloads: 0,
 
-			SuccessfulDownloads:0,
+			SuccessfulDownloads: 0,
 
-			TotalBytesDownloaded:0,
+			TotalBytesDownloaded: 0,
 
-			TotalDownloadTimeSecs:0.0,
+			TotalDownloadTimeSecs: 0.0,
 
-			TotalDownloads:0,
+			TotalDownloads: 0,
 		}
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

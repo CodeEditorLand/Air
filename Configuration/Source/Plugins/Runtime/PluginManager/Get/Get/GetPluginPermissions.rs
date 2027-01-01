@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Return the plugin's `permissions`.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl RuntimePluginManager {
 	pub async fn GetPluginPermissions(
 		&self,
 
-		plugin_id:&str,
+		plugin_id: &str,
 	) -> Result<Vec<PluginPermission>> {
 		self.plugins
 			.read(plugin_id, |_, registry| registry.plugin.permissions())
@@ -21,9 +20,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

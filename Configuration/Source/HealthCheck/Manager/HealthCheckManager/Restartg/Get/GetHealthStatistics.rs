@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Count services by status and compute `AverageResponseTimeMs` and
 	/// `SuccessRate` from the history. `TotalChecks` is the history length;
 	/// the average divides by that length even for records with
@@ -36,15 +35,15 @@ impl ManagerHealthCheckManager {
 
 		// Get health statistics
 		let mut Body = HealthStatisticsBody {
-			AverageResponseTimeMs:0.0,
+			AverageResponseTimeMs: 0.0,
 
 			DegradedServices,
 
 			HealthyServices,
 
-			SuccessRate:0.0,
+			SuccessRate: 0.0,
 
-			TotalChecks:history.len(),
+			TotalChecks: history.len(),
 
 			TotalServices,
 
@@ -82,7 +81,6 @@ impl ManagerHealthCheckManager {
 
 		debug_assert!(
 			Row.Validate().is_ok(),
-
 			"health statistics row must validate"
 		);
 
@@ -109,8 +107,10 @@ use crate::{
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
 			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
-			HealthStatistics::HealthStatisticsRow as HealthStatistics,
-			HealthStatistics::RecordHealthStatistics as HealthStatisticsBody,
+			HealthStatistics::{
+				HealthStatisticsRow as HealthStatistics,
+				RecordHealthStatistics as HealthStatisticsBody,
+			},
 			RecoveryAction::RecoveryActionRow as RecoveryAction,
 			ServiceHealth::ServiceHealthRow as ServiceHealth,
 		},

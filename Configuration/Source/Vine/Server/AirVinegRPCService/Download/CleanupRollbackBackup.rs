@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Removes the `backup-<version>.marker` file when it exists.
 	///
 	/// # Errors
@@ -9,7 +8,7 @@ impl ServerAirVinegRPCService {
 	pub(in crate::Vine::Server::AirVinegRPCService) async fn CleanupRollbackBackup(
 		&self,
 
-		version:&str,
+		version: &str,
 	) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
@@ -23,7 +22,6 @@ impl ServerAirVinegRPCService {
 				Err(e) => {
 					return Err(AirError::FileSystem(format!(
 						"Failed to cleanup rollback backup: {}",
-
 						e
 					)));
 				},
@@ -33,7 +31,6 @@ impl ServerAirVinegRPCService {
 
 			dev_log!(
 				"grpc",
-
 				"[AirVinegRPCService] Rollback backup cleaned up for version \
 				 {}",
 				version
@@ -47,9 +44,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -64,7 +59,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

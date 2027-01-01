@@ -1,21 +1,24 @@
 /// Chunked download result; currently unused.
 #[derive(Debug)]
 struct DownloadManagerParallelDownloadResult {
-
 	/// Chunks that were downloaded.
-	chunks:Vec<ChunkInfo>,
+	chunks: Vec<ChunkInfo>,
 
 	/// Total size of the reassembled file.
-	total_size:u64,
+	total_size: u64,
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

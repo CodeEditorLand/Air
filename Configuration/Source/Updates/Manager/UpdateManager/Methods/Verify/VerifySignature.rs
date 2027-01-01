@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Verify an Ed25519 signature of the package against the base64 public
 	/// key in `LAND_UPDATE_PUBLIC_KEY` through the shared
 	/// `Common::Domain::UpdateSignature::Verify::Fn`.
@@ -16,9 +15,9 @@
 	pub(crate) async fn VerifySignature(
 		&self,
 
-		file_path:&Path,
+		file_path: &Path,
 
-		signature:&str,
+		signature: &str,
 	) -> Result<()> {
 		Common::Domain::UpdateSignature::Verify::Fn(file_path, signature)
 			.map_err(AirError::Validation)
@@ -27,4 +26,8 @@
 
 use std::path::Path;
 
-use crate::{AirError, Result, Updates::Manager::UpdateManager::ManagerUpdateManager,};
+use crate::{
+	AirError,
+	Result,
+	Updates::Manager::UpdateManager::ManagerUpdateManager,
+};

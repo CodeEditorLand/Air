@@ -1,5 +1,4 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Remove every credential and log a `ConfigChange` event with the count.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl SecureStorageSecureStorageStruct {
 	pub async fn ClearAll(&self) -> Result<()> {
 		let mut count = 0usize;
 
-		let mut Keys:Vec<String> = Vec::new();
+		let mut Keys: Vec<String> = Vec::new();
 
 		let _ = self.credentials.scan::<String, ()>(.., |Key, _| {
 			count += 1;
@@ -24,13 +23,13 @@ impl SecureStorageSecureStorageStruct {
 
 		// Log clear event
 		let event = SecurityEvent {
-			ClientID:None,
+			ClientID: None,
 
-			Details:format!("All credentials cleared ({} credentials)", count),
+			Details: format!("All credentials cleared ({} credentials)", count),
 
-			EventType:SecurityEventType::ConfigChange,
+			EventType: SecurityEventType::ConfigChange,
 
-			Metadata:{
+			Metadata: {
 				let mut meta = BBTreeMap::new();
 
 				meta.insert("credential_count".to_string(), count.to_string());
@@ -38,11 +37,11 @@ impl SecureStorageSecureStorageStruct {
 				meta
 			},
 
-			Severity:SecuritySeverity::Warning,
+			Severity: SecuritySeverity::Warning,
 
-			SourceIP:None,
+			SourceIP: None,
 
-			Timestamp:crate::Utility::CurrentTimestamp(),
+			Timestamp: crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -52,19 +51,15 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

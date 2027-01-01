@@ -82,58 +82,55 @@ pub mod Update;
 /// Application state structure
 #[derive(Debug)]
 pub struct ApplicationStateApplicationState {
-
 	/// Live configuration; `UpdateConfiguration` replaces the stored value.
-	pub Configuration:Arc<RwLock<AirConfig>>,
+	pub Configuration: Arc<RwLock<AirConfig>>,
 
 	/// Explicit configuration file path from `--Config`, when one was
 	/// supplied.
-	pub ConfigurationPath:Arc<RwLock<Option<String>>>,
+	pub ConfigurationPath: Arc<RwLock<Option<String>>>,
 
 	/// Serializes `UpdateConfiguration` read-modify-write cycles.
-	pub ConfigurationUpdateLock:Arc<Mutex<()>>,
+	pub ConfigurationUpdateLock: Arc<Mutex<()>>,
 
 	/// Effective gRPC bind address the server actually bound.
-	pub BindAddress:Arc<RwLock<String>>,
+	pub BindAddress: Arc<RwLock<String>>,
 
 	/// Configured memory cap in MB; `None` means unlimited.
-	pub MemoryLimitMb:Arc<RwLock<Option<u64>>>,
+	pub MemoryLimitMb: Arc<RwLock<Option<u64>>>,
 
 	/// Configured CPU cap as a percentage; `None` means unlimited.
-	pub CPULimitPercent:Arc<RwLock<Option<f64>>>,
+	pub CPULimitPercent: Arc<RwLock<Option<f64>>>,
 
 	/// Configured disk cap in MB; `None` means unlimited.
-	pub DiskLimitMb:Arc<RwLock<Option<u64>>>,
+	pub DiskLimitMb: Arc<RwLock<Option<u64>>>,
 
 	/// Service status tracking
-	pub ServiceStatus:Arc<BBTreeMap<String, ServiceStatus>>,
+	pub ServiceStatus: Arc<BBTreeMap<String, ServiceStatus>>,
 
 	/// Active request tracking
-	pub ActiveRequest:Arc<BBTreeMap<String, RequestStatusRow>>,
+	pub ActiveRequest: Arc<BBTreeMap<String, RequestStatusRow>>,
 
 	/// Performance metrics
-	pub Metrics:Arc<RwLock<PerformanceMetrics>>,
+	pub Metrics: Arc<RwLock<PerformanceMetrics>>,
 
 	/// Resource usage tracking
-	pub Resources:Arc<RwLock<ResourceUsage>>,
+	pub Resources: Arc<RwLock<ResourceUsage>>,
 
 	/// Connection tracking for Mountain clients
-	pub Connection:Arc<BBTreeMap<String, ConnectionInfo>>,
+	pub Connection: Arc<BBTreeMap<String, ConnectionInfo>>,
 
 	/// Background task management
-	pub BackgroundTask:Arc<Mutex<Vec<tokio::task::JoinHandle<()>>>>,
+	pub BackgroundTask: Arc<Mutex<Vec<tokio::task::JoinHandle<()>>>>,
 
 	/// Restart request signalled by the gRPC `restart` handler and awaited by
 	/// `RunDaemon` after the graceful shutdown sequence.
-	pub RestartNotify:Arc<Notify>,
+	pub RestartNotify: Arc<Notify>,
 }
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{
@@ -144,7 +141,7 @@ use crate::{
 		ConnectionType::ApplicationStateConnectionType as ConnectionType,
 		PerformanceMetrics::ApplicationStatePerformanceMetrics as PerformanceMetrics,
 		RequestState::ApplicationStateRequestState as RequestState,
-		RequestStatus::RequestStatusRow as RequestStatusRow,
+		RequestStatus::RequestStatusRow,
 		ResourceUsage::ApplicationStateResourceUsage as ResourceUsage,
 		ServiceStatus::ApplicationStateServiceStatus as ServiceStatus,
 	},

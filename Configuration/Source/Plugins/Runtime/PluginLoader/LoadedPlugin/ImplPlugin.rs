@@ -1,6 +1,5 @@
 #[async_trait]
 impl Plugin for PluginLoaderLoadedPlugin {
-
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }
 
 	/// Return the effective sandbox configuration; `None` means the default
@@ -14,13 +13,13 @@ impl Plugin for PluginLoaderLoadedPlugin {
 	}
 
 	/// Store the host's effective sandbox configuration before loading.
-	fn SetSandboxConfig(&self, config:PluginSandboxConfig) {
+	fn SetSandboxConfig(&self, config: PluginSandboxConfig) {
 		if let Ok(mut Stored) = self.sandbox.lock() {
 			*Stored = Some(config);
 		}
 	}
 
-	fn HasCapability(&self, capability:&str) -> bool {
+	fn HasCapability(&self, capability: &str) -> bool {
 		self.metadata.capabilities.iter().any(|Each| Each == capability)
 	}
 
@@ -30,7 +29,7 @@ impl Plugin for PluginLoaderLoadedPlugin {
 		let Running = {
 			let mut Guard = self.child.lock().await;
 
-			let mut Exited:Option<String> = None;
+			let mut Exited: Option<String> = None;
 
 			let Running = match Guard.as_mut() {
 				Some(Child) => {
@@ -67,7 +66,7 @@ impl Plugin for PluginLoaderLoadedPlugin {
 
 		let LastExit = self.last_exit.lock().await.clone();
 
-		let Output:Vec<String> =
+		let Output: Vec<String> =
 			self.output.lock().await.iter().cloned().collect();
 
 		Ok(serde_json::json!({
@@ -85,7 +84,12 @@ impl Plugin for PluginLoaderLoadedPlugin {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 
@@ -101,7 +105,10 @@ use crate::{
 		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
 			PluginLoader::{
-				LoadedPlugin::{PluginLoaderLoadedPlugin as LoadedPlugin, PluginLoaderLoadedPlugin},
+				LoadedPlugin::{
+					PluginLoaderLoadedPlugin as LoadedPlugin,
+					PluginLoaderLoadedPlugin,
+				},
 				MainKind::PluginLoaderMainKind as Main_Kind,
 			},
 			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,

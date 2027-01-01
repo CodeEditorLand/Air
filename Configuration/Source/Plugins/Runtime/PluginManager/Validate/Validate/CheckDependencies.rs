@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Refuse a missing non-optional dependency, a dependency below
 	/// `MinVersion` or above `MaxVersion`, or a non-optional dependency whose
 	/// state is neither `Running` nor `Loaded`.
@@ -14,7 +13,7 @@ impl RuntimePluginManager {
 	pub async fn CheckDependencies(
 		&self,
 
-		metadata:&PluginMetadata,
+		metadata: &PluginMetadata,
 	) -> Result<()> {
 		for dep in &metadata.dependencies {
 			let DepPlugin = self.plugins.read(&dep.PluginID, |_, registry| {
@@ -28,17 +27,14 @@ impl RuntimePluginManager {
 
 				return Err(AirError::Plugin(format!(
 					"Required dependency not found: {}",
-
 					dep.PluginID
 				)));
 			};
 
 			A!(Guard(
 				self.VersionSatisfies(&DepVersion, &dep.MinVersion),
-
 				AirError::Plugin(format!(
 					"Dependency {} version {} does not satisfy requirement {}",
-
 					dep.PluginID, DepVersion, dep.MinVersion
 				))
 			));
@@ -47,7 +43,6 @@ impl RuntimePluginManager {
 				Some(MaxVersion) => {
 					A!(Guard(
 						self.VersionSatisfies(MaxVersion, &DepVersion),
-
 						AirError::Plugin(format!(
 							"Dependency {} version {} exceeds maximum \
 							 requirement {}",
@@ -65,7 +60,6 @@ impl RuntimePluginManager {
 			{
 				return Err(AirError::Plugin(format!(
 					"Dependency {} is not ready (state: {:?})",
-
 					dep.PluginID, DepState
 				)));
 			}
@@ -78,9 +72,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,7 +1,6 @@
 /// Concatenate symbol lists and keep the first symbol for each
 /// `(name, line)` pair.
-pub fn Fn(symbol_lists:Vec<Vec<SymbolInfo>>) -> Vec<SymbolInfo> {
-
+pub fn Fn(symbol_lists: Vec<Vec<SymbolInfo>>) -> Vec<SymbolInfo> {
 	let mut merged = Vec::new();
 
 	for symbols in symbol_lists {
@@ -21,7 +20,10 @@ use crate::{
 		},
 		Process::ExtractSymbols::Symbol::DeduplicateSymbols::Fn as DeduplicateSymbols,
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

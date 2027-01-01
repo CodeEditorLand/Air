@@ -1,28 +1,31 @@
 /// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
 pub struct DownloadManagerChunkInfo {
-
 	/// First byte of the range, inclusive.
-	pub start:u64,
+	pub start: u64,
 
 	/// Last byte of the range, inclusive.
-	pub end:u64,
+	pub end: u64,
 
 	/// Bytes downloaded into `temp_path` so far; always 0 in the current
 	/// implementation.
-	pub downloaded:u64,
+	pub downloaded: u64,
 
 	/// File holding this chunk's bytes.
-	pub temp_path:PathBuf,
+	pub temp_path: PathBuf,
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

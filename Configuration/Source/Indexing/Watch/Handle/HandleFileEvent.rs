@@ -6,21 +6,18 @@
 ///
 /// Never returns `Err`; per-path failures are logged and skipped.
 pub async fn Fn(
-	event:notify::Event,
+	event: notify::Event,
 
-	index_arc:&RwLock<FileIndex>,
+	index_arc: &RwLock<FileIndex>,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 ) -> Result<()> {
-
 	match event.kind {
 		notify::EventKind::Create(notify::event::CreateKind::File) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File created: {}",
-
 					path.display()
 				);
 
@@ -49,16 +46,13 @@ pub async fn Fn(
 		},
 
 		notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-
 		| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 			notify::event::RenameMode::Both,
 		)) => {
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File modified: {}",
-
 					path.display()
 				);
 
@@ -90,9 +84,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] File removed: {}",
-
 					path.display()
 				);
 
@@ -122,9 +114,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] Directory created: {}",
-
 					path.display()
 				); // Directories themselves don't need indexing, just their
 
@@ -136,9 +126,7 @@ pub async fn Fn(
 			for path in event.paths {
 				dev_log!(
 					"indexing",
-
 					"[WatchFile] Directory removed: {}",
-
 					path.display()
 				); // Remove all files from this directory
 
@@ -192,7 +180,10 @@ use tokio::sync::RwLock;
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	Indexing::State::CreateState::Contract::FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
 	Result,
 	dev_log,
 };

@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Check for updates on the live `Updates.CheckIntervalHours` schedule,
 	/// logging errors and continuing. The configuration is re-read on every
 	/// poll (at most once per minute) so enabling/disabling updates or changing
@@ -7,7 +6,7 @@
 	pub(crate) async fn BackgroundTask(&self) {
 		let Clock = Hosted::Time::System_Clock::New();
 
-		let mut LastCheck:Option<Duration> = None;
+		let mut LastCheck: Option<Duration> = None;
 
 		let mut LoggedDisabled = false;
 
@@ -18,7 +17,6 @@
 				if !LoggedDisabled {
 					dev_log!(
 						"update",
-
 						"[UpdateManager] Background task: Updates are disabled"
 					);
 
@@ -42,7 +40,6 @@
 
 				Some(Last) => {
 					Now.saturating_sub(Last)
-
 						>= Duration::from_secs(IntervalSecs)
 				},
 			};
@@ -52,7 +49,6 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Background task: Checking for updates \
 					 every {} hours",
 					config.CheckIntervalHours
@@ -60,7 +56,6 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Background task: Checking for updates..."
 				);
 
@@ -69,7 +64,6 @@
 					Ok(Some(update_info)) => {
 						dev_log!(
 							"update",
-
 							"[UpdateManager] Background task: Update available: \
 							 {}",
 							update_info.version
@@ -79,7 +73,6 @@
 					Ok(None) => {
 						dev_log!(
 							"update",
-
 							"[UpdateManager] Background task: No updates \
 							 available"
 						);
@@ -88,7 +81,6 @@
 					Err(e) => {
 						dev_log!(
 							"update",
-
 							"error: [UpdateManager] Background task: Update \
 							 check failed: {}",
 							e
@@ -121,12 +113,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

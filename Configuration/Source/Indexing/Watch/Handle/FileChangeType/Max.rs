@@ -1,8 +1,7 @@
 impl HandleFileChangeType {
-
 	/// Return the higher-precedence change type: `Removed` over `Modified`
 	/// over `Created`.
-	pub fn max(self, other:Self) -> Self {
+	pub fn max(self, other: Self) -> Self {
 		// Removed takes precedence over Modified, which takes precedence over
 		// Created
 		match (self, other) {
@@ -23,7 +22,10 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch::Handle::FileChangeType::HandleFileChangeType,
 	},
 	Result,

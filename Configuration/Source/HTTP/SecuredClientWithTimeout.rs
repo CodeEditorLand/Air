@@ -23,8 +23,7 @@
 /// 	Ok(())
 /// }
 /// ```
-pub fn Fn(dns_port:u16, timeout:Duration) -> Result<reqwest::Client> {
-
+pub fn Fn(dns_port: u16, timeout: Duration) -> Result<reqwest::Client> {
 	SecuredClientBuilder(dns_port)?
 		.timeout(timeout)
 		.build()

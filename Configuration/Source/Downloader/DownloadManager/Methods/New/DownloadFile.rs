@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when
 	/// non-empty. Delegates to `DownloadFileWithConfig` with the live
 	/// `Downloader.MaxRetries` and `Downloader.DownloadTimeoutSecs`.
@@ -10,19 +9,19 @@ impl DownloaderDownloadManager {
 	pub async fn DownloadFile(
 		&self,
 
-		url:String,
+		url: String,
 
-		DestinationPath:String,
+		DestinationPath: String,
 
-		checksum:String,
+		checksum: String,
 	) -> Result<DownloadResult> {
 		let Live = self.AppState.GetConfiguration().await.Downloader.clone();
 
 		self.DownloadFileWithConfig(DownloadConfig {
 			checksum,
-			destination:DestinationPath,
-			MaxRetries:Live.MaxRetries,
-			TimeoutSecs:Live.DownloadTimeoutSecs,
+			destination: DestinationPath,
+			MaxRetries: Live.MaxRetries,
+			TimeoutSecs: Live.DownloadTimeoutSecs,
 			url,
 			..Default::default()
 		})
@@ -30,13 +29,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

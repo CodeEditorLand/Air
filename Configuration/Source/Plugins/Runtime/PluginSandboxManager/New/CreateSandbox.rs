@@ -1,5 +1,4 @@
 impl RuntimePluginSandboxManager {
-
 	/// Validate `plugin_id` and `config`, then store `config` under
 	/// `plugin_id`, replacing any existing config.
 	///
@@ -11,9 +10,9 @@ impl RuntimePluginSandboxManager {
 	pub async fn CreateSandbox(
 		&self,
 
-		plugin_id:String,
+		plugin_id: String,
 
-		config:PluginSandboxConfig,
+		config: PluginSandboxConfig,
 	) -> Result<()> {
 		if plugin_id.trim().is_empty() {
 			return Err(crate::AirError::Plugin(
@@ -30,7 +29,6 @@ impl RuntimePluginSandboxManager {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	Plugins::Runtime::{

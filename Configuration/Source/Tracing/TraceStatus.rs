@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TracingTraceStatus`: serializable trace state with variants `InProgress`, `Completed`,
-//!   `Failed` and `Cancelled`.
+//! - `TracingTraceStatus`: serializable trace state with variants `InProgress`,
+//!   `Completed`, `Failed` and `Cancelled`.
 //! - `MUST` keep `Failed` distinct from `Completed`, so a trace that broke is
 //!   not reported as one that finished (mechanism: distinct enum variants).
 //!
@@ -16,7 +16,6 @@
 /// Trace status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TracingTraceStatus {
-
 	/// At least one span is still running or uncompleted.
 	InProgress,
 

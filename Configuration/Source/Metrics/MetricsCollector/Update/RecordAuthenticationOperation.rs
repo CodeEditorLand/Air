@@ -1,8 +1,7 @@
 impl MetricsMetricsCollector {
-
 	/// Increment `authentication_operations`, and `authentication_failures`
 	/// when `Success` is `false`.
-	pub fn RecordAuthenticationOperation(&self, Success:bool) {
+	pub fn RecordAuthenticationOperation(&self, Success: bool) {
 		let _ = self.authentication_operations.fetch_add(1, Ordering::Relaxed);
 
 		if !Success {

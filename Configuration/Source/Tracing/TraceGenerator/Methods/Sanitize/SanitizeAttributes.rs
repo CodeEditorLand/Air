@@ -1,34 +1,25 @@
 impl TracingTraceGenerator {
-
 	/// Replace attribute values whose keys contain a sensitive term with
 	/// `[REDACTED]`.
 	pub(crate) fn SanitizeAttributes(
 		&self,
 
-		mut attributes:BBTreeMap<String, String>,
+		mut attributes: BBTreeMap<String, String>,
 	) -> BBTreeMap<String, String> {
 		let sensitive_keys = vec![
 			"password",
-
 			"token",
-
 			"secret",
-
 			"api_key",
-
 			"authorization",
-
 			"credential",
-
 			"auth",
-
 			"private_key",
-
 			"session_token",
 		];
 
 		// Collect keys first to avoid borrowing issues
-		let attr_keys:Vec<String> = attributes.keys().cloned().collect();
+		let attr_keys: Vec<String> = attributes.keys().cloned().collect();
 
 		for key in sensitive_keys {
 			let key_lower = key.to_lowercase();
@@ -45,7 +36,6 @@ impl TracingTraceGenerator {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::Tracing::TraceGenerator::TracingTraceGenerator;
-
-use bbtree::unsync::BBTreeMap;

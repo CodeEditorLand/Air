@@ -1,5 +1,4 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Decrypt the credential stored under `key` and log an `AuthSuccess` event
 	/// when present; returns `Ok(None)` when absent.
 	///
@@ -7,7 +6,7 @@ impl SecureStorageSecureStorageStruct {
 	///
 	/// Returns `AirError::Internal` when the stored nonce or salt is not valid
 	/// base64 or the decrypted bytes are not UTF-8.
-	pub async fn Retrieve(&self, key:&str) -> Result<Option<String>> {
+	pub async fn Retrieve(&self, key: &str) -> Result<Option<String>> {
 		match self.credentials.read(key, |_, Encrypted| Encrypted.clone()) {
 			Some(encrypted) => {
 				let nonce = STANDARD.decode(&encrypted.nonce).map_err(|e| {
@@ -20,28 +19,26 @@ impl SecureStorageSecureStorageStruct {
 
 				let credential = self.DecryptCredential(
 					&encrypted.cipher_text,
-
 					&nonce,
-
 					&salt,
 				)?;
 
 				// Log credential retrieval event (without exposing the
 				// credential)
 				let event = SecurityEvent {
-					ClientID:None,
+					ClientID: None,
 
-					Details:format!("Credential retrieved for key: {}", key),
+					Details: format!("Credential retrieved for key: {}", key),
 
-					EventType:SecurityEventType::AuthSuccess,
+					EventType: SecurityEventType::AuthSuccess,
 
-					Metadata:BBTreeMap::new(),
+					Metadata: BBTreeMap::new(),
 
-					Severity:SecuritySeverity::Informational,
+					Severity: SecuritySeverity::Informational,
 
-					SourceIP:None,
+					SourceIP: None,
 
-					Timestamp:crate::Utility::CurrentTimestamp(),
+					Timestamp: crate::Utility::CurrentTimestamp(),
 				};
 
 				self.auditor.LogEvent(event).await;
@@ -55,19 +52,15 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

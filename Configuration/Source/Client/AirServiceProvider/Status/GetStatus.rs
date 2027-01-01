@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `GetStatus() -> Result<AirStatus::DTOAirStatus, AirError>`: generates a request
-//!   id and fetches the Air daemon's runtime status snapshot.
+//! - `GetStatus() -> Result<AirStatus::DTOAirStatus, AirError>`: generates a
+//!   request id and fetches the Air daemon's runtime status snapshot.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -12,7 +12,6 @@
 //!   mapping.
 
 impl AirServiceProvider {
-
 	/// Fetches the daemon's runtime status snapshot.
 	///
 	/// # Errors
@@ -23,9 +22,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetStatus (request_id: {})",
-
 			RequestID
 		);
 

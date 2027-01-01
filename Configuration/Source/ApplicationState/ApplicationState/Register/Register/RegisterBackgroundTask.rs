@@ -1,10 +1,9 @@
 impl ApplicationStateApplicationState {
-
 	/// Register background task with tracking
 	pub async fn RegisterBackgroundTask(
 		&self,
 
-		TaskItem:tokio::task::JoinHandle<()>,
+		TaskItem: tokio::task::JoinHandle<()>,
 	) -> Result<()> {
 		let mut BackgroundTask = self.BackgroundTask.lock().await;
 
@@ -12,9 +11,7 @@ impl ApplicationStateApplicationState {
 
 		dev_log!(
 			"lifecycle",
-
 			"Background task registered. Total tasks: {}",
-
 			BackgroundTask.len()
 		);
 
@@ -25,7 +22,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

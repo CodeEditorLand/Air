@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResponseTypesStatusResponse`: serializable daemon status with running flag, uptime, version,
-//!   per-service status map and timestamp.
+//! - `ResponseTypesStatusResponse`: serializable daemon status with running
+//!   flag, uptime, version, per-service status map and timestamp.
 //! - `MUST` serialize with the serde field names `daemon_running`,
 //!   `uptime_secs`, `version`, `services` and `timestamp`.
 //!
@@ -14,26 +14,23 @@
 /// Overall daemon and services status.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResponseTypesStatusResponse {
-
 	/// Whether the daemon process is running.
-	pub daemon_running:bool,
+	pub daemon_running: bool,
 
 	/// Daemon uptime in seconds.
-	pub uptime_secs:u64,
+	pub uptime_secs: u64,
 
 	/// Daemon version string.
-	pub version:String,
+	pub version: String,
 
 	/// Per-service status keyed by service name.
-	pub services:BBTreeMap<String, ServiceStatus>,
+	pub services: BBTreeMap<String, ServiceStatus>,
 
 	/// Timestamp string supplied by the daemon.
-	pub timestamp:String,
+	pub timestamp: String,
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::CLI::ResponseTypes::ServiceStatus::ResponseTypesServiceStatusRow as ServiceStatus;
-
-use bbtree::unsync::BBTreeMap;

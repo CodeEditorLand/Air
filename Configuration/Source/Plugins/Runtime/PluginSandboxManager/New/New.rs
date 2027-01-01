@@ -1,7 +1,6 @@
 impl RuntimePluginSandboxManager {
-
 	/// Create an empty sandbox registry.
-	pub fn new() -> Self { Self { sandboxes:Arc::new(BBTreeMap::new()) } }
+	pub fn new() -> Self { Self { sandboxes: Arc::new(BBTreeMap::new()) } }
 }
 
 use std::sync::Arc;

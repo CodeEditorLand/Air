@@ -4,13 +4,13 @@
 /// # Errors
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
-pub fn Fn(index:&mut FileIndex) -> Result<u32> {
-
+pub fn Fn(index: &mut FileIndex) -> Result<u32> {
 	let mut removed_count = 0;
 
 	// Clean up content index entries with no files
-	let orphaned_tokens:Vec<_> = index
-		.Body.content_index
+	let orphaned_tokens: Vec<_> = index
+		.Body
+		.content_index
 		.iter()
 		.filter(|(_, files)| files.is_empty())
 		.map(|(token, _)| token.clone())
@@ -23,8 +23,9 @@ pub fn Fn(index:&mut FileIndex) -> Result<u32> {
 	}
 
 	// Clean up symbol index entries with no locations
-	let orphaned_symbols:Vec<_> = index
-		.Body.symbol_index
+	let orphaned_symbols: Vec<_> = index
+		.Body
+		.symbol_index
 		.iter()
 		.filter(|(_, locations)| locations.is_empty())
 		.map(|(symbol, _)| symbol.clone())
@@ -44,10 +45,22 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
+		SymbolInfo::{
+			ContractSymbolInfo as SymbolInfoBody,
+			SymbolInfoRow as SymbolInfo,
+		},
+		SymbolLocation::{
+			ContractSymbolLocation as SymbolLocationBody,
+			SymbolLocationRow as SymbolLocation,
+		},
 	},
 	Result,
 };

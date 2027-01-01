@@ -15,7 +15,7 @@
 
 #[cfg(test)]
 mod Test {
-	async fn TestState(config:AirConfig) -> Arc<ApplicationState> {
+	async fn TestState(config: AirConfig) -> Arc<ApplicationState> {
 		Arc::new(ApplicationState::New(Arc::new(config)).await.unwrap())
 	}
 
@@ -27,7 +27,6 @@ mod Test {
 		manager
 			.RegisterService(
 				"authentication".to_string(),
-
 				HealthCheckLevel::Alive,
 			)
 			.await
@@ -35,7 +34,6 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
-
 			HealthStatus::Unhealthy
 		);
 	}
@@ -52,7 +50,6 @@ mod Test {
 		manager
 			.RegisterService(
 				"authentication".to_string(),
-
 				HealthCheckLevel::Functional,
 			)
 			.await
@@ -60,7 +57,6 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
-
 			HealthStatus::Degraded
 		);
 
@@ -71,14 +67,12 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
-
 			HealthStatus::Healthy
 		);
 
 		state
 			.UpdateServiceStatus(
 				"authentication",
-
 				ServiceStatus::Error("boom".to_string()),
 			)
 			.await
@@ -86,7 +80,6 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("authentication").await.unwrap(),
-
 			HealthStatus::Unhealthy
 		);
 	}
@@ -116,7 +109,6 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("grpc").await.unwrap(),
-
 			HealthStatus::Healthy
 		);
 
@@ -124,7 +116,6 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("grpc").await.unwrap(),
-
 			HealthStatus::Unhealthy
 		);
 	}
@@ -142,7 +133,6 @@ mod Test {
 		manager
 			.RegisterService(
 				"connections".to_string(),
-
 				HealthCheckLevel::Responsive,
 			)
 			.await
@@ -150,27 +140,24 @@ mod Test {
 
 		assert_eq!(
 			manager.CheckService("connections").await.unwrap(),
-
 			HealthStatus::Healthy
 		);
 
 		let _ = state.Connection.insert(
 			"conn-1".to_string(),
-
 			ConnectionInfo {
-				ClientID:"client".to_string(),
-				ClientVersion:"1.0.0".to_string(),
-				ConnectionID:"conn-1".to_string(),
-				ConnectionType:ConnectionType::External,
-				IsActive:true,
-				LastHeartbeat:0,
-				ProtocolVersion:1,
+				ClientID: "client".to_string(),
+				ClientVersion: "1.0.0".to_string(),
+				ConnectionID: "conn-1".to_string(),
+				ConnectionType: ConnectionType::External,
+				IsActive: true,
+				LastHeartbeat: 0,
+				ProtocolVersion: 1,
 			},
 		);
 
 		assert_eq!(
 			manager.CheckService("connections").await.unwrap(),
-
 			HealthStatus::Degraded
 		);
 	}
@@ -188,7 +175,6 @@ mod Test {
 		manager
 			.RegisterService(
 				"authentication".to_string(),
-
 				HealthCheckLevel::Alive,
 			)
 			.await
@@ -203,7 +189,6 @@ mod Test {
 
 		assert_eq!(
 			Service.NoticeID,
-
 			"AirHealthCheckServiceHealth:authentication"
 		);
 
@@ -215,9 +200,8 @@ mod Test {
 
 		let _ = manager.CheckService("authentication").await.unwrap();
 
-		let History:Vec<HealthCheckRecordRow> = manager
-			.GetHealthHistory(Some("authentication"), Some(1))
-			.await;
+		let History: Vec<HealthCheckRecordRow> =
+			manager.GetHealthHistory(Some("authentication"), Some(1)).await;
 
 		assert_eq!(History.len(), 1);
 
@@ -229,7 +213,8 @@ mod Test {
 
 		assert_eq!(History[0].Body.ServiceName, "authentication");
 
-		let Statistics:HealthStatisticsRow = manager.GetHealthStatistics().await;
+		let Statistics: HealthStatisticsRow =
+			manager.GetHealthStatistics().await;
 
 		assert!(Statistics.Validate().is_ok());
 
@@ -242,17 +227,17 @@ mod Test {
 		assert!(Statistics.Body.OverallHealthPercentage() >= 0.0);
 
 		let Action = RecoveryActionBody {
-			Name:"restart-authentication".to_string(),
+			Name: "restart-authentication".to_string(),
 
-			ServiceName:"authentication".to_string(),
+			ServiceName: "authentication".to_string(),
 
-			Trigger:RecoveryTrigger::ServiceUnresponsive,
+			Trigger: RecoveryTrigger::ServiceUnresponsive,
 
-			Action:RecoveryActionType::RestartService,
+			Action: RecoveryActionType::RestartService,
 
-			MaxRetries:2,
+			MaxRetries: 2,
 
-			RetryCount:0,
+			RetryCount: 0,
 		};
 
 		let Action_Row = Action.Into_Row();
@@ -261,7 +246,6 @@ mod Test {
 
 		assert_eq!(
 			Action_Row.NoticeID,
-
 			"AirHealthCheckRecoveryAction:restart-authentication"
 		);
 
@@ -273,11 +257,7 @@ mod Test {
 
 		assert!(Indicators.Validate().is_ok());
 
-		assert_eq!(
-			Indicators.NoticeID,
-
-			"AirHealthCheckPerformanceIndicators"
-		);
+		assert_eq!(Indicators.NoticeID, "AirHealthCheckPerformanceIndicators");
 
 		assert!(Indicators.Measure.Validate().is_ok());
 	}

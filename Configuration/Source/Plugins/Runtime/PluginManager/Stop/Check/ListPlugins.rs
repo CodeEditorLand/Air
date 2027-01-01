@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// List every registered plugin with its metadata, state, uptime from
 	/// `StartedAt` (0 when unset) and last error.
 	///
@@ -11,14 +10,14 @@ impl RuntimePluginManager {
 			let metadata = registry.plugin.metadata().clone();
 
 			result.push(PluginInfo {
-				UptimeSecs:registry
+				UptimeSecs: registry
 					.StartedAt
 					.map(|t| (Utc::now() - t).num_seconds() as u64)
 					.unwrap_or(0),
-				error:registry.error.clone(),
-				id:id.clone(),
+				error: registry.error.clone(),
+				id: id.clone(),
 				metadata,
-				state:registry.state,
+				state: registry.state,
 			});
 
 			std::ops::ControlFlow::Continue(())
@@ -31,9 +30,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

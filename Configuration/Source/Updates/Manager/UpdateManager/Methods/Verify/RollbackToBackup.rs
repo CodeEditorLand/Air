@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Roll back to the version captured in `<backup_info>`.
 	///
 	/// Verifies the backup checksum, restores the executable, then replaces the
@@ -16,15 +15,12 @@
 	pub async fn RollbackToBackup(
 		&self,
 
-		backup_info:&RollbackState,
+		backup_info: &RollbackState,
 	) -> Result<()> {
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Rolling back to version: {} from: {:?}",
-
 			backup_info.version,
-
 			backup_info.backup_path
 		);
 
@@ -35,7 +31,6 @@
 		if current_checksum != backup_info.checksum {
 			return Err(AirError::Internal(format!(
 				"Backup integrity check failed: expected {}, got {}",
-
 				backup_info.checksum, current_checksum
 			)));
 		}
@@ -44,7 +39,6 @@
 		let exe_path = std::env::current_exe().map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to get executable path: {}",
-
 				e
 			))
 		})?;
@@ -54,7 +48,6 @@
 
 		A!(Guard(
 			backup_exe.exists(),
-
 			AirError::FileSystem("Backup executable not found".to_string())
 		));
 
@@ -65,7 +58,6 @@
 			Ok(_) => {
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Executable restored from backup"
 				);
 			},
@@ -73,15 +65,12 @@
 			Err(e) => {
 				dev_log!(
 					"update",
-
 					"error: [UpdateManager] Failed to restore executable: {}",
-
 					e
 				);
 
 				return Err(AirError::Internal(format!(
 					"Failed to restore executable {:?} from {:?}: {}",
-
 					exe_path, backup_exe, e
 				)));
 			},
@@ -93,7 +82,6 @@
 		if backup_config.exists() {
 			let config_dirs = vec![
 				A!(dirs::config_dir() |> Default).join("FIDDEE"),
-
 				A!(dirs::home_dir() |> Default).join(".config/land"),
 			];
 
@@ -104,7 +92,6 @@
 						|e| {
 							AirError::FileSystem(format!(
 								"Failed to remove config directory {:?}: {}",
-
 								config_dir, e
 							))
 						},
@@ -116,9 +103,7 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Restored config directory: {:?}",
-
 					config_dir
 				);
 			}
@@ -130,7 +115,6 @@
 		if backup_data.exists() {
 			let data_dirs = vec![
 				A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-
 				A!(dirs::home_dir() |> Default).join(".local/share/land"),
 			];
 
@@ -141,7 +125,6 @@
 						|e| {
 							AirError::FileSystem(format!(
 								"Failed to remove data directory {:?}: {}",
-
 								data_dir, e
 							))
 						},
@@ -152,9 +135,7 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Restored data directory: {:?}",
-
 					data_dir
 				);
 			}
@@ -162,9 +143,7 @@
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Rollback to version {} completed",
-
 			backup_info.version
 		);
 
@@ -179,12 +158,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

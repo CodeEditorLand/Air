@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Fetch update information from the configured update server.
 	///
 	/// Queries the server with platform, architecture, version and channel,
@@ -12,21 +11,22 @@
 		let Channel = Self::ResolveUpdateChannel(&config.Channel);
 
 		// Setup resilience patterns
-		let retry_policy = crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
-			BackoffMultiplier:2.0,
+		let retry_policy =
+			crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
+				BackoffMultiplier: 2.0,
 
-			BudgetPerMinute:50,
+				BudgetPerMinute: 50,
 
-			ErrorClassification:BBTreeMap::new(),
+				ErrorClassification: BBTreeMap::new(),
 
-			InitialIntervalMs:1000,
+				InitialIntervalMs: 1000,
 
-			JitterFactor:0.1,
+				JitterFactor: 0.1,
 
-			MaxIntervalMs:16000,
+				MaxIntervalMs: 16000,
 
-			MaxRetries:3,
-		};
+				MaxRetries: 3,
+			};
 
 		let _retry_manager =
 			crate::Resilience::Retry::RetryManager::RetryRetryManager::new(
@@ -51,7 +51,6 @@
 				if !circuit_breaker.AttemptRecovery().await {
 					dev_log!(
 						"update",
-
 						"warn: [UpdateManager] Circuit breaker is open, \
 						 skipping update check"
 					);
@@ -63,34 +62,27 @@
 			// Build request URL with all necessary parameters
 			let update_url = format!(
 				"{}/check?version={}&platform={}&arch={}&channel={}",
-
 				config.UpdateServerURL,
-
 				current_version,
-
 				self.platform_config.platform,
-
 				self.platform_config.arch,
-
 				Channel.AsStr()
 			);
 
 			let client = crate::HTTP::SecuredClientWithTimeout::Fn(
 				crate::HTTP::DNSPort::Fn(),
-
 				Duration::from_secs(30),
 			)
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to create HTTP client: {}",
-
 					e
 				))
 			})?;
 
 			match client.get(&update_url).send().await {
 				Ok(response) => {
-					let status:reqwest::StatusCode = response.status();
+					let status: reqwest::StatusCode = response.status();
 
 					match status {
 						reqwest::StatusCode::NO_CONTENT => {
@@ -99,7 +91,6 @@
 
 							dev_log!(
 								"update",
-
 								"[UpdateManager] Server reports no updates \
 								 available"
 							);
@@ -116,17 +107,14 @@
 									// Check if update is actually newer
 									if UpdateManager::CompareVersions(
 										current_version,
-
 										&update_info.version,
 									) < 0
 									{
 										dev_log!(
 											"update",
-
 											"[UpdateManager] Update \
 											 available: {} -> {}",
 											current_version,
-
 											update_info.version
 										);
 
@@ -134,7 +122,6 @@
 									} else {
 										dev_log!(
 											"update",
-
 											"[UpdateManager] Server returned \
 											 same or older version: {}",
 											update_info.version
@@ -149,7 +136,6 @@
 
 									dev_log!(
 										"update",
-
 										"error: [UpdateManager] Failed to \
 										 parse update info: {}",
 										e
@@ -161,9 +147,7 @@
 										sleep(Duration::from_millis(
 											Hosted::Backoff::Millis::Fn(
 												attempt.saturating_sub(1),
-
 												retry_policy.InitialIntervalMs,
-
 												u64::MAX,
 											),
 										))
@@ -188,7 +172,6 @@
 
 							dev_log!(
 								"update",
-
 								"warn: [UpdateManager] Update server returned \
 								 status: {}",
 								status
@@ -200,9 +183,7 @@
 								sleep(Duration::from_millis(
 									Hosted::Backoff::Millis::Fn(
 										attempt.saturating_sub(1),
-
 										retry_policy.InitialIntervalMs,
-
 										u64::MAX,
 									),
 								))
@@ -212,7 +193,6 @@
 							} else {
 								return Err(AirError::Network(format!(
 									"Update check failed with status: {}",
-
 									status
 								)));
 							}
@@ -225,9 +205,7 @@
 
 					dev_log!(
 						"update",
-
 						"warn: [UpdateManager] Failed to check for updates: {}",
-
 						e
 					);
 
@@ -237,9 +215,7 @@
 						sleep(Duration::from_millis(
 							Hosted::Backoff::Millis::Fn(
 								attempt.saturating_sub(1),
-
 								retry_policy.InitialIntervalMs,
-
 								u64::MAX,
 							),
 						))
@@ -249,7 +225,6 @@
 					} else {
 						return Err(AirError::Network(format!(
 							"Failed to check for updates: {}",
-
 							e
 						)));
 					}
@@ -266,14 +241,11 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{
@@ -296,7 +268,10 @@ use crate::{
 			RollbackHistory::LifecycleRollbackHistory as RollbackHistory,
 			RollbackState::LifecycleRollbackState as RollbackState,
 		},
-		Manager::UpdateManager::{ManagerUpdateManager, ManagerUpdateManager as UpdateManager},
+		Manager::UpdateManager::{
+			ManagerUpdateManager,
+			ManagerUpdateManager as UpdateManager,
+		},
 	},
 	dev_log,
 };

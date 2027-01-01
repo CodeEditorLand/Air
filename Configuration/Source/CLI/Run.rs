@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::RunOutcomeEnum, String>`: map each parsed
-//!   verb to the `CLI::CommandTypes::Command` the handler executes, or to the
-//!   daemon start options; `None` maps to `Daemon` with no config and no bind.
-//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
-//!   exhaustive `match`).
+//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::RunOutcomeEnum, String>`: map
+//!   each parsed verb to the `CLI::CommandTypes::Command` the handler executes,
+//!   or to the daemon start options; `None` maps to `Daemon` with no config and
+//!   no bind.
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm
+//!   (mechanism: exhaustive `match`).
 //! - Refuses a `Config` operation without the flags it needs: `Get` needs
 //!   `--Key`, `Set` needs `--Key` and `--Value` (mechanism: `ok_or_else`).
 //!
@@ -15,8 +16,8 @@
 //! - Does not execute a command or start the daemon; `Binary::RunDaemon` and
 //!   `Binary::HandleCommand` own those.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
-//! cannot be parsed and then silently ignored.
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new
+//! verb cannot be parsed and then silently ignored.
 //!
 //! Implementation detail: `Config_Command` and `Debug_Command` are private
 //! helpers used by `Fn` alone.
@@ -35,14 +36,17 @@ pub mod DebugCommand;
 /// # Errors
 ///
 /// Returns a message when a `Config` operation is missing a required flag.
-pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
-
+pub fn Fn(
+	Verb: Option<CLIVerbEnum>,
+) -> Result<Outcome::RunOutcomeEnum, String> {
 	match Verb {
-		None => Ok(Outcome::RunOutcomeEnum::Daemon { Config:None, Bind:None }),
+		None => {
+			Ok(Outcome::RunOutcomeEnum::Daemon { Config: None, Bind: None })
+		},
 
 		Some(CLIVerbEnum::Start { Config, Bind }) => {
 			Ok(Outcome::RunOutcomeEnum::Daemon {
-				Config:Config.map(|Each| Each.display().to_string()),
+				Config: Config.map(|Each| Each.display().to_string()),
 
 				Bind,
 			})
@@ -50,44 +54,52 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 
 		Some(CLIVerbEnum::Status { Service, Verbose, JSON }) => {
 			Ok(Outcome::RunOutcomeEnum::Command(Command::Status {
-				service:Service,
+				service: Service,
 
-				verbose:Verbose,
+				verbose: Verbose,
 
-				json:JSON,
+				json: JSON,
 			}))
 		},
 
 		Some(CLIVerbEnum::Restart { Service, Force }) => {
 			Ok(Outcome::RunOutcomeEnum::Command(Command::Restart {
-				service:Service,
+				service: Service,
 
-				force:Force,
+				force: Force,
 			}))
 		},
 
-		Some(CLIVerbEnum::Config { Operation, Key, Value, Validate, JSON, Path }) => {
-			ConfigCommand::Fn(Operation, Key, Value, Validate, JSON, Path)
-				.map(|Each| Outcome::RunOutcomeEnum::Command(Command::Config(Each)))
+		Some(CLIVerbEnum::Config {
+			Operation,
+			Key,
+			Value,
+			Validate,
+			JSON,
+			Path,
+		}) => {
+			ConfigCommand::Fn(Operation, Key, Value, Validate, JSON, Path).map(
+				|Each| Outcome::RunOutcomeEnum::Command(Command::Config(Each)),
+			)
 		},
 
 		Some(CLIVerbEnum::Metrics { JSON, Service }) => {
 			Ok(Outcome::RunOutcomeEnum::Command(Command::Metrics {
-				json:JSON,
+				json: JSON,
 
-				service:Service,
+				service: Service,
 			}))
 		},
 
 		Some(CLIVerbEnum::Logs { Service, Tail, Filter, Follow }) => {
 			Ok(Outcome::RunOutcomeEnum::Command(Command::Logs {
-				service:Service,
+				service: Service,
 
-				tail:Tail,
+				tail: Tail,
 
-				filter:Filter,
+				filter: Filter,
 
-				follow:Follow,
+				follow: Follow,
 			}))
 		},
 
@@ -99,11 +111,16 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 			Verbose,
 			Level,
 		}) => {
-			Ok(Outcome::RunOutcomeEnum::Command(Command::Debug(DebugCommand::Fn(
-				Operation, Service, JSON, Format, Verbose, Level,
-			))))
+			Ok(Outcome::RunOutcomeEnum::Command(Command::Debug(
+				DebugCommand::Fn(
+					Operation, Service, JSON, Format, Verbose, Level,
+				),
+			)))
 		},
 	}
 }
 
-use crate::CLI::{CommandTypes::Command::CommandTypesCommandEnum as Command, Verb::CLIVerbEnum};
+use crate::CLI::{
+	CommandTypes::Command::CommandTypesCommandEnum as Command,
+	Verb::CLIVerbEnum,
+};

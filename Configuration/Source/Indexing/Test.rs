@@ -10,8 +10,8 @@
 //!   returns more than `max_results` entries.
 //! - Proves: file metadata, symbol, search, scan, index-result, watch, update
 //!   and watcher rows accept valid bodies, reject empty paths or names, line 0,
-//!   invalid child rows, negative durations, impossible repair counts and
-//!   pages past `total_pages`, and derive stable `NoticeID` identities.
+//!   invalid child rows, negative durations, impossible repair counts and pages
+//!   past `total_pages`, and derive stable `NoticeID` identities.
 //! - Refuses: the row validators reject the invalid bodies above; assertions
 //!   fail the test run.
 //!
@@ -25,22 +25,22 @@ mod Test {
 	/// Build an indexing config that accepts `.rs` files up to 10 MB.
 	fn indexing_config() -> IndexingConfig {
 		IndexingConfig {
-			Enabled:true,
+			Enabled: true,
 
-			MaxFileSizeMb:10,
+			MaxFileSizeMb: 10,
 
-			FileTypes:vec!["*.rs".to_string()],
+			FileTypes: vec!["*.rs".to_string()],
 
-			UpdateIntervalMinutes:30,
+			UpdateIntervalMinutes: 30,
 
-			IndexDirectory:String::new(),
+			IndexDirectory: String::new(),
 
-			MaxParallelIndexing:4,
+			MaxParallelIndexing: 4,
 		}
 	}
 
 	/// Return the file names of `paths` as lossy strings.
-	fn names_of(paths:&[std::path::PathBuf]) -> Vec<String> {
+	fn names_of(paths: &[std::path::PathBuf]) -> Vec<String> {
 		paths
 			.iter()
 			.map(|each| {
@@ -60,41 +60,31 @@ mod Test {
 
 		assert!(!MatchesExclude(
 			root,
-
 			std::path::Path::new("/work/src/main.rs"),
-
 			&[]
 		));
 
 		assert!(MatchesExclude(
 			root,
-
 			std::path::Path::new("/work/src/main.log"),
-
 			&["*.log".to_string()]
 		));
 
 		assert!(MatchesExclude(
 			root,
-
 			std::path::Path::new("/work/node_modules/pkg/index.js"),
-
 			&["node_modules".to_string()]
 		));
 
 		assert!(!MatchesExclude(
 			root,
-
 			std::path::Path::new("/work/src/main.rs"),
-
 			&["target".to_string()]
 		));
 
 		assert!(MatchesExclude(
 			root,
-
 			std::path::Path::new("/work/target/debug/app"),
-
 			&["target".to_string()]
 		));
 	}
@@ -120,14 +110,12 @@ mod Test {
 
 		std::fs::write(
 			root.join("src").join("deep").join("deep.rs"),
-
 			"fn deep() {}",
 		)
 		.unwrap();
 
 		std::fs::write(
 			root.join("skipme").join("ignored.rs"),
-
 			"fn ignored() {}",
 		)
 		.unwrap();
@@ -138,15 +126,10 @@ mod Test {
 
 		let (files, result) = ScanDirectory(
 			&path,
-
 			vec!["*.rs".to_string()],
-
 			&config,
-
 			2,
-
 			vec!["skipme".to_string()],
-
 			2,
 		)
 		.await
@@ -172,15 +155,10 @@ mod Test {
 
 		let (all, _) = ScanDirectory(
 			&path,
-
 			vec!["*.rs".to_string()],
-
 			&config,
-
 			2,
-
 			vec!["skipme".to_string()],
-
 			0,
 		)
 		.await
@@ -196,15 +174,10 @@ mod Test {
 
 		let (none, _) = ScanDirectory(
 			&path,
-
 			vec!["*.rs".to_string()],
-
 			&config,
-
 			2,
-
 			vec!["*.rs".to_string()],
-
 			0,
 		)
 		.await
@@ -214,22 +187,22 @@ mod Test {
 	}
 
 	/// Build a symbol location for `name` at line 1 of `/tmp/a.rs`.
-	fn symbol_location(name:&str) -> SymbolLocation {
+	fn symbol_location(name: &str) -> SymbolLocation {
 		let Row = SymbolLocationBody {
-			file_path:std::path::PathBuf::from("/tmp/a.rs"),
+			file_path: std::path::PathBuf::from("/tmp/a.rs"),
 
-			line:1,
+			line: 1,
 
-			symbol:SymbolInfoBody {
-				name:name.to_string(),
+			symbol: SymbolInfoBody {
+				name: name.to_string(),
 
-				kind:SymbolKind::Function,
+				kind: SymbolKind::Function,
 
-				line:1,
+				line: 1,
 
-				column:0,
+				column: 0,
 
-				full_path:name.to_string(),
+				full_path: name.to_string(),
 			}
 			.Into_Row(),
 		}
@@ -254,26 +227,25 @@ mod Test {
 
 		symbol_index.insert(
 			"alphaTwo".to_string(),
-
 			vec![symbol_location("alphaTwo"), symbol_location("alphaTwo")],
 		);
 
 		symbol_index.insert("beta".to_string(), vec![symbol_location("beta")]);
 
 		let index = FileIndexBody {
-			files:bbtree::unsync::BBTreeMap::new(),
+			files: bbtree::unsync::BBTreeMap::new(),
 
-			content_index:bbtree::unsync::BBTreeMap::new(),
+			content_index: bbtree::unsync::BBTreeMap::new(),
 
 			symbol_index,
 
-			file_symbols:bbtree::unsync::BBTreeMap::new(),
+			file_symbols: bbtree::unsync::BBTreeMap::new(),
 
-			last_updated:chrono::Utc::now(),
+			last_updated: chrono::Utc::now(),
 
-			index_version:"1".to_string(),
+			index_version: "1".to_string(),
 
-			index_checksum:String::new(),
+			index_checksum: String::new(),
 		}
 		.Into_Row();
 
@@ -305,29 +277,29 @@ mod Test {
 	#[test]
 	fn file_and_symbol_rows_validate_identity() {
 		let metadata = FileMetadataBody {
-			checksum:"checksum".to_string(),
+			checksum: "checksum".to_string(),
 
-			encoding:None,
+			encoding: None,
 
-			indexed_at:chrono::Utc::now(),
+			indexed_at: chrono::Utc::now(),
 
-			is_symlink:false,
+			is_symlink: false,
 
-			language:Some("Rust".to_string()),
+			language: Some("Rust".to_string()),
 
-			line_count:Some(1),
+			line_count: Some(1),
 
-			mime_type:"text/x-rust".to_string(),
+			mime_type: "text/x-rust".to_string(),
 
-			modified:chrono::Utc::now(),
+			modified: chrono::Utc::now(),
 
-			path:std::path::PathBuf::from("/tmp/a.rs"),
+			path: std::path::PathBuf::from("/tmp/a.rs"),
 
-			permissions:"rw-r--r--".to_string(),
+			permissions: "rw-r--r--".to_string(),
 
-			size:12,
+			size: 12,
 
-			symbol_count:0,
+			symbol_count: 0,
 		}
 		.Into_Row();
 
@@ -348,15 +320,15 @@ mod Test {
 		assert!(location.NoticeID.starts_with("AirIndexingSymbolLocation:"));
 
 		let mut invalid_symbol_body = SymbolInfoBody {
-			column:0,
+			column: 0,
 
-			full_path:"alpha".to_string(),
+			full_path: "alpha".to_string(),
 
-			kind:SymbolKind::Function,
+			kind: SymbolKind::Function,
 
-			line:1,
+			line: 1,
 
-			name:"alpha".to_string(),
+			name: "alpha".to_string(),
 		};
 
 		invalid_symbol_body.line = 0;
@@ -382,19 +354,19 @@ mod Test {
 	#[test]
 	fn search_rows_validate_identity_and_children() {
 		let query = SearchQueryBody {
-			case_sensitive:false,
+			case_sensitive: false,
 
-			max_results:10,
+			max_results: 10,
 
-			mode:SearchMode::Literal,
+			mode: SearchMode::Literal,
 
-			page:1,
+			page: 1,
 
-			query:"needle".to_string(),
+			query: "needle".to_string(),
 
-			regex:None,
+			regex: None,
 
-			whole_word:false,
+			whole_word: false,
 		}
 		.Into_Row();
 
@@ -403,17 +375,17 @@ mod Test {
 		assert_eq!(query.NoticeID, "AirIndexingSearchQuery:needle:1");
 
 		let search_match = SearchMatchBody {
-			context_after:Vec::new(),
+			context_after: Vec::new(),
 
-			context_before:Vec::new(),
+			context_before: Vec::new(),
 
-			line_content:"needle".to_string(),
+			line_content: "needle".to_string(),
 
-			line_number:1,
+			line_number: 1,
 
-			match_end:6,
+			match_end: 6,
 
-			match_start:0,
+			match_start: 0,
 		}
 		.Into_Row();
 
@@ -428,15 +400,15 @@ mod Test {
 		assert!(invalid_match_body.clone().Into_Row().Validate().is_err());
 
 		let result = SearchResultBody {
-			file_name:"a.rs".to_string(),
+			file_name: "a.rs".to_string(),
 
-			language:None,
+			language: None,
 
-			matches:vec![search_match],
+			matches: vec![search_match],
 
-			path:"/tmp/a.rs".to_string(),
+			path: "/tmp/a.rs".to_string(),
 
-			relevance:1.0,
+			relevance: 1.0,
 		}
 		.Into_Row();
 
@@ -457,15 +429,15 @@ mod Test {
 		assert!(invalid_child_body.Into_Row().Validate().is_err());
 
 		let page = PaginatedSearchResultsBody {
-			page:1,
+			page: 1,
 
-			page_size:10,
+			page_size: 10,
 
-			results:vec![result],
+			results: vec![result],
 
-			total_count:1,
+			total_count: 1,
 
-			total_pages:1,
+			total_pages: 1,
 		}
 		.Into_Row();
 
@@ -480,15 +452,15 @@ mod Test {
 		assert!(invalid_page_body.Into_Row().Validate().is_err());
 
 		let invalid_result = SearchResultBody {
-			file_name:"b.rs".to_string(),
+			file_name: "b.rs".to_string(),
 
-			language:None,
+			language: None,
 
-			matches:Vec::new(),
+			matches: Vec::new(),
 
-			path:String::new(),
+			path: String::new(),
 
-			relevance:0.0,
+			relevance: 0.0,
 		}
 		.Into_Row();
 
@@ -504,40 +476,44 @@ mod Test {
 	#[test]
 	fn scan_process_and_index_rows_validate_identity() {
 		let directory = DirectoryStatisticsBody {
-			directory_count:1,
+			directory_count: 1,
 
-			file_count:2,
+			file_count: 2,
 
-			hidden_count:0,
+			hidden_count: 0,
 
-			total_size:3,
+			total_size: 3,
 		}
 		.Into_Row();
 
 		assert!(directory.Validate().is_ok());
 
-		assert_eq!(directory.NoticeID, "AirIndexingDirectoryStatistics:Directory");
+		assert_eq!(
+			directory.NoticeID,
+			"AirIndexingDirectoryStatistics:Directory"
+		);
 
 		let mut kinds = bbtree::unsync::BBTreeMap::new();
 
 		kinds.insert(SymbolKind::Function, 1);
 
-		let symbols = SymbolStatisticsBody { by_kind:kinds, total:1 }.Into_Row();
+		let symbols =
+			SymbolStatisticsBody { by_kind: kinds, total: 1 }.Into_Row();
 
 		assert!(symbols.Validate().is_ok());
 
 		assert_eq!(symbols.NoticeID, "AirIndexingSymbolStatistics:Symbols");
 
 		let index_result = IndexResultBody {
-			duration_seconds:0.5,
+			duration_seconds: 0.5,
 
-			files_indexed:1,
+			files_indexed: 1,
 
-			files_with_errors:0,
+			files_with_errors: 0,
 
-			symbols_extracted:2,
+			symbols_extracted: 2,
 
-			total_size:12,
+			total_size: 12,
 		}
 		.Into_Row();
 
@@ -546,38 +522,41 @@ mod Test {
 		assert_eq!(index_result.NoticeID, "AirIndexingIndexResult:Directory");
 
 		let statistics = IndexResultStatisticsBody {
-			file_count:1,
+			file_count: 1,
 
-			index_version:"1".to_string(),
+			index_version: "1".to_string(),
 
-			language_counts:bbtree::unsync::BBTreeMap::new(),
+			language_counts: bbtree::unsync::BBTreeMap::new(),
 
-			last_updated:chrono::Utc::now(),
+			last_updated: chrono::Utc::now(),
 
-			total_size:12,
+			total_size: 12,
 
-			total_symbols:2,
+			total_symbols: 2,
 		}
 		.Into_Row();
 
 		assert!(statistics.Validate().is_ok());
 
-		assert_eq!(statistics.NoticeID, "AirIndexingIndexResultStatistics:Index");
+		assert_eq!(
+			statistics.NoticeID,
+			"AirIndexingIndexResultStatistics:Index"
+		);
 	}
 
-	/// Assertion: watch and update rows validate paths, durations and counts and
-	/// derive NoticeIDs; empty paths, negative durations and impossible repair
-	/// counts are refused.
+	/// Assertion: watch and update rows validate paths, durations and counts
+	/// and derive NoticeIDs; empty paths, negative durations and impossible
+	/// repair counts are refused.
 	#[test]
 	fn watch_and_update_rows_validate_identity() {
 		let change = FileChangeInfoBody {
-			change_type:FileChangeType::Modified,
+			change_type: FileChangeType::Modified,
 
-			last_seen:std::time::Duration::from_millis(0),
+			last_seen: std::time::Duration::from_millis(0),
 
-			path:std::path::PathBuf::from("/tmp/a.rs"),
+			path: std::path::PathBuf::from("/tmp/a.rs"),
 
-			suppressed_count:0,
+			suppressed_count: 0,
 		}
 		.Into_Row();
 
@@ -592,13 +571,13 @@ mod Test {
 		assert!(invalid_change_body.Into_Row().Validate().is_err());
 
 		let processed = ProcessedChangeBody {
-			change_type:FileChangeType::Modified,
+			change_type: FileChangeType::Modified,
 
-			path:std::path::PathBuf::from("/tmp/a.rs"),
+			path: std::path::PathBuf::from("/tmp/a.rs"),
 
-			result:ProcessedChangeResult::Success,
+			result: ProcessedChangeResult::Success,
 
-			suppressed_count:1,
+			suppressed_count: 1,
 		}
 		.Into_Row();
 
@@ -613,15 +592,15 @@ mod Test {
 		assert!(invalid_processed_body.Into_Row().Validate().is_err());
 
 		let batch = UpdateBatchResultBody {
-			duration_seconds:0.1,
+			duration_seconds: 0.1,
 
-			error_count:0,
+			error_count: 0,
 
-			removed_count:0,
+			removed_count: 0,
 
-			total_size:12,
+			total_size: 12,
 
-			updated_count:1,
+			updated_count: 1,
 		}
 		.Into_Row();
 
@@ -636,11 +615,11 @@ mod Test {
 		assert!(invalid_batch_body.Into_Row().Validate().is_err());
 
 		let repair = RepairResultBody {
-			duration_seconds:0.0,
+			duration_seconds: 0.0,
 
-			removed_orphans:0,
+			removed_orphans: 0,
 
-			repaired_files:0,
+			repaired_files: 0,
 		}
 		.Into_Row();
 
@@ -654,18 +633,19 @@ mod Test {
 
 		assert!(invalid_repair_body.Into_Row().Validate().is_err());
 
-		let event = WatcherEventResultBody { removed:1, updated:2 }.Into_Row();
+		let event =
+			WatcherEventResultBody { removed: 1, updated: 2 }.Into_Row();
 
 		assert!(event.Validate().is_ok());
 
 		assert_eq!(event.NoticeID, "AirIndexingWatcherEventResult:Event");
 
 		let status = WatcherStatusBody {
-			is_corrupted:false,
+			is_corrupted: false,
 
-			is_running:true,
+			is_running: true,
 
-			pending_count:0,
+			pending_count: 0,
 		}
 		.Into_Row();
 
@@ -683,7 +663,8 @@ mod Test {
 			},
 			FileIndexer::FileIndexer::New::CollectSymbols::Fn as CollectSymbols,
 			IndexResult::{
-				IndexResultRow as IndexResult, IndexingIndexResult as IndexResultBody,
+				IndexResultRow as IndexResult,
+				IndexingIndexResult as IndexResultBody,
 				Statistics::{
 					IndexResultStatistics as IndexResultStatisticsBody,
 					IndexResultStatisticsRow as IndexResultStatistics,
@@ -704,11 +685,23 @@ mod Test {
 				Scan::ScanDirectory::Fn as ScanDirectory,
 			},
 			State::CreateState::Contract::{
-				FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-				FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-				SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+				FileIndex::{
+					ContractFileIndex as FileIndexBody,
+					FileIndexRow as FileIndex,
+				},
+				FileMetadata::{
+					ContractFileMetadata as FileMetadataBody,
+					FileMetadataRow as FileMetadata,
+				},
+				SymbolInfo::{
+					ContractSymbolInfo as SymbolInfoBody,
+					SymbolInfoRow as SymbolInfo,
+				},
 				SymbolKind::ContractSymbolKind as SymbolKind,
-				SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+				SymbolLocation::{
+					ContractSymbolLocation as SymbolLocationBody,
+					SymbolLocationRow as SymbolLocation,
+				},
 			},
 			Store::{
 				QueryIndex::Max::{
@@ -717,14 +710,17 @@ mod Test {
 						PaginatedSearchResultsRow as PaginatedSearchResults,
 					},
 					SearchMatch::{
-						MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch,
+						MaxSearchMatch as SearchMatchBody,
+						SearchMatchRow as SearchMatch,
 					},
 					SearchMode::MaxSearchMode as SearchMode,
 					SearchQuery::{
-						MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery,
+						MaxSearchQuery as SearchQueryBody,
+						SearchQueryRow as SearchQuery,
 					},
 					SearchResult::{
-						MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult,
+						MaxSearchResult as SearchResultBody,
+						SearchResultRow as SearchResult,
 					},
 				},
 				UpdateIndex::{

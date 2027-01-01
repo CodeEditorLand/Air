@@ -7,13 +7,12 @@
 /// Propagates `UpdateIndexMetadata`, which never fails; per-path update
 /// errors are ignored.
 pub async fn Fn(
-	index:&mut FileIndex,
+	index: &mut FileIndex,
 
-	event:notify::Event,
+	event: notify::Event,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 ) -> Result<WatcherEventResult> {
-
 	let mut updated = 0u32;
 
 	let mut removed = 0u32;
@@ -23,9 +22,7 @@ pub async fn Fn(
 			notify::EventKind::Create(notify::event::CreateKind::File) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File created: {}",
-
 					file_path.display()
 				);
 
@@ -35,15 +32,12 @@ pub async fn Fn(
 			},
 
 			notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
-
 			| notify::EventKind::Modify(notify::event::ModifyKind::Name(
 				notify::event::RenameMode::Both,
 			)) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File modified: {}",
-
 					file_path.display()
 				);
 
@@ -55,9 +49,7 @@ pub async fn Fn(
 			notify::EventKind::Remove(notify::event::RemoveKind::File) => {
 				dev_log!(
 					"indexing",
-
 					"[UpdateIndex] File removed: {}",
-
 					file_path.display()
 				);
 
@@ -84,7 +76,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
@@ -92,12 +83,21 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::UpdateIndex::{
 			Update::UpdateSingleFile::Fn as UpdateSingleFile,
-			Watcher::WatcherEventResult::{WatcherWatcherEventResult as WatcherEventResultBody, WatcherEventResultRow as WatcherEventResult},
+			Watcher::WatcherEventResult::{
+				WatcherEventResultRow as WatcherEventResult,
+				WatcherWatcherEventResult as WatcherEventResultBody,
+			},
 		},
 	},
 	Result,

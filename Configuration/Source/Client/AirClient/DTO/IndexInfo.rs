@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DTOIndexInfo`: plain record of indexing progress: files indexed and total size.
+//! - `DTOIndexInfo`: plain record of indexing progress: files indexed and total
+//!   size.
 //!
 //! ## Limits
 //!
@@ -11,10 +12,9 @@
 
 #[derive(Debug, Clone)]
 pub struct DTOIndexInfo {
-
 	/// Number of files indexed.
-	pub files_indexed:u32,
+	pub files_indexed: u32,
 
 	/// Total size of the indexed files in bytes.
-	pub total_size:u64,
+	pub total_size: u64,
 }

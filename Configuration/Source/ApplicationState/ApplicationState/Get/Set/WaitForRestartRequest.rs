@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Wait until `RequestRestart` is called.
 	pub async fn WaitForRestartRequest(&self) {
 		self.RestartNotify.notified().await;
@@ -9,7 +8,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

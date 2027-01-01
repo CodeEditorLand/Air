@@ -29,11 +29,8 @@ pub struct ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -48,7 +45,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

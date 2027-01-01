@@ -1,6 +1,5 @@
 /// Find whole word match with word boundary detection
-pub fn Fn(line:&str, word:&str) -> Option<usize> {
-
+pub fn Fn(line: &str, word: &str) -> Option<usize> {
 	let mut start = 0;
 
 	while let Some(pos) = line[start..].find(word) {
@@ -22,7 +21,6 @@ pub fn Fn(line:&str, word:&str) -> Option<usize> {
 					.chars()
 					.nth(match_end)
 					.map_or(true, |c| !c.is_alphanumeric() && c != '_'))
-
 		{
 			return Some(actual_pos);
 		}
@@ -40,8 +38,14 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
 	},
 	Result,
 	dev_log,

@@ -1,7 +1,6 @@
 impl LoggingLogManager {
-
 	/// Set the file currently being written so `Rotate` can rename it.
-	pub fn SetCurrentFile(&self, path:&Path) {
+	pub fn SetCurrentFile(&self, path: &Path) {
 		if let Ok(mut Current) = self.CurrentFile.lock() {
 			*Current = Some(path.to_path_buf());
 		}

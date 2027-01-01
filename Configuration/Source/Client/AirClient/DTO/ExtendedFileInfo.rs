@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DTOExtendedFileInfo`: plain record of extended file information: existence flag, size,
-//!   MIME type, checksum and modified time.
+//! - `DTOExtendedFileInfo`: plain record of extended file information:
+//!   existence flag, size, MIME type, checksum and modified time.
 //!
 //! ## Limits
 //!
@@ -13,19 +13,18 @@
 /// Extended information for one file.
 #[derive(Debug, Clone)]
 pub struct DTOExtendedFileInfo {
-
 	/// Whether the file exists on the daemon side.
-	pub exists:bool,
+	pub exists: bool,
 
 	/// File size in bytes.
-	pub size:u64,
+	pub size: u64,
 
 	/// MIME type string.
-	pub mime_type:String,
+	pub mime_type: String,
 
 	/// SHA-256 checksum string.
-	pub checksum:String,
+	pub checksum: String,
 
 	/// Last modification time.
-	pub modified_time:u64,
+	pub modified_time: u64,
 }

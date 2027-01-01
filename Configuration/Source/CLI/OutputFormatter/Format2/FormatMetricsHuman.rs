@@ -1,6 +1,5 @@
 impl CLIOutputFormatter {
-
-	pub(super) fn FormatMetricsHuman(response:&MetricsResponse) -> String {
+	pub(super) fn FormatMetricsHuman(response: &MetricsResponse) -> String {
 		let mut output = Hosted::Text::Builder::TextBuilderRow::New();
 
 		output.Line("╔════════════════════════════════════════╗");
@@ -11,7 +10,6 @@ impl CLIOutputFormatter {
 
 		output.Line(&format!(
 			"║ Memory:     {:.1}MB / {:.1}MB",
-
 			response.memory_used_mb, response.memory_available_mb
 		));
 
@@ -20,7 +18,6 @@ impl CLIOutputFormatter {
 
 		output.Line(&format!(
 			"║ Disk:       {}MB / {}MB",
-
 			response.disk_used_mb, response.disk_available_mb
 		));
 
@@ -28,7 +25,6 @@ impl CLIOutputFormatter {
 
 		output.Line(&format!(
 			"║ Requests:   {} success, {} failed",
-
 			response.processed_requests, response.failed_requests
 		));
 

@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the authentication section: when enabled, a non-empty credentials
 	/// path that passes `ValidatePath`; `TokenExpirationHours` in `[1, 8760]`
 	/// and `MaxSessions` in `[1, 1000]`.
@@ -7,7 +6,7 @@ impl ConfigurationConfigurationManager {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for the first failing check.
-	pub(crate) fn ValidateAuthConfig(&self, auth:&AuthConfig) -> Result<()> {
+	pub(crate) fn ValidateAuthConfig(&self, auth: &AuthConfig) -> Result<()> {
 		// If authentication is enabled, validate credentials path
 		if auth.Enabled {
 			if auth.CredentialsPath.is_empty() {
@@ -26,7 +25,6 @@ impl ConfigurationConfigurationManager {
 		if auth.TokenExpirationHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Token expiration hours {} is below minimum (1 hour)",
-
 				auth.TokenExpirationHours
 			)));
 		}
@@ -43,7 +41,6 @@ impl ConfigurationConfigurationManager {
 		if auth.MaxSessions < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} is below minimum (1)",
-
 				auth.MaxSessions
 			)));
 		}
@@ -51,7 +48,6 @@ impl ConfigurationConfigurationManager {
 		if auth.MaxSessions > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max sessions {} exceeds maximum (1000)",
-
 				auth.MaxSessions
 			)));
 		}
@@ -60,7 +56,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -68,6 +67,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -77,7 +77,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -89,4 +88,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

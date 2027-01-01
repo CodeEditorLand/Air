@@ -12,13 +12,12 @@
 /// One downloaded file.
 #[derive(Debug, Clone)]
 pub struct DTOFileInfo {
-
 	/// Local path of the downloaded file.
-	pub file_path:String,
+	pub file_path: String,
 
 	/// File size in bytes.
-	pub file_size:u64,
+	pub file_size: u64,
 
 	/// Checksum string reported by the daemon.
-	pub checksum:String,
+	pub checksum: String,
 }

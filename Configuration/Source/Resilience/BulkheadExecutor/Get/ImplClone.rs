@@ -1,23 +1,22 @@
 impl Clone for ResilienceBulkheadExecutor {
-
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {
 		Self {
-			config:self.config.clone(),
+			config: self.config.clone(),
 
-			current_requests:self.current_requests.clone(),
+			current_requests: self.current_requests.clone(),
 
-			name:self.name.clone(),
+			name: self.name.clone(),
 
-			queue_size:self.queue_size.clone(),
+			queue_size: self.queue_size.clone(),
 
-			semaphore:self.semaphore.clone(),
+			semaphore: self.semaphore.clone(),
 
-			total_completed:self.total_completed.clone(),
+			total_completed: self.total_completed.clone(),
 
-			total_rejected:self.total_rejected.clone(),
+			total_rejected: self.total_rejected.clone(),
 
-			total_timed_out:self.total_timed_out.clone(),
+			total_timed_out: self.total_timed_out.clone(),
 		}
 	}
 }

@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Creates the `<cache>/rollback` directory and a
 	/// `backup-<version>.marker` file recording the version, timestamp and
 	/// `rollback_available=true`.
@@ -11,7 +10,7 @@ impl ServerAirVinegRPCService {
 	pub(in crate::Vine::Server::AirVinegRPCService) async fn PrepareRollbackBackup(
 		&self,
 
-		version:&str,
+		version: &str,
 	) -> Result<()> {
 		let cache_dir = self.UpdateManager.GetLiveCacheDirectory().await?;
 
@@ -22,7 +21,6 @@ impl ServerAirVinegRPCService {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create rollback directory: {}",
-
 					e
 				)));
 			},
@@ -36,12 +34,9 @@ impl ServerAirVinegRPCService {
 
 		match tokio::fs::write(
 			&backup_file,
-
 			format!(
 				"version={}\ntimestamp={}\nrollback_available=true",
-
 				version,
-
 				chrono::Utc::now().to_rfc3339()
 			),
 		)
@@ -50,7 +45,6 @@ impl ServerAirVinegRPCService {
 			Err(e) => {
 				return Err(AirError::FileSystem(format!(
 					"Failed to create backup marker: {}",
-
 					e
 				)));
 			},
@@ -60,11 +54,9 @@ impl ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Rollback backup prepared for version {} at \
 			 {:?}",
 			version,
-
 			backup_file
 		);
 
@@ -75,9 +67,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -92,7 +82,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

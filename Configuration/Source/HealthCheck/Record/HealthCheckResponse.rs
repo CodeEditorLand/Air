@@ -25,28 +25,27 @@ pub mod WithResourceWarnings;
 /// Health check response for gRPC.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordHealthCheckResponseRow {
-
 	/// Aggregate status reported by the caller.
-	pub OverallStatus:HealthStatus,
+	pub OverallStatus: HealthStatus,
 
 	/// Health of each service, keyed by service name.
-	pub ServiceHealth:BBTreeMap<String, ServiceHealth>,
+	pub ServiceHealth: BBTreeMap<String, ServiceHealth>,
 
 	/// Aggregate check statistics.
-	pub Statistics:HealthStatistics,
+	pub Statistics: HealthStatistics,
 
 	/// Performance degradation indicators.
-	pub PerformanceIndicators:PerformanceIndicators,
+	pub PerformanceIndicators: PerformanceIndicators,
 
 	/// Resource warnings, if any.
-	pub ResourceWarnings:Vec<ResourceWarning>,
+	pub ResourceWarnings: Vec<ResourceWarning>,
 
 	/// Response time in milliseconds since the UNIX epoch.
-	pub Timestamp:u64,
+	pub Timestamp: u64,
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	HealthCheck::{
@@ -60,5 +59,3 @@ use crate::{
 	},
 	Utility,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -1,18 +1,17 @@
 impl ErrorAirCompat {
-
 	/// Builds [`VineError::RequestTimeout`] with the real sidecar identifier,
 	/// timeout in milliseconds and method name.
 	pub fn TimeoutWith(
-		SideCarIdentifier:impl Into<String>,
+		SideCarIdentifier: impl Into<String>,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 
-		MethodName:impl Into<String>,
+		MethodName: impl Into<String>,
 	) -> VineError {
 		VineError::RequestTimeout {
-			MethodName:MethodName.into(),
+			MethodName: MethodName.into(),
 
-			SideCarIdentifier:SideCarIdentifier.into(),
+			SideCarIdentifier: SideCarIdentifier.into(),
 
 			TimeoutMilliseconds,
 		}

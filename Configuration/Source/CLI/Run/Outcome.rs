@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `RunOutcomeEnum`: `Daemon { Config, Bind }` starts the daemon with those options,
-//!   and `Command(Command)` executes one CLI command through
+//! - `RunOutcomeEnum`: `Daemon { Config, Bind }` starts the daemon with those
+//!   options, and `Command(Command)` executes one CLI command through
 //!   `Binary::HandleCommand`.
 //! - `MUST` carry the daemon options as owned strings (mechanism:
 //!   `Option<String>`).
@@ -19,14 +19,13 @@
 /// What one parsed verb asks the binary to do.
 #[derive(Debug, Clone)]
 pub enum RunOutcomeEnum {
-
 	/// Start the daemon with the given options.
 	Daemon {
 		/// The configuration file the daemon reads.
-		Config:Option<String>,
+		Config: Option<String>,
 
 		/// The address the daemon binds.
-		Bind:Option<String>,
+		Bind: Option<String>,
 	},
 
 	/// Execute one CLI command.

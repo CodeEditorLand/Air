@@ -14,35 +14,34 @@
 /// Debug and diagnostic sub-commands.
 #[derive(Debug, Clone)]
 pub enum CommandTypesDebugCommand {
-
 	/// Dump daemon or service state.
 	DumpState {
 		/// Optional service name to dump.
-		service:Option<String>,
+		service: Option<String>,
 
 		/// Emit JSON output.
-		json:bool,
+		json: bool,
 	},
 
 	/// Dump active connections.
 	DumpConnections {
 		/// Optional output format name.
-		format:Option<String>,
+		format: Option<String>,
 	},
 
 	/// Run a health check.
 	HealthCheck {
 		/// Include verbose detail.
-		verbose:bool,
+		verbose: bool,
 
 		/// Optional service name to check.
-		service:Option<String>,
+		service: Option<String>,
 	},
 
 	/// Run diagnostics at the given level.
 	Diagnostics {
 		/// Verbosity level for the diagnostics.
-		level:DiagnosticLevel,
+		level: DiagnosticLevel,
 	},
 }
 

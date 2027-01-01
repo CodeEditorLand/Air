@@ -10,13 +10,12 @@
 /// Panics when `Initialize` installs a subscriber while another global
 /// subscriber is already set.
 pub fn Fn(
-	json_output:bool,
+	json_output: bool,
 
-	log_file_path:Option<String>,
+	log_file_path: Option<String>,
 
-	log_level:Option<String>,
+	log_level: Option<String>,
 ) -> Result<()> {
-
 	let logger =
 		ContextLogger::New(json_output, log_file_path).WithLevel(log_level);
 
@@ -39,7 +38,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

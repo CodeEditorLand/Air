@@ -1,5 +1,4 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Decrypt every stored credential, install `new_master_key`, increment
 	/// `key_version` and re-encrypt each credential with a fresh salt and
 	/// nonce.
@@ -11,15 +10,15 @@ impl SecureStorageSecureStorageStruct {
 	pub async fn RotateMasterKey(
 		&self,
 
-		new_master_key:Vec<u8>,
+		new_master_key: Vec<u8>,
 	) -> Result<KeyRotationResult> {
 		let old_key_version = self.key_version.load(Ordering::Acquire);
 
-		let credentials_to_rotate:Vec<(String, EncryptedCredential)> =
+		let credentials_to_rotate: Vec<(String, EncryptedCredential)> =
 			self.credentials.range_cloned::<String, _>(..).collect();
 
 		// Decrypt under the old key before installing the replacement.
-		let mut plaintexts:Vec<(String, String)> =
+		let mut plaintexts: Vec<(String, String)> =
 			Vec::with_capacity(credentials_to_rotate.len());
 
 		for (Key, Encrypted) in &credentials_to_rotate {
@@ -33,7 +32,6 @@ impl SecureStorageSecureStorageStruct {
 
 			plaintexts.push((
 				Key.clone(),
-
 				self.DecryptCredential(&Encrypted.cipher_text, &nonce, &salt)?,
 			));
 		}
@@ -66,15 +64,16 @@ impl SecureStorageSecureStorageStruct {
 			rng.fill_bytes(&mut salt);
 
 			let encrypted = EncryptedCredential {
-				cipher_text:self.EncryptCredential(plaintext, &nonce, &salt)?,
+				cipher_text: self
+					.EncryptCredential(plaintext, &nonce, &salt)?,
 
-				created_at:crate::Utility::CurrentTimestamp(),
+				created_at: crate::Utility::CurrentTimestamp(),
 
-				key_version:new_key_version,
+				key_version: new_key_version,
 
-				nonce:STANDARD.encode(&nonce),
+				nonce: STANDARD.encode(&nonce),
 
-				salt:STANDARD.encode(&salt),
+				salt: STANDARD.encode(&salt),
 			};
 
 			if self.credentials.insert(Key.clone(), encrypted).is_ok() {
@@ -84,55 +83,48 @@ impl SecureStorageSecureStorageStruct {
 
 		dev_log!(
 			"security",
-
 			"[Security] Master key rotation from version {} to {}",
-
 			old_key_version,
-
 			new_key_version
 		);
 
 		// Log key rotation event
 		let event = SecurityEvent {
-			ClientID:None,
+			ClientID: None,
 
-			Details:format!(
+			Details: format!(
 				"Master key rotated from version {} to {}",
-
 				old_key_version, new_key_version
 			),
 
-			EventType:SecurityEventType::KeyRotation,
+			EventType: SecurityEventType::KeyRotation,
 
-			Metadata:{
+			Metadata: {
 				let mut meta = BBTreeMap::new();
 
 				meta.insert(
 					"old_key_version".to_string(),
-
 					old_key_version.to_string(),
 				);
 
 				meta.insert(
 					"new_key_version".to_string(),
-
 					new_key_version.to_string(),
 				);
 
 				meta.insert(
 					"credentials_rotated".to_string(),
-
 					credentials_rotated.to_string(),
 				);
 
 				meta
 			},
 
-			Severity:SecuritySeverity::Warning,
+			Severity: SecuritySeverity::Warning,
 
-			SourceIP:None,
+			SourceIP: None,
 
-			Timestamp:crate::Utility::CurrentTimestamp(),
+			Timestamp: crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -141,25 +133,21 @@ impl SecureStorageSecureStorageStruct {
 			credentials_rotated,
 			new_key_version,
 			old_key_version,
-			timestamp:crate::Utility::CurrentTimestamp(),
+			timestamp: crate::Utility::CurrentTimestamp(),
 		})
 	}
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

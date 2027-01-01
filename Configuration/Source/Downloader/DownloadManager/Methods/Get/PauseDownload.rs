@@ -1,28 +1,22 @@
 impl DownloaderDownloadManager {
-
 	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
 	/// resumed or cancelled.
 	///
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub async fn PauseDownload(&self, DownloadID:&str) -> Result<()> {
+	pub async fn PauseDownload(&self, DownloadID: &str) -> Result<()> {
 		self.UpdateDownloadStatus(
 			DownloadID,
-
 			DownloadState::Paused,
-
 			None,
-
 			None,
 		)
 		.await?;
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Download paused [ID: {}]",
-
 			DownloadID
 		);
 
@@ -30,13 +24,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

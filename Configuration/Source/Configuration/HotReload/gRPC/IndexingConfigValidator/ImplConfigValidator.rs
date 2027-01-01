@@ -1,6 +1,5 @@
 impl ConfigValidator for IndexingConfigValidator {
-
-	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
+	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Indexing.Enabled {
 			if config.Indexing.IndexDirectory.is_empty() {
 				return Err(AirError::Configuration(
@@ -32,7 +31,6 @@ impl ConfigValidator for IndexingConfigValidator {
 			{
 				return Err(AirError::Configuration(format!(
 					"Max file size {} MB is out of range [1, 1024]",
-
 					config.Indexing.MaxFileSizeMb
 				)));
 			}
@@ -69,13 +67,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -84,7 +80,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

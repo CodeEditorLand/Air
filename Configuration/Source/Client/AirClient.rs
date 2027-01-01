@@ -11,9 +11,9 @@
 //!   channel is stored and the original address string.
 //! - `Struct::Client() -> Option<&Arc<Mutex<AirServiceClient<Channel>>>>`:
 //!   exposes the shared channel handle to the per-domain RPC blocks.
-//! - `IntoRequestExt::AirClientIntoRequestExt::into_request(self) -> tonic::Request<Self>`: wraps
-//!   a sized value in a `tonic::Request`; blanket-implemented for every `T` in
-//!   `IntoRequestExt::ImplForT`.
+//! - `IntoRequestExt::AirClientIntoRequestExt::into_request(self) ->
+//!   tonic::Request<Self>`: wraps a sized value in a `tonic::Request`;
+//!   blanket-implemented for every `T` in `IntoRequestExt::ImplForT`.
 //! - `MUST` keep clones sharing one `Arc<Mutex<...>>` channel.
 //! - Refuses a malformed address with `AirError::Validation` and a failed
 //!   connection with `AirError::Network` (mechanism: `Result`, `map_err`).
@@ -24,8 +24,8 @@
 //!   itself; each child owns its `impl Struct` block.
 //! - No reconnect or retry: once `new` fails, no channel is stored.
 //!
-//! Schema index: this file holds the `ClientAirClient` declaration and declares its
-//! children.
+//! Schema index: this file holds the `ClientAirClient` declaration and declares
+//! its children.
 
 /// Air gRPC client wrapper.
 ///
@@ -35,13 +35,12 @@
 /// original form (`http://[::1]:50053`, etc.).
 #[derive(Clone)]
 pub struct ClientAirClient {
-
 	/// Underlying tonic gRPC client wrapped in `Arc<Mutex<>>` for shared,
 	/// thread-safe access from multiple call sites.
-	client:Option<Arc<Mutex<AirServiceClient<Channel>>>>,
+	client: Option<Arc<Mutex<AirServiceClient<Channel>>>>,
 
 	/// Address of the Air daemon.
-	address:String,
+	address: String,
 }
 
 pub mod DTO;
@@ -57,7 +56,6 @@ pub mod IntoRequestExt;
 use std::sync::Arc;
 
 use tokio::sync::Mutex;
-
 use tonic::transport::Channel;
 
 use crate::Vine::Generated::air::air_service_client::AirServiceClient;

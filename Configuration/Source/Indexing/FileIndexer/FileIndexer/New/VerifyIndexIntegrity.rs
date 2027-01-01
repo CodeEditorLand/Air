@@ -1,5 +1,4 @@
 impl FileIndexerFileIndexer {
-
 	/// Validate index consistency and log the count of indexed files that no
 	/// longer exist on disk.
 	///
@@ -24,16 +23,13 @@ impl FileIndexerFileIndexer {
 		if missing_files > 0 {
 			dev_log!(
 				"indexing",
-
 				"warn: [FileIndexer] Found {} missing files in index",
-
 				missing_files
 			);
 		}
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Index integrity verified successfully"
 		);
 
@@ -41,10 +37,13 @@ impl FileIndexerFileIndexer {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -66,10 +65,22 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+					FileIndex::{
+						ContractFileIndex as FileIndexBody,
+						FileIndexRow as FileIndex,
+					},
+					FileMetadata::{
+						ContractFileMetadata as FileMetadataBody,
+						FileMetadataRow as FileMetadata,
+					},
+					SymbolInfo::{
+						ContractSymbolInfo as SymbolInfoBody,
+						SymbolInfoRow as SymbolInfo,
+					},
+					SymbolLocation::{
+						ContractSymbolLocation as SymbolLocationBody,
+						SymbolLocationRow as SymbolLocation,
+					},
 				},
 			},
 			UpdateState::{
@@ -79,9 +90,15 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,
@@ -95,4 +112,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

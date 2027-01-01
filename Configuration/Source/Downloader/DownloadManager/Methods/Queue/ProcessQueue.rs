@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Pop the front entry, decrement `QueuedDownloads` and spawn a task that
 	/// runs `DownloadFileWithConfig` with the entry's URL, destination,
 	/// checksum, priority and limits. Returns the queued id, or `None` when
@@ -25,21 +24,21 @@ impl DownloaderDownloadManager {
 					self.AppState.GetConfiguration().await.Downloader.clone();
 
 				let config = DownloadConfig {
-					MaxFileSize:queued.MaxFileSize,
+					MaxFileSize: queued.MaxFileSize,
 
-					MaxRetries:Live.MaxRetries,
+					MaxRetries: Live.MaxRetries,
 
-					ValidateDiskSpace:queued.ValidateDiskSpace,
+					ValidateDiskSpace: queued.ValidateDiskSpace,
 
-					checksum:queued.checksum.clone(),
+					checksum: queued.checksum.clone(),
 
-					destination:A!(queued.destination |> Lossy),
+					destination: A!(queued.destination |> Lossy),
 
-					priority:queued.priority,
+					priority: queued.priority,
 
-					url:queued.url.clone(),
+					url: queued.url.clone(),
 
-					TimeoutSecs:Live.DownloadTimeoutSecs,
+					TimeoutSecs: Live.DownloadTimeoutSecs,
 
 					..Default::default()
 				};
@@ -56,35 +55,34 @@ impl DownloaderDownloadManager {
 
 				let download_id_clone = download_id.clone();
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					match manager.DownloadFileWithConfig(config).await {
-						Err(e) => {
-							dev_log!(
-								"update",
-
-								"error: [DownloadManager] Queued download \
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						match manager.DownloadFileWithConfig(config).await {
+							Err(e) => {
+								dev_log!(
+									"update",
+									"error: [DownloadManager] Queued download \
 								 failed [ID: {}]: {}",
-								download_id_clone,
+									download_id_clone,
+									e
+								); // Update download status to failed
 
-								e
-							); // Update download status to failed
+								let _ = manager
+									.UpdateDownloadStatus(
+										&download_id_clone,
+										DownloadState::Failed,
+										None,
+										Some(e.to_string()),
+									)
+									.await;
+							},
 
-							let _ = manager
-								.UpdateDownloadStatus(
-									&download_id_clone,
-
-									DownloadState::Failed,
-
-									None,
-
-									Some(e.to_string()),
-								)
-								.await;
-						},
-
-						Ok(_) => {},
-					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
+							Ok(_) => {},
+						}
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Ok(Some(download_id))
 			},
@@ -94,13 +92,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

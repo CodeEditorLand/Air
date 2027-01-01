@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Await the plugin's `GetState`; `AirError::Plugin` for an unknown id.
 	///
 	/// # Errors
@@ -9,7 +8,7 @@ impl RuntimePluginManager {
 	pub async fn GetPluginState(
 		&self,
 
-		plugin_id:&str,
+		plugin_id: &str,
 	) -> Result<serde_json::Value> {
 		let plugin = self
 			.plugins
@@ -25,9 +24,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

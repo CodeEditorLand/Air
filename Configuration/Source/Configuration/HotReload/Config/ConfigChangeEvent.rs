@@ -1,21 +1,20 @@
 /// Configuration change event for subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationChangeEvent {
-
 	/// When the event was produced.
-	pub timestamp:DateTime<Utc>,
+	pub timestamp: DateTime<Utc>,
 
 	/// Hash of the configuration before the change, when known.
-	pub old_config_hash:Option<String>,
+	pub old_config_hash: Option<String>,
 
 	/// Hash of the configuration after the change.
-	pub new_config_hash:String,
+	pub new_config_hash: String,
 
 	/// Field-level changes; empty for a rollback.
-	pub changes:Vec<ConfigChange>,
+	pub changes: Vec<ConfigChange>,
 
 	/// Whether the change was applied.
-	pub success:bool,
+	pub success: bool,
 }
 
 use std::{
@@ -28,13 +27,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -43,7 +40,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

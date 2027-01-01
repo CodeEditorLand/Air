@@ -17,11 +17,10 @@
 /// Returns `AirError::Plugin` when an enabled macOS config cannot produce a
 /// sandbox profile.
 pub fn Fn(
-	Main:&Path,
+	Main: &Path,
 
-	Config:&PluginSandboxConfig,
+	Config: &PluginSandboxConfig,
 ) -> Result<Hosted::Process::Specification> {
-
 	let mut Specification = Hosted::Process::Specification::New(Main);
 
 	if !Config.enabled {
@@ -46,7 +45,6 @@ pub fn Fn(
 		let Profile =
 			crate::Plugins::Runtime::PluginSandbox::Policy::MacosProfile::Fn(
 				&Main.to_string_lossy(),
-
 				Config,
 			)?
 			.ok_or_else(|| {
@@ -66,7 +64,6 @@ use std::path::Path;
 
 #[cfg(target_os = "macos")]
 use crate::AirError;
-
 use crate::{
 	Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 	Result,

@@ -1,8 +1,5 @@
 /// Group symbols by kind, preserving input order within each kind.
-pub fn Fn(
-	symbols:&[SymbolInfo],
-) -> BBTreeMap<SymbolKind, Vec<&SymbolInfo>> {
-
+pub fn Fn(symbols: &[SymbolInfo]) -> BBTreeMap<SymbolKind, Vec<&SymbolInfo>> {
 	let mut grouped = BBTreeMap::new();
 
 	for symbol in symbols {
@@ -17,6 +14,8 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::{
 	Indexing::{
 		Language::{
@@ -24,11 +23,12 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,
 };
-
-use bbtree::unsync::BBTreeMap;

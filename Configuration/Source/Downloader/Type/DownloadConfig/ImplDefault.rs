@@ -1,24 +1,23 @@
 impl Default for DownloadConfiguration {
-
 	fn default() -> Self {
 		Self {
-			ChunkSize:1024 * 1024,
+			ChunkSize: 1024 * 1024,
 
-			MaxFileSize:None,
+			MaxFileSize: None,
 
-			MaxRetries:3,
+			MaxRetries: 3,
 
-			TimeoutSecs:300,
+			TimeoutSecs: 300,
 
-			ValidateDiskSpace:true,
+			ValidateDiskSpace: true,
 
-			checksum:String::new(),
+			checksum: String::new(),
 
-			destination:String::new(),
+			destination: String::new(),
 
-			priority:DownloadPriority::Normal,
+			priority: DownloadPriority::Normal,
 
-			url:String::new(),
+			url: String::new(),
 		}
 	}
 }
@@ -28,6 +27,9 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 use serde::{Deserialize, Serialize};
 
 use crate::Downloader::Type::{
-	DownloadConfig::{DownloadConfiguration as DownloadConfig, DownloadConfiguration},
+	DownloadConfig::{
+		DownloadConfiguration as DownloadConfig,
+		DownloadConfiguration,
+	},
 	DownloadPriority::TypeDownloadPriority as DownloadPriority,
 };

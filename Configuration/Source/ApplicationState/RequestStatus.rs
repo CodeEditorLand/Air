@@ -17,21 +17,20 @@
 /// Body of the status record for a tracked request Container row.
 #[derive(Debug, Clone)]
 pub struct ApplicationStateRequestStatus {
-
 	/// Identifier of the request.
-	pub RequestID:String,
+	pub RequestID: String,
 
 	/// Name of the service handling the request.
-	pub Service:String,
+	pub Service: String,
 
 	/// Unix timestamp when the request started.
-	pub StartedAt:u64,
+	pub StartedAt: u64,
 
 	/// Current lifecycle state.
-	pub Status:RequestState,
+	pub Status: RequestState,
 
 	/// Fractional progress in `0.0..=1.0`, or `None` when indeterminate.
-	pub Progress:Option<f32>,
+	pub Progress: Option<f32>,
 }
 
 // Kind subject for one tracked request status row.
@@ -39,7 +38,6 @@ pub struct ApplicationStateRequestStatus {
 pub struct RequestStatusKind;
 
 impl Common::Notice::Kind for RequestStatusKind {
-
 	type Body = ApplicationStateRequestStatus;
 
 	type Status = Common::Notice::NoticeStatus::Enum;
@@ -72,9 +70,11 @@ impl Common::Notice::Kind for RequestStatusKind {
 
 	type Facets = Common::Notice::NoFacets;
 
-	const Name:&'static str = "AirRequestStatus";
+	const Name: &'static str = "AirRequestStatus";
 
-	fn Columns() -> &'static [&'static str] { &["RequestID", "Service", "StartedAt", "Status", "Progress"] }
+	fn Columns() -> &'static [&'static str] {
+		&["RequestID", "Service", "StartedAt", "Status", "Progress"]
+	}
 
 	fn Validate(_Body: &Self::Body) -> Result<(), String> { Ok(()) }
 }
@@ -82,6 +82,6 @@ impl Common::Notice::Kind for RequestStatusKind {
 /// Canonical Container row for one tracked request status.
 pub type RequestStatusRow = Common::Notice::Container<RequestStatusKind>;
 
-use crate::ApplicationState::RequestState::ApplicationStateRequestState as RequestState;
-
 use Common::Notice::Kind;
+
+use crate::ApplicationState::RequestState::ApplicationStateRequestState as RequestState;

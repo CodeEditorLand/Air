@@ -1,12 +1,11 @@
 impl ApplicationStateApplicationState {
-
 	/// Update a connection heartbeat and log a warning for gaps over 120 s.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for an empty connection ID and
 	/// `AirError::Internal` when the connection is unknown.
-	pub async fn UpdateHeartbeat(&self, ConnectionID:&str) -> Result<()> {
+	pub async fn UpdateHeartbeat(&self, ConnectionID: &str) -> Result<()> {
 		if ConnectionID.is_empty() {
 			return Err(AirError::Configuration(
 				"Connection ID cannot be empty".to_string(),
@@ -16,7 +15,7 @@ impl ApplicationStateApplicationState {
 		let CurrentTime = Utility::CurrentTimestamp();
 
 		// 2 minutes
-		const MaxHeartbeatInterval:u64 = 120000;
+		const MaxHeartbeatInterval: u64 = 120000;
 
 		let mut ClientID = String::new();
 
@@ -30,11 +29,8 @@ impl ApplicationStateApplicationState {
 				{
 					dev_log!(
 						"lifecycle",
-
 						"warn: Long heartbeat interval for connection {}: {}ms",
-
 						ConnectionID,
-
 						CurrentTime - Connection.LastHeartbeat
 					);
 				}
@@ -44,22 +40,17 @@ impl ApplicationStateApplicationState {
 				Connection.IsActive = true;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Connection {} not found",
-
 				ConnectionID
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
-
 			"Heartbeat updated for connection: {} (client: {})",
-
 			ConnectionID,
-
 			ClientID
 		);
 
@@ -70,7 +61,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

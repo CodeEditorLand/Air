@@ -1,5 +1,4 @@
 impl FileIndexerFileIndexer {
-
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service
 	/// `Running`.
@@ -28,17 +27,17 @@ impl FileIndexerFileIndexer {
 			IndexingConfig.MaxParallelIndexing.max(1) as usize;
 
 		let indexer = Self {
-			AppState:AppState.clone(),
+			AppState: AppState.clone(),
 
-			corruption_detected:Arc::new(AtomicBool::new(false)),
+			corruption_detected: Arc::new(AtomicBool::new(false)),
 
-			file_index:Arc::new(RwLock::new(file_index)),
+			file_index: Arc::new(RwLock::new(file_index)),
 
-			file_watcher:Arc::new(Mutex::new(None)),
+			file_watcher: Arc::new(Mutex::new(None)),
 
-			index_directory:index_directory.clone(),
+			index_directory: index_directory.clone(),
 
-			indexing_semaphore:Arc::new(tokio::sync::Semaphore::new(
+			indexing_semaphore: Arc::new(tokio::sync::Semaphore::new(
 				IndexingPermits,
 			)),
 		};
@@ -59,9 +58,7 @@ impl FileIndexerFileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Initialized with index directory: {}",
-
 			index_directory.display()
 		);
 
@@ -69,10 +66,13 @@ impl FileIndexerFileIndexer {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -94,10 +94,22 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+					FileIndex::{
+						ContractFileIndex as FileIndexBody,
+						FileIndexRow as FileIndex,
+					},
+					FileMetadata::{
+						ContractFileMetadata as FileMetadataBody,
+						FileMetadataRow as FileMetadata,
+					},
+					SymbolInfo::{
+						ContractSymbolInfo as SymbolInfoBody,
+						SymbolInfoRow as SymbolInfo,
+					},
+					SymbolLocation::{
+						ContractSymbolLocation as SymbolLocationBody,
+						SymbolLocationRow as SymbolLocation,
+					},
 				},
 			},
 			UpdateState::{
@@ -107,9 +119,15 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,
@@ -123,4 +141,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

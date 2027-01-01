@@ -3,11 +3,10 @@
 ///
 /// `max_results` of 0 returns an empty list; the bound is checked before each
 /// push so the result never exceeds it.
-pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
-
+pub fn Fn(index: &FileIndex, query: &str, max_results: u32) -> Vec<SymbolInfo> {
 	let limit = max_results as usize;
 
-	let mut results:Vec<SymbolInfo> = Vec::new();
+	let mut results: Vec<SymbolInfo> = Vec::new();
 
 	if limit == 0 {
 		return results;
@@ -35,6 +34,12 @@ pub fn Fn(index:&FileIndex, query:&str, max_results:u32) -> Vec<SymbolInfo> {
 }
 
 use crate::Indexing::State::CreateState::Contract::{
-	FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 };

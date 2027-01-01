@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Checks a client protocol version against `crate::ProtocolVersion`; a
 	/// newer version returns `Status::failed_precondition`, an older version
 	/// only logs a warning.
@@ -11,14 +10,12 @@ impl ServerAirVinegRPCService {
 	fn ValidateProtocolVersion(
 		&self,
 
-		ClientVersion:u32,
+		ClientVersion: u32,
 	) -> std::result::Result<(), Status> {
 		if ClientVersion > crate::ProtocolVersion {
 			return Err(Status::failed_precondition(format!(
 				"Client protocol version {} is newer than server version {}",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			)));
 		}
@@ -26,11 +23,8 @@ impl ServerAirVinegRPCService {
 		if ClientVersion < crate::ProtocolVersion {
 			dev_log!(
 				"grpc",
-
 				"warn: Client using older protocol version {} (server: {})",
-
 				ClientVersion,
-
 				crate::ProtocolVersion
 			);
 		}
@@ -42,9 +36,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -59,7 +51,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

@@ -4,17 +4,12 @@
 /// # Errors
 ///
 /// Never returns `Err`; the `Result` matches the store call surface.
-pub fn Fn(index:&FileIndex) -> Result<String> {
-
+pub fn Fn(index: &FileIndex) -> Result<String> {
 	let checksum_input = format!(
 		"{}:{}:{}:{}",
-
 		index.Body.files.len(),
-
 		index.Body.content_index.len(),
-
 		index.Body.symbol_index.len(),
-
 		index.Body.last_updated.timestamp()
 	);
 
@@ -22,5 +17,7 @@ pub fn Fn(index:&FileIndex) -> Result<String> {
 }
 
 use crate::Result;
-
-use super::super::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex};
+use super::super::Contract::FileIndex::{
+	ContractFileIndex as FileIndexBody,
+	FileIndexRow as FileIndex,
+};

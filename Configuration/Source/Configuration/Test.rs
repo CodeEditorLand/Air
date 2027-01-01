@@ -101,21 +101,27 @@ mod Test {
 	/// well as `https://`.
 	#[test]
 	fn test_url_validation() {
-		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
-			"https://example.com"
-		));
+		assert!(
+			ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
+				"https://example.com"
+			)
+		);
 
-		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
-			"https://updates.editor.land"
-		));
+		assert!(
+			ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
+				"https://updates.editor.land"
+			)
+		);
 
 		assert!(!ConfigurationManager::ConfigurationConfigurationManager::IsValidURL("not-a-url"));
 
 		// `IsValidURL` only checks URL syntax; the HTTPS requirement for update
 		// servers is enforced separately by the configuration validators.
-		assert!(ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
-			"http://insecure.com"
-		));
+		assert!(
+			ConfigurationManager::ConfigurationConfigurationManager::IsValidURL(
+				"http://insecure.com"
+			)
+		);
 	}
 
 	/// Assert `ValidatePath` accepts `~/config` and `/tmp/config` and rejects
@@ -198,7 +204,7 @@ mod Test {
 
 		let Exported = ConfigurationManager::ExportToJSON::Fn(&Config).unwrap();
 
-		let Parsed:serde_json::Value =
+		let Parsed: serde_json::Value =
 			serde_json::from_str(&Exported).expect("serialized defaults");
 
 		let Schema = Schema::GenerateSchema::Fn();
@@ -213,22 +219,19 @@ mod Test {
 				.get(Name)
 				.unwrap_or_else(|| panic!("schema lost property `{Name}`"));
 
-			if let Some(Section_Fields) = Property
-				.get("properties")
-				.and_then(|Each| Each.as_object())
-
+			if let Some(Section_Fields) =
+				Property.get("properties").and_then(|Each| Each.as_object())
 			{
 				for Field in Value.as_object().expect("section object").keys() {
 					assert!(
 						Section_Fields.contains_key(Field),
-
 						"schema section `{Name}` lost field `{Field}`"
 					);
 				}
 			}
 		}
 
-		let Required:Vec<&str> = Schema
+		let Required: Vec<&str> = Schema
 			.get("required")
 			.and_then(|Each| Each.as_array())
 			.expect("schema required list")

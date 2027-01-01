@@ -28,7 +28,8 @@
 //!   `TimeoutSecs` that calls `Terminate` while the guard is still live, and
 //!   `LoadedPlugin::Stop` terminates the guard before killing and reaping the
 //!   direct child.
-//! - `Guard` is `Windows::PluginSandboxWindows` on Windows, `Unix::PluginSandboxUnix` on Unix and
+//! - `Guard` is `Windows::PluginSandboxWindows` on Windows,
+//!   `Unix::PluginSandboxUnix` on Unix and
 //!   `Unsupported::PluginSandboxUnsupported` elsewhere.
 //!
 //! ## What is actually enforced

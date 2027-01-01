@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Apply environment overrides to `config` for the eleven variables
 	/// `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`,
 	/// `GRPC_MAX_CONNECTIONS`, `GRPC_REQUEST_TIMEOUT_SECS`, `AUTH_ENABLED`,
@@ -18,14 +17,13 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ApplyEnvironmentOverrides(
 		&self,
 
-		config:&mut AirConfig,
+		config: &mut AirConfig,
 	) -> Result<()> {
 		let mut override_count = 0;
 
 		// gRPC overrides
 		match Hosted::Environment::Read::String(&format!(
 			"{}GRPC_BIND_ADDRESS",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
@@ -39,14 +37,12 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}GRPC_MAX_CONNECTIONS",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.gRPC.MaxConnections = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_MAX_CONNECTIONS value: {}",
-
 						e
 					))
 				})?;
@@ -59,14 +55,12 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}GRPC_REQUEST_TIMEOUT_SECS",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.gRPC.RequestTimeoutSecs = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid GRPC_REQUEST_TIMEOUT_SECS value: {}",
-
 						e
 					))
 				})?;
@@ -80,14 +74,12 @@ impl ConfigurationConfigurationManager {
 		// Authentication overrides
 		match Hosted::Environment::Read::String(&format!(
 			"{}AUTH_ENABLED",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.Authentication.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid AUTH_ENABLED value: {}",
-
 						e
 					))
 				})?;
@@ -100,7 +92,6 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}AUTH_CREDENTIALS_PATH",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
@@ -114,7 +105,6 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}AUTH_TOKEN_EXPIRATION_HOURS",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
@@ -122,7 +112,6 @@ impl ConfigurationConfigurationManager {
 					val.parse().map_err(|e| {
 						AirError::Configuration(format!(
 							"Invalid AUTH_TOKEN_EXPIRATION_HOURS value: {}",
-
 							e
 						))
 					})?;
@@ -136,14 +125,12 @@ impl ConfigurationConfigurationManager {
 		// Update overrides
 		match Hosted::Environment::Read::String(&format!(
 			"{}UPDATE_ENABLED",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.Updates.Enabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_ENABLED value: {}",
-
 						e
 					))
 				})?;
@@ -156,14 +143,12 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}UPDATE_AUTO_DOWNLOAD",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.Updates.AutoDownload = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_DOWNLOAD value: {}",
-
 						e
 					))
 				})?;
@@ -176,14 +161,12 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}UPDATE_AUTO_INSTALL",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.Updates.AutoInstall = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid UPDATE_AUTO_INSTALL value: {}",
-
 						e
 					))
 				})?;
@@ -197,7 +180,6 @@ impl ConfigurationConfigurationManager {
 		// Logging overrides
 		match Hosted::Environment::Read::String(&format!(
 			"{}LOGGING_LEVEL",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
@@ -211,14 +193,12 @@ impl ConfigurationConfigurationManager {
 
 		match Hosted::Environment::Read::String(&format!(
 			"{}LOGGING_CONSOLE_ENABLED",
-
 			self.EnvironmentPrefix
 		)) {
 			Some(val) => {
 				config.Logging.ConsoleEnabled = val.parse().map_err(|e| {
 					AirError::Configuration(format!(
 						"Invalid LOGGING_CONSOLE_ENABLED value: {}",
-
 						e
 					))
 				})?;
@@ -232,9 +212,7 @@ impl ConfigurationConfigurationManager {
 		if override_count > 0 {
 			dev_log!(
 				"config",
-
 				"Applied {} environment variable override(s)",
-
 				override_count
 			);
 		}
@@ -251,6 +229,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -260,7 +239,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -272,4 +250,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Run the probe for `ServiceName` under a 10 s timeout, update the
 	/// service status, append a history record, trigger recovery when
 	/// `EnableAutoRecovery` is on and log critical alerts.
@@ -11,7 +10,10 @@ impl ManagerHealthCheckManager {
 	/// # Errors
 	///
 	/// Returns `AirError::Internal` when `ServiceName` is not registered.
-	pub async fn CheckService(&self, ServiceName:&str) -> Result<HealthStatus> {
+	pub async fn CheckService(
+		&self,
+		ServiceName: &str,
+	) -> Result<HealthStatus> {
 		let StartTime = Utility::CurrentTimestamp();
 
 		// Probe with a 10 s timeout
@@ -29,15 +31,12 @@ impl ManagerHealthCheckManager {
 					_ => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [HealthCheck] Unknown service: {}",
-
 							ServiceName
 						);
 
 						return (
 							HealthStatus::Unhealthy,
-
 							Some(format!("Unknown service: {}", ServiceName)),
 						);
 					},
@@ -47,18 +46,14 @@ impl ManagerHealthCheckManager {
 			.map_err(|_| {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Timeout checking service: {}",
-
 					ServiceName
 				);
 
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"Health check timeout for service: {}",
-
 						ServiceName
 					)),
 				)
@@ -69,11 +64,8 @@ impl ManagerHealthCheckManager {
 		// Update service health
 		self.UpdateServiceHealth(
 			ServiceName,
-
 			status.clone(),
-
 			&ErrorMessage,
-
 			ResponseTime,
 		)
 		.await?;
@@ -81,11 +73,8 @@ impl ManagerHealthCheckManager {
 		// Record health check
 		self.RecordHealthCheck(
 			ServiceName,
-
 			status.clone(),
-
 			ResponseTime,
-
 			&ErrorMessage,
 		)
 		.await;

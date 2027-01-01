@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.
 	pub fn DetectPlatformInfo() -> PlatformInfo {
@@ -10,11 +9,11 @@ impl DaemonDaemonManager {
 			.or_else(|| Hosted::Environment::Read::String("USERNAME"));
 
 		PlatformInfo {
-			Platform:platform,
+			Platform: platform,
 
 			RunAsUser,
 
-			ServiceName:"Air-daemon".to_string(),
+			ServiceName: "Air-daemon".to_string(),
 		}
 	}
 }

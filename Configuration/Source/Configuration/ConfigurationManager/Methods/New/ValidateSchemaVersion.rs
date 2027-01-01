@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check that `version` is three non-empty digit groups joined by `.`.
 	///
 	/// # Errors
@@ -7,23 +6,20 @@ impl ConfigurationConfigurationManager {
 	/// Returns `AirError::Configuration` when `version` contains anything
 	/// other than digits and dots, has a part count other than three, or has
 	/// an empty part.
-	pub(crate) fn ValidateSchemaVersion(&self, version:&str) -> Result<()> {
+	pub(crate) fn ValidateSchemaVersion(&self, version: &str) -> Result<()> {
 		A!(Guard(
 			version.chars().all(|c| c.is_digit(10) || c == '.'),
-
 			AirError::Configuration(format!(
 				"Invalid schema version '{}': must be in format X.Y.Z",
-
 				version
 			))
 		));
 
-		let parts:Vec<&str> = version.split('.').collect();
+		let parts: Vec<&str> = version.split('.').collect();
 
 		if parts.len() != 3 {
 			return Err(AirError::Configuration(format!(
 				"Invalid schema version '{}': must have 3 parts (X.Y.Z)",
-
 				version
 			)));
 		}
@@ -32,9 +28,7 @@ impl ConfigurationConfigurationManager {
 			if part.is_empty() {
 				return Err(AirError::Configuration(format!(
 					"Invalid schema version '{}': part {} is empty",
-
 					version,
-
 					i + 1
 				)));
 			}
@@ -44,7 +38,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -52,6 +49,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -61,7 +59,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -73,4 +70,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

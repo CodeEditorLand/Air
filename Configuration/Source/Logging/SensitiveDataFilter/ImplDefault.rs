@@ -1,24 +1,18 @@
 impl Default for LoggingSensitiveDataFilter {
-
 	fn default() -> Self {
 		let Patterns = [
 			r"(?i)password[=[:space:]]+\S+",
-
 			r"(?i)token[=[:space:]]+\S+",
-
 			r"(?i)secret[=[:space:]]+\S+",
-
 			r"(?i)(api|private)[_-]?key[=[:space:]]+\S+",
-
 			r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-
 			r"(?i)credential[=[:space:]]+\S+",
 		];
 
 		Self {
-			enabled:true,
+			enabled: true,
 
-			patterns:Patterns
+			patterns: Patterns
 				.iter()
 				.filter_map(|Pattern| Hosted::Regex::Compile::Fn(*Pattern).ok())
 				.collect(),

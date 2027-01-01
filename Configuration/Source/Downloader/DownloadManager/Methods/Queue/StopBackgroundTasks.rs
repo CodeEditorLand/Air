@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Cancel every `Downloading` download, abort the background loop started
 	/// by `StartBackgroundTasks` and mark the `downloader` service `Stopped`.
 	pub async fn StopBackgroundTasks(&self) {
@@ -12,7 +11,7 @@ impl DownloaderDownloadManager {
 		}
 
 		// Cancel all active downloads - collect IDs first
-		let ids_to_cancel:Vec<String> = {
+		let ids_to_cancel: Vec<String> = {
 			let mut IDs = Vec::new();
 
 			let _ = self.ActiveDownloads.scan::<String, ()>(.., |id, s| {
@@ -43,13 +42,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

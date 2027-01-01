@@ -1,5 +1,4 @@
 impl PluginLoaderPluginLoader {
-
 	/// Call `DiscoverInPath` for each configured path and collect the
 	/// results; a failing path is logged and skipped.
 	///
@@ -16,11 +15,9 @@ impl PluginLoaderPluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginLoader] Failed to discover plugins in \
 						 {}: {}",
 						path,
-
 						e
 					);
 				},
@@ -31,7 +28,12 @@ impl PluginLoaderPluginLoader {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

@@ -14,7 +14,6 @@
 //! - Keys and values are forwarded without local validation.
 
 impl AirServiceProvider {
-
 	/// Writes the key/value pairs in `updates` to the named
 	/// configuration section. Keys not in `updates` are left
 	/// untouched.
@@ -26,19 +25,17 @@ impl AirServiceProvider {
 	pub async fn UpdateConfiguration(
 		&self,
 
-		section:String,
+		section: String,
 
-		updates:BBTreeMap<String, String>,
+		updates: BBTreeMap<String, String>,
 	) -> Result<(), AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] UpdateConfiguration (request_id: {}, \
 			 section: {})",
 			RequestID,
-
 			section
 		);
 
@@ -46,11 +43,10 @@ impl AirServiceProvider {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
 	Client::AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

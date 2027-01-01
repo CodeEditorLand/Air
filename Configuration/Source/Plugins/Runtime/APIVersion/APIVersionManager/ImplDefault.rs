@@ -1,5 +1,4 @@
 impl Default for APIVersionAPIVersionManager {
-
 	fn default() -> Self { Self::new() }
 }
 

@@ -1,9 +1,8 @@
 /// Calculate Levenshtein distance between two strings
-pub fn Fn(s1:&str, s2:&str) -> usize {
+pub fn Fn(s1: &str, s2: &str) -> usize {
+	let s1_chars: Vec<char> = s1.chars().collect();
 
-	let s1_chars:Vec<char> = s1.chars().collect();
-
-	let s2_chars:Vec<char> = s2.chars().collect();
+	let s2_chars: Vec<char> = s2.chars().collect();
 
 	let len1 = s1_chars.len();
 
@@ -43,8 +42,14 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
 	},
 	Result,
 	dev_log,

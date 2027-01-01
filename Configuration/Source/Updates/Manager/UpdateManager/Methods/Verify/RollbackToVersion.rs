@@ -1,12 +1,11 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Roll back to `<version>` by finding its entry in the rollback history.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::FileSystem` when no backup exists for `<version>`
 	/// and propagates `RollbackToBackup`'s error.
-	pub async fn RollbackToVersion(&self, version:&str) -> Result<()> {
+	pub async fn RollbackToVersion(&self, version: &str) -> Result<()> {
 		let history = self.rollback_history.lock().await;
 
 		let backup_info = history
@@ -16,7 +15,6 @@
 			.ok_or_else(|| {
 				AirError::FileSystem(format!(
 					"No backup found for version {}",
-
 					version
 				))
 			})?;
@@ -36,12 +34,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

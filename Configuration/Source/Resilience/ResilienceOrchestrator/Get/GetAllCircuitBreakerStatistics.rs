@@ -1,10 +1,9 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Return statistics for every registered circuit breaker.
 	pub async fn GetAllCircuitBreakerStatistics(
 		&self,
 	) -> Vec<CircuitStatistics> {
-		let Breakers:Vec<Arc<CircuitBreaker>> = self
+		let Breakers: Vec<Arc<CircuitBreaker>> = self
 			.circuit_breakers
 			.range_cloned::<String, _>(..)
 			.map(|(_, Breaker)| Breaker)
@@ -21,7 +20,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Call `statvfs` on `path` and return `(available_bytes, total_bytes)`.
 	///
 	/// # Errors
@@ -7,12 +6,10 @@ impl DownloaderDownloadManager {
 	/// Returns `AirError::FileSystem` when the path cannot be converted to a C
 	/// string or `statvfs` fails.
 	#[cfg(unix)]
-	pub fn GetDiskStatvfs(&self, path:&Path) -> Result<(u64, u64)> {
+	pub fn GetDiskStatvfs(&self, path: &Path) -> Result<(u64, u64)> {
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Checking disk space at: {}",
-
 			path.display()
 		);
 
@@ -21,20 +18,18 @@ impl DownloaderDownloadManager {
 			CString::new(path.as_os_str().as_bytes()).map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to convert path to C string: {}",
-
 					e
 				))
 			})?;
 
 		// Call statvfs
-		let mut stat:libc::statvfs = unsafe { std::mem::zeroed() };
+		let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
 
 		let result = unsafe { libc::statvfs(path_cstr.as_ptr(), &mut stat) };
 
 		if result != 0 {
 			return Err(AirError::FileSystem(format!(
 				"Failed to get disk stats: {}",
-
 				std::io::Error::last_os_error()
 			)));
 		}
@@ -48,13 +43,10 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Disk space at {}: {} bytes available, {} bytes \
 			 total",
 			path.display(),
-
 			available_bytes,
-
 			total_bytes
 		);
 
@@ -64,13 +56,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

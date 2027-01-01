@@ -1,14 +1,13 @@
 impl DownloaderDownloadManager {
-
 	/// Return `CurrentBytes` divided by whole seconds since `StartedAt`, or
 	/// `0` when the entry has no start time or less than one second has
 	/// passed.
 	pub async fn CalculateDownloadRate(
 		&self,
 
-		DownloadID:&str,
+		DownloadID: &str,
 
-		CurrentBytes:u64,
+		CurrentBytes: u64,
 	) -> u64 {
 		let mut Rate = 0u64;
 
@@ -33,13 +32,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

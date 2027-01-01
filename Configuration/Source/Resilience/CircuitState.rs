@@ -13,7 +13,6 @@
 /// Circuit breaker states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ResilienceCircuitState {
-
 	/// Circuit is closed (normal operation).
 	Closed,
 

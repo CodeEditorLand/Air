@@ -25,28 +25,26 @@ pub mod Validate;
 /// Inter-plugin message.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelPluginMessage {
-
 	/// Message id; generated as a UUID v4 by `new`.
-	pub id:String,
+	pub id: String,
 
 	/// Sender plugin id.
-	pub from:String,
+	pub from: String,
 
 	/// Recipient plugin id.
-	pub to:String,
+	pub to: String,
 
 	/// Action name; must be non-empty and at most 100 bytes.
-	pub action:String,
+	pub action: String,
 
 	/// Action payload; not validated.
-	pub data:serde_json::Value,
+	pub data: serde_json::Value,
 
 	/// Creation time in UTC.
-	pub timestamp:DateTime<Utc>,
+	pub timestamp: DateTime<Utc>,
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
 
 use crate::Result;

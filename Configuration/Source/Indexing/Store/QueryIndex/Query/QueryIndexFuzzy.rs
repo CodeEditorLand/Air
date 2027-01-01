@@ -1,19 +1,18 @@
 /// Fuzzy search: find the query substring per line, measure its Levenshtein
 /// distance (always 0 for the found substring) and scale relevance by 0.8.
 pub async fn Fn(
-	query:&str,
+	query: &str,
 
-	case_sensitive:bool,
+	case_sensitive: bool,
 
-	path_filter:Option<&str>,
+	path_filter: Option<&str>,
 
-	language_filter:Option<&str>,
+	language_filter: Option<&str>,
 
-	index:&FileIndex,
+	index: &FileIndex,
 
-	results:&mut Vec<SearchResult>,
+	results: &mut Vec<SearchResult>,
 ) {
-
 	let query_lower = query.to_lowercase();
 
 	for (file_path, metadata) in &index.Body.files {
@@ -29,7 +28,7 @@ pub async fn Fn(
 			Ok(content) => {
 				let matches =
 					FindFuzzyMatches(&content, &query_lower, case_sensitive, {
-						let Eliminated:usize = 2;
+						let Eliminated: usize = 2;
 
 						Eliminated
 					});
@@ -38,13 +37,16 @@ pub async fn Fn(
 					let relevance =
 						CalculateRelevance(&matches, metadata) * 0.8; // Fuzzy matches have lower relevance
 
-					results.push(SearchResultBody {
-						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						language:metadata.Body.language.clone(),
-						matches,
-						path:A!(file_path |> Lossy),
-						relevance,
-					}.Into_Row());
+					results.push(
+						SearchResultBody {
+							file_name: A!(file_path.file_name() |> Default |> Lossy),
+							language: metadata.Body.language.clone(),
+							matches,
+							path: A!(file_path |> Lossy),
+							relevance,
+						}
+						.Into_Row(),
+					);
 				}
 			},
 
@@ -61,8 +63,14 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Find::{
@@ -70,7 +78,10 @@ use crate::{
 				FindFuzzyMatches::Fn as FindFuzzyMatches,
 				MatchesFilters::Fn as MatchesFilters,
 			},
-			Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			Max::SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 		},
 	},
 	Result,

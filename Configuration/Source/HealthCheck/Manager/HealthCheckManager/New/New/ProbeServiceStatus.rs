@@ -1,18 +1,16 @@
 impl ManagerHealthCheckManager {
-
 	/// Map a service's recorded lifecycle status in `ApplicationState` to a
 	/// health verdict.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn ProbeServiceStatus(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 
-		Label:&str,
+		Label: &str,
 	) -> (HealthStatus, Option<String>) {
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
-
 				Some(format!("{} service state unavailable", Label)),
 			);
 		};
@@ -23,7 +21,6 @@ impl ManagerHealthCheckManager {
 			Some(ServiceStatus::Starting) => {
 				(
 					HealthStatus::Degraded,
-
 					Some(format!("{} service is starting", Label)),
 				)
 			},
@@ -31,7 +28,6 @@ impl ManagerHealthCheckManager {
 			Some(ServiceStatus::Stopping) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!("{} service is stopping", Label)),
 				)
 			},
@@ -39,7 +35,6 @@ impl ManagerHealthCheckManager {
 			Some(ServiceStatus::Stopped) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!("{} service is stopped", Label)),
 				)
 			},
@@ -47,7 +42,6 @@ impl ManagerHealthCheckManager {
 			Some(ServiceStatus::Error(e)) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!("{} service error: {}", Label, e)),
 				)
 			},
@@ -55,7 +49,6 @@ impl ManagerHealthCheckManager {
 			None => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!("{} service status unavailable", Label)),
 				)
 			},

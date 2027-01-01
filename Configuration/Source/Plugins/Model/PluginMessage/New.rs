@@ -1,14 +1,13 @@
 impl ModelPluginMessage {
-
 	/// Create a message with a UUID v4 `id` and the current UTC `timestamp`.
 	pub fn new(
-		from:String,
+		from: String,
 
-		to:String,
+		to: String,
 
-		action:String,
+		action: String,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 	) -> Self {
 		Self {
 			action,
@@ -17,9 +16,9 @@ impl ModelPluginMessage {
 
 			from,
 
-			id:Hosted::Identity::UUID::Mint(),
+			id: Hosted::Identity::UUID::Mint(),
 
-			timestamp:Utc::now(),
+			timestamp: Utc::now(),
 
 			to,
 		}
@@ -27,7 +26,6 @@ impl ModelPluginMessage {
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};
 
 use crate::{Plugins::Model::PluginMessage::ModelPluginMessage, Result};

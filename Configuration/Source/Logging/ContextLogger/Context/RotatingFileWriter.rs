@@ -7,18 +7,17 @@ pub mod ImplWrite;
 /// File writer that appends through `LogManager` so the configured rotation
 /// policy (size, time, compression and retention) applies to tracing output.
 pub struct ContextRotatingFileWriter {
-
 	/// Current log file path.
-	Path:PathBuf,
+	Path: PathBuf,
 
 	/// Rotation and retention policy shared with the writer.
-	Manager:Arc<LogManager>,
+	Manager: Arc<LogManager>,
 
 	/// Time-based rotation strategy.
-	Rotation:LogRotation,
+	Rotation: LogRotation,
 
 	/// Period number of the last write, used to detect a time boundary.
-	LastPeriod:u64,
+	LastPeriod: u64,
 }
 
 use std::{
@@ -33,7 +32,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

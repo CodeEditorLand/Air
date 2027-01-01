@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `IndexFiles(<Path>, <Patterns>, <ExcludePatterns>, <MaxDepth>) ->
-//!   Result<IndexInfo::DTOIndexInfo, AirError>`: generates a request id and forwards
-//!   an index pass under `<Path>` with include/exclude globs and a depth bound.
+//!   Result<IndexInfo::DTOIndexInfo, AirError>`: generates a request id and
+//!   forwards an index pass under `<Path>` with include/exclude globs and a
+//!   depth bound.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -15,7 +16,6 @@
 //!   bound of 10.
 
 impl AirServiceProvider {
-
 	/// Indexes files under `path`. `patterns` includes globs to match;
 	/// `exclude_patterns` filters out matching file names or directory
 	/// subtrees. `max_depth` bounds recursion below `path`; `0` keeps the
@@ -27,23 +27,20 @@ impl AirServiceProvider {
 	pub async fn IndexFiles(
 		&self,
 
-		path:String,
+		path: String,
 
-		patterns:Vec<String>,
+		patterns: Vec<String>,
 
-		exclude_patterns:Vec<String>,
+		exclude_patterns: Vec<String>,
 
-		max_depth:u32,
+		max_depth: u32,
 	) -> Result<IndexInfo::DTOIndexInfo, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] IndexFiles (request_id: {}, path: {})",
-
 			RequestID,
-
 			path
 		);
 

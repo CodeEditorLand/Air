@@ -14,7 +14,6 @@
 /// Health check level.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ContractHealthCheckLevel {
-
 	/// Basic liveness check.
 	Alive,
 

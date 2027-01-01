@@ -1,89 +1,88 @@
 impl Default for ConfigurationAirConfiguration {
-
 	fn default() -> Self {
 		Self {
-			Authentication:AuthConfig {
-				CredentialsPath:DefaultAuthCredentialsPath(),
+			Authentication: AuthConfig {
+				CredentialsPath: DefaultAuthCredentialsPath(),
 
-				Enabled:DefaultAuthEnabled(),
+				Enabled: DefaultAuthEnabled(),
 
-				MaxSessions:DefaultAuthMaxSessions(),
+				MaxSessions: DefaultAuthMaxSessions(),
 
-				TokenExpirationHours:DefaultAuthTokenExpiration(),
+				TokenExpirationHours: DefaultAuthTokenExpiration(),
 			},
 
-			Downloader:DownloadConfig {
-				CacheDirectory:DefaultDownloadCacheDir(),
+			Downloader: DownloadConfig {
+				CacheDirectory: DefaultDownloadCacheDir(),
 
-				DownloadTimeoutSecs:DefaultDownloadTimeout(),
+				DownloadTimeoutSecs: DefaultDownloadTimeout(),
 
-				Enabled:DefaultDownloadEnabled(),
+				Enabled: DefaultDownloadEnabled(),
 
-				MaxConcurrentDownloads:DefaultDownloadMaxConcurrent(),
+				MaxConcurrentDownloads: DefaultDownloadMaxConcurrent(),
 
-				MaxRetries:DefaultDownloadMaxRetries(),
+				MaxRetries: DefaultDownloadMaxRetries(),
 			},
 
-			Indexing:IndexingConfig {
-				Enabled:DefaultIndexingEnabled(),
+			Indexing: IndexingConfig {
+				Enabled: DefaultIndexingEnabled(),
 
-				FileTypes:DefaultIndexingFileTypes(),
+				FileTypes: DefaultIndexingFileTypes(),
 
-				IndexDirectory:DefaultIndexingDirectory(),
+				IndexDirectory: DefaultIndexingDirectory(),
 
-				MaxFileSizeMb:DefaultIndexingMaxFileSize(),
+				MaxFileSizeMb: DefaultIndexingMaxFileSize(),
 
-				MaxParallelIndexing:DefaultMaxParallelIndexing(),
+				MaxParallelIndexing: DefaultMaxParallelIndexing(),
 
-				UpdateIntervalMinutes:DefaultIndexingUpdateInterval(),
+				UpdateIntervalMinutes: DefaultIndexingUpdateInterval(),
 			},
 
-			Logging:LoggingConfig {
-				ConsoleEnabled:DefaultLoggingConsoleEnabled(),
+			Logging: LoggingConfig {
+				ConsoleEnabled: DefaultLoggingConsoleEnabled(),
 
-				FilePath:DefaultLoggingFilePath(),
+				FilePath: DefaultLoggingFilePath(),
 
-				Level:DefaultLoggingLevel(),
+				Level: DefaultLoggingLevel(),
 
-				MaxFileSizeMb:DefaultLoggingMaxFileSize(),
+				MaxFileSizeMb: DefaultLoggingMaxFileSize(),
 
-				MaxFiles:DefaultLoggingMaxFiles(),
+				MaxFiles: DefaultLoggingMaxFiles(),
 			},
 
-			Performance:PerformanceConfig {
-				BackgroundTaskIntervalSecs:DefaultPerfTaskInterval(),
+			Performance: PerformanceConfig {
+				BackgroundTaskIntervalSecs: DefaultPerfTaskInterval(),
 
-				CPULimitPercent:DefaultPerfCPULimit(),
+				CPULimitPercent: DefaultPerfCPULimit(),
 
-				DiskLimitMb:DefaultPerfDiskLimit(),
+				DiskLimitMb: DefaultPerfDiskLimit(),
 
-				MemoryLimitMb:DefaultPerfMemoryLimit(),
+				MemoryLimitMb: DefaultPerfMemoryLimit(),
 			},
 
-			Profile:DefaultProfile(),
+			Profile: DefaultProfile(),
 
-			SchemaVersion:DefaultSchemaVersion(),
+			SchemaVersion: DefaultSchemaVersion(),
 
-			Updates:UpdateConfig {
-				AutoDownload:DefaultUpdateAutoDownload(),
+			Updates: UpdateConfig {
+				AutoDownload: DefaultUpdateAutoDownload(),
 
-				AutoInstall:DefaultUpdateAutoInstall(),
+				AutoInstall: DefaultUpdateAutoInstall(),
 
-				Channel:DefaultUpdateChannel(),
+				Channel: DefaultUpdateChannel(),
 
-				CheckIntervalHours:DefaultUpdateCheckInterval(),
+				CheckIntervalHours: DefaultUpdateCheckInterval(),
 
-				Enabled:DefaultUpdateEnabled(),
+				Enabled: DefaultUpdateEnabled(),
 
-				UpdateServerURL:DefaultUpdateServerURL(),
+				UpdateServerURL: DefaultUpdateServerURL(),
 			},
 
-			gRPC:gRPCConfig {
-				BindAddress:DefaultgRPCBindAddress(),
+			gRPC: gRPCConfig {
+				BindAddress: DefaultgRPCBindAddress(),
 
-				MaxConnections:DefaultgRPCMaxConnections(),
+				MaxConnections: DefaultgRPCMaxConnections(),
 
-				RequestTimeoutSecs:DefaultgRPCRequestTimeout(),
+				RequestTimeoutSecs: DefaultgRPCRequestTimeout(),
 			},
 		}
 	}
@@ -92,6 +91,7 @@ impl Default for ConfigurationAirConfiguration {
 use serde::{Deserialize, Serialize};
 
 use crate::Configuration::AirConfiguration::{
+	ConfigurationAirConfiguration,
 	Default::{
 		AuthConfig::AuthConfiguration as AuthConfig,
 		DefaultProfile::Fn as DefaultProfile,
@@ -146,5 +146,4 @@ use crate::Configuration::AirConfiguration::{
 		DefaultPerfTaskInterval::Fn as DefaultPerfTaskInterval,
 		PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
 	},
-	ConfigurationAirConfiguration,
 };

@@ -1,6 +1,5 @@
 /// What one candidate file's blocking validation decided.
 pub enum ScanVerdictEnum {
-
 	/// Readable, within size limit and matching patterns, with its size.
 	Indexed(std::path::PathBuf, u64),
 
@@ -27,13 +26,15 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	Indexing::State::CreateState::Contract::FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
 	Result,
 	dev_log,
 };

@@ -1,15 +1,14 @@
 /// Return whether the first 8000 bytes contain more than ten NUL bytes or
 /// have a text-byte ratio below 0.7.
-pub fn Fn(content:&[u8]) -> bool {
-
+pub fn Fn(content: &[u8]) -> bool {
 	let scan_length = content.len().min({
-		let Eliminated:usize = 8000;
+		let Eliminated: usize = 8000;
 
 		Eliminated
 	});
 
 	if content[..scan_length].iter().filter(|&&b| b == 0).count() > {
-		let Eliminated:usize = 10;
+		let Eliminated: usize = 10;
 
 		Eliminated
 	} {
@@ -26,7 +25,6 @@ pub fn Fn(content:&[u8]) -> bool {
 		})
 		.count() as f64
 		/ scan_length as f64)
-
 		< 0.7
 }
 

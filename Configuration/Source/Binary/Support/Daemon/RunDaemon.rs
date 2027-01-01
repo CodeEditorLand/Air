@@ -29,13 +29,15 @@
 /// - Implement feature flag system
 pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 {
-
 	// -------------------------------------------------------------------------
 	// [Boot] [Telemetry] Bring up shared OTLP telemetry so any
 	// boot error captured from this point lands in the project. No-op in
 	// release builds and when `Capture=false`. Idempotent.
 	// -------------------------------------------------------------------------
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Air).await;
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::TelemetryTier::Air,
+	)
+	.await;
 
 	// -------------------------------------------------------------------------
 	// [Boot] [Args] Parse command line arguments before logging setup so a
@@ -56,7 +58,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				Ok(()) => {
 					dev_log!(
 						"lifecycle",
-
 						"[Boot] CLI command completed successfully"
 					);
 
@@ -96,29 +97,21 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Version: {} ({})",
-
 		env!("CARGO_PKG_VERSION"),
-
 		env!("CARGO_PKG_NAME")
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Build: {}",
-
 		option_env!("BUILD_TIMESTAMP").unwrap_or("unknown")
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] Target: {}-{}",
-
 		std::env::consts::OS,
-
 		std::env::consts::ARCH
 	);
 
@@ -131,9 +124,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Environment validation failed: {}",
-
 				e
 			);
 
@@ -155,9 +146,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize metrics: {}",
-
 				e
 			);
 
@@ -167,7 +156,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Observability] Metrics system initialized"
 			);
 		},
@@ -178,9 +166,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize tracing: {}",
-
 				e
 			);
 
@@ -190,7 +176,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Observability] Tracing system initialized"
 			);
 		},
@@ -198,7 +183,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Observability] Observability systems initialized"
 	);
 
@@ -217,15 +201,12 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to create configuration manager: {}",
-
 				e
 			);
 
 			return Err(format!(
 				"Configuration manager initialization failed: {}",
-
 				e
 			)
 			.into());
@@ -298,9 +279,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to create daemon manager: {}",
-
 				e
 			);
 
@@ -313,7 +292,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// Acquire daemon lock to ensure single instance with timeout
 	match tokio::time::timeout(
 		Duration::from_secs(5),
-
 		daemon_manager.AcquireLock(),
 	)
 	.await
@@ -321,7 +299,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(Ok(_)) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Daemon] Daemon lock acquired successfully"
 			);
 		},
@@ -329,15 +306,12 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to acquire daemon lock: {}",
-
 				e
 			);
 
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Another instance may already be running"
 			);
 
@@ -347,7 +321,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Daemon lock acquisition timed out"
 			);
 
@@ -360,7 +333,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// -------------------------------------------------------------------------
 	Trace!("[Boot] [Health] Initializing health check system...");
 
-	let health_manager:std::sync::Arc<HealthCheckManager> =
+	let health_manager: std::sync::Arc<HealthCheckManager> =
 		Arc::new(HealthCheckManager::new(None));
 
 	dev_log!("lifecycle", "[Boot] [Health] Health check system initialized");
@@ -438,7 +411,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(ConfigPath) => {
 			match ConfigHotReload::New(
 				ConfigPath,
-
 				configuration.as_ref().clone(),
 			)
 			.await
@@ -458,9 +430,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 				Err(e) => {
 					dev_log!(
 						"config",
-
 						"warn: [HotReload] Initialization failed: {}",
-
 						e
 					);
 
@@ -472,9 +442,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"config",
-
 				"warn: [HotReload] Cannot resolve configuration path: {}",
-
 				e
 			);
 
@@ -490,9 +458,11 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 			let AppStateForReload = AppState.clone();
 
-			Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				loop {
-					match Changes.recv().await {
+			Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					loop {
+						match Changes.recv().await {
 						Ok(Event) => {
 							if Event.success {
 								let NewConfig =
@@ -589,17 +559,17 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 							break;
 						},
 					}
-				}
-			}).expect("Hosted::Execution spawn requires a Tokio runtime")
+					}
+				},
+			)
+			.expect("Hosted::Execution spawn requires a Tokio runtime")
 		};
 
 		match AppState.RegisterBackgroundTask(ReloadHandle).await {
 			Err(e) => {
 				dev_log!(
 					"config",
-
 					"warn: [HotReload] Failed to register reload task: {}",
-
 					e
 				);
 			},
@@ -614,10 +584,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Trace!("[Boot] [Services] Initializing core services...");
 
 	// Initialize each service with error handling
-	let auth_service:std::sync::Arc<AuthenticationService> =
+	let auth_service: std::sync::Arc<AuthenticationService> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			AuthenticationService::New(AppState.clone()),
 		)
 		.await
@@ -627,7 +596,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize authentication \
 					 service: {}",
 					e
@@ -635,7 +603,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 				return Err(format!(
 					"Authentication service initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -644,7 +611,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Authentication service initialization \
 					 timed out"
 				);
@@ -655,10 +621,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			},
 		};
 
-	let update_manager:std::sync::Arc<UpdateManager> =
+	let update_manager: std::sync::Arc<UpdateManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			UpdateManager::new(AppState.clone()),
 		)
 		.await
@@ -668,15 +633,12 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize update manager: {}",
-
 					e
 				);
 
 				return Err(format!(
 					"Update manager initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -685,7 +647,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Update manager initialization timed out"
 				);
 
@@ -693,10 +654,9 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			},
 		};
 
-	let download_manager:std::sync::Arc<DownloadManager> =
+	let download_manager: std::sync::Arc<DownloadManager> =
 		match tokio::time::timeout(
 			Duration::from_secs(10),
-
 			DownloadManager::new(AppState.clone()),
 		)
 		.await
@@ -706,15 +666,12 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Failed to initialize download manager: {}",
-
 					e
 				);
 
 				return Err(format!(
 					"Download manager initialization failed: {}",
-
 					e
 				)
 				.into());
@@ -723,7 +680,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] Download manager initialization timed out"
 				);
 
@@ -731,9 +687,8 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			},
 		};
 
-	let file_indexer:std::sync::Arc<FileIndexer> = match tokio::time::timeout(
+	let file_indexer: std::sync::Arc<FileIndexer> = match tokio::time::timeout(
 		Duration::from_secs(10),
-
 		FileIndexer::New(AppState.clone()),
 	)
 	.await
@@ -743,9 +698,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Failed to initialize file indexer: {}",
-
 				e
 			);
 
@@ -757,7 +710,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] File indexer initialization timed out"
 			);
 
@@ -767,7 +719,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Services] All core services initialized successfully"
 	);
 
@@ -796,7 +747,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	match LibraryAir::Indexing::Background::Background::StartAll::Fn(
 		BackgroundIndexingContext.clone(),
-
 		BackgroundWatchPaths,
 	)
 	.await
@@ -804,9 +754,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok((_WatcherHandle, _PeriodicHandle)) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Indexing] Background indexing started (enabled={})",
-
 				configuration.Indexing.Enabled
 			);
 		},
@@ -814,7 +762,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] [Indexing] Background indexing failed to start: \
 				 {}",
 				e
@@ -830,22 +777,16 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// Register each service with validation
 	let service_registrations = vec![
 		("authentication", HealthCheckLevel::Functional),
-
 		("updates", HealthCheckLevel::Functional),
-
 		("downloader", HealthCheckLevel::Functional),
-
 		("indexing", HealthCheckLevel::Functional),
-
 		("grpc", HealthCheckLevel::Responsive),
-
 		("connections", HealthCheckLevel::Alive),
 	];
 
 	for (service_name, level) in service_registrations {
 		match tokio::time::timeout(
 			Duration::from_secs(5),
-
 			health_manager.RegisterService(service_name.to_string(), level),
 		)
 		.await
@@ -855,9 +796,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					Ok(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"[Boot] [Health] Registered service: {}",
-
 							service_name
 						);
 					},
@@ -865,11 +804,8 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] Failed to register service {}: {}",
-
 							service_name,
-
 							e
 						);
 
@@ -882,9 +818,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [Boot] Service registration timed out: {}",
-
 					service_name
 				);
 			},
@@ -893,7 +827,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Health] Service health monitoring configured"
 	);
 
@@ -909,9 +842,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Some(Address) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Vine] Using --Bind override: {}",
-
 				Address
 			);
 
@@ -926,9 +857,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			} else {
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Vine] Using configured gRPC.BindAddress: {}",
-
 					Configured
 				);
 
@@ -941,9 +870,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(parsed) => {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Vine] Using bind address: {}",
-
 				parsed
 			);
 
@@ -953,11 +880,8 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] Invalid bind address '{}': {}",
-
 				ConfiguredBindAddress,
-
 				e
 			);
 
@@ -976,15 +900,11 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	if let Err(Error) =
 		Vine::Route::Guard::Assert_Bind::Fn(bind_addr, "Air", &RoutePolicy)
-
 	{
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Vine] Route policy refused bind address {}: {}",
-
 			bind_addr,
-
 			Error
 		);
 
@@ -993,9 +913,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [Vine] Configuring gRPC server on {}",
-
 		bind_addr
 	);
 
@@ -1018,22 +936,16 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Vine] Session authentication enabled; TLS={}",
-
 		Vine::Security::TLS::TLSEnabled::Fn()
 	);
 
 	// Create gRPC service implementation with all dependencies
 	let vine_service = AirVinegRPCService::new(
 		AppState.clone(),
-
 		auth_service.clone(),
-
 		update_manager.clone(),
-
 		download_manager.clone(),
-
 		file_indexer.clone(),
 	);
 
@@ -1042,7 +954,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	let router = builder.add_service(AirServiceServer::with_interceptor(
 		vine_service,
-
 		interceptor,
 	));
 
@@ -1052,18 +963,14 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// `serve_with_incoming_shutdown` on the OS-bound endpoint.
 	let server_handle = match Vine::Server::SpawnBindTaskWithShutdown::Fn(
 		"Air".to_string(),
-
 		bind_addr,
-
 		router,
-
 		async move {
 			// Wait for shutdown signal from main
 			let _ = shutdown_rx.await;
 
 			dev_log!(
 				"lifecycle",
-
 				"[Vine] Shutdown signal received, stopping server..."
 			);
 		},
@@ -1073,11 +980,8 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [Vine] Failed to bind gRPC server on {}: {}",
-
 				bind_addr,
-
 				Error
 			);
 
@@ -1089,9 +993,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Vine] gRPC server listening on {}",
-
 		server_handle.Endpoint
 	);
 
@@ -1113,40 +1015,42 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	Trace!("[Boot] [Monitoring] Starting background monitoring tasks...");
 
 	// Start connection monitoring background task
-	let connection_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, {
-		let AppState = AppState.clone();
+	let connection_monitor_handle: tokio::task::JoinHandle<()> =
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			{
+				let AppState = AppState.clone();
 
-		let health_manager = health_manager.clone();
+				let health_manager = health_manager.clone();
 
-		async move {
-			// Check every minute
-			let mut interval = interval(Duration::from_secs(60));
+				async move {
+					// Check every minute
+					let mut interval = interval(Duration::from_secs(60));
 
-			loop {
-				interval.tick().await;
+					loop {
+						interval.tick().await;
 
-				// Update resource usage with error handling
-				match AppState.UpdateResourceUsage().await {
-					Err(e) => {
-						dev_log!(
-							"lifecycle",
-
-							"warn: [ConnectionMonitor] Failed to update \
+						// Update resource usage with error handling
+						match AppState.UpdateResourceUsage().await {
+							Err(e) => {
+								dev_log!(
+									"lifecycle",
+									"warn: [ConnectionMonitor] Failed to update \
 							 resource usage: {}",
-							e
-						);
-					},
+									e
+								);
+							},
 
-					Ok(_) => {},
-				}
+							Ok(_) => {},
+						}
 
-				// Get resource metrics
-				let resources = AppState.GetResourceUsage().await;
+						// Get resource metrics
+						let resources = AppState.GetResourceUsage().await;
 
-				// Record metrics
-				let metrics_collector = Metrics::GetMetrics::Fn();
+						// Record metrics
+						let metrics_collector = Metrics::GetMetrics::Fn();
 
-				metrics_collector.UpdateResourceMetrics(
+						metrics_collector.UpdateResourceMetrics(
 					(resources.MemoryUsageMb * 1024.0 * 1024.0) as u64, // Convert MB to bytes
 
 					resources.CPUUsagePercent,
@@ -1156,60 +1060,58 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					0, // Thread count: Requires tokio runtime metrics integration
 				);
 
-				// Clean up stale connections (5 minute timeout)
-				match AppState.CleanupStaleConnections(300).await {
-					Err(e) => {
-						dev_log!(
-							"lifecycle",
-
-							"warn: [ConnectionMonitor] Failed to cleanup \
+						// Clean up stale connections (5 minute timeout)
+						match AppState.CleanupStaleConnections(300).await {
+							Err(e) => {
+								dev_log!(
+									"lifecycle",
+									"warn: [ConnectionMonitor] Failed to cleanup \
 							 stale connections: {}",
-							e
-						);
-					},
+									e
+								);
+							},
 
-					Ok(_) => {},
-				}
+							Ok(_) => {},
+						}
 
-				// Perform health checks
-				match health_manager.CheckService("connections").await {
-					Ok(_) => {},
-					Err(e) => {
+						// Perform health checks
+						match health_manager.CheckService("connections").await {
+							Ok(_) => {},
+							Err(e) => {
+								dev_log!(
+									"lifecycle",
+									"warn: [ConnectionMonitor] Health check failed: {}",
+									e
+								);
+
+								// Record metrics for failed health check
+								let metrics_collector =
+									Metrics::GetMetrics::Fn();
+
+								metrics_collector.RecordRequestFailure(
+									"health_check_failed",
+									0.0,
+								);
+							},
+						}
+
 						dev_log!(
 							"lifecycle",
-
-							"warn: [ConnectionMonitor] Health check failed: {}",
-
-							e
+							"[ConnectionMonitor] Active connections: {}",
+							AppState.GetActiveConnectionCount().await
 						);
-
-						// Record metrics for failed health check
-						let metrics_collector = Metrics::GetMetrics::Fn();
-
-						metrics_collector
-							.RecordRequestFailure("health_check_failed", 0.0);
-					},
+					}
 				}
-
-				dev_log!(
-					"lifecycle",
-
-					"[ConnectionMonitor] Active connections: {}",
-
-					AppState.GetActiveConnectionCount().await
-				);
-			}
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Register background task with error handling
 	match AppState.RegisterBackgroundTask(connection_monitor_handle).await {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] Failed to register connection monitor: {}",
-
 				e
 			);
 
@@ -1220,65 +1122,65 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	}
 
 	// Start health monitoring background task
-	let health_monitor_handle:tokio::task::JoinHandle<()> = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, {
-		let health_manager = health_manager.clone();
+	let health_monitor_handle: tokio::task::JoinHandle<()> =
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			{
+				let health_manager = health_manager.clone();
 
-		async move {
-			// Check every 30 seconds
-			let mut interval = interval(Duration::from_secs(30));
+				async move {
+					// Check every 30 seconds
+					let mut interval = interval(Duration::from_secs(30));
 
-			loop {
-				interval.tick().await;
+					loop {
+						interval.tick().await;
 
-				// Perform comprehensive health checks
-				let services = [
-					"authentication",
-					"updates",
-					"downloader",
-					"indexing",
-					"grpc",
-				];
+						// Perform comprehensive health checks
+						let services = [
+							"authentication",
+							"updates",
+							"downloader",
+							"indexing",
+							"grpc",
+						];
 
-				for service in services.iter() {
-					match health_manager.CheckService(service).await {
-						Err(e) => {
-							dev_log!(
-								"lifecycle",
-
-								"warn: [HealthMonitor] Health check failed \
+						for service in services.iter() {
+							match health_manager.CheckService(service).await {
+								Err(e) => {
+									dev_log!(
+										"lifecycle",
+										"warn: [HealthMonitor] Health check failed \
 								 for {}: {}",
-								service,
+										service,
+										e
+									);
+								},
 
-								e
-							);
-						},
+								Ok(_) => {},
+							}
+						}
 
-						Ok(_) => {},
+						// Log overall health status
+						let overall_health =
+							health_manager.GetOverallHealth().await;
+
+						dev_log!(
+							"lifecycle",
+							"[HealthMonitor] Overall health: {:?}",
+							overall_health
+						);
 					}
 				}
-
-				// Log overall health status
-				let overall_health = health_manager.GetOverallHealth().await;
-
-				dev_log!(
-					"lifecycle",
-
-					"[HealthMonitor] Overall health: {:?}",
-
-					overall_health
-				);
-			}
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Register health monitoring task with error handling
 	match AppState.RegisterBackgroundTask(health_monitor_handle).await {
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Boot] Failed to register health monitor: {}",
-
 				e
 			);
 
@@ -1318,9 +1220,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Runtime] Listening on {} for Mountain connections",
-
 		bind_addr
 	);
 
@@ -1328,9 +1228,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"[Runtime] Cocoon Port: {}",
-
 		Common::Generated::Endpoint::CocoongRPC_DefaultPort
 	);
 
@@ -1368,7 +1266,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	// Await the server task to finish with timeout
 	match tokio::time::timeout(
 		Duration::from_secs(30),
-
 		server_handle.Completion,
 	)
 	.await
@@ -1380,9 +1277,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(Ok(Err(e))) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server stopped with error: {}",
-
 				e
 			);
 		},
@@ -1390,9 +1285,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Ok(Err(e)) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server task panicked: {:?}",
-
 				e
 			);
 		},
@@ -1400,7 +1293,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] gRPC server shutdown timed out"
 			);
 		},
@@ -1426,7 +1318,6 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] Background tasks stop timed out or failed"
 			);
 		},
@@ -1455,7 +1346,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	let resources = AppState.GetResourceUsage().await;
 
-	let health_stats:HealthStatistics =
+	let health_stats: HealthStatistics =
 		health_manager.GetHealthStatistics().await;
 
 	// Get final metrics data
@@ -1477,9 +1368,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Success rate: {:.2}%",
-
 		metrics_data.SuccessRate()
 	);
 
@@ -1495,19 +1384,14 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Overall: {:.2}%",
-
 		health_stats.OverallHealthPercentage()
 	);
 
 	dev_log!(
 		"lifecycle",
-
 		"  - Healthy services: {}/{}",
-
 		health_stats.HealthyServices,
-
 		health_stats.TotalServices
 	);
 
@@ -1520,9 +1404,7 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [Shutdown] Failed to release daemon lock: {}",
-
 				e
 			);
 		},
@@ -1542,27 +1424,26 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 	if RestartAfterShutdown {
 		match std::env::current_exe() {
 			Ok(Executable) => {
-				let Args:Vec<std::ffi::OsString> =
+				let Args: Vec<std::ffi::OsString> =
 					std::env::args_os().skip(1).collect();
 
-				let Specification = Hosted::Process::Specification::New(Executable.clone())
-					.With_Arguments(
-						Args.iter().map(|Each| Each.to_string_lossy().into_owned()),
-					);
+				let Specification =
+					Hosted::Process::Specification::New(Executable.clone())
+						.With_Arguments(
+							Args.iter().map(|Each| {
+								Each.to_string_lossy().into_owned()
+							}),
+						);
 
 				match Hosted::Process::Spawn::Live(
 					&Specification,
-
 					Hosted::Platform::Process::Policy::Detached,
-
 					None,
 				) {
 					Ok(Child) => {
 						dev_log!(
 							"lifecycle",
-
 							"[Restart] Relaunched Air daemon (PID {})",
-
 							Child.PID()
 						);
 					},
@@ -1570,21 +1451,17 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					Err(e) => {
 						Hosted::BestEffort_Stderr!(
 							"[ERROR] [Restart] Failed to relaunch daemon: {}",
-
 							e
 						);
 
 						tracing::error!(
 							"[Restart] Failed to relaunch daemon: {}",
-
 							e
 						);
 
 						dev_log!(
 							"lifecycle",
-
 							"error: [Restart] Failed to relaunch daemon: {}",
-
 							e
 						);
 					},
@@ -1594,21 +1471,17 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 			Err(e) => {
 				Hosted::BestEffort_Stderr!(
 					"[ERROR] [Restart] Cannot resolve current executable: {}",
-
 					e
 				);
 
 				tracing::error!(
 					"[Restart] Cannot resolve current executable: {}",
-
 					e
 				);
 
 				dev_log!(
 					"lifecycle",
-
 					"error: [Restart] Cannot resolve current executable: {}",
-
 					e
 				);
 			},
@@ -1635,7 +1508,6 @@ use crate::{
 	},
 	*,
 };
-
 use super::{
 	ValidateConfiguration::Fn as ValidateConfiguration,
 	ValidateEnvironment::Fn as ValidateEnvironment,

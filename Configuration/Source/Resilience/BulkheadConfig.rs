@@ -20,15 +20,14 @@ pub mod ImplDefault;
 /// Bulkhead configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BulkheadConfiguration {
-
 	/// Maximum concurrent requests; default 10.
-	pub max_concurrent:usize,
+	pub max_concurrent: usize,
 
 	/// Maximum queue size; default 100.
-	pub max_queue:usize,
+	pub max_queue: usize,
 
 	/// Timeout in seconds for permit acquisition and execution; default 30.
-	pub timeout_secs:u64,
+	pub timeout_secs: u64,
 }
 
 use serde::{Deserialize, Serialize};

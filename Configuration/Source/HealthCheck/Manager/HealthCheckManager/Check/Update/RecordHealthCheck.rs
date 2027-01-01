@@ -1,39 +1,36 @@
 impl ManagerHealthCheckManager {
-
 	/// Append a record with the current timestamp and drop the oldest entry
 	/// when the list exceeds `HistoryRetention`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn RecordHealthCheck(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 
-		status:HealthStatus,
+		status: HealthStatus,
 
-		ResponseTime:u64,
+		ResponseTime: u64,
 
-		ErrorMessage:&Option<String>,
+		ErrorMessage: &Option<String>,
 	) {
 		let mut history = self.HealthHistory.write().await;
 
 		let Row = HealthCheckRecordBody {
-			ErrorMessage:ErrorMessage.clone(),
+			ErrorMessage: ErrorMessage.clone(),
 
-			ResponseTimeMs:Some(ResponseTime),
+			ResponseTimeMs: Some(ResponseTime),
 
-			ServiceName:ServiceName.to_string(),
+			ServiceName: ServiceName.to_string(),
 
-			Status:status,
+			Status: status,
 
-			Timestamp:Utility::CurrentTimestamp(),
+			Timestamp: Utility::CurrentTimestamp(),
 		}
 		.Into_Row();
 
 		if let Err(Why) = Row.Validate() {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [HealthCheck] refusing invalid health record: {}",
-
 				Why
 			);
 
@@ -67,8 +64,10 @@ use crate::{
 		Manager::HealthCheckManager::ManagerHealthCheckManager,
 		Record::{
 			HealthCheckConfig::HealthCheckConfiguration as HealthCheckConfig,
-			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
-			HealthCheckRecord::RecordHealthCheckRecord as HealthCheckRecordBody,
+			HealthCheckRecord::{
+				HealthCheckRecordRow as HealthCheckRecord,
+				RecordHealthCheckRecord as HealthCheckRecordBody,
+			},
 			HealthStatistics::HealthStatisticsRow as HealthStatistics,
 			RecoveryAction::RecoveryActionRow as RecoveryAction,
 			ServiceHealth::ServiceHealthRow as ServiceHealth,

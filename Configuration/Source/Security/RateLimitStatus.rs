@@ -14,15 +14,14 @@
 /// Rate limit status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityRateLimitStatus {
-
 	/// Tokens currently available.
-	pub remaining_tokens:u32,
+	pub remaining_tokens: u32,
 
 	/// Bucket capacity.
-	pub capacity:u32,
+	pub capacity: u32,
 
 	/// Tokens added per second.
-	pub refill_rate:u32,
+	pub refill_rate: u32,
 }
 
 use serde::{Deserialize, Serialize};

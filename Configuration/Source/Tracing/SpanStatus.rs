@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TracingSpanStatus`: serializable span state with variants `Started`, `Active`,
-//!   `Completed`, `Failed` and `Cancelled`.
+//! - `TracingSpanStatus`: serializable span state with variants `Started`,
+//!   `Active`, `Completed`, `Failed` and `Cancelled`.
 //! - `MUST` keep `Completed`, `Failed` and `Cancelled` distinct variants, so a
 //!   failed or cancelled span is never counted as a finished one (mechanism:
 //!   distinct enum variants).
@@ -17,7 +17,6 @@
 /// Span status.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum TracingSpanStatus {
-
 	/// Span was created but has not started running.
 	Started,
 

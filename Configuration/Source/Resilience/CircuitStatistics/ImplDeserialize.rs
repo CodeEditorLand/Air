@@ -1,7 +1,6 @@
 impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
-
 	/// Deserialize the five serialized fields; unknown keys are ignored.
-	fn deserialize<D>(Deserializer:D) -> std::result::Result<Self, D::Error>
+	fn deserialize<D>(Deserializer: D) -> std::result::Result<Self, D::Error>
 	where
 		D: serde::Deserializer<'de>, {
 		struct CircuitStatisticsVisitor;
@@ -12,7 +11,7 @@ impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 			fn expecting(
 				&self,
 
-				formatter:&mut std::fmt::Formatter,
+				formatter: &mut std::fmt::Formatter,
 			) -> std::fmt::Result {
 				formatter.write_str("struct CircuitStatistics")
 			}
@@ -20,7 +19,7 @@ impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 			fn visit_map<A>(
 				self,
 
-				mut Map:A,
+				mut Map: A,
 			) -> std::result::Result<CircuitStatistics, A::Error>
 			where
 				A: de::MapAccess<'de>, {
@@ -55,22 +54,22 @@ impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 				}
 
 				Ok(CircuitStatistics {
-					Failures:Failures
+					Failures: Failures
 						.ok_or_else(|| de::Error::missing_field("failures"))?,
 
-					LastFailureTime:None,
+					LastFailureTime: None,
 
-					Name:Name
+					Name: Name
 						.ok_or_else(|| de::Error::missing_field("name"))?,
 
-					State:State
+					State: State
 						.ok_or_else(|| de::Error::missing_field("state"))?,
 
-					StateTransitions:StateTransitions.ok_or_else(|| {
+					StateTransitions: StateTransitions.ok_or_else(|| {
 						de::Error::missing_field("state_transitions")
 					})?,
 
-					Successes:Successes
+					Successes: Successes
 						.ok_or_else(|| de::Error::missing_field("successes"))?,
 				})
 			}
@@ -80,9 +79,8 @@ impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 
 		Deserializer.deserialize_struct(
 			"CircuitStatistics",
-
 			{
-				let Eliminated:&[&str] = &[
+				let Eliminated: &[&str] = &[
 					"name",
 					"state",
 					"failures",
@@ -92,7 +90,6 @@ impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 
 				Eliminated
 			},
-
 			CircuitStatisticsVisitor,
 		)
 	}
@@ -104,5 +101,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::Resilience::{
 	CircuitState::ResilienceCircuitState as CircuitState,
-	CircuitStatistics::{ResilienceCircuitStatistics, ResilienceCircuitStatistics as CircuitStatistics},
+	CircuitStatistics::{
+		ResilienceCircuitStatistics,
+		ResilienceCircuitStatistics as CircuitStatistics,
+	},
 };

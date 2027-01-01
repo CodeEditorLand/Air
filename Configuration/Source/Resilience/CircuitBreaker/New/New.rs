@@ -1,24 +1,21 @@
 impl ResilienceCircuitBreaker {
-
 	/// Create a `Closed` breaker with `name`, `Config` and a broadcast channel
 	/// of capacity 1000 for events.
-	pub fn new(name:String, Config:CircuitBreakerConfig) -> Self {
+	pub fn new(name: String, Config: CircuitBreakerConfig) -> Self {
 		Self::With_Clock(
 			name,
-
 			Config,
-
 			Arc::new(Hosted::Time::System_Clock::New()),
 		)
 	}
 
 	/// Create a `Closed` breaker over an injected monotonic clock.
 	pub fn With_Clock(
-		name:String,
+		name: String,
 
-		Config:CircuitBreakerConfig,
+		Config: CircuitBreakerConfig,
 
-		Clock:Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let (EventTx, _) = broadcast::channel(1000);
 
@@ -27,19 +24,19 @@ impl ResilienceCircuitBreaker {
 
 			Clock,
 
-			EventTx:Arc::new(EventTx),
+			EventTx: Arc::new(EventTx),
 
-			FailureCount:Arc::new(AtomicU32::new(0)),
+			FailureCount: Arc::new(AtomicU32::new(0)),
 
-			LastFailureTime:Arc::new(RwLock::new(None)),
+			LastFailureTime: Arc::new(RwLock::new(None)),
 
-			Name:name.clone(),
+			Name: name.clone(),
 
-			State:Arc::new(RwLock::new(CircuitState::Closed)),
+			State: Arc::new(RwLock::new(CircuitState::Closed)),
 
-			StateTransitionCounter:Arc::new(AtomicU32::new(0)),
+			StateTransitionCounter: Arc::new(AtomicU32::new(0)),
 
-			SuccessCount:Arc::new(AtomicU32::new(0)),
+			SuccessCount: Arc::new(AtomicU32::new(0)),
 		}
 	}
 }

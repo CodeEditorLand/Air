@@ -1,5 +1,4 @@
 impl SecurityChecksumVerifier {
-
 	/// Verify a file against `expected_checksum` with constant-time comparison.
 	///
 	/// # Errors
@@ -8,9 +7,9 @@ impl SecurityChecksumVerifier {
 	pub async fn VerifySHA256(
 		&self,
 
-		file_path:&Path,
+		file_path: &Path,
 
-		expected_checksum:&str,
+		expected_checksum: &str,
 	) -> Result<bool> {
 		let actual = self.CalculateSHA256(file_path).await?;
 
@@ -27,4 +26,8 @@ use std::path::Path;
 
 use subtle::ConstantTimeEq;
 
-use crate::{AirError, Result, Security::ChecksumVerifier::SecurityChecksumVerifier};
+use crate::{
+	AirError,
+	Result,
+	Security::ChecksumVerifier::SecurityChecksumVerifier,
+};

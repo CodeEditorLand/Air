@@ -1,16 +1,15 @@
 /// Regex search mode
 pub async fn Fn(
-	regex:&Regex,
+	regex: &Regex,
 
-	path_filter:Option<&str>,
+	path_filter: Option<&str>,
 
-	language_filter:Option<&str>,
+	language_filter: Option<&str>,
 
-	index:&FileIndex,
+	index: &FileIndex,
 
-	results:&mut Vec<SearchResult>,
+	results: &mut Vec<SearchResult>,
 ) {
-
 	for (file_path, metadata) in &index.Body.files {
 		if results.len() >= 1000 {
 			break;
@@ -27,13 +26,16 @@ pub async fn Fn(
 				if !matches.is_empty() {
 					let relevance = CalculateRelevance(&matches, metadata);
 
-					results.push(SearchResultBody {
-						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						language:metadata.Body.language.clone(),
-						matches,
-						path:A!(file_path |> Lossy),
-						relevance,
-					}.Into_Row());
+					results.push(
+						SearchResultBody {
+							file_name: A!(file_path.file_name() |> Default |> Lossy),
+							language: metadata.Body.language.clone(),
+							matches,
+							path: A!(file_path |> Lossy),
+							relevance,
+						}
+						.Into_Row(),
+					);
 				}
 			},
 
@@ -50,8 +52,14 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Find::{
@@ -59,7 +67,10 @@ use crate::{
 				FindRegexMatches::Fn as FindRegexMatches,
 				MatchesFilters::Fn as MatchesFilters,
 			},
-			Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			Max::SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 		},
 	},
 	Result,

@@ -11,7 +11,6 @@
 /// - Add histogram quantiles (p50, p95, p99)
 /// - Support both Prometheus and OpenMetrics formats
 pub(crate) fn Fn() -> String {
-
 	// Defensive: Use a timeout to prevent metrics export from blocking
 	let _timeout_duration = std::time::Duration::from_millis(100);
 
@@ -29,7 +28,6 @@ pub(crate) fn Fn() -> String {
 			if metrics_text.len() > 10_000_000 {
 				dev_log!(
 					"metrics",
-
 					"error: [Metrics] Exported metrics unreasonably large \
 					 (size: {} bytes)",
 					metrics_text.len()
@@ -44,9 +42,7 @@ pub(crate) fn Fn() -> String {
 		Ok(Err(e)) => {
 			dev_log!(
 				"metrics",
-
 				"error: [Metrics] Failed to export metrics: {}",
-
 				e
 			);
 

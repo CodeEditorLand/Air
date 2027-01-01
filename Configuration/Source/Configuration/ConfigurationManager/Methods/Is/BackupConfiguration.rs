@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Copy `config_path` into the backup directory as
 	/// `<stem>_config_<YYYYMMDD_HHMMSS>.toml.bak`.
 	///
@@ -10,7 +9,7 @@ impl ConfigurationConfigurationManager {
 	pub(crate) async fn BackupConfiguration(
 		&self,
 
-		config_path:&Path,
+		config_path: &Path,
 	) -> Result<()> {
 		let backup_dir = self.BackupDir.as_ref().ok_or_else(|| {
 			AirError::Configuration(
@@ -22,9 +21,7 @@ impl ConfigurationConfigurationManager {
 		tokio::fs::create_dir_all(backup_dir).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup directory '{}': {}",
-
 				backup_dir.display(),
-
 				e
 			))
 		})?;
@@ -34,12 +31,10 @@ impl ConfigurationConfigurationManager {
 
 		let backup_filename = format!(
 			"{}_config_{}.toml.bak",
-
 			config_path
 				.file_stem()
 				.and_then(|s| s.to_str())
 				.unwrap_or("config"),
-
 			timestamp
 		);
 
@@ -49,18 +44,14 @@ impl ConfigurationConfigurationManager {
 		tokio::fs::copy(config_path, &backup_path).await.map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to create backup '{}': {}",
-
 				backup_path.display(),
-
 				e
 			))
 		})?;
 
 		dev_log!(
 			"config",
-
 			"Configuration backed up to: {}",
-
 			backup_path.display()
 		);
 
@@ -68,7 +59,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -76,6 +70,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -85,7 +80,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -97,4 +91,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

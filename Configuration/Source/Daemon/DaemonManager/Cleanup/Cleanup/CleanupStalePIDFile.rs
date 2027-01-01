@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Delete the PID file when its content starts with a digit. A read
 	/// failure is logged and ignored.
 	///
@@ -17,9 +16,7 @@ impl DaemonDaemonManager {
 			.map_err(|e| {
 				dev_log!(
 					"daemon",
-
 					"warn: [Daemon] Cannot verify stale PID file: {}",
-
 					e
 				);
 
@@ -29,13 +26,12 @@ impl DaemonDaemonManager {
 
 		match content {
 			Some(content) => {
-				if content.starts_with(|c:char| c.is_numeric()) {
+				if content.starts_with(|c: char| c.is_numeric()) {
 					// Clean up the stale PID file
 					match fs::remove_file(&self.PIDFilePath) {
 						Err(e) => {
 							dev_log!(
 								"daemon",
-
 								"warn: [Daemon] Failed to remove stale PID \
 								 file: {}",
 								e
@@ -43,7 +39,6 @@ impl DaemonDaemonManager {
 
 							return Err(AirError::FileSystem(format!(
 								"Failed to remove stale PID file: {}",
-
 								e
 							)));
 						},

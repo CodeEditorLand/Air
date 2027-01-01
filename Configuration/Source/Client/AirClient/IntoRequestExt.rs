@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `AirClientIntoRequestExt`: converts any sized value into a `tonic::Request<T>`;
-//!   blanket-implemented for every `T` in `ImplForT`.
+//! - `AirClientIntoRequestExt`: converts any sized value into a
+//!   `tonic::Request<T>`; blanket-implemented for every `T` in `ImplForT`.
 //!
 //! ## Limits
 //!
@@ -16,7 +16,6 @@
 /// per-domain method impls call `tonic::Request::new` directly instead of
 /// `into_request()`.
 pub trait AirClientIntoRequestExt {
-
 	/// Wraps `self` in a `tonic::Request`.
 	fn into_request(self) -> tonic::Request<Self>
 	where

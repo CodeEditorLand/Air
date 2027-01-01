@@ -1,10 +1,8 @@
 impl LifecycleInstallationStatus {
-
 	/// Check if the current status allows cancellation.
 	pub fn IsCancellable(&self) -> bool {
 		matches!(
 			self,
-
 			InstallationStatus::Downloading
 				| InstallationStatus::Paused
 				| InstallationStatus::Staging

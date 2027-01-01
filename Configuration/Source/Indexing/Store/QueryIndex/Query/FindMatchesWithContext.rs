@@ -1,19 +1,18 @@
 /// Find matches in content with surrounding context
 pub fn Fn(
-	content:&str,
+	content: &str,
 
-	query:&str,
+	query: &str,
 
-	case_sensitive:bool,
+	case_sensitive: bool,
 
-	whole_word:bool,
+	whole_word: bool,
 ) -> Vec<SearchMatch> {
-
 	let mut matches = Vec::new();
 
-	let lines:Vec<&str> = content.lines().collect();
+	let lines: Vec<&str> = content.lines().collect();
 
-	let search_in = |line:&str| -> Option<(usize, usize)> {
+	let search_in = |line: &str| -> Option<(usize, usize)> {
 		let line_to_search =
 			if case_sensitive { line.to_string() } else { line.to_lowercase() };
 
@@ -44,17 +43,20 @@ pub fn Fn(
 					.map(|s| s.to_string())
 					.collect();
 
-				matches.push(SearchMatchBody {
-					context_after:lines[line_idx + 1..context_end]
-						.iter()
-						.map(|s| s.to_string())
-						.collect(),
-					context_before,
-					line_content:line.to_string(),
-					line_number:line_idx as u32 + 1,
-					match_end,
-					match_start,
-				}.Into_Row());
+				matches.push(
+					SearchMatchBody {
+						context_after: lines[line_idx + 1..context_end]
+							.iter()
+							.map(|s| s.to_string())
+							.collect(),
+						context_before,
+						line_content: line.to_string(),
+						line_number: line_idx as u32 + 1,
+						match_end,
+						match_start,
+					}
+					.Into_Row(),
+				);
 			},
 
 			_ => {},
@@ -72,11 +74,20 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
-			Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
+			Max::SearchMatch::{
+				MaxSearchMatch as SearchMatchBody,
+				SearchMatchRow as SearchMatch,
+			},
 			Query::FindWholeWordMatch::Fn as FindWholeWordMatch,
 		},
 	},

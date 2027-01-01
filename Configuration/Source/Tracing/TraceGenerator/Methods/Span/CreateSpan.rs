@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Create a new trace span in `Started` state.
 	///
 	/// # Errors
@@ -9,40 +8,40 @@ impl TracingTraceGenerator {
 	pub async fn CreateSpan(
 		&self,
 
-		trace_id:String,
+		trace_id: String,
 
-		operation_name:impl Into<String>,
+		operation_name: impl Into<String>,
 
-		parent_span_id:Option<String>,
+		parent_span_id: Option<String>,
 
-		attributes:Option<BBTreeMap<String, String>>,
+		attributes: Option<BBTreeMap<String, String>>,
 	) -> Result<TraceSpan> {
 		let span_id = Self::GenerateSpanID();
 
 		let operation_name = operation_name.into();
 
 		let span = TraceSpan {
-			attributes:A!(attributes |> Default),
+			attributes: A!(attributes |> Default),
 
-			duration_ms:None,
+			duration_ms: None,
 
-			end_time:None,
+			end_time: None,
 
-			error:None,
+			error: None,
 
-			Events:Vec::new(),
+			Events: Vec::new(),
 
-			operation_name:operation_name.clone(),
+			operation_name: operation_name.clone(),
 
-			parent_span_id:parent_span_id.clone(),
+			parent_span_id: parent_span_id.clone(),
 
-			span_id:span_id.clone(),
+			span_id: span_id.clone(),
 
-			start_time:crate::Utility::CurrentTimestamp(),
+			start_time: crate::Utility::CurrentTimestamp(),
 
-			status:SpanStatus::Started,
+			status: SpanStatus::Started,
 
-			trace_id:trace_id.clone(),
+			trace_id: trace_id.clone(),
 		};
 
 		let mut trace_span_count = 0usize;
@@ -60,13 +59,10 @@ impl TracingTraceGenerator {
 		if trace_span_count >= config.max_spans_per_trace {
 			dev_log!(
 				"air",
-
 				"warn: [Tracing] Trace {} exceeds max spans ({}), dropping \
 				 span {}",
 				trace_id,
-
 				config.max_spans_per_trace,
-
 				span_id
 			);
 
@@ -83,6 +79,7 @@ impl TracingTraceGenerator {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
@@ -94,5 +91,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

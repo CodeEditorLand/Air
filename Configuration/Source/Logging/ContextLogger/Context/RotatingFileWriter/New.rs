@@ -1,9 +1,8 @@
 impl ContextRotatingFileWriter {
-
 	/// Build a writer for `LogPath` using `Config`'s size, retention and
 	/// rotation settings; the directory and file name come from `LogPath` so
 	/// the configured `Logging.FilePath` wins over `Config`'s defaults.
-	pub fn New(LogPath:&str, Config:&LogRotationConfig) -> Result<Self> {
+	pub fn New(LogPath: &str, Config: &LogRotationConfig) -> Result<Self> {
 		let LogPathBuf = PathBuf::from(LogPath);
 
 		let Directory = LogPathBuf
@@ -14,33 +13,33 @@ impl ContextRotatingFileWriter {
 			.to_string();
 
 		let Manager = Arc::new(LogManager::new(LogRotationConfig {
-			Compress:Config.Compress,
+			Compress: Config.Compress,
 
-			LogDirectory:Directory,
+			LogDirectory: Directory,
 
-			LogFilePrefix:LogPathBuf
+			LogFilePrefix: LogPathBuf
 				.file_name()
 				.and_then(|Name| Name.to_str())
 				.unwrap_or("Air.log")
 				.to_string(),
 
-			MaxFileSizeBytes:Config.MaxFileSizeBytes,
+			MaxFileSizeBytes: Config.MaxFileSizeBytes,
 
-			MaxFiles:Config.MaxFiles,
+			MaxFiles: Config.MaxFiles,
 
-			Rotation:Config.Rotation,
+			Rotation: Config.Rotation,
 		})?);
 
 		Manager.SetCurrentFile(&LogPathBuf);
 
 		Ok(Self {
-			LastPeriod:Self::CurrentPeriod(Config.Rotation),
+			LastPeriod: Self::CurrentPeriod(Config.Rotation),
 
 			Manager,
 
-			Path:LogPathBuf,
+			Path: LogPathBuf,
 
-			Rotation:Config.Rotation,
+			Rotation: Config.Rotation,
 		})
 	}
 }
@@ -57,7 +56,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Build a status snapshot from the flags, the PID file and the platform
 	/// info.
 	///
@@ -21,11 +20,11 @@ impl DaemonDaemonManager {
 
 		Ok(DaemonStatus {
 			IsRunning,
-			PID:pid,
+			PID: pid,
 			PIDFileExists,
-			Platform:self.PlatformInfo.Platform.clone(),
-			ServiceName:self.PlatformInfo.ServiceName.clone(),
-			ShutdownRequested:self.IsShutdownRequested().await,
+			Platform: self.PlatformInfo.Platform.clone(),
+			ServiceName: self.PlatformInfo.ServiceName.clone(),
+			ShutdownRequested: self.IsShutdownRequested().await,
 		})
 	}
 }

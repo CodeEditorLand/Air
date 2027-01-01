@@ -6,26 +6,25 @@ pub mod Info;
 /// configuration and the sensitive-data filter.
 #[derive(Debug, Clone)]
 pub struct ContextContextLogger {
-
 	/// Whether `Initialize` installs the JSON tracing format.
-	json_output:bool,
+	json_output: bool,
 
 	/// Optional log file path used for the daily appender.
-	log_file_path:Option<String>,
+	log_file_path: Option<String>,
 
 	/// Validated rotation configuration used by `Initialize` when a file path
 	/// is set.
-	rotation_config:Option<LogRotationConfig>,
+	rotation_config: Option<LogRotationConfig>,
 
 	/// Optional configured log level; `None` falls back to `RUST_LOG` plus
 	/// `INFO`.
-	log_level:Option<String>,
+	log_level: Option<String>,
 
 	/// Filter applied to every message before logging.
-	sensitive_filter:Arc<SensitiveDataFilter>,
+	sensitive_filter: Arc<SensitiveDataFilter>,
 
 	/// Whether this logger instance has installed the subscriber.
-	initialized:Arc<AtomicBool>,
+	initialized: Arc<AtomicBool>,
 }
 
 use std::{
@@ -40,7 +39,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

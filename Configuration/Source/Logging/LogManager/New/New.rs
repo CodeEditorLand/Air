@@ -1,12 +1,11 @@
 impl LoggingLogManager {
-
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Internal` when `Config.Validate` fails and the
 	/// filesystem error when the directory cannot be created.
-	pub fn new(Config:LogRotationConfig) -> Result<Self> {
+	pub fn new(Config: LogRotationConfig) -> Result<Self> {
 		Config.Validate()?;
 
 		// Ensure log directory exists
@@ -15,9 +14,9 @@ impl LoggingLogManager {
 		Ok(Self {
 			Config,
 
-			CurrentFile:Arc::new(Mutex::new(None)),
+			CurrentFile: Arc::new(Mutex::new(None)),
 
-			CurrentSize:Arc::new(AtomicU64::new(0)),
+			CurrentSize: Arc::new(AtomicU64::new(0)),
 		})
 	}
 }

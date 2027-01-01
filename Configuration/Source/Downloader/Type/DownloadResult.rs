@@ -1,21 +1,20 @@
 /// Final outcome of a completed download.
 #[derive(Debug, Clone)]
 pub struct TypeDownloadResult {
-
 	/// Committed file path.
-	pub path:String,
+	pub path: String,
 
 	/// Bytes downloaded.
-	pub size:u64,
+	pub size: u64,
 
 	/// Computed SHA-256 hex digest.
-	pub checksum:String,
+	pub checksum: String,
 
 	/// Elapsed time of the download.
-	pub duration:Duration,
+	pub duration: Duration,
 
 	/// Average bytes per second; 0 when the producer left it unfilled.
-	pub AverageRate:u64,
+	pub AverageRate: u64,
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};

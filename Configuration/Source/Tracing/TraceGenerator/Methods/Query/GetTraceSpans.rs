@@ -1,7 +1,9 @@
 impl TracingTraceGenerator {
-
 	/// Get all spans for a trace, or an empty list when none exist.
-	pub async fn GetTraceSpans(&self, trace_id:&str) -> Result<Vec<TraceSpan>> {
+	pub async fn GetTraceSpans(
+		&self,
+		trace_id: &str,
+	) -> Result<Vec<TraceSpan>> {
 		let mut Spans = Vec::new();
 
 		let _ = self.trace_spans.scan::<String, ()>(.., |_, span| {
@@ -18,5 +20,8 @@ impl TracingTraceGenerator {
 
 use crate::{
 	Result,
-	Tracing::{TraceGenerator::TracingTraceGenerator, TraceSpan::TracingTraceSpan as TraceSpan},
+	Tracing::{
+		TraceGenerator::TracingTraceGenerator,
+		TraceSpan::TracingTraceSpan as TraceSpan,
+	},
 };

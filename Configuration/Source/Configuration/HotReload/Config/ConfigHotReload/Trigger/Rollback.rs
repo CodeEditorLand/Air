@@ -1,5 +1,4 @@
 impl ConfigurationHotReload {
-
 	/// Re-validate `previous_config`, make it active, record a rollback entry
 	/// with empty changes and broadcast the event. Increments
 	/// `rollback_attempts`.
@@ -35,15 +34,15 @@ impl ConfigurationHotReload {
 
 		// Record rollback
 		let record = ConfigChangeRecord {
-			changes:vec![],
+			changes: vec![],
 
-			reason:"Rollback".to_string(),
+			reason: "Rollback".to_string(),
 
-			rollback_performed:true,
+			rollback_performed: true,
 
-			timestamp:Utc::now(),
+			timestamp: Utc::now(),
 
-			validated:true,
+			validated: true,
 		};
 
 		{
@@ -56,22 +55,21 @@ impl ConfigurationHotReload {
 
 		// Send change notification
 		let event = ConfigChangeEvent {
-			changes:vec![],
+			changes: vec![],
 
-			new_config_hash:new_hash,
+			new_config_hash: new_hash,
 
-			old_config_hash:old_hash,
+			old_config_hash: old_hash,
 
-			success:true,
+			success: true,
 
-			timestamp:Utc::now(),
+			timestamp: Utc::now(),
 		};
 
 		let _ = self.change_sender.send(event);
 
 		dev_log!(
 			"config",
-
 			"[HotReload] Configuration rolled back successfully"
 		);
 
@@ -89,13 +87,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -104,7 +100,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

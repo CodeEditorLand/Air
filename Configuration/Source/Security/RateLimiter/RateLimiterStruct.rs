@@ -6,21 +6,20 @@ pub mod Get;
 
 /// Rate limiter with per-IP and per-client tracking.
 pub struct RateLimiterRateLimiterStruct {
-
 	/// Limits and bucket sizes.
-	config:RateLimitConfig,
+	config: RateLimitConfig,
 
 	/// Token buckets keyed by IP address.
-	ip_buckets:Arc<BBTreeMap<String, TokenBucket>>,
+	ip_buckets: Arc<BBTreeMap<String, TokenBucket>>,
 
 	/// Token buckets keyed by client id.
-	client_buckets:Arc<BBTreeMap<String, TokenBucket>>,
+	client_buckets: Arc<BBTreeMap<String, TokenBucket>>,
 
 	/// Age after which an idle bucket is pruned; 300 s.
-	cleanup_interval:Duration,
+	cleanup_interval: Duration,
 
 	/// Injected monotonic clock for bucket refills and stale pruning.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 use std::{sync::Arc, time::Duration};

@@ -1,5 +1,5 @@
 /// Maximum number of parallel watch event processors.
-pub const Const:usize = 5;
+pub const Const: usize = 5;
 
 use std::{
 	path::PathBuf,
@@ -19,7 +19,10 @@ use crate::{
 	AirError,
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch,
 	},
 	Result,

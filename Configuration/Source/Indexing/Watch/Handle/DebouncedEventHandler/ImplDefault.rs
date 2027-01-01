@@ -1,5 +1,4 @@
 impl Default for HandleDebouncedEventHandler {
-
 	fn default() -> Self { Self::new() }
 }
 
@@ -11,7 +10,10 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch::Handle::DebouncedEventHandler::{
 			HandleDebouncedEventHandler as DebouncedEventHandler,
 			HandleDebouncedEventHandler,

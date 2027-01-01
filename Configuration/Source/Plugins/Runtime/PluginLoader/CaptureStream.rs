@@ -1,44 +1,53 @@
 /// Forwards one child stream's lines into the bounded capture ring and the
 /// `extensions` dev log until the stream closes.
 pub fn Fn<R>(
-	Stream:R,
+	Stream: R,
 
-	Tag:&'static str,
+	Tag: &'static str,
 
-	PluginID:String,
+	PluginID: String,
 
-	Output:Arc<tokio::sync::Mutex<VecDeque<String>>>,
+	Output: Arc<tokio::sync::Mutex<VecDeque<String>>>,
 ) where
 	R: tokio::io::AsyncRead + Unpin + Send + 'static, {
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut Lines = BufReader::new(Stream).lines();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut Lines = BufReader::new(Stream).lines();
+			while let Ok(Some(Line)) = Lines.next_line().await {
+				let Line = match Line.char_indices().nth(Max_Output_Line_Chars)
+				{
+					Some((At, _)) => format!("{}…", &Line[..At]),
 
-		while let Ok(Some(Line)) = Lines.next_line().await {
-			let Line = match Line.char_indices().nth(Max_Output_Line_Chars) {
-				Some((At, _)) => format!("{}…", &Line[..At]),
+					None => Line,
+				};
 
-				None => Line,
-			};
+				let Entry = format!("[{Tag}] {Line}");
 
-			let Entry = format!("[{Tag}] {Line}");
+				dev_log!("extensions", "[Plugin {}] {}", PluginID, Entry);
 
-			dev_log!("extensions", "[Plugin {}] {}", PluginID, Entry);
+				let mut Guard = Output.lock().await;
 
-			let mut Guard = Output.lock().await;
+				if Guard.len() >= Max_Output_Lines {
+					Guard.pop_front();
+				}
 
-			if Guard.len() >= Max_Output_Lines {
-				Guard.pop_front();
+				Guard.push_back(Entry);
 			}
-
-			Guard.push_back(Entry);
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	use tokio::io::{AsyncBufReadExt, BufReader};
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

@@ -1,7 +1,12 @@
 /// Free-function wrapper for `Struct::GetProfileDefaults`.
-pub fn Fn(profile:&str) -> AirConfig { ConfigurationConfigurationManager::GetProfileDefaults(profile) }
+pub fn Fn(profile: &str) -> AirConfig {
+	ConfigurationConfigurationManager::GetProfileDefaults(profile)
+}
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -9,6 +14,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -18,7 +24,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -30,4 +35,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

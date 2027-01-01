@@ -25,23 +25,21 @@ pub mod ValidatePolicy;
 /// Applies `RetryPolicy`: computes delays, tracks budgets per service,
 /// classifies errors, and publishes `RetryEvent`s.
 pub struct RetryRetryManager {
-
 	/// Policy used for delays, classification and budgets.
-	Policy:RetryPolicy,
+	Policy: RetryPolicy,
 
 	/// Per-service budgets keyed by service name.
-	Budgets:Arc<BBTreeMap<String, RetryBudget>>,
+	Budgets: Arc<BBTreeMap<String, RetryBudget>>,
 
 	/// Broadcast sender for retry events.
-	EventTx:Arc<broadcast::Sender<RetryEvent>>,
+	EventTx: Arc<broadcast::Sender<RetryEvent>>,
 
 	/// Injected monotonic clock for the per-service budgets.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for RetryRetryManager {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("Policy", &self.Policy)
@@ -53,9 +51,7 @@ impl std::fmt::Debug for RetryRetryManager {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{

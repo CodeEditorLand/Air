@@ -8,31 +8,30 @@
 ///
 /// Never returns `Err`; the `Result` matches the service call surface.
 pub async fn Fn(
-	directories:Vec<String>,
+	directories: Vec<String>,
 
-	patterns:Vec<String>,
+	patterns: Vec<String>,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 
-	max_parallel:usize,
+	max_parallel: usize,
 
-	exclude_patterns:Vec<String>,
+	exclude_patterns: Vec<String>,
 
-	max_depth:u32,
+	max_depth: u32,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
-
 	let semaphore = Arc::new(Semaphore::new(max_parallel));
 
 	let mut all_files = Vec::new();
 
 	let mut total_result = ScanDirectoryResultBody {
-		errors:0,
+		errors: 0,
 
-		files_found:0,
+		files_found: 0,
 
-		files_skipped:0,
+		files_skipped: 0,
 
-		total_size:0,
+		total_size: 0,
 	};
 
 	let mut scan_tasks = Vec::new();
@@ -48,24 +47,25 @@ pub async fn Fn(
 
 		let exclude_patterns_clone = exclude_patterns.clone();
 
-		scan_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			let _permit = permit;
+		scan_tasks.push(
+			Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					let _permit = permit;
 
-			ScanDirectory(
-				&directory,
-
-				patterns_clone,
-
-				&config_clone,
-
-				max_parallel,
-
-				exclude_patterns_clone,
-
-				max_depth,
+					ScanDirectory(
+						&directory,
+						patterns_clone,
+						&config_clone,
+						max_parallel,
+						exclude_patterns_clone,
+						max_depth,
+					)
+					.await
+				},
 			)
-			.await
-		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
+			.expect("Hosted::Execution spawn requires a Tokio runtime"),
+		);
 	}
 
 	// Collect results
@@ -86,9 +86,7 @@ pub async fn Fn(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
-
 					"error: [ScanDirectory] Parallel scan failed: {}",
-
 					e
 				);
 
@@ -98,9 +96,7 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"error: [ScanDirectory] Parallel task panicked: {}",
-
 					e
 				);
 
@@ -122,7 +118,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
@@ -131,9 +126,15 @@ use crate::{
 	Indexing::{
 		Scan::ScanDirectory::Scan::{
 			ScanDirectory::Fn as ScanDirectory,
-			ScanDirectoryResult::{ScanScanDirectoryResult as ScanDirectoryResultBody, ScanDirectoryResultRow as ScanDirectoryResult},
+			ScanDirectoryResult::{
+				ScanDirectoryResultRow as ScanDirectoryResult,
+				ScanScanDirectoryResult as ScanDirectoryResultBody,
+			},
 		},
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 	},
 	Result,
 	dev_log,

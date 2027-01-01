@@ -18,24 +18,23 @@
 
 /// Plugin registry entry.
 pub struct ModelPluginRegistry {
-
 	/// Shared plugin instance.
-	pub plugin:Arc<Box<dyn Plugin>>,
+	pub plugin: Arc<Box<dyn Plugin>>,
 
 	/// Current lifecycle state.
-	pub state:PluginState,
+	pub state: PluginState,
 
 	/// Time the plugin was last started; `None` when stopped.
-	pub StartedAt:Option<DateTime<Utc>>,
+	pub StartedAt: Option<DateTime<Utc>>,
 
 	/// Time the plugin was last loaded.
-	pub LoadedAt:Option<DateTime<Utc>>,
+	pub LoadedAt: Option<DateTime<Utc>>,
 
 	/// Last recorded error, if any.
-	pub error:Option<String>,
+	pub error: Option<String>,
 
 	/// Sandbox configuration chosen at registration.
-	pub sandbox:PluginSandboxConfig,
+	pub sandbox: PluginSandboxConfig,
 }
 
 use std::sync::Arc;

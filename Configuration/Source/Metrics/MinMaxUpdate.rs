@@ -19,23 +19,19 @@
 /// Lower `MinMetric` to `Value` when it is below, and raise `MaxMetric` to
 /// `Value` when it is above, using independent `Relaxed` CAS retry loops.
 pub(crate) fn MinMaxUpdate(
-	MinMetric:&AtomicU64,
+	MinMetric: &AtomicU64,
 
-	MaxMetric:&AtomicU64,
+	MaxMetric: &AtomicU64,
 
-	Value:u64,
+	Value: u64,
 ) {
-
 	let mut CurrentMin = MinMetric.load(Ordering::Relaxed);
 
 	while Value < CurrentMin {
 		match MinMetric.compare_exchange_weak(
 			CurrentMin,
-
 			Value,
-
 			Ordering::Relaxed,
-
 			Ordering::Relaxed,
 		) {
 			Ok(_) => break,
@@ -49,11 +45,8 @@ pub(crate) fn MinMaxUpdate(
 	while Value > CurrentMax {
 		match MaxMetric.compare_exchange_weak(
 			CurrentMax,
-
 			Value,
-
 			Ordering::Relaxed,
-
 			Ordering::Relaxed,
 		) {
 			Ok(_) => break,

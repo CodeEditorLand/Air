@@ -1,14 +1,13 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Derive a 32-byte key and 16-byte salt from `password` with
 	/// PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a
 	/// provided salt is truncated or zero-padded to 16 bytes.
 	pub fn DeriveKeyFromPassword(
-		password:&str,
+		password: &str,
 
-		salt:Option<&[u8]>,
+		salt: Option<&[u8]>,
 	) -> (Vec<u8>, [u8; 16]) {
-		const CredentialLength:usize = 32;
+		const CredentialLength: usize = 32;
 
 		let mut key_salt = [0u8; 16];
 
@@ -33,21 +32,17 @@ impl SecureStorageSecureStorageStruct {
 
 		pbkdf2::derive(
 			pbkdf2::PBKDF2_HMAC_SHA256,
-
 			std::num::NonZeroU32::new(
 				{
-					let Eliminated:u32 = 100_000;
+					let Eliminated: u32 = 100_000;
 
 					Eliminated
 				}
 				.max(1),
 			)
 			.unwrap_or(std::num::NonZeroU32::MIN),
-
 			&key_salt,
-
 			password.as_bytes(),
-
 			&mut key,
 		);
 
@@ -56,17 +51,14 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

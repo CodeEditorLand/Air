@@ -1,15 +1,14 @@
 /// Extract the struct, impl, function, module, enum, trait, type, const and
 /// static symbols declared on one line.
 pub fn Fn(
-	line_content:&str,
+	line_content: &str,
 
-	line_num:u32,
+	line_num: u32,
 
-	line:&str,
+	line: &str,
 
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 ) -> Vec<SymbolInfo> {
-
 	let mut symbols = Vec::new();
 
 	// Struct
@@ -24,19 +23,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("struct") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Struct,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Struct,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -59,19 +59,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("impl") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}::",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Method,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}::",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Method,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -94,19 +95,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("fn") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Function,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Function,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -129,19 +131,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("mod") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}::",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Module,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}::",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Module,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -164,19 +167,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("enum") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Enum,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Enum,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -199,19 +203,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("trait") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::Interface,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::Interface,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -235,19 +240,20 @@ pub fn Fn(
 			if !name.is_empty() {
 				match line.find("type") {
 					Some(col) => {
-						symbols.push(SymbolInfoBody {
-							column:col as u32,
-							full_path:format!(
-								"{}::{}",
-
-								file_path.display(),
-
-								name
-							),
-							kind:SymbolKind::TypeParameter,
-							line:line_num,
-							name:name.to_string(),
-						}.Into_Row());
+						symbols.push(
+							SymbolInfoBody {
+								column: col as u32,
+								full_path: format!(
+									"{}::{}",
+									file_path.display(),
+									name
+								),
+								kind: SymbolKind::TypeParameter,
+								line: line_num,
+								name: name.to_string(),
+							}
+							.Into_Row(),
+						);
 					},
 
 					None => {},
@@ -271,19 +277,20 @@ pub fn Fn(
 				if !name.is_empty() {
 					match line.find("const") {
 						Some(col) => {
-							symbols.push(SymbolInfoBody {
-								column:col as u32,
-								full_path:format!(
-									"{}::{}",
-
-									file_path.display(),
-
-									name
-								),
-								kind:SymbolKind::Constant,
-								line:line_num,
-								name:name.to_string(),
-							}.Into_Row());
+							symbols.push(
+								SymbolInfoBody {
+									column: col as u32,
+									full_path: format!(
+										"{}::{}",
+										file_path.display(),
+										name
+									),
+									kind: SymbolKind::Constant,
+									line: line_num,
+									name: name.to_string(),
+								}
+								.Into_Row(),
+							);
 						},
 
 						None => {},
@@ -308,19 +315,20 @@ pub fn Fn(
 				if !name.is_empty() {
 					match line.find("static") {
 						Some(col) => {
-							symbols.push(SymbolInfoBody {
-								column:col as u32,
-								full_path:format!(
-									"{}::{}",
-
-									file_path.display(),
-
-									name
-								),
-								kind:SymbolKind::Variable,
-								line:line_num,
-								name:name.to_string(),
-							}.Into_Row());
+							symbols.push(
+								SymbolInfoBody {
+									column: col as u32,
+									full_path: format!(
+										"{}::{}",
+										file_path.display(),
+										name
+									),
+									kind: SymbolKind::Variable,
+									line: line_num,
+									name: name.to_string(),
+								}
+								.Into_Row(),
+							);
 						},
 
 						None => {},
@@ -338,6 +346,9 @@ pub fn Fn(
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

@@ -10,12 +10,11 @@ pub mod ImplDefault;
 
 /// Tracks the current host API version and a set of compatible peer versions.
 pub struct APIVersionAPIVersionManager {
-
 	/// Host version used for compatibility checks.
-	CurrentVersion:APIVersion,
+	CurrentVersion: APIVersion,
 
 	/// Versions accepted by `RegisterCompatible`; no accessor exposes them.
-	CompatibleVersions:Vec<APIVersion>,
+	CompatibleVersions: Vec<APIVersion>,
 }
 
 use serde::{Deserialize, Serialize};

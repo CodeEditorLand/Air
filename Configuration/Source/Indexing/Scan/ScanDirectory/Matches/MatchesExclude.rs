@@ -4,13 +4,12 @@
 /// below `root` using `MatchesPattern` (`*.ext` checks a suffix, any other
 /// pattern checks equality). An empty pattern list excludes nothing.
 pub fn Fn(
-	root:&std::path::Path,
+	root: &std::path::Path,
 
-	path:&std::path::Path,
+	path: &std::path::Path,
 
-	patterns:&[String],
+	patterns: &[String],
 ) -> bool {
-
 	if patterns.is_empty() {
 		return false;
 	}
@@ -19,7 +18,6 @@ pub fn Fn(
 
 	for pattern in patterns {
 		if let Some(name) = relative.file_name().and_then(|each| each.to_str())
-
 		{
 			if MatchesPattern(name, pattern) {
 				return true;
@@ -48,7 +46,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
@@ -56,7 +53,10 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Scan::ScanDirectory::Matches::MatchesPattern::Fn as MatchesPattern,
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 	},
 	Result,
 	dev_log,

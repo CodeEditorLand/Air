@@ -1,12 +1,11 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Encrypt `credential` under `key`, replacing any existing entry, and log
 	/// a `ConfigChange` event.
 	///
 	/// # Errors
 	///
 	/// Propagates encryption errors; the current implementation does not fail.
-	pub async fn Store(&self, key:&str, credential:&str) -> Result<()> {
+	pub async fn Store(&self, key: &str, credential: &str) -> Result<()> {
 		let mut rng = rng();
 
 		let mut nonce = [0u8; 12];
@@ -28,45 +27,42 @@ impl SecureStorageSecureStorageStruct {
 		let encrypted = EncryptedCredential {
 			cipher_text,
 
-			created_at:crate::Utility::CurrentTimestamp(),
+			created_at: crate::Utility::CurrentTimestamp(),
 
-			key_version:self.key_version.load(Ordering::Acquire),
+			key_version: self.key_version.load(Ordering::Acquire),
 
-			nonce:nonce_b64,
+			nonce: nonce_b64,
 
-			salt:salt_b64,
+			salt: salt_b64,
 		};
 
 		if self
 			.credentials
 			.insert(key.to_string(), encrypted)
 			.is_ok_and(|Previous| Previous.is_some())
-
 		{
 			dev_log!(
 				"lifecycle",
-
 				"warn: [SecureStorage] Credential '{}' replaced",
-
 				key
 			);
 		}
 
 		// Log credential storage event
 		let event = SecurityEvent {
-			ClientID:None,
+			ClientID: None,
 
-			Details:format!("Credential stored for key: {}", key),
+			Details: format!("Credential stored for key: {}", key),
 
-			EventType:SecurityEventType::ConfigChange,
+			EventType: SecurityEventType::ConfigChange,
 
-			Metadata:BBTreeMap::new(),
+			Metadata: BBTreeMap::new(),
 
-			Severity:SecuritySeverity::Informational,
+			Severity: SecuritySeverity::Informational,
 
-			SourceIP:None,
+			SourceIP: None,
 
-			Timestamp:crate::Utility::CurrentTimestamp(),
+			Timestamp: crate::Utility::CurrentTimestamp(),
 		};
 
 		self.auditor.LogEvent(event).await;
@@ -76,19 +72,15 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

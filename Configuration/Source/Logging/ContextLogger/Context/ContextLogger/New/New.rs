@@ -1,20 +1,19 @@
 impl ContextContextLogger {
-
 	/// Create a logger with the given output flags and a default
 	/// sensitive-data filter.
-	pub fn New(json_output:bool, log_file_path:Option<String>) -> Self {
+	pub fn New(json_output: bool, log_file_path: Option<String>) -> Self {
 		Self {
-			initialized:Arc::new(AtomicBool::new(false)),
+			initialized: Arc::new(AtomicBool::new(false)),
 
 			json_output,
 
-			log_level:None,
+			log_level: None,
 
 			log_file_path,
 
-			rotation_config:None,
+			rotation_config: None,
 
-			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
+			sensitive_filter: Arc::new(SensitiveDataFilter::default()),
 		}
 	}
 }
@@ -31,7 +30,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

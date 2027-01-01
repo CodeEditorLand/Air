@@ -1,7 +1,6 @@
 impl ApplicationStateApplicationState {
-
 	/// Check if a request is cancelled
-	pub async fn IsRequestCancelled(&self, RequestID:&str) -> bool {
+	pub async fn IsRequestCancelled(&self, RequestID: &str) -> bool {
 		self.ActiveRequest
 			.read(RequestID, |_, Request| {
 				matches!(Request.Body.Status, RequestState::Cancelled)
@@ -13,7 +12,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

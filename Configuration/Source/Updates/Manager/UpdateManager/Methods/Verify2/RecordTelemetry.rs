@@ -1,27 +1,26 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Log a telemetry record; in debug builds also serialize it to the log.
 	pub(crate) async fn RecordTelemetry(
 		&self,
 
-		operation:&str,
+		operation: &str,
 
-		success:bool,
+		success: bool,
 
-		duration_ms:u64,
+		duration_ms: u64,
 
-		download_size:Option<u64>,
+		download_size: Option<u64>,
 
-		error_message:Option<String>,
+		error_message: Option<String>,
 	) {
 		let Channel = Self::ResolveUpdateChannel(
 			&self.AppState.GetConfiguration().await.Updates.Channel,
 		);
 
 		let telemetry = UpdateTelemetry {
-			channel:Channel.AsStr().to_string(),
+			channel: Channel.AsStr().to_string(),
 
-			current_version:Common::Generated::BuildInfo::Version.to_string(),
+			current_version: Common::Generated::BuildInfo::Version.to_string(),
 
 			download_size,
 
@@ -29,19 +28,18 @@
 
 			error_message,
 
-			event_id:Hosted::Identity::UUID::Mint(),
+			event_id: Hosted::Identity::UUID::Mint(),
 
-			operation:operation.to_string(),
+			operation: operation.to_string(),
 
-			platform:format!(
+			platform: format!(
 				"{}/{}",
-
 				self.platform_config.platform, self.platform_config.arch
 			),
 
 			success,
 
-			target_version:self
+			target_version: self
 				.update_status
 				.read()
 				.await
@@ -49,22 +47,17 @@
 				.clone()
 				.unwrap_or_else(|| "unknown".to_string()),
 
-			timestamp:chrono::Utc::now(),
+			timestamp: chrono::Utc::now(),
 		};
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Telemetry: {} {} in {}ms - size: {:?}, success: \
 			 {}",
 			operation,
-
 			if success { "succeeded" } else { "failed" },
-
 			duration_ms,
-
 			download_size.map(|s| self.FormatSize(s as f64)),
-
 			success
 		);
 
@@ -76,9 +69,7 @@
 				Ok(telemetry_json) => {
 					dev_log!(
 						"update",
-
 						"[UpdateManager] Telemetry data: {}",
-
 						telemetry_json
 					); // In development, we log telemetry data
 
@@ -89,7 +80,6 @@
 				Err(_) => {
 					dev_log!(
 						"update",
-
 						"error: [UpdateManager] Failed to serialize telemetry"
 					);
 				},
@@ -113,12 +103,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

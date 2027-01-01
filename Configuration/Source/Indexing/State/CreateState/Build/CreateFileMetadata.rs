@@ -1,35 +1,34 @@
 /// Build a `FileMetadataRow` from its fields, stamping `indexed_at` with the
 /// current time.
 pub fn Fn(
-	path:PathBuf,
+	path: PathBuf,
 
-	size:u64,
+	size: u64,
 
-	modified:chrono::DateTime<chrono::Utc>,
+	modified: chrono::DateTime<chrono::Utc>,
 
-	mime_type:String,
+	mime_type: String,
 
-	language:Option<String>,
+	language: Option<String>,
 
-	line_count:Option<u32>,
+	line_count: Option<u32>,
 
-	checksum:String,
+	checksum: String,
 
-	is_symlink:bool,
+	is_symlink: bool,
 
-	permissions:String,
+	permissions: String,
 
-	encoding:Option<String>,
+	encoding: Option<String>,
 
-	symbol_count:u32,
+	symbol_count: u32,
 ) -> FileMetadata {
-
 	FileMetadataBody {
 		checksum,
 
 		encoding,
 
-		indexed_at:chrono::Utc::now(),
+		indexed_at: chrono::Utc::now(),
 
 		is_symlink,
 
@@ -54,4 +53,7 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
-use super::super::Contract::FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata};
+use super::super::Contract::FileMetadata::{
+	ContractFileMetadata as FileMetadataBody,
+	FileMetadataRow as FileMetadata,
+};

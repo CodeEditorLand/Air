@@ -1,7 +1,6 @@
 /// Return whether the line, after stripping one `pub ` or `unsafe ` prefix,
 /// begins with `impl `.
-pub fn Fn(line:&str) -> bool {
-
+pub fn Fn(line: &str) -> bool {
 	// Handle variations: impl, pub impl, unsafe impl
 	let trimmed = line.trim();
 
@@ -16,6 +15,9 @@ pub fn Fn(line:&str) -> bool {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

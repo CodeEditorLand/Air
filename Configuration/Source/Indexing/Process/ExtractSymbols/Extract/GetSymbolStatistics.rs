@@ -1,10 +1,9 @@
 /// Statistics over one extracted symbol list.
-pub fn Fn(symbols:&[SymbolInfo]) -> SymbolStatistics {
-
+pub fn Fn(symbols: &[SymbolInfo]) -> SymbolStatistics {
 	let mut stats = SymbolStatisticsBody {
-		by_kind:BBTreeMap::new(),
+		by_kind: BBTreeMap::new(),
 
-		total:symbols.len(),
+		total: symbols.len(),
 	};
 
 	for symbol in symbols {
@@ -18,8 +17,8 @@ use bbtree::unsync::BBTreeMap;
 
 use crate::Indexing::{
 	Process::ExtractSymbols::Symbol::SymbolStatistics::{
-		SymbolSymbolStatistics as SymbolStatisticsBody,
 		SymbolStatisticsRow as SymbolStatistics,
+		SymbolSymbolStatistics as SymbolStatisticsBody,
 	},
 	State::CreateState::Contract::SymbolInfo::{
 		ContractSymbolInfo as SymbolInfoBody,

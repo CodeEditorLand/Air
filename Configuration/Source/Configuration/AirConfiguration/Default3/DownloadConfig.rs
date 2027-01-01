@@ -1,12 +1,11 @@
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadConfiguration {
-
 	/// Enable download service.
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default3::DefaultDownloadEnabled::Fn"
 	)]
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// Maximum concurrent downloads
 	/// Validation: Range [1, 50]
@@ -14,7 +13,7 @@ pub struct DownloadConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default3::DefaultDownloadMaxConcurrent::Fn"
 	)]
-	pub MaxConcurrentDownloads:u32,
+	pub MaxConcurrentDownloads: u32,
 
 	/// Download timeout in seconds
 	/// Validation: Range [10, 3600] (10 seconds to 1 hour)
@@ -22,7 +21,7 @@ pub struct DownloadConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default4::DefaultDownloadTimeout::Fn"
 	)]
-	pub DownloadTimeoutSecs:u64,
+	pub DownloadTimeoutSecs: u64,
 
 	/// Maximum retry attempts
 	/// Validation: Range [0, 10]
@@ -30,7 +29,7 @@ pub struct DownloadConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default4::DefaultDownloadMaxRetries::Fn"
 	)]
-	pub MaxRetries:u32,
+	pub MaxRetries: u32,
 
 	/// Download cache directory (default `"~/.Air/cache"`).
 	/// Checked only when `Enabled`: non-empty and passed to `ValidatePath`,
@@ -39,7 +38,7 @@ pub struct DownloadConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default4::DefaultDownloadCacheDir::Fn"
 	)]
-	pub CacheDirectory:String,
+	pub CacheDirectory: String,
 }
 
 use serde::{Deserialize, Serialize};

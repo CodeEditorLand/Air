@@ -1,12 +1,11 @@
 impl ManagerHealthCheckManager {
-
 	/// Log a critical warning when `status` is `Unhealthy`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleCriticalAlerts(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 
-		status:&HealthStatus,
+		status: &HealthStatus,
 	) {
 		if *status != HealthStatus::Unhealthy {
 			return;
@@ -14,7 +13,6 @@ impl ManagerHealthCheckManager {
 
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] CRITICAL: Service {} is UNHEALTHY - \
 			 immediate attention required",
 			ServiceName
@@ -22,7 +20,7 @@ impl ManagerHealthCheckManager {
 
 		// Fire every registered recovery action for this service that still
 		// has retries left.
-		let mut Triggered:Vec<String> = Vec::new();
+		let mut Triggered: Vec<String> = Vec::new();
 
 		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
 			if Action.Body.ServiceName == ServiceName
@@ -46,11 +44,8 @@ impl ManagerHealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
-
 				"[HealthCheck] Firing recovery action '{}' for {}",
-
 				Name,
-
 				ServiceName
 			);
 

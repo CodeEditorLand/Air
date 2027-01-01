@@ -11,17 +11,18 @@
 //!   `Indexing.MaxParallelIndexing`, records symbols, removes deleted files,
 //!   updates metadata, saves the index and returns the run counters.
 //! - `SearchFiles(&self, <Query>, <Path>, <Language>) ->
-//!   Result<PaginatedSearchResultsRow>`: delegates to `QueryIndexSearch` under a
-//!   read lock.
-//! - `SearchSymbols(&self, <Query>, <MaxResults>) -> Result<Vec<SymbolInfoRow>>`:
-//!   returns at most `MaxResults` symbols whose name contains the query
-//!   case-insensitively (`CollectSymbols` enforces the bound on every push).
+//!   Result<PaginatedSearchResultsRow>`: delegates to `QueryIndexSearch` under
+//!   a read lock.
+//! - `SearchSymbols(&self, <Query>, <MaxResults>) ->
+//!   Result<Vec<SymbolInfoRow>>`: returns at most `MaxResults` symbols whose
+//!   name contains the query case-insensitively (`CollectSymbols` enforces the
+//!   bound on every push).
 //! - `GetFileSymbols(&self, <FilePath>) -> Result<Vec<SymbolInfoRow>>`: returns
 //!   the recorded symbols for a file, or an empty list when it is absent.
-//! - `GetFileInfo(&self, <Path>) -> Result<Option<FileMetadataRow>>`: returns the
-//!   indexed metadata for a path, or `None` when it is not indexed.
-//! - `GetIndexStatistics(&self) -> Result<IndexResultStatisticsRow>`: counts files, size,
-//!   symbols and languages from the current index.
+//! - `GetFileInfo(&self, <Path>) -> Result<Option<FileMetadataRow>>`: returns
+//!   the indexed metadata for a path, or `None` when it is not indexed.
+//! - `GetIndexStatistics(&self) -> Result<IndexResultStatisticsRow>`: counts
+//!   files, size, symbols and languages from the current index.
 //! - `RecoverFromCorruption(&self) -> Result<()>`: backs up the index file,
 //!   replaces the in-memory index with an empty one and clears the corruption
 //!   flag.
@@ -46,10 +47,13 @@ pub mod MaxParallelIndexing;
 #[path = "FileIndexer/FileIndexer.rs"]
 pub mod FileIndexer;
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -71,10 +75,22 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+					FileIndex::{
+						ContractFileIndex as FileIndexBody,
+						FileIndexRow as FileIndex,
+					},
+					FileMetadata::{
+						ContractFileMetadata as FileMetadataBody,
+						FileMetadataRow as FileMetadata,
+					},
+					SymbolInfo::{
+						ContractSymbolInfo as SymbolInfoBody,
+						SymbolInfoRow as SymbolInfo,
+					},
+					SymbolLocation::{
+						ContractSymbolLocation as SymbolLocationBody,
+						SymbolLocationRow as SymbolLocation,
+					},
 				},
 			},
 			UpdateState::{
@@ -84,9 +100,15 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,

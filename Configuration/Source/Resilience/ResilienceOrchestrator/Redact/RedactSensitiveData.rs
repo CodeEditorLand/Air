@@ -1,5 +1,4 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Redact labelled credentials and bearer tokens in an error message.
 	///
 	/// Covers URL userinfo (`scheme://user:pass@host`),
@@ -7,7 +6,7 @@ impl ResilienceResilienceOrchestrator {
 	/// `api_key`/`private_key`/`secret_key`, `secret`, `Authorization: Bearer`,
 	/// bare `Bearer` tokens, `credit_card` and `ssn`, including quoted and
 	/// whitespace-separated `key: value` / `key=value` forms.
-	pub fn RedactSensitiveData(&self, message:&str) -> String {
+	pub fn RedactSensitiveData(&self, message: &str) -> String {
 		let mut redacted = message.to_string();
 
 		for (pattern, replacement) in Patterns.iter() {
@@ -20,7 +19,7 @@ impl ResilienceResilienceOrchestrator {
 
 /// Redaction patterns compiled once on first use; every pattern is static and
 /// known to compile.
-static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(
+static Patterns: LazyLock<Vec<(Arc<Regex>, &'static str)>> = LazyLock::new(
 	|| {
 		[
 		(

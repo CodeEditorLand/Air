@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ContractUpdateTelemetry`: `Serialize`/`Deserialize` record of one update operation with
-//!   event id, current/target versions, channel, platform, operation, success,
-//!   duration in milliseconds, optional download size, optional error message
-//!   and timestamp.
+//! - `ContractUpdateTelemetry`: `Serialize`/`Deserialize` record of one update
+//!   operation with event id, current/target versions, channel, platform,
+//!   operation, success, duration in milliseconds, optional download size,
+//!   optional error message and timestamp.
 //! - `MUST` round-trip through `serde` using the field names as keys; every
 //!   field is public and no field carries a `serde(rename)`.
 //!
@@ -17,39 +17,38 @@
 /// Serializable record of one update operation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractUpdateTelemetry {
-
 	/// Identifier for this telemetry event.
-	pub event_id:String,
+	pub event_id: String,
 
 	/// Current version
-	pub current_version:String,
+	pub current_version: String,
 
 	/// Target version
-	pub target_version:String,
+	pub target_version: String,
 
 	/// Update channel
-	pub channel:String,
+	pub channel: String,
 
 	/// Platform identifier
-	pub platform:String,
+	pub platform: String,
 
 	/// Operation name (for example check, download, install, rollback).
-	pub operation:String,
+	pub operation: String,
 
 	/// Success or failure
-	pub success:bool,
+	pub success: bool,
 
 	/// Duration in milliseconds
-	pub duration_ms:u64,
+	pub duration_ms: u64,
 
 	/// Download size in bytes
-	pub download_size:Option<u64>,
+	pub download_size: Option<u64>,
 
 	/// Error message (if failed)
-	pub error_message:Option<String>,
+	pub error_message: Option<String>,
 
 	/// Timestamp of the event
-	pub timestamp:chrono::DateTime<chrono::Utc>,
+	pub timestamp: chrono::DateTime<chrono::Utc>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -1,11 +1,12 @@
 impl ResilienceTimeout {
-
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
 	///
 	/// # Errors
 	///
 	/// Returns the same errors as `ValidateTimeout`.
-	pub fn ValidateTimeoutResult(timeout:Duration) -> Result<Duration, String> {
+	pub fn ValidateTimeoutResult(
+		timeout: Duration,
+	) -> Result<Duration, String> {
 		if timeout.is_zero() {
 			return Err("Timeout must be greater than 0".to_string());
 		}

@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Return the versions currently listed in the rollback history.
 	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {
 		self.rollback_history
@@ -19,12 +18,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

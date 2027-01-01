@@ -1,24 +1,21 @@
 impl DownloaderRateLimit {
-
 	/// Create a bucket with `bytes_per_sec` sustained throughput and
 	/// a burst buffer of `capacity_factor` seconds' worth of tokens.
-	pub fn new(bytes_per_sec:u64, capacity_factor:f64) -> Self {
+	pub fn new(bytes_per_sec: u64, capacity_factor: f64) -> Self {
 		Self::With_Clock(
 			bytes_per_sec,
-
 			capacity_factor,
-
 			Arc::new(Hosted::Time::System_Clock::New()),
 		)
 	}
 
 	/// Create a bucket over an injected monotonic clock.
 	pub fn With_Clock(
-		bytes_per_sec:u64,
+		bytes_per_sec: u64,
 
-		capacity_factor:f64,
+		capacity_factor: f64,
 
-		Clock:Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let refill_rate = bytes_per_sec as f64;
 
@@ -26,7 +23,13 @@ impl DownloaderRateLimit {
 
 		let Now = Clock.Uptime();
 
-		Self { capacity, Clock, last_refill:Now, refill_rate, tokens:capacity }
+		Self {
+			capacity,
+			Clock,
+			last_refill: Now,
+			refill_rate,
+			tokens: capacity,
+		}
 	}
 }
 

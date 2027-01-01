@@ -1,22 +1,18 @@
 impl AuthenticationAuthenticationService {
-
 	/// Generate a session token
 	pub(in crate::Authentication::AuthenticationService::New) async fn GenerateSessionToken(
 		&self,
 
-		Username:&str,
+		Username: &str,
 
-		Provider:&str,
+		Provider: &str,
 	) -> Result<String> {
 		let CryptoKeys = self.CryptoKeys.lock().await;
 
 		let Payload = format!(
 			"{}:{}:{}",
-
 			Username,
-
 			Provider,
-
 			Utility::CurrentTimestamp()
 		);
 
@@ -26,9 +22,7 @@ impl AuthenticationAuthenticationService {
 		// Encode token
 		let Token = URL_SAFE.encode(format!(
 			"{}:{}",
-
 			Payload,
-
 			URL_SAFE.encode(Signature.as_ref())
 		));
 
@@ -39,11 +33,8 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

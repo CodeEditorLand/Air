@@ -1,8 +1,7 @@
 impl MetricsMetricsCollector {
-
 	/// Increment `downloads_total`, add `Bytes` to `downloads_bytes_total`,
 	/// and increment `downloads_completed` or `downloads_failed`.
-	pub fn RecordDownload(&self, Success:bool, Bytes:u64) {
+	pub fn RecordDownload(&self, Success: bool, Bytes: u64) {
 		let _ = self.downloads_total.fetch_add(1, Ordering::Relaxed);
 
 		let _ = self.downloads_bytes_total.fetch_add(Bytes, Ordering::Relaxed);

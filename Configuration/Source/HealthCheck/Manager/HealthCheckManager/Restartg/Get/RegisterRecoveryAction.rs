@@ -1,21 +1,19 @@
 impl ManagerHealthCheckManager {
-
 	/// Store `action` in the recovery-action map under `action.Name`. The
 	/// recovery path does not read this map.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Internal` when the recovery action row validation fails.
+	/// Returns `AirError::Internal` when the recovery action row validation
+	/// fails.
 	pub async fn RegisterRecoveryAction(
 		&self,
 
-		action:RecoveryAction,
+		action: RecoveryAction,
 	) -> Result<()> {
 		action.Validate().map_err(AirError::Internal)?;
 
-		let _ = self
-			.RecoveryActions
-			.insert(action.Body.Name.clone(), action);
+		let _ = self.RecoveryActions.insert(action.Body.Name.clone(), action);
 
 		Ok(())
 	}

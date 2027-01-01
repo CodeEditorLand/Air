@@ -14,21 +14,20 @@
 /// Plugin information for listing.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelPluginInfo {
-
 	/// Plugin id.
-	pub id:String,
+	pub id: String,
 
 	/// Plugin metadata.
-	pub metadata:PluginMetadata,
+	pub metadata: PluginMetadata,
 
 	/// Current lifecycle state.
-	pub state:PluginState,
+	pub state: PluginState,
 
 	/// Seconds since the plugin started; 0 when never started.
-	pub UptimeSecs:u64,
+	pub UptimeSecs: u64,
 
 	/// Last recorded error, if any.
-	pub error:Option<String>,
+	pub error: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

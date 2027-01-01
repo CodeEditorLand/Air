@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Clear the shutdown-requested flag.
 	///
 	/// # Errors

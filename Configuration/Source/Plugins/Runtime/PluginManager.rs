@@ -103,34 +103,30 @@ pub mod Get;
 /// Main plugin manager: registry, lifecycle transitions, validation and
 /// message routing.
 pub struct RuntimePluginManager {
-
 	/// Registered plugins keyed by plugin id.
-	plugins:Arc<BBTreeMap<String, PluginRegistry>>,
+	plugins: Arc<BBTreeMap<String, PluginRegistry>>,
 
 	/// Message queue; stored but never read or written.
-	MessageQueue:Arc<RwLock<Vec<PluginMessage>>>,
+	MessageQueue: Arc<RwLock<Vec<PluginMessage>>>,
 
 	/// Host Air version used by `CheckAirVersionCompatibility`.
-	AirVersion:String,
+	AirVersion: String,
 
 	/// Whether `register` keeps the plugin's sandbox configuration.
-	EnableSandbox:bool,
+	EnableSandbox: bool,
 
 	/// Timeout for `OnLoad` and `OnStart`.
-	StartupTimeout:Duration,
+	StartupTimeout: Duration,
 
 	/// Timeout for `OnStop`, `OnUnload` and `Message`.
-	OperationTimeout:Duration,
+	OperationTimeout: Duration,
 }
 
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

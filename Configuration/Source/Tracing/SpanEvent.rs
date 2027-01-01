@@ -16,18 +16,15 @@
 /// Event within a span.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TracingSpanEvent {
-
 	/// Milliseconds since the UNIX epoch when the event was recorded.
-	pub timestamp:u64,
+	pub timestamp: u64,
 
 	/// Event name.
-	pub name:String,
+	pub name: String,
 
 	/// Key-value attributes describing the event.
-	pub attributes:BBTreeMap<String, String>,
+	pub attributes: BBTreeMap<String, String>,
 }
 
-
 use serde::{Deserialize, Serialize};
-
 use bbtree::unsync::BBTreeMap;

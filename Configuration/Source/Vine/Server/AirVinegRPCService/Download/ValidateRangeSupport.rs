@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Sends a HEAD request and returns `true` only when `accept-ranges` is
 	/// `bytes`.
 	///
@@ -10,14 +9,13 @@ impl ServerAirVinegRPCService {
 	pub(in crate::Vine::Server::AirVinegRPCService) async fn ValidateRangeSupport(
 		&self,
 
-		url:&str,
+		url: &str,
 	) -> Result<bool> {
 		let client =
 			crate::HTTP::SecuredClientBuilder::Fn(crate::HTTP::DNSPort::Fn())
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client builder: {}",
-
 						e
 					))
 				})?
@@ -26,16 +24,14 @@ impl ServerAirVinegRPCService {
 				.map_err(|e| {
 					crate::AirError::Network(format!(
 						"Failed to create HTTP client for validation: {}",
-
 						e
 					))
 				})?;
 
-		let response:reqwest::Response =
+		let response: reqwest::Response =
 			client.head(url).send().await.map_err(|e| {
 				crate::AirError::Network(format!(
 					"Failed to send HEAD request: {}",
-
 					e
 				))
 			})?;
@@ -44,7 +40,9 @@ impl ServerAirVinegRPCService {
 		let accepts_ranges = response
 			.headers()
 			.get("accept-ranges")
-			.map(|v:&reqwest::header::HeaderValue| v.to_str().unwrap_or("none"))
+			.map(|v: &reqwest::header::HeaderValue| {
+				v.to_str().unwrap_or("none")
+			})
 			.unwrap_or("none");
 
 		Ok(accepts_ranges == "bytes")
@@ -54,9 +52,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -71,7 +67,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

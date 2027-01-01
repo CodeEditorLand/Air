@@ -1,5 +1,4 @@
 impl MetricsMetricsCollector {
-
 	/// Lock the aggregator and run its validator, mapping its error to
 	/// `AirError::Internal`; a poisoned lock is logged and returns `Ok(())`.
 	///
@@ -16,7 +15,6 @@ impl MetricsMetricsCollector {
 			Err(_) => {
 				dev_log!(
 					"metrics",
-
 					"warn: [Metrics] Failed to acquire aggregation validator \
 					 lock"
 				);

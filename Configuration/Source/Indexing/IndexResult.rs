@@ -4,8 +4,8 @@
 //!
 //! - `IndexingIndexResult { files_indexed, total_size, duration_seconds,
 //!   symbols_extracted, files_with_errors }`: the body of one indexing-run
-//!   result, including the number of files that failed; `IndexResultKind`
-//!   binds this body and `IndexResultRow =
+//!   result, including the number of files that failed; `IndexResultKind` binds
+//!   this body and `IndexResultRow =
 //!   Common::Notice::Container<IndexResultKind>` is the canonical public row.
 //!
 //! ## Limits
@@ -39,34 +39,50 @@ pub mod Statistics {
 	#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 	pub struct IndexResultStatistics {
 		/// Number of files in the index.
-		pub file_count:u32,
+		pub file_count: u32,
 
 		/// Total size of indexed files in bytes.
-		pub total_size:u64,
+		pub total_size: u64,
 
 		/// Total number of recorded symbols.
-		pub total_symbols:u32,
+		pub total_symbols: u32,
 
 		/// Number of indexed files per language name.
-		pub language_counts:BBTreeMap<String, u32>,
+		pub language_counts: BBTreeMap<String, u32>,
 
 		/// Time the index was last updated.
-		pub last_updated:chrono::DateTime<chrono::Utc>,
+		pub last_updated: chrono::DateTime<chrono::Utc>,
 
 		/// Version string of the index format.
-		pub index_version:String,
+		pub index_version: String,
 	}
 
 	/// Validates one index statistics row body.
-	fn Validate_IndexResultStatistics(_Body:&IndexResultStatistics) -> Result<(), String> {
+	fn Validate_IndexResultStatistics(
+		_Body: &IndexResultStatistics,
+	) -> Result<(), String> {
 		Ok(())
 	}
 
 	// Kind subject for one index statistics row.
-	Common::Define_Notice_Kind!(IndexResultStatisticsKind, "AirIndexingIndexResultStatistics", IndexResultStatistics, Columns = ["file_count", "total_size", "total_symbols", "language_counts", "last_updated", "index_version"], Validate = Validate_IndexResultStatistics);
+	Common::Define_Notice_Kind!(
+		IndexResultStatisticsKind,
+		"AirIndexingIndexResultStatistics",
+		IndexResultStatistics,
+		Columns = [
+			"file_count",
+			"total_size",
+			"total_symbols",
+			"language_counts",
+			"last_updated",
+			"index_version"
+		],
+		Validate = Validate_IndexResultStatistics
+	);
 
 	/// Canonical Container row for one index statistics snapshot.
-	pub type IndexResultStatisticsRow = Common::Notice::Container<IndexResultStatisticsKind>;
+	pub type IndexResultStatisticsRow =
+		Common::Notice::Container<IndexResultStatisticsKind>;
 
 	impl IndexResultStatistics {
 		/// Stable NoticeID for one index statistics row.
@@ -84,37 +100,46 @@ pub mod Statistics {
 /// Counters from one `IndexDirectory` run.
 #[derive(Debug, Clone)]
 pub struct IndexingIndexResult {
-
 	/// Number of files successfully indexed.
-	pub files_indexed:u32,
+	pub files_indexed: u32,
 
 	/// Total size of indexed files in bytes.
-	pub total_size:u64,
+	pub total_size: u64,
 
 	/// Time taken in seconds.
-	pub duration_seconds:f64,
+	pub duration_seconds: f64,
 
 	/// Number of symbols extracted.
-	pub symbols_extracted:u32,
+	pub symbols_extracted: u32,
 
 	/// Number of files that failed to index.
-	pub files_with_errors:u32,
+	pub files_with_errors: u32,
 }
 
 /// Validates one indexing run result row body.
-fn Validate_IndexResult(_Body:&IndexingIndexResult) -> Result<(), String> {
-
+fn Validate_IndexResult(_Body: &IndexingIndexResult) -> Result<(), String> {
 	Ok(())
 }
 
 // Kind subject for one indexing run result row.
-Common::Define_Notice_Kind!(IndexResultKind, "AirIndexingIndexResult", IndexingIndexResult, Columns = ["files_indexed", "total_size", "duration_seconds", "symbols_extracted", "files_with_errors"], Validate = Validate_IndexResult);
+Common::Define_Notice_Kind!(
+	IndexResultKind,
+	"AirIndexingIndexResult",
+	IndexingIndexResult,
+	Columns = [
+		"files_indexed",
+		"total_size",
+		"duration_seconds",
+		"symbols_extracted",
+		"files_with_errors"
+	],
+	Validate = Validate_IndexResult
+);
 
 /// Canonical Container row for one indexing run result.
 pub type IndexResultRow = Common::Notice::Container<IndexResultKind>;
 
 impl IndexingIndexResult {
-
 	/// Stable NoticeID for one indexing run result row.
 	pub fn Notice_ID(&self) -> String {
 		String::from("AirIndexingIndexResult:Directory")

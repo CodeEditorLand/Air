@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Append a `QueuedDownload` with a fresh id, sort the queue by
 	/// descending priority then ascending `AddedAt`, increment
 	/// `QueuedDownloads` and return the id.
@@ -11,13 +10,13 @@ impl DownloaderDownloadManager {
 	pub async fn QueueDownload(
 		&self,
 
-		url:String,
+		url: String,
 
-		destination:String,
+		destination: String,
 
-		checksum:String,
+		checksum: String,
 
-		priority:DownloadPriority,
+		priority: DownloadPriority,
 	) -> Result<String> {
 		if !self.AppState.GetConfiguration().await.Downloader.Enabled {
 			return Err(AirError::Configuration(
@@ -32,17 +31,19 @@ impl DownloaderDownloadManager {
 				.await?
 				.join(url.split('/').last().unwrap_or("download.bin"))
 		} else {
-			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&destination)?
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
+				&destination,
+			)?
 		};
 
 		let queued_download = QueuedDownload {
-			AddedAt:chrono::Utc::now(),
+			AddedAt: chrono::Utc::now(),
 
-			DownloadID:DownloadID.clone(),
+			DownloadID: DownloadID.clone(),
 
-			MaxFileSize:None,
+			MaxFileSize: None,
 
-			ValidateDiskSpace:true,
+			ValidateDiskSpace: true,
 
 			checksum,
 
@@ -76,11 +77,8 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Download queued [ID: {}] with priority {:?}",
-
 			DownloadID,
-
 			priority
 		);
 
@@ -88,13 +86,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

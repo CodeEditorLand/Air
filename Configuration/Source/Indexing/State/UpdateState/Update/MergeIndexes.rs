@@ -5,8 +5,7 @@
 /// # Errors
 ///
 /// Propagates `UpdateIndexMetadata`, which never fails.
-pub fn Fn(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
-
+pub fn Fn(Target: &mut FileIndex, source: FileIndex) -> Result<u32> {
 	let mut merged_files = 0;
 
 	// Merge files
@@ -21,7 +20,8 @@ pub fn Fn(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 	// Merge content index
 	for (token, mut files) in source.Body.content_index {
 		Target
-			.Body.content_index
+			.Body
+			.content_index
 			.entry(token)
 			.or_insert_with(Vec::new)
 			.append(&mut files);
@@ -30,7 +30,8 @@ pub fn Fn(Target:&mut FileIndex, source:FileIndex) -> Result<u32> {
 	// Merge symbol index
 	for (symbol, mut locations) in source.Body.symbol_index {
 		Target
-			.Body.symbol_index
+			.Body
+			.symbol_index
 			.entry(symbol)
 			.or_insert_with(Vec::new)
 			.append(&mut locations);
@@ -55,10 +56,22 @@ use crate::{
 	AirError,
 	Indexing::State::{
 		CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-			SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
+			SymbolLocation::{
+				ContractSymbolLocation as SymbolLocationBody,
+				SymbolLocationRow as SymbolLocation,
+			},
 		},
 		UpdateState::Add::UpdateIndexMetadata::Fn as UpdateIndexMetadata,
 	},

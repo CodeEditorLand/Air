@@ -4,8 +4,7 @@
 /// # Errors
 ///
 /// Returns `AirError::FileSystem` when the file cannot be opened or read.
-pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
-
+pub(super) async fn Fn(path: &std::path::Path) -> Result<String> {
 	let mut file = tokio::fs::File::open(path).await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to open file for checksum: {}", e))
 	})?;
@@ -18,7 +17,6 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 		let bytes_read = file.read(&mut buffer).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read file for checksum: {}",
-
 				e
 			))
 		})?;
@@ -38,9 +36,7 @@ pub(super) async fn Fn(path:&std::path::Path) -> Result<String> {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -56,7 +52,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

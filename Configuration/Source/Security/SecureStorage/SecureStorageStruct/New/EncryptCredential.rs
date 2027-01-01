@@ -1,15 +1,14 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Encode `data` as base64 after XOR with the repeating subkey, nonce and
 	/// salt bytes.
 	pub fn EncryptCredential(
 		&self,
 
-		data:&str,
+		data: &str,
 
-		nonce:&[u8; 12],
+		nonce: &[u8; 12],
 
-		salt:&[u8; 16],
+		salt: &[u8; 16],
 	) -> Result<String> {
 		// Derive a subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
@@ -31,17 +30,14 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

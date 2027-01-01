@@ -1,13 +1,12 @@
 impl ApplicationStateApplicationState {
-
 	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
 	/// values are refused with `AirError::Configuration`.
 	pub fn ApplyConfigurationUpdates(
-		Config:&mut AirConfig,
+		Config: &mut AirConfig,
 
-		Section:&str,
+		Section: &str,
 
-		Updates:&BBTreeMap<String, String>,
+		Updates: &BBTreeMap<String, String>,
 	) -> Result<()> {
 		for (Key, Value) in Updates {
 			match Section {
@@ -134,7 +133,7 @@ impl ApplicationStateApplicationState {
 						},
 
 						"file_types" => {
-							let FileTypes:Vec<String> = Value
+							let FileTypes: Vec<String> = Value
 								.split(',')
 								.map(|Each| Each.trim().to_string())
 								.filter(|Each| !Each.is_empty())
@@ -231,7 +230,6 @@ impl ApplicationStateApplicationState {
 				_ => {
 					return Err(AirError::Configuration(format!(
 						"Unknown configuration section: {}",
-
 						Section
 					)));
 				},
@@ -245,9 +243,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,7 +1,6 @@
 impl ErrorAirCompat {
-
 	/// Builds [`VineError::RPCError`] tagged with an `authz:` prefix.
-	pub fn Authorization(Message:impl Into<String>) -> VineError {
+	pub fn Authorization(Message: impl Into<String>) -> VineError {
 		VineError::RPCError(format!("authz: {}", Message.into()))
 	}
 }

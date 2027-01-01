@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Create a new update manager with the directories, rollback history and
 	/// status initialised.
 	///
@@ -22,7 +21,6 @@
 		// Create cache directory if it doesn't exist
 		A!(Configuration(
 			tokio::fs::create_dir_all(&cache_directory).await,
-
 			"Failed to create cache directory"
 		))?;
 
@@ -31,7 +29,6 @@
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&staging_directory).await,
-
 			"Failed to create staging directory"
 		))?;
 
@@ -40,7 +37,6 @@
 
 		A!(Configuration(
 			tokio::fs::create_dir_all(&backup_directory).await,
-
 			"Failed to create backup directory"
 		))?;
 
@@ -65,52 +61,51 @@
 					.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to read rollback history: {}",
-
 							e
 						))
 					})?,
 			)
 			.unwrap_or_else(|_| {
-				RollbackHistory { max_versions:5, versions:Vec::new() }
+				RollbackHistory { max_versions: 5, versions: Vec::new() }
 			})
 		} else {
-			RollbackHistory { max_versions:5, versions:Vec::new() }
+			RollbackHistory { max_versions: 5, versions: Vec::new() }
 		};
 
 		let manager = Self {
 			AppState,
 
-			background_task:Arc::new(Mutex::new(None)),
+			background_task: Arc::new(Mutex::new(None)),
 
 			backup_directory,
 
 			cache_directory,
 
-			download_sessions:Arc::new(BBTreeMap::new()),
+			download_sessions: Arc::new(BBTreeMap::new()),
 
-			platform_config:PlatformConfigClone,
+			platform_config: PlatformConfigClone,
 
-			rollback_history:Arc::new(Mutex::new(rollback_history)),
+			rollback_history: Arc::new(Mutex::new(rollback_history)),
 
 			staging_directory,
 
 			update_channel,
 
-			update_status:Arc::new(RwLock::new(UpdateStatus {
-				available_version:None,
-				current_version:Common::Generated::BuildInfo::Version
+			update_status: Arc::new(RwLock::new(UpdateStatus {
+				available_version: None,
+				current_version: Common::Generated::BuildInfo::Version
 					.to_string(),
-				download_progress:None,
-				download_speed:None,
-				eta_seconds:None,
-				installation_status:InstallationStatus::NotStarted,
-				last_check:None,
-				last_error:None,
-				release_notes:None,
-				requires_restart:true,
-				update_available:false,
+				download_progress: None,
+				download_speed: None,
+				eta_seconds: None,
+				installation_status: InstallationStatus::NotStarted,
+				last_check: None,
+				last_error: None,
+				release_notes: None,
+				requires_restart: true,
+				update_available: false,
 				update_channel,
-				update_size:None,
+				update_size: None,
 			})),
 		};
 
@@ -127,11 +122,8 @@
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Update service initialized for platform: {}/{}",
-
 			PlatformConfiguration.platform,
-
 			PlatformConfiguration.arch
 		);
 
@@ -146,14 +138,11 @@ use std::{
 };
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

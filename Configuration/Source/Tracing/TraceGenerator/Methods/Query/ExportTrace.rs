@@ -1,12 +1,11 @@
 impl TracingTraceGenerator {
-
 	/// Export a trace as pretty-printed JSON with `metadata` and `spans`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Internal` when the trace is missing and
 	/// `AirError::Serialization` when JSON serialization fails.
-	pub async fn ExportTrace(&self, trace_id:&str) -> Result<String> {
+	pub async fn ExportTrace(&self, trace_id: &str) -> Result<String> {
 		let spans = self.GetTraceSpans(trace_id).await?;
 
 		serde_json::to_string_pretty(&serde_json::json!({

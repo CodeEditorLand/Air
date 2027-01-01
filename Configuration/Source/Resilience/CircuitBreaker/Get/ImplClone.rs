@@ -1,25 +1,24 @@
 impl Clone for ResilienceCircuitBreaker {
-
 	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {
 		Self {
-			Config:self.Config.clone(),
+			Config: self.Config.clone(),
 
-			Clock:self.Clock.clone(),
+			Clock: self.Clock.clone(),
 
-			EventTx:self.EventTx.clone(),
+			EventTx: self.EventTx.clone(),
 
-			FailureCount:self.FailureCount.clone(),
+			FailureCount: self.FailureCount.clone(),
 
-			LastFailureTime:self.LastFailureTime.clone(),
+			LastFailureTime: self.LastFailureTime.clone(),
 
-			Name:self.Name.clone(),
+			Name: self.Name.clone(),
 
-			State:self.State.clone(),
+			State: self.State.clone(),
 
-			StateTransitionCounter:self.StateTransitionCounter.clone(),
+			StateTransitionCounter: self.StateTransitionCounter.clone(),
 
-			SuccessCount:self.SuccessCount.clone(),
+			SuccessCount: self.SuccessCount.clone(),
 		}
 	}
 }

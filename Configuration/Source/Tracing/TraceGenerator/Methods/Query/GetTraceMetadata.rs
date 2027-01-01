@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Derive trace metadata from the spans recorded for `<trace_id>`.
 	///
 	/// # Errors
@@ -9,14 +8,13 @@ impl TracingTraceGenerator {
 	pub async fn GetTraceMetadata(
 		&self,
 
-		trace_id:&str,
+		trace_id: &str,
 	) -> Result<TraceMetadata> {
 		let trace_spans = self.GetTraceSpans(trace_id).await?;
 
 		if trace_spans.is_empty() {
 			return Err(AirError::Internal(format!(
 				"Trace not found: {}",
-
 				trace_id
 			)));
 		}
@@ -44,14 +42,14 @@ impl TracingTraceGenerator {
 			};
 
 		Ok(TraceMetadata {
-			end_time:trace_spans.iter().filter_map(|s| s.end_time).max(),
-			root_operation:root_span.operation_name.clone(),
-			root_span_id:root_span.span_id.clone(),
-			start_time:root_span.start_time,
+			end_time: trace_spans.iter().filter_map(|s| s.end_time).max(),
+			root_operation: root_span.operation_name.clone(),
+			root_span_id: root_span.span_id.clone(),
+			start_time: root_span.start_time,
 			status,
 			total_duration_ms,
-			total_spans:trace_spans.len(),
-			trace_id:trace_id.to_string(),
+			total_spans: trace_spans.len(),
+			trace_id: trace_id.to_string(),
 		})
 	}
 }

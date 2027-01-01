@@ -1,12 +1,11 @@
 impl Default for SensitiveDataConfiguration {
-
 	fn default() -> Self {
 		Self {
-			CustomPatterns:Vec::new(),
+			CustomPatterns: Vec::new(),
 
-			Enabled:true,
+			Enabled: true,
 
-			IncludeStandardPatterns:true,
+			IncludeStandardPatterns: true,
 		}
 	}
 }

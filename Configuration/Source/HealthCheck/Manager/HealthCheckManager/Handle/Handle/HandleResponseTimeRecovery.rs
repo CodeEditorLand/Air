@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Log a response-time warning, with different text for `grpc`,
 	/// `connections` and other services, then fire every registered
 	/// `RecoveryAction` whose trigger is `ResponseTimeExceeds(limit)` with
@@ -7,17 +6,14 @@ impl ManagerHealthCheckManager {
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleResponseTimeRecovery(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 
-		ResponseTime:u64,
+		ResponseTime: u64,
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Handling response time recovery for {}: {}ms",
-
 			ServiceName,
-
 			ResponseTime
 		);
 
@@ -25,7 +21,6 @@ impl ManagerHealthCheckManager {
 			"grpc" => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 gRPC server for {}",
 					ServiceName
@@ -35,7 +30,6 @@ impl ManagerHealthCheckManager {
 			"connections" => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Response time recovery: Optimizing \
 					 connections for {}",
 					ServiceName
@@ -45,7 +39,6 @@ impl ManagerHealthCheckManager {
 			_ => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Response time recovery: Generic \
 					 optimization for {}",
 					ServiceName
@@ -53,7 +46,7 @@ impl ManagerHealthCheckManager {
 			},
 		}
 
-		let mut Triggered:Vec<String> = Vec::new();
+		let mut Triggered: Vec<String> = Vec::new();
 
 		let _ = self.RecoveryActions.scan::<String, ()>(.., |Name, Action| {
 			if Action.Body.ServiceName == ServiceName
@@ -83,11 +76,8 @@ impl ManagerHealthCheckManager {
 
 			dev_log!(
 				"lifecycle",
-
 				"[HealthCheck] Firing response-time recovery action '{}' for {}",
-
 				Name,
-
 				ServiceName
 			);
 

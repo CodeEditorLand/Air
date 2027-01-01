@@ -1,18 +1,21 @@
 impl DownloaderDownloadManager {
-
 	/// Clone the aggregate statistics.
 	pub async fn GetStatistics(&self) -> DownloadStatistics {
 		self.statistics.read().await.clone()
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

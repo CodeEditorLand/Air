@@ -1,7 +1,6 @@
 impl RuntimePluginManager {
-
 	/// Enable or disable sandbox mode
-	pub fn SetSandboxEnabled(&mut self, enabled:bool) {
+	pub fn SetSandboxEnabled(&mut self, enabled: bool) {
 		self.EnableSandbox = enabled;
 	}
 }
@@ -9,9 +8,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

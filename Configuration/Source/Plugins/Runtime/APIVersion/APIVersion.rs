@@ -7,18 +7,17 @@ pub mod IsCompatible;
 /// Semver-style API version.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct APIVersionAPIVersion {
-
 	/// Major version.
-	pub major:u32,
+	pub major: u32,
 
 	/// Minor version.
-	pub minor:u32,
+	pub minor: u32,
 
 	/// Patch version.
-	pub patch:u32,
+	pub patch: u32,
 
 	/// Optional pre-release tag; ignored by `IsCompatible`.
-	pub PreRelease:Option<String>,
+	pub PreRelease: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

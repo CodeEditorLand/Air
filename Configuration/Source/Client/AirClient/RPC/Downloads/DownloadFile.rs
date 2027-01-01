@@ -4,8 +4,8 @@
 //!
 //! - `DownloadFile(<RequestID>, <URL>, <DestinationPath>, <Checksum>,
 //!   <Headers>) -> Result<FileInfo::DTOFileInfo, AirError>`: calls
-//!   `DownloaderService.DownloadFile`; returns `FileInfo::DTOFileInfo` on `success`
-//!   and `AirError::Network(<Error>)` otherwise.
+//!   `DownloaderService.DownloadFile`; returns `FileInfo::DTOFileInfo` on
+//!   `success` and `AirError::Network(<Error>)` otherwise.
 //! - Refuses an uninitialised client and tonic RPC failures with
 //!   `AirError::Network` (mechanism: `Result`, `ok_or_else`, `match`).
 //!
@@ -15,7 +15,6 @@
 //!   the RPC completes, and `DownloadStream` is the incremental alternative.
 
 impl AirClient {
-
 	/// Downloads a file.
 	///
 	/// # Arguments
@@ -33,15 +32,15 @@ impl AirClient {
 	pub async fn DownloadFile(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		url:String,
+		url: String,
 
-		destination_path:String,
+		destination_path: String,
 
-		checksum:String,
+		checksum: String,
 
-		headers:BBTreeMap<String, String>,
+		headers: BBTreeMap<String, String>,
 	) -> Result<FileInfo::DTOFileInfo, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading file from: {}", url);
 
@@ -57,7 +56,7 @@ impl AirClient {
 
 				destination_path,
 
-				headers:headers.into_iter().collect(),
+				headers: headers.into_iter().collect(),
 
 				request_id,
 
@@ -71,23 +70,19 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
-
 						"[AirClient] File downloaded successfully to: {}",
-
 						Response.file_path
 					);
 
 					Ok(FileInfo::DTOFileInfo {
-						checksum:Response.checksum,
-						file_path:Response.file_path,
-						file_size:Response.file_size,
+						checksum: Response.checksum,
+						file_path: Response.file_path,
+						file_size: Response.file_size,
 					})
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] File download failed: {}",
-
 						Response.error
 					);
 
@@ -98,15 +93,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download file RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download file RPC error: {}",
-
 					Status
 				)))
 			},
@@ -114,14 +106,12 @@ impl AirClient {
 	}
 }
 
-
 use tonic::Request;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::FileInfo, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::FileInfo},
 	Vine::Generated::air::DownloadRequest,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

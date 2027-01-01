@@ -1,22 +1,21 @@
 impl ServerAirVinegRPCService {
-
 	/// Creates a new instance of the Air gRPC service with an empty connection
 	/// map.
 	pub fn new(
 		AppState:Arc<crate::ApplicationState::ApplicationState::ApplicationStateApplicationState>,
 
-		AuthService:Arc<AuthenticationService>,
+		AuthService: Arc<AuthenticationService>,
 
-		UpdateManager:Arc<UpdateManager>,
+		UpdateManager: Arc<UpdateManager>,
 
-		DownloadManager:Arc<DownloadManager>,
+		DownloadManager: Arc<DownloadManager>,
 
-		FileIndexer:Arc<FileIndexer>,
+		FileIndexer: Arc<FileIndexer>,
 	) -> Self {
 		dev_log!("grpc", "[AirVinegRPCService] New instance created");
 
 		Self {
-			ActiveConnections:Arc::new(BBTreeMap::new()),
+			ActiveConnections: Arc::new(BBTreeMap::new()),
 
 			AppState,
 
@@ -34,11 +33,8 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -53,7 +49,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

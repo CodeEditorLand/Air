@@ -20,15 +20,14 @@ pub mod ImplDefault;
 /// Circuit breaker configuration.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct CircuitBreakerConfiguration {
-
 	/// Failure threshold before tripping; default 5.
-	pub FailureThreshold:u32,
+	pub FailureThreshold: u32,
 
 	/// Success threshold before closing; default 2.
-	pub SuccessThreshold:u32,
+	pub SuccessThreshold: u32,
 
 	/// Timeout in seconds before attempting recovery; default 60.
-	pub TimeoutSecs:u64,
+	pub TimeoutSecs: u64,
 }
 
 use serde::{Deserialize, Serialize};

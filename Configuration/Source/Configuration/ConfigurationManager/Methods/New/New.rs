@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Create a manager for `ConfigPath` (or the default location when
 	/// `None`), with backups enabled and prefix `AIR_`.
 	///
@@ -8,7 +7,7 @@ impl ConfigurationConfigurationManager {
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub fn New(ConfigPath:Option<String>) -> Result<Self> {
+	pub fn New(ConfigPath: Option<String>) -> Result<Self> {
 		let path = ConfigPath.map(PathBuf::from);
 
 		let BackupDir = path
@@ -18,14 +17,17 @@ impl ConfigurationConfigurationManager {
 
 		Ok(Self {
 			BackupDir,
-			ConfigPath:path,
-			EnableBackup:true,
-			EnvironmentPrefix:"AIR_".to_string(),
+			ConfigPath: path,
+			EnableBackup: true,
+			EnvironmentPrefix: "AIR_".to_string(),
 		})
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -33,6 +35,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -42,9 +45,11 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
-		ConfigurationManager::{New::Fn as New, ConfigurationConfigurationManager},
+		ConfigurationManager::{
+			ConfigurationConfigurationManager,
+			New::Fn as New,
+		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,
 			Validate::Fn as ValidateAgainstSchema,
@@ -54,4 +59,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

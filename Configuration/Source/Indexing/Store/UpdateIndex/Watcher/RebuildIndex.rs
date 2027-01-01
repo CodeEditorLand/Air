@@ -6,15 +6,14 @@
 /// Propagates scan and index-mutation errors, which the current helpers do
 /// not produce; per-file indexing failures are logged only.
 pub async fn Fn(
-	index:&mut FileIndex,
+	index: &mut FileIndex,
 
-	directories:Vec<String>,
+	directories: Vec<String>,
 
-	patterns:Vec<String>,
+	patterns: Vec<String>,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 ) -> Result<UpdateBatchResult> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -58,10 +57,13 @@ pub async fn Fn(
 
 		let config_clone = config.clone();
 
-		tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			let _permit = permit;
+		tasks.push(
+			Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					let _permit = permit;
 
-			crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
+					crate::Indexing::Scan::ScanFile::Read::IndexFileInternal::Fn(
 				&file_path,
 
 				&config_clone,
@@ -69,7 +71,10 @@ pub async fn Fn(
 				&[],
 			)
 			.await
-		}).expect("Hosted::Execution spawn requires a Tokio runtime"));
+				},
+			)
+			.expect("Hosted::Execution spawn requires a Tokio runtime"),
+		);
 	}
 
 	let mut updated_count = 0u32;
@@ -83,11 +88,8 @@ pub async fn Fn(
 
 				crate::Indexing::State::UpdateState::Add::AddFileToIndex::Fn(
 					index,
-
 					metadata.Body.path.clone(),
-
 					metadata,
-
 					symbols,
 				)?;
 
@@ -99,9 +101,7 @@ pub async fn Fn(
 			Ok(Err(e)) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [UpdateIndex] Rebuild task failed: {}",
-
 					e
 				);
 			},
@@ -109,9 +109,7 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [UpdateIndex] Rebuild task join failed: {}",
-
 					e
 				);
 			},
@@ -122,12 +120,12 @@ pub async fn Fn(
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
 	Ok(UpdateBatchResultBody {
-		duration_seconds:Clock
+		duration_seconds: Clock
 			.Uptime()
 			.saturating_sub(start_time)
 			.as_secs_f64(),
-		error_count:scan_result.Body.errors,
-		removed_count:0,
+		error_count: scan_result.Body.errors,
+		removed_count: 0,
 		total_size,
 		updated_count,
 	}
@@ -137,7 +135,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
@@ -145,10 +142,19 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
-		Store::UpdateIndex::Update::UpdateBatchResult::{UpdateUpdateBatchResult as UpdateBatchResultBody, UpdateBatchResultRow as UpdateBatchResult},
+		Store::UpdateIndex::Update::UpdateBatchResult::{
+			UpdateBatchResultRow as UpdateBatchResult,
+			UpdateUpdateBatchResult as UpdateBatchResultBody,
+		},
 	},
 	Result,
 	dev_log,

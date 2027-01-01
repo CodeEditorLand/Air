@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Abort the stored background task handle, if any.
 	pub async fn StopBackgroundTasks(&self) {
 		dev_log!("update", "[UpdateManager] Stopping background tasks");
@@ -17,7 +16,6 @@
 			None => {
 				dev_log!(
 					"update",
-
 					"[UpdateManager] No background task to stop"
 				);
 			},
@@ -32,12 +30,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

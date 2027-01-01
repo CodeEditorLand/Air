@@ -20,19 +20,18 @@ pub mod ImplDefault;
 /// Rate limiting configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RateLimitConfiguration {
-
 	/// Requests per second per IP; default 100.
-	pub requests_per_second_ip:u32,
+	pub requests_per_second_ip: u32,
 
 	/// Requests per second per client; default 50.
-	pub requests_per_second_client:u32,
+	pub requests_per_second_client: u32,
 
 	/// Burst capacity in tokens; default 200.
-	pub burst_capacity:u32,
+	pub burst_capacity: u32,
 
 	/// Token refill interval in milliseconds; default 100 and not read by
 	/// `RateLimiter`.
-	pub refill_interval_ms:u64,
+	pub refill_interval_ms: u64,
 }
 
 use serde::{Deserialize, Serialize};

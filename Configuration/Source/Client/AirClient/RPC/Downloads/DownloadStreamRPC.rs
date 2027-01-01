@@ -16,7 +16,6 @@
 //!   `completed` is not inspected here.
 
 impl AirClient {
-
 	/// Starts a streaming download.
 	///
 	/// # Arguments
@@ -32,11 +31,11 @@ impl AirClient {
 	pub async fn DownloadStream(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		url:String,
+		url: String,
 
-		headers:BBTreeMap<String, String>,
+		headers: BBTreeMap<String, String>,
 	) -> Result<DownloadStream::DTODownloadStream, AirError> {
 		dev_log!("grpc", "[AirClient] Starting stream download from: {}", url);
 
@@ -48,7 +47,7 @@ impl AirClient {
 
 		match ClientGuard
 			.download_stream(Request::new(DownloadStreamRequest {
-				headers:headers.into_iter().collect(),
+				headers: headers.into_iter().collect(),
 				request_id,
 				url,
 			}))
@@ -57,25 +56,23 @@ impl AirClient {
 			Ok(Response) => {
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Stream download initiated successfully"
 				);
 
-				Ok(DownloadStream::DTODownloadStream::new(Response.into_inner()))
+				Ok(DownloadStream::DTODownloadStream::new(
+					Response.into_inner(),
+				))
 			},
 
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download stream RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download stream RPC error: {}",
-
 					Status
 				)))
 			},
@@ -83,14 +80,12 @@ impl AirClient {
 	}
 }
 
-
 use tonic::Request;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::DownloadStream, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::DownloadStream},
 	Vine::Generated::air::DownloadStreamRequest,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

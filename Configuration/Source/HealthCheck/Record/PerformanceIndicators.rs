@@ -22,34 +22,32 @@ pub mod ImplDefault;
 /// Performance degradation indicators.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordPerformanceIndicators {
-
 	/// 99th percentile response time in milliseconds.
-	pub ResponseTimeP99Ms:f64,
+	pub ResponseTimeP99Ms: f64,
 
 	/// 95th percentile response time in milliseconds.
-	pub ResponseTimeP95Ms:f64,
+	pub ResponseTimeP95Ms: f64,
 
 	/// Requests served per second.
-	pub RequestThroughputPerSec:f64,
+	pub RequestThroughputPerSec: f64,
 
 	/// Error rate as a percentage.
-	pub ErrorRatePercent:f64,
+	pub ErrorRatePercent: f64,
 
 	/// Degradation level derived from the measurements.
-	pub DegradationLevel:DegradationLevel,
+	pub DegradationLevel: DegradationLevel,
 
 	/// Service identified as the bottleneck, when one is.
-	pub BottleneckService:Option<String>,
+	pub BottleneckService: Option<String>,
 }
 
 /// Validation hook for one performance indicators body.
-pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Result<(), String> {
-
+pub fn Validate_PerformanceIndicators(
+	Body: &RecordPerformanceIndicators,
+) -> Result<(), String> {
 	for (Label, Value) in [
 		("ResponseTimeP99Ms", Body.ResponseTimeP99Ms),
-
 		("ResponseTimeP95Ms", Body.ResponseTimeP95Ms),
-
 		("RequestThroughputPerSec", Body.RequestThroughputPerSec),
 	] {
 		if !Value.is_finite() || Value < 0.0 {
@@ -60,7 +58,6 @@ pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Resu
 	}
 
 	if !Body.ErrorRatePercent.is_finite()
-
 		|| Body.ErrorRatePercent < 0.0
 		|| Body.ErrorRatePercent > 100.0
 	{
@@ -74,26 +71,29 @@ pub fn Validate_PerformanceIndicators(Body:&RecordPerformanceIndicators) -> Resu
 
 Common::Define_Notice_Kind!(
 	PerformanceIndicatorsKind,
-
 	"AirHealthCheckPerformanceIndicators",
-
 	RecordPerformanceIndicators,
-
-	Columns = ["ResponseTimeP99Ms", "ResponseTimeP95Ms", "RequestThroughputPerSec", "ErrorRatePercent", "DegradationLevel", "BottleneckService"],
-
+	Columns = [
+		"ResponseTimeP99Ms",
+		"ResponseTimeP95Ms",
+		"RequestThroughputPerSec",
+		"ErrorRatePercent",
+		"DegradationLevel",
+		"BottleneckService"
+	],
 	Validate = Validate_PerformanceIndicators
 );
 
 /// Canonical Container measurement row for one performance indicators report.
-pub type PerformanceIndicatorsRow = Common::Notice::Container<PerformanceIndicatorsKind>;
+pub type PerformanceIndicatorsRow =
+	Common::Notice::Container<PerformanceIndicatorsKind>;
 
 impl RecordPerformanceIndicators {
-
-	/// Builds one canonical Container row with identity and derived ContainerMeasure.
+	/// Builds one canonical Container row with identity and derived
+	/// ContainerMeasure.
 	pub fn Into_Row(self) -> PerformanceIndicatorsRow {
 		let mut Row = PerformanceIndicatorsRow::From_Body(
 			String::from("AirHealthCheckPerformanceIndicators"),
-
 			self,
 		);
 
@@ -104,44 +104,41 @@ impl RecordPerformanceIndicators {
 
 	/// Derives the ContainerMeasure for this performance indicators row.
 	pub fn Measure(&self) -> Common::Notice::ContainerMeasure {
-		let Available = (100.0 - self.ErrorRatePercent.clamp(0.0, 100.0)).round() as u64;
+		let Available =
+			(100.0 - self.ErrorRatePercent.clamp(0.0, 100.0)).round() as u64;
 
 		let Serving = matches!(
 			&self.DegradationLevel,
-
 			DegradationLevel::Optimal | DegradationLevel::Acceptable
 		);
 
 		Common::Notice::ContainerMeasure {
-			Unit:Common::Notice::ContainerUnit::One(),
+			Unit: Common::Notice::ContainerUnit::One(),
 
-			Count:Common::Notice::ContainerCount::New(1),
+			Count: Common::Notice::ContainerCount::New(1),
 
-			Weight:Common::Notice::ContainerWeight::New(1),
+			Weight: Common::Notice::ContainerWeight::New(1),
 
-			Coverage:Common::Notice::ContainerRatio::Coverage(
+			Coverage: Common::Notice::ContainerRatio::Coverage(
 				Common::Notice::ContainerCount::New(Available),
-
 				Common::Notice::ContainerCount::New(100),
 			),
 
-			Fulfillment:Common::Notice::ContainerRatio::Fulfillment(
+			Fulfillment: Common::Notice::ContainerRatio::Fulfillment(
 				Common::Notice::ContainerCount::New(match Serving {
 					true => 1,
 
 					false => 0,
 				}),
-
 				Common::Notice::ContainerCount::New(1),
 			),
 
-			Support_Score:Common::Notice::ContainerScore::New(
+			Support_Score: Common::Notice::ContainerScore::New(
 				Available as f64,
-
 				Common::Notice::ContainerWeight::New(1),
 			),
 
-			Disabled:Common::Notice::ContainerCount::Zero(),
+			Disabled: Common::Notice::ContainerCount::Zero(),
 		}
 	}
 }

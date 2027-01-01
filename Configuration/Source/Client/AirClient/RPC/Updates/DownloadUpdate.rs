@@ -17,7 +17,6 @@
 //!   forwarded checksum.
 
 impl AirClient {
-
 	/// Downloads an update package.
 	///
 	/// # Arguments
@@ -35,15 +34,15 @@ impl AirClient {
 	pub async fn DownloadUpdate(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		url:String,
+		url: String,
 
-		destination_path:String,
+		destination_path: String,
 
-		checksum:String,
+		checksum: String,
 
-		headers:BBTreeMap<String, String>,
+		headers: BBTreeMap<String, String>,
 	) -> Result<FileInfo::DTOFileInfo, AirError> {
 		dev_log!("grpc", "[AirClient] Downloading update from: {}", url);
 
@@ -59,7 +58,7 @@ impl AirClient {
 
 				destination_path,
 
-				headers:headers.into_iter().collect(),
+				headers: headers.into_iter().collect(),
 
 				request_id,
 
@@ -73,23 +72,19 @@ impl AirClient {
 				if Response.success {
 					dev_log!(
 						"grpc",
-
 						"[AirClient] Update downloaded successfully to: {}",
-
 						Response.file_path
 					);
 
 					Ok(FileInfo::DTOFileInfo {
-						checksum:Response.checksum,
-						file_path:Response.file_path,
-						file_size:Response.file_size,
+						checksum: Response.checksum,
+						file_path: Response.file_path,
+						file_size: Response.file_size,
 					})
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Update download failed: {}",
-
 						Response.error
 					);
 
@@ -100,15 +95,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Download update RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Download update RPC error: {}",
-
 					Status
 				)))
 			},
@@ -116,14 +108,12 @@ impl AirClient {
 	}
 }
 
-
 use tonic::Request;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::FileInfo, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::FileInfo},
 	Vine::Generated::air::DownloadRequest,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -1,10 +1,8 @@
 impl ApplicationStateApplicationState {
-
 	/// Build the error for a key the section does not define.
-	pub fn UnknownKey(Section:&str, Key:&str) -> AirError {
+	pub fn UnknownKey(Section: &str, Key: &str) -> AirError {
 		AirError::Configuration(format!(
 			"Unknown configuration key '{}' for section '{}'",
-
 			Key, Section
 		))
 	}
@@ -13,7 +11,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationResponse`: serializable read result for one configuration key with its JSON
-//!   value, source file path and modified stamp.
+//! - `ConfigurationResponse`: serializable read result for one configuration
+//!   key with its JSON value, source file path and modified stamp.
 //! - `MUST` serialize with the serde field names `key`, `value`, `path` and
 //!   `modified`.
 //!
@@ -15,20 +15,18 @@
 /// One configuration key/value read result.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ConfigurationResponse {
-
 	/// Configuration key, when present.
-	pub key:Option<String>,
+	pub key: Option<String>,
 
 	/// Configuration value as JSON.
-	pub value:serde_json::Value,
+	pub value: serde_json::Value,
 
 	/// Configuration file path the value came from.
-	pub path:String,
+	pub path: String,
 
 	/// Last-modified stamp as supplied by the daemon.
-	pub modified:String,
+	pub modified: String,
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json;

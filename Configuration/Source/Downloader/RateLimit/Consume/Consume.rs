@@ -1,12 +1,11 @@
 impl DownloaderRateLimit {
-
 	/// Wait until `bytes` tokens are available, then consume them.
 	/// Polls at most every 100 ms so Tokio's timer wheel stays responsive.
 	///
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is part of the call site.
-	pub async fn consume(&mut self, bytes:u64) -> Result<()> {
+	pub async fn consume(&mut self, bytes: u64) -> Result<()> {
 		let bytes_needed = bytes as f64;
 
 		loop {

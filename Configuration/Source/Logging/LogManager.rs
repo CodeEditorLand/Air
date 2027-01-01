@@ -49,16 +49,15 @@ pub mod Rotate;
 /// Log file manager holding the rotation policy and the shared current file
 /// path and size.
 pub struct LoggingLogManager {
-
 	/// Rotation policy and log directory.
-	Config:LogRotationConfig,
+	Config: LogRotationConfig,
 
 	/// Path of the file currently written, shared behind a mutex; `None`
 	/// until a caller sets it.
-	CurrentFile:Arc<Mutex<Option<PathBuf>>>,
+	CurrentFile: Arc<Mutex<Option<PathBuf>>>,
 
 	/// Bytes written to the current file, shared atomically.
-	CurrentSize:Arc<AtomicU64>,
+	CurrentSize: Arc<AtomicU64>,
 }
 
 use std::{

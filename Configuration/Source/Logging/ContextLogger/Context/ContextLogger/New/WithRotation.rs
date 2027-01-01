@@ -1,26 +1,25 @@
 impl ContextContextLogger {
-
 	/// Validate and store `rotation_config` alongside the output flags.
 	///
 	/// # Errors
 	///
 	/// Returns the error from `LogRotationConfig::Validate`.
 	pub fn WithRotation(
-		json_output:bool,
+		json_output: bool,
 
-		log_file_path:Option<String>,
+		log_file_path: Option<String>,
 
-		rotation_config:LogRotationConfig,
+		rotation_config: LogRotationConfig,
 	) -> Result<Self> {
 		rotation_config.Validate()?;
 
 		Ok(Self {
-			initialized:Arc::new(AtomicBool::new(false)),
+			initialized: Arc::new(AtomicBool::new(false)),
 			json_output,
-			log_level:None,
+			log_level: None,
 			log_file_path,
-			rotation_config:Some(rotation_config),
-			sensitive_filter:Arc::new(SensitiveDataFilter::default()),
+			rotation_config: Some(rotation_config),
+			sensitive_filter: Arc::new(SensitiveDataFilter::default()),
 		})
 	}
 }
@@ -37,7 +36,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

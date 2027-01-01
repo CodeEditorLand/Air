@@ -1,13 +1,12 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Return the first incomplete, non-cancelled download session whose URL
 	/// matches `download_url`.
 	pub(in crate::Updates) fn ResumableSession(
 		&self,
 
-		download_url:&str,
+		download_url: &str,
 	) -> Option<DownloadSession> {
-		let mut Sessions:Vec<DownloadSession> = Vec::new();
+		let mut Sessions: Vec<DownloadSession> = Vec::new();
 
 		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
 			Sessions.push(session.clone());
@@ -26,12 +25,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{
@@ -55,8 +52,8 @@ use crate::{
 			RollbackState::LifecycleRollbackState as RollbackState,
 		},
 		Manager::UpdateManager::{
-			SelectResumableSession::Fn as SelectResumableSession,
 			ManagerUpdateManager,
+			SelectResumableSession::Fn as SelectResumableSession,
 		},
 	},
 	dev_log,

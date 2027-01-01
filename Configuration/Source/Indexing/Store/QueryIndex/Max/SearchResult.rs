@@ -1,28 +1,28 @@
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct MaxSearchResult {
-
 	/// File path
-	pub path:String,
+	pub path: String,
 
 	/// File name
-	pub file_name:String,
+	pub file_name: String,
 
 	/// Matched lines with context
-	pub matches:Vec<SearchMatch>,
+	pub matches: Vec<SearchMatch>,
 
 	/// Relevance score (higher = more relevant)
-	pub relevance:f64,
+	pub relevance: f64,
 
 	/// Matched language (if applicable)
-	pub language:Option<String>,
+	pub language: Option<String>,
 }
 
 /// Validates one search result row body.
-fn Validate_SearchResult(Body:&MaxSearchResult) -> Result<(), String> {
-
+fn Validate_SearchResult(Body: &MaxSearchResult) -> Result<(), String> {
 	if Body.path.trim().is_empty() {
-		return Err(String::from("AirIndexingSearchResult needs a non-empty path"));
+		return Err(String::from(
+			"AirIndexingSearchResult needs a non-empty path",
+		));
 	}
 
 	for Match in &Body.matches {
@@ -33,13 +33,18 @@ fn Validate_SearchResult(Body:&MaxSearchResult) -> Result<(), String> {
 }
 
 // Kind subject for one search result row.
-Common::Define_Notice_Kind!(SearchResultKind, "AirIndexingSearchResult", MaxSearchResult, Columns = ["path", "file_name", "matches", "relevance", "language"], Validate = Validate_SearchResult);
+Common::Define_Notice_Kind!(
+	SearchResultKind,
+	"AirIndexingSearchResult",
+	MaxSearchResult,
+	Columns = ["path", "file_name", "matches", "relevance", "language"],
+	Validate = Validate_SearchResult
+);
 
 /// Canonical Container row for one matching file result.
 pub type SearchResultRow = Common::Notice::Container<SearchResultKind>;
 
 impl MaxSearchResult {
-
 	/// Stable NoticeID for one search result row: its file path.
 	pub fn Notice_ID(&self) -> String {
 		format!("AirIndexingSearchResult:{}", self.path)
@@ -59,10 +64,19 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
-		Store::QueryIndex::Max::SearchMatch::{MaxSearchMatch as SearchMatchBody, SearchMatchRow as SearchMatch},
+		Store::QueryIndex::Max::SearchMatch::{
+			MaxSearchMatch as SearchMatchBody,
+			SearchMatchRow as SearchMatch,
+		},
 	},
 	dev_log,
 };

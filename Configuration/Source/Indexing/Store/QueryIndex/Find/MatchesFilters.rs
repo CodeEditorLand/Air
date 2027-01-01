@@ -6,15 +6,14 @@
 /// as `src/test` matches the native `src\test` path. Unix matching is
 /// unchanged (a backslash there is an ordinary filename character).
 pub fn Fn(
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 
-	metadata:&FileMetadata,
+	metadata: &FileMetadata,
 
-	path_filter:Option<&str>,
+	path_filter: Option<&str>,
 
-	language_filter:Option<&str>,
+	language_filter: Option<&str>,
 ) -> bool {
-
 	// Check path filter
 	match path_filter {
 		Some(search_path) => {
@@ -56,8 +55,14 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
 	},
 	Result,
 	dev_log,

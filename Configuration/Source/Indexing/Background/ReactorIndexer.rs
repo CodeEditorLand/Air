@@ -80,8 +80,8 @@
 //!   result is discarded when the scan future is dropped; the shared
 //!   `FileIndexRow` write lock is released with the dropped guard.
 //! - A `Scan` and an `IndexFile`/`IndexBatch` job never mutate the index
-//!   concurrently (the existing `RwLock<FileIndexRow>` serializes writers), but a
-//!   batch may wait on the lock behind a scan; cancellation drops that wait.
+//!   concurrently (the existing `RwLock<FileIndexRow>` serializes writers), but
+//!   a batch may wait on the lock behind a scan; cancellation drops that wait.
 //! - Watcher observations are best-effort under mailbox saturation: overflow is
 //!   counted and never silently retried. The periodic scan is skipped
 //!   (`Skipped`) while corrupted, while a scan is already in flight or when
@@ -93,11 +93,15 @@
 //! - Ledger rows hold only the job kind, outcome kind, counters and message,
 //!   never the path list of a batch; full reports go to the awaiting caller.
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		atomic::{AtomicU64, Ordering},
-	}, time::Duration};
+	},
+	time::Duration,
+};
 
 use ::Reactor::{
 	Actor::{
@@ -116,7 +120,6 @@ use ::Reactor::{
 	SubmitError,
 	spawn_operations,
 };
-
 use tokio::sync::oneshot;
 
 use crate::{
@@ -124,14 +127,20 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		Watch::{self, Handle::FileChangeType::HandleFileChangeType as FileChangeType},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		Watch::{
+			self,
+			Handle::FileChangeType::HandleFileChangeType as FileChangeType,
+		},
 	},
 	dev_log,
 };
 
 /// Environment switch for the opt-in background indexing owner.
-pub const Gate_Env:&str = "LAND_REACTOR_INDEXING";
+pub const Gate_Env: &str = "LAND_REACTOR_INDEXING";
 
 /// Whether the opt-in background indexing owner is requested
 /// (`LAND_REACTOR_INDEXING` truthy: `1`, `true`, `on`, `yes` or `enabled`).
@@ -139,73 +148,68 @@ pub const Gate_Env:&str = "LAND_REACTOR_INDEXING";
 /// `-reactor` profiles compile this feature and their Mountain spawn sets the
 /// gate to `1`; base profiles leave both off.
 pub fn Requested() -> bool {
-
 	let Value = Hosted::Environment::Read::String(Gate_Env);
 
 	Requested_From(Value.as_deref())
 }
 
 /// Pure truthiness rule for the runtime gate; `None` keeps the legacy path.
-fn Requested_From(Value:Option<&str>) -> bool {
-
+fn Requested_From(Value: Option<&str>) -> bool {
 	Value.is_some_and(|Value| Hosted::Text::Truthy::Fn(Value))
 }
 
 /// Bounds, debounce window and deadlines of one background indexing owner.
 #[derive(Clone, Debug)]
 pub struct Options {
-
 	/// Bounded command mailbox capacity (clamped `1..=4096`).
-	pub Capacity:usize,
+	pub Capacity: usize,
 
 	/// Bounded completion mailbox capacity of the forwarding proactor
 	/// (clamped `1..=4096`).
-	pub Completion_Capacity:usize,
+	pub Completion_Capacity: usize,
 
 	/// Maximum admitted operations holding an in-flight permit
 	/// (clamped `1..=64`; default `MaxWatchProcessors`, five).
-	pub Max_In_Flight:usize,
+	pub Max_In_Flight: usize,
 
 	/// Total deadline of one admitted job (watch setup, single file, batch or
 	/// full scan).
-	pub Timeout:Duration,
+	pub Timeout: Duration,
 
 	/// Bounded outcome-ledger capacity (`0..=1024`; zero retains nothing and
 	/// counts every record as dropped).
-	pub Ledger:usize,
+	pub Ledger: usize,
 
 	/// Debounce age cutoff before a coalesced path change becomes ready.
-	pub Debounce:Duration,
+	pub Debounce: Duration,
 
 	/// Maximum distinct paths retained in the pending change map
 	/// (clamped `1..=65536`).
-	pub Max_Pending:usize,
+	pub Max_Pending: usize,
 }
 
 impl Default for Options {
-
 	fn default() -> Self {
 		Self {
-			Capacity:64,
+			Capacity: 64,
 
-			Completion_Capacity:64,
+			Completion_Capacity: 64,
 
 			Max_In_Flight:
 				crate::Indexing::Background::MaxWatchProcessors::Const,
 
-			Timeout:Duration::from_secs(300),
+			Timeout: Duration::from_secs(300),
 
-			Ledger:32,
+			Ledger: 32,
 
-			Debounce:Duration::from_millis(500),
+			Debounce: Duration::from_millis(500),
 
-			Max_Pending:4096,
+			Max_Pending: 4096,
 		}
 	}
 }
 
 impl Options {
-
 	/// Clamp every bound into its documented range.
 	fn Normalized(mut self) -> Self {
 		self.Capacity = self.Capacity.clamp(1, 4096);
@@ -226,74 +230,71 @@ impl Options {
 /// `Command::Start` / `Command::Reconfigure`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Index_Settings {
-
 	/// Whether background watching and periodic scanning are enabled.
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// Configured index storage directory (expanded by the scan worker).
-	pub Index_Directory:String,
+	pub Index_Directory: String,
 
 	/// Periodic full-scan interval (`UpdateIntervalMinutes.max(1) * 60`
 	/// seconds).
-	pub Update_Interval:Duration,
+	pub Update_Interval: Duration,
 
 	/// Configured include patterns for scans.
-	pub File_Types:Vec<String>,
+	pub File_Types: Vec<String>,
 
 	/// Configured maximum parallel indexing operations.
-	pub Max_Parallel:usize,
+	pub Max_Parallel: usize,
 
 	/// Configured maximum indexed file size in megabytes.
-	pub Max_File_Size_Mb:u32,
+	pub Max_File_Size_Mb: u32,
 
 	/// Directories watched by the watcher operation.
-	pub Watch_Paths:Vec<PathBuf>,
+	pub Watch_Paths: Vec<PathBuf>,
 }
 
 impl Default for Index_Settings {
-
 	fn default() -> Self {
 		Self {
-			Enabled:false,
+			Enabled: false,
 
-			Index_Directory:String::new(),
+			Index_Directory: String::new(),
 
-			Update_Interval:Duration::from_secs(1800),
+			Update_Interval: Duration::from_secs(1800),
 
-			File_Types:Vec::new(),
+			File_Types: Vec::new(),
 
-			Max_Parallel:1,
+			Max_Parallel: 1,
 
-			Max_File_Size_Mb:10,
+			Max_File_Size_Mb: 10,
 
-			Watch_Paths:Vec::new(),
+			Watch_Paths: Vec::new(),
 		}
 	}
 }
 
 impl Index_Settings {
-
 	/// Build settings from the live application configuration and the watch
 	/// paths supplied by the caller.
 	pub fn From_Config(
-		Config:&IndexingConfig,
+		Config: &IndexingConfig,
 
-		Watch_Paths:Vec<PathBuf>,
+		Watch_Paths: Vec<PathBuf>,
 	) -> Self {
 		Self {
-			Enabled:Config.Enabled,
+			Enabled: Config.Enabled,
 
-			Index_Directory:Config.IndexDirectory.clone(),
+			Index_Directory: Config.IndexDirectory.clone(),
 
-			Update_Interval:Duration::from_secs(
+			Update_Interval: Duration::from_secs(
 				u64::from(Config.UpdateIntervalMinutes.max(1)) * 60,
 			),
 
-			File_Types:Config.FileTypes.clone(),
+			File_Types: Config.FileTypes.clone(),
 
-			Max_Parallel:Config.MaxParallelIndexing.max(1) as usize,
+			Max_Parallel: Config.MaxParallelIndexing.max(1) as usize,
 
-			Max_File_Size_Mb:Config.MaxFileSizeMb,
+			Max_File_Size_Mb: Config.MaxFileSizeMb,
 
 			Watch_Paths,
 		}
@@ -301,9 +302,9 @@ impl Index_Settings {
 
 	/// Read the live indexing configuration and combine it with `Watch_Paths`.
 	pub async fn From_Context(
-		Context:&BackgroundIndexerContext,
+		Context: &BackgroundIndexerContext,
 
-		Watch_Paths:Vec<PathBuf>,
+		Watch_Paths: Vec<PathBuf>,
 	) -> Self {
 		let Config =
 			Context.app_state.GetConfiguration().await.Indexing.clone();
@@ -315,63 +316,61 @@ impl Index_Settings {
 /// Lifecycle counters of one owner, read into an immutable `Snapshot`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counters {
-
 	/// Operations admitted to `Operations` (one per watch/file/batch/scan
 	/// job).
-	pub Submitted:u64,
+	pub Submitted: u64,
 
 	/// Duplicate `IndexFile` requests coalesced onto a live flight.
-	pub Coalesced:u64,
+	pub Coalesced: u64,
 
 	/// Jobs settled with `Ok(Report)`.
-	pub Completed:u64,
+	pub Completed: u64,
 
 	/// Jobs settled with an error, `Failed` or `Degraded`.
-	pub Failed:u64,
+	pub Failed: u64,
 
 	/// Jobs settled `Cancelled` while still owned by the current generation.
-	pub Cancelled:u64,
+	pub Cancelled: u64,
 
 	/// Jobs settled `TimedOut`.
-	pub Timed_Out:u64,
+	pub Timed_Out: u64,
 
 	/// Admissions refused because the in-flight bound was reached, the index
 	/// is corrupted or the owner is shut down.
-	pub Rejected:u64,
+	pub Rejected: u64,
 
 	/// Completions ignored because their operation key or generation was no
 	/// longer live.
-	pub Stale:u64,
+	pub Stale: u64,
 
 	/// In-flight flights superseded by `Stop` or `Shutdown`.
-	pub Invalidated:u64,
+	pub Invalidated: u64,
 
 	/// Periodic ticks skipped because indexing is disabled, the index is
 	/// corrupted, a scan is already in flight or every permit was taken.
-	pub Skipped:u64,
+	pub Skipped: u64,
 
 	/// Files successfully indexed or confirmed across completed
 	/// batch/file/scan jobs.
-	pub Files_Indexed:u64,
+	pub Files_Indexed: u64,
 
 	/// Per-file failures reported by completed batch/file/scan jobs.
-	pub Files_Failed:u64,
+	pub Files_Failed: u64,
 
 	/// Coalesced path changes dropped because the pending map was full or the
 	/// run stopped before they were admitted.
-	pub Dropped_Changes:u64,
+	pub Dropped_Changes: u64,
 
 	/// Watcher observations dropped because the command mailbox was full.
-	pub Dropped_Observations:u64,
+	pub Dropped_Observations: u64,
 
 	/// `Start` calls after the first.
-	pub Restarts:u64,
+	pub Restarts: u64,
 }
 
 /// Closed outcome vocabulary of one ledger record.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Record_Kind {
-
 	/// The job returned `Ok(Report)`.
 	Completed,
 
@@ -394,7 +393,6 @@ pub enum Record_Kind {
 /// What kind of background indexing job an operation runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Job_Kind {
-
 	/// Create and install the filesystem watcher.
 	Watch,
 
@@ -411,22 +409,20 @@ pub enum Job_Kind {
 /// One admitted job payload.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Job {
-
 	/// Start the watcher over the given paths.
-	Watch { Paths:Vec<PathBuf> },
+	Watch { Paths: Vec<PathBuf> },
 
 	/// Index one file.
-	File { Path:PathBuf },
+	File { Path: PathBuf },
 
 	/// Index a batch of paths.
-	Batch { Paths:Vec<PathBuf> },
+	Batch { Paths: Vec<PathBuf> },
 
 	/// Re-scan the configured index directories.
 	Scan,
 }
 
 impl Job {
-
 	/// The closed job-kind label used in ledger rows and events.
 	pub fn Kind(&self) -> Job_Kind {
 		match self {
@@ -444,209 +440,202 @@ impl Job {
 /// One filesystem change observed by the watcher callback.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Observation {
-
 	/// The changed path.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// The coalesced change kind for that path.
-	pub Change:FileChangeType,
+	pub Change: FileChangeType,
 }
 
 /// One bounded outcome-ledger row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
-
 	/// Generational key of the settled operation.
-	pub Op:RequestKey,
+	pub Op: RequestKey,
 
 	/// Closed outcome kind.
-	pub Kind:Record_Kind,
+	pub Kind: Record_Kind,
 
 	/// Job kind, when known (`None` for a stale completion with no flight).
-	pub Job:Option<Job_Kind>,
+	pub Job: Option<Job_Kind>,
 
 	/// Session generation the operation was admitted under (current generation
 	/// for stale rows).
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Files indexed or confirmed by the settled job.
-	pub Files_Indexed:usize,
+	pub Files_Indexed: usize,
 
 	/// Per-file failures reported by the settled job.
-	pub Failures:usize,
+	pub Failures: usize,
 
 	/// Error, cancellation, timeout, invalidation or stale message.
-	pub Message:Option<String>,
+	pub Message: Option<String>,
 }
 
 /// Typed transition event emitted through the actor outbox.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	/// A run generation started.
-	Started { Generation:u64, Enabled:bool },
+	Started { Generation: u64, Enabled: bool },
 
 	/// One job was admitted with its generational key.
-	Started_Job { Op:RequestKey, Job:Job_Kind, Generation:u64 },
+	Started_Job { Op: RequestKey, Job: Job_Kind, Generation: u64 },
 
 	/// One job settled.
 	Settled {
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Kind:Record_Kind,
+		Kind: Record_Kind,
 
-		Job:Job_Kind,
+		Job: Job_Kind,
 
-		Generation:u64,
+		Generation: u64,
 
-		Files_Indexed:usize,
+		Files_Indexed: usize,
 
-		Failures:usize,
+		Failures: usize,
 
-		Message:Option<String>,
+		Message: Option<String>,
 	},
 
 	/// A completion for a missing or superseded operation was rejected.
-	Stale { Op:RequestKey },
+	Stale { Op: RequestKey },
 
 	/// An admission was refused (capacity, corruption or shutdown).
-	Rejected { Job:Job_Kind, Generation:u64 },
+	Rejected { Job: Job_Kind, Generation: u64 },
 
 	/// A duplicate `IndexFile` request joined a live flight.
-	Coalesced { Op:RequestKey, Job:Job_Kind },
+	Coalesced { Op: RequestKey, Job: Job_Kind },
 
 	/// Settings were replaced without advancing the generation.
-	Reconfigured { Generation:u64, Enabled:bool },
+	Reconfigured { Generation: u64, Enabled: bool },
 
 	/// The run stopped; `Cancelled` counts superseded flights.
-	Stopped { Generation:u64, Cancelled:usize },
+	Stopped { Generation: u64, Cancelled: usize },
 
 	/// The owner shut down.
-	Shutdown { Generation:u64, Cancelled:usize },
+	Shutdown { Generation: u64, Cancelled: usize },
 }
 
 /// Immutable point-in-time view published through `Latest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Current generation (advanced by every `Start`, `Stop` and `Shutdown`).
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Whether a run generation is active (even when disabled by settings).
-	pub Running:bool,
+	pub Running: bool,
 
 	/// Whether the owner reached its terminal shutdown.
-	pub Closed:bool,
+	pub Closed: bool,
 
 	/// Whether the effective settings enable watching and periodic scanning.
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// Whether the watcher operation installed a live watcher.
-	pub Watcher_Running:bool,
+	pub Watcher_Running: bool,
 
 	/// Whether an owned periodic timer is armed.
-	pub Periodic_Active:bool,
+	pub Periodic_Active: bool,
 
 	/// Number of live flights.
-	pub In_Flight:usize,
+	pub In_Flight: usize,
 
 	/// Configured maximum number of live operations.
-	pub Max_In_Flight:usize,
+	pub Max_In_Flight: usize,
 
 	/// Number of coalesced paths waiting in the pending change map.
-	pub Pending_Changes:usize,
+	pub Pending_Changes: usize,
 
 	/// Current value of the context's corruption flag.
-	pub Is_Corrupted:bool,
+	pub Is_Corrupted: bool,
 
 	/// Effective settings captured from the last `Start`/`Reconfigure`.
-	pub Settings:Index_Settings,
+	pub Settings: Index_Settings,
 
 	/// Lifecycle counters.
-	pub Counters:Counters,
+	pub Counters: Counters,
 
 	/// Retained ledger rows, oldest first.
-	pub Ledger:Vec<Record>,
+	pub Ledger: Vec<Record>,
 
 	/// Cumulative ledger evictions.
-	pub Ledger_Dropped:u64,
+	pub Ledger_Dropped: u64,
 
 	/// `Operations::metrics()` while the runtime is alive; `None` after
 	/// shutdown.
-	pub Runtime:Option<::Reactor::MetricsSnapshot>,
+	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
 /// Reply to `Stop` and `Shutdown`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stop_Reply {
-
 	/// Generation after the transition.
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Flights superseded by the transition.
-	pub Cancelled:usize,
+	pub Cancelled: usize,
 
 	/// Whether a run generation was active before the transition.
-	pub Was_Running:bool,
+	pub Was_Running: bool,
 }
 
 /// Typed commands accepted by the owner actor.
 pub enum Command {
-
 	/// Start a run generation with the given settings.
 	Start {
-		Settings:Index_Settings,
+		Settings: Index_Settings,
 
-		Reply:oneshot::Sender<Result<u64, String>>,
+		Reply: oneshot::Sender<Result<u64, String>>,
 	},
 
 	/// Stop the active run generation.
-	Stop { Reply:oneshot::Sender<Stop_Reply> },
+	Stop { Reply: oneshot::Sender<Stop_Reply> },
 
 	/// Replace settings without advancing the generation.
 	Reconfigure {
-		Settings:Index_Settings,
+		Settings: Index_Settings,
 
-		Reply:oneshot::Sender<Result<Index_Settings, String>>,
+		Reply: oneshot::Sender<Result<Index_Settings, String>>,
 	},
 
 	/// Index one file and await its report.
-	IndexFile { Path:PathBuf, Reply:oneshot::Sender<Result<Report, String>> },
+	IndexFile { Path: PathBuf, Reply: oneshot::Sender<Result<Report, String>> },
 
 	/// Index a batch of paths and await its report.
 	IndexBatch {
-		Paths:Vec<PathBuf>,
+		Paths: Vec<PathBuf>,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 	},
 
 	/// Flush every pending debounced change as one batch and await its report.
-	Drain { Reply:oneshot::Sender<Result<Report, String>> },
+	Drain { Reply: oneshot::Sender<Result<Report, String>> },
 
 	/// Graceful terminal shutdown; `Reply` is `None` for the drop-initiated
 	/// best-effort shutdown.
-	Shutdown { Reply:Option<oneshot::Sender<Stop_Reply>> },
+	Shutdown { Reply: Option<oneshot::Sender<Stop_Reply>> },
 
 	/// Internal completion routed from the forwarding proactor.
 	Completed(Completion<Report, String>),
 
 	/// Internal observation sent non-blockingly by the watcher callback.
-	Observe { Changes:Vec<Observation> },
+	Observe { Changes: Vec<Observation> },
 
 	/// Internal debounce timer firing for a generation.
-	Debounce_Tick { Generation:u64 },
+	Debounce_Tick { Generation: u64 },
 
 	/// Internal periodic timer firing for a generation.
-	Periodic_Tick { Generation:u64 },
+	Periodic_Tick { Generation: u64 },
 }
 
 /// One watcher slot owned by the actor (or in transit inside a `Report`).
 pub struct Watcher_Slot(std::sync::Mutex<Option<notify::RecommendedWatcher>>);
 
 impl Watcher_Slot {
-
 	/// Wrap one created watcher.
-	fn New(Watcher:notify::RecommendedWatcher) -> Self {
+	fn New(Watcher: notify::RecommendedWatcher) -> Self {
 		Self(std::sync::Mutex::new(Some(Watcher)))
 	}
 
@@ -669,8 +658,7 @@ impl Watcher_Slot {
 }
 
 impl std::fmt::Debug for Watcher_Slot {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Watcher_Slot")
 			.field("Is_Open", &self.Is_Open())
@@ -681,60 +669,57 @@ impl std::fmt::Debug for Watcher_Slot {
 /// Result of one admitted job (`T` of `Operations<Report, String>`).
 #[derive(Clone)]
 pub struct Report {
-
 	/// Job kind that produced this report.
-	pub Kind:Job_Kind,
+	pub Kind: Job_Kind,
 
 	/// Generation the job was admitted under.
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Files indexed or confirmed.
-	pub Files_Indexed:usize,
+	pub Files_Indexed: usize,
 
 	/// Files removed from the index (missing files in a batch).
-	pub Files_Removed:usize,
+	pub Files_Removed: usize,
 
 	/// Per-file failures reported by the job.
-	pub Failures:usize,
+	pub Failures: usize,
 
 	/// Paths the watcher registered (watch jobs).
-	pub Watched_Paths:usize,
+	pub Watched_Paths: usize,
 
 	/// Paths the watcher skipped as missing or invalid (watch jobs).
-	pub Skipped_Paths:usize,
+	pub Skipped_Paths: usize,
 
 	/// Live watcher produced by a watch job; installed by the owner only when
 	/// the job's generation and paths are still current.
-	pub Watcher:Option<Arc<Watcher_Slot>>,
+	pub Watcher: Option<Arc<Watcher_Slot>>,
 }
 
 impl Report {
-
 	/// Empty report of `Kind` under `Generation`.
-	fn Empty(Kind:Job_Kind, Generation:u64) -> Self {
+	fn Empty(Kind: Job_Kind, Generation: u64) -> Self {
 		Self {
 			Kind,
 
 			Generation,
 
-			Files_Indexed:0,
+			Files_Indexed: 0,
 
-			Files_Removed:0,
+			Files_Removed: 0,
 
-			Failures:0,
+			Failures: 0,
 
-			Watched_Paths:0,
+			Watched_Paths: 0,
 
-			Skipped_Paths:0,
+			Skipped_Paths: 0,
 
-			Watcher:None,
+			Watcher: None,
 		}
 	}
 }
 
 impl std::fmt::Debug for Report {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Report")
 			.field("Kind", &self.Kind)
@@ -751,35 +736,32 @@ impl std::fmt::Debug for Report {
 
 /// One in-flight job plus every caller coalesced onto it.
 struct Flight {
-
 	/// Generation the job was admitted under.
-	Generation:u64,
+	Generation: u64,
 
 	/// Job payload (path list, single path, watch paths or scan).
-	Job:Job,
+	Job: Job,
 
 	/// Callers awaiting settlement.
-	Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+	Waiters: Vec<oneshot::Sender<Result<Report, String>>>,
 }
 
 /// Timers owned by the actor and aborted on stop, shutdown or reschedule.
 #[derive(Default)]
 struct Timers {
-
 	/// Debounce timer for the pending change map.
-	Debounce:Option<tokio::task::JoinHandle<()>>,
+	Debounce: Option<tokio::task::JoinHandle<()>>,
 
 	/// Periodic scan timer.
-	Periodic:Option<tokio::task::JoinHandle<()>>,
+	Periodic: Option<tokio::task::JoinHandle<()>>,
 }
 
 type Actor_Slot = Arc<Mutex<Option<ReactorHandle<Command>>>>;
 
 /// Lock the actor slot, recovering a poisoned guard instead of panicking.
 fn Slot_Lock(
-	Slot:&Mutex<Option<ReactorHandle<Command>>>,
+	Slot: &Mutex<Option<ReactorHandle<Command>>>,
 ) -> std::sync::MutexGuard<'_, Option<ReactorHandle<Command>>> {
-
 	Slot.lock().unwrap_or_else(|Each| Each.into_inner())
 }
 
@@ -787,7 +769,6 @@ fn Slot_Lock(
 struct Forward;
 
 impl ProactorTrait for Forward {
-
 	type Completion = Completion<Report, String>;
 
 	type Event = Completion<Report, String>;
@@ -795,9 +776,9 @@ impl ProactorTrait for Forward {
 	fn completed(
 		&mut self,
 
-		Item:Self::Completion,
+		Item: Self::Completion,
 
-		out:&mut Outbox<Self::Event>,
+		out: &mut Outbox<Self::Event>,
 	) {
 		out.push(Item);
 	}
@@ -805,70 +786,68 @@ impl ProactorTrait for Forward {
 
 /// The single owner of background indexing state and jobs.
 struct Owner {
-
 	/// Normalized bounds and deadlines.
-	Options:Options,
+	Options: Options,
 
 	/// Shared context supplying application state, the file index, the
 	/// corruption flag and the indexing semaphore.
-	Context:Arc<BackgroundIndexerContext>,
+	Context: Arc<BackgroundIndexerContext>,
 
 	/// Operation runtime while the owner is alive.
-	Operations:Option<Operations<Report, String>>,
+	Operations: Option<Operations<Report, String>>,
 
 	/// Forwarding proactor task while the owner is alive.
-	Forward_Task:Option<tokio::task::JoinHandle<()>>,
+	Forward_Task: Option<tokio::task::JoinHandle<()>>,
 
 	/// Self-handle slot filled after `spawn`; timers clone from it and the
 	/// watcher callback sends `Observe` through it.
-	Actor_Slot:Actor_Slot,
+	Actor_Slot: Actor_Slot,
 
 	/// Observations refused by the watcher callback because the mailbox was
 	/// full (read into the published counters).
-	Observation_Overflow:Arc<AtomicU64>,
+	Observation_Overflow: Arc<AtomicU64>,
 
 	/// Newest immutable snapshot cell.
-	View:Latest<Arc<Snapshot>>,
+	View: Latest<Arc<Snapshot>>,
 
 	/// Live flights keyed by generational operation key.
-	In_Flight:BBTreeMap<RequestKey, Flight>,
+	In_Flight: BBTreeMap<RequestKey, Flight>,
 
 	/// Coalesced pending path changes owned by the shared debounce coalescer.
-	Pending:Hosted::Debounce::Coalescer<PathBuf, FileChangeType>,
+	Pending: Hosted::Debounce::Coalescer<PathBuf, FileChangeType>,
 
 	/// Effective settings from the last `Start`/`Reconfigure`.
-	Settings:Index_Settings,
+	Settings: Index_Settings,
 
 	/// Current run generation.
-	Generation:u64,
+	Generation: u64,
 
 	/// Number of `Start` calls handled so far.
-	Starts:u64,
+	Starts: u64,
 
 	/// Whether a run generation is active.
-	Running:bool,
+	Running: bool,
 
 	/// Whether the owner reached its terminal shutdown.
-	Closed:bool,
+	Closed: bool,
 
 	/// Installed watcher, when running.
-	Watcher:Option<Arc<Watcher_Slot>>,
+	Watcher: Option<Arc<Watcher_Slot>>,
 
 	/// Whether the installed watcher is live.
-	Watcher_Running:bool,
+	Watcher_Running: bool,
 
 	/// Owned debounce and periodic timers.
-	Timers:Timers,
+	Timers: Timers,
 
 	/// Bounded outcome ledger.
-	Ledger:Ring<Record>,
+	Ledger: Ring<Record>,
 
 	/// Lifecycle counters.
-	Counters:Counters,
+	Counters: Counters,
 }
 
 impl Owner {
-
 	/// Clone the actor's self-handle, when the runner has started.
 	fn Actor(&self) -> Option<ReactorHandle<Command>> {
 		Slot_Lock(&self.Actor_Slot).clone()
@@ -892,42 +871,42 @@ impl Owner {
 	/// Publish a fresh immutable view after every state transition.
 	fn Publish(&self) {
 		let Snapshot = Snapshot {
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Running:self.Running,
+			Running: self.Running,
 
-			Closed:self.Closed,
+			Closed: self.Closed,
 
-			Enabled:self.Settings.Enabled,
+			Enabled: self.Settings.Enabled,
 
-			Watcher_Running:self.Watcher_Running,
+			Watcher_Running: self.Watcher_Running,
 
-			Periodic_Active:self.Timers.Periodic.is_some(),
+			Periodic_Active: self.Timers.Periodic.is_some(),
 
-			In_Flight:self.In_Flight.len(),
+			In_Flight: self.In_Flight.len(),
 
-			Max_In_Flight:self.Options.Max_In_Flight,
+			Max_In_Flight: self.Options.Max_In_Flight,
 
-			Pending_Changes:self.Pending.Pending(),
+			Pending_Changes: self.Pending.Pending(),
 
-			Is_Corrupted:self.Is_Corrupted(),
+			Is_Corrupted: self.Is_Corrupted(),
 
-			Settings:self.Settings.clone(),
+			Settings: self.Settings.clone(),
 
-			Counters:self.Snapshot_Counters(),
+			Counters: self.Snapshot_Counters(),
 
-			Ledger:self.Ledger.iter().cloned().collect(),
+			Ledger: self.Ledger.iter().cloned().collect(),
 
-			Ledger_Dropped:self.Ledger.dropped(),
+			Ledger_Dropped: self.Ledger.dropped(),
 
-			Runtime:self.Operations.as_ref().map(|Each| Each.metrics()),
+			Runtime: self.Operations.as_ref().map(|Each| Each.metrics()),
 		};
 
 		self.View.publish(Arc::new(Snapshot));
 	}
 
 	/// Append one row to the bounded outcome ledger.
-	fn Record(&mut self, Row:Record) { let _ = self.Ledger.push(Row); }
+	fn Record(&mut self, Row: Record) { let _ = self.Ledger.push(Row); }
 
 	/// Abort both owned timers.
 	fn Abort_Timers(&mut self) {
@@ -941,7 +920,7 @@ impl Owner {
 	}
 
 	/// Arm (or re-arm) the single debounce timer for the current generation.
-	fn Schedule_Debounce(&mut self, Delay:Duration) {
+	fn Schedule_Debounce(&mut self, Delay: Duration) {
 		if let Some(Task) = self.Timers.Debounce.take() {
 			Task.abort();
 		}
@@ -958,7 +937,6 @@ impl Owner {
 
 		let Ok(Task) = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				tokio::time::sleep(Delay).await;
 
@@ -973,7 +951,7 @@ impl Owner {
 
 	/// Arm (or re-arm) the single periodic scan timer for the current
 	/// generation.
-	fn Schedule_Periodic(&mut self, Delay:Duration) {
+	fn Schedule_Periodic(&mut self, Delay: Duration) {
 		if let Some(Task) = self.Timers.Periodic.take() {
 			Task.abort();
 		}
@@ -990,7 +968,6 @@ impl Owner {
 
 		let Ok(Task) = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				tokio::time::sleep(Delay).await;
 
@@ -1017,17 +994,17 @@ impl Owner {
 	fn Refuse(
 		&mut self,
 
-		Kind:Job_Kind,
+		Kind: Job_Kind,
 
-		Message:String,
+		Message: String,
 
-		Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+		Waiters: Vec<oneshot::Sender<Result<Report, String>>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> String {
 		self.Counters.Rejected += 1;
 
-		out.push(Event::Rejected { Job:Kind, Generation:self.Generation });
+		out.push(Event::Rejected { Job: Kind, Generation: self.Generation });
 
 		self.Publish();
 
@@ -1042,22 +1019,19 @@ impl Owner {
 	fn Admit(
 		&mut self,
 
-		Job:Job,
+		Job: Job,
 
-		Waiters:Vec<oneshot::Sender<Result<Report, String>>>,
+		Waiters: Vec<oneshot::Sender<Result<Report, String>>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> Result<RequestKey, String> {
 		let Kind = Job.Kind();
 
 		if self.Closed {
 			return Err(self.Refuse(
 				Kind,
-
 				String::from("background indexer is shut down"),
-
 				Waiters,
-
 				out,
 			));
 		}
@@ -1065,11 +1039,8 @@ impl Owner {
 		let Some(Operations) = self.Operations.clone() else {
 			return Err(self.Refuse(
 				Kind,
-
 				String::from("background indexer is shut down"),
-
 				Waiters,
-
 				out,
 			));
 		};
@@ -1088,7 +1059,6 @@ impl Owner {
 			async move {
 				Run_Job(Context, Task_Job, Slot, Overflow, Generation).await
 			},
-
 			self.Options.Timeout,
 		) {
 			Ok(Handle) => Handle,
@@ -1106,11 +1076,8 @@ impl Owner {
 			Err(SubmitError::Closed(_)) => {
 				return Err(self.Refuse(
 					Kind,
-
 					String::from("background indexer is shut down"),
-
 					Waiters,
-
 					out,
 				));
 			},
@@ -1123,14 +1090,14 @@ impl Owner {
 		Handle.detach();
 
 		self.In_Flight
-			.insert(Op, Flight { Generation:self.Generation, Job, Waiters });
+			.insert(Op, Flight { Generation: self.Generation, Job, Waiters });
 
 		self.Counters.Submitted += 1;
 
 		out.push(Event::Started_Job {
 			Op,
-			Job:Kind,
-			Generation:self.Generation,
+			Job: Kind,
+			Generation: self.Generation,
 		});
 
 		self.Publish();
@@ -1139,17 +1106,17 @@ impl Owner {
 	}
 
 	/// Record a completion that no live flight (or no live generation) owns.
-	fn Stale_Completion(&mut self, Op:RequestKey, out:&mut Outbox<Event>) {
+	fn Stale_Completion(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
 		self.Counters.Stale += 1;
 
 		self.Record(Record {
 			Op,
-			Kind:Record_Kind::Stale,
-			Job:None,
-			Generation:self.Generation,
-			Files_Indexed:0,
-			Failures:0,
-			Message:Some(String::from(
+			Kind: Record_Kind::Stale,
+			Job: None,
+			Generation: self.Generation,
+			Files_Indexed: 0,
+			Failures: 0,
+			Message: Some(String::from(
 				"completion for a stale or unknown operation",
 			)),
 		});
@@ -1164,13 +1131,13 @@ impl Owner {
 	fn Settle(
 		&mut self,
 
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Flight:Flight,
+		Flight: Flight,
 
-		Outcome:Operation_Outcome<Report, String>,
+		Outcome: Operation_Outcome<Report, String>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		let Generation = Flight.Generation;
 
@@ -1182,7 +1149,6 @@ impl Owner {
 			},
 
 			Operation_Outcome::Failed(Message)
-
 			| Operation_Outcome::Degraded(Message) => {
 				(Record_Kind::Failed, Err(Message))
 			},
@@ -1190,7 +1156,6 @@ impl Owner {
 			Operation_Outcome::Cancelled => {
 				(
 					Record_Kind::Cancelled,
-
 					Err(String::from("background indexing job was cancelled")),
 				)
 			},
@@ -1198,10 +1163,8 @@ impl Owner {
 			Operation_Outcome::TimedOut => {
 				(
 					Record_Kind::Timed_Out,
-
 					Err(format!(
 						"background indexing job exceeded the {:?} deadline",
-
 						self.Options.Timeout
 					)),
 				)
@@ -1264,17 +1227,17 @@ impl Owner {
 		self.Record(Record {
 			Op,
 			Kind,
-			Job:Some(Job_Kind),
+			Job: Some(Job_Kind),
 			Generation,
 			Files_Indexed,
 			Failures,
-			Message:Message.clone(),
+			Message: Message.clone(),
 		});
 
 		out.push(Event::Settled {
 			Op,
 			Kind,
-			Job:Job_Kind,
+			Job: Job_Kind,
 			Generation,
 			Files_Indexed,
 			Failures,
@@ -1297,17 +1260,16 @@ impl Owner {
 	/// Admit aged (or, when `Force`, all) pending changes as one batch. Returns
 	/// whether a batch was admitted; a capacity refusal re-submits every ready
 	/// entry so it is kept for a later retry.
-	fn Flush_Pending(&mut self, Force:bool, out:&mut Outbox<Event>) -> bool {
+	fn Flush_Pending(&mut self, Force: bool, out: &mut Outbox<Event>) -> bool {
 		if !self.Running
 			|| self.Closed
 			|| !self.Settings.Enabled
 			|| self.Is_Corrupted()
-
 		{
 			return false;
 		}
 
-		let Ready:Vec<(PathBuf, FileChangeType)> = if Force {
+		let Ready: Vec<(PathBuf, FileChangeType)> = if Force {
 			self.Pending.Flush()
 		} else {
 			let Generation = self.Pending.Generation();
@@ -1323,7 +1285,7 @@ impl Owner {
 			return false;
 		}
 
-		let Paths:Vec<PathBuf> =
+		let Paths: Vec<PathBuf> =
 			Ready.iter().map(|(Path, _)| Path.clone()).collect();
 
 		if self.Admit(Job::Batch { Paths }, Vec::new(), out).is_err() {
@@ -1355,18 +1317,16 @@ impl Owner {
 		self.Pending = Hosted::Debounce::Coalescer::With_Clock(
 			Hosted::Debounce::Options::New(
 				self.Options.Debounce,
-
 				self.Options.Max_Pending,
 			),
-
 			Clock,
 		);
 	}
 
 	/// Cancel every live flight in `Operations`, reply to its waiters and
 	/// record it as invalidated. Returns how many flights were superseded.
-	fn Supersede(&mut self, Reason:&str) -> usize {
-		let Flights:Vec<(RequestKey, Flight)> =
+	fn Supersede(&mut self, Reason: &str) -> usize {
+		let Flights: Vec<(RequestKey, Flight)> =
 			std::mem::take(&mut self.In_Flight).into_iter().collect();
 
 		let Count = Flights.len();
@@ -1376,12 +1336,12 @@ impl Owner {
 
 			self.Record(Record {
 				Op,
-				Kind:Record_Kind::Invalidated,
-				Job:Some(Flight.Job.Kind()),
-				Generation:Flight.Generation,
-				Files_Indexed:0,
-				Failures:0,
-				Message:Some(Reason.to_string()),
+				Kind: Record_Kind::Invalidated,
+				Job: Some(Flight.Job.Kind()),
+				Generation: Flight.Generation,
+				Files_Indexed: 0,
+				Failures: 0,
+				Message: Some(Reason.to_string()),
 			});
 
 			for Waiter in Flight.Waiters {
@@ -1391,7 +1351,6 @@ impl Owner {
 			if let Some(Operations) = self.Operations.clone() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					async move {
 						let _ = Operations.cancel(Op).await;
 					},
@@ -1406,11 +1365,11 @@ impl Owner {
 	fn Start(
 		&mut self,
 
-		Settings:Index_Settings,
+		Settings: Index_Settings,
 
-		Reply:oneshot::Sender<Result<u64, String>>,
+		Reply: oneshot::Sender<Result<u64, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = Reply
@@ -1445,10 +1404,8 @@ impl Owner {
 
 		if self.Settings.Enabled {
 			let _ = self.Admit(
-				Job::Watch { Paths:self.Settings.Watch_Paths.clone() },
-
+				Job::Watch { Paths: self.Settings.Watch_Paths.clone() },
 				Vec::new(),
-
 				out,
 			);
 
@@ -1456,8 +1413,8 @@ impl Owner {
 		}
 
 		out.push(Event::Started {
-			Generation:self.Generation,
-			Enabled:self.Settings.Enabled,
+			Generation: self.Generation,
+			Enabled: self.Settings.Enabled,
 		});
 
 		self.Publish();
@@ -1469,15 +1426,15 @@ impl Owner {
 	fn Stop(
 		&mut self,
 
-		Reply:oneshot::Sender<Stop_Reply>,
+		Reply: oneshot::Sender<Stop_Reply>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = Reply.send(Stop_Reply {
-				Generation:self.Generation,
-				Cancelled:0,
-				Was_Running:false,
+				Generation: self.Generation,
+				Cancelled: 0,
+				Was_Running: false,
 			});
 
 			return;
@@ -1501,12 +1458,12 @@ impl Owner {
 
 		let Cancelled = self.Supersede("background indexing stopped");
 
-		out.push(Event::Stopped { Generation:self.Generation, Cancelled });
+		out.push(Event::Stopped { Generation: self.Generation, Cancelled });
 
 		self.Publish();
 
 		let _ = Reply.send(Stop_Reply {
-			Generation:self.Generation,
+			Generation: self.Generation,
 			Cancelled,
 			Was_Running,
 		});
@@ -1517,11 +1474,11 @@ impl Owner {
 	fn Reconfigure(
 		&mut self,
 
-		Settings:Index_Settings,
+		Settings: Index_Settings,
 
-		Reply:oneshot::Sender<Result<Index_Settings, String>>,
+		Reply: oneshot::Sender<Result<Index_Settings, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = Reply
@@ -1551,17 +1508,14 @@ impl Owner {
 					.any(|Flight| matches!(&Flight.Job, Job::Watch { .. }));
 
 				if Paths_Changed || (!self.Watcher_Running && !Watch_In_Flight)
-
 				{
 					if Paths_Changed {
 						self.Close_Watcher();
 					}
 
 					let _ = self.Admit(
-						Job::Watch { Paths:self.Settings.Watch_Paths.clone() },
-
+						Job::Watch { Paths: self.Settings.Watch_Paths.clone() },
 						Vec::new(),
-
 						out,
 					);
 				}
@@ -1585,8 +1539,8 @@ impl Owner {
 		}
 
 		out.push(Event::Reconfigured {
-			Generation:self.Generation,
-			Enabled:self.Settings.Enabled,
+			Generation: self.Generation,
+			Enabled: self.Settings.Enabled,
 		});
 
 		self.Publish();
@@ -1599,20 +1553,17 @@ impl Owner {
 	fn Index_File(
 		&mut self,
 
-		Path:PathBuf,
+		Path: PathBuf,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = self.Refuse(
 				Job_Kind::File,
-
 				String::from("background indexer is shut down"),
-
 				vec![Reply],
-
 				out,
 			);
 
@@ -1622,11 +1573,8 @@ impl Owner {
 		if self.Is_Corrupted() {
 			let _ = self.Refuse(
 				Job_Kind::File,
-
 				String::from("index is marked corrupted"),
-
 				vec![Reply],
-
 				out,
 			);
 
@@ -1648,7 +1596,7 @@ impl Owner {
 
 			self.Counters.Coalesced += 1;
 
-			out.push(Event::Coalesced { Op, Job:Job_Kind::File });
+			out.push(Event::Coalesced { Op, Job: Job_Kind::File });
 
 			self.Publish();
 
@@ -1662,20 +1610,17 @@ impl Owner {
 	fn Index_Batch(
 		&mut self,
 
-		Paths:Vec<PathBuf>,
+		Paths: Vec<PathBuf>,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = self.Refuse(
 				Job_Kind::Batch,
-
 				String::from("background indexer is shut down"),
-
 				vec![Reply],
-
 				out,
 			);
 
@@ -1685,11 +1630,8 @@ impl Owner {
 		if self.Is_Corrupted() {
 			let _ = self.Refuse(
 				Job_Kind::Batch,
-
 				String::from("index is marked corrupted"),
-
 				vec![Reply],
-
 				out,
 			);
 
@@ -1704,9 +1646,9 @@ impl Owner {
 	fn Drain(
 		&mut self,
 
-		Reply:oneshot::Sender<Result<Report, String>>,
+		Reply: oneshot::Sender<Result<Report, String>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			let _ = Reply
@@ -1718,20 +1660,18 @@ impl Owner {
 		if self.Is_Corrupted() {
 			let _ = self.Refuse(
 				Job_Kind::Batch,
-
 				String::from("index is marked corrupted"),
-
 				vec![Reply],
-
 				out,
 			);
 
 			return;
 		}
 
-		let Ready_Entries:Vec<(PathBuf, FileChangeType)> = self.Pending.Flush();
+		let Ready_Entries: Vec<(PathBuf, FileChangeType)> =
+			self.Pending.Flush();
 
-		let Ready:Vec<PathBuf> =
+		let Ready: Vec<PathBuf> =
 			Ready_Entries.iter().map(|(Path, _)| Path.clone()).collect();
 
 		if Ready.is_empty() {
@@ -1741,7 +1681,8 @@ impl Owner {
 			return;
 		}
 
-		match self.Admit(Job::Batch { Paths:Ready.clone() }, vec![Reply], out) {
+		match self.Admit(Job::Batch { Paths: Ready.clone() }, vec![Reply], out)
+		{
 			Ok(_) => {
 				self.Publish();
 			},
@@ -1763,11 +1704,11 @@ impl Owner {
 	fn Completed(
 		&mut self,
 
-		Op:RequestKey,
+		Op: RequestKey,
 
-		Outcome:Operation_Outcome<Report, String>,
+		Outcome: Operation_Outcome<Report, String>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		let Some(Flight) = self.In_Flight.remove(&Op) else {
 			self.Stale_Completion(Op, out);
@@ -1792,12 +1733,11 @@ impl Owner {
 
 	/// Handle `Command::Observe`: coalesce watcher changes into the bounded
 	/// pending map and arm the debounce timer.
-	fn Observe(&mut self, Changes:Vec<Observation>) {
+	fn Observe(&mut self, Changes: Vec<Observation>) {
 		if !self.Running
 			|| self.Closed
 			|| !self.Settings.Enabled
 			|| self.Is_Corrupted()
-
 		{
 			return;
 		}
@@ -1836,7 +1776,6 @@ impl Owner {
 	/// retried by the next job completion (`Settle`), never by a spin timer.
 	fn Arm_Debounce_If_Needed(&mut self) {
 		if self.Timers.Debounce.as_ref().is_some_and(|Task| !Task.is_finished())
-
 		{
 			return;
 		}
@@ -1854,13 +1793,12 @@ impl Owner {
 
 	/// Handle `Command::Debounce_Tick`: flush aged changes, then re-arm for the
 	/// earliest remaining cutoff when needed.
-	fn Debounce_Tick(&mut self, Generation:u64, out:&mut Outbox<Event>) {
+	fn Debounce_Tick(&mut self, Generation: u64, out: &mut Outbox<Event>) {
 		if self.Closed
 			|| !self.Running
 			|| !self.Settings.Enabled
 			|| Generation != self.Generation
 			|| self.Is_Corrupted()
-
 		{
 			return;
 		}
@@ -1876,7 +1814,7 @@ impl Owner {
 
 	/// Handle `Command::Periodic_Tick`: admit one full scan when enabled,
 	/// uncorrupted and idle, then arm the next interval.
-	fn Periodic_Tick(&mut self, Generation:u64, out:&mut Outbox<Event>) {
+	fn Periodic_Tick(&mut self, Generation: u64, out: &mut Outbox<Event>) {
 		if self.Closed || !self.Running || Generation != self.Generation {
 			return;
 		}
@@ -1894,7 +1832,6 @@ impl Owner {
 			.In_Flight
 			.values()
 			.any(|Flight| matches!(&Flight.Job, Job::Scan))
-
 		{
 			self.Counters.Skipped += 1;
 		} else if self.Admit(Job::Scan, Vec::new(), out).is_err() {
@@ -1910,16 +1847,16 @@ impl Owner {
 	fn Shutdown(
 		&mut self,
 
-		Reply:Option<oneshot::Sender<Stop_Reply>>,
+		Reply: Option<oneshot::Sender<Stop_Reply>>,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		if self.Closed {
 			if let Some(Reply) = Reply {
 				let _ = Reply.send(Stop_Reply {
-					Generation:self.Generation,
-					Cancelled:0,
-					Was_Running:false,
+					Generation: self.Generation,
+					Cancelled: 0,
+					Was_Running: false,
 				});
 			}
 
@@ -1960,13 +1897,13 @@ impl Owner {
 
 		drop(Own);
 
-		out.push(Event::Shutdown { Generation:self.Generation, Cancelled });
+		out.push(Event::Shutdown { Generation: self.Generation, Cancelled });
 
 		self.Publish();
 
 		if let Some(Reply) = Reply {
 			let _ = Reply.send(Stop_Reply {
-				Generation:self.Generation,
+				Generation: self.Generation,
 				Cancelled,
 				Was_Running,
 			});
@@ -1975,12 +1912,11 @@ impl Owner {
 }
 
 impl ReactorTrait for Owner {
-
 	type Command = Command;
 
 	type Event = Event;
 
-	fn handle(&mut self, Message:Command, out:&mut Outbox<Event>) {
+	fn handle(&mut self, Message: Command, out: &mut Outbox<Event>) {
 		match Message {
 			Command::Start { Settings, Reply } => {
 				self.Start(Settings, Reply, out);
@@ -2032,19 +1968,16 @@ impl ReactorTrait for Owner {
 /// Cheap cloneable handle to one running background indexing owner.
 #[derive(Clone)]
 pub struct Handle {
-
-	Inner:Arc<Handle_Inner>,
+	Inner: Arc<Handle_Inner>,
 }
 
 struct Handle_Inner {
+	Actor: ReactorHandle<Command>,
 
-	Actor:ReactorHandle<Command>,
-
-	View:Latest<Arc<Snapshot>>,
+	View: Latest<Arc<Snapshot>>,
 }
 
 impl Drop for Handle_Inner {
-
 	fn drop(&mut self) {
 		if self.Actor.is_closed() {
 			return;
@@ -2055,19 +1988,17 @@ impl Drop for Handle_Inner {
 
 			let _ = Hosted::Execution::Spawn::Owned(
 				Hosted::Execution::Lane::ExecutionLane::Background,
-
 				async move {
-					let _ = Actor.send(Command::Shutdown { Reply:None }).await;
+					let _ = Actor.send(Command::Shutdown { Reply: None }).await;
 				},
 			);
 		} else {
-			let _ = self.Actor.try_send(Command::Shutdown { Reply:None });
+			let _ = self.Actor.try_send(Command::Shutdown { Reply: None });
 		}
 	}
 }
 
 impl Handle {
-
 	/// The newest published snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot { (**self.Inner.View.borrow()).clone() }
 
@@ -2084,7 +2015,7 @@ impl Handle {
 	/// # Errors
 	///
 	/// Returns a closed-owner, duplicate-start or dropped-reply message.
-	pub async fn Start(&self, Settings:Index_Settings) -> Result<u64, String> {
+	pub async fn Start(&self, Settings: Index_Settings) -> Result<u64, String> {
 		let (Reply, Response) = oneshot::channel();
 
 		self.Inner
@@ -2125,7 +2056,7 @@ impl Handle {
 	pub async fn Reconfigure(
 		&self,
 
-		Settings:Index_Settings,
+		Settings: Index_Settings,
 	) -> Result<Index_Settings, String> {
 		let (Reply, Response) = oneshot::channel();
 
@@ -2149,13 +2080,13 @@ impl Handle {
 	pub async fn IndexFile(
 		&self,
 
-		Path:impl Into<PathBuf>,
+		Path: impl Into<PathBuf>,
 	) -> Result<Report, String> {
 		let (Reply, Response) = oneshot::channel();
 
 		self.Inner
 			.Actor
-			.send(Command::IndexFile { Path:Path.into(), Reply })
+			.send(Command::IndexFile { Path: Path.into(), Reply })
 			.await
 			.map_err(|_| String::from("background indexer is closed"))?;
 
@@ -2173,7 +2104,7 @@ impl Handle {
 	pub async fn IndexBatch(
 		&self,
 
-		Paths:Vec<PathBuf>,
+		Paths: Vec<PathBuf>,
 	) -> Result<Report, String> {
 		let (Reply, Response) = oneshot::channel();
 
@@ -2218,7 +2149,7 @@ impl Handle {
 
 		self.Inner
 			.Actor
-			.send(Command::Shutdown { Reply:Some(Reply) })
+			.send(Command::Shutdown { Reply: Some(Reply) })
 			.await
 			.map_err(|_| String::from("background indexer is closed"))?;
 
@@ -2232,165 +2163,151 @@ impl Handle {
 ///
 /// `Sink` receives typed transition events in outbox order.
 pub fn Start(
-	Options:Options,
+	Options: Options,
 
-	Context:Arc<BackgroundIndexerContext>,
+	Context: Arc<BackgroundIndexerContext>,
 
-	Sink:impl FnMut(Event) + Send + 'static,
+	Sink: impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-
 	let Options = Options.Normalized();
 
-	let View:Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
-		Generation:0,
+	let View: Latest<Arc<Snapshot>> = Latest::new(Arc::new(Snapshot {
+		Generation: 0,
 
-		Running:false,
+		Running: false,
 
-		Closed:false,
+		Closed: false,
 
-		Enabled:false,
+		Enabled: false,
 
-		Watcher_Running:false,
+		Watcher_Running: false,
 
-		Periodic_Active:false,
+		Periodic_Active: false,
 
-		In_Flight:0,
+		In_Flight: 0,
 
-		Max_In_Flight:Options.Max_In_Flight,
+		Max_In_Flight: Options.Max_In_Flight,
 
-		Pending_Changes:0,
+		Pending_Changes: 0,
 
-		Is_Corrupted:false,
+		Is_Corrupted: false,
 
-		Settings:Index_Settings::default(),
+		Settings: Index_Settings::default(),
 
-		Counters:Counters::default(),
+		Counters: Counters::default(),
 
-		Ledger:Vec::new(),
+		Ledger: Vec::new(),
 
-		Ledger_Dropped:0,
+		Ledger_Dropped: 0,
 
-		Runtime:None,
+		Runtime: None,
 	}));
 
-	let Slot:Actor_Slot = Arc::new(Mutex::new(None));
+	let Slot: Actor_Slot = Arc::new(Mutex::new(None));
 
 	let Slot_For_Sink = Arc::clone(&Slot);
 
-	let (Operations, Forward_Task) = spawn_operations::<
-		Report,
+	let (Operations, Forward_Task) =
+		spawn_operations::<Report, String, Forward, _>(
+			Forward,
+			Options.Completion_Capacity,
+			Options.Max_In_Flight,
+			move |Item| {
+				let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
+					return;
+				};
 
-		String,
+				let Retry = Actor.clone();
 
-		Forward,
+				match Actor.try_send(Command::Completed(Item)) {
+					Ok(()) => {},
 
-		_,
+					Err(tokio::sync::mpsc::error::TrySendError::Full(
+						Pending,
+					)) => {
+						// At most `Max_In_Flight` completions can need this
+						// bounded fallback: each admitted operation settles
+						// exactly once.
+						let _ = Hosted::Execution::Spawn::Owned(
+							Hosted::Execution::Lane::ExecutionLane::Background,
+							async move {
+								let _ = Retry.send(Pending).await;
+							},
+						);
+					},
 
-	>(
-		Forward,
-
-		Options.Completion_Capacity,
-
-		Options.Max_In_Flight,
-
-		move |Item| {
-			let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
-				return;
-			};
-
-			let Retry = Actor.clone();
-
-			match Actor.try_send(Command::Completed(Item)) {
-				Ok(()) => {},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Full(Pending)) => {
-					// At most `Max_In_Flight` completions can need this
-					// bounded fallback: each admitted operation settles
-					// exactly once.
-					let _ = Hosted::Execution::Spawn::Owned(
-						Hosted::Execution::Lane::ExecutionLane::Background,
-
-						async move {
-							let _ = Retry.send(Pending).await;
-						},
-					);
-				},
-
-				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
-			}
-		},
-	);
+					Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {
+					},
+				}
+			},
+		);
 
 	let (Actor, _Runner) = spawn(
 		Owner {
-			Options:Options.clone(),
+			Options: Options.clone(),
 
 			Context,
 
-			Operations:Some(Operations),
+			Operations: Some(Operations),
 
-			Forward_Task:Some(Forward_Task),
+			Forward_Task: Some(Forward_Task),
 
-			Actor_Slot:Arc::clone(&Slot),
+			Actor_Slot: Arc::clone(&Slot),
 
-			Observation_Overflow:Arc::new(AtomicU64::new(0)),
+			Observation_Overflow: Arc::new(AtomicU64::new(0)),
 
-			View:View.clone(),
+			View: View.clone(),
 
-			In_Flight:BBTreeMap::new(),
+			In_Flight: BBTreeMap::new(),
 
-			Pending:Hosted::Debounce::Coalescer::New(
+			Pending: Hosted::Debounce::Coalescer::New(
 				Hosted::Debounce::Options::New(
 					Options.Debounce,
-
 					Options.Max_Pending,
 				),
 			),
 
-			Settings:Index_Settings::default(),
+			Settings: Index_Settings::default(),
 
-			Generation:0,
+			Generation: 0,
 
-			Starts:0,
+			Starts: 0,
 
-			Running:false,
+			Running: false,
 
-			Closed:false,
+			Closed: false,
 
-			Watcher:None,
+			Watcher: None,
 
-			Watcher_Running:false,
+			Watcher_Running: false,
 
-			Timers:Timers::default(),
+			Timers: Timers::default(),
 
-			Ledger:Ring::new(Options.Ledger),
+			Ledger: Ring::new(Options.Ledger),
 
-			Counters:Counters::default(),
+			Counters: Counters::default(),
 		},
-
 		Options.Capacity,
-
 		Sink,
 	);
 
 	*Slot_Lock(&Slot) = Some(Actor.clone());
 
-	Handle { Inner:Arc::new(Handle_Inner { Actor, View }) }
+	Handle { Inner: Arc::new(Handle_Inner { Actor, View }) }
 }
 
 /// Run one job to its typed result on the operation task.
 async fn Run_Job(
-	Context:Arc<BackgroundIndexerContext>,
+	Context: Arc<BackgroundIndexerContext>,
 
-	Job:Job,
+	Job: Job,
 
-	Slot:Actor_Slot,
+	Slot: Actor_Slot,
 
-	Overflow:Arc<AtomicU64>,
+	Overflow: Arc<AtomicU64>,
 
-	Generation:u64,
+	Generation: u64,
 ) -> Result<Report, String> {
-
 	match Job {
 		Job::Watch { Paths } => {
 			Watch_Paths(Context, Paths, Slot, Overflow, Generation).await
@@ -2407,17 +2324,16 @@ async fn Run_Job(
 /// Create the recursive watcher over the existing valid paths and return it
 /// inside the report for the owner to install.
 async fn Watch_Paths(
-	Context:Arc<BackgroundIndexerContext>,
+	Context: Arc<BackgroundIndexerContext>,
 
-	Paths:Vec<PathBuf>,
+	Paths: Vec<PathBuf>,
 
-	Slot:Actor_Slot,
+	Slot: Actor_Slot,
 
-	Overflow:Arc<AtomicU64>,
+	Overflow: Arc<AtomicU64>,
 
-	Generation:u64,
+	Generation: u64,
 ) -> Result<Report, String> {
-
 	use notify::Watcher;
 
 	let Corruption = Context.corruption_detected.clone();
@@ -2425,7 +2341,7 @@ async fn Watch_Paths(
 	let Slot_For_Callback = Arc::clone(&Slot);
 
 	let mut Watcher = notify::RecommendedWatcher::new(
-		move |Result:std::result::Result<notify::Event, notify::Error>| {
+		move |Result: std::result::Result<notify::Event, notify::Error>| {
 			let Ok(Event) = Result else {
 				return;
 			};
@@ -2444,7 +2360,7 @@ async fn Watch_Paths(
 
 			for Path in &Event.paths {
 				if Watch::ShouldWatchPath(Path, &Patterns) {
-					Changes.push(Observation { Path:Path.clone(), Change });
+					Changes.push(Observation { Path: Path.clone(), Change });
 				}
 			}
 
@@ -2469,7 +2385,6 @@ async fn Watch_Paths(
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
 			}
 		},
-
 		notify::Config::default(),
 	)
 	.map_err(|Error| format!("failed to create file watcher: {Error}"))?;
@@ -2491,7 +2406,6 @@ async fn Watch_Paths(
 					|Error| {
 						format!(
 							"failed to watch path {}: {Error}",
-
 							Path.display()
 						)
 					},
@@ -2503,11 +2417,8 @@ async fn Watch_Paths(
 			Err(Error) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [StartWatcher] Skipping invalid watch path {}: {}",
-
 					Path.display(),
-
 					Error
 				);
 
@@ -2526,9 +2437,7 @@ async fn Watch_Paths(
 
 	dev_log!(
 		"indexing",
-
 		"[StartWatcher] File watcher started successfully for {} paths",
-
 		Paths.len()
 	);
 
@@ -2537,13 +2446,12 @@ async fn Watch_Paths(
 
 /// Index (or remove) one file in the shared file index.
 async fn Index_One(
-	Context:&BackgroundIndexerContext,
+	Context: &BackgroundIndexerContext,
 
-	Path:PathBuf,
+	Path: PathBuf,
 
-	Generation:u64,
+	Generation: u64,
 ) -> Result<Report, String> {
-
 	let Config = Context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let mut Index = Context.file_index.write().await;
@@ -2577,13 +2485,12 @@ async fn Index_One(
 
 /// Apply one batch of paths to the shared file index.
 async fn Index_Many(
-	Context:&BackgroundIndexerContext,
+	Context: &BackgroundIndexerContext,
 
-	Paths:Vec<PathBuf>,
+	Paths: Vec<PathBuf>,
 
-	Generation:u64,
+	Generation: u64,
 ) -> Result<Report, String> {
-
 	if Paths.is_empty() {
 		return Ok(Report::Empty(Job_Kind::Batch, Generation));
 	}
@@ -2616,11 +2523,10 @@ async fn Index_Many(
 /// Run the existing full directory indexer against the configured index
 /// directory and persist the index.
 async fn Scan_Configured(
-	Context:&BackgroundIndexerContext,
+	Context: &BackgroundIndexerContext,
 
-	Generation:u64,
+	Generation: u64,
 ) -> Result<Report, String> {
-
 	let Config = Context.app_state.GetConfiguration().await.Indexing.clone();
 
 	let Directory = Config.IndexDirectory.clone();
@@ -2640,24 +2546,24 @@ async fn Scan_Configured(
 	.map_err(|Error| {
 		format!(
 			"failed to prepare index directory {}: {Error}",
-
 			Index_Directory.display()
 		)
 	})?;
 
-	let Indexer = crate::Indexing::FileIndexer::FileIndexer::FileIndexerFileIndexer {
-		AppState:Context.app_state.clone(),
+	let Indexer =
+		crate::Indexing::FileIndexer::FileIndexer::FileIndexerFileIndexer {
+			AppState: Context.app_state.clone(),
 
-		file_index:Context.file_index.clone(),
+			file_index: Context.file_index.clone(),
 
-		index_directory:Index_Directory,
+			index_directory: Index_Directory,
 
-		file_watcher:Context.file_watcher.clone(),
+			file_watcher: Context.file_watcher.clone(),
 
-		indexing_semaphore:Context.indexing_semaphore.clone(),
+			indexing_semaphore: Context.indexing_semaphore.clone(),
 
-		corruption_detected:Context.corruption_detected.clone(),
-	};
+			corruption_detected: Context.corruption_detected.clone(),
+		};
 
 	match Indexer.IndexDirectory(Directory, Vec::new(), Vec::new(), 0).await {
 		Ok(Result) => {
@@ -2678,15 +2584,13 @@ async fn Scan_Configured(
 /// context. Returns legacy-shaped handles: `Ok((None, None))` because the
 /// stored `Handle` owns the task lifetimes.
 pub async fn StartAll(
-	Context:Arc<BackgroundIndexerContext>,
+	Context: Arc<BackgroundIndexerContext>,
 
-	Watch_Paths:Vec<PathBuf>,
+	Watch_Paths: Vec<PathBuf>,
 ) -> crate::Result<(
 	Option<tokio::task::JoinHandle<()>>,
-
 	Option<tokio::task::JoinHandle<()>>,
 )> {
-
 	let Settings = Index_Settings::From_Context(&Context, Watch_Paths).await;
 
 	let Handle = {
@@ -2694,7 +2598,6 @@ pub async fn StartAll(
 
 		let Existing = match &*Slot {
 			Some(Existing)
-
 				if !Existing.is_closed() && !Existing.Snapshot().Closed =>
 			{
 				Some(Existing.clone())
@@ -2721,7 +2624,6 @@ pub async fn StartAll(
 		Ok(Generation) => {
 			dev_log!(
 				"indexing",
-
 				"[StartWatcher] Background indexing reactor started \
 				 (generation {})",
 				Generation
@@ -2731,7 +2633,6 @@ pub async fn StartAll(
 		Err(Error) => {
 			dev_log!(
 				"indexing",
-
 				"warn: [StartWatcher] Background indexing reactor refused \
 				 start: {}",
 				Error
@@ -2744,8 +2645,7 @@ pub async fn StartAll(
 
 /// Stop background indexing through the owner stored on the context. Returns
 /// whether an owner handle existed (and was asked to stop).
-pub async fn StopAll(Context:&BackgroundIndexerContext) -> bool {
-
+pub async fn StopAll(Context: &BackgroundIndexerContext) -> bool {
 	let Some(Handle) = Context.reactor.lock().await.clone() else {
 		return false;
 	};
@@ -2758,11 +2658,9 @@ pub async fn StopAll(Context:&BackgroundIndexerContext) -> bool {
 		Ok(Reply) => {
 			dev_log!(
 				"indexing",
-
 				"[StartWatcher] Background indexing reactor stopped \
 				 (generation {}, cancelled {})",
 				Reply.Generation,
-
 				Reply.Cancelled
 			);
 		},
@@ -2770,7 +2668,6 @@ pub async fn StopAll(Context:&BackgroundIndexerContext) -> bool {
 		Err(Error) => {
 			dev_log!(
 				"indexing",
-
 				"warn: [StartWatcher] Background indexing reactor stop failed: \
 				 {}",
 				Error
@@ -2790,29 +2687,30 @@ mod Tests {
 	/// Test options with generous deadlines and a short debounce.
 	fn test_options() -> Options {
 		Options {
-			Capacity:8,
+			Capacity: 8,
 
-			Completion_Capacity:8,
+			Completion_Capacity: 8,
 
-			Max_In_Flight:2,
+			Max_In_Flight: 2,
 
-			Timeout:Duration::from_secs(10),
+			Timeout: Duration::from_secs(10),
 
-			Ledger:16,
+			Ledger: 16,
 
-			Debounce:Duration::from_millis(20),
+			Debounce: Duration::from_millis(20),
 
-			Max_Pending:16,
+			Max_Pending: 16,
 		}
 	}
 
 	/// Build an application configuration whose indexing section points at a
 	/// temp index directory and accepts `.rs` files.
 	fn test_config(
-		Root:&std::path::Path,
+		Root: &std::path::Path,
 
-		Enabled:bool,
-	) -> crate::Configuration::AirConfiguration::ConfigurationAirConfiguration {
+		Enabled: bool,
+	) -> crate::Configuration::AirConfiguration::ConfigurationAirConfiguration
+	{
 		let mut Config =
 			crate::Configuration::AirConfiguration::ConfigurationAirConfiguration::default();
 
@@ -2834,9 +2732,9 @@ mod Tests {
 
 	/// Build a real `BackgroundIndexerContext` over an empty in-memory index.
 	async fn test_context(
-		Root:&std::path::Path,
+		Root: &std::path::Path,
 
-		Enabled:bool,
+		Enabled: bool,
 	) -> Arc<BackgroundIndexerContext> {
 		Arc::new(BackgroundIndexerContext::new(
 			Arc::new(
@@ -2844,22 +2742,21 @@ mod Tests {
 					.await
 					.expect("build application state"),
 			),
-
 			Arc::new(tokio::sync::RwLock::new(
 				FileIndexBody {
-					files:BBTreeMap::new(),
+					files: BBTreeMap::new(),
 
-					content_index:BBTreeMap::new(),
+					content_index: BBTreeMap::new(),
 
-					symbol_index:BBTreeMap::new(),
+					symbol_index: BBTreeMap::new(),
 
-					file_symbols:BBTreeMap::new(),
+					file_symbols: BBTreeMap::new(),
 
-					last_updated:chrono::Utc::now(),
+					last_updated: chrono::Utc::now(),
 
-					index_version:String::from("test"),
+					index_version: String::from("test"),
 
-					index_checksum:String::new(),
+					index_checksum: String::new(),
 				}
 				.Into_Row(),
 			)),
@@ -2867,8 +2764,7 @@ mod Tests {
 	}
 
 	/// Poll `Condition` until it holds or the test deadline expires.
-	async fn wait_until<F>(Condition:F)
-
+	async fn wait_until<F>(Condition: F)
 	where
 		F: Fn() -> bool, {
 		tokio::time::timeout(Duration::from_secs(10), async {
@@ -2896,14 +2792,12 @@ mod Tests {
 
 		let Settings = Index_Settings::From_Context(
 			&Context,
-
 			vec![Dir.path().to_path_buf()],
 		)
 		.await;
 
 		assert_eq!(
 			Handle.Start(Settings.clone()).await.expect("first start"),
-
 			1
 		);
 
@@ -3064,13 +2958,13 @@ mod Tests {
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::IndexFile { Path:A.clone(), Reply:First_Tx })
+			.try_send(Command::IndexFile { Path: A.clone(), Reply: First_Tx })
 			.expect("enqueue first");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::IndexFile { Path:A.clone(), Reply:Second_Tx })
+			.try_send(Command::IndexFile { Path: A.clone(), Reply: Second_Tx })
 			.expect("enqueue second");
 
 		let First = First_Rx.await.expect("first reply").expect("first ok");
@@ -3103,7 +2997,6 @@ mod Tests {
 
 		let Settings = Index_Settings::From_Context(
 			&Context,
-
 			vec![Dir.path().to_path_buf()],
 		)
 		.await;
@@ -3115,13 +3008,13 @@ mod Tests {
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Start { Settings, Reply:Start_Tx })
+			.try_send(Command::Start { Settings, Reply: Start_Tx })
 			.expect("enqueue start");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Stop { Reply:Stop_Tx })
+			.try_send(Command::Stop { Reply: Stop_Tx })
 			.expect("enqueue stop");
 
 		assert_eq!(Start_Rx.await.expect("start reply").expect("start ok"), 1);
@@ -3173,7 +3066,6 @@ mod Tests {
 
 		let Settings = Index_Settings::From_Context(
 			&Context,
-
 			vec![Dir.path().to_path_buf()],
 		)
 		.await;
@@ -3188,26 +3080,25 @@ mod Tests {
 			.Inner
 			.Actor
 			.try_send(Command::Start {
-				Settings:Settings.clone(),
-				Reply:First_Tx,
+				Settings: Settings.clone(),
+				Reply: First_Tx,
 			})
 			.expect("enqueue first start");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Stop { Reply:Stop_Tx })
+			.try_send(Command::Stop { Reply: Stop_Tx })
 			.expect("enqueue stop");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::Start { Settings, Reply:Second_Tx })
+			.try_send(Command::Start { Settings, Reply: Second_Tx })
 			.expect("enqueue second start");
 
 		assert_eq!(
 			First_Rx.await.expect("first start reply").expect("first start ok"),
-
 			1
 		);
 
@@ -3222,7 +3113,6 @@ mod Tests {
 				.await
 				.expect("second start reply")
 				.expect("second start ok"),
-
 			3
 		);
 
@@ -3278,23 +3168,21 @@ mod Tests {
 
 		let Handle = Start(
 			Options {
-				Capacity:4,
+				Capacity: 4,
 
-				Completion_Capacity:4,
+				Completion_Capacity: 4,
 
-				Max_In_Flight:1,
+				Max_In_Flight: 1,
 
-				Timeout:Duration::from_secs(10),
+				Timeout: Duration::from_secs(10),
 
-				Ledger:1,
+				Ledger: 1,
 
-				Debounce:Duration::from_millis(20),
+				Debounce: Duration::from_millis(20),
 
-				Max_Pending:2,
+				Max_Pending: 2,
 			},
-
 			Context.clone(),
-
 			|_| {},
 		);
 
@@ -3311,19 +3199,19 @@ mod Tests {
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::IndexFile { Path:A.clone(), Reply:One_Tx })
+			.try_send(Command::IndexFile { Path: A.clone(), Reply: One_Tx })
 			.expect("enqueue one");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::IndexFile { Path:B.clone(), Reply:Two_Tx })
+			.try_send(Command::IndexFile { Path: B.clone(), Reply: Two_Tx })
 			.expect("enqueue two");
 
 		Handle
 			.Inner
 			.Actor
-			.try_send(Command::IndexFile { Path:C.clone(), Reply:Three_Tx })
+			.try_send(Command::IndexFile { Path: C.clone(), Reply: Three_Tx })
 			.expect("enqueue three");
 
 		One_Rx.await.expect("one reply").expect("first request admitted");
@@ -3356,7 +3244,6 @@ mod Tests {
 				.await
 				.expect("second request")
 				.Files_Indexed,
-
 			1
 		);
 
@@ -3397,23 +3284,21 @@ mod Tests {
 
 		let Handle = Start(
 			Options {
-				Capacity:8,
+				Capacity: 8,
 
-				Completion_Capacity:8,
+				Completion_Capacity: 8,
 
-				Max_In_Flight:2,
+				Max_In_Flight: 2,
 
-				Timeout:Duration::from_secs(10),
+				Timeout: Duration::from_secs(10),
 
-				Ledger:8,
+				Ledger: 8,
 
-				Debounce:Duration::from_secs(60),
+				Debounce: Duration::from_secs(60),
 
-				Max_Pending:2,
+				Max_Pending: 2,
 			},
-
 			Context.clone(),
-
 			|_| {},
 		);
 
@@ -3426,10 +3311,10 @@ mod Tests {
 				.Inner
 				.Actor
 				.send(Command::Observe {
-					Changes:vec![Observation {
+					Changes: vec![Observation {
 						Path,
 
-						Change:FileChangeType::Created,
+						Change: FileChangeType::Created,
 					}],
 				})
 				.await
@@ -3442,10 +3327,10 @@ mod Tests {
 			.Inner
 			.Actor
 			.send(Command::Observe {
-				Changes:vec![Observation {
-					Path:One.clone(),
+				Changes: vec![Observation {
+					Path: One.clone(),
 
-					Change:FileChangeType::Modified,
+					Change: FileChangeType::Modified,
 				}],
 			})
 			.await
@@ -3503,23 +3388,21 @@ mod Tests {
 
 		let Handle = Start(
 			Options {
-				Capacity:8,
+				Capacity: 8,
 
-				Completion_Capacity:8,
+				Completion_Capacity: 8,
 
-				Max_In_Flight:2,
+				Max_In_Flight: 2,
 
-				Timeout:Duration::ZERO,
+				Timeout: Duration::ZERO,
 
-				Ledger:8,
+				Ledger: 8,
 
-				Debounce:Duration::from_millis(20),
+				Debounce: Duration::from_millis(20),
 
-				Max_Pending:16,
+				Max_Pending: 16,
 			},
-
 			Context.clone(),
-
 			|_| {},
 		);
 
@@ -3569,7 +3452,6 @@ mod Tests {
 
 		let Enabled_Settings = Index_Settings::From_Context(
 			&Context,
-
 			vec![Dir.path().to_path_buf()],
 		)
 		.await;
@@ -3615,19 +3497,19 @@ mod Tests {
 	#[test]
 	fn options_clamp_bounds() {
 		let Normalized = Options {
-			Capacity:0,
+			Capacity: 0,
 
-			Completion_Capacity:0,
+			Completion_Capacity: 0,
 
-			Max_In_Flight:0,
+			Max_In_Flight: 0,
 
-			Timeout:Duration::from_secs(1),
+			Timeout: Duration::from_secs(1),
 
-			Ledger:usize::MAX,
+			Ledger: usize::MAX,
 
-			Debounce:Duration::from_millis(1),
+			Debounce: Duration::from_millis(1),
 
-			Max_Pending:0,
+			Max_Pending: 0,
 		}
 		.Normalized();
 

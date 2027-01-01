@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Get all service statuses
 	pub async fn GetAllServiceStatuses(
 		&self,
@@ -11,9 +10,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

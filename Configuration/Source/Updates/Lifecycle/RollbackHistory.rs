@@ -24,32 +24,31 @@ pub mod EnforceLimit;
 /// Rollback history for automatic and manual rollback.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::Updates) struct LifecycleRollbackHistory {
-
 	/// Previous versions available for rollback.
-	pub(in crate::Updates) versions:Vec<RollbackState>,
+	pub(in crate::Updates) versions: Vec<RollbackState>,
 
 	/// Maximum number of versions to keep.
-	pub(in crate::Updates) max_versions:usize,
+	pub(in crate::Updates) max_versions: usize,
 }
 
 #[cfg(test)]
 mod tests {
-	fn State(version:&str) -> RollbackState {
+	fn State(version: &str) -> RollbackState {
 		RollbackState {
-			version:version.to_string(),
+			version: version.to_string(),
 
-			backup_path:std::path::PathBuf::from(format!("/tmp/{}", version)),
+			backup_path: std::path::PathBuf::from(format!("/tmp/{}", version)),
 
-			timestamp:chrono::Utc::now(),
+			timestamp: chrono::Utc::now(),
 
-			checksum:String::new(),
+			checksum: String::new(),
 		}
 	}
 
 	#[test]
 	fn record_keeps_newest_first_and_evicts_oldest() {
 		let mut history =
-			RollbackHistory { versions:Vec::new(), max_versions:2 };
+			RollbackHistory { versions: Vec::new(), max_versions: 2 };
 
 		assert!(history.Record(State("1.0.0")).is_empty());
 
@@ -61,7 +60,7 @@ mod tests {
 
 		assert_eq!(evicted[0].version, "1.0.0");
 
-		let versions:Vec<&str> = history
+		let versions: Vec<&str> = history
 			.versions
 			.iter()
 			.map(|entry| entry.version.as_str())
@@ -73,9 +72,9 @@ mod tests {
 	#[test]
 	fn enforce_limit_is_idempotent_and_honours_zero() {
 		let mut history = RollbackHistory {
-			versions:vec![State("2.0.0"), State("1.0.0")],
+			versions: vec![State("2.0.0"), State("1.0.0")],
 
-			max_versions:5,
+			max_versions: 5,
 		};
 
 		assert!(history.EnforceLimit().is_empty());

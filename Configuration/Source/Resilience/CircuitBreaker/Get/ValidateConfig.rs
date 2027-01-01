@@ -1,12 +1,11 @@
 impl ResilienceCircuitBreaker {
-
 	/// Validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs`
 	/// are all greater than zero.
 	///
 	/// # Errors
 	///
 	/// Returns a message naming the first zero field.
-	pub fn ValidateConfig(config:&CircuitBreakerConfig) -> Result<(), String> {
+	pub fn ValidateConfig(config: &CircuitBreakerConfig) -> Result<(), String> {
 		if config.FailureThreshold == 0 {
 			return Err("FailureThreshold must be greater than 0".to_string());
 		}

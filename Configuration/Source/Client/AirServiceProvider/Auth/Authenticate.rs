@@ -14,7 +14,6 @@
 //!   to the daemon.
 
 impl AirServiceProvider {
-
 	/// Authenticates a user against the named provider (`"github"`,
 	/// `"gitlab"`, `"microsoft"`, ...) and returns the session token on
 	/// success.
@@ -25,19 +24,17 @@ impl AirServiceProvider {
 	pub async fn Authenticate(
 		&self,
 
-		username:String,
+		username: String,
 
-		password:String,
+		password: String,
 
-		provider:String,
+		provider: String,
 	) -> Result<String, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] Authenticate (request_id: {})",
-
 			RequestID
 		);
 

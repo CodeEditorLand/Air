@@ -1,7 +1,6 @@
 /// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
 /// `pub(in <path>)`) when the line starts with one.
-pub fn Fn(line:&str) -> Option<&str> {
-
+pub fn Fn(line: &str) -> Option<&str> {
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("pub ") {
@@ -29,6 +28,9 @@ pub fn Fn(line:&str) -> Option<&str> {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

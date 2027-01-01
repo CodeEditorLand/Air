@@ -14,7 +14,6 @@
 //!   defaults, and does not interpret section names.
 
 impl AirClient {
-
 	/// Reads a configuration section from the daemon.
 	///
 	/// # Errors
@@ -24,17 +23,15 @@ impl AirClient {
 	pub async fn GetConfiguration(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		section:String,
+		section: String,
 	) -> Result<BBTreeMap<String, String>, AirError> {
 		let SectionDisplay = section.clone();
 
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Getting configuration for section: {}",
-
 			section
 		);
 
@@ -56,11 +53,9 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Configuration retrieved for section: {} ({} \
 					 keys)",
 					SectionDisplay,
-
 					Response.configuration.len()
 				);
 
@@ -70,15 +65,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get configuration RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get configuration RPC error: {}",
-
 					Status
 				)))
 			},
@@ -86,8 +78,8 @@ impl AirClient {
 	}
 }
 
-
 use tonic::Request;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
@@ -95,5 +87,3 @@ use crate::{
 	Vine::Generated::air::ConfigurationRequest,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

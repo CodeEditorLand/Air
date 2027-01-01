@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Update service status after validating the service name.
 	///
 	/// # Errors
@@ -8,9 +7,9 @@ impl ApplicationStateApplicationState {
 	pub async fn UpdateServiceStatus(
 		&self,
 
-		Service:&str,
+		Service: &str,
 
-		Status:ServiceStatus,
+		Status: ServiceStatus,
 	) -> Result<()> {
 		if Service.is_empty() {
 			return Err(AirError::Configuration(
@@ -24,11 +23,8 @@ impl ApplicationStateApplicationState {
 
 		dev_log!(
 			"lifecycle",
-
 			"Service status updated: {} -> {:?}",
-
 			Service,
-
 			StatusClone
 		);
 
@@ -39,7 +35,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

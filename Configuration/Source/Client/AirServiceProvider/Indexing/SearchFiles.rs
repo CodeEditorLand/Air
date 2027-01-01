@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SearchFiles(<Query>, <Path>, <MaxResults>) ->
-//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: generates a request id and
-//!   queries the daemon's full-text index for `<Query>` under `<Path>`.
+//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: generates a request id
+//!   and queries the daemon's full-text index for `<Query>` under `<Path>`.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -15,7 +15,6 @@
 //!   `AirError::Network`.
 
 impl AirServiceProvider {
-
 	/// Searches for `query` under `path`. `max_results` of `0` selects the
 	/// daemon's `MaxSearchResultsDefault` (100), and values above 1000 are
 	/// capped.
@@ -26,21 +25,18 @@ impl AirServiceProvider {
 	pub async fn SearchFiles(
 		&self,
 
-		query:String,
+		query: String,
 
-		path:String,
+		path: String,
 
-		max_results:u32,
+		max_results: u32,
 	) -> Result<Vec<FileResult::DTOFileResult>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] SearchFiles (request_id: {}, query: {})",
-
 			RequestID,
-
 			query
 		);
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `PackageFormat`, `PlatformConfiguration`, `PlatformMetadata`, `UpdateChannel`,
-//!   `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry` and `VersionCompare`: the
-//!   update records and version comparison surface.
+//! - `PackageFormat`, `PlatformConfiguration`, `PlatformMetadata`,
+//!   `UpdateChannel`, `UpdateInfo`, `UpdateStatus`, `UpdateTelemetry` and
+//!   `VersionCompare`: the update records and version comparison surface.
 //!
 //! ## Limits
 //!

@@ -6,8 +6,9 @@
 /// created). `RUST_LOG` wins over `Logging.Level`; the rotation policy uses
 /// `Logging.MaxFileSizeMb`/`MaxFiles` with daily rotation and compression off
 /// so rotated files stay readable by the `Logs` command.
-pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettings {
-
+pub(crate) fn Fn(
+	Config: Option<&ConfigurationAirConfiguration>,
+) -> LoggingSettings {
 	let json_output = match Hosted::Environment::Read::String("AIR_LOG_JSON") {
 		Some(val) if !val.is_empty() => {
 			let normalized = val.to_lowercase();
@@ -15,7 +16,6 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 			if normalized != "true" && normalized != "false" {
 				Hosted::Stdio::Warn::Fn(format_args!(
 					"Warning: Invalid AIR_LOG_JSON value '{}', expected 					 'true' or 'false'. Using default: false",
-
 					val
 				));
 
@@ -49,7 +49,6 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 						} else {
 							Hosted::Stdio::Warn::Fn(format_args!(
 								"Warning: Log file directory does not exist: 								 {}. Logging to stdout only.",
-
 								parent.display()
 							));
 
@@ -70,7 +69,6 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 	if log_file_path.is_none() {
 		if let Some(Directory) =
 			Hosted::Environment::Read::String("AIR_LOG_DIR")
-
 		{
 			if !Directory.is_empty() {
 				let DirectoryPath = std::path::PathBuf::from(&Directory);
@@ -79,9 +77,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 					if let Err(e) = std::fs::create_dir_all(&DirectoryPath) {
 						Hosted::Stdio::Warn::Fn(format_args!(
 							"Warning: Could not create log directory {}: 							 {}. Logging to stdout only.",
-
 							DirectoryPath.display(),
-
 							e
 						));
 					} else {
@@ -107,15 +103,17 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 				let ConfiguredPath = ConfiguredPath.trim();
 
 				if !ConfiguredPath.is_empty() {
-					let Manager = ConfigurationConfigurationManager::New(None).expect("failed to create config manager");
+					let Manager = ConfigurationConfigurationManager::New(None)
+						.expect("failed to create config manager");
 
-					match ConfigurationConfigurationManager::ExpandPath(ConfiguredPath) {
+					match ConfigurationConfigurationManager::ExpandPath(
+						ConfiguredPath,
+					) {
 						Ok(Expanded) => {
 							if let Some(Parent) = Expanded.parent() {
 								if !Parent.as_os_str().is_empty() {
 									if let Err(e) =
 										std::fs::create_dir_all(Parent)
-
 									{
 										Hosted::BestEffort_Stderr!(
 											"Warning: Could not create log 											 directory {}: {}
@@ -130,7 +128,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 								log_file_path =
 									Some(Expanded.display().to_string());
 							}
-						}
+						},
 
 						Err(e) => {
 							Hosted::BestEffort_Stderr!(
@@ -152,7 +150,6 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 	let level = if Hosted::Environment::Read::String("RUST_LOG")
 		.map(|Value| !Value.trim().is_empty())
 		.unwrap_or(false)
-
 	{
 		None
 	} else {
@@ -175,36 +172,35 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 				.to_string();
 
 			Some(LogRotationConfig {
-				Compress:false,
+				Compress: false,
 
-				LogDirectory:Directory,
+				LogDirectory: Directory,
 
-				LogFilePrefix:LogPathBuf
+				LogFilePrefix: LogPathBuf
 					.file_name()
 					.and_then(|Name| Name.to_str())
 					.map(str::to_string)
 					.unwrap_or("Air.log".to_string())
 					.to_string(),
 
-				MaxFileSizeBytes:(Config.Logging.MaxFileSizeMb as u64)
+				MaxFileSizeBytes: (Config.Logging.MaxFileSizeMb as u64)
 					.max(1)
 					.saturating_mul(1024 * 1024),
 
-				MaxFiles:Config.Logging.MaxFiles as usize,
+				MaxFiles: Config.Logging.MaxFiles as usize,
 
-				Rotation:LogRotation::Daily,
+				Rotation: LogRotation::Daily,
 			})
 		},
 
 		_ => None,
 	};
 
-	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
+	LoggingSettings { file_path: log_file_path, json_output, level, rotation }
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
-
+fn Intern<'a>(Pool: &mut Vec<&'a str>, Value: &'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}
@@ -214,20 +210,18 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 	(Pool.len() - 1) as u16
 }
 
+use std::path::Path;
+
 use LibraryAir::{
 	Configuration::{
 		ConfigurationAirConfiguration,
 		ConfigurationConfigurationManager,
 	},
-	Logging::LogRotationConfig::LogRotationConfig::{
-		LogRotationConfiguration as LogRotationConfig,
-	},
-	Logging::LogRotationConfig::LogRotation::{
-		LogRotationConfigurationLogRotation as LogRotation,
+	Logging::LogRotationConfig::{
+		LogRotation::LogRotationConfigurationLogRotation as LogRotation,
+		LogRotationConfig::LogRotationConfiguration as LogRotationConfig,
 	},
 	*,
 };
-
-use std::path::Path;
 
 use super::LoggingSettings::LoggingLoggingSettings as LoggingSettings;

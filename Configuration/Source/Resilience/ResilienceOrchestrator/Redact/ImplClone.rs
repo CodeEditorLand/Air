@@ -1,19 +1,17 @@
 impl Clone for ResilienceResilienceOrchestrator {
-
 	/// Clone shares the breaker and bulkhead maps and the retry manager.
 	fn clone(&self) -> Self {
 		Self {
-			bulkheads:self.bulkheads.clone(),
+			bulkheads: self.bulkheads.clone(),
 
-			circuit_breakers:self.circuit_breakers.clone(),
+			circuit_breakers: self.circuit_breakers.clone(),
 
-			retry_manager:self.retry_manager.clone(),
+			retry_manager: self.retry_manager.clone(),
 		}
 	}
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

@@ -1,11 +1,10 @@
 #[async_trait]
 impl AirService for ServerAirVinegRPCService {
-
 	/// Handle authentication requests from Mountain
 	async fn authenticate(
 		&self,
 
-		Request:Request<AuthenticationRequest>,
+		Request: Request<AuthenticationRequest>,
 	) -> std::result::Result<Response<AuthenticationResponse>, Status> {
 		// Track connection before consuming Request
 		let ConnectionID =
@@ -17,11 +16,9 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Authentication request received [ID: {}] \
 			 [Connection: {}]",
 			request_id,
-
 			ConnectionID
 		);
 
@@ -32,11 +29,8 @@ impl AirService for ServerAirVinegRPCService {
 
 		// Additional security validation
 		if RequestData.username.is_empty()
-
 			|| RequestData.password.is_empty()
-
 			|| RequestData.provider.is_empty()
-
 		{
 			let ErrorMessage = "Invalid authentication parameters".to_string();
 
@@ -54,10 +48,10 @@ impl AirService for ServerAirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(air_generated::AuthenticationResponse {
-				error:ErrorMessage,
+				error: ErrorMessage,
 				request_id,
-				success:false,
-				token:String::new(),
+				success: false,
+				token: String::new(),
 			}));
 		}
 
@@ -89,18 +83,16 @@ impl AirService for ServerAirVinegRPCService {
 				// Log successful authentication
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Authentication successful for user: \
 					 {} [Connection: {}]",
 					username_for_log,
-
 					ConnectionID
 				);
 
 				Ok(Response::new(air_generated::AuthenticationResponse {
-					error:String::new(),
+					error: String::new(),
 					request_id,
-					success:true,
+					success: true,
 					token,
 				}))
 			},
@@ -122,21 +114,18 @@ impl AirService for ServerAirVinegRPCService {
 				// Log failed authentication attempt
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Authentication failed for \
 					 user: {} [Connection: {}] - {}",
 					username_for_log,
-
 					ConnectionID,
-
 					e
 				);
 
 				Ok(Response::new(air_generated::AuthenticationResponse {
-					error:e.to_string(),
+					error: e.to_string(),
 					request_id,
-					success:false,
-					token:String::new(),
+					success: false,
+					token: String::new(),
 				}))
 			},
 		}
@@ -146,7 +135,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn check_for_updates(
 		&self,
 
-		request:Request<UpdateCheckRequest>,
+		request: Request<UpdateCheckRequest>,
 	) -> std::result::Result<Response<UpdateCheckResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -154,13 +143,10 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update check request received [ID: {}] - \
 			 Version: {}, Channel: {}",
 			request_id,
-
 			RequestData.current_version,
-
 			RequestData.channel
 		);
 
@@ -203,9 +189,7 @@ impl AirService for ServerAirVinegRPCService {
 		if !ValidChannels.contains(&Channel.as_str()) {
 			let ErrorMessage = format!(
 				"Invalid channel: {}. Valid values are: {}",
-
 				Channel,
-
 				ValidChannels.join(", ")
 			);
 
@@ -243,33 +227,32 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update check successful - \
 					 Available: {}",
 					UpdateInfo.is_some()
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
-					checksum:A!(UpdateInfo
+					checksum: A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.checksum.clone())
 						|> Default),
-					download_url:A!(UpdateInfo
+					download_url: A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.download_url.clone())
 						|> Default),
-					error:String::new(),
-					release_notes:A!(UpdateInfo
+					error: String::new(),
+					release_notes: A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.release_notes.clone())
 						|> Default),
 					request_id,
-					signature:A!(UpdateInfo
+					signature: A!(UpdateInfo
 						.as_ref()
 						.and_then(|info| info.signature.clone())
 						|> Default),
-					update_available:UpdateInfo.is_some(),
-					version:A!(UpdateInfo
+					update_available: UpdateInfo.is_some(),
+					version: A!(UpdateInfo
 						.as_ref()
 						.map(|info| info.version.clone())
 						|> Default),
@@ -292,7 +275,6 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Network error during update \
 					 check: {}",
 					e
@@ -317,21 +299,19 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update check failed: {}",
-
 					e
 				);
 
 				Ok(Response::new(air_generated::UpdateCheckResponse {
-					checksum:String::new(),
-					download_url:String::new(),
-					error:e.to_string(),
-					release_notes:String::new(),
+					checksum: String::new(),
+					download_url: String::new(),
+					error: e.to_string(),
+					release_notes: String::new(),
 					request_id,
-					signature:String::new(),
-					update_available:false,
-					version:String::new(),
+					signature: String::new(),
+					update_available: false,
+					version: String::new(),
 				}))
 			},
 		}
@@ -341,7 +321,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn download_file(
 		&self,
 
-		request:Request<DownloadRequest>,
+		request: Request<DownloadRequest>,
 	) -> std::result::Result<Response<DownloadResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -349,11 +329,8 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download request received [ID: {}] - URL: {}",
-
 			request_id,
-
 			RequestData.url
 		);
 
@@ -391,12 +368,12 @@ impl AirService for ServerAirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(DownloadResponse {
-				checksum:String::new(),
-				error:error_msg,
-				file_path:String::new(),
-				file_size:0,
-				request_id:download_request_id,
-				success:false,
+				checksum: String::new(),
+				error: error_msg,
+				file_path: String::new(),
+				file_size: 0,
+				request_id: download_request_id,
+				success: false,
 			}));
 		}
 
@@ -418,12 +395,12 @@ impl AirService for ServerAirVinegRPCService {
 				.ok();
 
 			return Ok(Response::new(DownloadResponse {
-				checksum:String::new(),
-				error:error_msg,
-				file_path:String::new(),
-				file_size:0,
-				request_id:download_request_id,
-				success:false,
+				checksum: String::new(),
+				error: error_msg,
+				file_path: String::new(),
+				file_size: 0,
+				request_id: download_request_id,
+				success: false,
 			}));
 		}
 
@@ -451,7 +428,6 @@ impl AirService for ServerAirVinegRPCService {
 						Ok(_) => {
 							dev_log!(
 								"grpc",
-
 								"[AirVinegRPCService] Created destination \
 								 directory: {}",
 								parent.display()
@@ -461,7 +437,6 @@ impl AirService for ServerAirVinegRPCService {
 						Err(e) => {
 							let error_msg = format!(
 								"Failed to create destination directory: {}",
-
 								e
 							);
 
@@ -477,12 +452,12 @@ impl AirService for ServerAirVinegRPCService {
 								.ok();
 
 							return Ok(Response::new(DownloadResponse {
-								checksum:String::new(),
-								error:error_msg,
-								file_path:String::new(),
-								file_size:0,
-								request_id:download_request_id,
-								success:false,
+								checksum: String::new(),
+								error: error_msg,
+								file_path: String::new(),
+								file_size: 0,
+								request_id: download_request_id,
+								success: false,
 							}));
 						},
 					}
@@ -543,21 +518,19 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Download completed [ID: {}] - Size: \
 					 {} bytes",
 					download_request_id,
-
 					file_info.size
 				);
 
 				Ok(Response::new(DownloadResponse {
-					checksum:file_info.checksum,
-					error:String::new(),
-					file_path:file_info.path,
-					file_size:file_info.size,
-					request_id:download_request_id,
-					success:true,
+					checksum: file_info.checksum,
+					error: String::new(),
+					file_path: file_info.path,
+					file_size: file_info.size,
+					request_id: download_request_id,
+					success: true,
 				}))
 			},
 
@@ -577,21 +550,19 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download failed [ID: {}] - \
 					 Error: {}",
 					download_request_id,
-
 					e
 				);
 
 				Ok(Response::new(DownloadResponse {
-					checksum:String::new(),
-					error:e.to_string(),
-					file_path:String::new(),
-					file_size:0,
-					request_id:download_request_id,
-					success:false,
+					checksum: String::new(),
+					error: e.to_string(),
+					file_path: String::new(),
+					file_size: 0,
+					request_id: download_request_id,
+					success: false,
 				}))
 			},
 		}
@@ -601,7 +572,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn index_files(
 		&self,
 
-		request:Request<IndexRequest>,
+		request: Request<IndexRequest>,
 	) -> std::result::Result<Response<IndexResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -609,11 +580,8 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Index request received [ID: {}] - Path: {}",
-
 			request_id,
-
 			RequestData.path
 		);
 
@@ -626,11 +594,8 @@ impl AirService for ServerAirVinegRPCService {
 			.FileIndexer
 			.IndexDirectory(
 				RequestData.path,
-
 				RequestData.patterns,
-
 				RequestData.exclude_patterns,
-
 				RequestData.max_depth,
 			)
 			.await;
@@ -649,11 +614,11 @@ impl AirService for ServerAirVinegRPCService {
 					.ok();
 
 				Ok(Response::new(air_generated::IndexResponse {
-					error:String::new(),
-					files_indexed:index_info.Body.files_indexed,
+					error: String::new(),
+					files_indexed: index_info.Body.files_indexed,
 					request_id,
-					success:true,
-					total_size:index_info.Body.total_size,
+					success: true,
+					total_size: index_info.Body.total_size,
 				}))
 			},
 
@@ -672,11 +637,11 @@ impl AirService for ServerAirVinegRPCService {
 					.ok();
 
 				Ok(Response::new(air_generated::IndexResponse {
-					error:e.to_string(),
-					files_indexed:0,
+					error: e.to_string(),
+					files_indexed: 0,
 					request_id,
-					success:false,
-					total_size:0,
+					success: false,
+					total_size: 0,
 				}))
 			},
 		}
@@ -686,7 +651,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn get_status(
 		&self,
 
-		request:Request<StatusRequest>,
+		request: Request<StatusRequest>,
 	) -> std::result::Result<Response<StatusResponse>, Status> {
 		let _RequestData = request.into_inner();
 
@@ -697,15 +662,15 @@ impl AirService for ServerAirVinegRPCService {
 		let resources = self.AppState.GetResourceUsage().await;
 
 		Ok(Response::new(air_generated::StatusResponse {
-			active_requests:self.AppState.GetActiveRequestCount().await as u32,
-			average_response_time:metrics.AverageResponseTime,
-			cpu_usage_percent:resources.CPUUsagePercent,
-			failed_requests:metrics.FailedRequest,
-			memory_usage_mb:resources.MemoryUsageMb,
-			successful_requests:metrics.SuccessfulRequest,
-			total_requests:metrics.TotalRequest,
-			uptime_seconds:metrics.UptimeSeconds,
-			version:crate::Version.to_string(),
+			active_requests: self.AppState.GetActiveRequestCount().await as u32,
+			average_response_time: metrics.AverageResponseTime,
+			cpu_usage_percent: resources.CPUUsagePercent,
+			failed_requests: metrics.FailedRequest,
+			memory_usage_mb: resources.MemoryUsageMb,
+			successful_requests: metrics.SuccessfulRequest,
+			total_requests: metrics.TotalRequest,
+			uptime_seconds: metrics.UptimeSeconds,
+			version: crate::Version.to_string(),
 		}))
 	}
 
@@ -714,14 +679,13 @@ impl AirService for ServerAirVinegRPCService {
 	async fn health_check(
 		&self,
 
-		_request:Request<HealthCheckRequest>,
+		_request: Request<HealthCheckRequest>,
 	) -> std::result::Result<Response<HealthCheckResponse>, Status> {
 		let ServiceStatuses = self.AppState.GetAllServiceStatuses().await;
 
 		let healthy = ServiceStatuses.values().all(|Status| {
 			!matches!(
 				Status,
-
 				ServiceStatus::Stopping
 					| ServiceStatus::Stopped
 					| ServiceStatus::Error(_)
@@ -730,15 +694,13 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Health check request received (healthy: {})",
-
 			healthy
 		);
 
 		Ok(Response::new(air_generated::HealthCheckResponse {
 			healthy,
-			timestamp:CurrentTimestamp(),
+			timestamp: CurrentTimestamp(),
 		}))
 	}
 
@@ -748,7 +710,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn download_update(
 		&self,
 
-		request:Request<DownloadRequest>,
+		request: Request<DownloadRequest>,
 	) -> std::result::Result<Response<DownloadResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -756,13 +718,10 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download update request received [ID: {}] - \
 			 URL: {}, Destination: {}",
 			request_id,
-
 			RequestData.url,
-
 			RequestData.destination_path
 		);
 
@@ -794,9 +753,7 @@ impl AirService for ServerAirVinegRPCService {
 
 		// Validate URL format
 		if !RequestData.url.starts_with("http://")
-
 			&& !RequestData.url.starts_with("https://")
-
 		{
 			let error_msg = crate::AirError::Validation(
 				"URL must start with http:// or https://".to_string(),
@@ -860,10 +817,8 @@ impl AirService for ServerAirVinegRPCService {
 			Some(parent) => {
 				A!(Guard(
 					parent.exists(),
-
 					Status::failed_precondition(format!(
 						"Destination directory does not exist: {}",
-
 						parent.display()
 					))
 				));
@@ -873,7 +828,6 @@ impl AirService for ServerAirVinegRPCService {
 					Err(e) => {
 						let error_msg = crate::AirError::FileSystem(format!(
 							"Destination directory not writeable: {}",
-
 							e
 						));
 
@@ -909,9 +863,7 @@ impl AirService for ServerAirVinegRPCService {
 			.DownloadManager
 			.DownloadFile(
 				RequestData.url,
-
 				destination.clone(),
-
 				RequestData.checksum,
 			)
 			.await;
@@ -931,23 +883,20 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update downloaded successfully - \
 					 Path: {}, Size: {}, Checksum: {}",
 					result.path,
-
 					result.size,
-
 					result.checksum
 				);
 
 				Ok(Response::new(DownloadResponse {
-					checksum:result.checksum,
-					error:String::new(),
-					file_path:result.path,
-					file_size:result.size,
+					checksum: result.checksum,
+					error: String::new(),
+					file_path: result.path,
+					file_size: result.size,
 					request_id,
-					success:true,
+					success: true,
 				}))
 			},
 
@@ -967,7 +916,6 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update network \
 					 error: {}",
 					e
@@ -992,7 +940,6 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update filesystem \
 					 error: {}",
 					e
@@ -1017,19 +964,17 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Download update failed: {}",
-
 					e
 				);
 
 				Ok(Response::new(DownloadResponse {
-					checksum:String::new(),
-					error:e.to_string(),
-					file_path:String::new(),
-					file_size:0,
+					checksum: String::new(),
+					error: e.to_string(),
+					file_path: String::new(),
+					file_size: 0,
 					request_id,
-					success:false,
+					success: false,
 				}))
 			},
 		}
@@ -1040,7 +985,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn apply_update(
 		&self,
 
-		request:Request<ApplyUpdateRequest>,
+		request: Request<ApplyUpdateRequest>,
 	) -> std::result::Result<Response<ApplyUpdateResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -1048,13 +993,10 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Apply update request received [ID: {}] - \
 			 Version: {}, Path: {}",
 			request_id,
-
 			RequestData.version,
-
 			RequestData.update_path
 		);
 
@@ -1113,7 +1055,6 @@ impl AirService for ServerAirVinegRPCService {
 		if !update_path.exists() {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Update file not found: {}",
-
 				RequestData.update_path
 			));
 
@@ -1137,7 +1078,6 @@ impl AirService for ServerAirVinegRPCService {
 		let metadata = A!(Take_Ok(std::fs::metadata(update_path), m, e, {
 			let error_msg = crate::AirError::FileSystem(format!(
 				"Failed to read update file metadata: {}",
-
 				e
 			));
 
@@ -1185,7 +1125,6 @@ impl AirService for ServerAirVinegRPCService {
 			Err(ref e) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] Failed to prepare rollback \
 					 backup: {}. Proceeding without rollback capability.",
 					e
@@ -1204,7 +1143,6 @@ impl AirService for ServerAirVinegRPCService {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Update verification successful, \
 					 preparing for installation"
 				);
@@ -1227,67 +1165,67 @@ impl AirService for ServerAirVinegRPCService {
 
 				let self_clone = self.clone();
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					tokio::time::sleep(tokio::time::Duration::from_secs(2))
-						.await;
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						tokio::time::sleep(tokio::time::Duration::from_secs(2))
+							.await;
 
-					dev_log!(
-						"grpc",
-
-						"[AirVinegRPCService] Initiating graceful shutdown \
+						dev_log!(
+							"grpc",
+							"[AirVinegRPCService] Initiating graceful shutdown \
 						 for update version {}",
-						version
-					);
+							version
+						);
 
-					// Graceful shutdown implementation
-					match AppState.StopAllBackgroundTasks().await {
-						Err(e) => {
-							dev_log!(
-								"grpc",
-
-								"error: [AirVinegRPCService] Failed to \
+						// Graceful shutdown implementation
+						match AppState.StopAllBackgroundTasks().await {
+							Err(e) => {
+								dev_log!(
+									"grpc",
+									"error: [AirVinegRPCService] Failed to \
 								 initiate graceful shutdown: {}",
-								e
-							);
+									e
+								);
 
-							// Attempt rollback when graceful shutdown fails
-							dev_log!(
-								"grpc",
-
-								"warn: [AirVinegRPCService] Rollback \
+								// Attempt rollback when graceful shutdown fails
+								dev_log!(
+									"grpc",
+									"warn: [AirVinegRPCService] Rollback \
 								 initiated due to graceful shutdown failure"
-							);
+								);
 
-							match self_clone.PerformRollback(&version).await {
-								Err(rollback_error) => {
-									dev_log!(
-										"grpc",
-
-										"error: [AirVinegRPCService] Rollback \
+								match self_clone.PerformRollback(&version).await
+								{
+									Err(rollback_error) => {
+										dev_log!(
+											"grpc",
+											"error: [AirVinegRPCService] Rollback \
 										 failed: {}",
-										rollback_error
-									);
-								},
+											rollback_error
+										);
+									},
 
-								Ok(_) => {
-									dev_log!(
-										"grpc",
-
-										"[AirVinegRPCService] Rollback \
+									Ok(_) => {
+										dev_log!(
+											"grpc",
+											"[AirVinegRPCService] Rollback \
 										 completed successfully"
-									);
-								},
-							}
-						},
+										);
+									},
+								}
+							},
 
-						Ok(_) => {},
-					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
+							Ok(_) => {},
+						}
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Ok(Response::new(ApplyUpdateResponse {
-					error:String::new(),
+					error: String::new(),
 					request_id,
-					success:true,
+					success: true,
 				}))
 			},
 
@@ -1332,7 +1270,6 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification \
 					 filesystem error: {}",
 					e
@@ -1360,9 +1297,7 @@ impl AirService for ServerAirVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Update verification error: {}",
-
 					e
 				);
 
@@ -1370,9 +1305,9 @@ impl AirService for ServerAirVinegRPCService {
 				let _ = self.CleanupRollbackBackup(&RequestData.version).await;
 
 				Ok(Response::new(ApplyUpdateResponse {
-					error:e.to_string(),
+					error: e.to_string(),
 					request_id,
-					success:false,
+					success: false,
 				}))
 			},
 		}
@@ -1383,7 +1318,6 @@ impl AirService for ServerAirVinegRPCService {
 	/// Response stream type used by `download_stream`.
 	type DownloadStreamStream = tokio_stream::wrappers::ReceiverStream<
 		std::result::Result<air_generated::DownloadStreamResponse, Status>,
-
 	>;
 
 	/// Streams a download to the client, flushing buffered chunks at 8 MiB and
@@ -1391,7 +1325,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn download_stream(
 		&self,
 
-		request:Request<DownloadStreamRequest>,
+		request: Request<DownloadStreamRequest>,
 	) -> std::result::Result<Response<Self::DownloadStreamStream>, Status> {
 		let RequestData = request.into_inner();
 
@@ -1399,11 +1333,9 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Download stream request received [ID: {}] - \
 			 URL: {}",
 			request_id,
-
 			RequestData.url
 		);
 
@@ -1461,7 +1393,6 @@ impl AirService for ServerAirVinegRPCService {
 			Ok(true) => {
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] URL supports range headers"
 				);
 			},
@@ -1469,7 +1400,6 @@ impl AirService for ServerAirVinegRPCService {
 			Ok(false) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [AirVinegRPCService] URL does not support range \
 					 headers, streaming may be inefficient"
 				);
@@ -1972,7 +1902,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn search_files(
 		&self,
 
-		request:Request<SearchRequest>,
+		request: Request<SearchRequest>,
 	) -> std::result::Result<Response<SearchResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -1980,21 +1910,19 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Search files request: query='{}' in \
 			 path='{}'",
 			RequestData.query,
-
 			RequestData.path
 		);
 
 		// Validate search query
 		if RequestData.query.is_empty() {
 			return Ok(Response::new(SearchResponse {
-				error:"Search query cannot be empty".to_string(),
+				error: "Search query cannot be empty".to_string(),
 				request_id,
-				results:vec![],
-				total_results:0,
+				results: vec![],
+				total_results: 0,
 			}));
 		}
 
@@ -2011,18 +1939,16 @@ impl AirService for ServerAirVinegRPCService {
 			.FileIndexer
 			.SearchFiles(
 				SearchQueryBody {
-					case_sensitive:false,
-					max_results:RequestData.max_results,
-					mode:SearchMode::Literal,
-					page:1,
-					query:RequestData.query.clone(),
-					regex:None,
-					whole_word:false,
+					case_sensitive: false,
+					max_results: RequestData.max_results,
+					mode: SearchMode::Literal,
+					page: 1,
+					query: RequestData.query.clone(),
+					regex: None,
+					whole_word: false,
 				}
 				.Into_Row(),
-
 				path,
-
 				None,
 			)
 			.await
@@ -2033,17 +1959,17 @@ impl AirService for ServerAirVinegRPCService {
 
 				for r in search_results.Body.results {
 					// Create a preview from the first match if available
-					let (match_preview, line_number) = match r.Body.matches.first() {
-						Some(first_match) => {
-							(
-								first_match.Body.line_content.clone(),
+					let (match_preview, line_number) =
+						match r.Body.matches.first() {
+							Some(first_match) => {
+								(
+									first_match.Body.line_content.clone(),
+									first_match.Body.line_number,
+								)
+							},
 
-								first_match.Body.line_number,
-							)
-						},
-
-						None => (String::new(), 0),
-					};
+							None => (String::new(), 0),
+						};
 
 					// Get file size from metadata or filesystem
 					let size = match self
@@ -2065,43 +1991,39 @@ impl AirService for ServerAirVinegRPCService {
 					file_results.push(FileResult {
 						line_number,
 						match_preview,
-						path:r.Body.path,
+						path: r.Body.path,
 						size,
 					});
 				}
 
 				dev_log!(
 					"grpc",
-
 					"[AirVinegRPCService] Search completed: {} results found",
-
 					file_results.len()
 				);
 
 				let result_count = file_results.len();
 
 				Ok(Response::new(SearchResponse {
-					error:String::new(),
+					error: String::new(),
 					request_id,
-					results:file_results,
-					total_results:result_count as u32,
+					results: file_results,
+					total_results: result_count as u32,
 				}))
 			},
 
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Search failed: {}",
-
 					e
 				);
 
 				Ok(Response::new(SearchResponse {
-					error:e.to_string(),
+					error: e.to_string(),
 					request_id,
-					results:vec![],
-					total_results:0,
+					results: vec![],
+					total_results: 0,
 				}))
 			},
 		}
@@ -2111,7 +2033,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn get_file_info(
 		&self,
 
-		request:Request<FileInfoRequest>,
+		request: Request<FileInfoRequest>,
 	) -> std::result::Result<Response<FileInfoResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2119,22 +2041,20 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get file info request: {}",
-
 			RequestData.path
 		);
 
 		// Validate path
 		if RequestData.path.is_empty() {
 			return Ok(Response::new(FileInfoResponse {
-				checksum:String::new(),
-				error:"Path cannot be empty".to_string(),
-				exists:false,
-				mime_type:String::new(),
-				modified_time:0,
+				checksum: String::new(),
+				error: "Path cannot be empty".to_string(),
+				exists: false,
+				mime_type: String::new(),
+				modified_time: 0,
 				request_id,
-				size:0,
+				size: 0,
 			}));
 		}
 
@@ -2142,13 +2062,13 @@ impl AirService for ServerAirVinegRPCService {
 
 		if !path.exists() {
 			return Ok(Response::new(FileInfoResponse {
-				checksum:String::new(),
-				error:String::new(),
-				exists:false,
-				mime_type:String::new(),
-				modified_time:0,
+				checksum: String::new(),
+				error: String::new(),
+				exists: false,
+				mime_type: String::new(),
+				modified_time: 0,
 				request_id,
-				size:0, // File not found is not an error
+				size: 0, // File not found is not an error
 			}));
 		}
 
@@ -2172,7 +2092,6 @@ impl AirService for ServerAirVinegRPCService {
 					CalculateFileChecksum(path).await.unwrap_or_else(|e| {
 						dev_log!(
 							"grpc",
-
 							"warn: [AirVinegRPCService] Failed to calculate \
 							 checksum: {}",
 							e
@@ -2183,32 +2102,31 @@ impl AirService for ServerAirVinegRPCService {
 
 				Ok(Response::new(FileInfoResponse {
 					checksum,
-					error:String::new(),
-					exists:true,
+					error: String::new(),
+					exists: true,
 					mime_type,
 					modified_time,
 					request_id,
-					size:metadata.len(),
+					size: metadata.len(),
 				}))
 			},
 
 			Err(e) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirVinegRPCService] Failed to get file metadata: \
 					 {}",
 					e
 				);
 
 				Ok(Response::new(FileInfoResponse {
-					checksum:String::new(),
-					error:e.to_string(),
-					exists:false,
-					mime_type:String::new(),
-					modified_time:0,
+					checksum: String::new(),
+					error: e.to_string(),
+					exists: false,
+					mime_type: String::new(),
+					modified_time: 0,
 					request_id,
-					size:0,
+					size: 0,
 				}))
 			},
 		}
@@ -2220,7 +2138,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn get_metrics(
 		&self,
 
-		request:Request<MetricsRequest>,
+		request: Request<MetricsRequest>,
 	) -> std::result::Result<Response<MetricsResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2228,9 +2146,7 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get metrics request: type='{}'",
-
 			RequestData.metric_type
 		);
 
@@ -2240,55 +2156,47 @@ impl AirService for ServerAirVinegRPCService {
 
 		// Performance metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "performance"
 		{
 			metrics_map.insert(
 				"uptime_seconds".to_string(),
-
 				metrics.UptimeSeconds.to_string(),
 			);
 
 			metrics_map.insert(
 				"total_requests".to_string(),
-
 				metrics.TotalRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"successful_requests".to_string(),
-
 				metrics.SuccessfulRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"failed_requests".to_string(),
-
 				metrics.FailedRequest.to_string(),
 			);
 
 			metrics_map.insert(
 				"average_response_time_ms".to_string(),
-
 				metrics.AverageResponseTime.to_string(),
 			);
 		}
 
 		// Request metrics
 		if RequestData.metric_type.is_empty()
-
 			|| RequestData.metric_type == "requests"
 		{
 			metrics_map.insert(
 				"ActiveRequests".to_string(),
-
 				self.AppState.GetActiveRequestCount().await.to_string(),
 			);
 		}
 
 		Ok(Response::new(MetricsResponse {
-			error:String::new(),
-			metrics:metrics_map.into_iter().collect(),
+			error: String::new(),
+			metrics: metrics_map.into_iter().collect(),
 			request_id,
 		}))
 	}
@@ -2297,7 +2205,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn get_resource_usage(
 		&self,
 
-		request:Request<ResourceUsageRequest>,
+		request: Request<ResourceUsageRequest>,
 	) -> std::result::Result<Response<ResourceUsageResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2308,11 +2216,11 @@ impl AirService for ServerAirVinegRPCService {
 		let resources = self.AppState.GetResourceUsage().await;
 
 		Ok(Response::new(ResourceUsageResponse {
-			cpu_usage_percent:resources.CPUUsagePercent,
-			disk_usage_mb:resources.DiskUsageMb,
-			error:String::new(),
-			memory_usage_mb:resources.MemoryUsageMb,
-			network_usage_mbps:resources.NetworkUsageMbps,
+			cpu_usage_percent: resources.CPUUsagePercent,
+			disk_usage_mb: resources.DiskUsageMb,
+			error: String::new(),
+			memory_usage_mb: resources.MemoryUsageMb,
+			network_usage_mbps: resources.NetworkUsageMbps,
 			request_id,
 		}))
 	}
@@ -2321,7 +2229,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn set_resource_limits(
 		&self,
 
-		request:Request<ResourceLimitsRequest>,
+		request: Request<ResourceLimitsRequest>,
 	) -> std::result::Result<Response<ResourceLimitsResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2329,30 +2237,27 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Set resource limits: memory={}MB, cpu={}%, \
 			 disk={}MB",
 			RequestData.memory_limit_mb,
-
 			RequestData.cpu_limit_percent,
-
 			RequestData.disk_limit_mb
 		);
 
 		// Validate limits
 		if RequestData.memory_limit_mb == 0 {
 			return Ok(Response::new(ResourceLimitsResponse {
-				error:"Memory limit must be greater than 0".to_string(),
+				error: "Memory limit must be greater than 0".to_string(),
 				request_id,
-				success:false,
+				success: false,
 			}));
 		}
 
 		if RequestData.cpu_limit_percent > 100 {
 			return Ok(Response::new(ResourceLimitsResponse {
-				error:"CPU limit cannot exceed 100%".to_string(),
+				error: "CPU limit cannot exceed 100%".to_string(),
 				request_id,
-				success:false,
+				success: false,
 			}));
 		}
 
@@ -2361,9 +2266,7 @@ impl AirService for ServerAirVinegRPCService {
 			.AppState
 			.SetResourceLimits(
 				Some(RequestData.memory_limit_mb as u64),
-
 				Some(RequestData.cpu_limit_percent as f64),
-
 				Some(RequestData.disk_limit_mb as u64),
 			)
 			.await;
@@ -2371,17 +2274,17 @@ impl AirService for ServerAirVinegRPCService {
 		match result {
 			Ok(_) => {
 				Ok(Response::new(ResourceLimitsResponse {
-					error:String::new(),
+					error: String::new(),
 					request_id,
-					success:true,
+					success: true,
 				}))
 			},
 
 			Err(e) => {
 				Ok(Response::new(ResourceLimitsResponse {
-					error:e.to_string(),
+					error: e.to_string(),
 					request_id,
-					success:false,
+					success: false,
 				}))
 			},
 		}
@@ -2394,7 +2297,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn get_configuration(
 		&self,
 
-		request:Request<ConfigurationRequest>,
+		request: Request<ConfigurationRequest>,
 	) -> std::result::Result<Response<ConfigurationResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2402,9 +2305,7 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Get configuration request: section='{}'",
-
 			RequestData.section
 		);
 
@@ -2418,19 +2319,16 @@ impl AirService for ServerAirVinegRPCService {
 			"grpc" => {
 				config_map.insert(
 					"bind_address".to_string(),
-
 					config.gRPC.BindAddress.clone(),
 				);
 
 				config_map.insert(
 					"max_connections".to_string(),
-
 					config.gRPC.MaxConnections.to_string(),
 				);
 
 				config_map.insert(
 					"request_timeout_secs".to_string(),
-
 					config.gRPC.RequestTimeoutSecs.to_string(),
 				);
 			},
@@ -2438,25 +2336,21 @@ impl AirService for ServerAirVinegRPCService {
 			"authentication" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Authentication.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"credentials_path".to_string(),
-
 					"***REDACTED***".to_string(),
 				);
 
 				config_map.insert(
 					"token_expiration_hours".to_string(),
-
 					config.Authentication.TokenExpirationHours.to_string(),
 				);
 
 				config_map.insert(
 					"max_sessions".to_string(),
-
 					config.Authentication.MaxSessions.to_string(),
 				);
 			},
@@ -2464,37 +2358,31 @@ impl AirService for ServerAirVinegRPCService {
 			"updates" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Updates.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"check_interval_hours".to_string(),
-
 					config.Updates.CheckIntervalHours.to_string(),
 				);
 
 				config_map.insert(
 					"update_server_url".to_string(),
-
 					config.Updates.UpdateServerURL.clone(),
 				);
 
 				config_map.insert(
 					"auto_download".to_string(),
-
 					config.Updates.AutoDownload.to_string(),
 				);
 
 				config_map.insert(
 					"auto_install".to_string(),
-
 					config.Updates.AutoInstall.to_string(),
 				);
 
 				config_map.insert(
 					"channel".to_string(),
-
 					config.Updates.Channel.clone(),
 				);
 			},
@@ -2502,31 +2390,26 @@ impl AirService for ServerAirVinegRPCService {
 			"downloader" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Downloader.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_concurrent_downloads".to_string(),
-
 					config.Downloader.MaxConcurrentDownloads.to_string(),
 				);
 
 				config_map.insert(
 					"download_timeout_secs".to_string(),
-
 					config.Downloader.DownloadTimeoutSecs.to_string(),
 				);
 
 				config_map.insert(
 					"max_retries".to_string(),
-
 					config.Downloader.MaxRetries.to_string(),
 				);
 
 				config_map.insert(
 					"cache_directory".to_string(),
-
 					config.Downloader.CacheDirectory.clone(),
 				);
 			},
@@ -2534,37 +2417,31 @@ impl AirService for ServerAirVinegRPCService {
 			"indexing" => {
 				config_map.insert(
 					"enabled".to_string(),
-
 					config.Indexing.Enabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Indexing.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"file_types".to_string(),
-
 					config.Indexing.FileTypes.join(","),
 				);
 
 				config_map.insert(
 					"update_interval_minutes".to_string(),
-
 					config.Indexing.UpdateIntervalMinutes.to_string(),
 				);
 
 				config_map.insert(
 					"index_directory".to_string(),
-
 					config.Indexing.IndexDirectory.clone(),
 				);
 
 				config_map.insert(
 					"max_parallel_indexing".to_string(),
-
 					config.Indexing.MaxParallelIndexing.to_string(),
 				);
 			},
@@ -2575,25 +2452,21 @@ impl AirService for ServerAirVinegRPCService {
 
 				config_map.insert(
 					"file_path".to_string(),
-
 					config.Logging.FilePath.clone().unwrap_or_default(),
 				);
 
 				config_map.insert(
 					"console_enabled".to_string(),
-
 					config.Logging.ConsoleEnabled.to_string(),
 				);
 
 				config_map.insert(
 					"max_file_size_mb".to_string(),
-
 					config.Logging.MaxFileSizeMb.to_string(),
 				);
 
 				config_map.insert(
 					"max_files".to_string(),
-
 					config.Logging.MaxFiles.to_string(),
 				);
 			},
@@ -2601,25 +2474,21 @@ impl AirService for ServerAirVinegRPCService {
 			"performance" => {
 				config_map.insert(
 					"memory_limit_mb".to_string(),
-
 					config.Performance.MemoryLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"cpu_limit_percent".to_string(),
-
 					config.Performance.CPULimitPercent.to_string(),
 				);
 
 				config_map.insert(
 					"disk_limit_mb".to_string(),
-
 					config.Performance.DiskLimitMb.to_string(),
 				);
 
 				config_map.insert(
 					"background_task_interval_secs".to_string(),
-
 					config.Performance.BackgroundTaskIntervalSecs.to_string(),
 				);
 			},
@@ -2632,8 +2501,8 @@ impl AirService for ServerAirVinegRPCService {
 		}
 
 		Ok(Response::new(ConfigurationResponse {
-			configuration:config_map.into_iter().collect(),
-			error:String::new(),
+			configuration: config_map.into_iter().collect(),
+			error: String::new(),
 			request_id,
 		}))
 	}
@@ -2642,7 +2511,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn update_configuration(
 		&self,
 
-		request:Request<UpdateConfigurationRequest>,
+		request: Request<UpdateConfigurationRequest>,
 	) -> std::result::Result<Response<UpdateConfigurationResponse>, Status>
 	{
 		let RequestData = request.into_inner();
@@ -2651,37 +2520,27 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[AirVinegRPCService] Update configuration request: section='{}'",
-
 			RequestData.section
 		);
 
 		// Validate section
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
-
 			"",
 		]
 		.contains(&RequestData.section.as_str())
-
 		{
 			return Ok(Response::new(UpdateConfigurationResponse {
-				error:"Invalid configuration section".to_string(),
+				error: "Invalid configuration section".to_string(),
 				request_id,
-				success:false,
+				success: false,
 			}));
 		}
 
@@ -2690,7 +2549,6 @@ impl AirService for ServerAirVinegRPCService {
 			.AppState
 			.UpdateConfiguration(
 				RequestData.section,
-
 				RequestData.updates.into_iter().collect(),
 			)
 			.await;
@@ -2698,17 +2556,17 @@ impl AirService for ServerAirVinegRPCService {
 		match result {
 			Ok(_) => {
 				Ok(Response::new(UpdateConfigurationResponse {
-					error:String::new(),
+					error: String::new(),
 					request_id,
-					success:true,
+					success: true,
 				}))
 			},
 
 			Err(e) => {
 				Ok(Response::new(UpdateConfigurationResponse {
-					error:e.to_string(),
+					error: e.to_string(),
 					request_id,
-					success:false,
+					success: false,
 				}))
 			},
 		}
@@ -2724,7 +2582,7 @@ impl AirService for ServerAirVinegRPCService {
 	async fn restart(
 		&self,
 
-		request:Request<RestartRequest>,
+		request: Request<RestartRequest>,
 	) -> std::result::Result<Response<RestartResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -2750,17 +2608,15 @@ impl AirService for ServerAirVinegRPCService {
 
 						dev_log!(
 							"lifecycle",
-
 							"[AirVinegRPCService] Restart refused: {}",
-
 							message
 						);
 
 						return Ok(Response::new(RestartResponse {
-							error:String::new(),
+							error: String::new(),
 							message,
 							request_id,
-							success:false,
+							success: false,
 						}));
 					},
 				};
@@ -2770,7 +2626,7 @@ impl AirService for ServerAirVinegRPCService {
 				.UpdateServiceStatus(Canonical, ServiceStatus::Stopping)
 				.await;
 
-			let Outcome:Result<()> = match Canonical {
+			let Outcome: Result<()> = match Canonical {
 				"authentication" => {
 					self.AuthService.StopBackgroundTasks().await;
 
@@ -2803,10 +2659,10 @@ impl AirService for ServerAirVinegRPCService {
 						.await;
 
 					Ok(Response::new(RestartResponse {
-						error:String::new(),
-						message:format!("Service '{}' restarted", Canonical),
+						error: String::new(),
+						message: format!("Service '{}' restarted", Canonical),
 						request_id,
-						success:true,
+						success: true,
 					}))
 				},
 
@@ -2817,20 +2673,18 @@ impl AirService for ServerAirVinegRPCService {
 						.AppState
 						.UpdateServiceStatus(
 							Canonical,
-
 							ServiceStatus::Error(Message.clone()),
 						)
 						.await;
 
 					Ok(Response::new(RestartResponse {
-						error:Message.clone(),
-						message:format!(
+						error: Message.clone(),
+						message: format!(
 							"Service '{}' restart failed: {}",
-
 							Canonical, Message
 						),
 						request_id,
-						success:false,
+						success: false,
 					}))
 				},
 			};
@@ -2838,21 +2692,19 @@ impl AirService for ServerAirVinegRPCService {
 
 		dev_log!(
 			"lifecycle",
-
 			"[AirVinegRPCService] Restart requested (force={})",
-
 			RequestData.force
 		);
 
 		self.AppState.RequestRestart();
 
 		Ok(Response::new(RestartResponse {
-			error:String::new(),
-			message:"Restart requested; the daemon is shutting down and \
+			error: String::new(),
+			message: "Restart requested; the daemon is shutting down and \
 			         will relaunch"
 				.to_string(),
 			request_id,
-			success:true,
+			success: true,
 		}))
 	}
 }
@@ -2860,10 +2712,9 @@ impl AirService for ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
@@ -2877,7 +2728,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,
@@ -2932,5 +2786,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -1,6 +1,5 @@
 /// Keep the first symbol for each `(name, line)` pair, preserving order.
-pub fn Fn(symbols:Vec<SymbolInfo>) -> Vec<SymbolInfo> {
-
+pub fn Fn(symbols: Vec<SymbolInfo>) -> Vec<SymbolInfo> {
 	let mut seen = bbtree::unsync::BBTreeSet::new();
 
 	symbols
@@ -18,7 +17,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

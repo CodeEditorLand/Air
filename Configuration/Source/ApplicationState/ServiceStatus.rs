@@ -14,7 +14,6 @@
 /// The lifecycle state of a supervised service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ApplicationStateServiceStatus {
-
 	/// Service is starting up.
 	Starting,
 

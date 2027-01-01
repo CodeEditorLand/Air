@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Downloads a file with exponential backoff retry (2^retry seconds),
 	/// calling `progress_callback` on success and on each retry attempt.
 	///
@@ -9,16 +8,17 @@ impl ServerAirVinegRPCService {
 	pub(in crate::Vine::Server::AirVinegRPCService) async fn DownloadFileWithRetry(
 		&self,
 
-		request_id:&str,
+		request_id: &str,
 
-		url:String,
+		url: String,
 
-		DestinationPath:String,
+		DestinationPath: String,
 
-		checksum:String,
+		checksum: String,
 
-		progress_callback:Option<Box<dyn Fn(f32) + Send>>,
-	) -> Result<crate::Downloader::Type::DownloadResult::TypeDownloadResult> {
+		progress_callback: Option<Box<dyn Fn(f32) + Send>>,
+	) -> Result<crate::Downloader::Type::DownloadResult::TypeDownloadResult>
+	{
 		let config = self.AppState.GetConfiguration().await.Downloader.clone();
 
 		let mut retries = 0;
@@ -28,9 +28,7 @@ impl ServerAirVinegRPCService {
 				.DownloadManager
 				.DownloadFile(
 					url.clone(),
-
 					DestinationPath.clone(),
-
 					checksum.clone(),
 				)
 				.await
@@ -56,26 +54,19 @@ impl ServerAirVinegRPCService {
 						// retry count.
 						let backoff_secs = Hosted::Backoff::Millis::Fn(
 							retries as u32,
-
 							1_000,
-
 							u64::MAX,
 						) / 1_000;
 
 						dev_log!(
 							"grpc",
-
 							"warn: [AirVinegRPCService] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {} - Backing off \
 							 {} seconds",
 							request_id,
-
 							retries,
-
 							config.MaxRetries,
-
 							e,
-
 							backoff_secs
 						);
 
@@ -99,13 +90,10 @@ impl ServerAirVinegRPCService {
 					} else {
 						dev_log!(
 							"grpc",
-
 							"error: [AirVinegRPCService] Download failed \
 							 after {} retries [ID: {}]: {}",
 							config.MaxRetries,
-
 							request_id,
-
 							e
 						);
 
@@ -120,9 +108,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -137,7 +123,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

@@ -1,18 +1,17 @@
 impl Clone for AuthenticationAuthenticationService {
-
 	fn clone(&self) -> Self {
 		Self {
-			AeadAlgo:self.AeadAlgo,
+			AeadAlgo: self.AeadAlgo,
 
-			AppState:self.AppState.clone(),
+			AppState: self.AppState.clone(),
 
-			BackgroundTask:self.BackgroundTask.clone(),
+			BackgroundTask: self.BackgroundTask.clone(),
 
-			Credentials:self.Credentials.clone(),
+			Credentials: self.Credentials.clone(),
 
-			CryptoKeys:self.CryptoKeys.clone(),
+			CryptoKeys: self.CryptoKeys.clone(),
 
-			Sessions:self.Sessions.clone(),
+			Sessions: self.Sessions.clone(),
 		}
 	}
 }
@@ -20,11 +19,8 @@ impl Clone for AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

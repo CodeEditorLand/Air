@@ -1,6 +1,5 @@
 /// Compare two optional pre-release suffixes per SemVer.
-pub fn Fn(v1:&Option<&str>, v2:&Option<&str>) -> i32 {
-
+pub fn Fn(v1: &Option<&str>, v2: &Option<&str>) -> i32 {
 	match (v1, v2) {
 		(None, None) => 0,
 
@@ -10,9 +9,9 @@ pub fn Fn(v1:&Option<&str>, v2:&Option<&str>) -> i32 {
 		(Some(_), None) => -1,
 
 		(Some(a), Some(b)) => {
-			let A:Vec<&str> = a.split('.').collect();
+			let A: Vec<&str> = a.split('.').collect();
 
-			let B:Vec<&str> = b.split('.').collect();
+			let B: Vec<&str> = b.split('.').collect();
 
 			for i in 0..A.len().min(B.len()) {
 				let (x, y) = (A[i], B[i]);

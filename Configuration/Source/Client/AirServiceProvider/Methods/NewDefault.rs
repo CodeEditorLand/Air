@@ -1,5 +1,4 @@
 impl ClientAirServiceProvider {
-
 	/// Connects using [`DefaultAirServerAddress`].
 	///
 	/// # Errors
@@ -17,8 +16,8 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::{
-			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 			ClientAirClient as AirClient,
+			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 		},
 		AirServiceProvider::ClientAirServiceProvider,
 	},

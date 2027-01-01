@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `DTODownloadStreamChunk`: plain record of one chunk from a streaming download: payload
-//!   bytes, total and downloaded sizes, completion flag and error text.
+//! - `DTODownloadStreamChunk`: plain record of one chunk from a streaming
+//!   download: payload bytes, total and downloaded sizes, completion flag and
+//!   error text.
 //!
 //! ## Limits
 //!
@@ -13,19 +14,18 @@
 /// One chunk from a streaming download.
 #[derive(Debug, Clone)]
 pub struct DTODownloadStreamChunk {
-
 	/// Payload bytes of this chunk.
-	pub data:Vec<u8>,
+	pub data: Vec<u8>,
 
 	/// Total download size in bytes.
-	pub total_size:u64,
+	pub total_size: u64,
 
 	/// Bytes downloaded so far.
-	pub downloaded:u64,
+	pub downloaded: u64,
 
 	/// Whether this is the final chunk.
-	pub completed:bool,
+	pub completed: bool,
 
 	/// Error text, empty when no error occurred.
-	pub error:String,
+	pub error: String,
 }

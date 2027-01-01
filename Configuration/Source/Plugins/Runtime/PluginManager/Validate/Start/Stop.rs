@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Stop a plugin: no-op unless `Running`; otherwise set `Stopping`, await
 	/// `OnStop` under `OperationTimeout`, and set `Loaded` with `StartedAt`
 	/// cleared on success or `Error` with the message on failure.
@@ -8,7 +7,7 @@ impl RuntimePluginManager {
 	///
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
 	/// hook's own error when `OnStop` fails.
-	pub async fn stop(&self, PluginID:&str) -> Result<()> {
+	pub async fn stop(&self, PluginID: &str) -> Result<()> {
 		let (CurrentState, plugin) = self
 			.plugins
 			.read(PluginID, |_, registry| {
@@ -21,9 +20,7 @@ impl RuntimePluginManager {
 		if CurrentState != PluginState::Running {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Plugin {} not running",
-
 				PluginID
 			);
 
@@ -45,9 +42,7 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin stopped: {}",
-
 					PluginID
 				);
 
@@ -63,11 +58,8 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin stop failed: {}: {}",
-
 					PluginID,
-
 					e
 				);
 
@@ -80,22 +72,18 @@ impl RuntimePluginManager {
 
 					registry.error = Some(format!(
 						"Stop timeout after {:?}",
-
 						self.OperationTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin stop timeout: {}",
-
 					PluginID
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} stop timeout",
-
 					PluginID
 				)))
 			},
@@ -106,9 +94,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

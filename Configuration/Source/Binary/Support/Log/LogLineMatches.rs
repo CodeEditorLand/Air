@@ -1,12 +1,11 @@
 /// Whether a log line passes the optional filter and service substrings.
 pub(crate) fn Fn(
-	Line:&str,
+	Line: &str,
 
-	PatternFilter:Option<&str>,
+	PatternFilter: Option<&str>,
 
-	ServiceFilter:Option<&str>,
+	ServiceFilter: Option<&str>,
 ) -> bool {
-
 	let Lower = Line.to_ascii_lowercase();
 
 	if let Some(Pattern) = PatternFilter {

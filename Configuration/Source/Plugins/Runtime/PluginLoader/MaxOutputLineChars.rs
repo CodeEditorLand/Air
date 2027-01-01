@@ -1,7 +1,12 @@
 /// Maximum characters retained from one captured output line.
-pub const Const:usize = 4096;
+pub const Const: usize = 4096;
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

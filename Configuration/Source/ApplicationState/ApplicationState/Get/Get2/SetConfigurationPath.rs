@@ -1,9 +1,8 @@
 impl ApplicationStateApplicationState {
-
 	/// Record the configuration file path the daemon was started with.
 	///
 	/// `None` makes `UpdateConfiguration` persist to the default config path.
-	pub async fn SetConfigurationPath(&self, Path:Option<String>) {
+	pub async fn SetConfigurationPath(&self, Path: Option<String>) {
 		*self.ConfigurationPath.write().await = Path;
 	}
 }
@@ -11,7 +10,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `IndexFiles(<RequestID>, <Path>, <Patterns>, <ExcludePatterns>,
-//!   <MaxDepth>) -> Result<IndexInfo::DTOIndexInfo, AirError>`: forwards an index
-//!   request to the daemon's `AirService`.
+//!   <MaxDepth>) -> Result<IndexInfo::DTOIndexInfo, AirError>`: forwards an
+//!   index request to the daemon's `AirService`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
@@ -17,7 +17,6 @@
 //!   recursion below `path` (`0` keeps the default bound of 10).
 
 impl AirClient {
-
 	/// Indexes files in a directory.
 	///
 	/// `exclude_patterns` and `max_depth` are forwarded to the daemon, which
@@ -31,15 +30,15 @@ impl AirClient {
 	pub async fn IndexFiles(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		path:String,
+		path: String,
 
-		patterns:Vec<String>,
+		patterns: Vec<String>,
 
-		exclude_patterns:Vec<String>,
+		exclude_patterns: Vec<String>,
 
-		max_depth:u32,
+		max_depth: u32,
 	) -> Result<IndexInfo::DTOIndexInfo, AirError> {
 		dev_log!("grpc", "[AirClient] Indexing files in: {}", path);
 
@@ -76,47 +75,38 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Index files daemon error: {}",
-
 						Message
 					);
 
 					return Err(AirError::Network(format!(
 						"Index files daemon error: {}",
-
 						Message
 					)));
 				}
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Files indexed: {} (total size: {} bytes)",
-
 					Response.files_indexed,
-
 					Response.total_size
 				);
 
 				Ok(IndexInfo::DTOIndexInfo {
-					files_indexed:Response.files_indexed,
-					total_size:Response.total_size,
+					files_indexed: Response.files_indexed,
+					total_size: Response.total_size,
 				})
 			},
 
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Index files RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Index files RPC error: {}",
-
 					Status
 				)))
 			},
@@ -128,7 +118,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::IndexInfo, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::IndexInfo},
 	Vine::Generated::air::IndexRequest,
 	dev_log,
 };

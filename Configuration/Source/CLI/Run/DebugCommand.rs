@@ -2,34 +2,33 @@
 
 /// Map one `Debug` operation and its flags to a `DebugCommand`.
 pub(super) fn Fn(
-	Operation:DebugOperation,
+	Operation: DebugOperation,
 
-	Service:Option<String>,
+	Service: Option<String>,
 
-	JSON:bool,
+	JSON: bool,
 
-	Format:Option<String>,
+	Format: Option<String>,
 
-	Verbose:bool,
+	Verbose: bool,
 
-	Level:DiagnosticLevel,
+	Level: DiagnosticLevel,
 ) -> DebugCommand {
-
 	match Operation {
 		DebugOperation::DumpState => {
-			DebugCommand::DumpState { service:Service, json:JSON }
+			DebugCommand::DumpState { service: Service, json: JSON }
 		},
 
 		DebugOperation::DumpConnections => {
-			DebugCommand::DumpConnections { format:Format }
+			DebugCommand::DumpConnections { format: Format }
 		},
 
 		DebugOperation::HealthCheck => {
-			DebugCommand::HealthCheck { verbose:Verbose, service:Service }
+			DebugCommand::HealthCheck { verbose: Verbose, service: Service }
 		},
 
 		DebugOperation::Diagnostics => {
-			DebugCommand::Diagnostics { level:Level }
+			DebugCommand::Diagnostics { level: Level }
 		},
 	}
 }

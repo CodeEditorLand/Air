@@ -54,15 +54,14 @@ pub mod Redact;
 
 /// Orchestrator combining retry, circuit breaking and bulkhead limits.
 pub struct ResilienceResilienceOrchestrator {
-
 	/// Retry policy and per-service budgets.
-	retry_manager:Arc<RetryManager>,
+	retry_manager: Arc<RetryManager>,
 
 	/// Breakers keyed by service name.
-	circuit_breakers:Arc<BBTreeMap<String, Arc<CircuitBreaker>>>,
+	circuit_breakers: Arc<BBTreeMap<String, Arc<CircuitBreaker>>>,
 
 	/// Bulkheads keyed by service name.
-	bulkheads:Arc<BBTreeMap<String, Arc<BulkheadExecutor>>>,
+	bulkheads: Arc<BBTreeMap<String, Arc<BulkheadExecutor>>>,
 }
 
 use std::{sync::Arc, time::Duration};

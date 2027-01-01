@@ -1,5 +1,4 @@
 impl IntoIterator for MaxPaginatedSearchResults {
-
 	type Item = SearchResult;
 
 	type IntoIter = std::vec::IntoIter<SearchResult>;
@@ -15,15 +14,24 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::Max::{
 			PaginatedSearchResults::{
 				MaxPaginatedSearchResults as PaginatedSearchResults,
 				MaxPaginatedSearchResults,
 			},
-			SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 		},
 	},
 	Result,

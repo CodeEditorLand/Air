@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Validate `config`, back up the existing file when backup is on, then
 	/// write pretty TOML through the shared
 	/// `Hosted::File::Port::Local::Atomic_Replace` operation (sibling temporary
@@ -10,7 +9,7 @@ impl ConfigurationConfigurationManager {
 	/// Returns `AirError::Configuration` when validation or serialisation
 	/// fails, and `AirError::FileSystem`-style `Configuration` errors when the
 	/// backup, directory creation, temp write or rename fails.
-	pub async fn SaveConfiguration(&self, config:&AirConfig) -> Result<()> {
+	pub async fn SaveConfiguration(&self, config: &AirConfig) -> Result<()> {
 		// Validate before saving
 		self.ValidateConfiguration(config)?;
 
@@ -23,7 +22,6 @@ impl ConfigurationConfigurationManager {
 
 		let content = A!(Configuration(
 			toml::to_string_pretty(config),
-
 			"Failed to serialize config"
 		))?;
 
@@ -35,9 +33,7 @@ impl ConfigurationConfigurationManager {
 		.map_err(|Error| {
 			AirError::Configuration(format!(
 				"Failed to save config file '{}': {}",
-
 				ConfigPath.display(),
-
 				Error
 			))
 		})?;
@@ -48,16 +44,19 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -67,7 +66,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -79,4 +77,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

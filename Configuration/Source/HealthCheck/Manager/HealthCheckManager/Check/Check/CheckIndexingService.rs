@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Probe the indexing service through its recorded application state.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckIndexingService(
 		&self,

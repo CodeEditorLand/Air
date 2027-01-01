@@ -13,31 +13,30 @@
 /// Plain snapshot of the Air daemon.
 #[derive(Debug, Clone)]
 pub struct DTOAirStatus {
-
 	/// Daemon version string.
-	pub version:String,
+	pub version: String,
 
 	/// Daemon uptime in seconds.
-	pub uptime_seconds:u64,
+	pub uptime_seconds: u64,
 
 	/// Total requests handled.
-	pub total_requests:u64,
+	pub total_requests: u64,
 
 	/// Requests that succeeded.
-	pub successful_requests:u64,
+	pub successful_requests: u64,
 
 	/// Requests that failed.
-	pub failed_requests:u64,
+	pub failed_requests: u64,
 
 	/// Average response time.
-	pub average_response_time:f64,
+	pub average_response_time: f64,
 
 	/// Memory usage in megabytes.
-	pub memory_usage_mb:f64,
+	pub memory_usage_mb: f64,
 
 	/// CPU usage percentage.
-	pub cpu_usage_percent:f64,
+	pub cpu_usage_percent: f64,
 
 	/// Number of active requests.
-	pub active_requests:u32,
+	pub active_requests: u32,
 }

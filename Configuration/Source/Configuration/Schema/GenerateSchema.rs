@@ -1,11 +1,10 @@
-/// Generate the Draft-07 JSON Schema for `AirConfiguration` from the typed schema
-/// rows.
+/// Generate the Draft-07 JSON Schema for `AirConfiguration` from the typed
+/// schema rows.
 ///
 /// Renders the typed root fields, section rows, bounds, enums, patterns and
 /// formats of `Configuration::Schema::Row::Const` into the JSON object; the
 /// required root names are the row owner's `Required` list.
 pub fn Fn() -> JSONValue {
-
 	let Schema = crate::Configuration::Schema::Row::Const;
 
 	let mut Properties = Map::new();
@@ -26,10 +25,14 @@ pub fn Fn() -> JSONValue {
 		Object.insert("type".to_string(), json!("object"));
 
 		if !Section.Description.is_empty() {
-			Object.insert("description".to_string(), json!(Section.Description));
+			Object
+				.insert("description".to_string(), json!(Section.Description));
 		}
 
-		Object.insert("properties".to_string(), JSONValue::Object(Section_Fields));
+		Object.insert(
+			"properties".to_string(),
+			JSONValue::Object(Section_Fields),
+		);
 
 		Properties.insert(Section.Name.to_string(), JSONValue::Object(Object));
 	}
@@ -52,8 +55,7 @@ pub fn Fn() -> JSONValue {
 }
 
 /// Render one typed property row as its JSON Schema object.
-fn Render_Field(Field:&Field) -> JSONValue {
-
+fn Render_Field(Field: &Field) -> JSONValue {
 	let mut Out = Map::new();
 
 	match Field.Kind {

@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Download with retry and a circuit breaker: build a retry policy from
 	/// `config.MaxRetries`, check the breaker and cancellation state before
 	/// each attempt, run `PerformDownload`, verify the checksum when one is
@@ -17,33 +16,35 @@ impl DownloaderDownloadManager {
 	pub async fn DownloadWithRetry(
 		&self,
 
-		DownloadID:&str,
+		DownloadID: &str,
 
-		url:&str,
+		url: &str,
 
-		destination:&PathBuf,
+		destination: &PathBuf,
 
-		config:&DownloadConfig,
+		config: &DownloadConfig,
 	) -> Result<DownloadResult> {
-		let RetryPolicy = crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
-			BackoffMultiplier:2.0,
+		let RetryPolicy =
+			crate::Resilience::Retry::RetryPolicy::RetryRetryPolicy {
+				BackoffMultiplier: 2.0,
 
-			BudgetPerMinute:100,
+				BudgetPerMinute: 100,
 
-			ErrorClassification:BBTreeMap::new(),
+				ErrorClassification: BBTreeMap::new(),
 
-			InitialIntervalMs:1000,
+				InitialIntervalMs: 1000,
 
-			JitterFactor:0.1,
+				JitterFactor: 0.1,
 
-			MaxIntervalMs:32000,
+				MaxIntervalMs: 32000,
 
-			MaxRetries:config.MaxRetries,
-		};
+				MaxRetries: config.MaxRetries,
+			};
 
-		let RetryManager = crate::Resilience::Retry::RetryManager::RetryRetryManager::new(
-			RetryPolicy.clone(),
-		);
+		let RetryManager =
+			crate::Resilience::Retry::RetryManager::RetryRetryManager::new(
+				RetryPolicy.clone(),
+			);
 
 		let CircuitBreaker = crate::Resilience::CircuitBreaker::ResilienceCircuitBreaker::new(
 			"downloader".to_string(),
@@ -65,7 +66,6 @@ impl DownloaderDownloadManager {
 			{
 				A!(Guard(
 					CircuitBreaker.AttemptRecovery().await,
-
 					AirError::Network(
 						"Circuit breaker is open, too many recent failures"
 							.to_string()
@@ -96,11 +96,8 @@ impl DownloaderDownloadManager {
 						Some(ref ExpectedChecksum) => {
 							self.UpdateDownloadStatus(
 								DownloadID,
-
 								DownloadState::Verifying,
-
 								Some(100.0),
-
 								None,
 							)
 							.await?;
@@ -112,11 +109,9 @@ impl DownloaderDownloadManager {
 								Err(e) => {
 									dev_log!(
 										"update",
-
 										"warn: [DownloadManager] Checksum \
 										 verification failed [ID: {}]: {}",
 										DownloadID,
-
 										e
 									);
 
@@ -134,16 +129,12 @@ impl DownloaderDownloadManager {
 
 										dev_log!(
 											"update",
-
 											"[DownloadManager] Retrying \
 											 download [ID: {}] (attempt \
 											 {}/{}) after {:?}",
 											DownloadID,
-
 											attempt + 1,
-
 											config.MaxRetries + 1,
-
 											delay
 										);
 
@@ -183,15 +174,11 @@ impl DownloaderDownloadManager {
 
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Download failed [ID: \
 							 {}], retrying (attempt {}/{}): {}",
 							DownloadID,
-
 							attempt + 1,
-
 							config.MaxRetries + 1,
-
 							e
 						);
 
@@ -208,15 +195,18 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -225,8 +215,8 @@ use crate::{
 	Configuration::ConfigurationManager,
 	Downloader::{
 		DownloadManager::{
-			ExpectedChecksumFromConfig::Fn as ExpectedChecksumFromConfig,
 			DownloaderDownloadManager,
+			ExpectedChecksumFromConfig::Fn as ExpectedChecksumFromConfig,
 		},
 		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{

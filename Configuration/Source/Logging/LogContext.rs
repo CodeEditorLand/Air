@@ -32,7 +32,6 @@ pub mod GetLogContext;
 
 pub mod ClearLogContext;
 
-
 use serde::{Deserialize, Serialize};
 
 use crate::{Result, Utility::GenerateRequestID, dev_log};

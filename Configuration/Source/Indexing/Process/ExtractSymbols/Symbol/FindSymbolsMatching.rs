@@ -1,15 +1,14 @@
 /// Return symbols matching an optional case-insensitive name substring,
 /// kind and inclusive line range.
 pub fn Fn<'a>(
-	symbols:&'a [SymbolInfo],
+	symbols: &'a [SymbolInfo],
 
-	name_pattern:Option<&'a str>,
+	name_pattern: Option<&'a str>,
 
-	kind:&Option<SymbolKind>,
+	kind: &Option<SymbolKind>,
 
-	line_range:Option<(u32, u32)>,
+	line_range: Option<(u32, u32)>,
 ) -> Vec<&'a SymbolInfo> {
-
 	let pattern_lower = name_pattern.map(|pattern| pattern.to_lowercase());
 
 	symbols
@@ -59,7 +58,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Validate and store resource limits.
 	///
 	/// Each `Some` value replaces the stored cap; `None` leaves the existing
@@ -12,21 +11,18 @@ impl ApplicationStateApplicationState {
 	pub async fn SetResourceLimits(
 		&self,
 
-		MemoryLimitMb:Option<u64>,
+		MemoryLimitMb: Option<u64>,
 
-		CPULimitPercent:Option<f64>,
+		CPULimitPercent: Option<f64>,
 
-		DiskLimitMb:Option<u64>,
+		DiskLimitMb: Option<u64>,
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Setting resource limits memory={:?}, \
 			 CPU={:?}, disk={:?}",
 			MemoryLimitMb,
-
 			CPULimitPercent,
-
 			DiskLimitMb
 		);
 
@@ -94,7 +90,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

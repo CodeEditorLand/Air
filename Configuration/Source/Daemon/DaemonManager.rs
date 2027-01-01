@@ -49,24 +49,23 @@ pub mod Install;
 /// Daemon lifecycle manager: PID file, service files and shutdown flag.
 #[derive(Debug)]
 pub struct DaemonDaemonManager {
-
 	/// PID file path
-	PIDFilePath:PathBuf,
+	PIDFilePath: PathBuf,
 
 	/// Whether daemon is running
-	IsRunning:Arc<AtomicBool>,
+	IsRunning: Arc<AtomicBool>,
 
 	/// Platform-specific daemon info
-	PlatformInfo:PlatformInfo,
+	PlatformInfo: PlatformInfo,
 
 	/// Lock for atomic PID file operations (prevents race conditions)
-	PIDLock:Arc<Mutex<()>>,
+	PIDLock: Arc<Mutex<()>>,
 
 	/// Checksum for PID file integrity verification
-	PIDChecksum:Arc<Mutex<Option<String>>>,
+	PIDChecksum: Arc<Mutex<Option<String>>>,
 
 	/// Graceful shutdown flag
-	ShutdownRequested:Arc<AtomicBool>,
+	ShutdownRequested: Arc<AtomicBool>,
 }
 
 use std::{

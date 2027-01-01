@@ -9,9 +9,9 @@
 //!   travels with the successful and failed counts (mechanism: type).
 //!
 //! ## Limits
-//! - Classification: external wire/API snapshot payload (serde Serialize/Deserialize,
-//!   projected into gRPC performance responses and CLI output) - boundary payload
-//!   preserved verbatim, not a Container row.
+//! - Classification: external wire/API snapshot payload (serde
+//!   Serialize/Deserialize, projected into gRPC performance responses and CLI
+//!   output) - boundary payload preserved verbatim, not a Container row.
 //!
 //! - Holds no validation or arithmetic: it does not check that successful plus
 //!   failed equals total or that `AverageResponseTime` is derived.
@@ -19,24 +19,23 @@
 /// Performance counters for the daemon.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStatePerformanceMetrics {
-
 	/// Total requests observed.
-	pub TotalRequest:u64,
+	pub TotalRequest: u64,
 
 	/// Requests that completed successfully.
-	pub SuccessfulRequest:u64,
+	pub SuccessfulRequest: u64,
 
 	/// Requests that failed.
-	pub FailedRequest:u64,
+	pub FailedRequest: u64,
 
 	/// Average response time maintained by the writer.
-	pub AverageResponseTime:f64,
+	pub AverageResponseTime: f64,
 
 	/// Process uptime in seconds.
-	pub UptimeSeconds:u64,
+	pub UptimeSeconds: u64,
 
 	/// Unix timestamp of the last update.
-	pub LastUpdated:u64,
+	pub LastUpdated: u64,
 }
 
 use serde::{Deserialize, Serialize};

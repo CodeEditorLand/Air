@@ -17,7 +17,6 @@
 /// Verbosity level for diagnostic operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum CommandTypesDiagnosticLevel {
-
 	/// Basic diagnostics.
 	#[value(name = "Basic")]
 	Basic,

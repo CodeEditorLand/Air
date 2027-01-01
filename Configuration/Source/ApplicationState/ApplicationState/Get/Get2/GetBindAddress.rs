@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Return the effective gRPC bind address the server bound.
 	pub async fn GetBindAddress(&self) -> String {
 		self.BindAddress.read().await.clone()
@@ -9,7 +8,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -1,5 +1,4 @@
 impl SamplingConfiguration {
-
 	/// Validate rates and limits.
 	///
 	/// # Errors

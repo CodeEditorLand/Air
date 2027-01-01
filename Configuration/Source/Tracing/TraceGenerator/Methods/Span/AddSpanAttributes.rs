@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Add multiple attributes to a span after sanitizing them.
 	///
 	/// # Errors
@@ -8,9 +7,9 @@ impl TracingTraceGenerator {
 	pub async fn AddSpanAttributes(
 		&self,
 
-		span_id:&str,
+		span_id: &str,
 
-		attributes:BBTreeMap<String, String>,
+		attributes: BBTreeMap<String, String>,
 	) -> Result<()> {
 		let sanitized = self.SanitizeAttributes(attributes);
 
@@ -28,7 +27,6 @@ impl TracingTraceGenerator {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{AirError, Result, Tracing::TraceGenerator::TracingTraceGenerator};
-
-use bbtree::unsync::BBTreeMap;

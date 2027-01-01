@@ -1,13 +1,12 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Return the breaker for `service`, inserting one built from `config` when
 	/// absent; the config is not validated.
 	pub async fn GetCircuitBreaker(
 		&self,
 
-		service:&str,
+		service: &str,
 
-		config:CircuitBreakerConfig,
+		config: CircuitBreakerConfig,
 	) -> Arc<CircuitBreaker> {
 		let Candidate =
 			Arc::new(CircuitBreaker::new(service.to_string(), config));
@@ -16,9 +15,7 @@ impl ResilienceResilienceOrchestrator {
 
 		let _ = self.circuit_breakers.update_or_insert(
 			service.to_string(),
-
 			Candidate,
-
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},
@@ -29,7 +26,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

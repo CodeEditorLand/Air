@@ -1,5 +1,4 @@
 impl RateLimiterRateLimiterStruct {
-
 	/// Check both buckets and return `ip_allowed && client_allowed`; both
 	/// buckets are consumed even when the IP check denies.
 	///
@@ -9,9 +8,9 @@ impl RateLimiterRateLimiterStruct {
 	pub async fn CheckRateLimit(
 		&self,
 
-		ip:&str,
+		ip: &str,
 
-		client_id:&str,
+		client_id: &str,
 	) -> Result<bool> {
 		let ip_allowed = self.CheckIPRateLimit(ip).await?;
 
@@ -20,7 +19,6 @@ impl RateLimiterRateLimiterStruct {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Result,

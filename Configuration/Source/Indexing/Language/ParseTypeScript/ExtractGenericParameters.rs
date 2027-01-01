@@ -4,8 +4,7 @@
 /// Returns an empty list when there is no `<`, no `>`, or when the last `>`
 /// appears before the first `<` (malformed input) instead of slicing inverted
 /// bounds.
-pub fn Fn(line:&str) -> Vec<String> {
-
+pub fn Fn(line: &str) -> Vec<String> {
 	let mut generics = Vec::new();
 
 	match line.find('<') {
@@ -39,6 +38,9 @@ pub fn Fn(line:&str) -> Vec<String> {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

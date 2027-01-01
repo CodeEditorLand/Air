@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `GetFileInfo(<RequestID>, <Path>) -> Result<ExtendedFileInfo::DTOExtendedFileInfo,
-//!   AirError>`: fetches extended metadata for `<Path>` from the daemon: size,
-//!   MIME type, SHA-256 checksum, modification time and an `exists` flag.
+//! - `GetFileInfo(<RequestID>, <Path>) ->
+//!   Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError>`: fetches extended
+//!   metadata for `<Path>` from the daemon: size, MIME type, SHA-256 checksum,
+//!   modification time and an `exists` flag.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
@@ -14,7 +15,6 @@
 //!   field is validated.
 
 impl AirClient {
-
 	/// Gets extended file information for `path`.
 	///
 	/// # Errors
@@ -24,9 +24,9 @@ impl AirClient {
 	pub async fn GetFileInfo(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		path:String,
+		path: String,
 	) -> Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError> {
 		let PathDisplay = path.clone();
 
@@ -48,50 +48,41 @@ impl AirClient {
 				if !Response.error.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Get file info daemon error: {}",
-
 						Response.error
 					);
 
 					return Err(AirError::Network(format!(
 						"Get file info daemon error: {}",
-
 						Response.error
 					)));
 				}
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] File info retrieved for: {} (exists: {})",
-
 					PathDisplay,
-
 					Response.exists
 				);
 
 				Ok(ExtendedFileInfo::DTOExtendedFileInfo {
-					checksum:Response.checksum,
-					exists:Response.exists,
-					mime_type:Response.mime_type,
-					modified_time:Response.modified_time,
-					size:Response.size,
+					checksum: Response.checksum,
+					exists: Response.exists,
+					mime_type: Response.mime_type,
+					modified_time: Response.modified_time,
+					size: Response.size,
 				})
 			},
 
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get file info RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get file info RPC error: {}",
-
 					Status
 				)))
 			},
@@ -103,7 +94,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::ExtendedFileInfo, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::ExtendedFileInfo},
 	Vine::Generated::air::FileInfoRequest,
 	dev_log,
 };

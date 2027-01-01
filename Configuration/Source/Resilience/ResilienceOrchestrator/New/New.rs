@@ -1,14 +1,13 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Create an orchestrator with empty maps and a `RetryManager` for
 	/// `retry_policy`.
-	pub fn new(retry_policy:RetryPolicy) -> Self {
+	pub fn new(retry_policy: RetryPolicy) -> Self {
 		Self {
-			bulkheads:Arc::new(BBTreeMap::new()),
+			bulkheads: Arc::new(BBTreeMap::new()),
 
-			circuit_breakers:Arc::new(BBTreeMap::new()),
+			circuit_breakers: Arc::new(BBTreeMap::new()),
 
-			retry_manager:Arc::new(RetryManager::new(retry_policy)),
+			retry_manager: Arc::new(RetryManager::new(retry_policy)),
 		}
 	}
 }

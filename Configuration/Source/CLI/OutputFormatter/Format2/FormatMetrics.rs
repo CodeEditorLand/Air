@@ -1,7 +1,6 @@
 impl CLIOutputFormatter {
-
 	/// Renders a metrics response as pretty JSON or a boxed human summary.
-	pub fn FormatMetrics(response:&MetricsResponse, json:bool) -> String {
+	pub fn FormatMetrics(response: &MetricsResponse, json: bool) -> String {
 		if json {
 			serde_json::to_string_pretty(response)
 				.unwrap_or_else(|_| "{}".to_string())

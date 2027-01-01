@@ -5,8 +5,8 @@
 //! - `BackgroundIndexerContext`: shared state for the watcher and re-index
 //!   tasks: application state, file index, corruption flag, watcher slot,
 //!   five-permit indexing semaphore and debounced event handler.
-//! - `BackgroundIndexerContext::new(<AppState>, <FileIndexRow>) -> Self`: builds
-//!   the context with a clear corruption flag, empty watcher slot, fresh
+//! - `BackgroundIndexerContext::new(<AppState>, <FileIndexRow>) -> Self`:
+//!   builds the context with a clear corruption flag, empty watcher slot, fresh
 //!   debounce handler and five semaphore permits.
 //! - `StartFileWatcher(&BackgroundIndexerContext, <Paths>) -> Result<()>`:
 //!   creates a recursive watcher over the existing paths that pass
@@ -85,14 +85,16 @@ use tokio::{
 	sync::{Mutex, RwLock, Semaphore},
 	task::JoinHandle,
 };
-
 pub use Max::MaxWatchProcessors;
 
 use crate::{
 	AirError,
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch,
 	},
 	Result,

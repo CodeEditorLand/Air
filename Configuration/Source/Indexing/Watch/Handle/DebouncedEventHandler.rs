@@ -23,19 +23,18 @@ pub mod ImplDefault;
 /// ticks are owned by `Hosted::Debounce::Coalescer`; this struct only merges
 /// the higher-precedence change kind and counts suppressed events.
 pub struct HandleDebouncedEventHandler {
-
 	/// Pending changes keyed by path.
 	pending_changes:
 		std::sync::Mutex<Hosted::Debounce::Coalescer<PathBuf, FileChangeInfo>>,
 }
 
 /// Age after which a pending path change is ready to apply.
-pub(crate) const Debounce_Cutoff:std::time::Duration =
+pub(crate) const Debounce_Cutoff: std::time::Duration =
 	std::time::Duration::from_millis(500);
 
 /// Maximum distinct pending paths; newest submissions beyond this are
 /// refused as `Full` instead of growing the map without bound.
-pub(crate) const Max_Pending:usize = 65_536;
+pub(crate) const Max_Pending: usize = 65_536;
 
 #[cfg(test)]
 mod Test {
@@ -83,7 +82,8 @@ mod Test {
 	async fn pending_change_deadline_follows_the_injected_clock() {
 		let Clock = std::sync::Arc::new(Hosted::Time::Manual_Clock::New(0));
 
-		let Handler = super::HandleDebouncedEventHandler::with_clock(Clock.clone());
+		let Handler =
+			super::HandleDebouncedEventHandler::with_clock(Clock.clone());
 
 		let Path = std::path::PathBuf::from("/repo/a.ts");
 
@@ -101,7 +101,6 @@ mod Test {
 
 			assert!(matches!(
 				Pending.Tick(Generation),
-
 				Hosted::Debounce::Tick_Outcome::Pending
 			));
 
@@ -128,8 +127,14 @@ use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		Watch::FileChangeInfo::{HandleFileChangeInfo as FileChangeInfoBody, FileChangeInfoRow as FileChangeInfo},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		Watch::FileChangeInfo::{
+			FileChangeInfoRow as FileChangeInfo,
+			HandleFileChangeInfo as FileChangeInfoBody,
+		},
 	},
 	Result,
 	dev_log,

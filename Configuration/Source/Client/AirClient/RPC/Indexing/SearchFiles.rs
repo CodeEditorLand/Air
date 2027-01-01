@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SearchFiles(<RequestID>, <Query>, <Path>, <MaxResults>) ->
-//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: issues a search request to the
-//!   daemon's `AirService`.
+//!   Result<Vec<FileResult::DTOFileResult>, AirError>`: issues a search request
+//!   to the daemon's `AirService`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
@@ -17,7 +17,6 @@
 //!   length is the client's only hit count.
 
 impl AirClient {
-
 	/// Searches the index for files matching `query`.
 	///
 	/// `max_results` is forwarded to the daemon, where `0` selects
@@ -30,21 +29,18 @@ impl AirClient {
 	pub async fn SearchFiles(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		query:String,
+		query: String,
 
-		path:String,
+		path: String,
 
-		max_results:u32,
+		max_results: u32,
 	) -> Result<Vec<FileResult::DTOFileResult>, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Searching for files with query: '{}' in: {}",
-
 			query,
-
 			path
 		);
 
@@ -69,40 +65,35 @@ impl AirClient {
 				if !Response.error.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Search files daemon error: {}",
-
 						Response.error
 					);
 
 					return Err(AirError::Network(format!(
 						"Search files daemon error: {}",
-
 						Response.error
 					)));
 				}
 
-				let Hits:Vec<FileResult::DTOFileResult> = Response
+				let Hits: Vec<FileResult::DTOFileResult> = Response
 					.results
 					.into_iter()
 					.map(|Hit| {
 						FileResult::DTOFileResult {
-							line_number:Hit.line_number,
+							line_number: Hit.line_number,
 
-							match_preview:Hit.match_preview,
+							match_preview: Hit.match_preview,
 
-							path:Hit.path,
+							path: Hit.path,
 
-							size:Hit.size,
+							size: Hit.size,
 						}
 					})
 					.collect();
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Search completed: {} results",
-
 					Hits.len()
 				);
 
@@ -112,15 +103,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Search files RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Search files RPC error: {}",
-
 					Status
 				)))
 			},
@@ -132,7 +120,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::FileResult, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::FileResult},
 	Vine::Generated::air::SearchRequest,
 	dev_log,
 };

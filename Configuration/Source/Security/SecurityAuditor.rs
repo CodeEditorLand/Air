@@ -28,12 +28,11 @@ pub mod ImplClone;
 
 /// Security auditor for logging security events.
 pub struct SecuritySecurityAuditor {
-
 	/// Event history.
-	Events:Arc<RwLock<Vec<SecurityEvent>>>,
+	Events: Arc<RwLock<Vec<SecurityEvent>>>,
 
 	/// Event retention count.
-	retention:usize,
+	retention: usize,
 }
 
 use std::sync::Arc;

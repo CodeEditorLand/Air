@@ -1,8 +1,7 @@
 impl LogContextLogContext {
-
 	/// Create a context with generated UUID v4 request, trace and span ids,
 	/// empty metadata and no user or session id.
-	pub fn New(Operation:impl Into<String>) -> Self {
+	pub fn New(Operation: impl Into<String>) -> Self {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		let TraceID = crate::Utility::GenerateRequestID();
@@ -10,25 +9,25 @@ impl LogContextLogContext {
 		let SpanID = Hosted::Identity::UUID::Mint();
 
 		Self {
-			Metadata:BBTreeMap::new(),
+			Metadata: BBTreeMap::new(),
 
-			Operation:Operation.into(),
+			Operation: Operation.into(),
 
 			RequestID,
 
-			SessionID:None,
+			SessionID: None,
 
 			SpanID,
 
 			TraceID,
 
-			UserID:None,
+			UserID: None,
 		}
 	}
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Logging::LogContext::LogContext::LogContextLogContext,
@@ -36,5 +35,3 @@ use crate::{
 	Utility::GenerateRequestID,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

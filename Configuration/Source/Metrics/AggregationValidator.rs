@@ -25,15 +25,14 @@ pub mod Validate;
 /// Time of the last accepted sample and the window checked by `validate`.
 #[derive(Debug)]
 pub(crate) struct MetricsAggregationValidator {
-
 	/// Monotonic uptime of the last accepted sample.
-	pub(crate) last_timestamp:Duration,
+	pub(crate) last_timestamp: Duration,
 
 	/// Monotonic clock the window is measured on.
-	pub(crate) Clock:Hosted::Time::System_Clock,
+	pub(crate) Clock: Hosted::Time::System_Clock,
 
 	/// Window after which `validate` warns and resets `last_timestamp`.
-	pub(crate) validation_window:Duration,
+	pub(crate) validation_window: Duration,
 }
 
 use std::time::{Duration, Instant};

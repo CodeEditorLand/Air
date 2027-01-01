@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Create a manager with explicit backup and environment-prefix settings.
 	///
 	/// `BackupDir` is `<parent>/.ConfigBackups` only when `EnableBackup` is
@@ -9,11 +8,11 @@ impl ConfigurationConfigurationManager {
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
 	pub fn NewWithSettings(
-		ConfigPath:Option<String>,
+		ConfigPath: Option<String>,
 
-		EnableBackup:bool,
+		EnableBackup: bool,
 
-		EnvironmentPrefix:String,
+		EnvironmentPrefix: String,
 	) -> Result<Self> {
 		let path = ConfigPath.map(PathBuf::from);
 
@@ -25,11 +24,19 @@ impl ConfigurationConfigurationManager {
 			None
 		};
 
-		Ok(Self { BackupDir, ConfigPath:path, EnableBackup, EnvironmentPrefix })
+		Ok(Self {
+			BackupDir,
+			ConfigPath: path,
+			EnableBackup,
+			EnvironmentPrefix,
+		})
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -37,6 +44,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -46,7 +54,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -58,4 +65,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

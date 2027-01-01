@@ -1,21 +1,20 @@
 /// Literal search: look up the whole query as a token in `content_index`
 /// and match it as a filename substring.
 pub async fn Fn(
-	query:&str,
+	query: &str,
 
-	case_sensitive:bool,
+	case_sensitive: bool,
 
-	whole_word:bool,
+	whole_word: bool,
 
-	path_filter:Option<&str>,
+	path_filter: Option<&str>,
 
-	language_filter:Option<&str>,
+	language_filter: Option<&str>,
 
-	index:&FileIndex,
+	index: &FileIndex,
 
-	results:&mut Vec<SearchResult>,
+	results: &mut Vec<SearchResult>,
 ) {
-
 	let search_query =
 		if case_sensitive { query.to_string() } else { query.to_lowercase() };
 
@@ -27,22 +26,15 @@ pub async fn Fn(
 					Some(metadata) => {
 						if MatchesFilters(
 							file_path,
-
 							metadata,
-
 							path_filter,
-
 							language_filter,
 						) {
 							match FindMatchesInFile(
 								file_path,
-
 								&search_query,
-
 								case_sensitive,
-
 								whole_word,
-
 								index,
 							)
 							.await
@@ -84,16 +76,18 @@ pub async fn Fn(
 
 		if name_to_search.contains(&search_query) {
 			if MatchesFilters(file_path, metadata, path_filter, language_filter)
-
 			{
 				// Filename match has lower relevance than content match
-				results.push(SearchResultBody {
-					file_name,
-					language:metadata.Body.language.clone(),
-					matches:Vec::new(),
-					path:A!(file_path |> Lossy),
-					relevance:0.3,
-				}.Into_Row());
+				results.push(
+					SearchResultBody {
+						file_name,
+						language: metadata.Body.language.clone(),
+						matches: Vec::new(),
+						path: A!(file_path |> Lossy),
+						relevance: 0.3,
+					}
+					.Into_Row(),
+				);
 			}
 		}
 	}
@@ -107,12 +101,21 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Find::MatchesFilters::Fn as MatchesFilters,
-			Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			Max::SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 			Query::FindMatchesInFile::Fn as FindMatchesInFile,
 		},
 	},

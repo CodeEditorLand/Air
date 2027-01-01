@@ -1,17 +1,16 @@
 impl ManagerHealthCheckManager {
-
 	/// Return history records newest first, filtered to `service_name` when
 	/// given and truncated to `limit` when given.
 	pub async fn GetHealthHistory(
 		&self,
 
-		service_name:Option<&str>,
+		service_name: Option<&str>,
 
-		limit:Option<usize>,
+		limit: Option<usize>,
 	) -> Vec<HealthCheckRecord> {
 		let History = self.HealthHistory.read().await;
 
-		let mut FilteredHistory:Vec<HealthCheckRecord> = match service_name {
+		let mut FilteredHistory: Vec<HealthCheckRecord> = match service_name {
 			Some(service) => {
 				History
 					.iter()

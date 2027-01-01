@@ -6,22 +6,18 @@
 /// Returns `AirError::Validation` when `SanitizeSearchQuery` rejects the
 /// query; per-file read and regex-compile failures are skipped.
 pub async fn Fn(
-	index:&FileIndex,
+	index: &FileIndex,
 
-	query:SearchQuery,
+	query: SearchQuery,
 
-	path_filter:Option<String>,
+	path_filter: Option<String>,
 
-	language_filter:Option<String>,
+	language_filter: Option<String>,
 ) -> Result<PaginatedSearchResults> {
-
 	dev_log!(
 		"indexing",
-
 		"[QueryIndex] Searching for: '{}' (mode: {:?})",
-
 		query.Body.query,
-
 		query.Body.mode
 	);
 
@@ -46,17 +42,11 @@ pub async fn Fn(
 		SearchMode::Literal => {
 			QueryIndexLiteral(
 				&sanitized_query,
-
 				case_sensitive,
-
 				whole_word,
-
 				path_filter.as_deref(),
-
 				language_filter.as_deref(),
-
 				index,
-
 				&mut all_results,
 			)
 			.await;
@@ -67,13 +57,9 @@ pub async fn Fn(
 				Some(regex) => {
 					QueryIndexRegex(
 						regex,
-
 						path_filter.as_deref(),
-
 						language_filter.as_deref(),
-
 						index,
-
 						&mut all_results,
 					)
 					.await;
@@ -85,13 +71,9 @@ pub async fn Fn(
 						Ok(regex) => {
 							QueryIndexRegex(
 								&regex,
-
 								path_filter.as_deref(),
-
 								language_filter.as_deref(),
-
 								index,
-
 								&mut all_results,
 							)
 							.await;
@@ -106,15 +88,10 @@ pub async fn Fn(
 		SearchMode::Fuzzy => {
 			QueryIndexFuzzy(
 				&sanitized_query,
-
 				case_sensitive,
-
 				path_filter.as_deref(),
-
 				language_filter.as_deref(),
-
 				index,
-
 				&mut all_results,
 			)
 			.await;
@@ -123,15 +100,10 @@ pub async fn Fn(
 		SearchMode::Exact => {
 			QueryIndexExact(
 				&sanitized_query,
-
 				case_sensitive,
-
 				path_filter.as_deref(),
-
 				language_filter.as_deref(),
-
 				index,
-
 				&mut all_results,
 			)
 			.await;
@@ -142,7 +114,10 @@ pub async fn Fn(
 	// matches from the unordered index maps always come out in the same
 	// order.
 	all_results.sort_by(|a, b| {
-		b.Body.relevance.total_cmp(&a.Body.relevance).then_with(|| a.Body.path.cmp(&b.Body.path))
+		b.Body
+			.relevance
+			.total_cmp(&a.Body.relevance)
+			.then_with(|| a.Body.path.cmp(&b.Body.path))
 	});
 
 	// Calculate pagination
@@ -161,23 +136,20 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
-
 		"[QueryIndex] Search completed: {} total results, page {} of {}",
-
 		total_count,
-
 		page + 1,
-
 		total_pages
 	);
 
 	Ok(PaginatedSearchResultsBody {
 		page,
-		page_size:max_results,
-		results:page_results,
+		page_size: max_results,
+		results: page_results,
 		total_count,
 		total_pages,
-	}.Into_Row())
+	}
+	.Into_Row())
 }
 
 use std::path::PathBuf;
@@ -188,16 +160,28 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Max::{
 				MaxSearchResultsDefault::Const as MaxSearchResultsDefault,
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				SanitizeSearchQuery::Fn as SanitizeSearchQuery,
 				SearchMode::MaxSearchMode as SearchMode,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			Query::{
 				QueryIndexExact::Fn as QueryIndexExact,

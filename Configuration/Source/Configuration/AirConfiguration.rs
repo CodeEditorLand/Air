@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationAirConfiguration`: the whole stored configuration: schema version, profile, and the
-//!   authentication, updates, downloader, indexing, logging, performance and
-//!   gRPC sections, each with its own defaults.
+//! - `ConfigurationAirConfiguration`: the whole stored configuration: schema
+//!   version, profile, and the authentication, updates, downloader, indexing,
+//!   logging, performance and gRPC sections, each with its own defaults.
 //! - `Default for Struct`: populates every field from the same `Default*`
 //!   functions used by the serde field defaults.
 //! - `MUST` keep `SchemaVersion` and `Profile` populated: serde defaults supply
@@ -47,40 +47,39 @@ pub mod Default6;
 /// Main configuration structure; every field has a serde default.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationAirConfiguration {
-
 	/// Configuration schema version for migration tracking (default
 	/// `"1.0.0"`).
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default::DefaultSchemaVersion::Fn"
 	)]
-	pub SchemaVersion:String,
+	pub SchemaVersion: String,
 
 	/// Profile name (`dev`, `staging`, `prod`, `custom`; default `"dev"`).
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default::DefaultProfile::Fn"
 	)]
-	pub Profile:String,
+	pub Profile: String,
 
 	/// gRPC server configuration
-	pub gRPC:gRPCConfig,
+	pub gRPC: gRPCConfig,
 
 	/// Authentication configuration
-	pub Authentication:AuthConfig,
+	pub Authentication: AuthConfig,
 
 	/// Update configuration
-	pub Updates:UpdateConfig,
+	pub Updates: UpdateConfig,
 
 	/// Download configuration
-	pub Downloader:DownloadConfig,
+	pub Downloader: DownloadConfig,
 
 	/// Indexing configuration
-	pub Indexing:IndexingConfig,
+	pub Indexing: IndexingConfig,
 
 	/// Logging configuration
-	pub Logging:LoggingConfig,
+	pub Logging: LoggingConfig,
 
 	/// Performance configuration
-	pub Performance:PerformanceConfig,
+	pub Performance: PerformanceConfig,
 }
 
 use serde::{Deserialize, Serialize};

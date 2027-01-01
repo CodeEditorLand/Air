@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Probe the connections service from the application's connection health
 	/// report.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckConnectionsService(
@@ -7,14 +6,12 @@ impl ManagerHealthCheckManager {
 	) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Checking connections service health"
 		);
 
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
-
 				Some("Connections service state unavailable".to_string()),
 			);
 		};
@@ -24,7 +21,6 @@ impl ManagerHealthCheckManager {
 		{
 			return (
 				HealthStatus::Unhealthy,
-
 				Some(format!("Connections service error: {}", e)),
 			);
 		}
@@ -34,10 +30,8 @@ impl ManagerHealthCheckManager {
 		if Report.StaleConnection > 0 {
 			return (
 				HealthStatus::Degraded,
-
 				Some(format!(
 					"{} stale connection(s) detected",
-
 					Report.StaleConnection
 				)),
 			);
@@ -46,10 +40,8 @@ impl ManagerHealthCheckManager {
 		if Report.TotalConnection > 0 && Report.HealthyConnection == 0 {
 			return (
 				HealthStatus::Degraded,
-
 				Some(format!(
 					"no healthy connections among {}",
-
 					Report.TotalConnection
 				)),
 			);

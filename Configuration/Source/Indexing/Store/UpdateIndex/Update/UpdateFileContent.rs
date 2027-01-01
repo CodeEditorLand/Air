@@ -5,18 +5,15 @@
 ///
 /// Returns `AirError::FileSystem` when the file cannot be read as a string.
 pub async fn Fn(
-	index:&mut FileIndex,
+	index: &mut FileIndex,
 
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 
-	metadata:&FileMetadata,
+	metadata: &FileMetadata,
 ) -> Result<()> {
-
 	// Only index text files
 	if !metadata.Body.mime_type.starts_with("text/")
-
 		&& !metadata.Body.mime_type.contains("json")
-
 	{
 		return Ok(());
 	}
@@ -40,7 +37,8 @@ pub async fn Fn(
 		if token.len() > 2 {
 			// Only index tokens longer than 2 characters
 			index
-				.Body.content_index
+				.Body
+				.content_index
 				.entry(token)
 				.or_insert_with(Vec::new)
 				.push(file_path.clone());
@@ -53,15 +51,20 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
 	},
 	Result,
 	dev_log,

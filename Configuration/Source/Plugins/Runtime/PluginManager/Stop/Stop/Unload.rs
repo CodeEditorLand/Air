@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Stop the plugin, remove it from the registry, then await `OnUnload`
 	/// under `OperationTimeout`; the entry stays removed even when the hook
 	/// fails or times out.
@@ -8,7 +7,7 @@ impl RuntimePluginManager {
 	///
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, the error
 	/// from `stop`, or the hook's own error when `OnUnload` fails.
-	pub async fn unload(&self, plugin_id:&str) -> Result<()> {
+	pub async fn unload(&self, plugin_id: &str) -> Result<()> {
 		// First stop the plugin
 		self.stop(plugin_id).await?;
 
@@ -27,9 +26,7 @@ impl RuntimePluginManager {
 			Ok(Ok(())) => {
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin unloaded: {}",
-
 					plugin_id
 				);
 
@@ -40,11 +37,8 @@ impl RuntimePluginManager {
 				// Plugin is removed from registry even if unload fails
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin unload error: {}: {}",
-
 					plugin_id,
-
 					e
 				);
 
@@ -55,15 +49,12 @@ impl RuntimePluginManager {
 				// Plugin is removed from registry even if timeout occurs
 				dev_log!(
 					"extensions",
-
 					"warn: [PluginManager] Plugin unload timeout: {}",
-
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} unload timeout",
-
 					plugin_id
 				)))
 			},
@@ -74,9 +65,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

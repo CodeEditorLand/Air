@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DTOFileResult`: plain record of a file search match: path, size, match preview
-//!   and line number.
+//! - `DTOFileResult`: plain record of a file search match: path, size, match
+//!   preview and line number.
 //!
 //! ## Limits
 //!
@@ -12,16 +12,15 @@
 /// One file search hit.
 #[derive(Debug, Clone)]
 pub struct DTOFileResult {
-
 	/// Matched file path.
-	pub path:String,
+	pub path: String,
 
 	/// File size in bytes.
-	pub size:u64,
+	pub size: u64,
 
 	/// Preview text around the match.
-	pub match_preview:String,
+	pub match_preview: String,
 
 	/// Line number of the match.
-	pub line_number:u32,
+	pub line_number: u32,
 }

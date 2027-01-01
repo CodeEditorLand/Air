@@ -1,6 +1,6 @@
-# Changelog - [Air][Air] 🪁
+# Changelog - [`Air`][Air] 🪁
 
-[Air][Air] 🪁 is our background daemon sidecar - the Rust process
+[`Air`][Air] 🪁 is our background daemon sidecar - the Rust process
 [Mountain][Mountain] ⛰️ spawns for updates, downloads, cryptographic signing,
 and the long-running indexing work we don't want blocking the workbench. This
 file records what we built in our voice, version by version. Format adapted from
@@ -8,14 +8,14 @@ file records what we built in our voice, version by version. Format adapted from
 
 ## [v2.1] - Full Workbench Lift
 
-We brought [Air][Air] 🪁's diagnostic surface in line with the rest of the
+We brought [`Air`][Air] 🪁's diagnostic surface in line with the rest of the
 sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'s and
 [Cocoon][Cocoon] 🦋's during a workbench boot.
 
 ### Added
 
 - **Tag-filtered DevLog system** in `Source/DevLog.rs` (~295 lines), threaded
-  through 44 files (1,208 insertions, 1,615 deletions). [Air][Air] 🪁 now
+  through 44 files (1,208 insertions, 1,615 deletions). [`Air`][Air] 🪁 now
   honours the same `LAND_DEV_LOG=short|long` knob the rest of the fleet does,
   and tags its lines with the subsystem so we can grep for `[updater]`,
   `[indexer]`, `[downloader]`, etc. without false positives from
@@ -24,7 +24,7 @@ sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'
 ### Changed
 
 - **PascalCase identifier sweep** across `Binary/Monitor`, `Binary/Shutdown`,
-  and every source file in the crate. Brought [Air][Air] 🪁 fully in line with
+  and every source file in the crate. Brought [`Air`][Air] 🪁 fully in line with
   our project-wide naming rule.
 - **Obsolete TODOs cleared** (12 changes). The ones that survived now reference
   active work.
@@ -33,7 +33,7 @@ sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'
 
 ## [v2.0] - Editor Launch (Massive Buildout)
 
-The buildout cycle. **73 Rust modules** landed in this window - [Air][Air] 🪁
+The buildout cycle. **73 Rust modules** landed in this window - [`Air`][Air] 🪁
 went from a placeholder to a real sidecar with a complete updater, downloader,
 indexer, and authentication surface.
 
@@ -72,7 +72,7 @@ indexer, and authentication surface.
 ### Changed
 
 - **Field-naming standardisation** to singular form across the crate (192 field
-  renames). Brought [Air][Air] 🪁 in line with the DTO conventions
+  renames). Brought [`Air`][Air] 🪁 in line with the DTO conventions
   [Common][Common] 🧑🏻‍🏭 locks down for the rest of the fleet.
 - **`Cargo.toml`** picked up 12 new dependencies for the DNS/HTTP hardening
   pass.
@@ -88,7 +88,7 @@ features: `full-services` (auth + updates + downloader + indexing), `mtls`,
 ## [v1.2] - Full-Stack Integration
 
 Initial architecture planning, minimal source activity (permission resets,
-`.gitmodules` upkeep). [Air][Air] 🪁 sat as a placeholder while the rest of the
+`.gitmodules` upkeep). [`Air`][Air] 🪁 sat as a placeholder while the rest of the
 stack matured around it - the buildout came in v2.0.
 
 ---

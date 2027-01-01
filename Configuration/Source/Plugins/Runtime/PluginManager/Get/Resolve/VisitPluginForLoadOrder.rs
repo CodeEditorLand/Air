@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Depth-first visit: recurse into non-optional dependencies, then append
 	/// `plugin_id` to `order`; an already visited id returns immediately.
 	///
@@ -10,13 +9,13 @@ impl RuntimePluginManager {
 	pub fn VisitPluginForLoadOrder(
 		&self,
 
-		plugin_id:&str,
+		plugin_id: &str,
 
-		visited:&mut BBTreeSet<String>,
+		visited: &mut BBTreeSet<String>,
 
-		order:&mut Vec<String>,
+		order: &mut Vec<String>,
 
-		plugins:&BBTreeMap<String, PluginRegistry>,
+		plugins: &BBTreeMap<String, PluginRegistry>,
 	) -> Result<()> {
 		if visited.contains(plugin_id) {
 			return Ok(());
@@ -24,7 +23,7 @@ impl RuntimePluginManager {
 
 		visited.insert(plugin_id.to_string());
 
-		let Dependencies:Vec<String> = A!(plugins.read(plugin_id, |_, registry| {
+		let Dependencies: Vec<String> = A!(plugins.read(plugin_id, |_, registry| {
 			registry
 				.plugin
 				.metadata()
@@ -47,12 +46,9 @@ impl RuntimePluginManager {
 
 use std::{sync::Arc, time::Duration};
 
-use bbtree::BBTreeMap;
-
+use bbtree::{BBTreeMap, unsync::BBTreeSet};
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{
@@ -84,5 +80,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeSet;

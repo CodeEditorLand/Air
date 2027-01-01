@@ -16,17 +16,15 @@
 /// Credentials storage.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct AuthenticationCredentialsStore {
-
 	/// Stored credentials keyed by owner identifier.
-	pub Credentials:BBTreeMap<String, AuthSession::Credentials::AuthSessionCredentials>,
+	pub Credentials:
+		BBTreeMap<String, AuthSession::Credentials::AuthSessionCredentials>,
 
 	/// Path the credentials store is persisted to.
-	pub FilePath:String,
+	pub FilePath: String,
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::Authentication::{AuthSession, AuthSession::Credentials};
-
-use bbtree::unsync::BBTreeMap;

@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the performance section: `MemoryLimitMb` in `[64, 16384]`,
 	/// `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
 	/// `BackgroundTaskIntervalSecs` in `[1, 3600]`.
@@ -10,13 +9,12 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ValidatePerformanceConfig(
 		&self,
 
-		performance:&PerformanceConfig,
+		performance: &PerformanceConfig,
 	) -> Result<()> {
 		// Validate MemoryLimitMb range [64, 16384]
 		if performance.MemoryLimitMb < 64 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB is below minimum (64 MB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -24,7 +22,6 @@ impl ConfigurationConfigurationManager {
 		if performance.MemoryLimitMb > 16384 {
 			return Err(AirError::Configuration(format!(
 				"Memory limit {} MB exceeds maximum (16384 MB = 16 GB)",
-
 				performance.MemoryLimitMb
 			)));
 		}
@@ -33,7 +30,6 @@ impl ConfigurationConfigurationManager {
 		if performance.CPULimitPercent < 10 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% is below minimum (10%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -41,7 +37,6 @@ impl ConfigurationConfigurationManager {
 		if performance.CPULimitPercent > 100 {
 			return Err(AirError::Configuration(format!(
 				"CPU limit {}% exceeds maximum (100%)",
-
 				performance.CPULimitPercent
 			)));
 		}
@@ -50,7 +45,6 @@ impl ConfigurationConfigurationManager {
 		if performance.DiskLimitMb < 100 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB is below minimum (100 MB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -58,7 +52,6 @@ impl ConfigurationConfigurationManager {
 		if performance.DiskLimitMb > 102400 {
 			return Err(AirError::Configuration(format!(
 				"Disk limit {} MB exceeds maximum (102400 MB = 100 GB)",
-
 				performance.DiskLimitMb
 			)));
 		}
@@ -84,7 +77,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -92,6 +88,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -101,7 +98,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -113,4 +109,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

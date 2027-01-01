@@ -1,16 +1,15 @@
 impl RateLimiterRateLimiterStruct {
-
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.
-	pub fn New(config:RateLimitConfig) -> Self {
+	pub fn New(config: RateLimitConfig) -> Self {
 		Self::With_Clock(config, Arc::new(Hosted::Time::System_Clock::New()))
 	}
 
 	/// Create a rate limiter over an injected monotonic clock.
 	pub fn With_Clock(
-		config:RateLimitConfig,
+		config: RateLimitConfig,
 
-		Clock:Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		// 5 minutes
 		let cleanup_interval = Duration::from_secs(300);
@@ -18,13 +17,13 @@ impl RateLimiterRateLimiterStruct {
 		Self {
 			cleanup_interval,
 
-			client_buckets:Arc::new(BBTreeMap::new()),
+			client_buckets: Arc::new(BBTreeMap::new()),
 
 			Clock,
 
 			config,
 
-			ip_buckets:Arc::new(BBTreeMap::new()),
+			ip_buckets: Arc::new(BBTreeMap::new()),
 		}
 	}
 }

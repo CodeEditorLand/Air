@@ -15,7 +15,6 @@
 /// Security event types.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum SecuritySecurityEventType {
-
 	/// Authentication attempt succeeded.
 	AuthSuccess,
 

@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Refuse when `VersionSatisfies(AirVersion, MinAirVersion)` is false, or
 	/// when `MaxAirVersion` is set and does not satisfy `AirVersion`.
 	///
@@ -9,14 +8,12 @@ impl RuntimePluginManager {
 	pub fn CheckAirVersionCompatibility(
 		&self,
 
-		metadata:&PluginMetadata,
+		metadata: &PluginMetadata,
 	) -> Result<()> {
 		A!(Guard(
 			self.VersionSatisfies(&self.AirVersion, &metadata.MinAirVersion),
-
 			AirError::Plugin(format!(
 				"Plugin requires Air version {} or higher, current: {}",
-
 				metadata.MinAirVersion, self.AirVersion
 			))
 		));
@@ -25,7 +22,6 @@ impl RuntimePluginManager {
 			Some(max_version) => {
 				A!(Guard(
 					self.VersionSatisfies(max_version, &self.AirVersion),
-
 					AirError::Plugin(format!(
 						"Plugin is incompatible with Air version {}, max \
 						 supported: {}",
@@ -44,9 +40,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -15,33 +15,32 @@
 /// Plugin metadata.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginMetadata {
-
 	/// Unique plugin id; alphanumeric, `-` and `_`, at most 100 bytes.
-	pub id:String,
+	pub id: String,
 
 	/// Display name.
-	pub name:String,
+	pub name: String,
 
 	/// Plugin version string.
-	pub version:String,
+	pub version: String,
 
 	/// Human-readable description.
-	pub description:String,
+	pub description: String,
 
 	/// Author name.
-	pub author:String,
+	pub author: String,
 
 	/// Minimum Air version required.
-	pub MinAirVersion:String,
+	pub MinAirVersion: String,
 
 	/// Optional maximum Air version supported.
-	pub MaxAirVersion:Option<String>,
+	pub MaxAirVersion: Option<String>,
 
 	/// Required and optional plugin dependencies.
-	pub dependencies:Vec<PluginDependency>,
+	pub dependencies: Vec<PluginDependency>,
 
 	/// Capability names declared by the plugin.
-	pub capabilities:Vec<String>,
+	pub capabilities: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

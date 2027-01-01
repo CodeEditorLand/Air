@@ -1,15 +1,16 @@
 impl AuthenticationAuthenticationService {
-
 	/// Validate user credentials
 	pub(in crate::Authentication::AuthenticationService::New) async fn ValidateCredentials(
 		&self,
 
-		Username:&str,
+		Username: &str,
 
-		Password:&str,
+		Password: &str,
 
-		Provider:&str,
-	) -> Result<crate::Authentication::AuthSession::Credentials::AuthSessionCredentials> {
+		Provider: &str,
+	) -> Result<
+		crate::Authentication::AuthSession::Credentials::AuthSessionCredentials,
+	> {
 		let CredentialsStore = self.Credentials.lock().await;
 
 		let Key = format!("{}:{}", Provider, Username);
@@ -44,11 +45,8 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

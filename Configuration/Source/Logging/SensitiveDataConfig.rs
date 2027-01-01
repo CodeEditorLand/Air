@@ -19,17 +19,16 @@ pub mod ImplDefault;
 /// Sensitive data redaction settings passed to `SensitiveDataFilter::new`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SensitiveDataConfiguration {
-
 	/// Enable automatic sensitive data redaction.
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// Custom regex patterns to redact; each is compiled by
 	/// `SensitiveDataFilter::new` and skipped when invalid.
-	pub CustomPatterns:Vec<String>,
+	pub CustomPatterns: Vec<String>,
 
 	/// Include the built-in password, token, secret, api/private key,
 	/// Bearer and credential patterns.
-	pub IncludeStandardPatterns:bool,
+	pub IncludeStandardPatterns: bool,
 }
 
 use serde::{Deserialize, Serialize};

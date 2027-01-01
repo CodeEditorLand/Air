@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Build a systemd unit running the current executable as
 	/// `RunAsUser` (or `root`) with `Type=notify` and `Restart=always`.
 	///
@@ -12,19 +11,15 @@ impl DaemonDaemonManager {
 
 		Ok(format!(
 			include_str!("../../Systemd.service"),
-
 			std::env::current_exe()
 				.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get executable path: {}",
-
 						e
 					))
 				})?
 				.display(),
-
 			self.PlatformInfo.RunAsUser.as_deref().unwrap_or("root"),
-
 			group
 		))
 	}

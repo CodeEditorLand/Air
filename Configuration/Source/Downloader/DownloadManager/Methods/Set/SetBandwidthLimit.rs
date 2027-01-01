@@ -1,10 +1,9 @@
 impl DownloaderDownloadManager {
-
 	/// Set the global bandwidth limit to `mb_per_sec` clamped to
 	/// `[1, 1000]`: the token bucket rate becomes that many bytes per second
 	/// with a 5x burst, and `BandwidthLimiter` is replaced with one permit
 	/// per MB/s. The log reports the unclamped value.
-	pub async fn SetBandwidthLimit(&mut self, mb_per_sec:usize) {
+	pub async fn SetBandwidthLimit(&mut self, mb_per_sec: usize) {
 		let bytes_per_sec = (mb_per_sec.max(1).min(1000) * 1024 * 1024) as u64;
 
 		// Update token bucket refill rate
@@ -21,23 +20,24 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Bandwidth limit set to {} MB/s ({} bytes/s)",
-
 			mb_per_sec,
-
 			bytes_per_sec
 		);
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

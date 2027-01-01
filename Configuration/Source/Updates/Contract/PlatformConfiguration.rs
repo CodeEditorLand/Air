@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `PlatformConfiguration`: record of `platform`, `arch` and `package_format`.
+//! - `PlatformConfiguration`: record of `platform`, `arch` and
+//!   `package_format`.
 //!
 //! ## Limits
 //!
@@ -12,15 +13,14 @@
 /// Platform-specific update configuration.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct PlatformConfiguration {
-
 	/// Operating system name (`windows`, `macos`, `linux` or `unknown`).
-	pub(in crate::Updates) platform:String,
+	pub(in crate::Updates) platform: String,
 
 	/// CPU architecture (`x64`, `arm64`, `ia32` or `unknown`).
-	pub(in crate::Updates) arch:String,
+	pub(in crate::Updates) arch: String,
 
 	/// Package format preferred on this platform.
-	pub(in crate::Updates) package_format:PackageFormat,
+	pub(in crate::Updates) package_format: PackageFormat,
 }
 
 use crate::Updates::Contract::PackageFormat::PackageFormat;

@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout),
 	/// require `206 Partial Content`, and write the bytes to
 	/// `chunk.temp_path`.
@@ -12,21 +11,17 @@ impl DownloaderDownloadManager {
 	pub async fn DownloadChunk(
 		&self,
 
-		url:&str,
+		url: &str,
 
-		chunk:&ChunkInfo,
+		chunk: &ChunkInfo,
 
-		chunk_index:usize,
+		chunk_index: usize,
 	) -> Result<()> {
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Downloading chunk {} (bytes {}-{})",
-
 			chunk_index,
-
 			chunk.start,
-
 			chunk.end
 		);
 
@@ -36,7 +31,6 @@ impl DownloaderDownloadManager {
 			.get(url)
 			.header(
 				reqwest::header::RANGE,
-
 				format!("bytes={}-{}", chunk.start, chunk.end),
 			)
 			.timeout(Duration::from_secs(300))
@@ -45,7 +39,6 @@ impl DownloaderDownloadManager {
 			.map_err(|e| {
 				AirError::Network(format!(
 					"Failed to start chunk download: {}",
-
 					e
 				))
 			})?;
@@ -53,7 +46,6 @@ impl DownloaderDownloadManager {
 		if response.status() != reqwest::StatusCode::PARTIAL_CONTENT {
 			return Err(AirError::Network(format!(
 				"Chunk download failed with status: {}",
-
 				response.status()
 			)));
 		}
@@ -68,11 +60,8 @@ impl DownloaderDownloadManager {
 		if bytes.len() as u64 != ExpectedLength {
 			return Err(AirError::Network(format!(
 				"Chunk {} size mismatch: expected {} bytes, got {}",
-
 				chunk_index,
-
 				ExpectedLength,
-
 				bytes.len()
 			)));
 		}
@@ -83,11 +72,8 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Chunk {} downloaded: {} bytes",
-
 			chunk_index,
-
 			bytes.len()
 		);
 
@@ -95,13 +81,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -109,7 +99,10 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::{ChunkInfo::DownloadManagerChunkInfo as ChunkInfo, DownloaderDownloadManager},
+		DownloadManager::{
+			ChunkInfo::DownloadManagerChunkInfo as ChunkInfo,
+			DownloaderDownloadManager,
+		},
 		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
 			DownloadConfig::DownloadConfiguration as DownloadConfig,

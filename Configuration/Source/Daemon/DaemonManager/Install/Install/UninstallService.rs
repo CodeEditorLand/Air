@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Remove the service file for the detected platform.
 	///
 	/// # Errors

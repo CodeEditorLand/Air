@@ -42,4 +42,7 @@ pub mod CreateTraceContextHeader;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Result, Tracing::TraceGenerator::TracingTraceGenerator as TraceGenerator};
+use crate::{
+	Result,
+	Tracing::TraceGenerator::TracingTraceGenerator as TraceGenerator,
+};

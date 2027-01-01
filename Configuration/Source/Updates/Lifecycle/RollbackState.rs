@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LifecycleRollbackState`: serializable metadata needed to restore one previous version:
-//!   `version`, `backup_path`, `timestamp` and `checksum`.
+//! - `LifecycleRollbackState`: serializable metadata needed to restore one
+//!   previous version: `version`, `backup_path`, `timestamp` and `checksum`.
 //!
 //! ## Limits
 //!
@@ -13,18 +13,17 @@
 /// Rollback point created before applying an update.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LifecycleRollbackState {
-
 	/// Version being backed up.
-	pub version:String,
+	pub version: String,
 
 	/// Directory containing the backup.
-	pub backup_path:PathBuf,
+	pub backup_path: PathBuf,
 
 	/// UTC time at which the backup was created.
-	pub timestamp:chrono::DateTime<chrono::Utc>,
+	pub timestamp: chrono::DateTime<chrono::Utc>,
 
 	/// SHA-256 checksum of the backup directory contents.
-	pub checksum:String,
+	pub checksum: String,
 }
 
 use std::path::PathBuf;

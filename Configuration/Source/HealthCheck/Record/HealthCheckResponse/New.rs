@@ -1,32 +1,31 @@
 impl RecordHealthCheckResponseRow {
-
 	/// Create a response with default performance indicators, no resource
 	/// warnings and the current timestamp.
 	pub fn new(
-		OverallStatus:HealthStatus,
+		OverallStatus: HealthStatus,
 
-		ServiceHealth:BBTreeMap<String, ServiceHealth>,
+		ServiceHealth: BBTreeMap<String, ServiceHealth>,
 
-		Statistics:HealthStatistics,
+		Statistics: HealthStatistics,
 	) -> Self {
 		Self {
 			OverallStatus,
 
-			PerformanceIndicators:PerformanceIndicators::default(),
+			PerformanceIndicators: PerformanceIndicators::default(),
 
-			ResourceWarnings:Vec::new(),
+			ResourceWarnings: Vec::new(),
 
 			ServiceHealth,
 
 			Statistics,
 
-			Timestamp:Utility::CurrentTimestamp(),
+			Timestamp: Utility::CurrentTimestamp(),
 		}
 	}
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	HealthCheck::{
@@ -41,5 +40,3 @@ use crate::{
 	},
 	Utility,
 };
-
-use bbtree::unsync::BBTreeMap;

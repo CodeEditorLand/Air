@@ -1,5 +1,4 @@
 impl ClientAirServiceProvider {
-
 	/// Whether the underlying client is connected.
 	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }
 }
@@ -10,8 +9,8 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::{
-			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 			ClientAirClient as AirClient,
+			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 		},
 		AirServiceProvider::ClientAirServiceProvider,
 	},

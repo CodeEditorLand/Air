@@ -1,12 +1,11 @@
 /// Follow a log file, printing newly appended matching lines until Ctrl+C.
 pub(crate) async fn Fn(
-	FilePath:&Path,
+	FilePath: &Path,
 
-	PatternFilter:Option<&str>,
+	PatternFilter: Option<&str>,
 
-	ServiceFilter:Option<&str>,
+	ServiceFilter: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let mut Offset = tokio::fs::metadata(FilePath)
 		.await
 		.map(|Metadata| Metadata.len())
@@ -72,11 +71,9 @@ pub(crate) async fn Fn(
 
 /// Best-effort stdout line write; returns false when the consumer closed the
 /// pipe so the follow loop exits instead of panicking or spinning.
-fn PrintLine(Line:&str) -> bool {
-
+fn PrintLine(Line: &str) -> bool {
 	Hosted::Stdio::Stdout::Fn(std::format_args!("{}\n", Line))
 }
 
 use crate::*;
-
 use super::LogLineMatches::Fn as LogLineMatches;

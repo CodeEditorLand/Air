@@ -1,25 +1,24 @@
 impl RateLimiterRateLimiterStruct {
-
 	/// Return the IP bucket status, or the config defaults when absent.
-	pub async fn GetIPStatus(&self, ip:&str) -> RateLimitStatus {
+	pub async fn GetIPStatus(&self, ip: &str) -> RateLimitStatus {
 		match self.ip_buckets.read(ip, |_, bucket| {
 			RateLimitStatus {
-				capacity:bucket.capacity as u32,
+				capacity: bucket.capacity as u32,
 
-				refill_rate:bucket.refill_rate as u32,
+				refill_rate: bucket.refill_rate as u32,
 
-				remaining_tokens:bucket.tokens as u32,
+				remaining_tokens: bucket.tokens as u32,
 			}
 		}) {
 			Some(Status) => Status,
 
 			None => {
 				RateLimitStatus {
-					capacity:self.config.burst_capacity,
+					capacity: self.config.burst_capacity,
 
-					refill_rate:self.config.requests_per_second_ip,
+					refill_rate: self.config.requests_per_second_ip,
 
-					remaining_tokens:self.config.burst_capacity,
+					remaining_tokens: self.config.burst_capacity,
 				}
 			},
 		}
@@ -27,7 +26,6 @@ impl RateLimiterRateLimiterStruct {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Result,

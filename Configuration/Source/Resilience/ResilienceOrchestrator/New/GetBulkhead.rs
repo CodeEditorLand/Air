@@ -1,13 +1,12 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Return the bulkhead for `service`, inserting one built from `config`
 	/// when absent; the config is not validated.
 	pub async fn GetBulkhead(
 		&self,
 
-		service:&str,
+		service: &str,
 
-		config:BulkheadConfig,
+		config: BulkheadConfig,
 	) -> Arc<BulkheadExecutor> {
 		let Candidate =
 			Arc::new(BulkheadExecutor::new(service.to_string(), config));
@@ -16,9 +15,7 @@ impl ResilienceResilienceOrchestrator {
 
 		let _ = self.bulkheads.update_or_insert(
 			service.to_string(),
-
 			Candidate,
-
 			|_, Existing, _| {
 				Chosen = Existing.clone();
 			},
@@ -29,7 +26,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

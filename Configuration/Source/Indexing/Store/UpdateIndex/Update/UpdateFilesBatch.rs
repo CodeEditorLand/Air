@@ -6,13 +6,12 @@
 /// Propagates `UpdateIndexMetadata`, which never fails; per-file errors are
 /// counted in `error_count`.
 pub async fn Fn(
-	index:&mut FileIndex,
+	index: &mut FileIndex,
 
-	file_paths:Vec<PathBuf>,
+	file_paths: Vec<PathBuf>,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 ) -> Result<UpdateBatchResult> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -40,11 +39,8 @@ pub async fn Fn(
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [UpdateIndex] Failed to update file {}: {}",
-
 					file_path.display(),
-
 					e
 				);
 
@@ -57,7 +53,7 @@ pub async fn Fn(
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
 	Ok(UpdateBatchResultBody {
-		duration_seconds:Clock
+		duration_seconds: Clock
 			.Uptime()
 			.saturating_sub(start_time)
 			.as_secs_f64(),
@@ -72,7 +68,6 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
@@ -80,11 +75,20 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::UpdateIndex::Update::{
-			UpdateBatchResult::{UpdateUpdateBatchResult as UpdateBatchResultBody, UpdateBatchResultRow as UpdateBatchResult},
+			UpdateBatchResult::{
+				UpdateBatchResultRow as UpdateBatchResult,
+				UpdateUpdateBatchResult as UpdateBatchResultBody,
+			},
 			UpdateSingleFile::Fn as UpdateSingleFile,
 		},
 	},

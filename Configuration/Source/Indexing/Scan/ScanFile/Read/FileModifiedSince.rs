@@ -5,11 +5,10 @@
 /// Returns `AirError::FileSystem` when metadata or modification time cannot
 /// be read.
 pub fn Fn(
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 
-	last_indexed:chrono::DateTime<chrono::Utc>,
+	last_indexed: chrono::DateTime<chrono::Utc>,
 ) -> Result<bool> {
-
 	let metadata = std::fs::metadata(file_path).map_err(|e| {
 		AirError::FileSystem(format!("Failed to get file metadata: {}", e))
 	})?;
@@ -18,7 +17,6 @@ pub fn Fn(
 		|e| {
 			AirError::FileSystem(format!(
 				"Failed to get modification time: {}",
-
 				e
 			))
 		},

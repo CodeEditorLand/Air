@@ -12,7 +12,6 @@
 //! - Section names are forwarded without local validation.
 
 impl AirServiceProvider {
-
 	/// Reads a configuration section as a key/value map. Common
 	/// sections: `"grpc"`, `"authentication"`, `"updates"`.
 	///
@@ -22,17 +21,15 @@ impl AirServiceProvider {
 	pub async fn GetConfiguration(
 		&self,
 
-		section:String,
+		section: String,
 	) -> Result<BBTreeMap<String, String>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetConfiguration (request_id: {}, section: \
 			 {})",
 			RequestID,
-
 			section
 		);
 
@@ -40,11 +37,10 @@ impl AirServiceProvider {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
 	Client::AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

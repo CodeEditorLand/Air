@@ -1,6 +1,5 @@
 /// Sort symbols in place by ascending line number.
-pub fn Fn(symbols:&mut Vec<SymbolInfo>) {
-
+pub fn Fn(symbols: &mut Vec<SymbolInfo>) {
 	symbols.sort_by(|a, b| a.Body.line.cmp(&b.Body.line));
 }
 
@@ -13,7 +12,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

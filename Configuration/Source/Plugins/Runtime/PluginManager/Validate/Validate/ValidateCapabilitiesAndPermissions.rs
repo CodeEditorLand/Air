@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Validate every permission the plugin declares and log a warning for
 	/// each filesystem-write or network request.
 	///
@@ -18,7 +17,7 @@ impl RuntimePluginManager {
 	pub fn ValidateCapabilitiesAndPermissions(
 		&self,
 
-		plugin:&dyn Plugin,
+		plugin: &dyn Plugin,
 	) -> Result<()> {
 		let plugin_id = &plugin.metadata().id;
 
@@ -30,7 +29,6 @@ impl RuntimePluginManager {
 					if !read && !write {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"Filesystem permission grants neither read nor \
 							 write",
 						));
@@ -39,7 +37,6 @@ impl RuntimePluginManager {
 					if paths.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"Filesystem permission has no allowed paths",
 						));
 					}
@@ -48,7 +45,6 @@ impl RuntimePluginManager {
 						if path.trim().is_empty() {
 							return Err(invalid_permission(
 								plugin_id,
-
 								"Filesystem permission contains an empty path",
 							));
 						}
@@ -56,7 +52,6 @@ impl RuntimePluginManager {
 						if path.contains('\0') {
 							return Err(invalid_permission(
 								plugin_id,
-
 								"Filesystem permission path contains a NUL \
 								 byte",
 							));
@@ -67,7 +62,6 @@ impl RuntimePluginManager {
 						}) {
 							return Err(invalid_permission(
 								plugin_id,
-
 								"Filesystem permission path contains '..'",
 							));
 						}
@@ -76,7 +70,6 @@ impl RuntimePluginManager {
 					if *write {
 						dev_log!(
 							"extensions",
-
 							"warn: [PluginManager] Plugin {} requests \
 							 filesystem write access",
 							plugin_id
@@ -88,7 +81,6 @@ impl RuntimePluginManager {
 					if !outbound && !inbound {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"Network permission grants neither outbound nor \
 							 inbound",
 						));
@@ -97,7 +89,6 @@ impl RuntimePluginManager {
 					if hosts.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"Network permission has no allowed hosts",
 						));
 					}
@@ -106,19 +97,15 @@ impl RuntimePluginManager {
 						if host.trim().is_empty() {
 							return Err(invalid_permission(
 								plugin_id,
-
 								"Network permission contains an empty host",
 							));
 						}
 
 						if host.contains('\0')
-
 							|| host.chars().any(char::is_whitespace)
-
 						{
 							return Err(invalid_permission(
 								plugin_id,
-
 								"Network permission host contains whitespace \
 								 or a NUL byte",
 							));
@@ -127,9 +114,7 @@ impl RuntimePluginManager {
 
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginManager] Plugin {} requests network access",
-
 						plugin_id
 					);
 				},
@@ -138,7 +123,6 @@ impl RuntimePluginManager {
 					if !cpu && !memory {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"System permission grants neither cpu nor memory",
 						));
 					}
@@ -148,7 +132,6 @@ impl RuntimePluginManager {
 					if plugins.is_empty() || actions.is_empty() {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"InterPlugin permission needs at least one plugin \
 							 and one action",
 						));
@@ -158,7 +141,6 @@ impl RuntimePluginManager {
 						if entry.trim().is_empty() || entry.contains('\0') {
 							return Err(invalid_permission(
 								plugin_id,
-
 								"InterPlugin permission contains an empty or \
 								 NUL-bearing entry",
 							));
@@ -170,7 +152,6 @@ impl RuntimePluginManager {
 					if name.trim().is_empty() || name.contains('\0') {
 						return Err(invalid_permission(
 							plugin_id,
-
 							"Custom permission name cannot be empty or \
 							 contain a NUL byte",
 						));
@@ -184,11 +165,9 @@ impl RuntimePluginManager {
 }
 
 /// Build the refusal for one malformed permission declaration.
-fn invalid_permission(plugin_id:&str, reason:&str) -> AirError {
-
+fn invalid_permission(plugin_id: &str, reason: &str) -> AirError {
 	AirError::Plugin(format!(
 		"Plugin {} declares an invalid permission: {}",
-
 		plugin_id, reason
 	))
 }
@@ -196,9 +175,7 @@ fn invalid_permission(plugin_id:&str, reason:&str) -> AirError {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Load a plugin: no-op unless the state is `Unloaded`; otherwise await
 	/// `OnLoad` under `StartupTimeout` and set `Loaded` with `LoadedAt`, or
 	/// `Error` with the message on failure.
@@ -8,7 +7,7 @@ impl RuntimePluginManager {
 	///
 	/// Returns `AirError::Plugin` for an unknown id or a timeout, or the
 	/// hook's own error when `OnLoad` fails.
-	pub async fn load(&self, plugin_id:&str) -> Result<()> {
+	pub async fn load(&self, plugin_id: &str) -> Result<()> {
 		let (CurrentState, plugin) = self
 			.plugins
 			.read(plugin_id, |_, registry| {
@@ -21,9 +20,7 @@ impl RuntimePluginManager {
 		if CurrentState != PluginState::Unloaded {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Plugin {} already loaded",
-
 				plugin_id
 			);
 
@@ -42,9 +39,7 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
-
 					"[PluginManager] Plugin loaded: {}",
-
 					plugin_id
 				);
 
@@ -60,11 +55,8 @@ impl RuntimePluginManager {
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin load failed: {}: {}",
-
 					plugin_id,
-
 					e
 				);
 
@@ -77,22 +69,18 @@ impl RuntimePluginManager {
 
 					registry.error = Some(format!(
 						"Load timeout after {:?}",
-
 						self.StartupTimeout
 					));
 				});
 
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Plugin load timeout: {}",
-
 					plugin_id
 				);
 
 				Err(AirError::Plugin(format!(
 					"Plugin {} load timeout",
-
 					plugin_id
 				)))
 			},
@@ -103,9 +91,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

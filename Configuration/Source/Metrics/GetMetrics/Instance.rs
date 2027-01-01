@@ -14,7 +14,7 @@
 //!   aggregation window.
 
 /// The process-wide metrics collector, initialised on first use.
-pub(crate) static Const:OnceLock<MetricsCollector> = OnceLock::new();
+pub(crate) static Const: OnceLock<MetricsCollector> = OnceLock::new();
 
 use std::sync::OnceLock;
 

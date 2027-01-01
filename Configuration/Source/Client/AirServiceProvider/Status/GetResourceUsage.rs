@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GetResourceUsage() -> Result<ResourceUsage::DTOResourceUsageRow, AirError>`: generates
-//!   a request id and returns the daemon's current resource-usage snapshot.
+//! - `GetResourceUsage() -> Result<ResourceUsage::DTOResourceUsageRow,
+//!   AirError>`: generates a request id and returns the daemon's current
+//!   resource-usage snapshot.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -12,7 +13,6 @@
 //!   `open_file_handles` are always `0`.
 
 impl AirServiceProvider {
-
 	/// Returns the daemon's current resource-usage snapshot.
 	///
 	/// # Errors
@@ -25,9 +25,7 @@ impl AirServiceProvider {
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetResourceUsage (request_id: {})",
-
 			RequestID
 		);
 

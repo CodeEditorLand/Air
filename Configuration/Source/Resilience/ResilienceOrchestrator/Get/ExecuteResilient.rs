@@ -1,5 +1,4 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Execute `f` with circuit breaker, bulkhead, retry and event publishing.
 	///
 	/// # Errors
@@ -10,27 +9,25 @@ impl ResilienceResilienceOrchestrator {
 	pub async fn ExecuteResilient<F, R>(
 		&self,
 
-		service:&str,
+		service: &str,
 
-		retry_policy:&RetryPolicy,
+		retry_policy: &RetryPolicy,
 
-		circuit_config:CircuitBreakerConfig,
+		circuit_config: CircuitBreakerConfig,
 
-		bulkhead_config:BulkheadConfig,
+		bulkhead_config: BulkheadConfig,
 
-		f:F,
+		f: F,
 	) -> Result<R, String>
 	where
 		F: Fn() -> std::pin::Pin<
 			Box<dyn std::future::Future<Output = Result<R, String>> + Send>,
-
 		>, {
 		// Validate configurations
 		match CircuitBreaker::ValidateConfig(&circuit_config) {
 			Err(e) => {
 				Compositional::Refused!(
 					"Invalid circuit breaker config: {}",
-
 					e
 				);
 			},
@@ -54,7 +51,6 @@ impl ResilienceResilienceOrchestrator {
 		if breaker.GetState().await == CircuitState::Open {
 			A!(Guard(
 				breaker.AttemptRecovery().await,
-
 				"Circuit breaker is open".to_string()
 			));
 		}
@@ -75,15 +71,15 @@ impl ResilienceResilienceOrchestrator {
 					let Event = RetryEvent {
 						Attempt,
 
-						DelayMs:0,
+						DelayMs: 0,
 
-						ErrorClass:ErrorClass::Unknown,
+						ErrorClass: ErrorClass::Unknown,
 
-						ErrorMessage:None,
+						ErrorMessage: None,
 
-						Service:service.to_string(),
+						Service: service.to_string(),
 
-						Success:true,
+						Success: true,
 					};
 
 					self.retry_manager.PublishRetryEvent(Event);
@@ -104,15 +100,15 @@ impl ResilienceResilienceOrchestrator {
 					let Event = RetryEvent {
 						Attempt,
 
-						DelayMs:Delay.as_millis() as u64,
+						DelayMs: Delay.as_millis() as u64,
 
 						ErrorClass,
 
-						ErrorMessage:Some(self.RedactSensitiveData(&E)),
+						ErrorMessage: Some(self.RedactSensitiveData(&E)),
 
-						Service:service.to_string(),
+						Service: service.to_string(),
 
-						Success:false,
+						Success: false,
 					};
 
 					self.retry_manager.PublishRetryEvent(Event);
@@ -127,17 +123,12 @@ impl ResilienceResilienceOrchestrator {
 
 						dev_log!(
 							"resilience",
-
 							"[ResilienceOrchestrator] Retrying {} (attempt \
 							 {}/{}) after {:?}, error: {}",
 							service,
-
 							Attempt + 1,
-
 							retry_policy.MaxRetries,
-
 							Delay,
-
 							self.RedactSensitiveData(&E)
 						);
 
@@ -154,7 +145,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

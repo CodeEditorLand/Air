@@ -145,7 +145,6 @@ mod Test {
 
 		assert_eq!(
 			manager.GetDebounceDelay().await,
-
 			Duration::from_millis(500)
 		);
 
@@ -156,7 +155,6 @@ mod Test {
 		// Clones share the delay with the manager and its running processor.
 		assert_eq!(
 			manager.clone().GetDebounceDelay().await,
-
 			Duration::from_millis(25)
 		);
 	}
@@ -172,12 +170,15 @@ mod Test {
 				.await
 				.expect("Failed to create manager");
 
-		let mut new_config = AirConfiguration::ConfigurationAirConfiguration::default();
+		let mut new_config =
+			AirConfiguration::ConfigurationAirConfiguration::default();
 
 		new_config.gRPC.BindAddress = "[::1]:50054".to_string();
 
-		let changes = manager
-			.ComputeChanges(&AirConfiguration::ConfigurationAirConfiguration::default(), &new_config);
+		let changes = manager.ComputeChanges(
+			&AirConfiguration::ConfigurationAirConfiguration::default(),
+			&new_config,
+		);
 
 		assert!(!changes.is_empty());
 
@@ -200,7 +201,6 @@ mod Test {
 			},
 		},
 	};
-
 	use super::*;
 }
 
@@ -214,13 +214,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -229,7 +227,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

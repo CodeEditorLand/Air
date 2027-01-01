@@ -1,5 +1,4 @@
 impl AuthenticationAuthenticationService {
-
 	/// Authenticate a user and return a signed session token.
 	///
 	/// # Errors
@@ -9,11 +8,11 @@ impl AuthenticationAuthenticationService {
 	pub async fn AuthenticateUser(
 		&self,
 
-		Username:String,
+		Username: String,
 
-		Password:String,
+		Password: String,
 
-		Provider:String,
+		Provider: String,
 	) -> Result<String> {
 		// Validate input
 		if Username.is_empty() || Password.is_empty() || Provider.is_empty() {
@@ -55,27 +54,25 @@ impl AuthenticationAuthenticationService {
 		if ActiveSessions >= AuthConfig.MaxSessions as usize {
 			return Err(AirError::Authentication(format!(
 				"Maximum concurrent sessions ({}) reached",
-
 				AuthConfig.MaxSessions
 			)));
 		}
 
 		let Session = AuthSession::AuthenticationAuthSession {
-			CreatedAt:chrono::Utc::now(),
+			CreatedAt: chrono::Utc::now(),
 
-			ExpiresAt:chrono::Utc::now()
-
+			ExpiresAt: chrono::Utc::now()
 				+ chrono::Duration::hours(TokenExpirationHours as i64),
 
-			IsValid:true,
+			IsValid: true,
 
-			Provider:Provider.clone(),
+			Provider: Provider.clone(),
 
 			SessionID,
 
-			Token:Token.clone(),
+			Token: Token.clone(),
 
-			UserID:Username.clone(),
+			UserID: Username.clone(),
 		};
 
 		// Store session
@@ -93,11 +90,8 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

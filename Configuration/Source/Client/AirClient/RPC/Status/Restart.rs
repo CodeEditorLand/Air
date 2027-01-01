@@ -16,7 +16,6 @@
 //!   wait for the relaunched daemon to become reachable.
 
 impl AirClient {
-
 	/// Ask the daemon to restart.
 	///
 	/// # Errors
@@ -27,19 +26,17 @@ impl AirClient {
 	pub async fn Restart(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		service:Option<String>,
+		service: Option<String>,
 
-		force:bool,
+		force: bool,
 	) -> Result<String, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Requesting daemon restart (service: {:?}, force: \
 			 {})",
 			service,
-
 			force
 		);
 
@@ -53,7 +50,7 @@ impl AirClient {
 			.restart(Request::new(RestartRequest {
 				force,
 				request_id,
-				service:service.unwrap_or_default(),
+				service: service.unwrap_or_default(),
 			}))
 			.await
 		{
@@ -69,9 +66,7 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
-
 						"[AirClient] Restart accepted: {}",
-
 						Message
 					);
 
@@ -85,9 +80,7 @@ impl AirClient {
 
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Restart refused: {}",
-
 						Message
 					);
 
@@ -98,9 +91,7 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Restart RPC error: {}",
-
 					Status
 				);
 

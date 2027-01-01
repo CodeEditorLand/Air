@@ -1,5 +1,5 @@
 /// Global logger instance, initialized on first access.
-pub static Const:std::sync::OnceLock<ContextLogger> =
+pub static Const: std::sync::OnceLock<ContextLogger> =
 	std::sync::OnceLock::new();
 
 use std::{
@@ -14,7 +14,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

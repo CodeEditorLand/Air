@@ -13,32 +13,29 @@
 /// directory, the directory cannot be read, or the permission-check blocking
 /// task fails; per-file failures are counted in the result instead.
 pub async fn Fn(
-	path:&str,
+	path: &str,
 
-	patterns:Vec<String>,
+	patterns: Vec<String>,
 
-	config:&IndexingConfig,
+	config: &IndexingConfig,
 
-	_max_parallel:usize,
+	_max_parallel: usize,
 
-	exclude_patterns:Vec<String>,
+	exclude_patterns: Vec<String>,
 
-	max_depth:u32,
+	max_depth: u32,
 ) -> Result<(Vec<std::path::PathBuf>, ScanDirectoryResult)> {
-
 	let directory_path =
 		crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(path)?;
 
 	// Validate directory exists and is accessible
 	A!(Guard(
 		directory_path.exists(),
-
 		AirError::FileSystem(format!("Directory does not exist: {}", path))
 	));
 
 	A!(Guard(
 		directory_path.is_dir(),
-
 		AirError::FileSystem(format!("Path is not a directory: {}", path))
 	));
 
@@ -110,9 +107,7 @@ pub async fn Fn(
 							// Check if file is a symbolic link
 							dev_log!(
 								"indexing",
-
 								"[ScanDirectory] Skipping symlink: {}",
-
 								file_path.display()
 							);
 
@@ -132,9 +127,7 @@ pub async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"warn: [ScanDirectory] Error walking directory: {}",
-
 						e
 					);
 
@@ -146,7 +139,7 @@ pub async fn Fn(
 		})
 	});
 
-	let mut files_to_scan:Vec<std::path::PathBuf> = Vec::new();
+	let mut files_to_scan: Vec<std::path::PathBuf> = Vec::new();
 
 	let mut files_found = 0u32;
 
@@ -160,7 +153,7 @@ pub async fn Fn(
 
 	errors += WalkErrors.load(Ordering::Relaxed);
 
-	let Candidates:Vec<std::path::PathBuf> = match MutexCandidates.lock() {
+	let Candidates: Vec<std::path::PathBuf> = match MutexCandidates.lock() {
 		Ok(Guard) => Guard.clone(),
 
 		Err(Cause) => Cause.into_inner().clone(),
@@ -174,35 +167,39 @@ pub async fn Fn(
 
 	let Limit = config.MaxFileSizeMb as u64 * 1024 * 1024;
 
-	let Verdicts:Vec<Verdict> = futures::stream::iter(Candidates)
-		.map(|file_path:std::path::PathBuf| {
+	let Verdicts: Vec<Verdict> = futures::stream::iter(Candidates)
+		.map(|file_path: std::path::PathBuf| {
 			let patterns = include_patterns.clone();
 
 			async move {
-				Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || -> Verdict {
-					let metadata = Compositional::Recover! {
-						Result: std::fs::metadata(&file_path),
-						Miss: return Verdict::Error,
-					};
+				Hosted::Execution::Spawn::Blocking(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					move || -> Verdict {
+						let metadata = Compositional::Recover! {
+							Result: std::fs::metadata(&file_path),
+							Miss: return Verdict::Error,
+						};
 
-					let file_size = metadata.len();
+						let file_size = metadata.len();
 
-					if file_size > Limit {
-						return Verdict::Oversized(file_path, file_size);
-					}
+						if file_size > Limit {
+							return Verdict::Oversized(file_path, file_size);
+						}
 
-					if !MatchesPatterns(&file_path, &patterns) {
-						return Verdict::Skipped;
-					}
+						if !MatchesPatterns(&file_path, &patterns) {
+							return Verdict::Skipped;
+						}
 
-					// The access check is the metadata stat above plus one
-					// open: a file that opens is readable.
-					match std::fs::File::open(&file_path) {
-						Ok(_) => Verdict::Indexed(file_path, file_size),
+						// The access check is the metadata stat above plus one
+						// open: a file that opens is readable.
+						match std::fs::File::open(&file_path) {
+							Ok(_) => Verdict::Indexed(file_path, file_size),
 
-						Err(_) => Verdict::Denied(file_path),
-					}
-				}).await
+							Err(_) => Verdict::Denied(file_path),
+						}
+					},
+				)
+				.await
 				.await
 				.unwrap_or(Verdict::Error)
 			}
@@ -224,11 +221,9 @@ pub async fn Fn(
 			Verdict::Oversized(Path, Size) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [ScanDirectory] Skipping oversized file: {} ({} \
 					 bytes)",
 					Path.display(),
-
 					Size
 				);
 
@@ -238,7 +233,6 @@ pub async fn Fn(
 			Verdict::Denied(Path) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [ScanDirectory] Cannot access file (permission \
 					 denied): {}",
 					Path.display()
@@ -259,22 +253,23 @@ pub async fn Fn(
 
 	dev_log!(
 		"indexing",
-
 		"[ScanDirectory] Directory scan completed: {} files, {} skipped, {} \
 		 errors, {} bytes",
 		files_found,
-
 		files_skipped,
-
 		errors,
-
 		total_size
 	);
 
 	Ok((
 		files_to_scan,
-
-		ScanDirectoryResultBody { errors, files_found, files_skipped, total_size }.Into_Row(),
+		ScanDirectoryResultBody {
+			errors,
+			files_found,
+			files_skipped,
+			total_size,
+		}
+		.Into_Row(),
 	))
 }
 
@@ -288,7 +283,6 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
@@ -300,11 +294,17 @@ use crate::{
 			Scan::{
 				CheckDirectoryPermissions::Fn as CheckDirectoryPermissions,
 				MatchesPatterns::Fn as MatchesPatterns,
-				ScanDirectoryResult::{ScanScanDirectoryResult as ScanDirectoryResultBody, ScanDirectoryResultRow as ScanDirectoryResult},
+				ScanDirectoryResult::{
+					ScanDirectoryResultRow as ScanDirectoryResult,
+					ScanScanDirectoryResult as ScanDirectoryResultBody,
+				},
 			},
 			Verdict::ScanVerdictEnum as Verdict,
 		},
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 	},
 	Result,
 	dev_log,

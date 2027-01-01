@@ -12,12 +12,16 @@ pub mod ImplDefault;
 
 /// Plugin loader for discovering and loading plugins.
 pub struct PluginLoaderPluginLoader {
-
 	/// Directories searched by `DiscoverAll`, in order.
-	PluginPaths:Vec<String>,
+	PluginPaths: Vec<String>,
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

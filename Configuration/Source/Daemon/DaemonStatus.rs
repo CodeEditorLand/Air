@@ -22,24 +22,23 @@ pub mod StatusDescription;
 /// Snapshot of the daemon's liveness and service identity.
 #[derive(Debug, Clone)]
 pub struct DaemonDaemonStatus {
-
 	/// Whether the manager holds the daemon lock.
-	pub IsRunning:bool,
+	pub IsRunning: bool,
 
 	/// Whether a PID file is present on disk.
-	pub PIDFileExists:bool,
+	pub PIDFileExists: bool,
 
 	/// PID read from the PID file, when it parses.
-	pub PID:Option<u32>,
+	pub PID: Option<u32>,
 
 	/// Platform the daemon runs on.
-	pub Platform:Platform,
+	pub Platform: Platform,
 
 	/// Name of the system service, `Air-daemon`.
-	pub ServiceName:String,
+	pub ServiceName: String,
 
 	/// Whether a graceful shutdown has been requested.
-	pub ShutdownRequested:bool,
+	pub ShutdownRequested: bool,
 }
 
 use crate::Daemon::Platform::DaemonPlatformEnum as Platform;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationOperation`: `Get`, `Set`, `Reload`, `Show` and `Validate`, one variant per
-//!   `Config` operation.
+//! - `ConfigurationOperation`: `Get`, `Set`, `Reload`, `Show` and `Validate`,
+//!   one variant per `Config` operation.
 //! - `MUST` write out every value spelling with `#[value(name = "...")]`
 //!   (mechanism: explicit attributes; no `rename_all`).
 //! - Refuses a lowercase or unknown operation when clap parses the command line
@@ -20,7 +20,6 @@
 /// One `Config` operation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ConfigurationOperation {
-
 	/// Read one configuration key
 	#[value(name = "Get")]
 	Get,

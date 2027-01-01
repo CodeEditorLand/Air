@@ -1,9 +1,13 @@
 impl Default for PluginLoaderPluginLoader {
-
 	fn default() -> Self { Self::new() }
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 
@@ -18,7 +22,10 @@ use crate::{
 		},
 		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::PluginLoader::{PluginLoaderPluginLoader as PluginLoader, PluginLoaderPluginLoader},
+			PluginLoader::PluginLoader::{
+				PluginLoaderPluginLoader as PluginLoader,
+				PluginLoaderPluginLoader,
+			},
 			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},

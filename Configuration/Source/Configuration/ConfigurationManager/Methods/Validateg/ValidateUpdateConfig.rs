@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the updates section: when enabled, a non-empty `UpdateServerURL`
 	/// starting with `https://` and passing `IsValidURL`; `CheckIntervalHours`
 	/// in `[1, 168]`.
@@ -10,7 +9,7 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ValidateUpdateConfig(
 		&self,
 
-		updates:&UpdateConfig,
+		updates: &UpdateConfig,
 	) -> Result<()> {
 		if updates.Enabled {
 			// Validate update server URL
@@ -25,10 +24,8 @@ impl ConfigurationConfigurationManager {
 			// Must be HTTPS for security
 			A!(Guard(
 				updates.UpdateServerURL.starts_with("https://"),
-
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS, got: {}",
-
 					updates.UpdateServerURL
 				))
 			));
@@ -36,10 +33,8 @@ impl ConfigurationConfigurationManager {
 			// Validate URL format
 			A!(Guard(
 				Self::IsValidURL(&updates.UpdateServerURL),
-
 				AirError::Configuration(format!(
 					"Invalid update server URL '{}'",
-
 					updates.UpdateServerURL
 				))
 			));
@@ -49,7 +44,6 @@ impl ConfigurationConfigurationManager {
 		if updates.CheckIntervalHours < 1 {
 			return Err(AirError::Configuration(format!(
 				"Update check interval {} hours is below minimum (1 hour)",
-
 				updates.CheckIntervalHours
 			)));
 		}
@@ -66,7 +60,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -74,6 +71,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -83,7 +81,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -95,4 +92,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

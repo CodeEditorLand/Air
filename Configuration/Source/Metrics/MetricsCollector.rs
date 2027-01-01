@@ -54,79 +54,78 @@ pub mod Get;
 /// thread safety.
 #[derive(Debug, Clone)]
 pub struct MetricsMetricsCollector {
-
 	/// Total requests recorded.
-	pub(crate) requests_total:Arc<AtomicU64>,
+	pub(crate) requests_total: Arc<AtomicU64>,
 
 	/// Requests recorded as successful.
-	pub(crate) requests_successful:Arc<AtomicU64>,
+	pub(crate) requests_successful: Arc<AtomicU64>,
 
 	/// Requests recorded as failed.
-	pub(crate) requests_failed:Arc<AtomicU64>,
+	pub(crate) requests_failed: Arc<AtomicU64>,
 
 	/// Sum of recorded request latencies in milliseconds.
-	pub(crate) request_latency_sum_ms:Arc<AtomicU64>,
+	pub(crate) request_latency_sum_ms: Arc<AtomicU64>,
 
 	/// Number of recorded request latencies.
-	pub(crate) request_latency_count:Arc<AtomicU64>,
+	pub(crate) request_latency_count: Arc<AtomicU64>,
 
 	/// Minimum recorded latency in milliseconds; `u64::MAX` until the first
 	/// request.
-	pub(crate) request_latency_min_ms:Arc<AtomicU64>,
+	pub(crate) request_latency_min_ms: Arc<AtomicU64>,
 
 	/// Maximum recorded latency in milliseconds.
-	pub(crate) request_latency_max_ms:Arc<AtomicU64>,
+	pub(crate) request_latency_max_ms: Arc<AtomicU64>,
 
 	/// Total errors recorded.
-	pub(crate) errors_total:Arc<AtomicU64>,
+	pub(crate) errors_total: Arc<AtomicU64>,
 
 	/// Error counts keyed by redacted error type; never exported.
-	pub(crate) errors_by_type:Arc<bbtree::BBTreeMap<String, u64>>,
+	pub(crate) errors_by_type: Arc<bbtree::BBTreeMap<String, u64>>,
 
 	/// Memory usage in bytes.
-	pub(crate) memory_usage_bytes:Arc<AtomicI64>,
+	pub(crate) memory_usage_bytes: Arc<AtomicI64>,
 
 	/// CPU usage in hundredths of a percent.
-	pub(crate) cpu_usage_percent:Arc<AtomicU64>,
+	pub(crate) cpu_usage_percent: Arc<AtomicU64>,
 
 	/// Active connection count.
-	pub(crate) active_connections:Arc<AtomicU64>,
+	pub(crate) active_connections: Arc<AtomicU64>,
 
 	/// Active thread count.
-	pub(crate) threads_active:Arc<AtomicU64>,
+	pub(crate) threads_active: Arc<AtomicU64>,
 
 	/// Authentication operations recorded.
-	pub(crate) authentication_operations:Arc<AtomicU64>,
+	pub(crate) authentication_operations: Arc<AtomicU64>,
 
 	/// Authentication failures recorded.
-	pub(crate) authentication_failures:Arc<AtomicU64>,
+	pub(crate) authentication_failures: Arc<AtomicU64>,
 
 	/// Downloads started.
-	pub(crate) downloads_total:Arc<AtomicU64>,
+	pub(crate) downloads_total: Arc<AtomicU64>,
 
 	/// Downloads completed successfully.
-	pub(crate) downloads_completed:Arc<AtomicU64>,
+	pub(crate) downloads_completed: Arc<AtomicU64>,
 
 	/// Downloads that failed.
-	pub(crate) downloads_failed:Arc<AtomicU64>,
+	pub(crate) downloads_failed: Arc<AtomicU64>,
 
 	/// Total bytes downloaded.
-	pub(crate) downloads_bytes_total:Arc<AtomicU64>,
+	pub(crate) downloads_bytes_total: Arc<AtomicU64>,
 
 	/// Indexing operations recorded.
-	pub(crate) indexing_operations:Arc<AtomicU64>,
+	pub(crate) indexing_operations: Arc<AtomicU64>,
 
 	/// Indexed entries in the latest indexing operation.
-	pub(crate) indexing_entries:Arc<AtomicI64>,
+	pub(crate) indexing_entries: Arc<AtomicI64>,
 
 	/// Update checks performed.
-	pub(crate) updates_checked:Arc<AtomicU64>,
+	pub(crate) updates_checked: Arc<AtomicU64>,
 
 	/// Updates applied.
-	pub(crate) updates_applied:Arc<AtomicU64>,
+	pub(crate) updates_applied: Arc<AtomicU64>,
 
 	/// Aggregation validator behind a mutex; `ValidateAggregation` runs it.
-	pub(crate) aggregator:Arc<std::sync::Mutex<AggregationValidator>>,
+	pub(crate) aggregator: Arc<std::sync::Mutex<AggregationValidator>>,
 }
 
 use std::sync::{

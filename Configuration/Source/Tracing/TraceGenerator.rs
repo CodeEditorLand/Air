@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TracingTraceGenerator`: the in-memory span store and sampling configuration; its methods
-//!   live under `Methods` (`Construction`, `Identity`, `Span`, `Query`,
-//!   `Sampling`, `Sanitize`) and `ImplDefault`.
+//! - `TracingTraceGenerator`: the in-memory span store and sampling
+//!   configuration; its methods live under `Methods` (`Construction`,
+//!   `Identity`, `Span`, `Query`, `Sampling`, `Sanitize`) and `ImplDefault`.
 //! - `new() -> Self` / `Default`: creates an empty span store with default
 //!   sampling.
 //! - `WithSampling(SamplingConfig) -> Result<Self>`: validates the config
@@ -50,16 +50,15 @@
 //!   substrings and regex patterns.
 //! - `CleanupOldSpans` only removes spans that have an `end_time`.
 //!
-//! Schema index: this file holds the `TracingTraceGenerator` declaration and declares its
-//! method and sibling modules.
+//! Schema index: this file holds the `TracingTraceGenerator` declaration and
+//! declares its method and sibling modules.
 
 /// Trace ID generator and manager with sampling support
 #[derive(Debug, Clone)]
 pub struct TracingTraceGenerator {
+	trace_spans: Arc<BBTreeMap<String, TraceSpan>>,
 
-	trace_spans:Arc<BBTreeMap<String, TraceSpan>>,
-
-	sampling_config:Arc<RwLock<SamplingConfig>>,
+	sampling_config: Arc<RwLock<SamplingConfig>>,
 }
 
 #[path = "TraceGenerator/Methods.rs"]
@@ -83,7 +82,6 @@ pub mod InitializeDefault;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::Tracing::{

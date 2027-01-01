@@ -24,12 +24,11 @@ pub mod Increment;
 
 /// Counter with a ceiling that resets to zero on overflow.
 pub(crate) struct MetricsMetricGuard {
-
 	/// Current counter value.
-	pub(crate) current:u64,
+	pub(crate) current: u64,
 
 	/// Ceiling; `increment` resets `current` to 0 when it is reached.
-	pub(crate) max:u64,
+	pub(crate) max: u64,
 }
 
 use crate::dev_log;

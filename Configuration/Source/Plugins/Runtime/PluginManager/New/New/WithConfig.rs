@@ -1,28 +1,27 @@
 impl RuntimePluginManager {
-
 	/// Create a manager for `AirVersion` with the given sandbox flag and
 	/// startup and operation timeouts in seconds.
 	pub fn WithConfig(
-		AirVersion:String,
+		AirVersion: String,
 
-		EnableSandbox:bool,
+		EnableSandbox: bool,
 
-		StartupTimeoutSecs:u64,
+		StartupTimeoutSecs: u64,
 
-		OperationTimeoutSecs:u64,
+		OperationTimeoutSecs: u64,
 	) -> Self {
 		Self {
 			AirVersion,
 
 			EnableSandbox,
 
-			MessageQueue:Arc::new(RwLock::new(Vec::new())),
+			MessageQueue: Arc::new(RwLock::new(Vec::new())),
 
-			OperationTimeout:Duration::from_secs(OperationTimeoutSecs),
+			OperationTimeout: Duration::from_secs(OperationTimeoutSecs),
 
-			StartupTimeout:Duration::from_secs(StartupTimeoutSecs),
+			StartupTimeout: Duration::from_secs(StartupTimeoutSecs),
 
-			plugins:Arc::new(BBTreeMap::new()),
+			plugins: Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -30,11 +29,8 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

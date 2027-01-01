@@ -4,10 +4,9 @@
 ///
 /// Returns `AirError::Validation` when the sanitized query is longer than
 /// 1000 bytes.
-pub fn Fn(query:&str) -> Result<String> {
-
+pub fn Fn(query: &str) -> Result<String> {
 	// Remove null bytes and control characters
-	let sanitized:String =
+	let sanitized: String =
 		query.chars().filter(|c| *c != '\0' && !c.is_control()).collect();
 
 	// Limit query length
@@ -28,8 +27,14 @@ use regex::Regex;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
 	},
 	Result,
 	dev_log,

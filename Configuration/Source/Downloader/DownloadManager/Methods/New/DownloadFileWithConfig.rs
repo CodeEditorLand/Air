@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Run the full download for `config`: sanitise the URL, resolve the
 	/// destination (cache directory when empty), validate the path, register
 	/// the download, check disk space when enabled, create parent
@@ -15,7 +14,7 @@ impl DownloaderDownloadManager {
 	pub async fn DownloadFileWithConfig(
 		&self,
 
-		config:DownloadConfig,
+		config: DownloadConfig,
 	) -> Result<DownloadResult> {
 		// Honour the live `Downloader.Enabled` gate: a disabled downloader
 		// refuses new work instead of continuing from startup configuration.
@@ -33,11 +32,8 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Starting download [ID: {}] - URL: {}",
-
 			DownloadID,
-
 			SanitizedURL
 		);
 
@@ -57,7 +53,9 @@ impl DownloaderDownloadManager {
 
 			self.CurrentCacheDirectory().await?.join(Filename)
 		} else {
-			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&config.destination)?
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
+				&config.destination,
+			)?
 		};
 
 		// Defensive: Validate file path security
@@ -75,11 +73,8 @@ impl DownloaderDownloadManager {
 		// Register download in tracking system
 		self.RegisterDownload(
 			&DownloadID,
-
 			&SanitizedURL,
-
 			&Destination,
-
 			ExpectedChecksum.clone(),
 		)
 		.await?;
@@ -90,9 +85,7 @@ impl DownloaderDownloadManager {
 				Some(MaxSize) => {
 					self.ValidateDiskSpace(
 						&SanitizedURL,
-
 						&Destination,
-
 						MaxSize * 2,
 					)
 					.await?;
@@ -101,9 +94,7 @@ impl DownloaderDownloadManager {
 				None => {
 					self.ValidateDiskSpace(
 						&SanitizedURL,
-
 						&Destination,
-
 						1024 * 1024 * 1024,
 					)
 					.await?; // Default 1GB check
@@ -117,7 +108,6 @@ impl DownloaderDownloadManager {
 				tokio::fs::create_dir_all(Parent).await.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to create destination directory: {}",
-
 						e
 					))
 				})?;
@@ -134,11 +124,8 @@ impl DownloaderDownloadManager {
 		let Result = self
 			.DownloadWithRetry(
 				&DownloadID,
-
 				&SanitizedURL,
-
 				&Destination,
-
 				&config,
 			)
 			.await;
@@ -154,26 +141,19 @@ impl DownloaderDownloadManager {
 
 				self.UpdateDownloadStatus(
 					&DownloadID,
-
 					DownloadState::Completed,
-
 					Some(100.0),
-
 					None,
 				)
 				.await?;
 
 				dev_log!(
 					"update",
-
 					"[DownloadManager] Download completed [ID: {}] - Size: {} \
 					 bytes in {:.2}s ({:.2} MB/s)",
 					DownloadID,
-
 					FileInfo.size,
-
 					Duration.as_secs_f64(),
-
 					FileInfo.size as f64 / 1_048_576.0 / Duration.as_secs_f64()
 				);
 
@@ -186,11 +166,8 @@ impl DownloaderDownloadManager {
 
 				self.UpdateDownloadStatus(
 					&DownloadID,
-
 					DownloadState::Failed,
-
 					None,
-
 					Some(E.to_string()),
 				)
 				.await?;
@@ -201,7 +178,6 @@ impl DownloaderDownloadManager {
 
 					dev_log!(
 						"update",
-
 						"warn: [DownloadManager] Cleaned up failed download: \
 						 {}",
 						Destination.display()
@@ -210,11 +186,9 @@ impl DownloaderDownloadManager {
 
 				dev_log!(
 					"update",
-
 					"error: [DownloadManager] Download failed [ID: {}] - \
 					 Error: {}",
 					DownloadID,
-
 					E
 				);
 
@@ -224,13 +198,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

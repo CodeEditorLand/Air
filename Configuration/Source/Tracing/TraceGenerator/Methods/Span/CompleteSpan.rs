@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Complete a span, recording `<error>` and marking it `Failed` when
 	/// present, and return its duration in milliseconds.
 	///
@@ -9,9 +8,9 @@ impl TracingTraceGenerator {
 	pub async fn CompleteSpan(
 		&self,
 
-		span_id:&str,
+		span_id: &str,
 
-		error:Option<String>,
+		error: Option<String>,
 	) -> Result<u64> {
 		let Now = crate::Utility::CurrentTimestamp();
 
@@ -42,5 +41,8 @@ impl TracingTraceGenerator {
 use crate::{
 	AirError,
 	Result,
-	Tracing::{SpanStatus::TracingSpanStatus as SpanStatus, TraceGenerator::TracingTraceGenerator},
+	Tracing::{
+		SpanStatus::TracingSpanStatus as SpanStatus,
+		TraceGenerator::TracingTraceGenerator,
+	},
 };

@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ResponseTypesServiceHealthDetail`: serializable fine-grained health detail for one service: name,
-//!   healthy flag, response time, last check stamp and detail text.
+//! - `ResponseTypesServiceHealthDetail`: serializable fine-grained health
+//!   detail for one service: name, healthy flag, response time, last check
+//!   stamp and detail text.
 //! - `MUST` serialize with the serde field names `name`, `healthy`,
 //!   `response_time_ms`, `last_check` and `details`.
 //!
@@ -15,21 +16,20 @@
 /// Fine-grained health detail for one service.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResponseTypesServiceHealthDetail {
-
 	/// Service name.
-	pub name:String,
+	pub name: String,
 
 	/// Whether the service is healthy.
-	pub healthy:bool,
+	pub healthy: bool,
 
 	/// Probe response time in milliseconds.
-	pub response_time_ms:u64,
+	pub response_time_ms: u64,
 
 	/// Last-check timestamp string supplied by the daemon.
-	pub last_check:String,
+	pub last_check: String,
 
 	/// Free-form detail text.
-	pub details:String,
+	pub details: String,
 }
 
 use serde::{Deserialize, Serialize};

@@ -1,8 +1,7 @@
 impl MetricsMetricsCollector {
-
 	/// Increment `updates_checked`, and `updates_applied` when
 	/// `UpdatesAvailable` is `true`.
-	pub fn RecordUpdateCheck(&self, UpdatesAvailable:bool) {
+	pub fn RecordUpdateCheck(&self, UpdatesAvailable: bool) {
 		let _ = self.updates_checked.fetch_add(1, Ordering::Relaxed);
 
 		if UpdatesAvailable {

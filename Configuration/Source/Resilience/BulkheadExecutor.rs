@@ -32,30 +32,29 @@ pub mod Get;
 /// Bulkhead semaphore for resource isolation with metrics.
 #[derive(Debug)]
 pub struct ResilienceBulkheadExecutor {
-
 	/// Bulkhead name used in logs and statistics.
-	name:String,
+	name: String,
 
 	/// Semaphore bounding concurrent permits.
-	semaphore:Arc<tokio::sync::Semaphore>,
+	semaphore: Arc<tokio::sync::Semaphore>,
 
 	/// Configured limits.
-	config:BulkheadConfig,
+	config: BulkheadConfig,
 
 	/// Requests currently executing.
-	current_requests:Arc<AtomicU32>,
+	current_requests: Arc<AtomicU32>,
 
 	/// Requests waiting for a permit.
-	queue_size:Arc<AtomicU32>,
+	queue_size: Arc<AtomicU32>,
 
 	/// Requests rejected because the queue was full.
-	total_rejected:Arc<AtomicU64>,
+	total_rejected: Arc<AtomicU64>,
 
 	/// Requests that finished with `Ok`.
-	total_completed:Arc<AtomicU64>,
+	total_completed: Arc<AtomicU64>,
 
 	/// Requests that timed out waiting for a permit or during execution.
-	total_timed_out:Arc<AtomicU64>,
+	total_timed_out: Arc<AtomicU64>,
 }
 
 use std::{

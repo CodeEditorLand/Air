@@ -75,54 +75,57 @@ pub mod ImplDefault;
 
 /// Download manager: queue, transfers, retries, verification and statistics.
 pub struct DownloaderDownloadManager {
-
 	/// Application state reference
-	AppState:Arc<AppState>,
+	AppState: Arc<AppState>,
 
 	/// Active downloads tracking
-	ActiveDownloads:Arc<BBTreeMap<String, DownloadStatus>>,
+	ActiveDownloads: Arc<BBTreeMap<String, DownloadStatus>>,
 
 	/// Download queue with priority ordering
-	DownloadQueue:Arc<RwLock<VecDeque<QueuedDownload>>>,
+	DownloadQueue: Arc<RwLock<VecDeque<QueuedDownload>>>,
 
 	/// Download cache directory
-	CacheDirectory:PathBuf,
+	CacheDirectory: PathBuf,
 
 	/// HTTP client with connection pooling, rebuilt when the configured
 	/// `Downloader.DownloadTimeoutSecs` changes.
-	client:Arc<RwLock<reqwest::Client>>,
+	client: Arc<RwLock<reqwest::Client>>,
 
 	/// Timeout in seconds used to build `client`.
-	ClientTimeoutSecs:Arc<AtomicU64>,
+	ClientTimeoutSecs: Arc<AtomicU64>,
 
 	/// Checksum verifier helper
-	ChecksumVerifier:Arc<crate::Security::ChecksumVerifier::SecurityChecksumVerifier>,
+	ChecksumVerifier:
+		Arc<crate::Security::ChecksumVerifier::SecurityChecksumVerifier>,
 
 	/// Bandwidth limiter for global control
-	BandwidthLimiter:Arc<Semaphore>,
+	BandwidthLimiter: Arc<Semaphore>,
 
 	/// Token bucket for rate limiting
-	TokenBucket:Arc<RwLock<TokenBucket>>,
+	TokenBucket: Arc<RwLock<TokenBucket>>,
 
 	/// Concurrent download limiter
-	ConcurrentLimiter:Arc<Semaphore>,
+	ConcurrentLimiter: Arc<Semaphore>,
 
 	/// Download statistics
-	statistics:Arc<RwLock<DownloadStatistics>>,
+	statistics: Arc<RwLock<DownloadStatistics>>,
 
 	/// Abort handle of the loop spawned by `StartBackgroundTasks`
-	BackgroundTask:Arc<RwLock<Option<tokio::task::AbortHandle>>>,
+	BackgroundTask: Arc<RwLock<Option<tokio::task::AbortHandle>>>,
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use bbtree::BBTreeMap;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

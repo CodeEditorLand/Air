@@ -1,14 +1,13 @@
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceConfiguration {
-
 	/// Memory usage limit (MB)
 	/// Validation: Range [64, 16384] (64MB to 16GB)
 	/// Default: 512
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default6::DefaultPerfMemoryLimit::Fn"
 	)]
-	pub MemoryLimitMb:u32,
+	pub MemoryLimitMb: u32,
 
 	/// CPU usage limit (%)
 	/// Validation: Range [10, 100]
@@ -16,7 +15,7 @@ pub struct PerformanceConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default6::DefaultPerfCPULimit::Fn"
 	)]
-	pub CPULimitPercent:u32,
+	pub CPULimitPercent: u32,
 
 	/// Disk usage limit (MB)
 	/// Validation: Range [100, 102400] (100MB to 100GB)
@@ -24,7 +23,7 @@ pub struct PerformanceConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default6::DefaultPerfDiskLimit::Fn"
 	)]
-	pub DiskLimitMb:u32,
+	pub DiskLimitMb: u32,
 
 	/// Background task interval in seconds
 	/// Validation: Range [1, 3600] (1 second to 1 hour)
@@ -32,7 +31,7 @@ pub struct PerformanceConfiguration {
 	#[serde(
 		default = "crate::Configuration::AirConfiguration::Default6::DefaultPerfTaskInterval::Fn"
 	)]
-	pub BackgroundTaskIntervalSecs:u64,
+	pub BackgroundTaskIntervalSecs: u64,
 }
 
 use serde::{Deserialize, Serialize};

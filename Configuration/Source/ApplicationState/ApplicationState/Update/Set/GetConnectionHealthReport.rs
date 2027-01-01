@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Build a connection health report from the current connection table.
 	///
 	/// Connections with a heartbeat older than 120 s count as stale; active
@@ -12,7 +11,7 @@ impl ApplicationStateApplicationState {
 
 		let mut Stale = 0;
 
-		let mut ByType:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut ByType: BBTreeMap<String, usize> = BBTreeMap::new();
 
 		let mut Total = 0usize;
 
@@ -36,15 +35,15 @@ impl ApplicationStateApplicationState {
 		});
 
 		ConnectionHealthReport {
-			ConnectionByType:ByType,
+			ConnectionByType: ByType,
 
-			HealthyConnection:Healthy,
+			HealthyConnection: Healthy,
 
-			LastChecked:CurrentTime,
+			LastChecked: CurrentTime,
 
-			StaleConnection:Stale,
+			StaleConnection: Stale,
 
-			TotalConnection:Total,
+			TotalConnection: Total,
 		}
 	}
 }
@@ -52,9 +51,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

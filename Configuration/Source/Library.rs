@@ -76,8 +76,10 @@ pub mod CLI;
 pub mod Client;
 
 pub mod Configuration;
-pub use Configuration::ConfigurationConfigurationManager;
-pub use Configuration::ConfigurationManager;
+pub use Configuration::{
+	ConfigurationConfigurationManager,
+	ConfigurationManager,
+};
 
 pub mod Daemon;
 
@@ -107,8 +109,9 @@ pub mod Updates;
 
 pub mod Vine;
 
-/// Generated upstream extension media types (`Configuration/Generated/ContributionLanguage.rs`,
-/// written by Maintain LanguageAssociations).
+/// Generated upstream extension media types
+/// (`Configuration/Generated/ContributionLanguage.rs`, written by Maintain
+/// LanguageAssociations).
 #[path = "../Generated/ContributionLanguage.rs"]
 pub mod Generated_ContributionLanguage;
 

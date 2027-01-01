@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Register a plugin: validate metadata, Air version, API version and
 	/// dependencies, await `OnLoad` under `StartupTimeout`, and store it as
 	/// `Loaded`.
@@ -8,16 +7,13 @@ impl RuntimePluginManager {
 	///
 	/// Returns `AirError::Plugin` when a check fails, or the hook's own error
 	/// when `OnLoad` fails or times out.
-	pub async fn register(&self, plugin:Arc<Box<dyn Plugin>>) -> Result<()> {
+	pub async fn register(&self, plugin: Arc<Box<dyn Plugin>>) -> Result<()> {
 		let metadata = plugin.metadata();
 
 		dev_log!(
 			"extensions",
-
 			"[PluginManager] Registering plugin: {} v{}",
-
 			metadata.name,
-
 			metadata.version
 		);
 
@@ -40,13 +36,12 @@ impl RuntimePluginManager {
 		let sandbox = if self.EnableSandbox {
 			plugin.SandboxConfig()
 		} else {
-			PluginSandboxConfig { enabled:false, ..Default::default() }
+			PluginSandboxConfig { enabled: false, ..Default::default() }
 		};
 
 		if sandbox.enabled {
 			dev_log!(
 				"extensions",
-
 				"[PluginManager] Plugin {} sandbox enabled: OS limits are \
 				 applied when its main process is spawned (see PluginSandbox \
 				 for what each OS enforces)",
@@ -58,7 +53,6 @@ impl RuntimePluginManager {
 		sandbox.Validate().map_err(|e| {
 			AirError::Plugin(format!(
 				"Plugin {} has an invalid sandbox config: {}",
-
 				metadata.id, e
 			))
 		})?;
@@ -76,18 +70,14 @@ impl RuntimePluginManager {
 			.map_err(|_| {
 				AirError::Plugin(format!(
 					"Plugin {} load timeout after {:?}",
-
 					metadata.name, self.StartupTimeout
 				))
 			})?
 			.map_err(|e| {
 				dev_log!(
 					"extensions",
-
 					"error: [PluginManager] Failed to load plugin {}: {}",
-
 					metadata.name,
-
 					e
 				);
 
@@ -97,22 +87,19 @@ impl RuntimePluginManager {
 		// Register in map
 		let _ = self.plugins.insert(
 			metadata.id.clone(),
-
 			PluginRegistry {
-				LoadedAt:Some(Utc::now()),
-				StartedAt:None,
-				error:None,
-				plugin:plugin.clone(),
+				LoadedAt: Some(Utc::now()),
+				StartedAt: None,
+				error: None,
+				plugin: plugin.clone(),
 				sandbox,
-				state:PluginState::Loaded,
+				state: PluginState::Loaded,
 			},
 		);
 
 		dev_log!(
 			"extensions",
-
 			"[PluginManager] Plugin registered: {}",
-
 			metadata.name
 		);
 
@@ -123,9 +110,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

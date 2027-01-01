@@ -4,8 +4,7 @@
 /// Supported algorithms: `sha256`, `sha512`, `md5`, `crc32`.
 /// The comparison is case-insensitive hex (whitespace trimmed) and runs in
 /// constant time over the digest bytes.
-pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> VerifyOutcome {
-
+pub fn Fn(data: &[u8], algorithm: &str, expected: &str) -> VerifyOutcome {
 	let actual = match algorithm.to_lowercase().as_str() {
 		"sha256" => SHA256Hex(data),
 
@@ -26,7 +25,7 @@ pub fn Fn(data:&[u8], algorithm:&str, expected:&str) -> VerifyOutcome {
 		return VerifyOutcome::Mismatch;
 	}
 
-	let mut Diff:u8 = 0;
+	let mut Diff: u8 = 0;
 
 	for (A, B) in ActualBytes.iter().zip(ExpectedBytes.iter()) {
 		Diff |= A.to_ascii_lowercase() ^ B.to_ascii_lowercase();

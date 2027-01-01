@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Check that the mount point holding `destination` has at least
 	/// `RequiredBytes` free; a failed stat call is logged and treated as
 	/// sufficient. On platforms other than Unix and Windows the check is
@@ -13,11 +12,11 @@ impl DownloaderDownloadManager {
 	pub async fn ValidateDiskSpace(
 		&self,
 
-		url:&str,
+		url: &str,
 
-		destination:&Path,
+		destination: &Path,
 
-		RequiredBytes:u64,
+		RequiredBytes: u64,
 	) -> Result<()> {
 		// Get destination path
 		let DestPath = if destination.is_absolute() {
@@ -27,7 +26,6 @@ impl DownloaderDownloadManager {
 				.map_err(|e| {
 					AirError::FileSystem(format!(
 						"Failed to get current directory: {}",
-
 						e
 					))
 				})?
@@ -40,13 +38,10 @@ impl DownloaderDownloadManager {
 		// Platform-specific free-space check follows.
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Validating disk space for URL {} (requires {} \
 			 bytes) on mount point: {}",
 			url,
-
 			RequiredBytes,
-
 			MountPoint.display()
 		);
 
@@ -57,11 +52,9 @@ impl DownloaderDownloadManager {
 					if AvailableBytes < RequiredBytes {
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Insufficient disk space: \
 							 {} bytes available, {} bytes required",
 							AvailableBytes,
-
 							RequiredBytes
 						);
 
@@ -74,13 +67,10 @@ impl DownloaderDownloadManager {
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Sufficient disk space: {} bytes \
 						 available, {} bytes required (total: {})",
 						AvailableBytes,
-
 						RequiredBytes,
-
 						TotalBytes
 					);
 				},
@@ -88,7 +78,6 @@ impl DownloaderDownloadManager {
 				Err(e) => {
 					dev_log!(
 						"update",
-
 						"warn: [DownloadManager] Failed to check disk space: \
 						 {}, proceeding anyway",
 						e
@@ -104,11 +93,9 @@ impl DownloaderDownloadManager {
 					if AvailableBytes < RequiredBytes {
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Insufficient disk space: \
 							 {} bytes available, {} bytes required",
 							AvailableBytes,
-
 							RequiredBytes
 						);
 
@@ -121,11 +108,9 @@ impl DownloaderDownloadManager {
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Sufficient disk space: {} bytes \
 						 available, {} bytes required",
 						AvailableBytes,
-
 						RequiredBytes
 					);
 				},
@@ -133,7 +118,6 @@ impl DownloaderDownloadManager {
 				Err(e) => {
 					dev_log!(
 						"update",
-
 						"warn: [DownloadManager] Failed to check disk space: \
 						 {}, proceeding anyway",
 						e
@@ -146,7 +130,6 @@ impl DownloaderDownloadManager {
 		{
 			dev_log!(
 				"update",
-
 				"warn: [DownloadManager] Disk space validation not available \
 				 on this platform"
 			);
@@ -156,13 +139,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

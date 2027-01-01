@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {
 		let mut trace_ids = bbtree::unsync::BBTreeSet::new();
@@ -41,7 +40,7 @@ impl TracingTraceGenerator {
 
 			total_spans,
 
-			total_traces:trace_ids.len() as u64,
+			total_traces: trace_ids.len() as u64,
 		}
 	}
 }

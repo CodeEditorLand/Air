@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Log that the authentication service would be restarted and succeed.
 	///
 	/// # Errors
@@ -8,7 +7,6 @@ impl ManagerHealthCheckManager {
 	pub(super) async fn RestartAuthenticationService(&self) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] Recovery: Restarting authentication service"
 		);
 

@@ -1,6 +1,5 @@
 impl CLIOutputFormatter {
-
-	pub(super) fn FormatStatusVerbose(response:&StatusResponse) -> String {
+	pub(super) fn FormatStatusVerbose(response: &StatusResponse) -> String {
 		let mut output = Hosted::Text::Builder::TextBuilderRow::New();
 
 		output.Line("╔════════════════════════════════════════╗");
@@ -11,7 +10,6 @@ impl CLIOutputFormatter {
 
 		output.Line(&format!(
 			"║ Status:   {}",
-
 			if response.daemon_running { "Running" } else { "Stopped" }
 		));
 
@@ -38,15 +36,12 @@ impl CLIOutputFormatter {
 
 			output.Line(&format!(
 				"║   • {} ({})",
-
 				name,
-
 				if status.running { "running" } else { "stopped" }
 			));
 
 			output.Line(&format!(
 				"║     Status: {}",
-
 				if status.running { "Active" } else { "Inactive" }
 			));
 

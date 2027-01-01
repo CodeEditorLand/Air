@@ -1,31 +1,30 @@
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeQueuedDownload {
-
 	/// Download id assigned when the entry was queued.
 	#[serde(rename = "DownloadID")]
-	pub DownloadID:String,
+	pub DownloadID: String,
 
 	/// Source URL.
-	pub url:String,
+	pub url: String,
 
 	/// Destination path, already expanded.
-	pub destination:PathBuf,
+	pub destination: PathBuf,
 
 	/// Expected checksum; empty means unverified.
-	pub checksum:String,
+	pub checksum: String,
 
 	/// Queue priority.
-	pub priority:DownloadPriority,
+	pub priority: DownloadPriority,
 
 	/// When the entry was added; orders equal priorities.
-	pub AddedAt:chrono::DateTime<chrono::Utc>,
+	pub AddedAt: chrono::DateTime<chrono::Utc>,
 
 	/// Optional byte ceiling; `None` means unchecked.
-	pub MaxFileSize:Option<u64>,
+	pub MaxFileSize: Option<u64>,
 
 	/// Whether to check free space before transfer.
-	pub ValidateDiskSpace:bool,
+	pub ValidateDiskSpace: bool,
 }
 
 use std::{path::PathBuf, sync::Arc, time::Duration};

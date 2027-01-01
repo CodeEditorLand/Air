@@ -1,8 +1,7 @@
 impl Default for CircuitBreakerConfiguration {
-
 	/// Return the default thresholds: 5 failures, 2 successes, 60 s timeout.
 	fn default() -> Self {
-		Self { FailureThreshold:5, SuccessThreshold:2, TimeoutSecs:60 }
+		Self { FailureThreshold: 5, SuccessThreshold: 2, TimeoutSecs: 60 }
 	}
 }
 

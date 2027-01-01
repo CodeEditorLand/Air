@@ -1,7 +1,12 @@
 /// Maximum captured stdout/stderr lines retained for `GetState`.
-pub const Const:usize = 200;
+pub const Const: usize = 200;
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

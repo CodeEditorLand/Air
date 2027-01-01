@@ -5,15 +5,14 @@
 ///
 /// Never returns `Err`; the `Result` matches the index mutation surface.
 pub fn Fn(
-	index:&mut FileIndex,
+	index: &mut FileIndex,
 
-	file_path:PathBuf,
+	file_path: PathBuf,
 
-	metadata:FileMetadata,
+	metadata: FileMetadata,
 
-	symbols:Vec<SymbolInfo>,
+	symbols: Vec<SymbolInfo>,
 ) -> Result<()> {
-
 	// Check if file already exists and update accordingly
 	let is_new = !index.Body.files.contains_key(&file_path);
 
@@ -32,14 +31,18 @@ pub fn Fn(
 	// Update symbol index for cross-referencing
 	for symbol in symbols {
 		index
-			.Body.symbol_index
+			.Body
+			.symbol_index
 			.entry(symbol.Body.name.clone())
 			.or_insert_with(Vec::new)
-			.push(SymbolLocationBody {
-				file_path:file_path.clone(),
-				line:symbol.Body.line,
-				symbol,
-			}.Into_Row());
+			.push(
+				SymbolLocationBody {
+					file_path: file_path.clone(),
+					line: symbol.Body.line,
+					symbol,
+				}
+				.Into_Row(),
+			);
 	}
 
 	Ok(())
@@ -50,10 +53,22 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
+		SymbolInfo::{
+			ContractSymbolInfo as SymbolInfoBody,
+			SymbolInfoRow as SymbolInfo,
+		},
+		SymbolLocation::{
+			ContractSymbolLocation as SymbolLocationBody,
+			SymbolLocationRow as SymbolLocation,
+		},
 	},
 	Result,
 };

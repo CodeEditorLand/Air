@@ -58,27 +58,26 @@ pub mod Validate;
 /// Sandbox configuration for a plugin; the host, not this struct, enforces it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PluginSandboxConfiguration {
-
 	/// Whether the sandbox is enabled for the plugin; default `true`.
-	pub enabled:bool,
+	pub enabled: bool,
 
 	/// Memory cap in megabytes; default `Some(128)`.
-	pub MaxMemoryMb:Option<u64>,
+	pub MaxMemoryMb: Option<u64>,
 
 	/// CPU cap as a percentage; default `Some(10.0)`.
-	pub MaxCPUPercent:Option<f64>,
+	pub MaxCPUPercent: Option<f64>,
 
 	/// Whether network access is allowed; default `false`.
-	pub NetworkAllowed:bool,
+	pub NetworkAllowed: bool,
 
 	/// Whether filesystem access is allowed; default `false`.
-	pub FilesystemAllowed:bool,
+	pub FilesystemAllowed: bool,
 
 	/// Paths the sandbox may access; default empty.
-	pub AllowedPaths:Vec<String>,
+	pub AllowedPaths: Vec<String>,
 
 	/// Timeout in seconds; default `Some(30)`.
-	pub TimeoutSecs:Option<u64>,
+	pub TimeoutSecs: Option<u64>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -1,15 +1,14 @@
 /// Create a propagation context for `<TraceID>` with an optional parent span,
 /// minting a new span id and correlation id.
 pub async fn Fn(
-	TraceID:String,
+	TraceID: String,
 
-	ParentSpanID:Option<String>,
+	ParentSpanID: Option<String>,
 ) -> PropagationContext {
-
 	let SpanID = TraceGenerator::GenerateSpanID();
 
 	PropagationContext {
-		CorrelationID:crate::Utility::GenerateRequestID(),
+		CorrelationID: crate::Utility::GenerateRequestID(),
 
 		ParentSpanID,
 

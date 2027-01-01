@@ -1,12 +1,11 @@
 impl ResilienceBulkheadExecutor {
-
 	/// Validate that `max_concurrent`, `max_queue` and `timeout_secs` are all
 	/// greater than zero.
 	///
 	/// # Errors
 	///
 	/// Returns a message naming the first zero field.
-	pub fn ValidateConfig(config:&BulkheadConfig) -> Result<(), String> {
+	pub fn ValidateConfig(config: &BulkheadConfig) -> Result<(), String> {
 		if config.max_concurrent == 0 {
 			return Err("max_concurrent must be greater than 0".to_string());
 		}

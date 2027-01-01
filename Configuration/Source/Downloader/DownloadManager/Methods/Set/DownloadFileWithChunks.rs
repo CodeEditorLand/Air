@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,
 	/// a HEAD request for the size, a fall back to `DownloadFile` below
 	/// 50 MiB, up to four concurrent `Range` fetches into a
@@ -17,21 +16,19 @@ impl DownloaderDownloadManager {
 	pub async fn DownloadFileWithChunks(
 		&self,
 
-		url:String,
+		url: String,
 
-		destination:String,
+		destination: String,
 
-		checksum:String,
+		checksum: String,
 
-		chunk_size_mb:usize,
+		chunk_size_mb: usize,
 	) -> Result<DownloadResult> {
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Starting chunked download - URL: {}, Chunk \
 			 size: {} MB",
 			url,
-
 			chunk_size_mb
 		);
 
@@ -50,9 +47,7 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Remote file size: {} bytes",
-
 			total_size
 		);
 
@@ -62,7 +57,6 @@ impl DownloaderDownloadManager {
 		if total_size < (50 * 1024 * 1024) {
 			dev_log!(
 				"update",
-
 				"[DownloadManager] File too small for chunked download, using \
 				 normal download"
 			);
@@ -80,11 +74,8 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Downloading in {} chunks ({} concurrent)",
-
 			num_chunks,
-
 			num_concurrent
 		);
 
@@ -95,7 +86,9 @@ impl DownloaderDownloadManager {
 				.await?
 				.join(sanitized_url.split('/').last().unwrap_or("download.bin"))
 		} else {
-			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(&destination)?
+			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
+				&destination,
+			)?
 		};
 
 		// Create temporary directory for chunks
@@ -104,7 +97,6 @@ impl DownloaderDownloadManager {
 		tokio::fs::create_dir_all(&temp_dir).await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to create temp directory: {}",
-
 				e
 			))
 		})?;
@@ -118,10 +110,10 @@ impl DownloaderDownloadManager {
 			let end = std::cmp::min(start + chunk_size - 1, total_size - 1);
 
 			chunks.push(ChunkInfo {
-				downloaded:0,
+				downloaded: 0,
 				end,
 				start,
-				temp_path:temp_dir.join(format!("chunk_{:04}", i)),
+				temp_path: temp_dir.join(format!("chunk_{:04}", i)),
 			});
 		}
 
@@ -144,34 +136,34 @@ impl DownloaderDownloadManager {
 
 			let completed_tracker = completed_tracker.clone();
 
-			let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;
+			let handle = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					manager.DownloadChunk(&url_clone, &chunk_clone, i).await?;
 
-				// Update progress
-				{
-					let mut downloaded = downloaded_tracker.write().await;
+					// Update progress
+					{
+						let mut downloaded = downloaded_tracker.write().await;
 
-					let mut completed = completed_tracker.write().await;
+						let mut completed = completed_tracker.write().await;
 
-					*downloaded += chunk_clone.end - chunk_clone.start + 1;
-					*completed += 1;
+						*downloaded += chunk_clone.end - chunk_clone.start + 1;
+						*completed += 1;
 
-					dev_log!(
-						"update",
+						dev_log!(
+							"update",
+							"Chunk {} completed ({}/{}) - Progress: {:.1}%",
+							i + 1,
+							*completed,
+							num_chunks,
+							(*downloaded as f32 / total_size as f32) * 100.0
+						);
+					}
 
-						"Chunk {} completed ({}/{}) - Progress: {:.1}%",
-
-						i + 1,
-
-						*completed,
-						num_chunks,
-
-						(*downloaded as f32 / total_size as f32) * 100.0
-					);
-				}
-
-				Ok::<_, AirError>(())
-			}).expect("Hosted::Execution spawn requires a Tokio runtime");
+					Ok::<_, AirError>(())
+				},
+			)
+			.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 			// Limit concurrency
 			if (i + 1) % num_concurrent == 0 {
@@ -191,7 +183,6 @@ impl DownloaderDownloadManager {
 		// Reassemble chunks
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Reassembling chunks into final file"
 		);
 
@@ -201,9 +192,7 @@ impl DownloaderDownloadManager {
 		tokio::fs::remove_dir_all(&temp_dir).await.map_err(|e| {
 			dev_log!(
 				"update",
-
 				"warn: [DownloadManager] Failed to clean up temp directory: {}",
-
 				e
 			);
 
@@ -217,27 +206,30 @@ impl DownloaderDownloadManager {
 
 		dev_log!(
 			"update",
-
 			"[DownloadManager] Chunked download completed successfully"
 		);
 
 		Ok(DownloadResult {
-			AverageRate:0,
-			checksum:self.CalculateChecksum(&DestinationPath).await?,
-			duration:Duration::from_secs(0),
-			path:A!(DestinationPath |> Lossy),
-			size:total_size,
+			AverageRate: 0,
+			checksum: self.CalculateChecksum(&DestinationPath).await?,
+			duration: Duration::from_secs(0),
+			path: A!(DestinationPath |> Lossy),
+			size: total_size,
 		})
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{
@@ -245,7 +237,10 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState as AppState,
 	Configuration::ConfigurationManager,
 	Downloader::{
-		DownloadManager::{ChunkInfo::DownloadManagerChunkInfo as ChunkInfo, DownloaderDownloadManager},
+		DownloadManager::{
+			ChunkInfo::DownloadManagerChunkInfo as ChunkInfo,
+			DownloaderDownloadManager,
+		},
 		RateLimit::DownloaderRateLimit as TokenBucket,
 		Type::{
 			DownloadConfig::DownloadConfiguration as DownloadConfig,

@@ -14,7 +14,6 @@
 //!   emit; see `AirClient::GetMetrics`.
 
 impl AirServiceProvider {
-
 	/// Fetches daemon metrics. `metric_type` of `None` requests all
 	/// counters; the daemon recognizes `""`, `"performance"` and `"requests"`.
 	///
@@ -24,15 +23,13 @@ impl AirServiceProvider {
 	pub async fn GetMetrics(
 		&self,
 
-		metric_type:Option<String>,
+		metric_type: Option<String>,
 	) -> Result<AirMetrics::DTOAirMetrics, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetMetrics (request_id: {})",
-
 			RequestID
 		);
 

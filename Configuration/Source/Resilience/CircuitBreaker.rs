@@ -52,41 +52,39 @@ pub mod Get;
 /// Circuit breaker for fault isolation with state consistency validation and
 /// event publishing.
 pub struct ResilienceCircuitBreaker {
-
 	/// Breaker name used in events and errors.
-	Name:String,
+	Name: String,
 
 	/// Current state behind an async read/write lock. Transitions are a
 	/// check-then-publish-then-write sequence over a three-variant enum, not
 	/// a scalar swap, so the lock stays.
-	State:Arc<RwLock<CircuitState>>,
+	State: Arc<RwLock<CircuitState>>,
 
 	/// Configured thresholds and recovery timeout.
-	Config:CircuitBreakerConfig,
+	Config: CircuitBreakerConfig,
 
 	/// Failure count since the last reset.
-	FailureCount:Arc<AtomicU32>,
+	FailureCount: Arc<AtomicU32>,
 
 	/// Success count in the current `HalfOpen` probe.
-	SuccessCount:Arc<AtomicU32>,
+	SuccessCount: Arc<AtomicU32>,
 
 	/// Monotonic uptime of the most recent failure. `Option<Duration>` has no
 	/// atomic representation, so it stays behind a lock.
-	LastFailureTime:Arc<RwLock<Option<Duration>>>,
+	LastFailureTime: Arc<RwLock<Option<Duration>>>,
 
 	/// Broadcast sender for state transition events.
-	EventTx:Arc<broadcast::Sender<CircuitEvent>>,
+	EventTx: Arc<broadcast::Sender<CircuitEvent>>,
 
 	/// Number of completed state transitions.
-	StateTransitionCounter:Arc<AtomicU32>,
+	StateTransitionCounter: Arc<AtomicU32>,
 
 	/// Injected monotonic clock for the recovery timeout.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for ResilienceCircuitBreaker {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("Name", &self.Name)

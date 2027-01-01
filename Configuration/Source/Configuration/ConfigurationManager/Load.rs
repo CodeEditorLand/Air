@@ -10,8 +10,7 @@
 ///
 /// Panics when called from inside an existing Tokio runtime, because
 /// `Hosted::Execution::Runtime::Block_On_Owned` cannot start a runtime there.
-pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
-
+pub fn Fn(config_path: &std::path::Path) -> Result<AirConfig> {
 	// Create a temporary manager to load from the given path
 	let path_str = config_path.to_str().map(|s| s.to_string());
 
@@ -23,7 +22,6 @@ pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
 	.map_err(|e| {
 		AirError::Configuration(format!(
 			"Failed to create tokio runtime: {}",
-
 			e
 		))
 	})?;
@@ -31,7 +29,10 @@ pub fn Fn(config_path:&std::path::Path) -> Result<AirConfig> {
 	Hosted::Execution::Runtime::Block_On_Owned(&rt, manager.LoadConfiguration())
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -39,6 +40,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -48,9 +50,11 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
-		ConfigurationManager::{New::Fn as New, ConfigurationConfigurationManager},
+		ConfigurationManager::{
+			ConfigurationConfigurationManager,
+			New::Fn as New,
+		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,
 			Validate::Fn as ValidateAgainstSchema,
@@ -60,4 +64,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

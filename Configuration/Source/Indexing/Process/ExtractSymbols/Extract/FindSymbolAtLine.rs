@@ -1,6 +1,5 @@
 /// Return the first symbol on `line`, if any.
-pub fn Fn(symbols:&[SymbolInfo], line:u32) -> Option<&SymbolInfo> {
-
+pub fn Fn(symbols: &[SymbolInfo], line: u32) -> Option<&SymbolInfo> {
 	symbols.iter().find(|s| s.Body.line == line)
 }
 
@@ -13,7 +12,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

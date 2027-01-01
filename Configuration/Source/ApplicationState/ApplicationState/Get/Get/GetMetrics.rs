@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Get performance metrics
 	pub async fn GetMetrics(&self) -> PerformanceMetrics {
 		self.Metrics.read().await.clone()
@@ -9,7 +8,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

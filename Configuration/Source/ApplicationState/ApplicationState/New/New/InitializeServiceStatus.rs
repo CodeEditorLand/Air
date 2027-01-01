@@ -1,18 +1,12 @@
 impl ApplicationStateApplicationState {
-
 	/// Initialize service status tracking
 	pub async fn InitializeServiceStatus(&self) -> Result<()> {
 		for Name in [
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"grpc",
-
 			"connections",
 		] {
 			let _ = self
@@ -27,7 +21,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

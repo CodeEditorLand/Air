@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `ExtractSymbols(<FilePath>, <Content>, <Language>) ->
-//!   Result<Vec<SymbolInfoRow>>`: decodes content lossily and returns symbols from
-//!   `ParseRust` for `rust` or `ParseTypeScript` for `typescript` and
+//!   Result<Vec<SymbolInfoRow>>`: decodes content lossily and returns symbols
+//!   from `ParseRust` for `rust` or `ParseTypeScript` for `typescript` and
 //!   `javascript` (case-insensitive); any other language yields an empty list.
 //! - `GroupSymbolsByKind`, `SortSymbolsByLine`, `FilterSymbolsByName`,
 //!   `GetSymbolsByKind`, `FindSymbolAtLine`, `FindSymbolsInRange`,
@@ -34,7 +34,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

@@ -14,24 +14,23 @@
 /// One resource measurement over its threshold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordResourceWarning {
-
 	/// Kind of resource measured.
-	pub WarningType:ResourceWarningType,
+	pub WarningType: ResourceWarningType,
 
 	/// Service the measurement belongs to, when it belongs to one.
-	pub ServiceName:Option<String>,
+	pub ServiceName: Option<String>,
 
 	/// Measured value.
-	pub CurrentValue:f64,
+	pub CurrentValue: f64,
 
 	/// Limit the value crossed.
-	pub Threshold:f64,
+	pub Threshold: f64,
 
 	/// Severity of the warning.
-	pub Severity:WarningSeverity,
+	pub Severity: WarningSeverity,
 
 	/// Time of the measurement in milliseconds since the UNIX epoch.
-	pub Timestamp:u64,
+	pub Timestamp: u64,
 }
 
 use serde::{Deserialize, Serialize};

@@ -1,21 +1,19 @@
 impl ConfigurationHotReload {
-
 	/// Walk the new JSON object against the old one, recording changed or
 	/// added leaves under a dotted snake_case `prefix`. Keys present only in
 	/// `old` are not reported.
 	pub(crate) fn DiffJSON(
-		prefix:&str,
+		prefix: &str,
 
-		old:&serde_json::Value,
+		old: &serde_json::Value,
 
-		new:&serde_json::Value,
+		new: &serde_json::Value,
 
-		changes:&mut Vec<ConfigChange>,
+		changes: &mut Vec<ConfigChange>,
 	) {
 		match (old, new) {
 			(
 				serde_json::Value::Object(old_map),
-
 				serde_json::Value::Object(new_map),
 			) => {
 				for (key, new_val) in new_map {
@@ -31,20 +29,17 @@ impl ConfigurationHotReload {
 						Some(old_val) => {
 							Self::DiffJSON(
 								&new_prefix,
-
 								old_val,
-
 								new_val,
-
 								changes,
 							);
 						},
 
 						None => {
 							changes.push(ConfigChange {
-								new_value:new_val.clone(),
-								old_value:serde_json::Value::Null,
-								path:new_prefix,
+								new_value: new_val.clone(),
+								old_value: serde_json::Value::Null,
+								path: new_prefix,
 							});
 						},
 					}
@@ -53,9 +48,9 @@ impl ConfigurationHotReload {
 
 			(old_val, new_val) if old_val != new_val => {
 				changes.push(ConfigChange {
-					new_value:new_val.clone(),
-					old_value:old_val.clone(),
-					path:prefix.to_string(),
+					new_value: new_val.clone(),
+					old_value: old_val.clone(),
+					path: prefix.to_string(),
 				});
 			},
 
@@ -74,13 +69,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -89,7 +82,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

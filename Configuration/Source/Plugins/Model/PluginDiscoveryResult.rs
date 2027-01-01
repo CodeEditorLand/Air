@@ -14,18 +14,17 @@
 /// Plugin discovery result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelPluginDiscoveryResult {
-
 	/// Discovered plugin id.
-	pub plugin_id:String,
+	pub plugin_id: String,
 
 	/// Path to the plugin's manifest file.
-	pub ManifestPath:String,
+	pub ManifestPath: String,
 
 	/// Metadata read from the manifest.
-	pub metadata:PluginMetadata,
+	pub metadata: PluginMetadata,
 
 	/// Whether the plugin is enabled.
-	pub enabled:bool,
+	pub enabled: bool,
 }
 
 use serde::{Deserialize, Serialize};

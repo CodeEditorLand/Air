@@ -1,5 +1,4 @@
 impl TracingTraceGenerator {
-
 	/// Add one attribute to a span.
 	///
 	/// # Errors
@@ -8,17 +7,16 @@ impl TracingTraceGenerator {
 	pub async fn AddSpanAttribute(
 		&self,
 
-		span_id:&str,
+		span_id: &str,
 
-		key:String,
+		key: String,
 
-		value:String,
+		value: String,
 	) -> Result<()> {
 		self.AddSpanAttributes(span_id, BBTreeMap::from([(key, value)])).await
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{AirError, Result, Tracing::TraceGenerator::TracingTraceGenerator};
-
-use bbtree::unsync::BBTreeMap;

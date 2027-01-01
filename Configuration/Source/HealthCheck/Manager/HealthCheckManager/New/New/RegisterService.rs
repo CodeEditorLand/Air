@@ -1,52 +1,45 @@
 impl ManagerHealthCheckManager {
-
 	/// Insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0
 	/// and no recorded time.
 	///
 	/// # Errors
 	///
-	/// Returns `AirError::Internal` when the service health row validation fails.
+	/// Returns `AirError::Internal` when the service health row validation
+	/// fails.
 	pub async fn RegisterService(
 		&self,
 
-		ServiceName:String,
+		ServiceName: String,
 
-		CheckLevel:HealthCheckLevel,
+		CheckLevel: HealthCheckLevel,
 	) -> Result<()> {
 		let Row = ServiceHealthBody {
-			CheckLevel:CheckLevel.clone(),
+			CheckLevel: CheckLevel.clone(),
 
-			ErrorMessage:None,
+			ErrorMessage: None,
 
-			FailureCount:0,
+			FailureCount: 0,
 
-			LastCheck:0,
+			LastCheck: 0,
 
-			LastSuccess:None,
+			LastSuccess: None,
 
-			ResponseTimeMs:None,
+			ResponseTimeMs: None,
 
-			ServiceName:ServiceName.clone(),
+			ServiceName: ServiceName.clone(),
 
-			Status:HealthStatus::Unknown,
+			Status: HealthStatus::Unknown,
 		}
 		.Into_Row();
 
 		Row.Validate().map_err(AirError::Internal)?;
 
-		let _ = self.ServiceHealth.insert(
-			ServiceName.clone(),
-
-			Row,
-		);
+		let _ = self.ServiceHealth.insert(ServiceName.clone(), Row);
 
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Registered service for monitoring: {} ({:?})",
-
 			ServiceName,
-
 			CheckLevel
 		);
 
@@ -75,8 +68,10 @@ use crate::{
 			HealthCheckRecord::HealthCheckRecordRow as HealthCheckRecord,
 			HealthStatistics::HealthStatisticsRow as HealthStatistics,
 			RecoveryAction::RecoveryActionRow as RecoveryAction,
-			ServiceHealth::ServiceHealthRow as ServiceHealth,
-			ServiceHealth::RecordServiceHealthRow as ServiceHealthBody,
+			ServiceHealth::{
+				RecordServiceHealthRow as ServiceHealthBody,
+				ServiceHealthRow as ServiceHealth,
+			},
 		},
 	},
 	Result,

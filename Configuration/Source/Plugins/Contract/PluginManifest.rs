@@ -14,15 +14,14 @@
 /// Plugin manifest.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginManifest {
-
 	/// Plugin metadata.
-	pub plugin:PluginMetadata,
+	pub plugin: PluginMetadata,
 
 	/// Main entry point of the plugin.
-	pub main:String,
+	pub main: String,
 
 	/// Optional sandbox configuration; `None` leaves the default.
-	pub sandbox:Option<PluginSandboxConfig>,
+	pub sandbox: Option<PluginSandboxConfig>,
 }
 
 use serde::{Deserialize, Serialize};

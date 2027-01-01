@@ -15,7 +15,6 @@
 /// The lifecycle state of a tracked request.
 #[derive(Debug, Clone)]
 pub enum ApplicationStateRequestState {
-
 	/// Request accepted but not started.
 	Pending,
 

@@ -1,6 +1,5 @@
 impl ConfigValidator for UpdateConfigValidator {
-
-	fn validate(&self, config:&ConfigurationAirConfiguration) -> Result<()> {
+	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Updates.Enabled {
 			if config.Updates.UpdateServerURL.is_empty() {
 				return Err(AirError::Configuration(
@@ -13,10 +12,8 @@ impl ConfigValidator for UpdateConfigValidator {
 			// Must be HTTPS
 			A!(Guard(
 				config.Updates.UpdateServerURL.starts_with("https://"),
-
 				AirError::Configuration(format!(
 					"Update server URL must use HTTPS: {}",
-
 					config.Updates.UpdateServerURL
 				))
 			));
@@ -39,7 +36,6 @@ impl ConfigValidator for UpdateConfigValidator {
 		{
 			return Err(AirError::Configuration(format!(
 				"Update check interval {} hours is out of range [1, 168]",
-
 				config.Updates.CheckIntervalHours
 			)));
 		}
@@ -64,13 +60,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -79,7 +73,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

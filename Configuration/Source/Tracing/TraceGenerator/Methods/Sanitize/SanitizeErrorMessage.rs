@@ -1,8 +1,7 @@
 impl TracingTraceGenerator {
-
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.
-	pub(crate) fn SanitizeErrorMessage(&self, message:&str) -> String {
+	pub(crate) fn SanitizeErrorMessage(&self, message: &str) -> String {
 		let mut sanitized = message.to_string();
 
 		for (pattern, replacement) in Patterns.iter() {
@@ -15,7 +14,7 @@ impl TracingTraceGenerator {
 }
 
 /// The static credential patterns compiled once per process.
-static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> =
+static Patterns: LazyLock<Vec<(Arc<Regex>, &'static str)>> =
 	LazyLock::new(|| {
 		[
 			(r"(?i)password[=:]\S+", "password=[REDACTED]"),
@@ -24,7 +23,6 @@ static Patterns:LazyLock<Vec<(Arc<Regex>, &'static str)>> =
 			(r"(?i)(api|private)[_-]?key[=:]\S+", "api_key=[REDACTED]"),
 			(
 				r"(?i)authorization[=[:space:]]+Bearer[[:space:]]+\S+",
-
 				"Authorization: Bearer ***",
 			),
 		]

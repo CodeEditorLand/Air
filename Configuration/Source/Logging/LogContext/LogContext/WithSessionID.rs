@@ -1,13 +1,11 @@
 impl LogContextLogContext {
-
 	/// Set `SessionID`.
-	pub fn WithSessionID(mut self, SessionID:String) -> Self {
+	pub fn WithSessionID(mut self, SessionID: String) -> Self {
 		self.SessionID = Some(SessionID);
 
 		self
 	}
 }
-
 
 use serde::{Deserialize, Serialize};
 

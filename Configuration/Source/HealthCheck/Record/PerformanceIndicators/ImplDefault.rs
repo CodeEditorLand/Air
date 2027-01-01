@@ -1,18 +1,17 @@
 impl Default for RecordPerformanceIndicators {
-
 	fn default() -> Self {
 		Self {
-			BottleneckService:None,
+			BottleneckService: None,
 
-			DegradationLevel:DegradationLevel::Optimal,
+			DegradationLevel: DegradationLevel::Optimal,
 
-			ErrorRatePercent:0.0,
+			ErrorRatePercent: 0.0,
 
-			RequestThroughputPerSec:0.0,
+			RequestThroughputPerSec: 0.0,
 
-			ResponseTimeP95Ms:0.0,
+			ResponseTimeP95Ms: 0.0,
 
-			ResponseTimeP99Ms:0.0,
+			ResponseTimeP99Ms: 0.0,
 		}
 	}
 }

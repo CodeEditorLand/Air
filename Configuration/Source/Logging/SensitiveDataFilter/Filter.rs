@@ -1,8 +1,7 @@
 impl LoggingSensitiveDataFilter {
-
 	/// Replace every match of each pattern with `[REDACTED]`; return `input`
 	/// unchanged when the filter is disabled.
-	pub fn Filter(&self, input:&str) -> String {
+	pub fn Filter(&self, input: &str) -> String {
 		if !self.enabled {
 			return input.to_string();
 		}

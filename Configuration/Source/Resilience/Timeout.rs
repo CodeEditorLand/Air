@@ -43,15 +43,14 @@ pub mod Deadline;
 
 /// Timeout manager with optional cascading global deadline.
 pub struct ResilienceTimeout {
-
 	/// Optional global deadline as monotonic uptime from `Clock`.
-	global_deadline:Option<Duration>,
+	global_deadline: Option<Duration>,
 
 	/// Per-operation timeout.
-	operation_timeout:Duration,
+	operation_timeout: Duration,
 
 	/// Injected monotonic clock for deadline comparisons.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 use std::{sync::Arc, time::Duration};

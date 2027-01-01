@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Expand and create the live `Downloader.CacheDirectory`.
 	pub(crate) async fn LiveCacheDirectory(&self) -> Result<PathBuf> {
 		let config = self.AppState.GetConfiguration().await.Downloader.clone();
@@ -11,9 +10,7 @@
 			tokio::fs::create_dir_all(&CacheDirectory).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to create cache directory {}: {}",
-
 					CacheDirectory.display(),
-
 					e
 				))
 			})?;
@@ -30,12 +27,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

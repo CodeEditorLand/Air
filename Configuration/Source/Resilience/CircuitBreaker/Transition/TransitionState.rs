@@ -1,5 +1,4 @@
 impl ResilienceCircuitBreaker {
-
 	/// Move to `NewState` when the transition is allowed, publishing an event
 	/// and validating consistency; same-state is a no-op.
 	///
@@ -9,9 +8,9 @@ impl ResilienceCircuitBreaker {
 	pub async fn TransitionState(
 		&self,
 
-		NewState:CircuitState,
+		NewState: CircuitState,
 
-		reason:&str,
+		reason: &str,
 	) -> Result<(), String> {
 		let CurrentState = self.GetState().await;
 
@@ -23,7 +22,6 @@ impl ResilienceCircuitBreaker {
 		// Validate the proposed transition
 		match (CurrentState, NewState) {
 			(CircuitState::Closed, CircuitState::Open)
-
 			| (CircuitState::HalfOpen, CircuitState::Open) => {
 
 				// Valid transitions
@@ -42,7 +40,6 @@ impl ResilienceCircuitBreaker {
 			_ => {
 				return Err(format!(
 					"Invalid state transition from {:?} to {:?} for {}",
-
 					CurrentState, NewState, self.Name
 				));
 			},
@@ -50,15 +47,15 @@ impl ResilienceCircuitBreaker {
 
 		// Publish state transition event
 		let event = CircuitEvent {
-			FromState:CurrentState,
+			FromState: CurrentState,
 
-			ToState:NewState,
+			ToState: NewState,
 
-			name:self.Name.clone(),
+			name: self.Name.clone(),
 
-			reason:reason.to_string(),
+			reason: reason.to_string(),
 
-			timestamp:crate::Utility::CurrentTimestamp(),
+			timestamp: crate::Utility::CurrentTimestamp(),
 		};
 
 		let _ = self.EventTx.send(event);
@@ -71,15 +68,11 @@ impl ResilienceCircuitBreaker {
 
 		dev_log!(
 			"resilience",
-
 			"[CircuitBreaker] State transition for {}: {:?} -> {:?} (reason: \
 			 {})",
 			self.Name,
-
 			CurrentState,
-
 			NewState,
-
 			reason
 		);
 
@@ -87,7 +80,6 @@ impl ResilienceCircuitBreaker {
 		self.ValidateState().await.map_err(|e| {
 			dev_log!(
 				"resilience",
-
 				"error: [CircuitBreaker] State validation failed after \
 				 transition: {}",
 				e

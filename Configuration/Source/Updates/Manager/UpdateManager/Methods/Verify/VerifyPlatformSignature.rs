@@ -1,5 +1,4 @@
 impl ManagerUpdateManager {
-
 	/// Verify the package's platform code signature for the host package
 	/// format through `Common::Domain::PlatformSignature::Verify::Fn`:
 	/// Windows Authenticode, macOS Gatekeeper/package assessment, and on
@@ -11,7 +10,10 @@ impl ManagerUpdateManager {
 	/// Returns `AirError::Validation` when the host platform signature is
 	/// missing or does not verify, the package format does not belong to this
 	/// host, or a detached `.sig` fails Ed25519 verification.
-	pub(crate) fn VerifyPlatformSignature(&self, file_path:&Path) -> Result<()> {
+	pub(crate) fn VerifyPlatformSignature(
+		&self,
+		file_path: &Path,
+	) -> Result<()> {
 		let Kind = match self.platform_config.package_format {
 			PackageFormat::WindowsExe => PlatformKind::WindowsInstaller,
 
@@ -36,6 +38,8 @@ use Common::Domain::PlatformSignature::Kind::PlatformSignatureKindEnum as Platfo
 use crate::{
 	AirError,
 	Result,
-	Updates::Contract::PackageFormat::PackageFormat,
-	Updates::Manager::UpdateManager::ManagerUpdateManager,
+	Updates::{
+		Contract::PackageFormat::PackageFormat,
+		Manager::UpdateManager::ManagerUpdateManager,
+	},
 };

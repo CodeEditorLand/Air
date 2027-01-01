@@ -1,17 +1,16 @@
 impl MetricsMetricsCollector {
-
 	/// Store memory in bytes, CPU in hundredths of a percent, active
 	/// connections and active threads.
 	pub fn UpdateResourceMetrics(
 		&self,
 
-		MemoryBytes:u64,
+		MemoryBytes: u64,
 
-		CPUPercent:f64,
+		CPUPercent: f64,
 
-		ActiveConns:u64,
+		ActiveConns: u64,
 
-		ActiveThreads:u64,
+		ActiveThreads: u64,
 	) {
 		self.memory_usage_bytes.store(MemoryBytes as i64, Ordering::Relaxed);
 
@@ -24,15 +23,11 @@ impl MetricsMetricsCollector {
 
 		dev_log!(
 			"metrics",
-
 			"[Metrics] Updated resource metrics - Memory: {}B, CPU: {:.1}%, \
 			 Connections: {}, Threads: {}",
 			MemoryBytes,
-
 			CPUPercent,
-
 			ActiveConns,
-
 			ActiveThreads
 		);
 	}

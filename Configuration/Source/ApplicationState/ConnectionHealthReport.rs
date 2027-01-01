@@ -19,24 +19,21 @@
 /// A point-in-time snapshot of connection health.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStateConnectionHealthReport {
-
 	/// Number of tracked connections.
-	pub TotalConnection:usize,
+	pub TotalConnection: usize,
 
 	/// Number of active connections with a recent heartbeat.
-	pub HealthyConnection:usize,
+	pub HealthyConnection: usize,
 
 	/// Number of connections whose heartbeat is older than the stale cutoff.
-	pub StaleConnection:usize,
+	pub StaleConnection: usize,
 
 	/// Connection count keyed by the debug spelling of `ConnectionType`.
-	pub ConnectionByType:BBTreeMap<String, usize>,
+	pub ConnectionByType: BBTreeMap<String, usize>,
 
 	/// Unix timestamp of the snapshot.
-	pub LastChecked:u64,
+	pub LastChecked: u64,
 }
 
-
 use serde::{Deserialize, Serialize};
-
 use bbtree::unsync::BBTreeMap;

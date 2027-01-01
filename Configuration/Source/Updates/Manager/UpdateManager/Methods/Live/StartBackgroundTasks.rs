@@ -1,12 +1,15 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {
 		let manager = self.clone();
 
-		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			manager.BackgroundTask().await;
-		}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		let handle = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				manager.BackgroundTask().await;
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		// Store the handle for later cancellation
 		let mut task_handle = self.background_task.lock().await;
@@ -15,7 +18,6 @@
 
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Background update checking started"
 		);
 
@@ -30,12 +32,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

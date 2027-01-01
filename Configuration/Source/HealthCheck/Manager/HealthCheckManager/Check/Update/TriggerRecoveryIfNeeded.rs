@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Read the service's failure count and last response time; start
 	/// `PerformRecoveryAction` when the count reaches
 	/// `ConsecutiveFailuresThreshold`, and `HandleResponseTimeRecovery` when
@@ -7,17 +6,15 @@ impl ManagerHealthCheckManager {
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn TriggerRecoveryIfNeeded(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 	) {
 		let Some((FailureCount, ResponseTimeMs)) =
 			self.ServiceHealth.read(ServiceName, |_, ServiceHealth| {
 				(
 					ServiceHealth.Body.FailureCount,
-
 					ServiceHealth.Body.ResponseTimeMs,
 				)
 			})
-
 		else {
 			return;
 		};
@@ -26,11 +23,9 @@ impl ManagerHealthCheckManager {
 		if FailureCount >= self.config.ConsecutiveFailuresThreshold {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [HealthCheck] Service {} has {} consecutive failures, \
 				 triggering recovery",
 				ServiceName,
-
 				FailureCount
 			);
 
@@ -43,13 +38,10 @@ impl ManagerHealthCheckManager {
 				if ResponseTime > self.config.ResponseTimeThresholdMs {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [HealthCheck] Service {} response time {}ms \
 						 exceeds threshold {}ms",
 						ServiceName,
-
 						ResponseTime,
-
 						self.config.ResponseTimeThresholdMs
 					);
 

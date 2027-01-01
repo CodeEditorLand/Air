@@ -1,5 +1,4 @@
 impl DaemonDaemonManager {
-
 	/// Run `systemctl stop` and `systemctl disable` (failures ignored), remove
 	/// the unit file when present and run `systemctl daemon-reload`.
 	///
@@ -9,7 +8,6 @@ impl DaemonDaemonManager {
 	pub async fn UninstallSystemdService(&self) -> Result<()> {
 		let ServiceFilePath = format!(
 			"/etc/systemd/system/{}.service",
-
 			self.PlatformInfo.ServiceName
 		);
 
@@ -19,18 +17,19 @@ impl DaemonDaemonManager {
 
 		let _ = Hosted::Process::Run::Await(
 			&Stop,
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;
 
 		// Disable service
 		let Disable = Hosted::Process::Specification::New("systemctl")
-			.With_Arguments(["disable", self.PlatformInfo.ServiceName.as_str()]);
+			.With_Arguments([
+				"disable",
+				self.PlatformInfo.ServiceName.as_str(),
+			]);
 
 		let _ = Hosted::Process::Run::Await(
 			&Disable,
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;
@@ -41,9 +40,7 @@ impl DaemonDaemonManager {
 		} else {
 			dev_log!(
 				"daemon",
-
 				"warn: [Daemon] Service file {} not found",
-
 				ServiceFilePath
 			);
 		}
@@ -54,7 +51,6 @@ impl DaemonDaemonManager {
 
 		let _ = Hosted::Process::Run::Await(
 			&Reload,
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;

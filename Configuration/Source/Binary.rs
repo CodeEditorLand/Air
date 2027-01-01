@@ -196,8 +196,8 @@ use LibraryAir::{
 	Client::AirServiceProvider::ClientAirServiceProvider as AirServiceProvider,
 	Configuration::{
 		AirConfiguration::ConfigurationAirConfiguration,
-		ConfigurationManager,
 		ConfigurationConfigurationManager,
+		ConfigurationManager,
 		HotReload::Config::ConfigHotReload::ConfigurationHotReload as ConfigHotReload,
 	},
 	Daemon::DaemonManager::DaemonDaemonManager as DaemonManager,

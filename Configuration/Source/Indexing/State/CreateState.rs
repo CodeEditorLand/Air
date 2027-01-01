@@ -4,16 +4,16 @@
 //!
 //! - `Contract::{SymbolInfo, SymbolKind, SymbolLocation, FileMetadata,
 //!   FileIndex, MaxFileSizeBytes}`: the index state rows `SymbolInfoRow`,
-//!   `SymbolLocationRow`, `FileMetadataRow` and `FileIndexRow` (Container
-//!   rows over their bodies); `SymbolKind` values 0-25 follow the VS Code
+//!   `SymbolLocationRow`, `FileMetadataRow` and `FileIndexRow` (Container rows
+//!   over their bodies); `SymbolKind` values 0-25 follow the VS Code
 //!   symbol-kind numbering, and `MaxFileSizeBytes` is the per-file size
 //!   ceiling.
 //! - `Build::CreateNewIndex() -> FileIndexRow`: empty maps, generated version,
 //!   `Utc::now()` update time and an empty checksum.
 //! - `Build::GenerateIndexVersion() -> String`: `{CARGO_PKG_VERSION}-{unix
 //!   seconds}`.
-//! - `Build::CalculateIndexChecksum(&FileIndexRow) -> Result<String>`: SHA-256 hex
-//!   over the file count, content-index length, symbol-index length and
+//! - `Build::CalculateIndexChecksum(&FileIndexRow) -> Result<String>`: SHA-256
+//!   hex over the file count, content-index length, symbol-index length and
 //!   `last_updated` timestamp; never fails.
 //! - `Build::CreateFileMetadata`, `Build::CreateSymbolInfo` and
 //!   `Build::CreateSymbolLocation`: fill the structs from their arguments,

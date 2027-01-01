@@ -33,8 +33,8 @@
 //!
 //! ## Limits
 //!
-//! - `ClassifyError` iterates a `BBTreeMap`, so overlapping patterns (for example
-//!   `timeout` and `gateway_timeout`) resolve in unspecified order.
+//! - `ClassifyError` iterates a `BBTreeMap`, so overlapping patterns (for
+//!   example `timeout` and `gateway_timeout`) resolve in unspecified order.
 //! - `CalculateAdaptiveRetryDelay` looks up the exact message key, not the
 //!   classified error, and can overflow `u32`/`u64` for large attempts.
 //! - `CanRetry` records an attempt only when the service budget already exists.
@@ -62,10 +62,12 @@ pub mod RetryEvent;
 #[path = "Retry/RetryManager.rs"]
 pub mod RetryManager;
 
-use std::{sync::Arc, time::{Duration, Instant}};
+use std::{
+	sync::Arc,
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::dev_log;

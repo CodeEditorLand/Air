@@ -1,11 +1,10 @@
 impl ApplicationStateApplicationState {
-
 	/// Remove a tracked request.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for an empty request ID.
-	pub async fn RemoveRequest(&self, RequestID:&str) -> Result<()> {
+	pub async fn RemoveRequest(&self, RequestID: &str) -> Result<()> {
 		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
 				"Request ID cannot be empty".to_string(),
@@ -23,7 +22,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

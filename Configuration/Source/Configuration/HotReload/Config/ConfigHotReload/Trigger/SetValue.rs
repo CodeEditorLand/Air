@@ -1,5 +1,4 @@
 impl ConfigurationHotReload {
-
 	/// Set the dotted path `path` to `value` in a copy of the active
 	/// configuration, validate it, write the file and call `Reload`.
 	///
@@ -10,7 +9,7 @@ impl ConfigurationHotReload {
 	/// Returns `AirError::Configuration` for an unknown path, an unparseable
 	/// value, failed validation, serialisation or write failure, or a failed
 	/// reload.
-	pub async fn SetValue(&self, path:&str, value:&str) -> Result<()> {
+	pub async fn SetValue(&self, path: &str, value: &str) -> Result<()> {
 		// Refuse a path owned by an environment override: the next reload
 		// re-applies the environment value, so persisting the argument would
 		// be silently ignored in memory and leave a misleading file behind.
@@ -49,11 +48,8 @@ impl ConfigurationHotReload {
 
 		dev_log!(
 			"config",
-
 			"[HotReload] Configuration value updated: {} = {}",
-
 			path,
-
 			value
 		);
 
@@ -71,13 +67,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -86,7 +80,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

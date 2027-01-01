@@ -1,17 +1,15 @@
 impl RuntimePluginSandboxManager {
-
 	/// Return a clone of the stored config for `plugin_id`, or `None`.
 	pub async fn GetSandbox(
 		&self,
 
-		plugin_id:&str,
+		plugin_id: &str,
 	) -> Option<PluginSandboxConfig> {
 		self.sandboxes.get_cloned(plugin_id)
 	}
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	Plugins::Runtime::{

@@ -20,29 +20,28 @@
 /// Connection information for Mountain clients.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApplicationStateConnectionInfo {
-
 	/// Daemon-assigned connection identifier.
 	#[serde(rename = "ConnectionID")]
-	pub ConnectionID:String,
+	pub ConnectionID: String,
 
 	/// Identifier of the client that owns the connection.
 	#[serde(rename = "ClientID")]
-	pub ClientID:String,
+	pub ClientID: String,
 
 	/// Version string reported by the client.
-	pub ClientVersion:String,
+	pub ClientVersion: String,
 
 	/// Protocol version spoken by the client.
-	pub ProtocolVersion:u32,
+	pub ProtocolVersion: u32,
 
 	/// Unix timestamp of the last heartbeat.
-	pub LastHeartbeat:u64,
+	pub LastHeartbeat: u64,
 
 	/// Whether the connection is currently considered active.
-	pub IsActive:bool,
+	pub IsActive: bool,
 
 	/// Kind of peer behind the connection.
-	pub ConnectionType:ConnectionType,
+	pub ConnectionType: ConnectionType,
 }
 
 use serde::{Deserialize, Serialize};

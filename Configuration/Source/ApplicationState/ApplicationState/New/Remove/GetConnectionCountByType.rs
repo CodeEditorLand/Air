@@ -1,10 +1,9 @@
 impl ApplicationStateApplicationState {
-
 	/// Get connection count by type
 	pub async fn GetConnectionCountByType(
 		&self,
 
-		ConnectionType:ConnectionType,
+		ConnectionType: ConnectionType,
 	) -> usize {
 		let mut Count = 0usize;
 
@@ -23,7 +22,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -15,21 +15,20 @@
 /// Circuit breaker event for metrics and telemetry subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResilienceCircuitEvent {
-
 	/// Circuit breaker name.
-	pub name:String,
+	pub name: String,
 
 	/// State before the transition.
-	pub FromState:CircuitState,
+	pub FromState: CircuitState,
 
 	/// State after the transition.
-	pub ToState:CircuitState,
+	pub ToState: CircuitState,
 
 	/// Transition timestamp.
-	pub timestamp:u64,
+	pub timestamp: u64,
 
 	/// Human-readable transition reason.
-	pub reason:String,
+	pub reason: String,
 }
 
 use serde::{Deserialize, Serialize};

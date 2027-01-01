@@ -1,5 +1,4 @@
 impl ConfigurationHotReload {
-
 	/// Run every registered validator against `config` in descending
 	/// `priority` order, stopping at the first error and incrementing
 	/// `validation_errors`.
@@ -7,11 +6,14 @@ impl ConfigurationHotReload {
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` as `<validator name>: <error>`.
-	pub(crate) async fn ValidateConfig(&self, config:&AirConfig) -> Result<()> {
+	pub(crate) async fn ValidateConfig(
+		&self,
+		config: &AirConfig,
+	) -> Result<()> {
 		let validators = self.validators.read().await;
 
 		// Sort validators by priority (higher first)
-		let mut sorted_validators:Vec<_> = validators.iter().collect();
+		let mut sorted_validators: Vec<_> = validators.iter().collect();
 
 		sorted_validators.sort_by(|a, b| b.priority().cmp(&a.priority()));
 
@@ -29,19 +31,14 @@ impl ConfigurationHotReload {
 
 					dev_log!(
 						"config",
-
 						"error: [HotReload] Validation failed ({}): {}",
-
 						validator.name(),
-
 						e
 					);
 
 					return Err(AirError::Configuration(format!(
 						"{}: {}",
-
 						validator.name(),
-
 						e
 					)));
 				},
@@ -54,9 +51,7 @@ impl ConfigurationHotReload {
 
 		dev_log!(
 			"config",
-
 			"[HotReload] Configuration validation passed ({} validators)",
-
 			validators.len()
 		);
 
@@ -74,13 +69,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -89,7 +82,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

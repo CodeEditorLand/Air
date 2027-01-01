@@ -1,5 +1,4 @@
 impl PluginLoaderPluginLoader {
-
 	/// Scan `path` for plugin directories carrying a `plugin.json` manifest.
 	///
 	/// A missing directory yields an empty list; an unreadable or invalid
@@ -8,13 +7,11 @@ impl PluginLoaderPluginLoader {
 	pub async fn DiscoverInPath(
 		&self,
 
-		path:&str,
+		path: &str,
 	) -> Result<Vec<PluginDiscoveryResult>> {
 		dev_log!(
 			"extensions",
-
 			"[PluginLoader] Discovering plugins in: {}",
-
 			path
 		);
 
@@ -27,9 +24,7 @@ impl PluginLoaderPluginLoader {
 			PathBuf::from(path)
 		} else if path == "~"
 			|| path.starts_with("~/")
-
 			|| path.starts_with("~\\")
-
 		{
 			crate::Configuration::ConfigurationManager::ConfigurationConfigurationManager::ExpandPath(
 				path,
@@ -42,15 +37,13 @@ impl PluginLoaderPluginLoader {
 			return Ok(Vec::new());
 		}
 
-		let mut Results:Vec<PluginDiscoveryResult> = Vec::new();
+		let mut Results: Vec<PluginDiscoveryResult> = Vec::new();
 
 		let mut Entries =
 			tokio::fs::read_dir(&Expanded).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to read plugin directory {}: {}",
-
 					Expanded.display(),
-
 					e
 				))
 			})?;
@@ -58,9 +51,7 @@ impl PluginLoaderPluginLoader {
 		while let Some(Entry) = Entries.next_entry().await.map_err(|e| {
 			AirError::FileSystem(format!(
 				"Failed to read plugin directory entry in {}: {}",
-
 				Expanded.display(),
-
 				e
 			))
 		})? {
@@ -83,11 +74,8 @@ impl PluginLoaderPluginLoader {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginLoader] invalid manifest {}: {}",
-
 						ManifestPath.display(),
-
 						e
 					);
 
@@ -98,11 +86,11 @@ impl PluginLoaderPluginLoader {
 			let plugin_id = Manifest.plugin.id.clone();
 
 			Results.push(PluginDiscoveryResult {
-				enabled:true,
+				enabled: true,
 
-				ManifestPath:ManifestPath.to_string_lossy().to_string(),
+				ManifestPath: ManifestPath.to_string_lossy().to_string(),
 
-				metadata:Manifest.plugin,
+				metadata: Manifest.plugin,
 
 				plugin_id,
 			});
@@ -116,7 +104,12 @@ impl PluginLoaderPluginLoader {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

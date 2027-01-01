@@ -3,16 +3,15 @@
 /// Returns `1` when `v1 > v2`, `-1` when `v1 < v2`, and `0` when the numeric
 /// sequences (and any `-pre-release` suffixes) are equal; segments that do not
 /// parse as `u32` are dropped.
-pub fn Fn(v1:&str, v2:&str) -> i32 {
-
+pub fn Fn(v1: &str, v2: &str) -> i32 {
 	let (v1_core, v1_pre) = Split(Version(v1));
 
 	let (v2_core, v2_pre) = Split(Version(v2));
 
-	let v1_parts:Vec<u32> =
+	let v1_parts: Vec<u32> =
 		v1_core.split('.').filter_map(|s| s.parse().ok()).collect();
 
-	let v2_parts:Vec<u32> =
+	let v2_parts: Vec<u32> =
 		v2_core.split('.').filter_map(|s| s.parse().ok()).collect();
 
 	for (i, part) in v1_parts.iter().enumerate() {

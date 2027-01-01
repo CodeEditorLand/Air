@@ -4,13 +4,11 @@
 /// # Errors
 ///
 /// Returns `AirError::FileSystem` when the rename fails.
-pub async fn Fn(index_directory:&Path) -> Result<()> {
-
+pub async fn Fn(index_directory: &Path) -> Result<()> {
 	let index_file = index_directory.join("file_index.json");
 
 	let backup_file = index_directory.join(format!(
 		"file_index.corrupted.{}.json",
-
 		chrono::Utc::now().timestamp()
 	));
 
@@ -25,9 +23,7 @@ pub async fn Fn(index_directory:&Path) -> Result<()> {
 
 	dev_log!(
 		"indexing",
-
 		"[StoreEntry] Backed up corrupted index to: {}",
-
 		backup_file.display()
 	);
 
@@ -38,7 +34,10 @@ use std::path::{Path, PathBuf};
 
 use crate::{
 	AirError,
-	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	Indexing::State::CreateState::Contract::FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
 	Result,
 	dev_log,
 };

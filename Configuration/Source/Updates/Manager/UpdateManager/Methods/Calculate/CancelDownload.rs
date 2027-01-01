@@ -1,5 +1,4 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Cancel an active download: mark sessions cancelled, remove partial
 	/// temp files and clear the session map. Does not change
 	/// `installation_status`.
@@ -18,7 +17,7 @@
 
 		// Set cancellation flag in all active sessions
 		{
-			let mut Keys:Vec<String> = Vec::new();
+			let mut Keys: Vec<String> = Vec::new();
 
 			let _ = self.download_sessions.scan::<String, ()>(.., |K, _| {
 				Keys.push(K.clone());
@@ -34,7 +33,7 @@
 		}
 
 		// Clean up partial download files
-		let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+		let mut Paths: Vec<std::path::PathBuf> = Vec::new();
 
 		let _ = self.download_sessions.scan::<String, ()>(.., |_, session| {
 			Paths.push(session.temp_path.clone());
@@ -48,7 +47,6 @@
 					Err(e) => {
 						dev_log!(
 							"update",
-
 							"warn: [UpdateManager] Failed to remove partial \
 							 file: {}",
 							e
@@ -60,9 +58,7 @@
 
 				dev_log!(
 					"update",
-
 					"[UpdateManager] Removed partial file: {:?}",
-
 					temp_path
 				);
 			}
@@ -70,7 +66,7 @@
 
 		// Clear all download sessions
 		{
-			let mut Keys:Vec<String> = Vec::new();
+			let mut Keys: Vec<String> = Vec::new();
 
 			let _ = self.download_sessions.scan::<String, ()>(.., |K, _| {
 				Keys.push(K.clone());
@@ -96,12 +92,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

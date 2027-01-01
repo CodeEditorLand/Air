@@ -1,26 +1,25 @@
 impl ResilienceBulkheadExecutor {
-
 	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
 	/// zeroed counters.
-	pub fn new(name:String, config:BulkheadConfig) -> Self {
+	pub fn new(name: String, config: BulkheadConfig) -> Self {
 		let Max = config.max_concurrent;
 
 		Self {
 			config,
 
-			current_requests:Arc::new(AtomicU32::new(0)),
+			current_requests: Arc::new(AtomicU32::new(0)),
 
-			name:name.clone(),
+			name: name.clone(),
 
-			queue_size:Arc::new(AtomicU32::new(0)),
+			queue_size: Arc::new(AtomicU32::new(0)),
 
-			semaphore:Arc::new(tokio::sync::Semaphore::new(Max)),
+			semaphore: Arc::new(tokio::sync::Semaphore::new(Max)),
 
-			total_completed:Arc::new(AtomicU64::new(0)),
+			total_completed: Arc::new(AtomicU64::new(0)),
 
-			total_rejected:Arc::new(AtomicU64::new(0)),
+			total_rejected: Arc::new(AtomicU64::new(0)),
 
-			total_timed_out:Arc::new(AtomicU64::new(0)),
+			total_timed_out: Arc::new(AtomicU64::new(0)),
 		}
 	}
 }

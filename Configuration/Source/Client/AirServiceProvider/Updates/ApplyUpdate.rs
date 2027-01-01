@@ -13,7 +13,6 @@
 //!   daemon.
 
 impl AirServiceProvider {
-
 	/// Applies the update package at `update_path` and tags it with
 	/// `version` for the daemon's bookkeeping.
 	///
@@ -23,17 +22,15 @@ impl AirServiceProvider {
 	pub async fn ApplyUpdate(
 		&self,
 
-		version:String,
+		version: String,
 
-		update_path:String,
+		update_path: String,
 	) -> Result<(), AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] ApplyUpdate (request_id: {})",
-
 			RequestID
 		);
 

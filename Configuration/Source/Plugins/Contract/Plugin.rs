@@ -30,7 +30,6 @@
 /// handling, state and capability checks on top of `PluginHooks`.
 #[async_trait]
 pub trait ContractPlugin: PluginHooks + Send + Sync {
-
 	/// Return the plugin's metadata.
 	fn metadata(&self) -> &PluginMetadata;
 
@@ -42,7 +41,7 @@ pub trait ContractPlugin: PluginHooks + Send + Sync {
 
 	/// Replace the plugin's effective sandbox configuration with `_config`
 	/// before it is loaded; defaults to a no-op.
-	fn SetSandboxConfig(&self, _config:PluginSandboxConfig) {}
+	fn SetSandboxConfig(&self, _config: PluginSandboxConfig) {}
 
 	/// Return the plugin's requested permissions; defaults to an empty
 	/// vector.
@@ -53,13 +52,12 @@ pub trait ContractPlugin: PluginHooks + Send + Sync {
 	async fn Message(
 		&self,
 
-		from:&str,
+		from: &str,
 
-		_message:&PluginMessage,
+		_message: &PluginMessage,
 	) -> Result<PluginMessage> {
 		Err(AirError::Plugin(format!(
 			"Trait {} does not handle messages",
-
 			from
 		)))
 	}
@@ -70,10 +68,10 @@ pub trait ContractPlugin: PluginHooks + Send + Sync {
 	}
 
 	/// Report whether the plugin has `_capability`; defaults to `false`.
-	fn HasCapability(&self, _capability:&str) -> bool { false }
+	fn HasCapability(&self, _capability: &str) -> bool { false }
 
 	/// Report whether the plugin has `_permission`; defaults to `false`.
-	fn HasPermission(&self, _permission:&PluginPermission) -> bool { false }
+	fn HasPermission(&self, _permission: &PluginPermission) -> bool { false }
 }
 
 use async_trait::async_trait;

@@ -1,5 +1,4 @@
 impl FileIndexerFileIndexer {
-
 	/// Scan a directory, index its files in parallel, record symbols, remove
 	/// deleted files, update metadata, save the index and return the run
 	/// counters. `exclude_patterns` filters files and directory subtrees by
@@ -14,13 +13,13 @@ impl FileIndexerFileIndexer {
 	pub async fn IndexDirectory(
 		&self,
 
-		path:String,
+		path: String,
 
-		patterns:Vec<String>,
+		patterns: Vec<String>,
 
-		exclude_patterns:Vec<String>,
+		exclude_patterns: Vec<String>,
 
-		max_depth:u32,
+		max_depth: u32,
 	) -> Result<IndexResult::IndexResultRow> {
 		let Clock = Hosted::Time::System_Clock::New();
 
@@ -28,9 +27,7 @@ impl FileIndexerFileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Starting directory index: {}",
-
 			path
 		);
 
@@ -39,15 +36,10 @@ impl FileIndexerFileIndexer {
 		// Scan directory
 		let (files_to_index, _scan_result) = ScanDirectoriesParallel(
 			vec![path.clone()],
-
 			patterns.clone(),
-
 			&config,
-
 			config.MaxParallelIndexing.max(1) as usize,
-
 			exclude_patterns,
-
 			max_depth,
 		)
 		.await?;
@@ -66,11 +58,18 @@ impl FileIndexerFileIndexer {
 
 			let config_for_task = config_clone.clone();
 
-			index_tasks.push(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				let _permit = permit;
+			index_tasks.push(
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						let _permit = permit;
 
-				IndexFileInternal(&file_path, &config_for_task, &[]).await
-			}).expect("Hosted::Execution spawn requires a Tokio runtime"));
+						IndexFileInternal(&file_path, &config_for_task, &[])
+							.await
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime"),
+			);
 		}
 
 		// Collect results
@@ -89,7 +88,10 @@ impl FileIndexerFileIndexer {
 				Ok(Ok((metadata, symbols))) => {
 					let file_path = metadata.Body.path.clone();
 
-					index.Body.files.insert(file_path.clone(), metadata.clone());
+					index
+						.Body
+						.files
+						.insert(file_path.clone(), metadata.clone());
 
 					// Index content for search
 					match UpdateFileContent(&mut index, &file_path, &metadata)
@@ -98,11 +100,9 @@ impl FileIndexerFileIndexer {
 						Err(e) => {
 							dev_log!(
 								"indexing",
-
 								"warn: [FileIndexer] Failed to index content \
 								 for {}: {}",
 								file_path.display(),
-
 								e
 							);
 						},
@@ -112,7 +112,8 @@ impl FileIndexerFileIndexer {
 
 					// Index symbols
 					index
-						.Body.file_symbols
+						.Body
+						.file_symbols
 						.insert(file_path.clone(), symbols.clone());
 
 					symbols_extracted += symbols.len() as u32;
@@ -120,14 +121,18 @@ impl FileIndexerFileIndexer {
 					// Update symbol index
 					for symbol in symbols {
 						index
-							.Body.symbol_index
+							.Body
+							.symbol_index
 							.entry(symbol.Body.name.clone())
 							.or_insert_with(Vec::new)
-							.push(SymbolLocationBody {
-								file_path:file_path.clone(),
-								line:symbol.Body.line,
-								symbol,
-							}.Into_Row());
+							.push(
+								SymbolLocationBody {
+									file_path: file_path.clone(),
+									line: symbol.Body.line,
+									symbol,
+								}
+								.Into_Row(),
+							);
 					}
 
 					files_indexed += 1;
@@ -142,9 +147,7 @@ impl FileIndexerFileIndexer {
 				Err(e) => {
 					dev_log!(
 						"indexing",
-
 						"error: [FileIndexer] Indexing task failed: {}",
-
 						e
 					);
 
@@ -167,22 +170,17 @@ impl FileIndexerFileIndexer {
 
 		dev_log!(
 			"indexing",
-
 			"[FileIndexer] Indexing completed: {} files, {} bytes, {} \
 			 symbols, {} errors in {:.2}s",
 			files_indexed,
-
 			total_size,
-
 			symbols_extracted,
-
 			files_with_errors,
-
 			duration
 		);
 
 		Ok(IndexResult::IndexingIndexResult {
-			duration_seconds:duration,
+			duration_seconds: duration,
 			files_indexed,
 			files_with_errors,
 			symbols_extracted,
@@ -192,10 +190,13 @@ impl FileIndexerFileIndexer {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -217,10 +218,22 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+					FileIndex::{
+						ContractFileIndex as FileIndexBody,
+						FileIndexRow as FileIndex,
+					},
+					FileMetadata::{
+						ContractFileMetadata as FileMetadataBody,
+						FileMetadataRow as FileMetadata,
+					},
+					SymbolInfo::{
+						ContractSymbolInfo as SymbolInfoBody,
+						SymbolInfoRow as SymbolInfo,
+					},
+					SymbolLocation::{
+						ContractSymbolLocation as SymbolLocationBody,
+						SymbolLocationRow as SymbolLocation,
+					},
 				},
 			},
 			UpdateState::{
@@ -230,9 +243,15 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,
@@ -246,4 +265,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResponseTypesServiceStatusRow`: serializable status of one service inside a `StatusResponse`:
-//!   name, running flag, health, uptime and optional error.
+//! - `ResponseTypesServiceStatusRow`: serializable status of one service inside
+//!   a `StatusResponse`: name, running flag, health, uptime and optional error.
 //! - `MUST` serialize with the serde field names `name`, `running`, `health`,
 //!   `uptime_secs` and `error`.
 //!
@@ -14,21 +14,20 @@
 /// Per-service status inside a `StatusResponse`.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ResponseTypesServiceStatusRow {
-
 	/// Service name.
-	pub name:String,
+	pub name: String,
 
 	/// Whether the service is running.
-	pub running:bool,
+	pub running: bool,
 
 	/// Coarse health classification.
-	pub health:ServiceHealth,
+	pub health: ServiceHealth,
 
 	/// Service uptime in seconds.
-	pub uptime_secs:u64,
+	pub uptime_secs: u64,
 
 	/// Last error message, when present.
-	pub error:Option<String>,
+	pub error: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

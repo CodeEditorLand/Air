@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Reads connection metadata from the request headers, updates
 	/// `ActiveConnections` and registers the connection with `AppState`.
 	///
@@ -10,9 +9,9 @@ impl ServerAirVinegRPCService {
 	pub(super) async fn TrackConnection<RequestType>(
 		&self,
 
-		Request:&tonic::Request<RequestType>,
+		Request: &tonic::Request<RequestType>,
 
-		_ServiceName:&str,
+		_ServiceName: &str,
 	) -> std::result::Result<String, Status> {
 		let Metadata = Request.metadata();
 
@@ -81,9 +80,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -98,7 +95,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

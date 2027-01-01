@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Return a JSON object mapping each plugin id to the list of dependency
 	/// ids.
 	///
@@ -10,7 +9,7 @@ impl RuntimePluginManager {
 		let _ = self.plugins.scan::<String, ()>(.., |id, registry| {
 			let metadata = registry.plugin.metadata();
 
-			let dependencies:Vec<String> = metadata
+			let dependencies: Vec<String> = metadata
 				.dependencies
 				.iter()
 				.map(|d| d.PluginID.clone())
@@ -28,9 +27,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

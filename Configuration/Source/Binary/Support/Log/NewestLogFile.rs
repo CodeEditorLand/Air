@@ -2,11 +2,10 @@
 ///
 /// When `Prefix` is `Some`, only files whose name starts with it are
 /// considered; otherwise only files whose name contains `.log` are.
-pub(crate) fn Fn(Directory:&Path, Prefix:Option<&str>) -> Option<PathBuf> {
-
+pub(crate) fn Fn(Directory: &Path, Prefix: Option<&str>) -> Option<PathBuf> {
 	let Entries = std::fs::read_dir(Directory).ok()?;
 
-	let mut Newest:Option<(std::time::SystemTime, PathBuf)> = None;
+	let mut Newest: Option<(std::time::SystemTime, PathBuf)> = None;
 
 	for Entry in Entries.flatten() {
 		let FilePath = Entry.path();

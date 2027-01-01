@@ -1,17 +1,15 @@
 impl RecordHealthCheckResponseRow {
-
 	/// Replace `PerformanceIndicators` and return the response.
 	pub fn WithPerformanceIndicators(
 		mut self,
 
-		indicators:PerformanceIndicators,
+		indicators: PerformanceIndicators,
 	) -> Self {
 		self.PerformanceIndicators = indicators;
 
 		self
 	}
 }
-
 
 use serde::{Deserialize, Serialize};
 

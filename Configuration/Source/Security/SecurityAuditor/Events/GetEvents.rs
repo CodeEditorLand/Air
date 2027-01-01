@@ -1,17 +1,16 @@
 impl SecuritySecurityAuditor {
-
 	/// Return events newest first, optionally filtered by `event_type` and
 	/// truncated to `limit`.
 	pub async fn GetEvents(
 		&self,
 
-		event_type:Option<SecurityEventType>,
+		event_type: Option<SecurityEventType>,
 
-		limit:Option<usize>,
+		limit: Option<usize>,
 	) -> Vec<SecurityEvent> {
 		let Events = self.Events.read().await;
 
-		let mut filtered:Vec<SecurityEvent> = match event_type {
+		let mut filtered: Vec<SecurityEvent> = match event_type {
 			Some(evt_type) => {
 				Events
 					.iter()

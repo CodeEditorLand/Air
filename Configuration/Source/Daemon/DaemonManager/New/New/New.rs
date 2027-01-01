@@ -1,24 +1,23 @@
 impl DaemonDaemonManager {
-
 	/// Create a manager for `PIDFilePath`, or the platform default when
 	/// `None`, with platform info detected and both flags cleared.
 	///
 	/// # Errors
 	///
 	/// Never returns `Err` today; the `Result` is kept for the call site.
-	pub fn New(PIDFilePath:Option<PathBuf>) -> Result<Self> {
+	pub fn New(PIDFilePath: Option<PathBuf>) -> Result<Self> {
 		let PIDFilePath =
 			PIDFilePath.unwrap_or_else(|| Self::DefaultPIDFilePath());
 
 		let PlatformInfo = Self::DetectPlatformInfo();
 
 		Ok(Self {
-			IsRunning:Arc::new(AtomicBool::new(false)),
-			PIDChecksum:Arc::new(Mutex::new(None)),
+			IsRunning: Arc::new(AtomicBool::new(false)),
+			PIDChecksum: Arc::new(Mutex::new(None)),
 			PIDFilePath,
-			PIDLock:Arc::new(Mutex::new(())),
+			PIDLock: Arc::new(Mutex::new(())),
 			PlatformInfo,
-			ShutdownRequested:Arc::new(AtomicBool::new(false)),
+			ShutdownRequested: Arc::new(AtomicBool::new(false)),
 		})
 	}
 }

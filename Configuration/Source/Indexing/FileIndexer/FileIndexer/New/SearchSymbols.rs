@@ -1,5 +1,4 @@
 impl FileIndexerFileIndexer {
-
 	/// Return at most `max_results` symbols whose name contains `query`
 	/// case-insensitively, for go-to-symbol.
 	///
@@ -9,9 +8,9 @@ impl FileIndexerFileIndexer {
 	pub async fn SearchSymbols(
 		&self,
 
-		query:&str,
+		query: &str,
 
-		max_results:u32,
+		max_results: u32,
 	) -> Result<Vec<SymbolInfo>> {
 		let index = self.file_index.read().await;
 
@@ -19,10 +18,13 @@ impl FileIndexerFileIndexer {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicBool, Ordering},
-	}};
+	},
+};
 
 use tokio::sync::{Mutex, RwLock};
 
@@ -31,8 +33,8 @@ use crate::{
 	Configuration::ConfigurationManager,
 	Indexing::{
 		FileIndexer::FileIndexer::{
-			New::CollectSymbols::Fn as CollectSymbols,
 			FileIndexerFileIndexer,
+			New::CollectSymbols::Fn as CollectSymbols,
 		},
 		IndexResult,
 		IndexResult::Statistics,
@@ -47,10 +49,22 @@ use crate::{
 			CreateState::{
 				Build::CreateNewIndex::Fn as CreateNewIndex,
 				Contract::{
-					FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-					FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-					SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-					SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+					FileIndex::{
+						ContractFileIndex as FileIndexBody,
+						FileIndexRow as FileIndex,
+					},
+					FileMetadata::{
+						ContractFileMetadata as FileMetadataBody,
+						FileMetadataRow as FileMetadata,
+					},
+					SymbolInfo::{
+						ContractSymbolInfo as SymbolInfoBody,
+						SymbolInfoRow as SymbolInfo,
+					},
+					SymbolLocation::{
+						ContractSymbolLocation as SymbolLocationBody,
+						SymbolLocationRow as SymbolLocation,
+					},
 				},
 			},
 			UpdateState::{
@@ -60,9 +74,15 @@ use crate::{
 		},
 		Store::{
 			QueryIndex::Max::{
-				PaginatedSearchResults::{MaxPaginatedSearchResults as PaginatedSearchResultsBody, PaginatedSearchResultsRow as PaginatedSearchResults},
+				PaginatedSearchResults::{
+					MaxPaginatedSearchResults as PaginatedSearchResultsBody,
+					PaginatedSearchResultsRow as PaginatedSearchResults,
+				},
 				QueryIndexSearch::Fn as QueryIndexSearch,
-				SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+				SearchQuery::{
+					MaxSearchQuery as SearchQueryBody,
+					SearchQueryRow as SearchQuery,
+				},
 			},
 			StoreEntry::Save::{
 				BackupCorruptedIndex::Fn as BackupCorruptedIndex,
@@ -76,4 +96,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

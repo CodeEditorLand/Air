@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ContractUpdateStatus`: serializable snapshot of the update lifecycle: last check time,
-//!   availability, current/available versions, download progress and speed,
-//!   ETA, installation status, channel, size, release notes, restart flag and
-//!   last error.
+//! - `ContractUpdateStatus`: serializable snapshot of the update lifecycle:
+//!   last check time, availability, current/available versions, download
+//!   progress and speed, ETA, installation status, channel, size, release
+//!   notes, restart flag and last error.
 //!
 //! ## Limits
 //!
@@ -15,45 +15,44 @@
 /// Update status with comprehensive state tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractUpdateStatus {
-
 	/// Last time updates were checked.
-	pub last_check:Option<chrono::DateTime<chrono::Utc>>,
+	pub last_check: Option<chrono::DateTime<chrono::Utc>>,
 
 	/// Whether an update is available.
-	pub update_available:bool,
+	pub update_available: bool,
 
 	/// Current installed version.
-	pub current_version:String,
+	pub current_version: String,
 
 	/// Available version (if any).
-	pub available_version:Option<String>,
+	pub available_version: Option<String>,
 
 	/// Download progress (0.0 to 100.0).
-	pub download_progress:Option<f32>,
+	pub download_progress: Option<f32>,
 
 	/// Current installation status.
-	pub installation_status:InstallationStatus,
+	pub installation_status: InstallationStatus,
 
 	/// Update channel being used.
-	pub update_channel:UpdateChannel,
+	pub update_channel: UpdateChannel,
 
 	/// Size of available update in bytes.
-	pub update_size:Option<u64>,
+	pub update_size: Option<u64>,
 
 	/// Release notes for available update.
-	pub release_notes:Option<String>,
+	pub release_notes: Option<String>,
 
 	/// Whether update requires restart.
-	pub requires_restart:bool,
+	pub requires_restart: bool,
 
 	/// Download speed in bytes per second.
-	pub download_speed:Option<f64>,
+	pub download_speed: Option<f64>,
 
 	/// Estimated time remaining in seconds.
-	pub eta_seconds:Option<u64>,
+	pub eta_seconds: Option<u64>,
 
 	/// Last error message (if any).
-	pub last_error:Option<String>,
+	pub last_error: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

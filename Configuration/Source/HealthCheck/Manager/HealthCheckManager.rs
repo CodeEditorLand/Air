@@ -14,10 +14,11 @@
 //!   history record, triggers recovery when enabled and returns the status.
 //! - `GetOverallHealth(&self) -> HealthStatus`: `Unhealthy` if any service is,
 //!   else `Degraded` if any is, else `Healthy` if any is, else `Unknown`.
-//! - `GetHealthHistory(&self, <Service>, <Limit>) -> Vec<HealthCheckRecordRow>`:
-//!   newest-first record rows, optionally filtered and limited.
-//! - `GetHealthStatistics(&self) -> HealthStatisticsRow`: status counts plus the
-//!   average response time and healthy-record percentage over history.
+//! - `GetHealthHistory(&self, <Service>, <Limit>) ->
+//!   Vec<HealthCheckRecordRow>`: newest-first record rows, optionally filtered
+//!   and limited.
+//! - `GetHealthStatistics(&self) -> HealthStatisticsRow`: status counts plus
+//!   the average response time and healthy-record percentage over history.
 //! - `MUST` record every check that updates a service in `HealthHistory`
 //!   (mechanism: `RecordHealthCheck` after `UpdateServiceHealth`).
 //! - `MUST NOT` grow history past `HistoryRetention`: one oldest record is
@@ -57,27 +58,26 @@ pub mod Restartg;
 /// Health check manager: status map, history, recovery rules and thresholds.
 #[derive(Debug)]
 pub struct ManagerHealthCheckManager {
-
 	/// Service health status Container rows, keyed by service name.
-	ServiceHealth:Arc<BBTreeMap<String, ServiceHealth>>,
+	ServiceHealth: Arc<BBTreeMap<String, ServiceHealth>>,
 
 	/// Health check history Container rows.
-	HealthHistory:Arc<RwLock<Vec<HealthCheckRecord>>>,
+	HealthHistory: Arc<RwLock<Vec<HealthCheckRecord>>>,
 
-	/// Recovery action Container rows, keyed by action name; stored but not consulted
-	RecoveryActions:Arc<BBTreeMap<String, RecoveryAction>>,
+	/// Recovery action Container rows, keyed by action name; stored but not
+	/// consulted
+	RecoveryActions: Arc<BBTreeMap<String, RecoveryAction>>,
 
 	/// Health check configuration
-	config:HealthCheckConfig,
+	config: HealthCheckConfig,
 
 	/// Application state read by the probes; set by `AttachApplicationState`.
-	State:OnceLock<Arc<ApplicationState>>,
+	State: OnceLock<Arc<ApplicationState>>,
 }
 
 use std::sync::{Arc, OnceLock};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::RwLock;
 
 use crate::{

@@ -12,7 +12,6 @@
 /// Output format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CLIOutputFormat {
-
 	/// Unformatted plain text.
 	Plain,
 

@@ -1,7 +1,6 @@
 /// Return `Some("export")` when the line starts with `export `, else
 /// `None`; every more specific `export ...` branch below is unreachable.
-pub fn Fn(line:&str) -> Option<&str> {
-
+pub fn Fn(line: &str) -> Option<&str> {
 	let trimmed = line.trim();
 
 	if trimmed.starts_with("export ") {
@@ -26,6 +25,9 @@ pub fn Fn(line:&str) -> Option<&str> {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

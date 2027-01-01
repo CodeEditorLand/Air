@@ -12,22 +12,19 @@
 /// Panics when `Initialize` installs a subscriber while another global
 /// subscriber is already set.
 pub fn Fn(
-	json_output:bool,
+	json_output: bool,
 
-	log_file_path:Option<String>,
+	log_file_path: Option<String>,
 
-	rotation_config:LogRotationConfig,
+	rotation_config: LogRotationConfig,
 
-	log_level:Option<String>,
+	log_level: Option<String>,
 
-	sensitive_config:Option<SensitiveDataConfig>,
+	sensitive_config: Option<SensitiveDataConfig>,
 ) -> Result<()> {
-
 	let mut logger = ContextLogger::WithRotation(
 		json_output,
-
 		log_file_path,
-
 		rotation_config,
 	)?;
 
@@ -60,7 +57,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

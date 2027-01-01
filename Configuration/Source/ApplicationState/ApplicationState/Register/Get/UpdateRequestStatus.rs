@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Update a request's state and optional progress.
 	///
 	/// # Errors
@@ -10,11 +9,11 @@ impl ApplicationStateApplicationState {
 	pub async fn UpdateRequestStatus(
 		&self,
 
-		RequestID:&str,
+		RequestID: &str,
 
-		Status:RequestState,
+		Status: RequestState,
 
-		Progress:Option<f32>,
+		Progress: Option<f32>,
 	) -> Result<()> {
 		if RequestID.is_empty() {
 			return Err(AirError::Configuration(
@@ -43,11 +42,9 @@ impl ApplicationStateApplicationState {
 				Request.Body.Progress = Progress;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Request {} not found",
-
 				RequestID
 			)));
 		}
@@ -59,7 +56,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

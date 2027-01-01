@@ -1,14 +1,17 @@
 impl ResilienceTimeout {
-
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(
-		global_deadline:Duration,
+		global_deadline: Duration,
 
-		operation_timeout:Duration,
+		operation_timeout: Duration,
 
-		Clock:Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
-		Self { Clock, global_deadline:Some(global_deadline), operation_timeout }
+		Self {
+			Clock,
+			global_deadline: Some(global_deadline),
+			operation_timeout,
+		}
 	}
 }
 

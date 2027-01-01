@@ -15,7 +15,7 @@
 //!   result to notice.
 
 /// Process-wide trace generator slot; first `set` wins.
-pub(crate) static Const:OnceLock<TraceGenerator> = OnceLock::new();
+pub(crate) static Const: OnceLock<TraceGenerator> = OnceLock::new();
 
 use std::sync::OnceLock;
 

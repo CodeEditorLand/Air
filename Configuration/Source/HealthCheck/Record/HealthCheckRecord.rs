@@ -10,34 +10,34 @@
 //!
 //! ## Limits
 //!
-//! - `HealthCheckRecordKind` binds the body; `HealthCheckRecordRow = Container<HealthCheckRecordKind>`
-//!   is the canonical Container measurement row with `NoticeID`
-//!   `AirHealthCheckRecord:<ServiceName>:<Timestamp>`, a `Validate` hook and a
-//!   populated `ContainerMeasure`.
+//! - `HealthCheckRecordKind` binds the body; `HealthCheckRecordRow =
+//!   Container<HealthCheckRecordKind>` is the canonical Container measurement
+//!   row with `NoticeID` `AirHealthCheckRecord:<ServiceName>:<Timestamp>`, a
+//!   `Validate` hook and a populated `ContainerMeasure`.
 
 /// Health check record for history tracking.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordHealthCheckRecord {
-
 	/// Check time in milliseconds since the UNIX epoch.
-	pub Timestamp:u64,
+	pub Timestamp: u64,
 
 	/// Service name.
-	pub ServiceName:String,
+	pub ServiceName: String,
 
 	/// Health status.
-	pub Status:HealthStatus,
+	pub Status: HealthStatus,
 
 	/// Response time in milliseconds, when measured.
-	pub ResponseTimeMs:Option<u64>,
+	pub ResponseTimeMs: Option<u64>,
 
 	/// Error message, if any.
-	pub ErrorMessage:Option<String>,
+	pub ErrorMessage: Option<String>,
 }
 
 /// Validation hook for one health check history record body.
-pub fn Validate_HealthCheckRecord(Body:&RecordHealthCheckRecord) -> Result<(), String> {
-
+pub fn Validate_HealthCheckRecord(
+	Body: &RecordHealthCheckRecord,
+) -> Result<(), String> {
 	if Body.ServiceName.trim().is_empty() {
 		return Err(String::from(
 			"AirHealthCheckRecord: ServiceName is required",
@@ -49,26 +49,28 @@ pub fn Validate_HealthCheckRecord(Body:&RecordHealthCheckRecord) -> Result<(), S
 
 Common::Define_Notice_Kind!(
 	HealthCheckRecordKind,
-
 	"AirHealthCheckRecord",
-
 	RecordHealthCheckRecord,
-
-	Columns = ["Timestamp", "ServiceName", "Status", "ResponseTimeMs", "ErrorMessage"],
-
+	Columns = [
+		"Timestamp",
+		"ServiceName",
+		"Status",
+		"ResponseTimeMs",
+		"ErrorMessage"
+	],
 	Validate = Validate_HealthCheckRecord
 );
 
 /// Canonical Container measurement row for one health check history record.
-pub type HealthCheckRecordRow = Common::Notice::Container<HealthCheckRecordKind>;
+pub type HealthCheckRecordRow =
+	Common::Notice::Container<HealthCheckRecordKind>;
 
 impl RecordHealthCheckRecord {
-
-	/// Builds one canonical Container row with identity and derived ContainerMeasure.
+	/// Builds one canonical Container row with identity and derived
+	/// ContainerMeasure.
 	pub fn Into_Row(self) -> HealthCheckRecordRow {
 		let NoticeID = format!(
 			"AirHealthCheckRecord:{}:{}",
-
 			self.ServiceName, self.Timestamp
 		);
 
@@ -92,25 +94,28 @@ impl RecordHealthCheckRecord {
 		});
 
 		Common::Notice::ContainerMeasure {
-			Unit:Common::Notice::ContainerUnit::One(),
+			Unit: Common::Notice::ContainerUnit::One(),
 
-			Count:Samples,
+			Count: Samples,
 
-			Weight:Common::Notice::ContainerWeight::New(
+			Weight: Common::Notice::ContainerWeight::New(
 				self.ResponseTimeMs.unwrap_or(0).saturating_add(1),
 			),
 
-			Coverage:Common::Notice::ContainerRatio::Coverage(Covered, Samples),
+			Coverage: Common::Notice::ContainerRatio::Coverage(
+				Covered, Samples,
+			),
 
-			Fulfillment:Common::Notice::ContainerRatio::Fulfillment(Covered, Samples),
+			Fulfillment: Common::Notice::ContainerRatio::Fulfillment(
+				Covered, Samples,
+			),
 
-			Support_Score:Common::Notice::ContainerScore::New(
+			Support_Score: Common::Notice::ContainerScore::New(
 				self.Status.Support_Score(),
-
 				Common::Notice::ContainerWeight::New(1),
 			),
 
-			Disabled:Common::Notice::ContainerCount::Zero(),
+			Disabled: Common::Notice::ContainerCount::Zero(),
 		}
 	}
 }

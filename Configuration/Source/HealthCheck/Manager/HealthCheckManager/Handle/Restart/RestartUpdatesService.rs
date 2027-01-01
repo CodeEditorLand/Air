@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Log that the updates service would be restarted and succeed.
 	///
 	/// # Errors
@@ -10,7 +9,6 @@ impl ManagerHealthCheckManager {
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [HealthCheck] Recovery: Restarting updates service"
 		);
 

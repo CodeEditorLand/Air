@@ -1,18 +1,17 @@
 /// Exact match search (whole word, case-sensitive)
 pub async fn Fn(
-	query:&str,
+	query: &str,
 
-	_case_sensitive:bool,
+	_case_sensitive: bool,
 
-	path_filter:Option<&str>,
+	path_filter: Option<&str>,
 
-	language_filter:Option<&str>,
+	language_filter: Option<&str>,
 
-	index:&FileIndex,
+	index: &FileIndex,
 
-	results:&mut Vec<SearchResult>,
+	results: &mut Vec<SearchResult>,
 ) {
-
 	for (file_path, metadata) in &index.Body.files {
 		if results.len() >= 1000 {
 			break;
@@ -30,13 +29,16 @@ pub async fn Fn(
 					let relevance =
 						CalculateRelevance(&matches, metadata) * 1.1; // Exact matches have higher relevance
 
-					results.push(SearchResultBody {
-						file_name:A!(file_path.file_name() |> Default |> Lossy),
-						language:metadata.Body.language.clone(),
-						matches,
-						path:A!(file_path |> Lossy),
-						relevance,
-					}.Into_Row());
+					results.push(
+						SearchResultBody {
+							file_name: A!(file_path.file_name() |> Default |> Lossy),
+							language: metadata.Body.language.clone(),
+							matches,
+							path: A!(file_path |> Lossy),
+							relevance,
+						}
+						.Into_Row(),
+					);
 				}
 			},
 
@@ -53,8 +55,14 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Find::{
@@ -62,7 +70,10 @@ use crate::{
 				FindExactMatches::Fn as FindExactMatches,
 				MatchesFilters::Fn as MatchesFilters,
 			},
-			Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			Max::SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 		},
 	},
 	Result,

@@ -1,15 +1,14 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Decode base64 `cipher_text` and XOR it with the repeating subkey, nonce
 	/// and salt bytes.
 	pub fn DecryptCredential(
 		&self,
 
-		cipher_text:&str,
+		cipher_text: &str,
 
-		nonce:&[u8],
+		nonce: &[u8],
 
-		salt:&[u8],
+		salt: &[u8],
 	) -> Result<String> {
 		// Derive the subkey from the master key using the salt
 		let subkey = self.DeriveSubkey(salt)?;
@@ -18,7 +17,6 @@ impl SecureStorageSecureStorageStruct {
 			A!(Take_Ok(StandardDecode(cipher_text), bytes, e, {
 				return Err(AirError::Internal(format!(
 					"Failed to decode cipher text: {}",
-
 					e
 				)));
 			}));
@@ -39,7 +37,6 @@ impl SecureStorageSecureStorageStruct {
 			Err(e) => {
 				Err(AirError::Internal(format!(
 					"Failed to decode decrypted data: {}",
-
 					e
 				)))
 			},
@@ -48,17 +45,14 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

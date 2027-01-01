@@ -1,19 +1,22 @@
 impl PluginLoaderPluginLoader {
-
 	/// Create a loader with `/usr/local/lib/Air/plugins` and
 	/// `~/.local/share/Air/plugins` as discovery paths.
 	pub fn new() -> Self {
 		Self {
-			PluginPaths:vec![
+			PluginPaths: vec![
 				"/usr/local/lib/Air/plugins".to_string(),
-
 				"~/.local/share/Air/plugins".to_string(),
 			],
 		}
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

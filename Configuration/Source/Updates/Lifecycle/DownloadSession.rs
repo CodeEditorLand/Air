@@ -14,27 +14,26 @@
 /// Download session for resumable downloads.
 #[derive(Debug, Clone)]
 pub(in crate::Updates) struct DownloadSession {
-
 	/// Session unique identifier.
-	pub(in crate::Updates) session_id:String,
+	pub(in crate::Updates) session_id: String,
 
 	/// Original update URL.
-	pub(in crate::Updates) download_url:String,
+	pub(in crate::Updates) download_url: String,
 
 	/// Current file path.
-	pub(in crate::Updates) temp_path:PathBuf,
+	pub(in crate::Updates) temp_path: PathBuf,
 
 	/// Bytes downloaded so far.
-	pub(in crate::Updates) downloaded_bytes:u64,
+	pub(in crate::Updates) downloaded_bytes: u64,
 
 	/// Total file size.
-	pub(in crate::Updates) total_bytes:u64,
+	pub(in crate::Updates) total_bytes: u64,
 
 	/// Whether download is complete.
-	pub(in crate::Updates) complete:bool,
+	pub(in crate::Updates) complete: bool,
 
 	/// Cancellation flag for download.
-	pub(in crate::Updates) cancelled:bool,
+	pub(in crate::Updates) cancelled: bool,
 }
 
 use std::path::PathBuf;

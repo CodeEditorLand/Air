@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Probe the gRPC service by connecting to its configured bind address.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckgRPCService(
 		&self,
@@ -9,7 +8,6 @@ impl ManagerHealthCheckManager {
 		let Some(State) = self.State.get() else {
 			return (
 				HealthStatus::Unhealthy,
-
 				Some("gRPC service state unavailable".to_string()),
 			);
 		};
@@ -19,7 +17,6 @@ impl ManagerHealthCheckManager {
 		{
 			return (
 				HealthStatus::Unhealthy,
-
 				Some(format!("gRPC service error: {}", e)),
 			);
 		}
@@ -28,7 +25,6 @@ impl ManagerHealthCheckManager {
 
 		match tokio::time::timeout(
 			std::time::Duration::from_secs(2),
-
 			tokio::net::TcpStream::connect(&BindAddress),
 		)
 		.await
@@ -42,10 +38,8 @@ impl ManagerHealthCheckManager {
 			Ok(Err(e)) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"gRPC bind address {} is unreachable: {}",
-
 						BindAddress, e
 					)),
 				)
@@ -54,10 +48,8 @@ impl ManagerHealthCheckManager {
 			Err(_) => {
 				(
 					HealthStatus::Unhealthy,
-
 					Some(format!(
 						"gRPC bind address {} timed out",
-
 						BindAddress
 					)),
 				)

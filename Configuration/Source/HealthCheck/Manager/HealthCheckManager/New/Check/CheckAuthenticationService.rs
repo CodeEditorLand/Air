@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Probe the authentication service through its recorded application
 	/// state.
 	pub(super) async fn CheckAuthenticationService(
@@ -7,7 +6,6 @@ impl ManagerHealthCheckManager {
 	) -> (HealthStatus, Option<String>) {
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Checking authentication service health"
 		);
 

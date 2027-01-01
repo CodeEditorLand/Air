@@ -1,5 +1,4 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Validate the supplied retry policy, the orchestrator's own retry
 	/// policy, the circuit config, the bulkhead config and the bulkhead
 	/// timeout.
@@ -10,11 +9,11 @@ impl ResilienceResilienceOrchestrator {
 	pub fn ValidateConfigurations(
 		&self,
 
-		RetryPolicy:&RetryPolicy,
+		RetryPolicy: &RetryPolicy,
 
-		CircuitConfig:&CircuitBreakerConfig,
+		CircuitConfig: &CircuitBreakerConfig,
 
-		BulkheadConfig:&BulkheadConfig,
+		BulkheadConfig: &BulkheadConfig,
 	) -> Result<(), String> {
 		RetryManager::new(RetryPolicy.clone()).ValidatePolicy()?;
 
@@ -33,7 +32,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

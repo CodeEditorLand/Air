@@ -1,8 +1,7 @@
 impl SecuritySecurityAuditor {
-
 	/// Create an empty auditor retaining at most `retention` events.
-	pub fn new(retention:usize) -> Self {
-		Self { Events:Arc::new(RwLock::new(Vec::new())), retention }
+	pub fn new(retention: usize) -> Self {
+		Self { Events: Arc::new(RwLock::new(Vec::new())), retention }
 	}
 }
 

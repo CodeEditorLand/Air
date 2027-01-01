@@ -1,8 +1,7 @@
 impl SecurityChecksumVerifier {
-
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.
-	pub fn ConstantTimeCompare(&self, a:&str, b:&str) -> bool {
+	pub fn ConstantTimeCompare(&self, a: &str, b: &str) -> bool {
 		if a.len() != b.len() {
 			return false;
 		}
@@ -15,4 +14,8 @@ use std::path::Path;
 
 use subtle::ConstantTimeEq;
 
-use crate::{AirError, Result, Security::ChecksumVerifier::SecurityChecksumVerifier};
+use crate::{
+	AirError,
+	Result,
+	Security::ChecksumVerifier::SecurityChecksumVerifier,
+};

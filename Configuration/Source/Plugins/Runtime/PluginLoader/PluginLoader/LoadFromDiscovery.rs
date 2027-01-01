@@ -1,5 +1,4 @@
 impl PluginLoaderPluginLoader {
-
 	/// Load the plugin described by `discovery`: read and parse its manifest,
 	/// check the id and entry point, and return a `LoadedPlugin`.
 	///
@@ -11,16 +10,14 @@ impl PluginLoaderPluginLoader {
 	pub async fn LoadFromDiscovery(
 		&self,
 
-		discovery:&PluginDiscoveryResult,
+		discovery: &PluginDiscoveryResult,
 	) -> Result<Arc<Box<dyn Plugin>>> {
 		let ManifestPath = PathBuf::from(&discovery.ManifestPath);
 
 		let Text = std::fs::read_to_string(&ManifestPath).map_err(|e| {
 			AirError::Plugin(format!(
 				"cannot read manifest {}: {}",
-
 				ManifestPath.display(),
-
 				e
 			))
 		})?;
@@ -29,9 +26,7 @@ impl PluginLoaderPluginLoader {
 			serde_json::from_str::<PluginManifest>(&Text).map_err(|e| {
 				AirError::Plugin(format!(
 					"invalid manifest {}: {}",
-
 					ManifestPath.display(),
-
 					e
 				))
 			})?;
@@ -39,7 +34,6 @@ impl PluginLoaderPluginLoader {
 		if Manifest.plugin.id != discovery.plugin_id {
 			return Err(AirError::Plugin(format!(
 				"manifest id '{}' does not match discovery id '{}'",
-
 				Manifest.plugin.id, discovery.plugin_id
 			)));
 		}
@@ -47,7 +41,6 @@ impl PluginLoaderPluginLoader {
 		if Manifest.main.is_empty() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' declares an empty main entry",
-
 				discovery.plugin_id
 			)));
 		}
@@ -60,9 +53,7 @@ impl PluginLoaderPluginLoader {
 		if !MainPath.exists() {
 			return Err(AirError::Plugin(format!(
 				"plugin '{}' entry {} does not exist",
-
 				discovery.plugin_id,
-
 				MainPath.display()
 			)));
 		}
@@ -72,24 +63,24 @@ impl PluginLoaderPluginLoader {
 		dev_log!("extensions", "Loaded plugin '{}'", discovery.plugin_id);
 
 		Ok(Arc::new({
-			let Eliminated:Box<dyn Plugin> = Box::new(LoadedPlugin {
-				metadata:Manifest.plugin,
+			let Eliminated: Box<dyn Plugin> = Box::new(LoadedPlugin {
+				metadata: Manifest.plugin,
 
-				sandbox:std::sync::Mutex::new(Manifest.sandbox),
+				sandbox: std::sync::Mutex::new(Manifest.sandbox),
 
-				child:tokio::sync::Mutex::new(None),
+				child: tokio::sync::Mutex::new(None),
 
-				kind:Kind,
+				kind: Kind,
 
-				last_exit:Arc::new(tokio::sync::Mutex::new(None)),
+				last_exit: Arc::new(tokio::sync::Mutex::new(None)),
 
-				main:MainPath,
+				main: MainPath,
 
-				manifest:ManifestPath,
+				manifest: ManifestPath,
 
-				output:Arc::new(tokio::sync::Mutex::new(VecDeque::new())),
+				output: Arc::new(tokio::sync::Mutex::new(VecDeque::new())),
 
-				sandbox_guard:tokio::sync::Mutex::new(None),
+				sandbox_guard: tokio::sync::Mutex::new(None),
 			});
 
 			Eliminated
@@ -97,7 +88,12 @@ impl PluginLoaderPluginLoader {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

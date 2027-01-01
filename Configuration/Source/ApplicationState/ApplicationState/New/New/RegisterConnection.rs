@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Register a new connection after validating its IDs and protocol version.
 	///
 	/// Enforces a limit of 10 Mountain connections per client.
@@ -12,15 +11,15 @@ impl ApplicationStateApplicationState {
 	pub async fn RegisterConnection(
 		&self,
 
-		ConnectionID:String,
+		ConnectionID: String,
 
-		ClientID:String,
+		ClientID: String,
 
-		ClientVersion:String,
+		ClientVersion: String,
 
-		ProtocolVersion:u32,
+		ProtocolVersion: u32,
 
-		ConnectionType:ConnectionType,
+		ConnectionType: ConnectionType,
 	) -> Result<()> {
 		// Validate connection ID
 		if ConnectionID.is_empty() {
@@ -47,7 +46,6 @@ impl ApplicationStateApplicationState {
 		if self.Connection.contains_key(&ConnectionID) {
 			return Err(AirError::Configuration(format!(
 				"Connection {} already exists",
-
 				ConnectionID
 			)));
 		}
@@ -55,7 +53,6 @@ impl ApplicationStateApplicationState {
 		// Enforce the per-client connection limit for Mountain peers.
 		if matches!(
 			ConnectionType,
-
 			ConnectionType::MountainMain | ConnectionType::MountainWorker
 		) {
 			// Check if client has too many connections
@@ -65,7 +62,6 @@ impl ApplicationStateApplicationState {
 				if c.ClientID == ClientID
 					&& matches!(
 						c.ConnectionType,
-
 						ConnectionType::MountainMain
 							| ConnectionType::MountainWorker
 					) {
@@ -75,12 +71,11 @@ impl ApplicationStateApplicationState {
 				std::ops::ControlFlow::Continue(())
 			});
 
-			const MaxConnPerClient:usize = 10;
+			const MaxConnPerClient: usize = 10;
 
 			if ClientConnCount >= MaxConnPerClient {
 				return Err(AirError::ResourceLimit(format!(
 					"Client {} exceeds maximum connection limit ({})",
-
 					ClientID, MaxConnPerClient
 				)));
 			}
@@ -88,27 +83,22 @@ impl ApplicationStateApplicationState {
 
 		let _ = self.Connection.insert(
 			ConnectionID.clone(),
-
 			ConnectionInfo {
-				ClientID:ClientID.clone(),
+				ClientID: ClientID.clone(),
 				ClientVersion,
-				ConnectionID:ConnectionID.clone(),
-				ConnectionType:ConnectionType.clone(),
-				IsActive:true,
-				LastHeartbeat:Utility::CurrentTimestamp(),
+				ConnectionID: ConnectionID.clone(),
+				ConnectionType: ConnectionType.clone(),
+				IsActive: true,
+				LastHeartbeat: Utility::CurrentTimestamp(),
 				ProtocolVersion,
 			},
 		);
 
 		dev_log!(
 			"lifecycle",
-
 			"Connection registered: {} - {} ({:?})",
-
 			ConnectionID,
-
 			ClientID,
-
 			ConnectionType
 		);
 
@@ -119,7 +109,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

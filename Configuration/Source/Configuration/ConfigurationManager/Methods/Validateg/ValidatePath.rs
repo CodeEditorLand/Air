@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Reject a path that is empty, contains `..`, starts with `\\` or `//`,
 	/// or contains a NUL byte.
 	///
@@ -7,7 +6,7 @@ impl ConfigurationConfigurationManager {
 	///
 	/// Returns `AirError::Configuration` naming the rejected form. Does not
 	/// expand `~`, check existence or require an absolute path.
-	pub fn ValidatePath(&self, path:&str) -> Result<()> {
+	pub fn ValidatePath(&self, path: &str) -> Result<()> {
 		if path.is_empty() {
 			return Err(AirError::Configuration(
 				"Path cannot be empty".to_string(),
@@ -43,7 +42,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -51,6 +53,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -60,7 +63,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -72,4 +74,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

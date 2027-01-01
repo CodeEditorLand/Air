@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the downloader section: when enabled, a non-empty cache directory
 	/// that passes `ValidatePath`; `MaxConcurrentDownloads` in `[1, 50]`,
 	/// `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10.
@@ -10,7 +9,7 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ValidateDownloadConfig(
 		&self,
 
-		downloader:&DownloadConfig,
+		downloader: &DownloadConfig,
 	) -> Result<()> {
 		if downloader.Enabled {
 			if downloader.CacheDirectory.is_empty() {
@@ -29,7 +28,6 @@ impl ConfigurationConfigurationManager {
 		if downloader.MaxConcurrentDownloads < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} is below minimum (1)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -37,7 +35,6 @@ impl ConfigurationConfigurationManager {
 		if downloader.MaxConcurrentDownloads > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max concurrent downloads {} exceeds maximum (50)",
-
 				downloader.MaxConcurrentDownloads
 			)));
 		}
@@ -46,7 +43,6 @@ impl ConfigurationConfigurationManager {
 		if downloader.DownloadTimeoutSecs < 10 {
 			return Err(AirError::Configuration(format!(
 				"Download timeout {} seconds is below minimum (10 seconds)",
-
 				downloader.DownloadTimeoutSecs
 			)));
 		}
@@ -63,7 +59,6 @@ impl ConfigurationConfigurationManager {
 		if downloader.MaxRetries > 10 {
 			return Err(AirError::Configuration(format!(
 				"Max retries {} exceeds maximum (10)",
-
 				downloader.MaxRetries
 			)));
 		}
@@ -72,7 +67,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -80,6 +78,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -89,7 +88,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -101,4 +99,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

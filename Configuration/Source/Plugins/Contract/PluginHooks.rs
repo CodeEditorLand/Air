@@ -16,7 +16,6 @@
 /// Plugin lifecycle hooks; each defaults to `Ok(())`.
 #[async_trait]
 pub trait ContractPluginHooks: Send + Sync {
-
 	/// Called when the plugin is being loaded; defaults to `Ok(())`.
 	async fn OnLoad(&self) -> Result<()> { Ok(()) }
 
@@ -34,9 +33,9 @@ pub trait ContractPluginHooks: Send + Sync {
 	async fn OnConfigChanged(
 		&self,
 
-		_old:&serde_json::Value,
+		_old: &serde_json::Value,
 
-		_new:&serde_json::Value,
+		_new: &serde_json::Value,
 	) -> Result<()> {
 		Ok(())
 	}

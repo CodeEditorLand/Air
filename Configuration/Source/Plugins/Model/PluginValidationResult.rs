@@ -14,7 +14,6 @@
 /// Plugin validation outcome.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ModelPluginValidationResult {
-
 	/// Plugin passed validation.
 	Valid,
 

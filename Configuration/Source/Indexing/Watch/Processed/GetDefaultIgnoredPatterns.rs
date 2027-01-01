@@ -1,7 +1,6 @@
 /// Return the default ignored-path substrings from
 /// `Common::Probe::Ignore::Watch`.
 pub fn Fn() -> Vec<String> {
-
 	Common::Probe::Ignore::Watch::Const
 		.iter()
 		.map(|pattern| (*pattern).to_string())
@@ -15,7 +14,10 @@ use tokio::sync::RwLock;
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	Indexing::State::CreateState::Contract::FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
 	Result,
 	dev_log,
 };

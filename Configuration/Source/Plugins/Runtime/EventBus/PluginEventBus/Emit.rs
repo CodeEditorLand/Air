@@ -1,8 +1,7 @@
 impl EventBusPluginEventBus {
-
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.
-	pub async fn Emit(&self, event:PluginEvent) {
+	pub async fn Emit(&self, event: PluginEvent) {
 		let handlers = self.handlers.read().await;
 
 		for handler in handlers.iter() {
@@ -10,9 +9,7 @@ impl EventBusPluginEventBus {
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-
 						"error: [PluginEventBus] Event handler error: {}",
-
 						Error
 					);
 				},
@@ -26,9 +23,7 @@ impl EventBusPluginEventBus {
 use std::sync::Arc;
 
 use async_trait::async_trait;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

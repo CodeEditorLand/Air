@@ -1,12 +1,10 @@
 impl TracingTraceGenerator {
-
 	/// Remove completed spans whose end time is at least `<older_than_ms>`
 	/// old, defaulting to `trace_ttl_ms`, and return the count removed.
-	///
 	pub async fn CleanupOldSpans(
 		&self,
 
-		older_than_ms:Option<u64>,
+		older_than_ms: Option<u64>,
 	) -> Result<usize> {
 		let Now = crate::Utility::CurrentTimestamp();
 

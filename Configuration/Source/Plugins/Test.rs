@@ -45,15 +45,15 @@ mod Test {
 	/// Uses `Box::leak` to create static metadata.
 	fn test_metadata() -> &'static PluginMetadata {
 		Box::leak(Box::new(PluginMetadata {
-			MaxAirVersion:None,
-			MinAirVersion:"0.0.1".to_string(),
-			author:"Test".to_string(),
-			capabilities:vec![],
-			dependencies:vec![],
-			description:"A test plugin".to_string(),
-			id:"test".to_string(),
-			name:"Test Plugin".to_string(),
-			version:"1.0.0".to_string(),
+			MaxAirVersion: None,
+			MinAirVersion: "0.0.1".to_string(),
+			author: "Test".to_string(),
+			capabilities: vec![],
+			dependencies: vec![],
+			description: "A test plugin".to_string(),
+			id: "test".to_string(),
+			name: "Test Plugin".to_string(),
+			version: "1.0.0".to_string(),
 		}))
 	}
 
@@ -69,11 +69,11 @@ mod Test {
 	/// optional sandbox config; `Message` echoes the payload back to the
 	/// sender under the `reply` action.
 	struct PeerPlugin {
-		metadata:PluginMetadata,
+		metadata: PluginMetadata,
 
-		permissions:Vec<PluginPermission>,
+		permissions: Vec<PluginPermission>,
 
-		sandbox:Option<PluginSandboxConfig>,
+		sandbox: Option<PluginSandboxConfig>,
 	}
 
 	#[async_trait]
@@ -94,17 +94,14 @@ mod Test {
 		async fn Message(
 			&self,
 
-			_from:&str,
+			_from: &str,
 
-			message:&PluginMessage,
+			message: &PluginMessage,
 		) -> crate::Result<PluginMessage> {
 			Ok(PluginMessage::new(
 				self.metadata.id.clone(),
-
 				message.from.clone(),
-
 				"reply".to_string(),
-
 				message.data.clone(),
 			))
 		}
@@ -113,40 +110,40 @@ mod Test {
 	/// Build a registered-plugin fixture with id `id`, declared `permissions`
 	/// and the default sandbox config.
 	fn peer(
-		id:&str,
+		id: &str,
 
-		permissions:Vec<PluginPermission>,
+		permissions: Vec<PluginPermission>,
 	) -> Arc<Box<dyn Plugin>> {
 		peer_with_sandbox(id, permissions, None)
 	}
 
 	/// Build a registered-plugin fixture with an optional sandbox override.
 	fn peer_with_sandbox(
-		id:&str,
+		id: &str,
 
-		permissions:Vec<PluginPermission>,
+		permissions: Vec<PluginPermission>,
 
-		sandbox:Option<PluginSandboxConfig>,
+		sandbox: Option<PluginSandboxConfig>,
 	) -> Arc<Box<dyn Plugin>> {
 		Arc::new(Box::new(PeerPlugin {
-			metadata:PluginMetadata {
-				MaxAirVersion:None,
+			metadata: PluginMetadata {
+				MaxAirVersion: None,
 
-				MinAirVersion:"0.0.1".to_string(),
+				MinAirVersion: "0.0.1".to_string(),
 
-				author:"Test".to_string(),
+				author: "Test".to_string(),
 
-				capabilities:vec![],
+				capabilities: vec![],
 
-				dependencies:vec![],
+				dependencies: vec![],
 
-				description:"A peer test plugin".to_string(),
+				description: "A peer test plugin".to_string(),
 
-				id:id.to_string(),
+				id: id.to_string(),
 
-				name:format!("Plugin {}", id),
+				name: format!("Plugin {}", id),
 
-				version:"1.0.0".to_string(),
+				version: "1.0.0".to_string(),
 			},
 
 			permissions,
@@ -204,7 +201,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Running
 		);
 
@@ -212,7 +208,6 @@ mod Test {
 
 		assert_eq!(
 			manager.ListPlugins().await.unwrap()[0].state,
-
 			PluginState::Loaded
 		);
 	}
@@ -239,11 +234,8 @@ mod Test {
 		assert!(
 			PluginMessage::new(
 				"sender".to_string(),
-
 				"receiver".to_string(),
-
 				"action".to_string(),
-
 				serde_json::json!({}),
 			)
 			.validate()
@@ -254,20 +246,20 @@ mod Test {
 	/// Assertion: `APIVersion` 1.0.0 is compatible with 1.1.0 and not 2.0.0.
 	#[tokio::test]
 	async fn test_api_version_compatibility() {
-		let v1 = APIVersion { PreRelease:None, major:1, minor:0, patch:0 };
+		let v1 = APIVersion { PreRelease: None, major: 1, minor: 0, patch: 0 };
 
 		assert!(v1.IsCompatible(&APIVersion {
-			major:1,
-			minor:1,
-			patch:0,
-			PreRelease:None
+			major: 1,
+			minor: 1,
+			patch: 0,
+			PreRelease: None
 		}));
 
 		assert!(!v1.IsCompatible(&APIVersion {
-			major:2,
-			minor:0,
-			patch:0,
-			PreRelease:None
+			major: 2,
+			minor: 0,
+			patch: 0,
+			PreRelease: None
 		}));
 	}
 
@@ -322,11 +314,10 @@ mod Test {
 		manager
 			.register(peer(
 				"sender",
-
 				vec![PluginPermission::InterPlugin {
-					plugins:vec!["receiver".to_string()],
+					plugins: vec!["receiver".to_string()],
 
-					actions:vec!["ping".to_string()],
+					actions: vec!["ping".to_string()],
 				}],
 			))
 			.await
@@ -335,7 +326,6 @@ mod Test {
 		manager
 			.register(peer(
 				"stranger",
-
 				vec![PluginPermission::Custom("telemetry".to_string())],
 			))
 			.await
@@ -344,11 +334,10 @@ mod Test {
 		manager
 			.register(peer(
 				"wild",
-
 				vec![PluginPermission::InterPlugin {
-					plugins:vec!["*".to_string()],
+					plugins: vec!["*".to_string()],
 
-					actions:vec!["*".to_string()],
+					actions: vec!["*".to_string()],
 				}],
 			))
 			.await
@@ -360,11 +349,8 @@ mod Test {
 
 		let allowed = PluginMessage::new(
 			"sender".to_string(),
-
 			"receiver".to_string(),
-
 			"ping".to_string(),
-
 			serde_json::json!({"n":1}),
 		);
 
@@ -386,11 +372,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"sender".to_string(),
-
 					"receiver".to_string(),
-
 					"pong".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -401,11 +384,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"sender".to_string(),
-
 					"sender".to_string(),
-
 					"ping".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -416,11 +396,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"stranger".to_string(),
-
 					"receiver".to_string(),
-
 					"ping".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -431,11 +408,8 @@ mod Test {
 			manager
 				.SendMessage(PluginMessage::new(
 					"wild".to_string(),
-
 					"receiver".to_string(),
-
 					"anything".to_string(),
-
 					serde_json::json!({}),
 				))
 				.await
@@ -458,74 +432,64 @@ mod Test {
 
 		let invalid = vec![
 			PluginPermission::Filesystem {
-				read:false,
+				read: false,
 
-				write:false,
+				write: false,
 
-				paths:vec!["/tmp/work".to_string()],
+				paths: vec!["/tmp/work".to_string()],
 			},
-
 			PluginPermission::Filesystem {
-				read:true,
+				read: true,
 
-				write:false,
+				write: false,
 
-				paths:vec![],
+				paths: vec![],
 			},
-
 			PluginPermission::Filesystem {
-				read:true,
+				read: true,
 
-				write:false,
+				write: false,
 
-				paths:vec!["../escape".to_string()],
+				paths: vec!["../escape".to_string()],
 			},
-
 			PluginPermission::Network {
-				outbound:false,
+				outbound: false,
 
-				inbound:false,
+				inbound: false,
 
-				hosts:vec!["example.com".to_string()],
+				hosts: vec!["example.com".to_string()],
 			},
-
 			PluginPermission::Network {
-				outbound:true,
+				outbound: true,
 
-				inbound:false,
+				inbound: false,
 
-				hosts:vec![],
+				hosts: vec![],
 			},
-
 			PluginPermission::Network {
-				outbound:true,
+				outbound: true,
 
-				inbound:false,
+				inbound: false,
 
-				hosts:vec!["bad host".to_string()],
+				hosts: vec!["bad host".to_string()],
 			},
-
-			PluginPermission::System { cpu:false, memory:false },
-
+			PluginPermission::System { cpu: false, memory: false },
 			PluginPermission::InterPlugin {
-				plugins:vec![],
+				plugins: vec![],
 
-				actions:vec!["ping".to_string()],
+				actions: vec!["ping".to_string()],
 			},
-
 			PluginPermission::InterPlugin {
-				plugins:vec!["receiver".to_string()],
+				plugins: vec!["receiver".to_string()],
 
-				actions:vec![String::new()],
+				actions: vec![String::new()],
 			},
-
 			PluginPermission::Custom("   ".to_string()),
 		];
 
 		for bad in invalid {
 			assert!(
 				manager.register(peer("bad", vec![bad.clone()])).await.is_err(),
-
 				"expected {bad:?} to be refused"
 			);
 		}
@@ -536,32 +500,27 @@ mod Test {
 			manager
 				.register(peer(
 					"good",
-
 					vec![
 						PluginPermission::Filesystem {
-							read:true,
+							read: true,
 
-							write:false,
+							write: false,
 
-							paths:vec!["/tmp/work".to_string()],
+							paths: vec!["/tmp/work".to_string()],
 						},
-
 						PluginPermission::Network {
-							outbound:true,
+							outbound: true,
 
-							inbound:false,
+							inbound: false,
 
-							hosts:vec!["api.example.com".to_string()],
+							hosts: vec!["api.example.com".to_string()],
 						},
-
-						PluginPermission::System { cpu:true, memory:false },
-
+						PluginPermission::System { cpu: true, memory: false },
 						PluginPermission::InterPlugin {
-							plugins:vec!["receiver".to_string()],
+							plugins: vec!["receiver".to_string()],
 
-							actions:vec!["ping".to_string()],
+							actions: vec!["ping".to_string()],
 						},
-
 						PluginPermission::Custom("telemetry".to_string()),
 					]
 				))
@@ -583,52 +542,50 @@ mod Test {
 		let manager = PluginManager::new("1.0.0".to_string());
 
 		let invalid = PeerPlugin {
-			metadata:PluginMetadata {
-				MaxAirVersion:None,
+			metadata: PluginMetadata {
+				MaxAirVersion: None,
 
-				MinAirVersion:"0.0.1".to_string(),
+				MinAirVersion: "0.0.1".to_string(),
 
-				author:"Test".to_string(),
+				author: "Test".to_string(),
 
-				capabilities:vec![],
+				capabilities: vec![],
 
-				dependencies:vec![],
+				dependencies: vec![],
 
-				description:"Invalid permission fixture".to_string(),
+				description: "Invalid permission fixture".to_string(),
 
-				id:"invalid".to_string(),
+				id: "invalid".to_string(),
 
-				name:"Invalid".to_string(),
+				name: "Invalid".to_string(),
 
-				version:"1.0.0".to_string(),
+				version: "1.0.0".to_string(),
 			},
 
-			permissions:vec![PluginPermission::System {
-				cpu:false,
+			permissions: vec![PluginPermission::System {
+				cpu: false,
 
-				memory:false,
+				memory: false,
 			}],
 
-			sandbox:None,
+			sandbox: None,
 		};
 
 		assert!(matches!(
 			manager.ValidatePlugin(&invalid),
-
 			PluginValidationResult::Invalid(_)
 		));
 
 		assert!(matches!(
 			manager.ValidatePlugin(&PeerPlugin {
-				permissions:vec![PluginPermission::System {
-					cpu:true,
+				permissions: vec![PluginPermission::System {
+					cpu: true,
 
-					memory:false,
+					memory: false,
 				}],
 
 				..invalid
 			}),
-
 			PluginValidationResult::Valid
 		));
 	}
@@ -650,37 +607,30 @@ mod Test {
 		assert!(registry.IsSandboxed("ok").await);
 
 		let invalid = vec![
-			PluginSandboxConfig { MaxMemoryMb:Some(0), ..Default::default() },
-
+			PluginSandboxConfig { MaxMemoryMb: Some(0), ..Default::default() },
 			PluginSandboxConfig {
-				MaxCPUPercent:Some(0.0),
+				MaxCPUPercent: Some(0.0),
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
-				MaxCPUPercent:Some(100.1),
+				MaxCPUPercent: Some(100.1),
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
-				MaxCPUPercent:Some(f64::NAN),
+				MaxCPUPercent: Some(f64::NAN),
 				..Default::default()
 			},
-
-			PluginSandboxConfig { TimeoutSecs:Some(0), ..Default::default() },
-
+			PluginSandboxConfig { TimeoutSecs: Some(0), ..Default::default() },
 			PluginSandboxConfig {
-				AllowedPaths:vec![String::new()],
+				AllowedPaths: vec![String::new()],
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
-				AllowedPaths:vec!["/tmp/../etc".to_string()],
+				AllowedPaths: vec!["/tmp/../etc".to_string()],
 				..Default::default()
 			},
-
 			PluginSandboxConfig {
-				AllowedPaths:vec!["/tmp/work".to_string()],
+				AllowedPaths: vec!["/tmp/work".to_string()],
 				..Default::default()
 			},
 		];
@@ -688,7 +638,6 @@ mod Test {
 		for bad in invalid {
 			assert!(
 				registry.CreateSandbox("bad".to_string(), bad).await.is_err(),
-
 				"expected malformed sandbox config to be refused"
 			);
 		}
@@ -718,11 +667,9 @@ mod Test {
 			manager
 				.register(peer_with_sandbox(
 					"tiny",
-
 					vec![],
-
 					Some(PluginSandboxConfig {
-						MaxMemoryMb:Some(0),
+						MaxMemoryMb: Some(0),
 						..Default::default()
 					})
 				))
@@ -764,65 +711,65 @@ mod Test {
 	async fn test_optional_dependency_version_bounds_checked_when_present() {
 		let dependent = || {
 			PeerPlugin {
-				metadata:PluginMetadata {
-					MaxAirVersion:None,
+				metadata: PluginMetadata {
+					MaxAirVersion: None,
 
-					MinAirVersion:"0.0.1".to_string(),
+					MinAirVersion: "0.0.1".to_string(),
 
-					author:"Test".to_string(),
+					author: "Test".to_string(),
 
-					capabilities:vec![],
+					capabilities: vec![],
 
-					dependencies:vec![PluginDependency {
-						PluginID:"opt".to_string(),
+					dependencies: vec![PluginDependency {
+						PluginID: "opt".to_string(),
 
-						MinVersion:"1.0.0".to_string(),
+						MinVersion: "1.0.0".to_string(),
 
-						MaxVersion:Some("2.0.0".to_string()),
+						MaxVersion: Some("2.0.0".to_string()),
 
-						optional:true,
+						optional: true,
 					}],
 
-					description:"Optional dependency fixture".to_string(),
+					description: "Optional dependency fixture".to_string(),
 
-					id:"dependent".to_string(),
+					id: "dependent".to_string(),
 
-					name:"Dependent".to_string(),
+					name: "Dependent".to_string(),
 
-					version:"1.0.0".to_string(),
+					version: "1.0.0".to_string(),
 				},
 
-				permissions:vec![],
+				permissions: vec![],
 
-				sandbox:None,
+				sandbox: None,
 			}
 		};
 
-		let opt = |version:&str| -> Arc<Box<dyn Plugin>> {
+		let opt = |version: &str| -> Arc<Box<dyn Plugin>> {
 			Arc::new(Box::new(PeerPlugin {
-				metadata:PluginMetadata {
-					MaxAirVersion:None,
+				metadata: PluginMetadata {
+					MaxAirVersion: None,
 
-					MinAirVersion:"0.0.1".to_string(),
+					MinAirVersion: "0.0.1".to_string(),
 
-					author:"Test".to_string(),
+					author: "Test".to_string(),
 
-					capabilities:vec![],
+					capabilities: vec![],
 
-					dependencies:vec![],
+					dependencies: vec![],
 
-					description:"Optional dependency".to_string(),
+					description: "Optional dependency".to_string(),
 
-					id:"opt".to_string(),
+					id: "opt".to_string(),
 
-					name:"Opt".to_string(),
+					name: "Opt".to_string(),
 
-					version:version.to_string(),
+					version: version.to_string(),
 				},
 
-				permissions:vec![],
+				permissions: vec![],
 
-				sandbox:None,
+				sandbox: None,
 			}) as Box<dyn Plugin>)
 		};
 
@@ -904,7 +851,6 @@ mod Test {
 
 		assert_eq!(
 			Policy::Timeout::Fn(Some(30)),
-
 			Some(std::time::Duration::from_secs(30))
 		);
 
@@ -927,7 +873,6 @@ mod Test {
 
 		assert_eq!(
 			limits.LimitFlags,
-
 			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
 				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
 				| WindowsLimits::JOB_OBJECT_LIMIT_PROCESS_MEMORY
@@ -938,7 +883,6 @@ mod Test {
 			limits.LimitFlags
 				& (WindowsLimits::JOB_OBJECT_LIMIT_BREAKAWAY_OK
 					| WindowsLimits::JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK),
-
 			0
 		);
 
@@ -951,11 +895,11 @@ mod Test {
 		assert_eq!(limits.Timeout, Some(std::time::Duration::from_secs(30)));
 
 		let uncapped = PluginSandboxConfig {
-			MaxMemoryMb:None,
+			MaxMemoryMb: None,
 
-			MaxCPUPercent:None,
+			MaxCPUPercent: None,
 
-			TimeoutSecs:None,
+			TimeoutSecs: None,
 
 			..Default::default()
 		};
@@ -964,7 +908,6 @@ mod Test {
 
 		assert_eq!(
 			limits.LimitFlags,
-
 			WindowsLimits::JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
 				| WindowsLimits::JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
 		);
@@ -979,10 +922,9 @@ mod Test {
 
 		assert_eq!(
 			WindowsLimits::Fn(&PluginSandboxConfig {
-				enabled:false,
+				enabled: false,
 				..Default::default()
 			}),
-
 			None
 		);
 	}
@@ -1023,9 +965,8 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
-					NetworkAllowed:true,
+					NetworkAllowed: true,
 					..Default::default()
 				}
 			)
@@ -1035,9 +976,9 @@ mod Test {
 		);
 
 		let scoped = PluginSandboxConfig {
-			FilesystemAllowed:true,
+			FilesystemAllowed: true,
 
-			AllowedPaths:vec!["/tmp/work".to_string()],
+			AllowedPaths: vec!["/tmp/work".to_string()],
 
 			..Default::default()
 		};
@@ -1057,7 +998,7 @@ mod Test {
 		assert!(!profile.contains("(allow file-write*)"));
 
 		let unrestricted = PluginSandboxConfig {
-			FilesystemAllowed:true,
+			FilesystemAllowed: true,
 			..Default::default()
 		};
 
@@ -1072,11 +1013,10 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
-					FilesystemAllowed:true,
+					FilesystemAllowed: true,
 
-					AllowedPaths:vec!["/tmp/a\"b\\c".to_string()],
+					AllowedPaths: vec!["/tmp/a\"b\\c".to_string()],
 
 					..Default::default()
 				}
@@ -1089,11 +1029,10 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
 				&PluginSandboxConfig {
-					FilesystemAllowed:true,
+					FilesystemAllowed: true,
 
-					AllowedPaths:vec!["/tmp/a\nb".to_string()],
+					AllowedPaths: vec!["/tmp/a\nb".to_string()],
 
 					..Default::default()
 				}
@@ -1104,8 +1043,7 @@ mod Test {
 		assert!(
 			MacosProfile::Fn(
 				"/opt/plugins/demo/main",
-
-				&PluginSandboxConfig { enabled:false, ..Default::default() }
+				&PluginSandboxConfig { enabled: false, ..Default::default() }
 			)
 			.unwrap()
 			.is_none()

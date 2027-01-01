@@ -1,9 +1,6 @@
 /// Map each lowercased symbol name to the indices of symbols carrying it,
 /// in input order.
-pub fn Fn(
-	symbols:&[SymbolInfo],
-) -> BBTreeMap<String, Vec<usize>> {
-
+pub fn Fn(symbols: &[SymbolInfo]) -> BBTreeMap<String, Vec<usize>> {
 	let mut index = BBTreeMap::new();
 
 	for (idx, symbol) in symbols.iter().enumerate() {
@@ -18,6 +15,8 @@ pub fn Fn(
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::{
 	Indexing::{
 		Language::{
@@ -25,11 +24,12 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},
 	Result,
 };
-
-use bbtree::unsync::BBTreeMap;

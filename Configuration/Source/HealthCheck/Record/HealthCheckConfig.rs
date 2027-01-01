@@ -18,24 +18,23 @@ pub mod ImplDefault;
 /// Health check configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthCheckConfiguration {
-
 	/// Default check interval in seconds.
-	pub DefaultCheckInterval:u64,
+	pub DefaultCheckInterval: u64,
 
 	/// Health history retention, in number of records.
-	pub HistoryRetention:usize,
+	pub HistoryRetention: usize,
 
 	/// Consecutive failures that trigger recovery.
-	pub ConsecutiveFailuresThreshold:u32,
+	pub ConsecutiveFailuresThreshold: u32,
 
 	/// Response time threshold in milliseconds.
-	pub ResponseTimeThresholdMs:u64,
+	pub ResponseTimeThresholdMs: u64,
 
 	/// Whether automatic recovery is enabled.
-	pub EnableAutoRecovery:bool,
+	pub EnableAutoRecovery: bool,
 
 	/// Recovery timeout in seconds.
-	pub RecoveryTimeoutSec:u64,
+	pub RecoveryTimeoutSec: u64,
 }
 
 use serde::{Deserialize, Serialize};

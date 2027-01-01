@@ -1,7 +1,6 @@
 /// Read the running flag, pending debounced change count and corruption
 /// flag.
-pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
-
+pub async fn Fn(context: &BackgroundIndexerContext) -> WatcherStatus {
 	// With the opt-in owner (feature `ReactorIndexing`), report the owner's
 	// published snapshot instead of the legacy watcher slot and debounce map.
 	#[cfg(feature = "ReactorIndexing")]
@@ -10,11 +9,11 @@ pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
 			let Snapshot = Handle.Snapshot();
 
 			return WatcherStatusBody {
-				is_running:Snapshot.Watcher_Running,
+				is_running: Snapshot.Watcher_Running,
 
-				pending_count:Snapshot.Pending_Changes,
+				pending_count: Snapshot.Pending_Changes,
 
-				is_corrupted:Snapshot.Is_Corrupted,
+				is_corrupted: Snapshot.Is_Corrupted,
 			}
 			.Into_Row();
 		}
@@ -25,7 +24,7 @@ pub async fn Fn(context:&BackgroundIndexerContext) -> WatcherStatus {
 	let pending_count = context.debounced_handler.PendingCount().await;
 
 	WatcherStatusBody {
-		is_corrupted:context.corruption_detected.load(Ordering::Acquire),
+		is_corrupted: context.corruption_detected.load(Ordering::Acquire),
 
 		is_running,
 
@@ -53,10 +52,16 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::{
-			Background::WatcherStatus::{BackgroundWatcherStatus as WatcherStatusBody, WatcherStatusRow as WatcherStatus},
+			Background::WatcherStatus::{
+				BackgroundWatcherStatus as WatcherStatusBody,
+				WatcherStatusRow as WatcherStatus,
+			},
 			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 		},
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch,
 	},
 	Result,

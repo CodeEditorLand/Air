@@ -1,5 +1,4 @@
 impl ResilienceBulkheadExecutor {
-
 	/// Run `f` under the bulkhead's queue, permit and timeout rules.
 	///
 	/// # Errors
@@ -7,7 +6,7 @@ impl ResilienceBulkheadExecutor {
 	/// Returns `Err` when `timeout_secs` is zero, the queue is full, the permit
 	/// wait times out, the future times out, the semaphore fails, or `f`
 	/// returns `Err`.
-	pub async fn Execute<F, R>(&self, f:F) -> Result<R, String>
+	pub async fn Execute<F, R>(&self, f: F) -> Result<R, String>
 	where
 		F: std::future::Future<Output = Result<R, String>>, {
 		async {
@@ -26,9 +25,7 @@ impl ResilienceBulkheadExecutor {
 
 				dev_log!(
 					"resilience",
-
 					"warn: [Bulkhead] Queue full for {}, rejecting request",
-
 					self.name
 				);
 
@@ -41,7 +38,6 @@ impl ResilienceBulkheadExecutor {
 			// Acquire permit with timeout; hold it until execution finishes
 			let _Permit = match tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
-
 				self.semaphore.acquire(),
 			)
 			.await
@@ -66,9 +62,7 @@ impl ResilienceBulkheadExecutor {
 
 					dev_log!(
 						"resilience",
-
 						"warn: [Bulkhead] Timeout waiting for permit for {}",
-
 						self.name
 					);
 
@@ -86,12 +80,11 @@ impl ResilienceBulkheadExecutor {
 			// mutability issues)
 			let execution_result = tokio::time::timeout(
 				Duration::from_secs(self.config.timeout_secs),
-
 				f,
 			)
 			.await;
 
-			let execution_result:Result<R, String> = match execution_result {
+			let execution_result: Result<R, String> = match execution_result {
 				Ok(Ok(value)) => Ok(value),
 
 				Ok(Err(e)) => Err(e),

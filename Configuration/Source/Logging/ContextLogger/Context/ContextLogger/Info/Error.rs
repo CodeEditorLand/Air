@@ -1,8 +1,7 @@
 impl ContextContextLogger {
-
 	/// Filter the message and log it through `dev_log!` with an `error: `
 	/// prefix and the current context fields when set.
-	pub fn Error(&self, message:impl Into<String>) {
+	pub fn Error(&self, message: impl Into<String>) {
 		self.Log(message, "error: ");
 	}
 }
@@ -19,7 +18,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

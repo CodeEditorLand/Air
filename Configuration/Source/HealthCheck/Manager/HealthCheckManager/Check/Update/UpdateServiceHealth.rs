@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Write `status`, the check time and `ResponseTime` into the service
 	/// entry. `Healthy` resets `FailureCount` and `ErrorMessage` and stamps
 	/// `LastSuccess`; `Degraded` and `Unhealthy` increment `FailureCount` and
@@ -11,13 +10,13 @@ impl ManagerHealthCheckManager {
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn UpdateServiceHealth(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 
-		status:HealthStatus,
+		status: HealthStatus,
 
-		ErrorMessage:&Option<String>,
+		ErrorMessage: &Option<String>,
 
-		ResponseTime:u64,
+		ResponseTime: u64,
 	) -> Result<()> {
 		if self
 			.ServiceHealth
@@ -55,24 +54,18 @@ impl ManagerHealthCheckManager {
 				ServiceHealth.Measure = Measure;
 			})
 			.is_none()
-
 		{
 			return Err(AirError::Internal(format!(
 				"Service not registered: {}",
-
 				ServiceName
 			)));
 		}
 
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Updated health for {}: {:?} ({}ms)",
-
 			ServiceName,
-
 			status,
-
 			ResponseTime
 		);
 

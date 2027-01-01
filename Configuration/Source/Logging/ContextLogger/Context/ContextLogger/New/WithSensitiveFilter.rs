@@ -1,5 +1,4 @@
 impl ContextContextLogger {
-
 	/// Replace the sensitive-data filter with one built from `Config`.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl ContextContextLogger {
 	pub fn WithSensitiveFilter(
 		mut self,
 
-		Config:SensitiveDataConfig,
+		Config: SensitiveDataConfig,
 	) -> Result<Self> {
 		self.sensitive_filter = Arc::new(SensitiveDataFilter::new(Config)?);
 
@@ -28,7 +27,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

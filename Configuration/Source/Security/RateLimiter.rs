@@ -38,7 +38,6 @@ pub mod PruneStale;
 
 use std::{sync::Arc, time::Duration};
 
-
 use crate::{
 	Result,
 	Security::{

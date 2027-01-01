@@ -1,13 +1,11 @@
 impl LogContextLogContext {
-
 	/// Insert one metadata entry, replacing an existing key.
-	pub fn WithMetadata(mut self, Key:String, Value:String) -> Self {
+	pub fn WithMetadata(mut self, Key: String, Value: String) -> Self {
 		self.Metadata.insert(Key, Value);
 
 		self
 	}
 }
-
 
 use serde::{Deserialize, Serialize};
 

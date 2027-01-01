@@ -1,20 +1,19 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (AppImage)
 	#[cfg(all(target_os = "linux", feature = "appimage"))]
-	pub(crate) async fn ApplyLinuxAppImageUpdate(&self, file_path:&Path) -> Result<()> {
+	pub(crate) async fn ApplyLinuxAppImageUpdate(
+		&self,
+		file_path: &Path,
+	) -> Result<()> {
 		dev_log!(
 			"update",
-
 			"[UpdateManager] Installing Linux AppImage update: {:?}",
-
 			file_path
 		);
 
 		if !file_path.is_file() {
 			dev_log!(
 				"update",
-
 				"warn: [UpdateManager] AppImage update package is missing: \
 				 {:?}",
 				file_path
@@ -22,7 +21,6 @@
 
 			return Err(AirError::FileSystem(format!(
 				"AppImage update package not found: {:?}",
-
 				file_path
 			)));
 		}
@@ -33,7 +31,6 @@
 			None => {
 				dev_log!(
 					"update",
-
 					"error: [UpdateManager] LAND_APPIMAGE_PATH is not set; \
 					 cannot replace the running AppImage, package remains \
 					 staged at {:?}",
@@ -50,23 +47,19 @@
 
 		match std::fs::set_permissions(
 			file_path,
-
 			std::fs::Permissions::from_mode(0o755),
 		) {
 			Err(Error) => {
 				dev_log!(
 					"update",
-
 					"error: [UpdateManager] cannot make {:?} executable ({}); \
 					 manual installation required",
 					file_path,
-
 					Error
 				);
 
 				return Err(AirError::Internal(format!(
 					"cannot make {:?} executable: {}",
-
 					file_path, Error
 				)));
 			},
@@ -80,9 +73,7 @@
 			Ok(()) => {
 				dev_log!(
 					"update",
-
 					"[UpdateManager] AppImage replaced at {:?}",
-
 					Current
 				);
 
@@ -92,19 +83,15 @@
 			Err(Error) => {
 				dev_log!(
 					"update",
-
 					"error: [UpdateManager] cannot replace {:?} with {:?} \
 					 ({}); manual installation required",
 					Current,
-
 					file_path,
-
 					Error
 				);
 
 				Err(AirError::Internal(format!(
 					"cannot replace {:?} with {:?}: {}",
-
 					Current, file_path, Error
 				)))
 			},
@@ -119,12 +106,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

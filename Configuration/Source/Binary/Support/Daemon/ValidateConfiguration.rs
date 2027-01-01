@@ -10,11 +10,10 @@
 /// Returns a message naming the effective address when it cannot be parsed
 /// or resolved.
 pub(crate) fn Fn(
-	config:&ConfigurationAirConfiguration,
+	config: &ConfigurationAirConfiguration,
 
-	bind_override:Option<&str>,
+	bind_override: Option<&str>,
 ) -> std::result::Result<(), String> {
-
 	let BindAddress = match bind_override {
 		Some(Address) => Address.trim(),
 
@@ -31,22 +30,15 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Config] Configuration passed basic validation; gRPC bind address \
 		 {} resolves to {}",
 		BindAddress,
-
 		Resolved
 	);
 
 	Ok(())
 }
 
-use LibraryAir::dev_log;
-
-use LibraryAir::{
-	Configuration::ConfigurationAirConfiguration,
-	*,
-};
+use LibraryAir::{Configuration::ConfigurationAirConfiguration, dev_log, *};
 
 use crate::Support::Address::ResolveBindAddress::Fn as ResolveBindAddress;

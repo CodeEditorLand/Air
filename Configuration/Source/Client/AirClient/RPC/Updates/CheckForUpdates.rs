@@ -15,7 +15,6 @@
 //!   verbatim.
 
 impl AirClient {
-
 	/// Checks for available updates.
 	///
 	/// # Arguments
@@ -31,17 +30,15 @@ impl AirClient {
 	pub async fn CheckForUpdates(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		current_version:String,
+		current_version: String,
 
-		channel:String,
+		channel: String,
 	) -> Result<UpdateInfo::DTOUpdateInfo, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Checking for updates for version '{}'",
-
 			current_version
 		);
 
@@ -64,32 +61,27 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Update check completed. Update available: {}",
-
 					Response.update_available
 				);
 
 				Ok(UpdateInfo::DTOUpdateInfo {
-					download_url:Response.download_url,
-					release_notes:Response.release_notes,
-					update_available:Response.update_available,
-					version:Response.version,
+					download_url: Response.download_url,
+					release_notes: Response.release_notes,
+					update_available: Response.update_available,
+					version: Response.version,
 				})
 			},
 
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Check for updates RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Check for updates RPC error: {}",
-
 					Status
 				)))
 			},
@@ -101,7 +93,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::UpdateInfo, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::UpdateInfo},
 	Vine::Generated::air::UpdateCheckRequest,
 	dev_log,
 };

@@ -1,5 +1,4 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Return all stored credential keys without decrypting them.
 	pub async fn ListCredentials(&self) -> Vec<String> {
 		self.credentials
@@ -10,17 +9,14 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

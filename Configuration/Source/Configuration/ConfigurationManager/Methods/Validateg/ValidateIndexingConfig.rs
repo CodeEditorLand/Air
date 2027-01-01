@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the indexing section: when enabled, a non-empty index directory
 	/// that passes `ValidatePath`, and a non-empty `FileTypes` list with no
 	/// empty pattern; `MaxFileSizeMb` in `[1, 1024]` and
@@ -13,7 +12,7 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ValidateIndexingConfig(
 		&self,
 
-		indexing:&IndexingConfig,
+		indexing: &IndexingConfig,
 	) -> Result<()> {
 		if indexing.Enabled {
 			if indexing.IndexDirectory.is_empty() {
@@ -46,7 +45,6 @@ impl ConfigurationConfigurationManager {
 				if !FileType.contains('*') {
 					dev_log!(
 						"config",
-
 						"warn: File type pattern '{}' does not contain \
 						 wildcards, may not match as expected",
 						FileType
@@ -59,7 +57,6 @@ impl ConfigurationConfigurationManager {
 		if indexing.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB is below minimum (1 MB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -67,7 +64,6 @@ impl ConfigurationConfigurationManager {
 		if indexing.MaxFileSizeMb > 1024 {
 			return Err(AirError::Configuration(format!(
 				"Max file size {} MB exceeds maximum (1024 MB = 1 GB)",
-
 				indexing.MaxFileSizeMb
 			)));
 		}
@@ -76,7 +72,6 @@ impl ConfigurationConfigurationManager {
 		if indexing.UpdateIntervalMinutes < 1 {
 			return Err(AirError::Configuration(format!(
 				"Index update interval {} minutes is below minimum (1 minute)",
-
 				indexing.UpdateIntervalMinutes
 			)));
 		}
@@ -93,7 +88,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -101,6 +99,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -110,7 +109,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -122,4 +120,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

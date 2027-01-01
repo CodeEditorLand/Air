@@ -1,6 +1,5 @@
 #[async_trait]
 impl PluginHooks for PluginLoaderLoadedPlugin {
-
 	async fn OnLoad(&self) -> Result<()> {
 		// Loading a native-executable plugin starts it; a manifest-only plugin
 		// refuses here instead of pretending it loaded.
@@ -14,7 +13,12 @@ impl PluginHooks for PluginLoaderLoadedPlugin {
 	async fn OnUnload(&self) -> Result<()> { self.Stop().await }
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 
@@ -29,7 +33,10 @@ use crate::{
 		},
 		Model::PluginDiscoveryResult::ModelPluginDiscoveryResult as PluginDiscoveryResult,
 		Runtime::{
-			PluginLoader::LoadedPlugin::{PluginLoaderLoadedPlugin as LoadedPlugin, PluginLoaderLoadedPlugin},
+			PluginLoader::LoadedPlugin::{
+				PluginLoaderLoadedPlugin as LoadedPlugin,
+				PluginLoaderLoadedPlugin,
+			},
 			PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,
 		},
 	},

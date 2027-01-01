@@ -1,14 +1,13 @@
 impl APIVersionAPIVersionManager {
-
 	/// Create a manager at `APIVersion::current()` with that version recorded
 	/// as compatible.
 	pub fn new() -> Self {
 		let current = APIVersion::current();
 
 		Self {
-			CompatibleVersions:vec![current.clone()],
+			CompatibleVersions: vec![current.clone()],
 
-			CurrentVersion:current,
+			CurrentVersion: current,
 		}
 	}
 }

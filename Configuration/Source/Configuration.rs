@@ -31,9 +31,7 @@ pub mod HotReload;
 
 pub mod Schema;
 
-pub use Schema::GenerateSchema;
-
-pub use Schema::Validate;
+pub use Schema::{GenerateSchema, Validate};
 
 #[cfg(test)]
 mod Test;

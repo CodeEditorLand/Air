@@ -1,8 +1,7 @@
 impl ResilienceResilienceOrchestrator {
-
 	/// Return statistics for every registered bulkhead.
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {
-		let Bulkheads:Vec<Arc<BulkheadExecutor>> = self
+		let Bulkheads: Vec<Arc<BulkheadExecutor>> = self
 			.bulkheads
 			.range_cloned::<String, _>(..)
 			.map(|(_, Bulkhead)| Bulkhead)
@@ -19,7 +18,6 @@ impl ResilienceResilienceOrchestrator {
 }
 
 use std::{sync::Arc, time::Duration};
-
 
 use crate::{
 	Resilience::{

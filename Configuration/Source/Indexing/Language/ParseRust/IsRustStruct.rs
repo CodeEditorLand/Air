@@ -1,7 +1,6 @@
 /// Return whether the line, after stripping one `pub `, `unsafe ` or
 /// `pub(crate) ` prefix, begins with `struct `.
-pub fn Fn(line:&str) -> bool {
-
+pub fn Fn(line: &str) -> bool {
 	let trimmed = line.trim();
 
 	let after_keywords = trimmed
@@ -16,6 +15,9 @@ pub fn Fn(line:&str) -> bool {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

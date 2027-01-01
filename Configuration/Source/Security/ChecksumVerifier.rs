@@ -20,9 +20,8 @@
 //!   lengths differ, so length is not hidden.
 //! - This security owner exposes no MD5 digest. MD5 was retired here and
 //!   survives only as an optional `md5` entry in an upstream update feed's
-//!   additional `UpdateInfo.checksums` map
-//!   (`Updates::Manager::UpdateManager`), never as a primary or sole
-//!   integrity gate.
+//!   additional `UpdateInfo.checksums` map (`Updates::Manager::UpdateManager`),
+//!   never as a primary or sole integrity gate.
 //! - The verifier does not stream files; each call reads the whole file into
 //!   memory.
 

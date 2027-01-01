@@ -1,17 +1,15 @@
 impl RecordHealthCheckResponseRow {
-
 	/// Replace `ResourceWarnings` and return the response.
 	pub fn WithResourceWarnings(
 		mut self,
 
-		warnings:Vec<ResourceWarning>,
+		warnings: Vec<ResourceWarning>,
 	) -> Self {
 		self.ResourceWarnings = warnings;
 
 		self
 	}
 }
-
 
 use serde::{Deserialize, Serialize};
 

@@ -14,15 +14,14 @@
 /// Platform-specific daemon information.
 #[derive(Debug)]
 pub struct DaemonPlatformInfo {
-
 	/// Platform the daemon runs on.
-	pub Platform:Platform,
+	pub Platform: Platform,
 
 	/// Service name used for system integration.
-	pub ServiceName:String,
+	pub ServiceName: String,
 
 	/// User the daemon runs as, when `USER` or `USERNAME` is set.
-	pub RunAsUser:Option<String>,
+	pub RunAsUser: Option<String>,
 }
 
 use crate::Daemon::Platform::DaemonPlatformEnum as Platform;

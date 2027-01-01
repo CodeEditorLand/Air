@@ -1,5 +1,4 @@
 impl ManagerHealthCheckManager {
-
 	/// Run the hard-coded recovery function for `ServiceName` under
 	/// `RecoveryTimeoutSec`, logging success, failure or timeout.
 	///
@@ -7,13 +6,11 @@ impl ManagerHealthCheckManager {
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn PerformRecoveryAction(
 		&self,
 
-		ServiceName:&str,
+		ServiceName: &str,
 	) {
 		dev_log!(
 			"lifecycle",
-
 			"[HealthCheck] Performing recovery action for {}",
-
 			ServiceName
 		);
 
@@ -31,7 +28,6 @@ impl ManagerHealthCheckManager {
 				_ => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [HealthCheck] No specific recovery action for \
 						 {}",
 						ServiceName
@@ -46,7 +42,6 @@ impl ManagerHealthCheckManager {
 			Ok(Ok(())) => {
 				dev_log!(
 					"lifecycle",
-
 					"[HealthCheck] Recovery action completed successfully for \
 					 {}",
 					ServiceName
@@ -56,11 +51,8 @@ impl ManagerHealthCheckManager {
 			Ok(Err(e)) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Recovery action failed for {}: {:?}",
-
 					ServiceName,
-
 					e
 				);
 			},
@@ -68,9 +60,7 @@ impl ManagerHealthCheckManager {
 			Err(_) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [HealthCheck] Recovery action timed out for {}",
-
 					ServiceName
 				);
 			},

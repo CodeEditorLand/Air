@@ -16,37 +16,34 @@
 /// Security event audit log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecuritySecurityEvent {
-
 	/// Event timestamp.
-	pub Timestamp:u64,
+	pub Timestamp: u64,
 
 	/// Event type.
-	pub EventType:SecurityEventType,
+	pub EventType: SecurityEventType,
 
 	/// Event severity.
-	pub Severity:SecuritySeverity,
+	pub Severity: SecuritySeverity,
 
 	/// Source IP address (if applicable).
 	#[serde(rename = "SourceIP")]
-	pub SourceIP:Option<String>,
+	pub SourceIP: Option<String>,
 
 	/// Client ID (if applicable); serde key `ClientID`.
 	#[serde(rename = "ClientID")]
-	pub ClientID:Option<String>,
+	pub ClientID: Option<String>,
 
 	/// Event details.
-	pub Details:String,
+	pub Details: String,
 
 	/// Additional metadata.
-	pub Metadata:BBTreeMap<String, String>,
+	pub Metadata: BBTreeMap<String, String>,
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::Security::{
 	SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 	SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 };
-
-use bbtree::unsync::BBTreeMap;

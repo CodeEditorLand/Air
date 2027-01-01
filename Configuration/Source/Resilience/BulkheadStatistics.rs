@@ -17,30 +17,29 @@
 /// Bulkhead statistics for metrics export.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResilienceBulkheadStatistics {
-
 	/// Bulkhead name.
-	pub name:String,
+	pub name: String,
 
 	/// Requests currently executing.
-	pub current_concurrent:u32,
+	pub current_concurrent: u32,
 
 	/// Requests waiting for a permit.
-	pub current_queue:u32,
+	pub current_queue: u32,
 
 	/// Configured concurrent limit.
-	pub max_concurrent:usize,
+	pub max_concurrent: usize,
 
 	/// Configured queue limit.
-	pub max_queue:usize,
+	pub max_queue: usize,
 
 	/// Requests rejected because the queue was full.
-	pub total_rejected:u64,
+	pub total_rejected: u64,
 
 	/// Requests that finished with `Ok`.
-	pub total_completed:u64,
+	pub total_completed: u64,
 
 	/// Requests that timed out waiting for a permit or during execution.
-	pub total_timed_out:u64,
+	pub total_timed_out: u64,
 }
 
 use serde::{Deserialize, Serialize};

@@ -53,7 +53,6 @@ mod Test {
 
 		assert_eq!(
 			checksum,
-
 			"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 		);
 
@@ -70,7 +69,6 @@ mod Test {
 
 		assert_eq!(
 			storage.Retrieve("test_key").await.unwrap(),
-
 			Some("secret_value".to_string())
 		);
 	}
@@ -99,19 +97,19 @@ mod Test {
 
 		auditor
 			.LogEvent(SecurityEvent {
-				ClientID:Some("test_client".to_string()),
+				ClientID: Some("test_client".to_string()),
 
-				Details:"Test event".to_string(),
+				Details: "Test event".to_string(),
 
-				EventType:SecurityEventType::AuthSuccess,
+				EventType: SecurityEventType::AuthSuccess,
 
-				Metadata:BBTreeMap::new(),
+				Metadata: BBTreeMap::new(),
 
-				Severity:SecuritySeverity::Informational,
+				Severity: SecuritySeverity::Informational,
 
-				SourceIP:Some("127.0.0.1".to_string()),
+				SourceIP: Some("127.0.0.1".to_string()),
 
-				Timestamp:crate::Utility::CurrentTimestamp(),
+				Timestamp: crate::Utility::CurrentTimestamp(),
 			})
 			.await;
 
@@ -164,13 +162,13 @@ mod Test {
 	#[tokio::test]
 	async fn test_rate_limit_consumes_client_when_ip_denied() {
 		let limiter = RateLimiter::New(RateLimitConfig {
-			burst_capacity:3,
+			burst_capacity: 3,
 
-			refill_interval_ms:100,
+			refill_interval_ms: 100,
 
-			requests_per_second_client:0,
+			requests_per_second_client: 0,
 
-			requests_per_second_ip:0,
+			requests_per_second_ip: 0,
 		});
 
 		for _ in 0..3 {
@@ -185,7 +183,6 @@ mod Test {
 		// the IP check denied.
 		assert_eq!(
 			limiter.GetClientStatus("client_1").await.remaining_tokens,
-
 			2
 		);
 	}
@@ -225,7 +222,6 @@ mod Test {
 
 		assert_eq!(
 			limiter.GetIPStatus("127.0.0.1").await.remaining_tokens,
-
 			Config.burst_capacity - 1
 		);
 
@@ -235,9 +231,7 @@ mod Test {
 
 		assert_eq!(
 			limiter.GetIPStatus("127.0.0.1").await.remaining_tokens,
-
 			Config.burst_capacity,
-
 			"the idle bucket was pruned and reports config defaults again"
 		);
 	}
@@ -252,7 +246,6 @@ mod Test {
 		SecurityEventType::SecuritySecurityEventType as SecurityEventType,
 		SecuritySeverity::SecuritySecuritySeverity as SecuritySeverity,
 	};
-
 	use super::super::super::{
 		ChecksumVerifier::SecurityChecksumVerifier as ChecksumVerifier,
 		RateLimitConfig::RateLimitConfiguration as RateLimitConfig,

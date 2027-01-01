@@ -16,12 +16,11 @@
 /// Cryptographic keys used by the authentication service.
 #[derive(Debug)]
 pub struct AuthenticationCryptoKeys {
-
 	/// Ed25519 key pair used to sign session tokens.
-	pub SigningKey:ring::signature::Ed25519KeyPair,
+	pub SigningKey: ring::signature::Ed25519KeyPair,
 
 	/// 32-byte AES-256-GCM key used to encrypt and decrypt passwords.
-	pub EncryptionKey:[u8; 32],
+	pub EncryptionKey: [u8; 32],
 }
 
 use ring::signature;

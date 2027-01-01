@@ -1,11 +1,10 @@
 impl ConfigurationHotReload {
-
 	/// Return the change history, newest first, limited to `limit` entries
 	/// when given.
 	pub async fn GetChangeHistory(
 		&self,
 
-		limit:Option<usize>,
+		limit: Option<usize>,
 	) -> Vec<ConfigChangeRecord> {
 		let history = self.change_history.read().await;
 
@@ -27,13 +26,11 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	fs,
 	sync::{RwLock, broadcast, mpsc},
 	time::sleep,
 };
-
 use notify::{
 	Event,
 	EventKind,
@@ -42,7 +39,6 @@ use notify::{
 	Result as NotifyResult,
 	Watcher,
 };
-
 use chrono::{DateTime, Utc};
 
 use crate::{

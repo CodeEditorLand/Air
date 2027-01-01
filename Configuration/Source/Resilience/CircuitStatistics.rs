@@ -23,25 +23,24 @@ pub mod ImplDeserialize;
 /// Circuit breaker statistics for metrics export.
 #[derive(Debug, Clone, Serialize)]
 pub struct ResilienceCircuitStatistics {
-
 	/// Circuit breaker name.
-	pub Name:String,
+	pub Name: String,
 
 	/// Current circuit state.
-	pub State:CircuitState,
+	pub State: CircuitState,
 
 	/// Failure count.
-	pub Failures:u32,
+	pub Failures: u32,
 
 	/// Success count.
-	pub Successes:u32,
+	pub Successes: u32,
 
 	/// Number of state transitions.
-	pub StateTransitions:u32,
+	pub StateTransitions: u32,
 
 	/// Monotonic uptime of the last failure; skipped during serialization.
 	#[serde(skip_serializing)]
-	pub LastFailureTime:Option<Duration>,
+	pub LastFailureTime: Option<Duration>,
 }
 
 use std::time::Duration;

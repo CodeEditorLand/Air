@@ -16,15 +16,14 @@
 /// Plugin capability and permission descriptor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractPluginCapability {
-
 	/// Capability name.
-	pub name:String,
+	pub name: String,
 
 	/// Human-readable capability description.
-	pub description:String,
+	pub description: String,
 
 	/// Permission names required by the capability.
-	pub RequiredPermissions:Vec<String>,
+	pub RequiredPermissions: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

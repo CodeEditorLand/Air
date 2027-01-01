@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Clean up stale connections and return how many were removed.
 	///
 	/// Removes connections whose last heartbeat is older than
@@ -7,7 +6,7 @@ impl ApplicationStateApplicationState {
 	pub async fn CleanupStaleConnections(
 		&self,
 
-		TimeoutSeconds:u64,
+		TimeoutSeconds: u64,
 	) -> Result<usize> {
 		let CurrentTime = Utility::CurrentTimestamp();
 
@@ -15,23 +14,19 @@ impl ApplicationStateApplicationState {
 
 		let mut RemovedCount = 0;
 
-		let mut RemovedByType:BBTreeMap<String, usize> = BBTreeMap::new();
+		let mut RemovedByType: BBTreeMap<String, usize> = BBTreeMap::new();
 
-		let mut Stale:Vec<String> = Vec::new();
+		let mut Stale: Vec<String> = Vec::new();
 
 		let _ = self.Connection.scan::<String, ()>(.., |ID, Connection| {
 			if CurrentTime - Connection.LastHeartbeat > TimeoutMs {
 				dev_log!(
 					"lifecycle",
-
 					"warn: Removing stale connection: {} - {} ({:?}) - idle: \
 					 {}ms",
 					ID,
-
 					Connection.ClientID,
-
 					Connection.ConnectionType,
-
 					CurrentTime - Connection.LastHeartbeat
 				);
 
@@ -54,20 +49,15 @@ impl ApplicationStateApplicationState {
 		if RemovedCount > 0 {
 			dev_log!(
 				"lifecycle",
-
 				"Cleaned up {} stale connections",
-
 				RemovedCount
 			);
 
 			for (ConnType, Count) in RemovedByType {
 				dev_log!(
 					"lifecycle",
-
 					"  - {} connections: {}",
-
 					ConnType,
-
 					Count
 				);
 			}
@@ -80,9 +70,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

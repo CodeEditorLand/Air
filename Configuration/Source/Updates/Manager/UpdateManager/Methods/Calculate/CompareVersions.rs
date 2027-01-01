@@ -1,11 +1,10 @@
-﻿impl ManagerUpdateManager {
-
+impl ManagerUpdateManager {
 	/// Compare two semantic version strings; returns `-1`, `0` or `1`.
-	pub fn CompareVersions(v1:&str, v2:&str) -> i32 {
-		let v1_parts:Vec<u32> =
+	pub fn CompareVersions(v1: &str, v2: &str) -> i32 {
+		let v1_parts: Vec<u32> =
 			v1.split('.').filter_map(|s| s.parse().ok()).collect();
 
-		let v2_parts:Vec<u32> =
+		let v2_parts: Vec<u32> =
 			v2.split('.').filter_map(|s| s.parse().ok()).collect();
 
 		for (i, part) in v1_parts.iter().enumerate() {
@@ -33,12 +32,10 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
-
 use tokio::{
 	sync::{Mutex, RwLock},
 	time::sleep,
 };
-
 use md5;
 
 use crate::{

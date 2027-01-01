@@ -1,6 +1,5 @@
 impl CLIOutputFormatter {
-
-	pub(super) fn FormatStatusCompact(response:&StatusResponse) -> String {
+	pub(super) fn FormatStatusCompact(response: &StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {
 			"🟢 Running"
 		} else {
@@ -22,7 +21,6 @@ impl CLIOutputFormatter {
 		for (name, status) in &response.services {
 			output.Line(&format!(
 				"  {} {} - {} (uptime: {}s)",
-
 				(match status.health {
 					ServiceHealth::Healthy => "🟢",
 
@@ -32,11 +30,8 @@ impl CLIOutputFormatter {
 
 					ServiceHealth::Unknown => "⚪",
 				}),
-
 				name,
-
 				if status.running { "Running" } else { "Stopped" },
-
 				status.uptime_secs
 			));
 		}

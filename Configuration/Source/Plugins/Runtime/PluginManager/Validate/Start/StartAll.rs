@@ -1,9 +1,8 @@
 impl RuntimePluginManager {
-
 	/// Start every registered plugin in map scan order; per-plugin failures
 	/// are logged and `Ok(())` is always returned.
 	pub async fn StartAll(&self) -> Result<()> {
-		let mut PluginIDs:Vec<String> = Vec::new();
+		let mut PluginIDs: Vec<String> = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |ID, _| {
 			PluginIDs.push(ID.clone());
@@ -13,9 +12,7 @@ impl RuntimePluginManager {
 
 		dev_log!(
 			"extensions",
-
 			"[PluginManager] Starting {} plugins",
-
 			PluginIDs.len()
 		);
 
@@ -24,11 +21,8 @@ impl RuntimePluginManager {
 				Err(e) => {
 					dev_log!(
 						"extensions",
-
 						"warn: [PluginManager] Failed to start plugin {}: {}",
-
 						PluginID,
-
 						e
 					);
 				},
@@ -44,9 +38,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

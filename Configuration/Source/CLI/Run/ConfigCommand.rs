@@ -2,25 +2,24 @@
 
 /// Map one `Config` operation and its flags to a `ConfigCommand`.
 pub(super) fn Fn(
-	Operation:ConfigOperation,
+	Operation: ConfigOperation,
 
-	Key:Option<String>,
+	Key: Option<String>,
 
-	Value:Option<String>,
+	Value: Option<String>,
 
-	Validate:bool,
+	Validate: bool,
 
-	JSON:bool,
+	JSON: bool,
 
-	Path:Option<PathBuf>,
+	Path: Option<PathBuf>,
 ) -> Result<ConfigCommand, String> {
-
 	match Operation {
 		ConfigOperation::Get => {
 			let Key = Key
 				.ok_or_else(|| String::from("Config Get needs --Key <key>"))?;
 
-			Ok(ConfigCommand::Get { key:Key })
+			Ok(ConfigCommand::Get { key: Key })
 		},
 
 		ConfigOperation::Set => {
@@ -31,18 +30,18 @@ pub(super) fn Fn(
 				String::from("Config Set needs --Value <value>")
 			})?;
 
-			Ok(ConfigCommand::Set { key:Key, value:Value })
+			Ok(ConfigCommand::Set { key: Key, value: Value })
 		},
 
 		ConfigOperation::Reload => {
-			Ok(ConfigCommand::Reload { validate:Validate })
+			Ok(ConfigCommand::Reload { validate: Validate })
 		},
 
-		ConfigOperation::Show => Ok(ConfigCommand::Show { json:JSON }),
+		ConfigOperation::Show => Ok(ConfigCommand::Show { json: JSON }),
 
 		ConfigOperation::Validate => {
 			Ok(ConfigCommand::Validate {
-				path:Path.map(|Each| Each.display().to_string()),
+				path: Path.map(|Each| Each.display().to_string()),
 			})
 		},
 	}

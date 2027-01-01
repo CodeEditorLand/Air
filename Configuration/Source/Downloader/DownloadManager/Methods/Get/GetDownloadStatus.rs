@@ -1,22 +1,25 @@
 impl DownloaderDownloadManager {
-
 	/// Clone the tracked status for `DownloadID`, if present.
 	pub async fn GetDownloadStatus(
 		&self,
 
-		DownloadID:&str,
+		DownloadID: &str,
 	) -> Option<DownloadStatus> {
 		self.ActiveDownloads.get_cloned(DownloadID)
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

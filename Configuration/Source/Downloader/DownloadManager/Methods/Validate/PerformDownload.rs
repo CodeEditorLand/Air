@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Perform one streamed download: take a concurrency permit, mark
 	/// `Downloading`, resume from an existing `.tmp` file with a `Range`
 	/// header, stream chunks into the temp file (honouring `Paused` and
@@ -18,31 +17,27 @@ impl DownloaderDownloadManager {
 	pub async fn PerformDownload(
 		&self,
 
-		DownloadID:&str,
+		DownloadID: &str,
 
-		url:&str,
+		url: &str,
 
-		destination:&PathBuf,
+		destination: &PathBuf,
 
-		config:&DownloadConfig,
+		config: &DownloadConfig,
 	) -> Result<DownloadResult> {
 		// Acquire concurrent download permit
 		let _concurrent_permit =
 			self.ConcurrentLimiter.acquire().await.map_err(|e| {
 				AirError::Internal(format!(
 					"Failed to acquire download permit: {}",
-
 					e
 				))
 			})?;
 
 		self.UpdateDownloadStatus(
 			DownloadID,
-
 			DownloadState::Downloading,
-
 			Some(0.0),
-
 			None,
 		)
 		.await?;
@@ -51,7 +46,7 @@ impl DownloaderDownloadManager {
 		let TempDestination = destination.with_extension("tmp");
 
 		// Support resume by checking existing file size
-		let mut ExistingSize:u64 = 0;
+		let mut ExistingSize: u64 = 0;
 
 		if TempDestination.exists() {
 			match tokio::fs::metadata(&TempDestination).await {
@@ -60,9 +55,7 @@ impl DownloaderDownloadManager {
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Resuming download from {} bytes",
-
 						ExistingSize
 					);
 				},
@@ -80,7 +73,6 @@ impl DownloaderDownloadManager {
 		if ExistingSize > 0 {
 			req = req.header(
 				reqwest::header::RANGE,
-
 				format!("bytes={}-", ExistingSize),
 			);
 
@@ -108,12 +100,10 @@ impl DownloaderDownloadManager {
 		let StatusCode = response.status();
 
 		if !StatusCode.is_success()
-
 			&& StatusCode != reqwest::StatusCode::PARTIAL_CONTENT
 		{
 			return Err(AirError::Network(format!(
 				"Download failed with status: {}",
-
 				StatusCode
 			)));
 		}
@@ -171,7 +161,6 @@ impl DownloaderDownloadManager {
 			OpenOptions.open(&TempDestination).await.map_err(|e| {
 				AirError::FileSystem(format!(
 					"Failed to open destination file: {}",
-
 					e
 				))
 			})?;
@@ -227,7 +216,6 @@ impl DownloaderDownloadManager {
 											_ => {
 												dev_log!(
 													"update",
-
 													"[DownloadManager] \
 													 Resuming paused download \
 													 [ID: {}]",
@@ -265,7 +253,6 @@ impl DownloaderDownloadManager {
 							Err(e) => {
 								dev_log!(
 									"update",
-
 									"warn: [DownloadManager] Bandwidth \
 									 throttling error: {}, continuing anyway",
 									e
@@ -279,7 +266,6 @@ impl DownloaderDownloadManager {
 					file.write_all(&chunk).await.map_err(|e| {
 						AirError::FileSystem(format!(
 							"Failed to write file: {}",
-
 							e
 						))
 					})?;
@@ -288,23 +274,18 @@ impl DownloaderDownloadManager {
 
 					// Update progress (throttled to avoid excessive updates)
 					if Clock.Uptime().saturating_sub(LastProgressUpdate)
-
 						> Duration::from_millis(500)
-
 					{
 						LastProgressUpdate = Clock.Uptime();
 
 						if TotalSize > 0 {
 							self.UpdateDownloadStatus(
 								DownloadID,
-
 								DownloadState::Downloading,
-
 								Some(
 									(downloaded as f32 / TotalSize as f32)
 										* 100.0,
 								),
-
 								None,
 							)
 							.await?;
@@ -324,7 +305,6 @@ impl DownloaderDownloadManager {
 					if e.is_timeout() || e.is_connect() {
 						dev_log!(
 							"update",
-
 							"warn: [DownloadManager] Connection/timeout \
 							 error, may retry: {}",
 							e
@@ -332,14 +312,12 @@ impl DownloaderDownloadManager {
 
 						return Err(AirError::Network(format!(
 							"Network error: {}",
-
 							e
 						)));
 					}
 
 					return Err(AirError::Network(format!(
 						"Failed to read response: {}",
-
 						e
 					)));
 				},
@@ -349,11 +327,8 @@ impl DownloaderDownloadManager {
 		// Final progress update
 		self.UpdateDownloadStatus(
 			DownloadID,
-
 			DownloadState::Downloading,
-
 			Some(100.0),
-
 			None,
 		)
 		.await?;
@@ -368,7 +343,6 @@ impl DownloaderDownloadManager {
 			|e| {
 				AirError::FileSystem(format!(
 					"Failed to commit download: {}",
-
 					e
 				))
 			},
@@ -381,26 +355,29 @@ impl DownloaderDownloadManager {
 		self.UpdateActualChecksum(DownloadID, &checksum).await;
 
 		use tokio::io::AsyncWriteExt;
-
 		use futures_util::StreamExt;
 
 		Ok(DownloadResult {
-			AverageRate:0,
+			AverageRate: 0,
 			checksum,
-			duration:Duration::from_secs(0),
-			path:A!(destination |> Lossy),
-			size:downloaded,
+			duration: Duration::from_secs(0),
+			path: A!(destination |> Lossy),
+			size: downloaded,
 		})
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

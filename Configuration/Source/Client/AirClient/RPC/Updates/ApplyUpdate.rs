@@ -15,7 +15,6 @@
 //!   the path exists or verify the package.
 
 impl AirClient {
-
 	/// Applies an update package.
 	///
 	/// # Arguments
@@ -32,11 +31,11 @@ impl AirClient {
 	pub async fn ApplyUpdate(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		version:String,
+		version: String,
 
-		update_path:String,
+		update_path: String,
 	) -> Result<(), AirError> {
 		dev_log!("grpc", "[AirClient] Applying update version: {}", version);
 
@@ -64,9 +63,7 @@ impl AirClient {
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [AirClient] Update application failed: {}",
-
 						Response.error
 					);
 
@@ -77,15 +74,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Apply update RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Apply update RPC error: {}",
-
 					Status
 				)))
 			},

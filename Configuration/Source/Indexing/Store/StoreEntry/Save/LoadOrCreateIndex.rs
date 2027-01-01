@@ -4,8 +4,7 @@
 /// # Errors
 ///
 /// Returns an error only when `BackupCorruptedIndex` fails.
-pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
-
+pub async fn Fn(index_directory: &Path) -> Result<FileIndex> {
 	let index_file = index_directory.join("file_index.json");
 
 	if index_file.exists() {
@@ -14,9 +13,7 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 			Ok(index) => {
 				dev_log!(
 					"indexing",
-
 					"[StoreEntry] Loaded index with {} files",
-
 					index.Body.files.len()
 				);
 
@@ -26,7 +23,6 @@ pub async fn Fn(index_directory:&Path) -> Result<FileIndex> {
 			Err(e) => {
 				dev_log!(
 					"indexing",
-
 					"warn: [StoreEntry] Failed to load index (may be \
 					 corrupted): {}. Creating new index.",
 					e
@@ -49,7 +45,10 @@ use std::path::{Path, PathBuf};
 use crate::{
 	AirError,
 	Indexing::{
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Store::StoreEntry::Save::{
 			BackupCorruptedIndex::Fn as BackupCorruptedIndex,
 			CreateNewIndex::Fn as CreateNewIndex,

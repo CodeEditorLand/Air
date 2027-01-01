@@ -5,17 +5,16 @@
 /// # Errors
 ///
 /// Never returns `Err`; the `Result` matches the service call surface.
-pub async fn Fn(index:&mut FileIndex, directory_path:&Path) -> Result<u32> {
-
+pub async fn Fn(index: &mut FileIndex, directory_path: &Path) -> Result<u32> {
 	let mut paths_to_remove = Vec::new();
 
-	let all_paths:Vec<_> = index.Body.files.keys().cloned().collect();
+	let all_paths: Vec<_> = index.Body.files.keys().cloned().collect();
 
 	// One async existence check per indexed file, bounded by the blocking
 	// pool, then the removals apply in the collected order.
-	let Checked:Vec<(std::path::PathBuf, bool)> =
+	let Checked: Vec<(std::path::PathBuf, bool)> =
 		futures::stream::iter(all_paths)
-			.map(|path:std::path::PathBuf| {
+			.map(|path: std::path::PathBuf| {
 				async move {
 					let Exists =
 						tokio::fs::try_exists(&path).await.unwrap_or(true);
@@ -64,13 +63,15 @@ use std::{
 };
 
 use futures::StreamExt;
-
 use tokio::sync::Semaphore;
 
 use crate::{
 	AirError,
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
-	Indexing::State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+	Indexing::State::CreateState::Contract::FileIndex::{
+		ContractFileIndex as FileIndexBody,
+		FileIndexRow as FileIndex,
+	},
 	Result,
 	dev_log,
 };

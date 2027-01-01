@@ -1,7 +1,6 @@
 /// Return the trimmed text after the first `:` up to the first `=`, `{`,
 /// `;` or `,`, or `None` when absent or empty.
-pub fn Fn(line:&str) -> Option<String> {
-
+pub fn Fn(line: &str) -> Option<String> {
 	match line.find(':') {
 		Some(colon_idx) => {
 			let rest = &line[colon_idx + 1..];
@@ -23,6 +22,9 @@ pub fn Fn(line:&str) -> Option<String> {
 use std::path::PathBuf;
 
 use crate::Indexing::State::CreateState::Contract::{
-	SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+	SymbolInfo::{
+		ContractSymbolInfo as SymbolInfoBody,
+		SymbolInfoRow as SymbolInfo,
+	},
 	SymbolKind::ContractSymbolKind as SymbolKind,
 };

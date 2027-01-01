@@ -31,18 +31,17 @@ pub mod Validate;
 /// Sampling configuration for trace generation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SamplingConfiguration {
-
 	/// Sample rate (0.0 to 1.0) - fraction of traces to collect.
-	pub sample_rate:f64,
+	pub sample_rate: f64,
 
 	/// Sample rate for critical operations (0.0 to 1.0).
-	pub critical_sample_rate:f64,
+	pub critical_sample_rate: f64,
 
 	/// Max spans per trace to prevent memory bloat.
-	pub max_spans_per_trace:usize,
+	pub max_spans_per_trace: usize,
 
 	/// Trace TTL in milliseconds before cleanup.
-	pub trace_ttl_ms:u64,
+	pub trace_ttl_ms: u64,
 }
 
 use serde::{Deserialize, Serialize};

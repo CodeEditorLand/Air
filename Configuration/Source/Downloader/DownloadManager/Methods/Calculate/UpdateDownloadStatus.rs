@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Update the tracked entry for `DownloadID`: set `status`, `progress`
 	/// when given and `error`, and stamp `CompletedAt` for `Completed` or
 	/// `Failed`. An unknown id is ignored.
@@ -10,13 +9,13 @@ impl DownloaderDownloadManager {
 	pub async fn UpdateDownloadStatus(
 		&self,
 
-		DownloadID:&str,
+		DownloadID: &str,
 
-		status:DownloadState,
+		status: DownloadState,
 
-		progress:Option<f32>,
+		progress: Option<f32>,
 
-		error:Option<String>,
+		error: Option<String>,
 	) -> Result<()> {
 		self.ActiveDownloads.update(DownloadID, |_, download| {
 			if status == DownloadState::Completed
@@ -42,13 +41,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

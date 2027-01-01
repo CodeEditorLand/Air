@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GetFileInfo(<Path>) -> Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError>`:
-//!   generates a request id and returns metadata for `<Path>` (size, MIME type,
-//!   checksum, modified time, `exists`).
+//! - `GetFileInfo(<Path>) -> Result<ExtendedFileInfo::DTOExtendedFileInfo,
+//!   AirError>`: generates a request id and returns metadata for `<Path>`
+//!   (size, MIME type, checksum, modified time, `exists`).
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -13,7 +13,6 @@
 //!   as `AirError::Network`.
 
 impl AirServiceProvider {
-
 	/// Returns metadata for the file at `path` (size, mime type,
 	/// checksum, modified time).
 	///
@@ -23,17 +22,14 @@ impl AirServiceProvider {
 	pub async fn GetFileInfo(
 		&self,
 
-		path:String,
+		path: String,
 	) -> Result<ExtendedFileInfo::DTOExtendedFileInfo, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] GetFileInfo (request_id: {}, path: {})",
-
 			RequestID,
-
 			path
 		);
 

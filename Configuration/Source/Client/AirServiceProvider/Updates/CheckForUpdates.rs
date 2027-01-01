@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `CheckForUpdates(<CurrentVersion>, <Channel>) ->
-//!   Result<Option<UpdateInfo::DTOUpdateInfo>, AirError>`: generates a request id and
-//!   checks for an update on `<Channel>`, returning `Ok(Some(info))` when
-//!   offered and `Ok(None)` when none is available.
+//!   Result<Option<UpdateInfo::DTOUpdateInfo>, AirError>`: generates a request
+//!   id and checks for an update on `<Channel>`, returning `Ok(Some(info))`
+//!   when offered and `Ok(None)` when none is available.
 //! - Refuses by forwarding the client's `AirError`; no update is `Ok(None)`,
 //!   not an error (mechanism: `Result`, `match`).
 //!
@@ -14,7 +14,6 @@
 //! - Channel spelling is forwarded to the daemon without local validation.
 
 impl AirServiceProvider {
-
 	/// Checks for an available update on the given channel
 	/// (`"stable"` / `"beta"` / `"nightly"`).
 	///
@@ -27,17 +26,15 @@ impl AirServiceProvider {
 	pub async fn CheckForUpdates(
 		&self,
 
-		current_version:String,
+		current_version: String,
 
-		channel:String,
+		channel: String,
 	) -> Result<Option<UpdateInfo::DTOUpdateInfo>, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] CheckForUpdates (request_id: {})",
-
 			RequestID
 		);
 

@@ -1,5 +1,4 @@
 impl RuntimePluginManager {
-
 	/// Return plugin ids in dependency order (dependencies before dependants)
 	/// via a depth-first walk; optional dependencies are ignored.
 	///
@@ -13,7 +12,7 @@ impl RuntimePluginManager {
 
 		let mut order = vec![];
 
-		let mut PluginIDs:Vec<String> = Vec::new();
+		let mut PluginIDs: Vec<String> = Vec::new();
 
 		let _ = self.plugins.scan::<String, ()>(.., |ID, _| {
 			PluginIDs.push(ID.clone());
@@ -24,11 +23,8 @@ impl RuntimePluginManager {
 		for plugin_id in &PluginIDs {
 			self.VisitPluginForLoadOrder(
 				plugin_id,
-
 				&mut visited,
-
 				&mut order,
-
 				&self.plugins,
 			)?;
 		}
@@ -40,10 +36,9 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	AirError,
@@ -74,5 +69,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeSet;

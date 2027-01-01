@@ -1,10 +1,9 @@
 impl ApplicationStateApplicationState {
-
 	/// Get connections by type, including inactive entries.
 	pub async fn GetConnectionsByType(
 		&self,
 
-		ConnectionType:ConnectionType,
+		ConnectionType: ConnectionType,
 	) -> Vec<ConnectionInfo> {
 		self.Connection
 			.range_cloned::<String, _>(..)
@@ -17,7 +16,6 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `GetMetrics(<RequestID>, <MetricType>) -> Result<AirMetrics::DTOAirMetrics,
-//!   AirError>`: fetches a metrics string map and extracts five named keys,
-//!   parsing each as `f64` and defaulting missing or unparseable entries to
-//!   `0.0`.
+//! - `GetMetrics(<RequestID>, <MetricType>) ->
+//!   Result<AirMetrics::DTOAirMetrics, AirError>`: fetches a metrics string map
+//!   and extracts five named keys, parsing each as `f64` and defaulting missing
+//!   or unparseable entries to `0.0`.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
@@ -21,7 +21,6 @@
 //!   `"requests"`; any other value yields an empty map.
 
 impl AirClient {
-
 	/// Gets metrics from the Air daemon.
 	///
 	/// `metric_type` of `None` requests all metrics; the daemon recognizes
@@ -34,20 +33,18 @@ impl AirClient {
 	pub async fn GetMetrics(
 		&self,
 
-		request_id:String,
+		request_id: String,
 
-		metric_type:Option<String>,
+		metric_type: Option<String>,
 	) -> Result<AirMetrics::DTOAirMetrics, AirError> {
 		dev_log!(
 			"grpc",
-
 			"[AirClient] Getting metrics (type: {:?})",
-
 			metric_type.as_deref()
 		);
 
 		let RequestPayload = MetricsRequest {
-			metric_type:A!(metric_type |> Default),
+			metric_type: A!(metric_type |> Default),
 
 			request_id,
 		};
@@ -65,29 +62,28 @@ impl AirClient {
 				dev_log!("grpc", "[AirClient] Metrics retrieved");
 
 				Ok(AirMetrics::DTOAirMetrics {
-					average_response_time:A!(Metric(
+					average_response_time: A!(Metric(
 						Response.metrics,
-
 						"average_response_time"
 					)),
 
-					cpu_usage_percent:A!(Metric(
+					cpu_usage_percent: A!(Metric(
 						Response.metrics,
-
 						"cpu_usage_percent"
 					)),
 
-					disk_usage_mb:A!(Metric(Response.metrics, "disk_usage_mb")),
-
-					memory_usage_mb:A!(Metric(
+					disk_usage_mb: A!(Metric(
 						Response.metrics,
+						"disk_usage_mb"
+					)),
 
+					memory_usage_mb: A!(Metric(
+						Response.metrics,
 						"memory_usage_mb"
 					)),
 
-					network_usage_mbps:A!(Metric(
+					network_usage_mbps: A!(Metric(
 						Response.metrics,
-
 						"network_usage_mbps"
 					)),
 				})
@@ -96,15 +92,12 @@ impl AirClient {
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get metrics RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get metrics RPC error: {}",
-
 					Status
 				)))
 			},
@@ -116,7 +109,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::AirMetrics, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::AirMetrics},
 	Vine::Generated::air::MetricsRequest,
 	dev_log,
 };

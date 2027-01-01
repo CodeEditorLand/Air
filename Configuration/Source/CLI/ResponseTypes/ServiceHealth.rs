@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ResponseTypesServiceHealth`: coarse health classification with `Healthy`, `Degraded`,
-//!   `Unhealthy` and `Unknown`; `Clone` and `Copy`.
+//! - `ResponseTypesServiceHealth`: coarse health classification with `Healthy`,
+//!   `Degraded`, `Unhealthy` and `Unknown`; `Clone` and `Copy`.
 //! - `MUST` serialize variants as `HEALTHY`, `DEGRADED`, `UNHEALTHY` and
 //!   `UNKNOWN` (mechanism: `#[serde(rename_all = "UPPERCASE")]`).
 //!
@@ -16,7 +16,6 @@
 #[derive(Debug, Serialize, Deserialize, Clone, Copy)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum ResponseTypesServiceHealth {
-
 	/// Service is healthy.
 	Healthy,
 

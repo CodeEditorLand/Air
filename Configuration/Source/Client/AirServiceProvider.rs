@@ -41,9 +41,8 @@ pub mod Methods;
 /// `Arc` so consumers can share one channel across the application.
 #[derive(Debug, Clone)]
 pub struct ClientAirServiceProvider {
-
 	/// Shared underlying gRPC client.
-	client:Arc<AirClient>,
+	client: Arc<AirClient>,
 }
 
 use std::sync::Arc;
@@ -51,8 +50,8 @@ use std::sync::Arc;
 use crate::{
 	AirError,
 	Client::AirClient::{
-		DefaultAirServerAddress::Const as DefaultAirServerAddress,
 		ClientAirClient as AirClient,
+		DefaultAirServerAddress::Const as DefaultAirServerAddress,
 	},
 	dev_log,
 };

@@ -4,8 +4,7 @@
 /// # Errors
 ///
 /// Propagates `CalculateIndexChecksum`, which never fails.
-pub fn Fn(index:&mut FileIndex) -> Result<()> {
-
+pub fn Fn(index: &mut FileIndex) -> Result<()> {
 	index.Body.last_updated = chrono::Utc::now();
 
 	index.Body.index_version = GenerateIndexVersion();
@@ -25,10 +24,22 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
+		SymbolInfo::{
+			ContractSymbolInfo as SymbolInfoBody,
+			SymbolInfoRow as SymbolInfo,
+		},
+		SymbolLocation::{
+			ContractSymbolLocation as SymbolLocationBody,
+			SymbolLocationRow as SymbolLocation,
+		},
 	},
 	Result,
 };

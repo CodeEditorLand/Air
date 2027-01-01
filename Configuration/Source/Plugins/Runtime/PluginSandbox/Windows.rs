@@ -22,105 +22,102 @@ use crate::{
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct BasicLimitInformation {
+	PerProcessUserTimeLimit: i64,
 
-	PerProcessUserTimeLimit:i64,
+	PerJobUserTimeLimit: i64,
 
-	PerJobUserTimeLimit:i64,
+	LimitFlags: u32,
 
-	LimitFlags:u32,
+	MinimumWorkingSetSize: usize,
 
-	MinimumWorkingSetSize:usize,
+	MaximumWorkingSetSize: usize,
 
-	MaximumWorkingSetSize:usize,
+	ActiveProcessLimit: u32,
 
-	ActiveProcessLimit:u32,
+	Affinity: usize,
 
-	Affinity:usize,
+	PriorityClass: u32,
 
-	PriorityClass:u32,
-
-	SchedulingClass:u32,
+	SchedulingClass: u32,
 }
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct IOCounters {
+	ReadOperationCount: u64,
 
-	ReadOperationCount:u64,
+	WriteOperationCount: u64,
 
-	WriteOperationCount:u64,
+	OtherOperationCount: u64,
 
-	OtherOperationCount:u64,
+	ReadTransferCount: u64,
 
-	ReadTransferCount:u64,
+	WriteTransferCount: u64,
 
-	WriteTransferCount:u64,
-
-	OtherTransferCount:u64,
+	OtherTransferCount: u64,
 }
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct ExtendedLimitInformation {
+	BasicLimitInformation: BasicLimitInformation,
 
-	BasicLimitInformation:BasicLimitInformation,
+	IOInfo: IOCounters,
 
-	IOInfo:IOCounters,
+	ProcessMemoryLimit: usize,
 
-	ProcessMemoryLimit:usize,
+	JobMemoryLimit: usize,
 
-	JobMemoryLimit:usize,
+	PeakProcessMemoryUsed: usize,
 
-	PeakProcessMemoryUsed:usize,
-
-	PeakJobMemoryUsed:usize,
+	PeakJobMemoryUsed: usize,
 }
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 struct CPURateControlInformation {
+	ControlFlags: u32,
 
-	ControlFlags:u32,
-
-	CPURate:u32,
+	CPURate: u32,
 }
 
 #[link(name = "kernel32")]
 unsafe extern "system" {
 
 	fn CreateJobObjectW(
-		lpJobAttributes:*mut c_void,
+		lpJobAttributes: *mut c_void,
 
-		lpName:*const u16,
+		lpName: *const u16,
 	) -> *mut c_void;
 
 	fn SetInformationJobObject(
-		hJob:*mut c_void,
+		hJob: *mut c_void,
 
-		JobObjectInformationClass:u32,
+		JobObjectInformationClass: u32,
 
-		lpJobObjectInformation:*const c_void,
+		lpJobObjectInformation: *const c_void,
 
-		cbJobObjectInformationLength:u32,
+		cbJobObjectInformationLength: u32,
 	) -> i32;
 
-	fn AssignProcessToJobObject(hJob:*mut c_void, hProcess:*mut c_void) -> i32;
+	fn AssignProcessToJobObject(
+		hJob: *mut c_void,
+		hProcess: *mut c_void,
+	) -> i32;
 
-	fn TerminateJobObject(hJob:*mut c_void, uExitCode:u32) -> i32;
+	fn TerminateJobObject(hJob: *mut c_void, uExitCode: u32) -> i32;
 
-	fn CloseHandle(hObject:*mut c_void) -> i32;
+	fn CloseHandle(hObject: *mut c_void) -> i32;
 
 	fn GetLastError() -> u32;
 }
 
 /// Build the `AirError::Plugin` for a failed `kernel32` call.
-fn LastError(Operation:&str) -> AirError {
-
+fn LastError(Operation: &str) -> AirError {
 	let Code = unsafe { GetLastError() };
 
 	AirError::Plugin(format!(
 		"Sandbox job object {} failed with Windows error {}",
-
 		Operation, Code
 	))
 }
@@ -130,12 +127,10 @@ fn LastError(Operation:&str) -> AirError {
 /// `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` is always configured, so closing the
 /// handle (including in `Drop`) terminates every process still in the job.
 pub struct PluginSandboxWindows {
-
-	Handle:usize,
+	Handle: usize,
 }
 
 impl PluginSandboxWindows {
-
 	/// Create a Job Object from `config`, apply its limits and assign the
 	/// process behind `ProcessHandle` to it.
 	///
@@ -148,9 +143,9 @@ impl PluginSandboxWindows {
 	/// Returns `AirError::Plugin` when the sandbox is disabled or any Job
 	/// Object call fails; the job handle is closed before returning.
 	pub fn Create(
-		config:&PluginSandboxConfig,
+		config: &PluginSandboxConfig,
 
-		ProcessHandle:usize,
+		ProcessHandle: usize,
 	) -> Result<Self> {
 		let Limits = WindowsLimits::Fn(config).ok_or_else(|| {
 			AirError::Plugin(
@@ -161,7 +156,6 @@ impl PluginSandboxWindows {
 		let Raw = unsafe {
 			CreateJobObjectW(
 				std::ptr::null_mut::<c_void>(),
-
 				std::ptr::null::<u16>(),
 			)
 		};
@@ -170,18 +164,18 @@ impl PluginSandboxWindows {
 			return Err(LastError("CreateJobObjectW"));
 		}
 
-		let Job = Self { Handle:Raw as usize };
+		let Job = Self { Handle: Raw as usize };
 
 		let Extended = ExtendedLimitInformation {
-			BasicLimitInformation:BasicLimitInformation {
-				LimitFlags:Limits.LimitFlags,
+			BasicLimitInformation: BasicLimitInformation {
+				LimitFlags: Limits.LimitFlags,
 
 				..Default::default()
 			},
 
-			ProcessMemoryLimit:Limits.ProcessMemoryLimit,
+			ProcessMemoryLimit: Limits.ProcessMemoryLimit,
 
-			JobMemoryLimit:Limits.JobMemoryLimit,
+			JobMemoryLimit: Limits.JobMemoryLimit,
 
 			..Default::default()
 		};
@@ -189,15 +183,12 @@ impl PluginSandboxWindows {
 		let Status = unsafe {
 			SetInformationJobObject(
 				Raw,
-
 				{
-					let Eliminated:u32 = 9;
+					let Eliminated: u32 = 9;
 
 					Eliminated
 				},
-
 				(&Extended as *const ExtendedLimitInformation).cast::<c_void>(),
-
 				std::mem::size_of::<ExtendedLimitInformation>() as u32,
 			)
 		};
@@ -208,12 +199,12 @@ impl PluginSandboxWindows {
 
 		if let Some(CPURate) = Limits.CPURate {
 			let CPU = CPURateControlInformation {
-				ControlFlags:{
-					let Eliminated:u32 = 0x1;
+				ControlFlags: {
+					let Eliminated: u32 = 0x1;
 
 					Eliminated
 				} | {
-					let Eliminated:u32 = 0x4;
+					let Eliminated: u32 = 0x4;
 
 					Eliminated
 				},
@@ -224,15 +215,12 @@ impl PluginSandboxWindows {
 			let Status = unsafe {
 				SetInformationJobObject(
 					Raw,
-
 					{
-						let Eliminated:u32 = 15;
+						let Eliminated: u32 = 15;
 
 						Eliminated
 					},
-
 					(&CPU as *const CPURateControlInformation).cast::<c_void>(),
-
 					std::mem::size_of::<CPURateControlInformation>() as u32,
 				)
 			};
@@ -273,7 +261,6 @@ impl PluginSandboxWindows {
 }
 
 impl Drop for PluginSandboxWindows {
-
 	fn drop(&mut self) {
 		if self.Handle != 0 {
 			unsafe {

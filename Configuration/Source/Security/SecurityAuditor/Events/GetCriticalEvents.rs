@@ -1,7 +1,6 @@
 impl SecuritySecurityAuditor {
-
 	/// Return `Critical` events from the newest `limit` events.
-	pub async fn GetCriticalEvents(&self, limit:usize) -> Vec<SecurityEvent> {
+	pub async fn GetCriticalEvents(&self, limit: usize) -> Vec<SecurityEvent> {
 		self.GetEvents(None, Some(limit))
 			.await
 			.into_iter()

@@ -1,12 +1,11 @@
 impl ConfigurationConfigurationManager {
-
 	/// Return the preset for `profile`: `prod` sets `warn` logging with
 	/// console off and 1024 MB / 80 %, `staging` sets `info` and 768 MB /
 	/// 70 %, and `dev`, `custom` or any unknown name get `debug`, console on
 	/// and 512 MB / 50 %.
 	///
 	/// The profile name is stored as given and is not validated here.
-	pub fn GetProfileDefaults(profile:&str) -> AirConfig {
+	pub fn GetProfileDefaults(profile: &str) -> AirConfig {
 		let mut config = AirConfig::default();
 
 		config.Profile = profile.to_string();
@@ -46,7 +45,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -54,6 +56,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -63,11 +66,10 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::{
-			GetProfileDefaults::Fn as GetProfileDefaults,
 			ConfigurationConfigurationManager,
+			GetProfileDefaults::Fn as GetProfileDefaults,
 		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,
@@ -78,4 +80,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

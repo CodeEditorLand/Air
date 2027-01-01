@@ -3,7 +3,6 @@ pub mod ImplDefault;
 /// Log rotation strategies
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
 pub enum LogRotationConfigurationLogRotation {
-
 	/// Rotate daily
 	Daily,
 
@@ -17,11 +16,13 @@ pub enum LogRotationConfigurationLogRotation {
 	Never,
 }
 
-use std::{path::{Path, PathBuf}, sync::{Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+	path::{Path, PathBuf},
+	sync::{Arc, Mutex},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{Result, dev_log};
-

@@ -4,8 +4,7 @@
 ///
 /// Propagates `CleanupOrphanedEntries` and `UpdateIndexMetadata`, neither
 /// of which fails.
-pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
-
+pub async fn Fn(index: &mut FileIndex) -> Result<RepairResult> {
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let start_time = Clock.Uptime();
@@ -39,7 +38,7 @@ pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
 	crate::Indexing::State::UpdateState::Add::UpdateIndexMetadata::Fn(index)?;
 
 	Ok(RepairResultBody {
-		duration_seconds:Clock
+		duration_seconds: Clock
 			.Uptime()
 			.saturating_sub(start_time)
 			.as_secs_f64(),
@@ -52,7 +51,6 @@ pub async fn Fn(index:&mut FileIndex) -> Result<RepairResult> {
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
 use futures::StreamExt;
-
 use tokio::{sync::Semaphore, time::Instant};
 
 use crate::{
@@ -60,10 +58,19 @@ use crate::{
 	Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
-		Store::UpdateIndex::Watcher::RepairResult::{WatcherRepairResult as RepairResultBody, RepairResultRow as RepairResult},
+		Store::UpdateIndex::Watcher::RepairResult::{
+			RepairResultRow as RepairResult,
+			WatcherRepairResult as RepairResultBody,
+		},
 	},
 	Result,
 	dev_log,

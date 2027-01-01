@@ -1,16 +1,15 @@
 /// Find matches in a single file with context
 pub async fn Fn(
-	file_path:&PathBuf,
+	file_path: &PathBuf,
 
-	query:&str,
+	query: &str,
 
-	case_sensitive:bool,
+	case_sensitive: bool,
 
-	whole_word:bool,
+	whole_word: bool,
 
-	index:&FileIndex,
+	index: &FileIndex,
 ) -> Result<SearchResult> {
-
 	let content = tokio::fs::read_to_string(file_path).await.map_err(|e| {
 		AirError::FileSystem(format!("Failed to read file: {}", e))
 	})?;
@@ -25,12 +24,13 @@ pub async fn Fn(
 	let relevance = CalculateRelevance(&matches, metadata);
 
 	Ok(SearchResultBody {
-		file_name:A!(file_path.file_name() |> Default |> Lossy),
-		language:metadata.Body.language.clone(),
+		file_name: A!(file_path.file_name() |> Default |> Lossy),
+		language: metadata.Body.language.clone(),
 		matches,
-		path:A!(file_path |> Lossy),
+		path: A!(file_path |> Lossy),
 		relevance,
-	}.Into_Row())
+	}
+	.Into_Row())
 }
 
 use std::path::PathBuf;
@@ -41,12 +41,21 @@ use crate::{
 	AirError,
 	Indexing::{
 		State::CreateState::Contract::{
-			FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-			FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
+			FileIndex::{
+				ContractFileIndex as FileIndexBody,
+				FileIndexRow as FileIndex,
+			},
+			FileMetadata::{
+				ContractFileMetadata as FileMetadataBody,
+				FileMetadataRow as FileMetadata,
+			},
 		},
 		Store::QueryIndex::{
 			Find::CalculateRelevance::Fn as CalculateRelevance,
-			Max::SearchResult::{MaxSearchResult as SearchResultBody, SearchResultRow as SearchResult},
+			Max::SearchResult::{
+				MaxSearchResult as SearchResultBody,
+				SearchResultRow as SearchResult,
+			},
 			Query::FindMatchesWithContext::Fn as FindMatchesWithContext,
 		},
 	},

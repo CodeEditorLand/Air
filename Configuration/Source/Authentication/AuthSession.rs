@@ -4,8 +4,9 @@
 //!
 //! - `Struct { SessionID, UserID, Provider, Token, CreatedAt, ExpiresAt,
 //!   IsValid }`: a session's identity, provider, token and validity window.
-//! - `Credentials::AuthSessionCredentials { UserID, Provider, EncryptedPassword, LastUsed,
-//!   IsValid }`: the stored credential record for one user.
+//! - `Credentials::AuthSessionCredentials { UserID, Provider,
+//!   EncryptedPassword, LastUsed, IsValid }`: the stored credential record for
+//!   one user.
 //! - `MUST NOT` treat `IsValid` as clock-derived: it is a stored flag
 //!   (mechanism: type).
 //!
@@ -38,54 +39,51 @@ pub mod Credentials {
 	pub struct AuthSessionCredentials {
 		/// Identifier of the user.
 		#[serde(rename = "UserID")]
-		pub UserID:String,
+		pub UserID: String,
 
 		/// Authentication provider name.
-		pub Provider:String,
+		pub Provider: String,
 
 		/// Ciphertext of the user's password.
-		pub EncryptedPassword:String,
+		pub EncryptedPassword: String,
 
 		/// Timestamp of the last successful use.
-		pub LastUsed:DateTime<Utc>,
+		pub LastUsed: DateTime<Utc>,
 
 		/// Whether the credential may still be used.
-		pub IsValid:bool,
+		pub IsValid: bool,
 	}
 
 	use chrono::{DateTime, Utc};
-
 	use serde::{Deserialize, Serialize};
 }
 
 /// An authenticated session record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthenticationAuthSession {
-
 	/// Identifier of the session.
 	#[serde(rename = "SessionID")]
-	pub SessionID:String,
+	pub SessionID: String,
 
 	/// Identifier of the owning user.
 	#[serde(rename = "UserID")]
-	pub UserID:String,
+	pub UserID: String,
 
 	/// Authentication provider name.
-	pub Provider:String,
+	pub Provider: String,
 
 	/// Session token issued to the client.
-	pub Token:String,
+	pub Token: String,
 
 	/// Timestamp when the session was created.
-	pub CreatedAt:DateTime<Utc>,
+	pub CreatedAt: DateTime<Utc>,
 
 	/// Timestamp when the session stops being valid.
-	pub ExpiresAt:DateTime<Utc>,
+	pub ExpiresAt: DateTime<Utc>,
 
 	/// Stored validity flag.
-	pub IsValid:bool,
+	pub IsValid: bool,
 }
 
 use chrono::{DateTime, Utc};
-
 use serde::{Deserialize, Serialize};

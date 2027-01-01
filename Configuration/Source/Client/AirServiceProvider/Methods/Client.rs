@@ -1,5 +1,4 @@
 impl ClientAirServiceProvider {
-
 	/// Shared reference to the underlying client.
 	pub fn Client(&self) -> &Arc<AirClient> { &self.client }
 }
@@ -10,8 +9,8 @@ use crate::{
 	AirError,
 	Client::{
 		AirClient::{
-			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 			ClientAirClient as AirClient,
+			DefaultAirServerAddress::Const as DefaultAirServerAddress,
 		},
 		AirServiceProvider::ClientAirServiceProvider,
 	},

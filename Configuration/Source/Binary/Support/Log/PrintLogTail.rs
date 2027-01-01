@@ -1,19 +1,18 @@
 /// Print the last `MaxLines` lines of `FilePath` that match the filters.
 pub(crate) async fn Fn(
-	FilePath:&Path,
+	FilePath: &Path,
 
-	MaxLines:usize,
+	MaxLines: usize,
 
-	PatternFilter:Option<&str>,
+	PatternFilter: Option<&str>,
 
-	ServiceFilter:Option<&str>,
+	ServiceFilter: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	let Content = tokio::fs::read_to_string(FilePath).await.map_err(|e| {
 		format!("Failed to read log file '{}': {}", FilePath.display(), e)
 	})?;
 
-	let Lines:Vec<&str> = Content.lines().collect();
+	let Lines: Vec<&str> = Content.lines().collect();
 
 	let Start = Lines.len().saturating_sub(MaxLines);
 
@@ -30,11 +29,9 @@ pub(crate) async fn Fn(
 
 /// Best-effort stdout line write; returns false when the consumer closed the
 /// pipe so callers can stop instead of panicking or spinning.
-fn PrintLine(Line:&str) -> bool {
-
+fn PrintLine(Line: &str) -> bool {
 	Hosted::Stdio::Stdout::Fn(std::format_args!("{}\n", Line))
 }
 
 use crate::*;
-
 use super::LogLineMatches::Fn as LogLineMatches;

@@ -1,9 +1,8 @@
 impl DownloaderRateLimit {
-
 	/// Refill, then take up to `bytes` tokens immediately and return how many
 	/// were taken. Never blocks; the caller decides what to do with the
 	/// remaining deficit.
-	pub fn TryConsume(&mut self, bytes:u64) -> u64 {
+	pub fn TryConsume(&mut self, bytes: u64) -> u64 {
 		self.refill();
 
 		let bytes = bytes as f64;

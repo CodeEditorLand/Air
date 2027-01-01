@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check the logging section: `Level` in `trace|debug|info|warn|error`, a
 	/// non-empty `FilePath` that passes `ValidatePath`, `MaxFileSizeMb` in
 	/// `[1, 1000]` and `MaxFiles` in `[1, 50]`.
@@ -10,19 +9,16 @@ impl ConfigurationConfigurationManager {
 	pub(crate) fn ValidateLoggingConfig(
 		&self,
 
-		logging:&LoggingConfig,
+		logging: &LoggingConfig,
 	) -> Result<()> {
 		// Validate log level
 		let ValidLevels = ["trace", "debug", "info", "warn", "error"];
 
 		A!(Guard(
 			ValidLevels.contains(&logging.Level.as_str()),
-
 			AirError::Configuration(format!(
 				"Invalid log level '{}': must be one of: {}",
-
 				logging.Level,
-
 				ValidLevels.join(", ")
 			))
 		));
@@ -42,7 +38,6 @@ impl ConfigurationConfigurationManager {
 		if logging.MaxFileSizeMb < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB is below minimum (1 MB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -50,7 +45,6 @@ impl ConfigurationConfigurationManager {
 		if logging.MaxFileSizeMb > 1000 {
 			return Err(AirError::Configuration(format!(
 				"Max log file size {} MB exceeds maximum (1000 MB = 1 GB)",
-
 				logging.MaxFileSizeMb
 			)));
 		}
@@ -59,7 +53,6 @@ impl ConfigurationConfigurationManager {
 		if logging.MaxFiles < 1 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} is below minimum (1)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -67,7 +60,6 @@ impl ConfigurationConfigurationManager {
 		if logging.MaxFiles > 50 {
 			return Err(AirError::Configuration(format!(
 				"Max log files {} exceeds maximum (50)",
-
 				logging.MaxFiles
 			)));
 		}
@@ -76,7 +68,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -84,6 +79,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -93,7 +89,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -105,4 +100,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

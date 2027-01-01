@@ -1,5 +1,4 @@
 impl DownloaderDownloadManager {
-
 	/// Spawn `BackgroundTaskLoop` and return its handle.
 	///
 	/// # Errors
@@ -10,9 +9,13 @@ impl DownloaderDownloadManager {
 	) -> Result<tokio::task::JoinHandle<()>> {
 		let manager = self.clone();
 
-		let handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			manager.BackgroundTaskLoop().await;
-		}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		let handle = Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				manager.BackgroundTaskLoop().await;
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 		*self.BackgroundTask.write().await = Some(handle.abort_handle());
 
@@ -22,13 +25,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

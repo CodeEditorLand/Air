@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `GetStatus(<RequestID>) -> Result<AirStatus::DTOAirStatus, AirError>`: fetches
-//!   the daemon's version, uptime, request counters, average response time,
-//!   memory/CPU usage and active requests.
+//! - `GetStatus(<RequestID>) -> Result<AirStatus::DTOAirStatus, AirError>`:
+//!   fetches the daemon's version, uptime, request counters, average response
+//!   time, memory/CPU usage and active requests.
 //! - Refuses an uninitialised client and RPC failures with `AirError::Network`
 //!   (mechanism: `Result`, `match`).
 //!
@@ -16,7 +16,6 @@
 //!   unit conversion.
 
 impl AirClient {
-
 	/// Gets the Air daemon status snapshot.
 	///
 	/// # Errors
@@ -26,7 +25,7 @@ impl AirClient {
 	pub async fn GetStatus(
 		&self,
 
-		request_id:String,
+		request_id: String,
 	) -> Result<AirStatus::DTOAirStatus, AirError> {
 		dev_log!("grpc", "[AirClient] Getting Air daemon status");
 
@@ -45,37 +44,32 @@ impl AirClient {
 
 				dev_log!(
 					"grpc",
-
 					"[AirClient] Status retrieved. Active requests: {}",
-
 					Response.active_requests
 				);
 
 				Ok(AirStatus::DTOAirStatus {
-					active_requests:Response.active_requests,
-					average_response_time:Response.average_response_time,
-					cpu_usage_percent:Response.cpu_usage_percent,
-					failed_requests:Response.failed_requests,
-					memory_usage_mb:Response.memory_usage_mb,
-					successful_requests:Response.successful_requests,
-					total_requests:Response.total_requests,
-					uptime_seconds:Response.uptime_seconds,
-					version:Response.version,
+					active_requests: Response.active_requests,
+					average_response_time: Response.average_response_time,
+					cpu_usage_percent: Response.cpu_usage_percent,
+					failed_requests: Response.failed_requests,
+					memory_usage_mb: Response.memory_usage_mb,
+					successful_requests: Response.successful_requests,
+					total_requests: Response.total_requests,
+					uptime_seconds: Response.uptime_seconds,
+					version: Response.version,
 				})
 			},
 
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"error: [AirClient] Get status RPC error: {}",
-
 					Status
 				);
 
 				Err(AirError::Network(format!(
 					"Get status RPC error: {}",
-
 					Status
 				)))
 			},
@@ -87,7 +81,7 @@ use tonic::Request;
 
 use crate::{
 	AirError,
-	Client::AirClient::{DTO::AirStatus, ClientAirClient as AirClient},
+	Client::AirClient::{ClientAirClient as AirClient, DTO::AirStatus},
 	Vine::Generated::air::StatusRequest,
 	dev_log,
 };

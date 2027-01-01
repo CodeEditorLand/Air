@@ -1,5 +1,4 @@
 impl PluginLoaderLoadedPlugin {
-
 	/// Kills and reaps the running child, if any.
 	///
 	/// When a sandbox guard is live it is terminated first, so the whole
@@ -27,7 +26,12 @@ impl PluginLoaderLoadedPlugin {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, process::Stdio, sync::Arc};
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	process::Stdio,
+	sync::Arc,
+};
 
 use async_trait::async_trait;
 

@@ -1,10 +1,9 @@
 impl DaemonDaemonManager {
-
 	/// Check whether `pid` names a live process whose command line contains
 	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.
 	///
 	/// A failed command or a failed spawn returns `false`.
-	pub fn ValidateProcess(pid:u32) -> bool {
+	pub fn ValidateProcess(pid: u32) -> bool {
 		#[cfg(unix)]
 		{
 			use std::process::Command;
@@ -26,9 +25,7 @@ impl DaemonDaemonManager {
 				Err(e) => {
 					dev_log!(
 						"daemon",
-
 						"error: [Daemon] Failed to check process status: {}",
-
 						e
 					);
 
@@ -47,7 +44,6 @@ impl DaemonDaemonManager {
 				.arg("/FO")
 				.arg("CSV")
 				.output()
-
 			{
 				Ok(output) => {
 					if output.status.success() {
@@ -55,7 +51,6 @@ impl DaemonDaemonManager {
 
 						stdout.lines().any(|line| {
 							line.contains(&pid.to_string())
-
 								&& (line.contains("Air")
 									|| line.contains("daemon"))
 						})
@@ -67,9 +62,7 @@ impl DaemonDaemonManager {
 				Err(e) => {
 					dev_log!(
 						"daemon",
-
 						"error: [Daemon] Failed to check process status: {}",
-
 						e
 					);
 

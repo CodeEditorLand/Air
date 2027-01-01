@@ -1,9 +1,10 @@
 /// Return symbols whose name contains `pattern` case-insensitively.
-pub fn Fn<'a>(symbols:&'a [SymbolInfo], pattern:&str) -> Vec<&'a SymbolInfo> {
-
+pub fn Fn<'a>(symbols: &'a [SymbolInfo], pattern: &str) -> Vec<&'a SymbolInfo> {
 	symbols
 		.iter()
-		.filter(|s| s.Body.name.to_lowercase().contains(&pattern.to_lowercase()))
+		.filter(|s| {
+			s.Body.name.to_lowercase().contains(&pattern.to_lowercase())
+		})
 		.collect()
 }
 
@@ -16,7 +17,10 @@ use crate::{
 			ParseTypeScript::ExtractTypeScriptSymbols::Fn as ExtractTypeScriptSymbols,
 		},
 		State::CreateState::Contract::{
-			SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
+			SymbolInfo::{
+				ContractSymbolInfo as SymbolInfoBody,
+				SymbolInfoRow as SymbolInfo,
+			},
 			SymbolKind::ContractSymbolKind as SymbolKind,
 		},
 	},

@@ -12,7 +12,6 @@
 /// Minimum privilege required to execute a command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandTypesPermissionLevel {
-
 	/// Ordinary user privileges.
 	User,
 

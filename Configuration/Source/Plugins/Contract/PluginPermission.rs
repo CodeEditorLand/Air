@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ContractPluginPermission`: serializable permission with variants `Filesystem { read, write,
-//!   paths }`, `Network { outbound, inbound, hosts }`, `System { cpu, memory
-//!   }`, `InterPlugin { plugins, actions }` and `Custom(String)`.
+//! - `ContractPluginPermission`: serializable permission with variants
+//!   `Filesystem { read, write, paths }`, `Network { outbound, inbound, hosts
+//!   }`, `System { cpu, memory }`, `InterPlugin { plugins, actions }` and
+//!   `Custom(String)`.
 //!
 //! ## Limits
 //!
@@ -24,20 +25,19 @@
 /// Plugin permission.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub enum ContractPluginPermission {
-
 	/// Filesystem access with `read`, `write` flags and an allowed `paths`
 	/// list.
-	Filesystem { read:bool, write:bool, paths:Vec<String> },
+	Filesystem { read: bool, write: bool, paths: Vec<String> },
 
 	/// Network access with `outbound`, `inbound` flags and an allowed
 	/// `hosts` list.
-	Network { outbound:bool, inbound:bool, hosts:Vec<String> },
+	Network { outbound: bool, inbound: bool, hosts: Vec<String> },
 
 	/// System resource access with `cpu` and `memory` flags.
-	System { cpu:bool, memory:bool },
+	System { cpu: bool, memory: bool },
 
 	/// Inter-plugin access to listed `plugins` for listed `actions`.
-	InterPlugin { plugins:Vec<String>, actions:Vec<String> },
+	InterPlugin { plugins: Vec<String>, actions: Vec<String> },
 
 	/// Custom permission named by the wrapped string.
 	Custom(String),

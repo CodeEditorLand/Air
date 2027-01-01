@@ -1,22 +1,18 @@
 impl DownloaderDownloadManager {
-
 	/// Set a `Paused` download to `Resuming` and then `Downloading`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Network` when `DownloadID` is unknown or not
 	/// `Paused`.
-	pub async fn ResumeDownload(&self, DownloadID:&str) -> Result<()> {
+	pub async fn ResumeDownload(&self, DownloadID: &str) -> Result<()> {
 		match self.GetDownloadStatus(DownloadID).await {
 			Some(status) => {
 				if status.status == DownloadState::Paused {
 					self.UpdateDownloadStatus(
 						DownloadID,
-
 						DownloadState::Resuming,
-
 						None,
-
 						None,
 					)
 					.await?;
@@ -24,20 +20,15 @@ impl DownloaderDownloadManager {
 					// The download loop handles the actual resume
 					self.UpdateDownloadStatus(
 						DownloadID,
-
 						DownloadState::Downloading,
-
 						None,
-
 						None,
 					)
 					.await?;
 
 					dev_log!(
 						"update",
-
 						"[DownloadManager] Download resumed [ID: {}]",
-
 						DownloadID
 					);
 				} else {
@@ -58,13 +49,17 @@ impl DownloaderDownloadManager {
 	}
 }
 
-use std::{collections::VecDeque, path::{Path, PathBuf}, sync::{
+use std::{
+	collections::VecDeque,
+	path::{Path, PathBuf},
+	sync::{
 		Arc,
 		atomic::{AtomicU64, Ordering},
-	}, time::{Duration, Instant}};
+	},
+	time::{Duration, Instant},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::{RwLock, Semaphore};
 
 use crate::{

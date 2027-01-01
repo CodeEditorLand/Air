@@ -1,15 +1,17 @@
 impl LogContextLogContext {
-
 	/// Extend metadata with all entries from `Metadata`.
-	pub fn WithMetadataMap(mut self, Metadata:BBTreeMap<String, String>) -> Self {
+	pub fn WithMetadataMap(
+		mut self,
+		Metadata: BBTreeMap<String, String>,
+	) -> Self {
 		self.Metadata.extend(Metadata);
 
 		self
 	}
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Logging::LogContext::LogContext::LogContextLogContext,
@@ -17,5 +19,3 @@ use crate::{
 	Utility::GenerateRequestID,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

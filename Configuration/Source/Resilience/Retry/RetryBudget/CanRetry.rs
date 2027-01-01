@@ -1,5 +1,4 @@
 impl RetryRetryBudget {
-
 	/// Drop attempts older than 60 s; record now and return `true` when under
 	/// the cap, otherwise return `false`.
 	pub fn CanRetry(&mut self) -> bool {
@@ -22,9 +21,7 @@ impl RetryRetryBudget {
 use std::{sync::Arc, time::Duration};
 
 use Hosted::Time::Clock as _;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::broadcast;
 
 use crate::{Resilience::Retry::RetryBudget::RetryRetryBudget, dev_log};

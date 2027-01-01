@@ -1,6 +1,5 @@
 /// Return `Indexing.Enabled` from the application configuration.
-pub fn Fn(context:&BackgroundIndexerContext) -> bool {
-
+pub fn Fn(context: &BackgroundIndexerContext) -> bool {
 	context
 		.app_state
 		.Configuration
@@ -28,7 +27,10 @@ use crate::{
 	ApplicationState::ApplicationState::ApplicationStateApplicationState,
 	Indexing::{
 		Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
-		State::CreateState::Contract::FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
+		State::CreateState::Contract::FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
 		Watch,
 	},
 	Result,

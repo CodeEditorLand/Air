@@ -1,5 +1,4 @@
 impl AuthenticationAuthenticationService {
-
 	/// Create a new authentication service.
 	///
 	/// # Errors
@@ -26,17 +25,17 @@ impl AuthenticationAuthenticationService {
 		let CryptoKeys = Self::GenerateCryptoKeys()?;
 
 		let Service = Self {
-			AeadAlgo:&aead::AES_256_GCM,
+			AeadAlgo: &aead::AES_256_GCM,
 
 			AppState,
 
-			Credentials:Arc::new(Mutex::new(CredentialsStore)),
+			Credentials: Arc::new(Mutex::new(CredentialsStore)),
 
-			CryptoKeys:Arc::new(Mutex::new(CryptoKeys)),
+			CryptoKeys: Arc::new(Mutex::new(CryptoKeys)),
 
-			Sessions:Arc::new(BBTreeMap::new()),
+			Sessions: Arc::new(BBTreeMap::new()),
 
-			BackgroundTask:Arc::new(Mutex::new(None)),
+			BackgroundTask: Arc::new(Mutex::new(None)),
 		};
 
 		// Initialize service status
@@ -58,13 +57,9 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

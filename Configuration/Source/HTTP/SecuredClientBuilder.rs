@@ -26,13 +26,13 @@
 /// 	Ok(())
 /// }
 /// ```
-pub fn Fn(dns_port:u16) -> Result<reqwest::ClientBuilder> {
-
+pub fn Fn(dns_port: u16) -> Result<reqwest::ClientBuilder> {
 	#[cfg(feature = "MistDNS")]
 	{
 		if Mist::Function::Enabled::Fn() {
-			let resolver =
-				Arc::new(Mist::Resolver::Loopback::ResolverLoopback::New(dns_port));
+			let resolver = Arc::new(
+				Mist::Resolver::Loopback::ResolverLoopback::New(dns_port),
+			);
 
 			return Ok(reqwest::Client::builder().dns_resolver(resolver));
 		}

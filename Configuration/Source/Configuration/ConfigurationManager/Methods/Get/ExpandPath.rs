@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Expand a leading `~` against the home directory and return the path.
 	/// Any other path is returned unchanged; no environment variables or
 	/// canonicalisation are applied.
@@ -8,7 +7,7 @@ impl ConfigurationConfigurationManager {
 	///
 	/// Returns `AirError::Configuration` when `path` is empty or the home
 	/// directory cannot be determined.
-	pub fn ExpandPath(path:&str) -> Result<PathBuf> {
+	pub fn ExpandPath(path: &str) -> Result<PathBuf> {
 		if path.is_empty() {
 			return Err(AirError::Configuration(
 				"Cannot expand empty path".to_string(),
@@ -36,7 +35,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -44,6 +46,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -53,7 +56,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -65,4 +67,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

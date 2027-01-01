@@ -9,11 +9,11 @@
 //!
 //! ## Limits
 //!
-//! - `HealthStatisticsKind` binds the body; `HealthStatisticsRow = Container<HealthStatisticsKind>`
-//!   is the canonical Container measurement row with `NoticeID`
-//!   `AirHealthCheckStatistics`, a `Validate` hook and a populated
-//!   `ContainerMeasure` (checks count, services weight, healthy coverage,
-//!   serving fulfillment and success-rate score).
+//! - `HealthStatisticsKind` binds the body; `HealthStatisticsRow =
+//!   Container<HealthStatisticsKind>` is the canonical Container measurement
+//!   row with `NoticeID` `AirHealthCheckStatistics`, a `Validate` hook and a
+//!   populated `ContainerMeasure` (checks count, services weight, healthy
+//!   coverage, serving fulfillment and success-rate score).
 //! - `SuccessRate` is counted in healthy records out of all history records,
 //!   not out of checks that ran.
 
@@ -22,37 +22,36 @@ pub mod OverallHealthPercentage;
 /// Health statistics.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecordHealthStatistics {
-
 	/// Services registered for monitoring.
-	pub TotalServices:usize,
+	pub TotalServices: usize,
 
 	/// Services whose last status is `Healthy`.
-	pub HealthyServices:usize,
+	pub HealthyServices: usize,
 
 	/// Services whose last status is `Degraded`.
-	pub DegradedServices:usize,
+	pub DegradedServices: usize,
 
 	/// Services whose last status is `Unhealthy`.
-	pub UnhealthyServices:usize,
+	pub UnhealthyServices: usize,
 
 	/// Records currently held in the history.
-	pub TotalChecks:usize,
+	pub TotalChecks: usize,
 
 	/// Mean response time across history records, in milliseconds.
-	pub AverageResponseTimeMs:f64,
+	pub AverageResponseTimeMs: f64,
 
 	/// Healthy records as a percentage of all history records.
-	pub SuccessRate:f64,
+	pub SuccessRate: f64,
 }
 
 /// Validation hook for one health statistics body.
-pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), String> {
-
+pub fn Validate_HealthStatistics(
+	Body: &RecordHealthStatistics,
+) -> Result<(), String> {
 	if Body
 		.HealthyServices
 		.saturating_add(Body.DegradedServices)
 		.saturating_add(Body.UnhealthyServices)
-
 		> Body.TotalServices
 	{
 		return Err(String::from(
@@ -60,14 +59,15 @@ pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), Str
 		));
 	}
 
-	if !Body.AverageResponseTimeMs.is_finite() || Body.AverageResponseTimeMs < 0.0 {
+	if !Body.AverageResponseTimeMs.is_finite()
+		|| Body.AverageResponseTimeMs < 0.0
+	{
 		return Err(String::from(
 			"AirHealthCheckStatistics: AverageResponseTimeMs must be finite and non-negative",
 		));
 	}
 
 	if !Body.SuccessRate.is_finite()
-
 		|| Body.SuccessRate < 0.0
 		|| Body.SuccessRate > 100.0
 	{
@@ -81,13 +81,17 @@ pub fn Validate_HealthStatistics(Body:&RecordHealthStatistics) -> Result<(), Str
 
 Common::Define_Notice_Kind!(
 	HealthStatisticsKind,
-
 	"AirHealthCheckStatistics",
-
 	RecordHealthStatistics,
-
-	Columns = ["TotalServices", "HealthyServices", "DegradedServices", "UnhealthyServices", "TotalChecks", "AverageResponseTimeMs", "SuccessRate"],
-
+	Columns = [
+		"TotalServices",
+		"HealthyServices",
+		"DegradedServices",
+		"UnhealthyServices",
+		"TotalChecks",
+		"AverageResponseTimeMs",
+		"SuccessRate"
+	],
 	Validate = Validate_HealthStatistics
 );
 
@@ -95,12 +99,11 @@ Common::Define_Notice_Kind!(
 pub type HealthStatisticsRow = Common::Notice::Container<HealthStatisticsKind>;
 
 impl RecordHealthStatistics {
-
-	/// Builds one canonical Container row with identity and derived ContainerMeasure.
+	/// Builds one canonical Container row with identity and derived
+	/// ContainerMeasure.
 	pub fn Into_Row(self) -> HealthStatisticsRow {
 		let mut Row = HealthStatisticsRow::From_Body(
 			String::from("AirHealthCheckStatistics"),
-
 			self,
 		);
 
@@ -113,36 +116,34 @@ impl RecordHealthStatistics {
 	pub fn Measure(&self) -> Common::Notice::ContainerMeasure {
 		let Services = self.TotalServices as u64;
 
-		let Serving = self
-			.HealthyServices
-			.saturating_add(self.DegradedServices) as u64;
+		let Serving =
+			self.HealthyServices.saturating_add(self.DegradedServices) as u64;
 
 		Common::Notice::ContainerMeasure {
-			Unit:Common::Notice::ContainerUnit::One(),
+			Unit: Common::Notice::ContainerUnit::One(),
 
-			Count:Common::Notice::ContainerCount::New(self.TotalChecks as u64),
+			Count: Common::Notice::ContainerCount::New(self.TotalChecks as u64),
 
-			Weight:Common::Notice::ContainerWeight::New(Services),
+			Weight: Common::Notice::ContainerWeight::New(Services),
 
-			Coverage:Common::Notice::ContainerRatio::Coverage(
-				Common::Notice::ContainerCount::New(self.HealthyServices as u64),
-
+			Coverage: Common::Notice::ContainerRatio::Coverage(
+				Common::Notice::ContainerCount::New(
+					self.HealthyServices as u64,
+				),
 				Common::Notice::ContainerCount::New(Services),
 			),
 
-			Fulfillment:Common::Notice::ContainerRatio::Fulfillment(
+			Fulfillment: Common::Notice::ContainerRatio::Fulfillment(
 				Common::Notice::ContainerCount::New(Serving),
-
 				Common::Notice::ContainerCount::New(Services),
 			),
 
-			Support_Score:Common::Notice::ContainerScore::New(
+			Support_Score: Common::Notice::ContainerScore::New(
 				self.SuccessRate.clamp(0.0, 100.0),
-
 				Common::Notice::ContainerWeight::New(1),
 			),
 
-			Disabled:Common::Notice::ContainerCount::Zero(),
+			Disabled: Common::Notice::ContainerCount::Zero(),
 		}
 	}
 }

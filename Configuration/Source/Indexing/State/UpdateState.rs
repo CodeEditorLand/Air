@@ -5,8 +5,8 @@
 //! - `AddFileToIndex(&mut FileIndexRow, <Path>, <Metadata>, <Symbols>) ->
 //!   Result<()>`: inserts the metadata and replaces `file_symbols` for the
 //!   path, appending each symbol to `symbol_index`.
-//! - `RemoveFileFromIndex(&mut FileIndexRow, <Path>) -> Result<()>`: removes the
-//!   path from `files`, `file_symbols`, `symbol_index` locations and
+//! - `RemoveFileFromIndex(&mut FileIndexRow, <Path>) -> Result<()>`: removes
+//!   the path from `files`, `file_symbols`, `symbol_index` locations and
 //!   `content_index`; `RemoveFilesFromIndex` repeats it for a slice.
 //! - `UpdateIndexMetadata(&mut FileIndexRow) -> Result<()>`: stamps the current
 //!   time and generated version and recomputes the checksum.
@@ -52,10 +52,22 @@ use std::path::PathBuf;
 use crate::{
 	AirError,
 	Indexing::State::CreateState::Contract::{
-		FileIndex::{ContractFileIndex as FileIndexBody, FileIndexRow as FileIndex},
-		FileMetadata::{ContractFileMetadata as FileMetadataBody, FileMetadataRow as FileMetadata},
-		SymbolInfo::{ContractSymbolInfo as SymbolInfoBody, SymbolInfoRow as SymbolInfo},
-		SymbolLocation::{ContractSymbolLocation as SymbolLocationBody, SymbolLocationRow as SymbolLocation},
+		FileIndex::{
+			ContractFileIndex as FileIndexBody,
+			FileIndexRow as FileIndex,
+		},
+		FileMetadata::{
+			ContractFileMetadata as FileMetadataBody,
+			FileMetadataRow as FileMetadata,
+		},
+		SymbolInfo::{
+			ContractSymbolInfo as SymbolInfoBody,
+			SymbolInfoRow as SymbolInfo,
+		},
+		SymbolLocation::{
+			ContractSymbolLocation as SymbolLocationBody,
+			SymbolLocationRow as SymbolLocation,
+		},
 	},
 	Result,
 };

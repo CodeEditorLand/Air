@@ -1,4 +1,4 @@
-# [Air][Air] 🪁 - Background Daemon Element
+# [`Air`][Air] 🪁 - Background Daemon Element
 
 [`Air`][Air] 🪁 is the `Rust` background daemon of the [**Land**][Land] 🏞️ Code
 Editor. It runs as a standalone sidecar process alongside
@@ -32,7 +32,7 @@ a sidecar when the `AirIntegration` feature is compiled and `Spawn` is not `0`
 or `false`. It then connects through [`Vine`][Vine] 🌿 as `air-main` on
 `[::1]:50053` by default.
 
-[Air][Air] 🪁 is one of the 17 Land Elements. It is a background service, not
+[`Air`][Air] 🪁 is one of the 17 Land Elements. It is a background service, not
 the editor shell: [`Rest`][Rest] ⛱️ owns the compiled VS Code tree,
 [`Mountain`][Mountain] ⛰️ is the Tauri backend, [`Cocoon`][Cocoon] 🦋 hosts the
 extension host and [`Cache`][Cache] 📦 provides process-wide caching inside
@@ -129,7 +129,7 @@ Key behaviours in the source:
   is called.
 
 Land builds each Element as a single Variant through
-`Maintain Build --Variant <name>`. [Air][Air] 🪁's assembly and boundary
+`Maintain Build --Variant <name>`. [`Air`][Air] 🪁's assembly and boundary
 declarations are checked by `cargo test -p Air --test Assembly` and
 `cargo test -p Air --test Boundary`.
 
@@ -181,11 +181,11 @@ initializes `FileIndexer` without starting them.
 
 ## Boundaries 🚫
 
-- **Daemon, not the editor.** [Air][Air] 🪁 does not host the workbench, render
+- **Daemon, not the editor.** [`Air`][Air] 🪁 does not host the workbench, render
   UI, run the extension host or own the compiled VS Code tree. [`Rest`][Rest] ⛱️
   owns the compiled tree, [`Mountain`][Mountain] ⛰️ owns the Tauri backend and
   [`Cocoon`][Cocoon] 🦋 owns the extension host.
-- **Server, not a [Mountain][Mountain] ⛰️ client.** [Air][Air] 🪁 serves
+- **Server, not a [Mountain][Mountain] ⛰️ client.** [`Air`][Air] 🪁 serves
   `AirService` and does not call [`Mountain`][Mountain] ⛰️ over gRPC. Its
   `Configuration/Source/Client/` module is for CLI commands, scripts and tests.
   Its outbound network access is HTTP through `Configuration/Source/HTTP.rs`.
@@ -196,7 +196,7 @@ initializes `FileIndexer` without starting them.
   loopback-only routes and requires TLS on remote routes.
 - **No plugin isolation guarantee.** Plugin sandbox fields are advisory and
   permissions are not enforced. Inter-plugin messages are refused by the trait
-  default unless a plugin overrides `Message`. [Air][Air] 🪁 has no script or
+  default unless a plugin overrides `Message`. [`Air`][Air] 🪁 has no script or
   WASM plugin runtime.
 - **No background resource enforcement.** `SetResourceLimits` stores caps and
   `CheckResourceLimits` compares them when asked; no background task enforces
@@ -211,13 +211,13 @@ initializes `FileIndexer` without starting them.
 - **Generated projection only.** `Configuration/Build.rs` generates `air.rs`
   into Cargo's OUT_DIR and `Configuration/Source/Vine/Generated.rs` includes it.
   The only checked-in generated projection is
-  `Configuration/Generated/ContributionLanguage.rs`; [Air][Air] 🪁 has no
+  `Configuration/Generated/ContributionLanguage.rs`; [`Air`][Air] 🪁 has no
   generated tree for the boundary gate to read.
-- **No [Cache][Cache] 📦 dependency.** [`Cache`][Cache] 📦 runs inside
-  [`Mountain`][Mountain] ⛰️; [Air][Air] 🪁 does not depend on it.
+- **No [`Cache`][Cache] 📦 dependency.** [`Cache`][Cache] 📦 runs inside
+  [`Mountain`][Mountain] ⛰️; [`Air`][Air] 🪁 does not depend on it.
   [`Maintain`][Maintain] 💪🏻 is build-time tooling and is not linked into the
   daemon binary.
-- **Runtime state locations.** [Air][Air] 🪁 writes under the platform config
+- **Runtime state locations.** [`Air`][Air] 🪁 writes under the platform config
   directory's [`Air`][Air] 🪁 folder (configuration, daemon state and logs). It
   also writes to the configured download cache directory (updates, staging and
   backups), the configured credentials path and the configured index directory.
@@ -241,7 +241,7 @@ initializes `FileIndexer` without starting them.
   telemetry
 - [Echo Architecture][EchoArch] 📣 - work-stealing task scheduler
 - [Mountain Architecture][MountainArch] ⛰️ - main backend application; spawns
-  and connects to [Air][Air] 🪁
+  and connects to [`Air`][Air] 🪁
 - [Vine Architecture][VineArch] 🌿 - gRPC protocol layer, route policy, session
   token and TLS
 - [Mist Architecture][MistArch] 🌫️ - optional local DNS resolver

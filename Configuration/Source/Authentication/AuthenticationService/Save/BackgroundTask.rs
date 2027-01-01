@@ -1,5 +1,4 @@
 impl AuthenticationAuthenticationService {
-
 	/// Background task for session cleanup
 	pub(super) async fn BackgroundTask(&self) {
 		let mut Interval =
@@ -16,7 +15,6 @@ impl AuthenticationAuthenticationService {
 				Err(E) => {
 					dev_log!(
 						"lifecycle",
-
 						"error: [Authentication] Failed to save credentials: \
 						 {}",
 						E
@@ -32,11 +30,8 @@ impl AuthenticationAuthenticationService {
 use std::sync::Arc;
 
 use chrono::Utc;
-
 use tokio::sync::Mutex;
-
 use base64::{Engine as _, engine::general_purpose::URL_SAFE};
-
 use ring::{aead, rand::SecureRandom};
 
 use crate::{

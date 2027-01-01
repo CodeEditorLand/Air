@@ -1,4 +1,4 @@
-# [Air][Air] 🪁 - Deep Dive
+# [`Air`][Air] 🪁 - Deep Dive
 
 This document is the technical deep dive for the [`Air`][Air] 🪁 background
 daemon within the [**Land**][Land] 🏞️ ecosystem. [**Air**][Air] 🪁 runs as a
@@ -56,7 +56,7 @@ formatting and duration parsing.
 
 ## Process Model 🪁
 
-[Air][Air] 🪁 is one process with one `Tokio` runtime. The entry point runs the
+[`Air`][Air] 🪁 is one process with one `Tokio` runtime. The entry point runs the
 daemon on the runtime and flushes the logger on the way out. Nothing in the
 daemon assumes a second instance exists.
 
@@ -242,7 +242,7 @@ sample sleeps one second) and leaves disk and network figures unchanged.
 ### File Indexing 🔎
 
 `Configuration/Source/Indexing/` is the largest subsystem and the clearest
-example of [Air][Air] 🪁's reason to exist: walking a workspace and extracting
+example of [`Air`][Air] 🪁's reason to exist: walking a workspace and extracting
 symbols is exactly the work that must not happen on the editor's thread.
 `FileIndexer` is the facade; the pipeline behind it is split one stage per
 directory.
@@ -360,7 +360,7 @@ execute bit) run as child processes with `AIR_PLUGIN_ID` and
 `AIR_PLUGIN_MANIFEST` in the environment and captured stdout/stderr tails.
 JavaScript/TypeScript entries, `.wasm` modules, batch files and other
 non-executable entries are manifest-only, and their lifecycle hooks refuse
-explicitly because [Air][Air] 🪁 has no script or WASM plugin runtime. A spawned
+explicitly because [`Air`][Air] 🪁 has no script or WASM plugin runtime. A spawned
 plugin is not OS-sandboxed: `PluginSandboxConfig` is stored and reported, but no
 memory, CPU, network or filesystem limit is applied.
 
@@ -380,7 +380,7 @@ capabilities (`PluginCapability`) and inter-plugin messaging (`EventBus`,
 ### Client Surface 🔌
 
 `Configuration/Source/Client/` is the other side of the wire, shipped inside
-[Air][Air] 🪁 so that CLI commands, scripts and integration tests all speak to
+[`Air`][Air] 🪁 so that CLI commands, scripts and integration tests all speak to
 the daemon through one maintained wrapper rather than through raw generated
 stubs.
 
@@ -407,18 +407,18 @@ channel.
 
 > [!NOTE]
 >
-> [Air][Air] 🪁 does not ship a [`Mountain`][Mountain] ⛰️ client module. It is
+> [`Air`][Air] 🪁 does not ship a [`Mountain`][Mountain] ⛰️ client module. It is
 > the server that [`Mountain`][Mountain] ⛰️ calls; its outbound network access
 > is HTTP through `Configuration/Source/HTTP.rs`.
 
 ### [Vine][Vine] 🌿 Server
 
-`Configuration/Source/Vine/` is [Air][Air] 🪁's side of the bus. It hosts the
+`Configuration/Source/Vine/` is [`Air`][Air] 🪁's side of the bus. It hosts the
 service on the configured address and wires the shared `ApplicationState` into
 the generated traits.
 
 - `Configuration/Source/Vine/Server/` - `AirVinegRPCService`, the implementation
-  of every RPC [Air][Air] 🪁 answers, plus `ConnectionMetadata`,
+  of every RPC [`Air`][Air] 🪁 answers, plus `ConnectionMetadata`,
   `MatchURLScheme`, `CalculateChunkChecksum` and `CalculateFileChecksum`.
 - `Configuration/Source/Vine/Generated.rs` - includes the generated air.rs from
   Cargo's OUT_DIR as `Vine::Generated::air`.
@@ -495,10 +495,10 @@ pub struct Struct {
 ```
 
 `AcquireLock` refuses when a shutdown was requested or a PID file names a live
-[Air][Air] 🪁 process; otherwise it writes `<pid>|<timestamp>|CHECKSUM:<sha256>`
+[`Air`][Air] 🪁 process; otherwise it writes `<pid>|<timestamp>|CHECKSUM:<sha256>`
 to a temp sibling and renames it to the PID file. `IsAlreadyRunning` reads the
 PID file, treats a malformed file as stale, cleans a stale file and reports
-whether the PID names a live [Air][Air] 🪁 process. `ReleaseLock` clears the
+whether the PID names a live [`Air`][Air] 🪁 process. `ReleaseLock` clears the
 flag and checksum, then removes the PID file and any temp sibling.
 `GenerateServiceFile`, `InstallService` and `UninstallService` produce a systemd
 unit, launchd plist or Windows XML configuration for `Air-daemon`.
@@ -611,7 +611,7 @@ writes through `dev_log!`.
 ## Data Flow 📊
 
 The following sequence shows how [`Mountain`][Mountain] ⛰️ delegates an update
-task to [Air][Air] 🪁 and how [Air][Air] 🪁 answers the update, download and
+task to [`Air`][Air] 🪁 and how [`Air`][Air] 🪁 answers the update, download and
 apply RPCs.
 
 ```mermaid
@@ -651,7 +651,7 @@ sequenceDiagram
 
 **Port allocation:**
 
-- [Air][Air] 🪁 listens on `[::1]:50053` (reserved for the [Air][Air] 🪁
+- [`Air`][Air] 🪁 listens on `[::1]:50053` (reserved for the [`Air`][Air] 🪁
   daemon).
 - [Cocoon][Cocoon] 🦋 uses `[::1]:50052` (the VS Code extension host).
 - [Mountain][Mountain] ⛰️ uses `50051` (its own [Vine][Vine] 🌿 server).
@@ -696,13 +696,13 @@ download `Completed` or `Failed`.
 
 | Connecting Element          | Direction         | Mechanism                                     | Description                                                                                                                                                 |
 | --------------------------- | ----------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [Air][Air] 🪁 and connects as `air-main`; [Air][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
+| [**Mountain**][Mountain] ⛰️ | Bidirectional     | [Vine][Vine] 🌿 `gRPC` over `Proto/Air.proto` | [Mountain][Mountain] spawns [`Air`][Air] 🪁 and connects as `air-main`; [`Air`][Air] serves the 17 `AirService` RPCs and streams download chunks back           |
 | [**Vine**][Vine] 🌿         | Inbound/outbound  | Protocol layer                                | `Proto/Air.proto` defines the service; [`Vine`][Vine] supplies route policy, session token, interceptor and optional TLS                                    |
 | [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                         | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
 | [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(TelemetryTier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                 |
 | **Console**                 | Library           | Dev log and OTLP                              | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
-| [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [Cocoon][Cocoon] occupies `[::1]:50052`; [Air][Air] 🪁 logs that port at startup for reference                                                              |
-| [**Cache**][Cache] 📦       | None              | None                                          | [Cache][Cache] runs inside [Mountain][Mountain] ⛰️; [Air][Air] 🪁 does not depend on [Cache][Cache]                                                         |
+| [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [Cocoon][Cocoon] occupies `[::1]:50052`; [`Air`][Air] 🪁 logs that port at startup for reference                                                              |
+| [**Cache**][Cache] 📦       | None              | None                                          | [`Cache`][Cache] runs inside [Mountain][Mountain] ⛰️; [`Air`][Air] 🪁 does not depend on [`Cache`][Cache]                                                         |
 | [**Maintain**][Maintain] 💪🏻 | Build-time        | None                                          | Build and maintenance tooling; not linked into the daemon binary                                                                                            |
 
 The [Mist][Mist] 🌫️ integration is conditional on the `MistDNS` feature and the
@@ -714,10 +714,10 @@ builds its client through `SecuredClientWithTimeout(DNSPort(), 30 s)`, so
 `*.editor.land` resolution stays on the local resolver when the feature and
 runtime gate are active.
 
-[Air][Air] 🪁 is spawned automatically by [Mountain][Mountain] ⛰️ at startup,
+[`Air`][Air] 🪁 is spawned automatically by [Mountain][Mountain] ⛰️ at startup,
 from [Mountain][Mountain] ⛰️'s `AirStart` service, gated on the `AirIntegration`
 build feature and the `Spawn` environment variable (`0` or `false` disables it).
-[Mountain][Mountain] ⛰️ resolves the [Air][Air] 🪁 binary from the Tauri
+[Mountain][Mountain] ⛰️ resolves the [`Air`][Air] 🪁 binary from the Tauri
 resource directory, `CARGO_TARGET_DIR`, the sibling Element target directory or
 the working-tree layout, spawns it detached with `VINE_AUTH_TOKEN`,
 `AIR_GRPC_ADDRESS`, `AIR_GRPC_BIND_ADDRESS` and `AIR_LOG_DIR`, drains its
@@ -725,12 +725,12 @@ stdout/stderr into [Mountain][Mountain] ⛰️'s dev log, reaps the child, and
 connects through [Vine][Vine] 🌿 as `air-main`.
 
 [Mountain][Mountain] ⛰️ does not probe for an existing daemon; a second
-[Air][Air] 🪁 refuses to start when the PID file names a live [Air][Air] 🪁
+[`Air`][Air] 🪁 refuses to start when the PID file names a live [`Air`][Air] 🪁
 process.
 
 > [!WARNING]
 >
-> [Mountain][Mountain] ⛰️ degrades gracefully when [Air][Air] 🪁 is unavailable:
+> [Mountain][Mountain] ⛰️ degrades gracefully when [`Air`][Air] 🪁 is unavailable:
 > `AirStart` returns `Ok(())` on every failure path, and the workbench continues
 > without update, index or system-monitor capability.
 
@@ -741,7 +741,7 @@ process.
 | Parameter                | Source                                                           | Description                                                                     |
 | ------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Bind address             | `--Bind`, then `gRPC.BindAddress`, then `DefaultBindAddress`     | Default `[::1]:50053`; `--Bind` wins                                            |
-| Configuration file       | `--Config` or the platform config directory's [Air][Air] 🪁.toml | `ConfigurationManager::ConfigPath`                                              |
+| Configuration file       | `--Config` or the platform config directory's [`Air`][Air] 🪁.toml | `ConfigurationManager::ConfigPath`                                              |
 | Environment prefix       | `ConfigurationManager`                                           | `AIR_`; eleven dotted paths are overridable                                     |
 | Update server URL        | `Updates.UpdateServerURL`                                        | Default `https://update.editor.land`; checked when `Updates.Enabled` is true    |
 | Update check interval    | `Updates.CheckIntervalHours`                                     | Default `6`; the background task polls the live section at most once per minute |
@@ -791,7 +791,7 @@ returns eleven mappings:
 | `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                             |
 | `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                                  |
 | `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`            |
-| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [Air][Air] 🪁       |
+| `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [Mountain][Mountain] ⛰️ when spawning [`Air`][Air] 🪁       |
 
 Hot reload is implemented in `Configuration/Source/Configuration/HotReload.rs`
 and its `Config` and `gRPC` children. `ConfigHotReload::New` stores the initial
@@ -822,7 +822,7 @@ in place through their background task or index recovery.
 
 > [!NOTE]
 >
-> [Air][Air] 🪁's own logging reads `AIR_LOG_JSON`, `AIR_LOG_FILE` and
+> [`Air`][Air] 🪁's own logging reads `AIR_LOG_JSON`, `AIR_LOG_FILE` and
 > `AIR_LOG_DIR`. `RUST_LOG` is an environment filter and wins over
 > `Logging.Level`; an explicit `RUST_LOG` value in the shell changes the running
 > daemon's verbosity. The `Logging.ConsoleEnabled` gate controls `dev_log!`

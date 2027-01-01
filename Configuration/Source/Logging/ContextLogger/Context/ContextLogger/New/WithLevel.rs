@@ -1,8 +1,7 @@
 impl ContextContextLogger {
-
 	/// Store the configured log level; an empty or whitespace-only value
 	/// clears it so `Initialize` falls back to the environment filter.
-	pub fn WithLevel(mut self, log_level:Option<String>) -> Self {
+	pub fn WithLevel(mut self, log_level: Option<String>) -> Self {
 		self.log_level = log_level
 			.map(|Level| Level.trim().to_string())
 			.filter(|Level| !Level.is_empty());
@@ -23,7 +22,6 @@ use std::{
 };
 
 use tracing_subscriber::{fmt::format::FmtSpan, prelude::*};
-
 use tracing_appender::rolling::Rotation;
 
 use crate::{

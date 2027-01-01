@@ -1,21 +1,20 @@
 impl ResilienceCircuitBreaker {
-
 	/// Return a snapshot of state and counters.
 	pub async fn GetStatistics(&self) -> CircuitStatistics {
 		CircuitStatistics {
-			Failures:self.FailureCount.load(Ordering::Acquire),
+			Failures: self.FailureCount.load(Ordering::Acquire),
 
-			LastFailureTime:*self.LastFailureTime.read().await,
+			LastFailureTime: *self.LastFailureTime.read().await,
 
-			Name:self.Name.clone(),
+			Name: self.Name.clone(),
 
-			State:self.GetState().await,
+			State: self.GetState().await,
 
-			StateTransitions:self
+			StateTransitions: self
 				.StateTransitionCounter
 				.load(Ordering::Acquire),
 
-			Successes:self.SuccessCount.load(Ordering::Acquire),
+			Successes: self.SuccessCount.load(Ordering::Acquire),
 		}
 	}
 }

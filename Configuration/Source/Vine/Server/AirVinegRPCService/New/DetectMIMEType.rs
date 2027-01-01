@@ -1,5 +1,4 @@
 impl ServerAirVinegRPCService {
-
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.
 	///
@@ -8,7 +7,7 @@ impl ServerAirVinegRPCService {
 	/// `Indexing::Process::ProcessContent::Detect::MIMEClassification`; the
 	/// source-language and archive service additions are its `Service` policy
 	/// rows.
-	pub(super) fn DetectMIMEType(&self, path:&std::path::Path) -> String {
+	pub(super) fn DetectMIMEType(&self, path: &std::path::Path) -> String {
 		let Some(Extension) = path.extension().and_then(|e| e.to_str()) else {
 			return "application/octet-stream".to_string();
 		};
@@ -26,9 +25,7 @@ impl ServerAirVinegRPCService {
 use std::sync::Arc;
 
 use tonic::{Request, Response, Status};
-
 use tokio_stream::StreamExt as TokioStreamExt;
-
 use async_trait::async_trait;
 
 use crate::{
@@ -43,7 +40,10 @@ use crate::{
 		FileIndexer::FileIndexer::FileIndexerFileIndexer as FileIndexer,
 		Store::QueryIndex::Max::{
 			SearchMode::MaxSearchMode as SearchMode,
-			SearchQuery::{MaxSearchQuery as SearchQueryBody, SearchQueryRow as SearchQuery},
+			SearchQuery::{
+				MaxSearchQuery as SearchQueryBody,
+				SearchQueryRow as SearchQuery,
+			},
 		},
 	},
 	Result,

@@ -30,12 +30,11 @@ pub mod Filter;
 /// Regex redaction filter for log sanitization.
 #[derive(Debug, Clone)]
 pub struct LoggingSensitiveDataFilter {
-
 	/// When `false`, `Filter` returns its input unchanged.
-	enabled:bool,
+	enabled: bool,
 
 	/// Compiled patterns applied in order by `Filter`.
-	patterns:Vec<regex::Regex>,
+	patterns: Vec<regex::Regex>,
 }
 
 use std::sync::Arc;

@@ -1,5 +1,4 @@
 impl SecureStorageSecureStorageStruct {
-
 	/// Return the number of stored credentials.
 	pub async fn CredentialCount(&self) -> usize {
 		let mut Count = 0usize;
@@ -15,17 +14,14 @@ impl SecureStorageSecureStorageStruct {
 }
 
 use std::sync::{
-		Arc,
-		RwLock,
-		atomic::{AtomicU32, Ordering},
-	};
+	Arc,
+	RwLock,
+	atomic::{AtomicU32, Ordering},
+};
 
 use serde::{Deserialize, Serialize};
-
 use ring::pbkdf2;
-
 use rand::{Rng, rng};
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 
 use crate::{

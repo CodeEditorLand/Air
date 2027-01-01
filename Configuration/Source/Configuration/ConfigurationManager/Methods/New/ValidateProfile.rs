@@ -1,21 +1,17 @@
 impl ConfigurationConfigurationManager {
-
 	/// Check that `profile` is one of `dev`, `staging`, `prod` or `custom`.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Configuration` for any other value.
-	pub(crate) fn ValidateProfile(&self, profile:&str) -> Result<()> {
+	pub(crate) fn ValidateProfile(&self, profile: &str) -> Result<()> {
 		let ValidProfiles = ["dev", "staging", "prod", "custom"];
 
 		A!(Guard(
 			ValidProfiles.contains(&profile),
-
 			AirError::Configuration(format!(
 				"Invalid profile '{}': must be one of: {}",
-
 				profile,
-
 				ValidProfiles.join(", ")
 			))
 		));
@@ -24,7 +20,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -32,6 +31,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -41,7 +41,6 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::ConfigurationConfigurationManager,
 		Schema::{
@@ -53,4 +52,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

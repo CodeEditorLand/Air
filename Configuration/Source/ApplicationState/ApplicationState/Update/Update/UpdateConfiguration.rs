@@ -1,5 +1,4 @@
 impl ApplicationStateApplicationState {
-
 	/// Apply a configuration section update.
 	///
 	/// The updates are applied to a copy of the live configuration, validated
@@ -16,15 +15,13 @@ impl ApplicationStateApplicationState {
 	pub async fn UpdateConfiguration(
 		&self,
 
-		Section:String,
+		Section: String,
 
-		Updates:BBTreeMap<String, String>,
+		Updates: BBTreeMap<String, String>,
 	) -> Result<()> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Updating configuration section: {}",
-
 			Section
 		);
 
@@ -44,25 +41,17 @@ impl ApplicationStateApplicationState {
 
 		if ![
 			"grpc",
-
 			"authentication",
-
 			"updates",
-
 			"downloader",
-
 			"indexing",
-
 			"logging",
-
 			"performance",
 		]
 		.contains(&Section.as_str())
-
 		{
 			return Err(AirError::Configuration(format!(
 				"Unknown configuration section: {}",
-
 				Section
 			)));
 		}
@@ -76,7 +65,6 @@ impl ApplicationStateApplicationState {
 		let JSON = serde_json::to_string(&Config).map_err(|e| {
 			AirError::Configuration(format!(
 				"Failed to serialize configuration for validation: {}",
-
 				e
 			))
 		})?;
@@ -96,11 +84,8 @@ impl ApplicationStateApplicationState {
 
 		dev_log!(
 			"lifecycle",
-
 			"Configuration section '{}' updated with {} key(s)",
-
 			Section,
-
 			Updates.len()
 		);
 
@@ -111,9 +96,7 @@ impl ApplicationStateApplicationState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{Mutex, Notify, RwLock};
-
 use systemstat::{Platform, System};
 
 use crate::{

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `DownloadFile(<URL>, <DestinationPath>, <Checksum>) ->
-//!   Result<FileInfo::DTOFileInfo, AirError>`: generates a request id and downloads
-//!   `<URL>` to `<DestinationPath>` with an empty header map, forwarding
-//!   `<Checksum>` for server-side verification.
+//!   Result<FileInfo::DTOFileInfo, AirError>`: generates a request id and
+//!   downloads `<URL>` to `<DestinationPath>` with an empty header map,
+//!   forwarding `<Checksum>` for server-side verification.
 //! - Refuses by forwarding the client's `AirError` (mechanism: `Result`).
 //!
 //! ## Limits
@@ -14,7 +14,6 @@
 //!   verification, and the checksum is not checked locally.
 
 impl AirServiceProvider {
-
 	/// Downloads `url` to `destination_path`. The optional `checksum`
 	/// is forwarded for server-side verification; an empty string
 	/// skips verification.
@@ -25,38 +24,33 @@ impl AirServiceProvider {
 	pub async fn DownloadFile(
 		&self,
 
-		url:String,
+		url: String,
 
-		destination_path:String,
+		destination_path: String,
 
-		checksum:String,
+		checksum: String,
 	) -> Result<FileInfo::DTOFileInfo, AirError> {
 		let RequestID = crate::Utility::GenerateRequestID();
 
 		dev_log!(
 			"grpc",
-
 			"[AirServiceProvider] DownloadFile (request_id: {})",
-
 			RequestID
 		);
 
 		self.client
 			.DownloadFile(
 				RequestID,
-
 				url,
-
 				destination_path,
-
 				checksum,
-
 				BBTreeMap::new(),
 			)
 			.await
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	AirError,
@@ -66,5 +60,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

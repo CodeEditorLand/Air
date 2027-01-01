@@ -1,5 +1,4 @@
 impl ConfigurationConfigurationManager {
-
 	/// Deserialise `json_str` into a configuration, then validate it with
 	/// `SchemaValidate` and `ValidateConfiguration`.
 	///
@@ -7,14 +6,14 @@ impl ConfigurationConfigurationManager {
 	///
 	/// Returns `AirError::Configuration` when `json_str` is not valid JSON for
 	/// `AirConfig` or when validation fails.
-	pub fn ImportFromJSON(json_str:&str) -> Result<AirConfig> {
-		let config:AirConfig = serde_json::from_str(json_str).map_err(|e| {
-			AirError::Configuration(format!(
-				"Failed to import from JSON: {}",
-
-				e
-			))
-		})?;
+	pub fn ImportFromJSON(json_str: &str) -> Result<AirConfig> {
+		let config: AirConfig =
+			serde_json::from_str(json_str).map_err(|e| {
+				AirError::Configuration(format!(
+					"Failed to import from JSON: {}",
+					e
+				))
+			})?;
 
 		let manager = Self::New(None)?;
 
@@ -26,7 +25,10 @@ impl ConfigurationConfigurationManager {
 	}
 }
 
-use std::{env, path::{Path, PathBuf}};
+use std::{
+	env,
+	path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -34,6 +36,7 @@ use crate::{
 	AirError,
 	Configuration::{
 		AirConfiguration::{
+			ConfigurationAirConfiguration as AirConfig,
 			Default::{
 				AuthConfig::AuthConfiguration as AuthConfig,
 				gRPCConfig::gRPCConfiguration as gRPCConfig,
@@ -43,12 +46,11 @@ use crate::{
 			Default4::IndexingConfig::IndexingConfiguration as IndexingConfig,
 			Default5::LoggingConfig::LoggingConfiguration as LoggingConfig,
 			Default6::PerformanceConfig::PerformanceConfiguration as PerformanceConfig,
-			ConfigurationAirConfiguration as AirConfig,
 		},
 		ConfigurationManager::{
+			ConfigurationConfigurationManager,
 			ImportFromJSON::Fn as ImportFromJSON,
 			New::Fn as New,
-			ConfigurationConfigurationManager,
 		},
 		Schema::{
 			GenerateSchema::Fn as GenerateSchema,
@@ -59,4 +61,3 @@ use crate::{
 	Result,
 	dev_log,
 };
-

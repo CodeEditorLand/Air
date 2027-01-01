@@ -1,18 +1,17 @@
 impl Default for HealthCheckConfiguration {
-
 	fn default() -> Self {
 		Self {
-			ConsecutiveFailuresThreshold:3,
+			ConsecutiveFailuresThreshold: 3,
 
-			DefaultCheckInterval:30,
+			DefaultCheckInterval: 30,
 
-			EnableAutoRecovery:true,
+			EnableAutoRecovery: true,
 
-			HistoryRetention:100,
+			HistoryRetention: 100,
 
-			RecoveryTimeoutSec:60,
+			RecoveryTimeoutSec: 60,
 
-			ResponseTimeThresholdMs:5000,
+			ResponseTimeThresholdMs: 5000,
 		}
 	}
 }

@@ -1,13 +1,13 @@
 impl RuntimePluginManager {
-
 	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
 	/// and return their plugin ids.
-	pub async fn DiscoverPlugins(&self, directory:&str) -> Result<Vec<String>> {
+	pub async fn DiscoverPlugins(
+		&self,
+		directory: &str,
+	) -> Result<Vec<String>> {
 		dev_log!(
 			"extensions",
-
 			"[PluginManager] Discovering plugins in directory: {}",
-
 			directory
 		);
 
@@ -22,9 +22,7 @@ impl RuntimePluginManager {
 use std::{sync::Arc, time::Duration};
 
 use chrono::Utc;
-
 use serde::{Deserialize, Serialize};
-
 use tokio::sync::RwLock;
 
 use crate::{

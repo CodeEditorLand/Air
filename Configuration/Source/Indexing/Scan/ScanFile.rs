@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Read::IndexFileInternal(<FilePath>, <Config>, <Patterns>) ->
-//!   Result<(FileMetadataRow, Vec<SymbolInfoRow>)>`: reads metadata and content (30 s
-//!   timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
+//!   Result<(FileMetadataRow, Vec<SymbolInfoRow>)>`: reads metadata and content
+//!   (30 s timeout), rejects files over `MaxFileSizeMb`, computes the SHA-256
 //!   checksum, detects encoding, MIME type and language, extracts symbols for
 //!   detected languages, counts newlines for `text/` MIME types and returns the
 //!   metadata with the symbols.
