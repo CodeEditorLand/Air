@@ -3,6 +3,7 @@ impl ManagerUpdateManager {
 	#[cfg(all(target_os = "linux", feature = "rpm"))]
 	pub(crate) async fn ApplyLinuxRpmUpdate(
 		&self,
+
 		file_path: &Path,
 	) -> Result<()> {
 		dev_log!(

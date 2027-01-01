@@ -3,6 +3,7 @@ impl RuntimePluginManager {
 	/// and return their plugin ids.
 	pub async fn DiscoverPlugins(
 		&self,
+
 		directory: &str,
 	) -> Result<Vec<String>> {
 		dev_log!(

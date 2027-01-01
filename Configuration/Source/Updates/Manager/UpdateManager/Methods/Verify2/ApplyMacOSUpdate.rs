@@ -3,6 +3,7 @@ impl ManagerUpdateManager {
 	#[cfg(target_os = "macos")]
 	pub(crate) async fn ApplyMacOSUpdate(
 		&self,
+
 		file_path: &Path,
 	) -> Result<()> {
 		dev_log!(

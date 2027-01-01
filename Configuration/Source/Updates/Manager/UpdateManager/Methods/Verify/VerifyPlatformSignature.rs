@@ -12,6 +12,7 @@ impl ManagerUpdateManager {
 	/// host, or a detached `.sig` fails Ed25519 verification.
 	pub(crate) fn VerifyPlatformSignature(
 		&self,
+
 		file_path: &Path,
 	) -> Result<()> {
 		let Kind = match self.platform_config.package_format {

@@ -336,7 +336,7 @@ graph LR
 | Template           | `Source/Template.rs`                     | Element index card rendered with Topcoat's `view!`                                                                                                                                                               |
 | Daemon Lifecycle   | `Configuration/Source/Daemon/`           | PID-file lock, status, exit codes, platform service files and install helpers                                                                                                                                    |
 | CLI Interface      | `Configuration/Source/CLI/`              | `Start`, `Status`, `Restart`, `Config`, `Metrics`, `Logs` and `Debug` verbs; dispatch and output formatting                                                                                                      |
-| `gRPC` Client      | `Configuration/Source/Client/`           | [`Air`][Air] 🪁's own `AirClient` and `AirServiceProvider` for CLI commands, scripts and tests; [`Air`][Air] does not call [`Mountain`][Mountain] ⛰️                                                                 |
+| `gRPC` Client      | `Configuration/Source/Client/`           | [`Air`][Air] 🪁's own `AirClient` and `AirServiceProvider` for CLI commands, scripts and tests; [`Air`][Air] does not call [`Mountain`][Mountain] ⛰️                                                             |
 | `gRPC` Protocol    | `Configuration/Source/Vine/`             | `Configuration/Source/Vine/Generated.rs` includes `OUT_DIR/air.rs`; `Configuration/Source/Vine/Server/` implements the 17 `AirService` RPCs; `Configuration/Source/Vine/Error/` holds compatibility constructors |
 | Application State  | `Configuration/Source/ApplicationState/` | Shared daemon state: configuration, service statuses, connections, requests, metrics, resources and restart requests                                                                                             |
 | Configuration      | `Configuration/Source/Configuration/`    | `TOML` loading with schema validation, eleven `AIR_*` environment overrides, backups and hot reload                                                                                                              |
@@ -363,7 +363,7 @@ and `Configuration/Source/Binary/Support/`. `RunDaemon` in
 | Unit                                                                         | Entry point                                | Responsibility                                                                                                                                                        |
 | ---------------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Configuration/Source/CLI/`                                                  | `Root::CLIRootRow::parse` / `CLI::Run::Fn` | Parses the PascalCase verb surface and maps it to daemon options or a CLI command                                                                                     |
-| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                            | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [`Vine`][Vine] 🌿 bind, monitors and shutdown     |
+| `Configuration/Source/Binary/Support/Daemon/RunDaemon.rs`                    | `RunDaemon::Fn`                            | Initializes telemetry, arguments, environment, config, logging, PID lock, state, hot reload, services, health checks, [`Vine`][Vine] 🌿 bind, monitors and shutdown   |
 | `Configuration/Source/Binary/Support/Logging/InitializeLoggingWithConfig.rs` | `InitializeLoggingWithConfig`              | Installs the structured logger from `AIR_LOG_JSON`/`AIR_LOG_FILE`/`AIR_LOG_DIR`, `RUST_LOG`, and the configured `Logging.FilePath`/`Level`/rotation settings          |
 | `Configuration/Source/Binary/Support/Daemon/WaitForShutdownSignal.rs`        | `WaitForShutdownSignal`                    | Awaits `SIGINT`/`SIGTERM`; `RunDaemon` then drains in-flight work, stops services and releases the daemon lock                                                        |
 | `Configuration/Source/Binary/Support/Address/ResolveBindAddress.rs`          | `ResolveBindAddress`                       | Uses `--Bind`, then configured `gRPC.BindAddress`, then `DefaultBindAddress` (`[::1]:50053`); `RunDaemon` logs [**Cocoon**][Cocoon] 🦋's port (`50052`) for reference |
@@ -506,12 +506,12 @@ its HTTP client when the `MistDNS` feature is compiled and `MistDNS=Enabled`
 
 ### Integration 🔗
 
-| Consumer                    | How [`Air`][Air] 🪁 Is Used                                                                                                                                                                                                                          |
+| Consumer                    | How [`Air`][Air] 🪁 Is Used                                                                                                                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [**Mountain**][Mountain] ⛰️ | Spawns the daemon from `AirStart` when `AirIntegration` is compiled and `Spawn` is not `0` or `false`, connects through [**Vine**][Vine] 🌿 as `air-main`, and calls the 17 `AirService` RPCs over the configured address (default `[::1]:50053`). |
 | [**Vine**][Vine] 🌿         | Supplies the `tonic` `gRPC` layer, route policy, session token, interceptor and optional TLS; `Proto/Air.proto` is this repository's own contract.                                                                                                 |
 | [**Mist**][Mist] 🌫️         | Provides the optional DNS resolver for `Configuration/Source/HTTP.rs` (`MistDNS` feature + `MistDNS=Enabled`).                                                                                                                                     |
-| [**Cocoon**][Cocoon] 🦋     | Neighbouring `gRPC` service on port `50052`; [`Air`][Air] 🪁 logs that port at startup for reference.                                                                                                                                                |
+| [**Cocoon**][Cocoon] 🦋     | Neighbouring `gRPC` service on port `50052`; [`Air`][Air] 🪁 logs that port at startup for reference.                                                                                                                                              |
 | [**Common**][Common] 🧑🏻‍🏭     | Shared telemetry (`Common::Telemetry`), boundary rules (`Common::Boundary`) and workspace types.                                                                                                                                                   |
 | **Console**                 | Shared dev-log filter (`Console::DevLog`) and telemetry exporter (`Console::Telemetry`).                                                                                                                                                           |
 | **Compositional**           | Build directives (`Configuration/Build.rs`) and `Compositional::Element_Assembly!` in `Assembly.rs`.                                                                                                                                               |
@@ -692,12 +692,12 @@ dev_log!("lifecycle", "Air daemon starting");
 
 ### Available Features ⚙️
 
-| Feature    | Description                                                                                                                                     |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default`  | Empty; no optional subsystem is compiled in by default                                                                                          |
-| `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxAppImageUpdate.rs`     |
-| `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxDebUpdate.rs`            |
-| `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxRpmUpdate.rs`               |
+| Feature    | Description                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`  | Empty; no optional subsystem is compiled in by default                                                                                            |
+| `appimage` | Gates Linux `AppImage` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxAppImageUpdate.rs`       |
+| `deb`      | Gates Linux `Debian` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxDebUpdate.rs`              |
+| `rpm`      | Gates Linux `RPM` package handling in `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify2/ApplyLinuxRpmUpdate.rs`                 |
 | `MistDNS`  | Compiles [`Mist`][Mist] 🌫️'s `DNS` feature and attaches `Mist::Resolver::Loopback` when `Mist::Function::Enabled::Fn()` holds (`MistDNS=Enabled`) |
 
 ### Build with Features 📦
@@ -754,7 +754,7 @@ operations from the main application process:
 | **Rate Limiting**         | Token bucket rate limiting by IP or client                                                                                                                                                                 |
 | **Checksum Verification** | Downloaded artifacts verified with the primary `SHA-256` checksum, optional upstream-feed `SHA-512`/`CRC32`/`MD5` additional checksums, Ed25519 signature (fail-closed) and platform code signature        |
 | **Audit Logging**         | Security audit subsystem with severity-classified events                                                                                                                                                   |
-| **Singleton Enforcement** | PID-file check prevents a second daemon when the PID file names a live [`Air`][Air] 🪁 process; it is not an OS-level lock                                                                                   |
+| **Singleton Enforcement** | PID-file check prevents a second daemon when the PID file names a live [`Air`][Air] 🪁 process; it is not an OS-level lock                                                                                 |
 
 > [!NOTE]
 >
@@ -775,7 +775,7 @@ operations from the main application process:
 | [**Mountain**][Mountain] ⛰️ | Spawns [**Air**][Air] 🪁 from `AirStart` when `AirIntegration` is compiled and `Spawn` is not `0` or `false`; calls the 17 `AirService` RPCs over `gRPC` on port 50053 |
 | [**Vine**][Vine] 🌿         | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication; supplies route policy, session token, interceptor and optional TLS                        |
 | [**Mist**][Mist] 🌫️         | Optional DNS isolation for outbound HTTP requests (`MistDNS` feature + `MistDNS=Enabled`)                                                                              |
-| [**Cocoon**][Cocoon] 🦋     | Shares port allocation awareness - [`Cocoon`][Cocoon] occupies port 50052, [`Air`][Air] 🪁 occupies 50053                                                                  |
+| [**Cocoon**][Cocoon] 🦋     | Shares port allocation awareness - [`Cocoon`][Cocoon] occupies port 50052, [`Air`][Air] 🪁 occupies 50053                                                              |
 | [**Common**][Common] 🧑🏻‍🏭     | Uses shared telemetry, boundary rules and workspace types                                                                                                              |
 
 ---

@@ -9,7 +9,9 @@ impl ResilienceTimeout {
 	) -> Self {
 		Self {
 			Clock,
+
 			global_deadline: Some(global_deadline),
+
 			operation_timeout,
 		}
 	}

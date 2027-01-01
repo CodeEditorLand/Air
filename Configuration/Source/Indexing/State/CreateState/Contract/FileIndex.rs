@@ -230,6 +230,7 @@ impl PersistedFileIndex {
 impl Serialize for ContractFileIndex {
 	fn serialize<S: serde::Serializer>(
 		&self,
+
 		Serializer: S,
 	) -> Result<S::Ok, S::Error> {
 		PersistedFileIndex::From_Body(self).serialize(Serializer)

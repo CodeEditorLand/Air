@@ -2,6 +2,7 @@ impl LogContextLogContext {
 	/// Extend metadata with all entries from `Metadata`.
 	pub fn WithMetadataMap(
 		mut self,
+
 		Metadata: BBTreeMap<String, String>,
 	) -> Self {
 		self.Metadata.extend(Metadata);

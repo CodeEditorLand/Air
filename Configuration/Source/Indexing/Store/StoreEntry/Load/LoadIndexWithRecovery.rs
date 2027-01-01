@@ -7,6 +7,7 @@
 /// is 0.
 pub async fn Fn(
 	index_directory: &Path,
+
 	max_retries: usize,
 ) -> Result<FileIndex> {
 	let mut last_error = None;

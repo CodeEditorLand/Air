@@ -42,14 +42,14 @@ Two facts decide how the rest of this document is organised. [`Air`][Air] 🪁
 a library plus a thin binary, and every subsystem is a directory of
 single-purpose files rather than one large module.
 
-| Property         | Value                                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                                              |
-| Binary target    | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                                            |
-| Default features | none; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                                                                                               |
+| Property         | Value                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Library target   | `LibraryAir`, rooted at `Configuration/Source/Library.rs`                                                                                                                |
+| Binary target    | [`Air`][Air] 🪁, rooted at `Configuration/Source/Binary.rs`                                                                                                              |
+| Default features | none; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                                                                                                 |
 | Client role      | [`Air`][Air] 🪁 ships its own `gRPC` client (`Configuration/Source/Client/`) for CLI commands, scripts and tests; it does not call [`Mountain`][Mountain] ⛰️ over `gRPC` |
 | Server role      | [`Air`][Air] 🪁 hosts `AirService` (17 RPCs) on the configured bind address, default `[::1]:50053`                                                                       |
-| Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                                                |
+| Wire contract    | `Proto/Air.proto`, compiled by `Configuration/Build.rs`                                                                                                                  |
 
 ---
 
@@ -151,7 +151,7 @@ library owns the subsystems, and the server owns the request path.
 | Library   | `Configuration/Source/Library.rs`        | Declares every subsystem module plus `Version`, `DefaultBindAddress`, `DefaultConfigFile`, `ProtocolVersion`, `AirError` and `Utility` |
 | Transport | `Configuration/Source/Vine/`             | Hosts `AirService` and maps protobuf requests into subsystem calls                                                                     |
 | State     | `Configuration/Source/ApplicationState/` | The shared handle every service reads and writes                                                                                       |
-| Client    | `Configuration/Source/Client/`           | [`Air`][Air] 🪁's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                   |
+| Client    | `Configuration/Source/Client/`           | [`Air`][Air] 🪁's own `gRPC` client surface (`AirClient` and `AirServiceProvider`) for CLI commands, scripts and tests                 |
 | Build     | `Configuration/Build.rs`                 | Compiles `Proto/Air.proto` and bakes the package version                                                                               |
 | Assembly  | `Configuration/Source/Assembly.rs`       | `Compositional::Element_Assembly!` declaration                                                                                         |
 | Boundary  | `Configuration/Source/Boundary.rs`       | Product-plane boundary gate delegated to `Common::Boundary`                                                                            |
@@ -186,7 +186,8 @@ The assembly requires `clock` and `socket` and provides `daemon`.
 `Report` scans the [`Air`][Air] 🪁 tree with the silent-null scan enabled, and
 `Check` refuses as `air_boundary refused: <detail>`. The gate scans text rather
 than a `Rust` AST; [`Air`][Air] 🪁 has no generated tree, so the gate does not
-read Water ledgers. Water is a retired research archive, not a current Element.
+read Water ledgers. [`Water`][Water] 💧 is one of the 17 Elements; it is a
+retired VS Code parity research archive excluded from the root Cargo workspace.
 
 `Test/Boundary.rs` runs `Common::Boundary_Tests!(Air)` and adds two focused
 tests: `Test/Boundary/UpdateSignatureFailsClosed.rs` and
@@ -217,7 +218,7 @@ are relative to the Element root; the code tree lives under
 | `Configuration/Source/DevLog.rs`           | Tag-filtered development logging, `otel_span!`, `NowNano` and the console gate                                                                                                                                                                                                                                                                               |
 | `Configuration/Source/Downloader.rs`       | Module root for the download queue, chunks, retries and rate limit                                                                                                                                                                                                                                                                                           |
 | `Configuration/Source/HealthCheck.rs`      | Module root for probes, history, degradation levels and recovery                                                                                                                                                                                                                                                                                             |
-| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [`Mist`][Mist] 🌫️ DNS                                                                                                                                                                                                                                                                                        |
+| `Configuration/Source/HTTP.rs`             | Module root for secured HTTP clients and optional [`Mist`][Mist] 🌫️ DNS                                                                                                                                                                                                                                                                                      |
 | `Configuration/Source/Indexing.rs`         | Module root for file indexing, symbols, scanning, storage and search                                                                                                                                                                                                                                                                                         |
 | `Configuration/Source/Logging.rs`          | Module root for the context logger, rotation and sensitive-data filtering                                                                                                                                                                                                                                                                                    |
 | `Configuration/Source/Metrics.rs`          | Module root for process-wide counters and Prometheus text export                                                                                                                                                                                                                                                                                             |
@@ -571,11 +572,12 @@ reads or mutates it, and health reporting reads it back out.
 `ApplicationState::New` seeds zeroed metrics and resources, empty maps and the
 six service names in `Starting` state. `RegisterConnection` refuses empty IDs,
 protocol version 0, duplicate connection IDs and more than 10
-[`Mountain`][Mountain] ⛰️ connections per client. `UpdateConfiguration` validates
-the patched configuration through `ConfigurationManager::ImportFromJSON`,
-persists it through `ConfigurationManager::SaveConfiguration` and swaps the live
-configuration; `ReplaceConfiguration` validates a hot-reloaded configuration and
-swaps it without writing the file. `SetResourceLimits` stores the caps and
+[`Mountain`][Mountain] ⛰️ connections per client. `UpdateConfiguration`
+validates the patched configuration through
+`ConfigurationManager::ImportFromJSON`, persists it through
+`ConfigurationManager::SaveConfiguration` and swaps the live configuration;
+`ReplaceConfiguration` validates a hot-reloaded configuration and swaps it
+without writing the file. `SetResourceLimits` stores the caps and
 `CheckResourceLimits` compares them with the last sampled usage; no background
 task enforces them. `UpdateResourceUsage` samples memory and CPU only and leaves
 disk and network figures unchanged.
@@ -626,8 +628,8 @@ Native executable entries (a Windows .exe or a Unix file with an execute bit)
 run as child processes with `AIR_PLUGIN_ID` and `AIR_PLUGIN_MANIFEST` in the
 environment and captured stdout/stderr tails. JavaScript/TypeScript entries,
 `.wasm` modules, batch files and other non-executable entries are manifest-only,
-and their lifecycle hooks refuse explicitly because [`Air`][Air] 🪁 has no script
-or WASM plugin runtime.
+and their lifecycle hooks refuse explicitly because [`Air`][Air] 🪁 has no
+script or WASM plugin runtime.
 
 > [!WARNING]
 >
@@ -667,9 +669,9 @@ methods live beneath `Configuration/Source/Client/AirServiceProvider/`.
 >
 > Both layers are cheap to clone; the interior `tokio::sync::Mutex` serialises
 > concurrent RPCs onto the one channel. [`Air`][Air] 🪁 does not ship a
-> [`Mountain`][Mountain] ⛰️ client: it is the server that [`Mountain`][Mountain] ⛰️
-> calls, and its outbound network access is HTTP through
-> `Configuration/Source/HTTP.rs`.
+> [`Mountain`][Mountain] ⛰️ client: it is the server that
+> [`Mountain`][Mountain] ⛰️ calls, and its outbound network access is HTTP
+> through `Configuration/Source/HTTP.rs`.
 
 ### Boot Pipeline 🔧
 
@@ -1063,8 +1065,8 @@ sequenceDiagram
 > `AirIntegration` feature and the `Spawn` environment variable.
 > [`Mountain`][Mountain] ⛰️ returns `Ok(())` on every failure path and the
 > workbench continues in degraded mode when [`Air`][Air] 🪁 is unavailable.
-> [`Air`][Air] 🪁's PID-file lock refuses a second daemon when the PID file names
-> a live [`Air`][Air] 🪁 process.
+> [`Air`][Air] 🪁's PID-file lock refuses a second daemon when the PID file
+> names a live [`Air`][Air] 🪁 process.
 
 ---
 
@@ -1099,19 +1101,19 @@ a Draft-07 subset covering `type`, `enum`, `pattern`, `minimum`, `maximum`,
 
 The daemon reads these environment variables:
 
-| Variable                                                                             | Read by                                                                                     |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `AIR_GRPC_BIND_ADDRESS`, `AIR_GRPC_MAX_CONNECTIONS`, `AIR_GRPC_REQUEST_TIMEOUT_SECS` | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
-| `AIR_AUTH_ENABLED`, `AIR_AUTH_CREDENTIALS_PATH`, `AIR_AUTH_TOKEN_EXPIRATION_HOURS`   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
-| `AIR_UPDATE_ENABLED`, `AIR_UPDATE_AUTO_DOWNLOAD`, `AIR_UPDATE_AUTO_INSTALL`          | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
-| `AIR_LOGGING_LEVEL`, `AIR_LOGGING_CONSOLE_ENABLED`                                   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides             |
-| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`                                        | `Configuration/Source/Binary/Support/Logging/ResolveLoggingSettings.rs`                     |
-| `AIR_DAEMON_ADDRESS`                                                                 | `Configuration/Source/Binary/Support/Address/ResolveDaemonAddress.rs`                       |
-| `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                       |
-| `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                            |
-| `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`      |
+| Variable                                                                             | Read by                                                                                         |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `AIR_GRPC_BIND_ADDRESS`, `AIR_GRPC_MAX_CONNECTIONS`, `AIR_GRPC_REQUEST_TIMEOUT_SECS` | `Configuration/Source/Configuration/ConfigurationManager` environment overrides                 |
+| `AIR_AUTH_ENABLED`, `AIR_AUTH_CREDENTIALS_PATH`, `AIR_AUTH_TOKEN_EXPIRATION_HOURS`   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides                 |
+| `AIR_UPDATE_ENABLED`, `AIR_UPDATE_AUTO_DOWNLOAD`, `AIR_UPDATE_AUTO_INSTALL`          | `Configuration/Source/Configuration/ConfigurationManager` environment overrides                 |
+| `AIR_LOGGING_LEVEL`, `AIR_LOGGING_CONSOLE_ENABLED`                                   | `Configuration/Source/Configuration/ConfigurationManager` environment overrides                 |
+| `AIR_LOG_JSON`, `AIR_LOG_FILE`, `AIR_LOG_DIR`                                        | `Configuration/Source/Binary/Support/Logging/ResolveLoggingSettings.rs`                         |
+| `AIR_DAEMON_ADDRESS`                                                                 | `Configuration/Source/Binary/Support/Address/ResolveDaemonAddress.rs`                           |
+| `RUST_LOG`                                                                           | Logging environment filter; wins over `Logging.Level`                                           |
+| `Trace`                                                                              | `Configuration/Source/DevLog.rs`                                                                |
+| `LAND_UPDATE_PUBLIC_KEY`                                                             | `Configuration/Source/Updates/Manager/UpdateManager/Methods/Verify/VerifySignature.rs`          |
 | `VINE_AUTH_TOKEN`                                                                    | [`Vine`][Vine] 🌿 session token; set by [`Mountain`][Mountain] ⛰️ when spawning [`Air`][Air] 🪁 |
-| `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature              |
+| `MistDNS` (runtime gate)                                                             | `Configuration/Source/HTTP/SecuredClientBuilder.rs` with the `MistDNS` feature                  |
 
 > [!WARNING]
 >

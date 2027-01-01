@@ -9,8 +9,8 @@ file records what we built in our voice, version by version. Format adapted from
 ## [v2.1] - Full Workbench Lift
 
 We brought [`Air`][Air] 🪁's diagnostic surface in line with the rest of the
-sidecar fleet so its log output reads the same as [`Mountain`][Mountain] ⛰️'s and
-[`Cocoon`][Cocoon] 🦋's during a workbench boot.
+sidecar fleet so its log output reads the same as [`Mountain`][Mountain] ⛰️'s
+and [`Cocoon`][Cocoon] 🦋's during a workbench boot.
 
 ### Added
 
@@ -41,8 +41,8 @@ indexer, and authentication surface.
 
 - **TODO closure**: a single commit (ca1542c) closed **35 subsystems** that had
   been sitting as stubs - 529 insertions across 35 files. Each stub became a
-  real implementation tied to a real call site in [`Mountain`][Mountain] ⛰️ or the
-  workbench.
+  real implementation tied to a real call site in [`Mountain`][Mountain] ⛰️ or
+  the workbench.
 - **DNS resolver layer** in `Source/HTTP/client.rs` (160 lines) with a local
   resolver for security hardening - we don't want our updater resolving against
   an attacker-controlled DNS path. Backed by `tests/dns_resolver_tests.rs` (367
@@ -88,8 +88,8 @@ features: `full-services` (auth + updates + downloader + indexing), `mtls`,
 ## [v1.2] - Full-Stack Integration
 
 Initial architecture planning, minimal source activity (permission resets,
-`.gitmodules` upkeep). [`Air`][Air] 🪁 sat as a placeholder while the rest of the
-stack matured around it - the buildout came in v2.0.
+`.gitmodules` upkeep). [`Air`][Air] 🪁 sat as a placeholder while the rest of
+the stack matured around it - the buildout came in v2.0.
 
 ---
 

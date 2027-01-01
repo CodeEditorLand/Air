@@ -77,227 +77,317 @@ pub static Authored: Table = Table {
 		Row { Extension: "xml", MediaType: "", Class: Class::Enum::Shared },
 		Row {
 			Extension: "rs",
+
 			MediaType: "text/x-rust",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "ts",
+
 			MediaType: "text/x-typescript",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "tsx",
+
 			MediaType: "text/typescript-jsx",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "jsx",
+
 			MediaType: "text/javascript-jsx",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "jsonc",
+
 			MediaType: "application/json+comments",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "toml",
+
 			MediaType: "text/x-toml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yaml",
+
 			MediaType: "text/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yml",
+
 			MediaType: "text/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "mdx",
+
 			MediaType: "text/markdown-jsx",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "sass",
+
 			MediaType: "text/x-sass",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "py",
+
 			MediaType: "text/x-python",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "java",
+
 			MediaType: "text/x-java",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "go",
+
 			MediaType: "text/x-go",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "rb",
+
 			MediaType: "text/x-ruby",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "php",
+
 			MediaType: "text/x-php",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "swift",
+
 			MediaType: "text/x-swift",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "kt",
+
 			MediaType: "text/x-kotlin",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "kts",
+
 			MediaType: "text/x-kotlin",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "scala",
+
 			MediaType: "text/x-scala",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "cs",
+
 			MediaType: "text/x-csharp",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "vb",
+
 			MediaType: "text/x-vbnet",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "f#",
+
 			MediaType: "text/x-fsharp",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "r",
+
 			MediaType: "text/x-r",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "lua",
+
 			MediaType: "text/x-lua",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "pl",
+
 			MediaType: "text/x-perl",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "ps1",
+
 			MediaType: "text/x-powershell",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "sql",
+
 			MediaType: "text/x-sql",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "graphql",
+
 			MediaType: "application/graphql",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "gql",
+
 			MediaType: "application/graphql",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "graphqls",
+
 			MediaType: "application/graphql",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "proto",
+
 			MediaType: "text/x-protobuf",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "wat",
+
 			MediaType: "text/x-wat",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "lock",
+
 			MediaType: "application/json",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "graphqlconfig",
+
 			MediaType: "application/json",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "graphqlrc",
+
 			MediaType: "application/json",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "rs",
+
 			MediaType: "text/x-rust",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "ts",
+
 			MediaType: "application/typescript",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "toml",
+
 			MediaType: "application/toml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yaml",
+
 			MediaType: "application/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yml",
+
 			MediaType: "application/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "pdf",
+
 			MediaType: "application/pdf",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "zip",
+
 			MediaType: "application/zip",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "tar",
+
 			MediaType: "application/x-tar",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "gz",
+
 			MediaType: "application/x-tar",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "proto",
+
 			MediaType: "application/x-protobuf",
+
 			Class: Class::Enum::Policy,
 		},
 	],
@@ -308,52 +398,72 @@ pub static Service: Table = Table {
 	Rows: &[
 		Row {
 			Extension: "rs",
+
 			MediaType: "text/x-rust",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "ts",
+
 			MediaType: "application/typescript",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "toml",
+
 			MediaType: "application/toml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yaml",
+
 			MediaType: "application/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "yml",
+
 			MediaType: "application/x-yaml",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "pdf",
+
 			MediaType: "application/pdf",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "zip",
+
 			MediaType: "application/zip",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "tar",
+
 			MediaType: "application/x-tar",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "gz",
+
 			MediaType: "application/x-tar",
+
 			Class: Class::Enum::Policy,
 		},
 		Row {
 			Extension: "proto",
+
 			MediaType: "application/x-protobuf",
+
 			Class: Class::Enum::Policy,
 		},
 	],

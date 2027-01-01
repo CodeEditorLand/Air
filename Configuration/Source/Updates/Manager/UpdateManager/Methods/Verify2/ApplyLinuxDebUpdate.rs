@@ -3,6 +3,7 @@ impl ManagerUpdateManager {
 	#[cfg(all(target_os = "linux", feature = "deb"))]
 	pub(crate) async fn ApplyLinuxDebUpdate(
 		&self,
+
 		file_path: &Path,
 	) -> Result<()> {
 		dev_log!(

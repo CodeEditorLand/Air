@@ -8,6 +8,7 @@ impl ConfigurationHotReload {
 	/// Returns `AirError::Configuration` as `<validator name>: <error>`.
 	pub(crate) async fn ValidateConfig(
 		&self,
+
 		config: &AirConfig,
 	) -> Result<()> {
 		let validators = self.validators.read().await;

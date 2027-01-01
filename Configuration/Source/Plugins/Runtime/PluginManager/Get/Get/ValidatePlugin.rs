@@ -4,6 +4,7 @@ impl RuntimePluginManager {
 	/// error text on the first failure, else `Valid`.
 	pub fn ValidatePlugin(
 		&self,
+
 		plugin: &dyn Plugin,
 	) -> PluginValidationResult {
 		let metadata = plugin.metadata();

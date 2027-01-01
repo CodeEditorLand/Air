@@ -181,10 +181,10 @@ initializes `FileIndexer` without starting them.
 
 ## Boundaries 🚫
 
-- **Daemon, not the editor.** [`Air`][Air] 🪁 does not host the workbench, render
-  UI, run the extension host or own the compiled VS Code tree. [`Rest`][Rest] ⛱️
-  owns the compiled tree, [`Mountain`][Mountain] ⛰️ owns the Tauri backend and
-  [`Cocoon`][Cocoon] 🦋 owns the extension host.
+- **Daemon, not the editor.** [`Air`][Air] 🪁 does not host the workbench,
+  render UI, run the extension host or own the compiled VS Code tree.
+  [`Rest`][Rest] ⛱️ owns the compiled tree, [`Mountain`][Mountain] ⛰️ owns the
+  Tauri backend and [`Cocoon`][Cocoon] 🦋 owns the extension host.
 - **Server, not a [`Mountain`][Mountain] ⛰️ client.** [`Air`][Air] 🪁 serves
   `AirService` and does not call [`Mountain`][Mountain] ⛰️ over gRPC. Its
   `Configuration/Source/Client/` module is for CLI commands, scripts and tests.

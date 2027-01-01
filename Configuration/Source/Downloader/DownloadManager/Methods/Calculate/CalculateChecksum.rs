@@ -8,6 +8,7 @@ impl DownloaderDownloadManager {
 	/// be hashed.
 	pub async fn CalculateChecksum(
 		&self,
+
 		FilePath: &PathBuf,
 	) -> Result<String> {
 		// Defensive: Validate input file exists

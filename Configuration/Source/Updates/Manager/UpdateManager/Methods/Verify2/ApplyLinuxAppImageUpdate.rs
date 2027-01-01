@@ -3,6 +3,7 @@ impl ManagerUpdateManager {
 	#[cfg(all(target_os = "linux", feature = "appimage"))]
 	pub(crate) async fn ApplyLinuxAppImageUpdate(
 		&self,
+
 		file_path: &Path,
 	) -> Result<()> {
 		dev_log!(

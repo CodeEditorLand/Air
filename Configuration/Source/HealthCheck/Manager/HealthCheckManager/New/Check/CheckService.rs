@@ -12,6 +12,7 @@ impl ManagerHealthCheckManager {
 	/// Returns `AirError::Internal` when `ServiceName` is not registered.
 	pub async fn CheckService(
 		&self,
+
 		ServiceName: &str,
 	) -> Result<HealthStatus> {
 		let StartTime = Utility::CurrentTimestamp();

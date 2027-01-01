@@ -21,9 +21,13 @@ impl SecurityTokenBucket {
 
 		Self {
 			capacity,
+
 			Clock,
+
 			last_refill: Now,
+
 			refill_rate,
+
 			tokens: capacity,
 		}
 	}
