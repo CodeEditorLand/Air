@@ -1346,8 +1346,10 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 	let resources = AppState.GetResourceUsage().await;
 
-	let health_stats: HealthStatistics =
+	let health_stats_container =
 		health_manager.GetHealthStatistics().await;
+
+	let health_stats = &health_stats_container.Body;
 
 	// Get final metrics data
 	let metrics_data = Metrics::GetMetrics::Fn().GetMetricsData();
