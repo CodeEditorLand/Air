@@ -12,6 +12,9 @@ pub mod DetectMIMETypeFromContent;
 #[path = "Detect/DetectLanguage.rs"]
 pub mod DetectLanguage;
 
+#[path = "Detect/MIMEClassification.rs"]
+pub mod MIMEClassification;
+
 #[path = "Detect/TokenizeContent.rs"]
 pub mod TokenizeContent;
 

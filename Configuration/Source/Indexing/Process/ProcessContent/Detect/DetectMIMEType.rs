@@ -1,33 +1,19 @@
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.
 ///
-/// Shared web media types come from `Hosted::MIME::FromExtension::Bare::Fn`
-/// for the extensions in `SHARED`. `OVERRIDES` are source-language
-/// classification spellings that deliberately differ from the bare HTTP type
-/// `Hosted::MIME` publishes; `LOCAL` holds Air-only source-language and
-/// archive types. Every `Hosted::MIME` row Air classifies is either in
-/// `SHARED` or in `OVERRIDES`, and the unit test below keeps that invariant.
+/// Classification rows live in `MIMEClassification::Indexing`: `Shared` rows
+/// resolve through `Hosted::MIME::FromExtension::Bare`, `Override` rows are
+/// source-language classification spellings that deliberately differ from the
+/// bare HTTP type `Hosted::MIME` publishes, and `Policy` rows are Air-only
+/// source-language and archive types. Every `Hosted::MIME` row Air classifies
+/// is in `Shared` or `Override`, and the unit tests below keep that invariant.
 pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 	match file_path.extension() {
 		Some(Extension) => {
 			let Extension = Extension.to_string_lossy().to_lowercase();
 
-			let Extension = Extension.as_str();
-
-			if let Some(Value) = Lookup(OVERRIDES, Extension) {
+			if let Some(Value) = MIMEClassification::Media_Type(&Extension) {
 				return Value.to_string();
-			}
-
-			if let Some(Value) = Lookup(LOCAL, Extension) {
-				return Value.to_string();
-			}
-
-			if SHARED.contains(&Extension) {
-				if let Some(Value) =
-					Hosted::MIME::FromExtension::Bare::Fn(Extension)
-				{
-					return Value.to_string();
-				}
 			}
 
 			DetectMIMETypeFromContent(content)
@@ -40,86 +26,50 @@ pub fn Fn(file_path:&PathBuf, content:&[u8]) -> String {
 	}
 }
 
-/// Rows whose source-language classification deliberately differs from the
-/// bare HTTP media type `Hosted::MIME` publishes for the same extension.
-const OVERRIDES:&[(&str, &str)] = &[
-	("js", "text/javascript"),
-	("mjs", "text/javascript"),
-	("cjs", "text/javascript"),
-];
-
-/// Extensions whose classification is exactly the bare `Hosted::MIME` type.
-const SHARED:&[&str] =
-	&["css", "htm", "html", "json", "md", "txt", "wasm", "xml"];
-
-/// Air-only source-language and archive types that `Hosted::MIME` does not
-/// publish.
-const LOCAL:&[(&str, &str)] = &[
-	("rs", "text/x-rust"),
-	("ts", "text/x-typescript"),
-	("tsx", "text/typescript-jsx"),
-	("jsx", "text/javascript-jsx"),
-	("jsonc", "application/json+comments"),
-	("toml", "text/x-toml"),
-	("yaml", "text/x-yaml"),
-	("yml", "text/x-yaml"),
-	("mdx", "text/markdown-jsx"),
-	("scss", "text/x-scss"),
-	("sass", "text/x-sass"),
-	("less", "text/x-less"),
-	("py", "text/x-python"),
-	("java", "text/x-java"),
-	("go", "text/x-go"),
-	("sh", "text/x-shellscript"),
-	("bash", "text/x-shellscript"),
-	("zsh", "text/x-shellscript"),
-	("fish", "text/x-shellscript"),
-	("rb", "text/x-ruby"),
-	("php", "text/x-php"),
-	("swift", "text/x-swift"),
-	("kt", "text/x-kotlin"),
-	("kts", "text/x-kotlin"),
-	("scala", "text/x-scala"),
-	("cs", "text/x-csharp"),
-	("vb", "text/x-vbnet"),
-	("f#", "text/x-fsharp"),
-	("r", "text/x-r"),
-	("lua", "text/x-lua"),
-	("pl", "text/x-perl"),
-	("ps1", "text/x-powershell"),
-	("sql", "text/x-sql"),
-	("graphql", "application/graphql"),
-	("gql", "application/graphql"),
-	("graphqls", "application/graphql"),
-	("proto", "text/x-protobuf"),
-	("wat", "text/x-wat"),
-	("lock", "application/json"),
-	("graphqlconfig", "application/json"),
-	("graphqlrc", "application/json"),
-];
-
-/// First matching row value for `Extension`, if any.
-fn Lookup(
-	Rows:&'static [(&'static str, &'static str)],
-
-	Extension:&str,
-) -> Option<&'static str> {
-	Rows.iter().find_map(|(Key, Value)| (*Key == Extension).then_some(*Value))
-}
-
 #[cfg(test)]
 mod tests {
-	use super::{Fn, LOCAL, OVERRIDES, SHARED};
+	use super::Fn;
+
+	use crate::Indexing::Process::ProcessContent::Detect::MIMEClassification::{
+		Class,
+		Indexing,
+		Media_Type,
+		Service,
+		Service_Media_Type,
+		Validate,
+	};
 
 	fn Detect(Extension:&str, Content:&[u8]) -> String {
 		Fn(&std::path::PathBuf::from(format!("file.{Extension}")), Content)
+	}
+
+	/// Every indexing and service row agrees with the canonical `Hosted::MIME`
+	/// table: shared rows resolve through it, override rows shadow it, and
+	/// policy rows stay absent from it.
+	#[test]
+	fn rows_validate_against_hosted_mime() {
+		Validate(&Indexing).expect("indexing rows agree with Hosted::MIME");
+
+		Validate(&Service).expect("service rows agree with Hosted::MIME");
+
+		assert_eq!(
+			Media_Type("js"),
+			Some("text/javascript"),
+			"override row resolves its declared type"
+		);
 	}
 
 	/// Shared extensions resolve through the canonical Hosted table, including
 	/// a leading-dot-free upper-case extension.
 	#[test]
 	fn shared_rows_match_hosted_mime_bare() {
-		for Extension in SHARED {
+		for Row in Indexing
+			.Rows
+			.iter()
+			.filter(|Each| Each.Class == Class::Enum::Shared)
+		{
+			let Extension = Row.Extension;
+
 			let Expected = Hosted::MIME::FromExtension::Bare::Fn(Extension)
 				.unwrap_or_else(|| {
 					panic!("Hosted::MIME lost shared row {Extension}")
@@ -135,32 +85,52 @@ mod tests {
 		}
 	}
 
-	/// Every Air-only row is genuinely absent from `Hosted::MIME`, so no local
-	/// row silently re-implements a canonical table entry.
+	/// Every Air-only policy row is genuinely absent from `Hosted::MIME`, so no
+	/// local row silently re-implements a canonical table entry.
 	#[test]
-	fn local_rows_do_not_duplicate_hosted_mime() {
-		for (Extension, Value) in LOCAL {
+	fn policy_rows_do_not_duplicate_hosted_mime() {
+		for Row in Indexing
+			.Rows
+			.iter()
+			.filter(|Each| Each.Class == Class::Enum::Policy)
+		{
 			assert_eq!(
-				Hosted::MIME::FromExtension::Bare::Fn(Extension),
+				Hosted::MIME::FromExtension::Bare::Fn(Row.Extension),
 				None,
-				"local row {Extension} duplicates Hosted::MIME with {Value}"
+				"local row {} duplicates Hosted::MIME with {}",
+				Row.Extension,
+				Row.MediaType
 			);
 
-			assert_eq!(Detect(Extension, b""), *Value, "{Extension}");
+			assert_eq!(Detect(Row.Extension, b""), Row.MediaType, "{}", Row.Extension);
 		}
 	}
 
-	/// Overrides shadow a canonical Hosted row only when listed explicitly, and
-	/// unknown extensions still fall back to content detection.
+	/// Override rows shadow a canonical Hosted row only where they differ from
+	/// it, and unknown extensions still fall back to content detection.
 	#[test]
 	fn overrides_shadow_hosted_mime_only_where_documented() {
-		for (Extension, Value) in OVERRIDES {
+		for Row in Indexing
+			.Rows
+			.iter()
+			.filter(|Each| Each.Class == Class::Enum::Override)
+		{
+			let Hosted = Hosted::MIME::FromExtension::Bare::Fn(Row.Extension);
+
 			assert!(
-				Hosted::MIME::FromExtension::Bare::Fn(Extension).is_some(),
-				"override {Extension} no longer shadows a Hosted::MIME row"
+				Hosted.is_some(),
+				"override {} no longer shadows a Hosted::MIME row",
+				Row.Extension
 			);
 
-			assert_eq!(Detect(Extension, b""), *Value, "{Extension}");
+			assert_ne!(
+				Hosted,
+				Some(Row.MediaType),
+				"override {} repeats the Hosted::MIME type",
+				Row.Extension
+			);
+
+			assert_eq!(Detect(Row.Extension, b""), Row.MediaType, "{}", Row.Extension);
 		}
 
 		assert_eq!(Detect("js", b""), "text/javascript");
@@ -180,11 +150,36 @@ mod tests {
 
 		assert_eq!(Detect("unknown", b""), "application/octet-stream");
 	}
+
+	/// The daemon file-service lookup layers its typed policy rows above the
+	/// shared `Hosted::MIME` table.
+	#[test]
+	fn service_rows_layer_above_hosted_mime() {
+		assert_eq!(Service_Media_Type("rs"), Some("text/x-rust"));
+
+		assert_eq!(Service_Media_Type("yaml"), Some("application/x-yaml"));
+
+		assert_eq!(Service_Media_Type("png"), Some("image/png"));
+
+		assert_eq!(Service_Media_Type("unknown"), None);
+
+		for Row in Service.Rows {
+			assert_eq!(
+				Hosted::MIME::FromExtension::Bare::Fn(Row.Extension),
+				None,
+				"service row {} duplicates Hosted::MIME",
+				Row.Extension
+			);
+		}
+	}
 }
 
 use std::path::PathBuf;
 
 use crate::{
-	Indexing::Process::ProcessContent::Detect::DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent,
+	Indexing::Process::ProcessContent::Detect::{
+		DetectMIMETypeFromContent::Fn as DetectMIMETypeFromContent,
+		MIMEClassification,
+	},
 	Result,
 };

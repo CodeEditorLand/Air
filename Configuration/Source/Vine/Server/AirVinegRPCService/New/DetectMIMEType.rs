@@ -3,35 +3,21 @@ impl ServerAirVinegRPCService {
 	/// `application/octet-stream` when the extension is unknown.
 	///
 	/// Shared web media types come from `Hosted::MIME` (bare, without the
-	/// charset parameter); source-language and archive types that only the
-	/// Air file service publishes stay local.
+	/// charset parameter) through the canonical typed classification rows in
+	/// `Indexing::Process::ProcessContent::Detect::MIMEClassification`; the
+	/// source-language and archive service additions are its `Service` policy
+	/// rows.
 	pub(super) fn DetectMIMEType(&self, path:&std::path::Path) -> String {
 		let Some(Extension) = path.extension().and_then(|e| e.to_str()) else {
 			return "application/octet-stream".to_string();
 		};
 
-		if let Some(MediaType) = Hosted::MIME::FromExtension::Fn(Extension) {
-			return Hosted::MIME::Bare::Fn(MediaType).to_string();
-		}
+		match crate::Indexing::Process::ProcessContent::Detect::MIMEClassification::Service_Media_Type(
+			Extension,
+		) {
+			Some(MediaType) => MediaType.to_string(),
 
-		match Extension.to_ascii_lowercase().as_str() {
-			"rs" => "text/x-rust".to_string(),
-
-			"ts" => "application/typescript".to_string(),
-
-			"toml" => "application/toml".to_string(),
-
-			"yaml" | "yml" => "application/x-yaml".to_string(),
-
-			"pdf" => "application/pdf".to_string(),
-
-			"zip" => "application/zip".to_string(),
-
-			"tar" | "gz" => "application/x-tar".to_string(),
-
-			"proto" => "application/x-protobuf".to_string(),
-
-			_ => "application/octet-stream".to_string(),
+			None => "application/octet-stream".to_string(),
 		}
 	}
 }
