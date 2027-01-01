@@ -29,8 +29,9 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 	};
 
 	// Validate log file path exists and is writable
-	let mut log_file_path = Hosted::Environment::Read::String("AIR_LOG_FILE")
-		.and_then(|path| {
+	let mut log_file_path = {
+		let opt = Hosted::Environment::Read::String("AIR_LOG_FILE");
+		if let Some(path) = opt {
 			if path.is_empty() {
 				None
 			} else {
@@ -54,7 +55,10 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 
 					None => Some(path),
 				}
-			});
+			}
+		} else {
+			None
+		}
 	};
 
 	// Mountain passes AIR_LOG_DIR rather than AIR_LOG_FILE. When no explicit
@@ -97,9 +101,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 
 				if !ConfiguredPath.is_empty() {
 					let Manager = ConfigurationConfigurationManager::New(None).expect("failed to create config manager");
-					match Manager.ExpandPath(
-						ConfiguredPath,
-					) {
+					match ConfigurationConfigurationManager::ExpandPath(ConfiguredPath) {
 						Ok(Expanded) => {
 							if let Some(Parent) = Expanded.parent() {
 								if !Parent.as_os_str().is_empty() {
@@ -117,7 +119,8 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 
 								log_file_path =
 									Some(Expanded.display().to_string());
-						},
+							}
+						}
 
 						Err(e) => {
 							Hosted::BestEffort_Stderr!(
@@ -168,7 +171,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 					.file_name()
 					.and_then(|Name| Name.to_str())
 					.map(str::to_string)
-					.unwrap_or("Air.log")
+					.unwrap_or("Air.log".to_string())
 					.to_string(),
 
 				MaxFileSizeBytes:(Config.Logging.MaxFileSizeMb as u64)
@@ -201,9 +204,9 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 use LibraryAir::{
 	Configuration::{
 		ConfigurationAirConfiguration,
-		ConfigurationManager::Methods::Get::ExpandPath,
+		ConfigurationConfigurationManager,
 	},
-	Logging::LogRotationConfig::{
+	Logging::LogRotationConfig::LogRotationConfig::{
 		LogRotationConfiguration as LogRotationConfig,
 	},
 	Logging::LogRotationConfig::LogRotation::{
