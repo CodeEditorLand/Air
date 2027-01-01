@@ -530,7 +530,7 @@ its HTTP client when the `MistDNS` feature is compiled and `MistDNS=Enabled`
 | [**Cocoon**][Cocoon] 🦋 | `50052` | [**Vine**][Vine] 🌿 `gRPC` (extension host)      | VS Code extension hosting                      |
 
 `Proto/Air.proto` is this repository's own contract and generates the daemon's
-service surface. [Cocoon][Cocoon] 🦋's port `50052` belongs to the
+service surface. [`Cocoon`][Cocoon] 🦋's port `50052` belongs to the
 [**Vine**][Vine] 🌿 protocol layer; its contract lives in the
 [**Vine**][Vine] 🌿 repository.
 
@@ -775,7 +775,7 @@ operations from the main application process:
 | [**Mountain**][Mountain] ⛰️ | Spawns [**Air**][Air] 🪁 from `AirStart` when `AirIntegration` is compiled and `Spawn` is not `0` or `false`; calls the 17 `AirService` RPCs over `gRPC` on port 50053 |
 | [**Vine**][Vine] 🌿         | Uses `Proto/Air.proto` `gRPC` contracts for all inter-process communication; supplies route policy, session token, interceptor and optional TLS                        |
 | [**Mist**][Mist] 🌫️         | Optional DNS isolation for outbound HTTP requests (`MistDNS` feature + `MistDNS=Enabled`)                                                                              |
-| [**Cocoon**][Cocoon] 🦋     | Shares port allocation awareness - [Cocoon][Cocoon] occupies port 50052, [`Air`][Air] 🪁 occupies 50053                                                                  |
+| [**Cocoon**][Cocoon] 🦋     | Shares port allocation awareness - [`Cocoon`][Cocoon] occupies port 50052, [`Air`][Air] 🪁 occupies 50053                                                                  |
 | [**Common**][Common] 🧑🏻‍🏭     | Uses shared telemetry, boundary rules and workspace types                                                                                                              |
 
 ---

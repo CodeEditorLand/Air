@@ -37,7 +37,7 @@ resilience, security and observability.
 | Library       | `LibraryAir` at `Configuration/Source/Library.rs`                                                     |
 | Binary        | [`Air`][Air] 🪁 at `Configuration/Source/Binary.rs`                                                   |
 | Wire contract | `Proto/Air.proto`; one service, `AirService`, with 17 RPCs                                            |
-| Default bind  | `[::1]:50053`; [Cocoon][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`        |
+| Default bind  | `[::1]:50053`; [`Cocoon`][Cocoon] 🦋 uses `[::1]:50052` and [Mountain][Mountain] ⛰️ uses `50051`        |
 | Runtime       | one process, one `Tokio` runtime                                                                      |
 | Build         | `Configuration/Build.rs` compiles the proto into Cargo's OUT_DIR as air.rs                            |
 | Features      | none by default; optional `appimage`, `deb`, `rpm`, `MistDNS` and `ReactorIndexing`                   |
@@ -653,7 +653,7 @@ sequenceDiagram
 
 - [`Air`][Air] 🪁 listens on `[::1]:50053` (reserved for the [`Air`][Air] 🪁
   daemon).
-- [Cocoon][Cocoon] 🦋 uses `[::1]:50052` (the VS Code extension host).
+- [`Cocoon`][Cocoon] 🦋 uses `[::1]:50052` (the VS Code extension host).
 - [Mountain][Mountain] ⛰️ uses `50051` (its own [Vine][Vine] 🌿 server).
 
 **`Configuration/Source/Downloader/DownloadManager/Methods/Get/PauseDownload.rs`**
@@ -701,7 +701,7 @@ download `Completed` or `Failed`.
 | [**Mist**][Mist] 🌫️         | Outbound HTTP     | Optional DNS resolver                         | `Configuration/Source/HTTP/SecuredClientBuilder.rs` attaches `Mist::Resolver::Loopback` only with the `MistDNS` feature and `Mist::Function::Enabled::Fn()` |
 | [**Common**][Common] 🧑🏻‍🏭     | Library           | Shared telemetry and boundary                 | `Common::Telemetry::Initialize::Fn(TelemetryTier::Air)` at boot; `Common::Boundary` owns the boundary rules                                                 |
 | **Console**                 | Library           | Dev log and OTLP                              | `dev_log!` uses `Console::DevLog`; `EmitOTLPSpan` uses `Console::Telemetry`                                                                                 |
-| [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [Cocoon][Cocoon] occupies `[::1]:50052`; [`Air`][Air] 🪁 logs that port at startup for reference                                                              |
+| [**Cocoon**][Cocoon] 🦋     | Neighbouring port | None                                          | [`Cocoon`][Cocoon] occupies `[::1]:50052`; [`Air`][Air] 🪁 logs that port at startup for reference                                                              |
 | [**Cache**][Cache] 📦       | None              | None                                          | [`Cache`][Cache] runs inside [Mountain][Mountain] ⛰️; [`Air`][Air] 🪁 does not depend on [`Cache`][Cache]                                                         |
 | [**Maintain**][Maintain] 💪🏻 | Build-time        | None                                          | Build and maintenance tooling; not linked into the daemon binary                                                                                            |
 

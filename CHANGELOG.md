@@ -10,7 +10,7 @@ file records what we built in our voice, version by version. Format adapted from
 
 We brought [`Air`][Air] 🪁's diagnostic surface in line with the rest of the
 sidecar fleet so its log output reads the same as [Mountain][Mountain] ⛰️'s and
-[Cocoon][Cocoon] 🦋's during a workbench boot.
+[`Cocoon`][Cocoon] 🦋's during a workbench boot.
 
 ### Added
 
@@ -73,7 +73,7 @@ indexer, and authentication surface.
 
 - **Field-naming standardisation** to singular form across the crate (192 field
   renames). Brought [`Air`][Air] 🪁 in line with the DTO conventions
-  [Common][Common] 🧑🏻‍🏭 locks down for the rest of the fleet.
+  [`Common`][Common] 🧑🏻‍🏭 locks down for the rest of the fleet.
 - **`Cargo.toml`** picked up 12 new dependencies for the DNS/HTTP hardening
   pass.
 
