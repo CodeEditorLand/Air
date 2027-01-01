@@ -114,10 +114,9 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 										);
 									}
 								}
-							}
 
-							log_file_path =
-								Some(Expanded.display().to_string());
+								log_file_path =
+									Some(Expanded.display().to_string());
 						},
 
 						Err(e) => {
@@ -188,7 +187,7 @@ pub(crate) fn Fn(Config:Option<&ConfigurationAirConfiguration>) -> LoggingSettin
 	LoggingSettings { file_path:log_file_path, json_output, level, rotation }
 }
 
-/// Intern one string in the shared pool and return its `u16` index.
+/// Intern one string into the shared pool and return its `u16` index.
 fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
