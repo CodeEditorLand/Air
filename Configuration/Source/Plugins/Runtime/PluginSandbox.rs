@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginSandbox: OS-level plugin sandbox
+//! # LibraryAir::Plugins::Runtime::PluginSandbox: OS-level plugin sandbox policy mapped onto the Hosted process owners
 //!
 //! ## Contract
 //!
@@ -12,42 +12,47 @@
 //!   `Parent_Death_Signal` (`PR_SET_PDEATHSIG(SIGKILL)`). On macOS an enabled
 //!   config sets `Sandbox_Profile` so the Hosted command builder wraps the
 //!   entry in `/usr/bin/sandbox-exec -p <profile> <main>` with the profile from
-//!   `Policy::MacosProfile`. Windows applies no pre-spawn limits (the Job
-//!   Object is attached after `CreateProcess`).
-//! - `Attach::Fn(&Child, &Config) -> Result<Option<Arc<Guard>>>`: attaches the
-//!   post-spawn sandbox to a `Hosted::Process::Child`. On Windows an enabled
-//!   config creates a Job Object configured from `Policy::WindowsLimits`
-//!   (memory caps, CPU rate control, kill-on-job-close,
-//!   die-on-unhandled-exception, breakaway disallowed) and assigns the child
-//!   process handle (`Child::Raw_Handle`) to it. On Unix it records
-//!   `Child::PID()` as the process-group token. On other targets an enabled
-//!   config is refused. A disabled config returns `Ok(None)`.
-//! - `Guard::Terminate(&self) -> Result<()>`: Windows calls
-//!   `TerminateJobObject` (every process in the job dies); Unix sends `SIGKILL`
-//!   to the child's process group. `LoadedPlugin::Spawn` arms a host timer for
-//!   `TimeoutSecs` that calls `Terminate` while the guard is still live, and
-//!   `LoadedPlugin::Stop` terminates the guard before killing and reaping the
-//!   direct child.
-//! - `Guard` is `Windows::PluginSandboxWindows` on Windows,
-//!   `Unix::PluginSandboxUnix` on Unix and
-//!   `Unsupported::PluginSandboxUnsupported` elsewhere.
-//! - Windows (Job Objects, raw `kernel32` imports because the `windows` crate
-//!   dependency in `Element/Air/Cargo.toml` enables only
-//!   `Win32_Storage_FileSystem`): `MaxMemoryMb` caps per-process and job-wide
-//!   committed memory (`JOB_OBJECT_LIMIT_PROCESS_MEMORY` +
+//!   `Policy::MacosProfile`. An enabled config sets `Timeout` from
+//!   `Policy::Timeout`, so the Hosted owned-lease watcher terminates the child
+//!   after `TimeoutSecs`. Windows applies no pre-spawn limits.
+//! - `Attach::Fn(&Config) -> Result<Option<Ownership::Limits::Struct>>`:
+//!   pure policy mapping, with no OS calls, into
+//!   `Hosted::Platform::Process::Ownership::Limits::Struct`. On Windows an
+//!   enabled config maps
+//!   `Policy::WindowsLimits` onto the Hosted owned-lease limits: committed
+//!   memory caps per process and job-wide, hard CPU rate control,
+//!   die-on-unhandled-exception and kill-on-job-close, breakaway disallowed.
+//!   `LoadedPlugin::Spawn` sets them on
+//!   `Hosted::Process::Specification::Ownership_Limits`, so the one Hosted
+//!   owned lease creates, configures and assigns the plugin child's Job Object
+//!   at spawn. On Unix the limits live on the Hosted specification (`Prepare`)
+//!   and the Hosted owned lease kills the process group, so there are no extra
+//!   lease limits (`Ok(None)`). On other targets an enabled config is refused.
+//!   A disabled config returns `Ok(None)`.
+//! - `Guard` is retired: the Hosted owned lease is the one guard. There is no
+//!   private Job Object, `kernel32` import or process-group kill in Air.
+//!   `LoadedPlugin::Spawn` spawns through `Hosted::Process::Spawn::Live` under
+//!   an owned lease and `LoadedPlugin::Stop` calls
+//!   `Hosted::Process::Child::Terminate` and `Wait`, which closes the Windows
+//!   job (killing every process in it) or terminates the Unix process group and
+//!   reaps the direct child.
+//! - Windows (Hosted Job Object limits): `MaxMemoryMb` caps per-process and
+//!   job-wide committed memory (`JOB_OBJECT_LIMIT_PROCESS_MEMORY` +
 //!   `JOB_OBJECT_LIMIT_JOB_MEMORY`); `MaxCPUPercent` is a hard CPU rate cap
 //!   (`JobObjectCpuRateControlInformation`, hundredths of a percent of total
-//!   processor capacity); `TimeoutSecs` terminates the whole job from a host
-//!   timer; every process in the job dies when the job handle closes or the
-//!   host exits (`KILL_ON_JOB_CLOSE`); child processes cannot break away
-//!   because neither breakaway flag is set. If any Job Object call fails the
-//!   child is killed and `Spawn` returns `AirError::Plugin`; a sandboxed plugin
-//!   never runs unconfined on Windows.
+//!   processor capacity); `TimeoutSecs` terminates the whole tree through the
+//!   Hosted lease watcher; every process in the job dies when the job handle
+//!   closes or the host exits (`KILL_ON_JOB_CLOSE`) and on an unhandled
+//!   exception (`DIE_ON_UNHANDLED_EXCEPTION`); child processes cannot break
+//!   away because neither breakaway flag is set. If any Hosted job call fails
+//!   the Hosted owner kills and reaps the child and the spawn returns
+//!   `AirError::Plugin`; a sandboxed plugin never runs unconfined on Windows.
 //! - Linux/other Unix: `MaxMemoryMb` becomes `RLIMIT_AS` (address space, not
-//!   resident memory) applied in the child before `exec`; `TimeoutSecs` and
-//!   `Stop` kill the child's process group; `PR_SET_PDEATHSIG` kills the child
-//!   when Air dies (Linux/Android). `MaxCPUPercent` is NOT enforced on Unix
-//!   (`RLIMIT_CPU` is CPU time, not a rate).
+//!   resident memory) applied by the Hosted command builder before `exec`;
+//!   `TimeoutSecs` and `Stop` kill the child's process group through the Hosted
+//!   owned lease; `PR_SET_PDEATHSIG` kills the child when Air dies
+//!   (Linux/Android). `MaxCPUPercent` is NOT enforced on Unix (`RLIMIT_CPU` is
+//!   CPU time, not a rate).
 //! - macOS: `sandbox-exec` profile with `(deny default)` enforces
 //!   `NetworkAllowed` (no network rules unless allowed), `FilesystemAllowed`
 //!   and `AllowedPaths` (reads limited to the entry, system libraries and
@@ -74,7 +79,7 @@
 //!   restricted on future macOS releases; `Prepare` fails the spawn when the
 //!   helper cannot start the profile. `MaxCPUPercent` is not enforced on macOS
 //!   either.
-//! - The Windows Job Object is assigned immediately after `CreateProcess`
+//! - The Hosted owned lease is attached immediately after `CreateProcess`
 //!   returns, so a plugin that spawns a grandchild in the first instructions of
 //!   `main` could create that grandchild outside the job before assignment; the
 //!   window is not closed with `CREATE_SUSPENDED` because the standard child
@@ -82,43 +87,20 @@
 //! - `MaxCPUPercent` on Windows is a rate cap for the whole job measured in
 //!   hundredths of a percent of total processor capacity (10 % of a 16-core
 //!   machine is 1.6 cores); the OS may reject rate control on unsupported
-//!   configurations, in which case the spawn fails closed.
+//!   configurations, in which case the Hosted lease attachment fails closed and
+//!   the spawn fails.
 //! - Memory caps count committed memory (Windows Job Objects) or virtual
 //!   address space (`RLIMIT_AS` on Unix), not resident set size.
 //! - Sandbox permissions are separate from `PluginPermission` declarations: no
 //!   per-permission host list is consulted here, and `System` and `Custom`
 //!   permissions stay structural only.
-//! - On Unix the guard stores the child pid; a timer that fires after the child
-//!   exited and its pid was recycled could signal an unrelated process group.
-//!   The guard is cleared when `GetState`/`Spawn`/`Stop` observes the exit, so
-//!   the exposure is the interval between an unobserved exit and the timeout.
+//! - Timeout termination runs on the Hosted owned-lease watcher, which holds
+//!   the named lease for the child lifetime and releases it by PID; releasing
+//!   a lease whose child exited unobserved follows the Hosted tree-kill limits
+//!   in `Hosted::Process::Child`.
 
 pub mod Policy;
 
 pub mod Prepare;
 
 pub mod Attach;
-
-#[cfg(windows)]
-pub mod Windows;
-
-#[cfg(unix)]
-pub mod Unix;
-
-#[cfg(not(any(windows, unix)))]
-pub mod Unsupported;
-
-/// Platform guard for a sandboxed child: a Windows Job Object or a Unix
-/// process-group token.
-#[cfg(windows)]
-pub type Guard = Windows::PluginSandboxWindows;
-
-/// Platform guard for a sandboxed child: a Windows Job Object or a Unix
-/// process-group token.
-#[cfg(unix)]
-pub type Guard = Unix::PluginSandboxUnix;
-
-/// Platform guard for a sandboxed child: a placeholder on targets without an
-/// implemented OS sandbox.
-#[cfg(not(any(windows, unix)))]
-pub type Guard = Unsupported::PluginSandboxUnsupported;

@@ -10,9 +10,11 @@
 /// exec) and, on Linux/Android, `Parent_Death_Signal`
 /// (`PR_SET_PDEATHSIG(SIGKILL)`). On macOS an enabled config additionally sets
 /// `Sandbox_Profile` so the Hosted command builder wraps the entry in
-/// `/usr/bin/sandbox-exec -p <profile> <main>`. On Windows an enabled config
-/// adds no pre-spawn limits; the Job Object is attached after spawn by
-/// `Attach::Fn`.
+/// `/usr/bin/sandbox-exec -p <profile> <main>`. An enabled config sets `Timeout`
+/// from `TimeoutSecs` so the Hosted owned-lease watcher terminates the child
+/// after that many seconds. On Windows an enabled config adds no pre-spawn
+/// limits; the Windows Job Object limits are mapped by `Attach::Fn` onto the
+/// Hosted owned lease (`Specification::Ownership_Limits`).
 ///
 /// # Errors
 ///
@@ -36,6 +38,11 @@ pub fn Fn(
 			Config.MaxMemoryMb,
 		)
 		.map(|Bytes| Bytes as u64);
+
+	Specification.Timeout =
+		crate::Plugins::Runtime::PluginSandbox::Policy::Timeout::Fn(
+			Config.TimeoutSecs,
+		);
 
 	#[cfg(any(target_os = "linux", target_os = "android"))]
 	{

@@ -17,18 +17,16 @@
 //!
 //! Because: clap derives a parser from a struct while the verbs are an enum;
 //! this struct is the single carrier of that enum.
+Hosted::CLI_Root! {
+	CLIRootRow,
 
-/// The root parser: the program name and its one optional verb.
-#[derive(Parser, Debug, Clone)]
-#[command(
 	name = "Air",
+
 	version = crate::CLI::Version::Identity,
-	about = "Air: the native background daemon for Land"
-)]
-pub struct CLIRootRow {
-	/// The verb to run, or none when the binary was started bare.
-	#[command(subcommand)]
-	pub Verb: Option<crate::CLI::Verb::CLIVerbEnum>,
+
+	about = "Air: the native background daemon for Land",
+
+	verb = crate::CLI::Verb::CLIVerbEnum,
 }
 
 use clap::Parser;

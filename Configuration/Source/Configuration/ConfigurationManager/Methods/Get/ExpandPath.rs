@@ -17,7 +17,7 @@ impl ConfigurationConfigurationManager {
 		}
 
 		if path.starts_with('~') {
-			let home = dirs::home_dir().ok_or_else(|| {
+			let home = Hosted::Environment::Home::Platform().ok_or_else(|| {
 				AirError::Configuration(
 					"Cannot determine home directory".to_string(),
 				)

@@ -115,38 +115,38 @@ macro_rules! Section_Get {
 }
 
 macro_rules! Section_Apply {
-	(Bool, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(Bool, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field =
 			crate::Configuration::Section::Parse_Bool($Key, $Value)?;
-	};
+	}};
 
-	(U32, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(U32, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field =
 			crate::Configuration::Section::Parse_U32($Key, $Value)?;
-	};
+	}};
 
-	(U64, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(U64, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field =
 			crate::Configuration::Section::Parse_U64($Key, $Value)?;
-	};
+	}};
 
-	(String, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(String, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field = $Value.clone();
-	};
+	}};
 
-	(Secret_String, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(Secret_String, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field = $Value.clone();
-	};
+	}};
 
-	(Optional_String, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(Optional_String, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		$Config.$Group.$Field = if $Value.is_empty() {
 			None
 		} else {
 			Some($Value.clone())
 		};
-	};
+	}};
 
-	(File_Types, $Config:ident, $Group:ident.$Field:ident, $Key:literal, $Value:ident) => {
+	(File_Types, $Config:ident, $Group:ident.$Field:ident, $Key:tt, $Value:ident) => {{
 		let Parts: Vec<String> = $Value
 			.split(',')
 			.map(|Each| Each.trim().to_string())
@@ -161,7 +161,7 @@ macro_rules! Section_Apply {
 		}
 
 		$Config.$Group.$Field = Parts;
-	};
+	}};
 }
 
 /// Declares the one authored configuration section table and generates its
@@ -169,9 +169,9 @@ macro_rules! Section_Apply {
 /// `Apply` projections from the same rows.
 macro_rules! Config_Section_Table {
 	($(
-		$Section:literal {
+		$Section:tt {
 			$(
-				$Key:literal => $Kind:ident => $Group:ident.$Field:ident
+				$Key:tt => $Kind:tt => $Group:tt.$Field:tt
 			),* $(,)?
 		}
 	),+ $(,)?

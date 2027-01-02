@@ -21,8 +21,10 @@
 //! ## Limits
 //!
 //! - `WindowsLimits` and `MacosProfile` compute values only; the OS calls live
-//!   in `Hosted::Process` (the command builder applies the sandbox fields of
-//!   `Specification`), `Windows` and `Attach`.
+//!   in the Hosted owners: `Hosted::Process` (the command builder and the owned
+//!   lease watcher apply the sandbox fields of `Specification`) and
+//!   `Hosted::Platform::Process::Ownership` (the owned lease creates and
+//!   assigns the Windows Job Object from the limits `Attach::Fn` maps).
 //! - `CPURate` cannot express a cap below 0.01 % (`1`) or above 100 %
 //!   (`10000`).
 //! - `MemoryBytes` returns bytes as `usize`; on a 32-bit host a cap above

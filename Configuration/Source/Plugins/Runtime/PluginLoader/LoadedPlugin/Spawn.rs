@@ -5,23 +5,25 @@ impl PluginLoaderLoadedPlugin {
 	/// left alone and an exited child is replaced.
 	///
 	/// The effective sandbox configuration (`SandboxConfig`, default enabled)
-	/// is applied to every spawn: `PluginSandbox::Prepare` builds the
-	/// `Hosted::Process::Specification` with the sandbox policy fields (Unix
-	/// `Process_Group`, `RLIMIT_AS` `Memory_Limit_Bytes` and Linux/Android
-	/// `Parent_Death_Signal`, macOS `sandbox-exec` `Sandbox_Profile`) and the
-	/// child is spawned through `Hosted::Process::Spawn::Live` under an owned
-	/// lease. `PluginSandbox::Attach` then binds the child to its OS guard (a
-	/// Windows Job Object with memory/CPU limits and kill-on-job-close, or a
-	/// Unix process-group token). When `TimeoutSecs` is set and the guard is
-	/// live, a background timer calls `Terminate` after that many seconds,
-	/// killing the whole job or process group. If the sandbox cannot be
-	/// attached the child is killed and reaped before the error is returned,
-	/// so a sandboxed plugin never keeps running unconfined.
+	/// is applied to every spawn through the Hosted process owner:
+	/// `PluginSandbox::Prepare` builds the `Hosted::Process::Specification` with
+	/// the OS policy fields (Unix `Process_Group`, `RLIMIT_AS`
+	/// `Memory_Limit_Bytes` and Linux/Android `Parent_Death_Signal`, macOS
+	/// `sandbox-exec` `Sandbox_Profile`, and `Timeout` from `TimeoutSecs`), and
+	/// `PluginSandbox::Attach` maps the Windows job policy onto
+	/// `Specification::Ownership_Limits`. The child is spawned through
+	/// `Hosted::Process::Spawn::Live` under an owned lease: the same lease
+	/// creates the one Windows Job Object with memory caps, hard CPU rate,
+	/// die-on-unhandled-exception and kill-on-close, or owns the Unix process
+	/// group, and its watcher terminates the child after `TimeoutSecs`. If the
+	/// required job limits cannot be attached the Hosted owner kills and reaps
+	/// the child and the spawn fails, so a sandboxed plugin never runs
+	/// unconfined. There is no separate Air sandbox guard or timer.
 	///
 	/// # Errors
 	///
 	/// Returns `AirError::Plugin` when `main` is not an executable, the child
-	/// cannot be spawned, or the sandbox cannot be prepared or attached.
+	/// cannot be spawned, or the sandbox cannot be prepared, mapped or attached.
 	pub async fn Spawn(&self) -> Result<()> {
 		if self.kind != Main_Kind::Executable {
 			return Err(self.Unexecutable());
@@ -46,8 +48,6 @@ impl PluginLoaderLoadedPlugin {
 					*self.last_exit.lock().await = Some(Code);
 
 					*Guard = None;
-
-					*self.sandbox_guard.lock().await = None;
 				},
 
 				Ok(None) => return Ok(()),
@@ -64,6 +64,12 @@ impl PluginLoaderLoadedPlugin {
 		let Directory = self.main.parent().unwrap_or_else(|| Path::new("."));
 
 		let mut Specification = Prepare::Fn(&self.main, &Sandbox)?;
+
+		Specification.Ownership_Limits = match Attach::Fn(&Sandbox)? {
+			Some(Limits) => Limits,
+
+			None => Default::default(),
+		};
 
 		Specification.WorkingDirectory = Some(Directory.to_path_buf());
 
@@ -94,20 +100,6 @@ impl PluginLoaderLoadedPlugin {
 			))
 		})?;
 
-		let SandboxGuard = match Attach::Fn(&Child, &Sandbox) {
-			Ok(SandboxGuard) => SandboxGuard,
-
-			Err(Error) => {
-				// Never leave an unconfined child running when the sandbox
-				// could not be applied.
-				Child.Terminate();
-
-				let _ = Child.Wait().await;
-
-				return Err(Error);
-			},
-		};
-
 		if let Ok(Some(Stdout)) = Child.Take_Stdout_Async() {
 			Capture_Stream(
 				Stdout,
@@ -125,39 +117,6 @@ impl PluginLoaderLoadedPlugin {
 				Arc::clone(&self.output),
 			);
 		}
-
-		if let Some(Live) = SandboxGuard.as_ref() {
-			if let Some(TimeoutSecs) = Sandbox.TimeoutSecs {
-				let Weak = Arc::downgrade(Live);
-
-				let PluginID = self.metadata.id.clone();
-
-				Hosted::Execution::Spawn::Owned(
-					Hosted::Execution::Lane::ExecutionLane::Background,
-					async move {
-						tokio::time::sleep(std::time::Duration::from_secs(
-							TimeoutSecs,
-						))
-						.await;
-
-						if let Some(Live) = Weak.upgrade() {
-							A!(Live.Terminate() |> Best_Effort(|Error| dev_log!(
-								"extensions",
-
-								"error: [Plugin {}] sandbox timeout could not \
-								 terminate the process: {}",
-								PluginID,
-
-								Error
-							)));
-						}
-					},
-				)
-				.expect("Hosted::Execution spawn requires a Tokio runtime");
-			}
-		}
-
-		*self.sandbox_guard.lock().await = SandboxGuard;
 
 		*Guard = Some(Child);
 

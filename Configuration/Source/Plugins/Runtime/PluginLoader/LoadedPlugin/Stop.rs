@@ -3,25 +3,17 @@
 impl PluginLoaderLoadedPlugin {
 	/// Kills and reaps the running child, if any.
 	///
-	/// When a sandbox guard is live it is terminated first, so the whole
-	/// Windows job or Unix process group dies and grandchild processes cannot
-	/// outlive the plugin; the direct child is then terminated through the
-	/// `Hosted::Process::Child` owner and awaited, and the guard is dropped.
+	/// `Hosted::Process::Child::Terminate` releases the owned lease, which closes
+	/// the Windows Job Object (killing every process still in it) or terminates
+	/// the Unix process group, then kills the direct child; `Wait` reaps it. No
+	/// separate Air sandbox guard remains.
 	pub async fn Stop(&self) -> Result<()> {
 		let mut Guard = self.child.lock().await;
 
 		if let Some(mut Child) = Guard.take() {
-			let SandboxGuard = self.sandbox_guard.lock().await.take();
-
-			if let Some(SandboxGuard) = SandboxGuard.as_ref() {
-				let _ = SandboxGuard.Terminate();
-			}
-
 			Child.Terminate();
 
 			let _ = Child.Wait().await;
-
-			drop(SandboxGuard);
 		}
 
 		Ok(())

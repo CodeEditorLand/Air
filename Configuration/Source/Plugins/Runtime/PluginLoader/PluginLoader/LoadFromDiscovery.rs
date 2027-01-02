@@ -81,8 +81,6 @@ impl PluginLoaderPluginLoader {
 				manifest: ManifestPath,
 
 				output: Arc::new(tokio::sync::Mutex::new(VecDeque::new())),
-
-				sandbox_guard: tokio::sync::Mutex::new(None),
 			});
 
 			Eliminated

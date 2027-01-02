@@ -2,17 +2,19 @@
 
 #[test]
 fn Declares_Every_Section_Row_Once() {
+	let Expected: &[&str] = &[
+		"grpc",
+		"authentication",
+		"updates",
+		"downloader",
+		"indexing",
+		"logging",
+		"performance",
+	];
+
 	assert_eq!(
 		Sections,
-		&[
-			"grpc",
-			"authentication",
-			"updates",
-			"downloader",
-			"indexing",
-			"logging",
-			"performance",
-		],
+		Expected,
 		"the sections keep their declared order"
 	);
 

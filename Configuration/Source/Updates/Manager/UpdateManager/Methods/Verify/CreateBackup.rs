@@ -55,7 +55,7 @@ impl ManagerUpdateManager {
 		// Configuration files
 		let config_dirs = vec![
 			A!(dirs::config_dir() |> Default).join("FIDDEE"),
-			A!(dirs::home_dir() |> Default).join(".config/land"),
+			A!(Hosted::Environment::Home::Platform() |> Default).join(".config/land"),
 		];
 
 		for config_dir in config_dirs {
@@ -85,7 +85,7 @@ impl ManagerUpdateManager {
 		// Data directories
 		let data_dirs = vec![
 			A!(dirs::data_local_dir() |> Default).join("FIDDEE"),
-			A!(dirs::home_dir() |> Default).join(".local/share/land"),
+			A!(Hosted::Environment::Home::Platform() |> Default).join(".local/share/land"),
 		];
 
 		for data_dir in data_dirs {

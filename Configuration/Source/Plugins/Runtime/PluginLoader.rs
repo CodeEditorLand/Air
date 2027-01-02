@@ -38,17 +38,19 @@
 //!   `sandbox` section, replaced by `Plugin::SetSandboxConfig` when
 //!   `PluginManager::register` installs the host config; `None` means the
 //!   default (enabled, 128 MB, 10 % CPU, 30 s, no network or filesystem). When
-//!   enabled, `PluginSandbox::Prepare` (`Hosted::Process::Specification`
-//!   sandbox policy fields) and `PluginSandbox::Attach` apply OS limits at
-//!   spawn: on Windows a Job Object with per-process and job-wide
-//!   committed-memory caps (`MaxMemoryMb`), a hard CPU rate cap
-//!   (`MaxCPUPercent`), kill-on-job-close, no breakaway and a host timer that
+//!   enabled, `PluginSandbox::Prepare` builds the `Hosted::Process::Specification`
+//!   policy fields and `PluginSandbox::Attach` maps the Windows policy onto the
+//!   owned-lease limits; the one Hosted owned lease carries them at spawn: on
+//!   Windows its Job Object gets per-process and job-wide committed-memory caps
+//!   (`MaxMemoryMb`), a hard CPU rate cap (`MaxCPUPercent`), kill-on-job-close,
+//!   die-on-unhandled-exception and no breakaway, and the Hosted lease watcher
 //!   terminates the job after `TimeoutSecs`; on Linux/other Unix `RLIMIT_AS`
 //!   from `MaxMemoryMb`, a new process group killed by `Stop` and the timeout,
 //!   and `PR_SET_PDEATHSIG(SIGKILL)` on Linux/Android; on macOS a
 //!   `sandbox-exec` profile enforcing `NetworkAllowed`, `FilesystemAllowed` and
-//!   `AllowedPaths` plus the Unix limits. If the sandbox cannot be attached the
-//!   child is killed and reaped and `Spawn` returns `AirError::Plugin`.
+//!   `AllowedPaths` plus the Unix limits. If the required job limits cannot be
+//!   attached the Hosted owner kills and reaps the child and `Spawn` returns
+//!   `AirError::Plugin`.
 //! - A child that exited on its own is detected on the next `OnLoad`/`OnStart`
 //!   or `GetState` call: its exit status is recorded in `lastExit`, logged as
 //!   an error, and the next spawn starts a fresh child. `GetState` answers `{

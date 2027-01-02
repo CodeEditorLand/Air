@@ -68,7 +68,7 @@ mod Test {
 		assert_eq!(
 			ConfigurationManager::ConfigurationConfigurationManager::ExpandPath("~/test").unwrap(),
 
-			dirs::home_dir()
+			Hosted::Environment::Home::Platform()
 				.expect("Cannot determine home directory")
 				.join("test")
 		);

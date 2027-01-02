@@ -53,10 +53,6 @@ impl Plugin for PluginLoaderLoadedPlugin {
 
 			if Exited.is_some() {
 				*Guard = None;
-
-				// Release the sandbox guard with the exited child so a stale
-				// timeout cannot signal a recycled pid on Unix.
-				*self.sandbox_guard.lock().await = None;
 			}
 
 			if let Some(Status) = Exited {
