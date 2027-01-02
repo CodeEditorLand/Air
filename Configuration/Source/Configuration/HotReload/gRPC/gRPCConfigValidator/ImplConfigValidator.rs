@@ -1,3 +1,5 @@
+//! # gRPC::gRPCConfigValidator::ImplConfigValidator: `ConfigValidator` for `gRPCConfigValidator`
+
 impl ConfigValidator for gRPCConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.gRPC.BindAddress.is_empty() {

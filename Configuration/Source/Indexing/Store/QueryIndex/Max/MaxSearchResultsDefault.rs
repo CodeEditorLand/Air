@@ -1,3 +1,5 @@
+//! # Max::MaxSearchResultsDefault: default number of search results per page when `max_results` is 0
+
 /// Default number of search results per page when `max_results` is 0.
 pub const Const: u32 = 100;
 

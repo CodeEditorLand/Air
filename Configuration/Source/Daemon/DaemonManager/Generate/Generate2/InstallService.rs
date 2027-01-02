@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate2::InstallService: install the service file for the detected platform: writes `/etc/systemd/system/<ServiceName>.service` or
+
 impl DaemonDaemonManager {
 	/// Install the service file for the detected platform: writes
 	/// `/etc/systemd/system/<ServiceName>.service` or

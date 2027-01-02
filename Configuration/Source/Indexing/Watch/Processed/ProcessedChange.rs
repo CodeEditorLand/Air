@@ -1,3 +1,5 @@
+//! # Processed::ProcessedChange: one applied debounced change with its outcome
+
 /// One applied debounced change with its outcome.
 #[derive(Debug, Clone)]
 pub struct ProcessedProcessedChange {

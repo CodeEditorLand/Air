@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::New::New: create a manager with empty maps and history and `config` (or `HealthCheckConfig::default()` when `None`)
+
 impl ManagerHealthCheckManager {
 	/// Create a manager with empty maps and history and `config` (or
 	/// `HealthCheckConfig::default()` when `None`).

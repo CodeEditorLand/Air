@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Update::UpdateConfiguration: apply a configuration section update
+
 impl ApplicationStateApplicationState {
 	/// Apply a configuration section update.
 	///

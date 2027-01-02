@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Update::RecordAuthenticationOperation: increment `authentication_operations`, and `authentication_failures` when `Success` is `false`
+
 impl MetricsMetricsCollector {
 	/// Increment `authentication_operations`, and `authentication_failures`
 	/// when `Success` is `false`.

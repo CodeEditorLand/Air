@@ -1,3 +1,5 @@
+//! # LibraryAir::HTTP::DNSPort: returns the Mist DNS port (`Mist::Function::Port::Fn()`) with the `MistDNS` feature, otherwise `0`
+
 /// Returns the Mist DNS port (`Mist::Function::Port::Fn()`) with the
 /// `MistDNS` feature,
 /// otherwise `0`.

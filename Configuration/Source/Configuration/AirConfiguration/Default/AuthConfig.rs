@@ -1,3 +1,5 @@
+//! # Default::AuthConfig: authentication configuration
+
 /// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthConfiguration {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::ExtractGenericParameters: split the text between the first `<` and the last `>` on commas, returning the trimmed non-empty parts
+
 /// Split the text between the first `<` and the last `>` on commas,
 /// returning the trimmed non-empty parts.
 ///

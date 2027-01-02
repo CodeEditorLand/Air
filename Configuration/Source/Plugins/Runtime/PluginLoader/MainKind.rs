@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::MainKind: how a plugin's `main` entry can be run
+
 /// How a plugin's `main` entry can be run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PluginLoaderMainKind {

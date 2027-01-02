@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersionManager::RegisterCompatible: record `version` as compatible when it passes `IsCompatible` and is not already recorded; an incompatible or duplicate version is ignored
+
 impl APIVersionAPIVersionManager {
 	/// Record `version` as compatible when it passes `IsCompatible` and is not
 	/// already recorded; an incompatible or duplicate version is ignored.

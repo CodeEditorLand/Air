@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Check::GetPermissionsString: return the nine owner/group/other `rwx` permission characters for the file on Unix
+
 /// Return the nine owner/group/other `rwx` permission characters for the
 /// file on Unix.
 #[cfg(unix)]

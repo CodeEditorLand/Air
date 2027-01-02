@@ -1,3 +1,5 @@
+//! # LibraryAir::CLI::OutputFormatter::Format2::FormatMetrics: renders a metrics response as pretty JSON or a boxed human summary
+
 impl CLIOutputFormatter {
 	/// Renders a metrics response as pretty JSON or a boxed human summary.
 	pub fn FormatMetrics(response: &MetricsResponse, json: bool) -> String {

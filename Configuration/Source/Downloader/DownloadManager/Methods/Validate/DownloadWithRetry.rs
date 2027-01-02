@@ -1,3 +1,5 @@
+//! # Validate::DownloadWithRetry: download with retry and a circuit breaker: build a retry policy from `config.MaxRetries`, check the breaker and cancellation state before
+
 impl DownloaderDownloadManager {
 	/// Download with retry and a circuit breaker: build a retry policy from
 	/// `config.MaxRetries`, check the breaker and cancellation state before

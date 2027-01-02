@@ -1,3 +1,5 @@
+//! # Scan::ScanDirectoryResult: counters from one directory scan
+
 /// Counters from one directory scan.
 #[derive(Debug, Clone)]
 pub struct ScanScanDirectoryResult {

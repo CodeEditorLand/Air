@@ -1,3 +1,5 @@
+//! # Query::FindMatchesInFile: find matches in a single file with context
+
 /// Find matches in a single file with context
 pub async fn Fn(
 	file_path: &PathBuf,

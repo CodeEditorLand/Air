@@ -1,3 +1,5 @@
+//! # Matches::MatchesExclude: return whether `path` is excluded by `patterns` relative to `root`
+
 /// Return whether `path` is excluded by `patterns` relative to `root`.
 ///
 /// A pattern matches the file name or any directory component of `path`

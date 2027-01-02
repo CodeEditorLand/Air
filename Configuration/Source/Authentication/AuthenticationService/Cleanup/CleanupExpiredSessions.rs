@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Cleanup::CleanupExpiredSessions: clean up expired sessions
+
 impl AuthenticationAuthenticationService {
 	/// Clean up expired sessions
 	pub(in crate::Authentication::AuthenticationService) async fn CleanupExpiredSessions(

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::ExtractVisibilityModifier: return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or `pub(in <path>)`) when the line starts with one
+
 /// Return the visibility prefix (`pub`, `pub(crate)`, `pub(super)` or
 /// `pub(in <path>)`) when the line starts with one.
 pub fn Fn(line: &str) -> Option<&str> {

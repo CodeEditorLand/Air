@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::CLI::ValidateCommand: validate command parameters before execution
+
 /// Validate command parameters before execution.
 ///
 /// Only checks the optional `Status` service name length (max 64 characters);

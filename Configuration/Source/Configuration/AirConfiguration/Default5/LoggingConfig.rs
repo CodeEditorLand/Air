@@ -1,3 +1,5 @@
+//! # Default5::LoggingConfig: logging configuration
+
 /// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoggingConfiguration {

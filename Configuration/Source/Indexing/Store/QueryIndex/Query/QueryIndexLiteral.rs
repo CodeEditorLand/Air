@@ -1,3 +1,5 @@
+//! # Query::QueryIndexLiteral: literal search: look up the whole query as a token in `content_index` and match it as a filename substring
+
 /// Literal search: look up the whole query as a token in `content_index`
 /// and match it as a filename substring.
 pub async fn Fn(

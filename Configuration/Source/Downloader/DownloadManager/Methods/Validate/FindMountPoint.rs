@@ -1,3 +1,5 @@
+//! # Validate::FindMountPoint: walk up from `path` until the device id changes and return that directory; on Windows return the drive root and on other targets return
+
 impl DownloaderDownloadManager {
 	/// Walk up from `path` until the device id changes and return that
 	/// directory; on Windows return the drive root and on other targets

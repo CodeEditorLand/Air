@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::ExportTrace: export a trace as pretty-printed JSON with `metadata` and `spans`
+
 impl TracingTraceGenerator {
 	/// Export a trace as pretty-printed JSON with `metadata` and `spans`.
 	///

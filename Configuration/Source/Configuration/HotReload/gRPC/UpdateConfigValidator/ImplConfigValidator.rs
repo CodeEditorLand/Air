@@ -1,3 +1,5 @@
+//! # gRPC::UpdateConfigValidator::ImplConfigValidator: `ConfigValidator` for `UpdateConfigValidator`
+
 impl ConfigValidator for UpdateConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Updates.Enabled {

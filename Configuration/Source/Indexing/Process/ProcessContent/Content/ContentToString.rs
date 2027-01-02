@@ -1,3 +1,5 @@
+//! # Content::ContentToString: convert bytes to a UTF-8 string
+
 /// Convert bytes to a UTF-8 string.
 ///
 /// # Errors

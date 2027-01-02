@@ -1,3 +1,5 @@
+//! # Calculate::CalculateDownloadRate: return `CurrentBytes` divided by whole seconds since `StartedAt`, or `0` when the entry has no start time or less than one second has passed
+
 impl DownloaderDownloadManager {
 	/// Return `CurrentBytes` divided by whole seconds since `StartedAt`, or
 	/// `0` when the entry has no start time or less than one second has

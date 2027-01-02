@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Register::UpdateServiceStatus: update service status after validating the service name
+
 impl ApplicationStateApplicationState {
 	/// Update service status after validating the service name.
 	///

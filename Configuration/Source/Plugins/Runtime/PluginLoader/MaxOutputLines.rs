@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::MaxOutputLines: maximum captured stdout/stderr lines retained for `GetState`
+
 /// Maximum captured stdout/stderr lines retained for `GetState`.
 pub const Const: usize = 200;
 

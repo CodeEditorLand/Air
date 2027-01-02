@@ -1,3 +1,5 @@
+//! # New::AttemptReload: perform one reload attempt: read and parse the file, validate it, compare its hash with the active one, then swap, record the change and
+
 impl ConfigurationHotReload {
 	/// Perform one reload attempt: read and parse the file, validate it,
 	/// compare its hash with the active one, then swap, record the change and

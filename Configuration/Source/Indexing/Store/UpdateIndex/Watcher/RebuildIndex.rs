@@ -1,3 +1,5 @@
+//! # Watcher::RebuildIndex: clear the four index maps, scan the directories and re-index each file under `MaxParallelIndexing` permits, then update metadata
+
 /// Clear the four index maps, scan the directories and re-index each file
 /// under `MaxParallelIndexing` permits, then update metadata.
 ///

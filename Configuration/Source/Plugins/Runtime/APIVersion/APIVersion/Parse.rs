@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion::Parse: parse from `"major.minor.patch"` or `"major.minor.patch.pre"`
+
 impl APIVersionAPIVersion {
 	/// Parse from `"major.minor.patch"` or `"major.minor.patch.pre"`.
 	///

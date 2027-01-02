@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Install::UninstallService: remove the service file for the detected platform
+
 impl DaemonDaemonManager {
 	/// Remove the service file for the detected platform.
 	///

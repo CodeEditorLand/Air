@@ -1,3 +1,5 @@
+//! # Detect::DetectMIMETypeFromContent: guess a MIME type from the first bytes of `content`
+
 /// Guess a MIME type from the first bytes of `content`.
 pub fn Fn(content: &[u8]) -> String {
 	if content.is_empty() {

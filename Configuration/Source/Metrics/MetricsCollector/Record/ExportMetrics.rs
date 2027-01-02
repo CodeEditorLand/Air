@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Record::ExportMetrics: render the exported counters as Prometheus text lines
+
 impl MetricsMetricsCollector {
 	/// Render the exported counters as Prometheus text lines.
 	///

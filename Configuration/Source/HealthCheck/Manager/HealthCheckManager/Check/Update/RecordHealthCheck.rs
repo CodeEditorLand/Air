@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Check::Update::RecordHealthCheck: append a record with the current timestamp and drop the oldest entry when the list exceeds `HistoryRetention`
+
 impl ManagerHealthCheckManager {
 	/// Append a record with the current timestamp and drop the oldest entry
 	/// when the list exceeds `HistoryRetention`.

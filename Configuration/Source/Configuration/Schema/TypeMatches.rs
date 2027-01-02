@@ -1,3 +1,5 @@
+//! # LibraryAir::Configuration::Schema::TypeMatches: report whether `instance` has the JSON type named `Name`
+
 /// Report whether `instance` has the JSON type named `Name`.
 pub(crate) fn Fn(Name: &str, instance: &JSONValue) -> bool {
 	match Name {

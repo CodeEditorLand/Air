@@ -1,3 +1,5 @@
+//! # New::Reload: reload the configuration from `config_path`, retrying up to `max_retries` times with exponential backoff, then rolling back when
+
 impl ConfigurationHotReload {
 	/// Reload the configuration from `config_path`, retrying up to
 	/// `max_retries` times with exponential backoff, then rolling back when

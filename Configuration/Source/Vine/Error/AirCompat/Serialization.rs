@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Serialization: builds [`VineError::RPCError`] tagged with a `serialization:` prefix
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with a `serialization:`
 	/// prefix. Use [`VineError::SerializationError`] directly when

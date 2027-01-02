@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureStorage::EncryptedCredential: stored encrypted credential record
+
 /// Stored encrypted credential record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecureStorageEncryptedCredential {

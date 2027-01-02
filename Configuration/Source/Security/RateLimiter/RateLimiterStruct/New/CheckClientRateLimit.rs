@@ -1,3 +1,5 @@
+//! # New::CheckClientRateLimit: consume one token from the client bucket and return whether it was available; inserts a full bucket when the client is unseen, then
+
 impl RateLimiterRateLimiterStruct {
 	/// Consume one token from the client bucket and return whether it was
 	/// available; inserts a full bucket when the client is unseen, then

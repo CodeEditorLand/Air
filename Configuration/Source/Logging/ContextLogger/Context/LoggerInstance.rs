@@ -1,3 +1,5 @@
+//! # Context::LoggerInstance: global logger instance, initialized on first access
+
 /// Global logger instance, initialized on first access.
 pub static Const: std::sync::OnceLock<ContextLogger> =
 	std::sync::OnceLock::new();

@@ -1,3 +1,5 @@
+//! # LibraryAir::HTTP::SecuredClientBuilder: create a secured `reqwest::ClientBuilder` whose resolver is the local Hickory DNS server on `dns_port` (from `DNSPort()`)
+
 /// Create a secured `reqwest::ClientBuilder` whose resolver is the local
 /// Hickory DNS server on `dns_port` (from `DNSPort()`).
 ///

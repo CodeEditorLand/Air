@@ -1,3 +1,5 @@
+//! # Extract::FindSymbolsInRange: return symbols whose line is within `start_line..=end_line`
+
 /// Return symbols whose line is within `start_line..=end_line`.
 pub fn Fn(
 	symbols: &[SymbolInfo],

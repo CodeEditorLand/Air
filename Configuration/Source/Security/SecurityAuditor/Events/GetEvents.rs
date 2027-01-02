@@ -1,3 +1,5 @@
+//! # Security::SecurityAuditor::Events::GetEvents: return events newest first, optionally filtered by `event_type` and truncated to `limit`
+
 impl SecuritySecurityAuditor {
 	/// Return events newest first, optionally filtered by `event_type` and
 	/// truncated to `limit`.

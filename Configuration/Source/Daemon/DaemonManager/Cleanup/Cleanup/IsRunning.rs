@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Cleanup::IsRunning: read the `IsRunning` flag
+
 impl DaemonDaemonManager {
 	/// Read the `IsRunning` flag.
 	pub async fn IsRunning(&self) -> bool {

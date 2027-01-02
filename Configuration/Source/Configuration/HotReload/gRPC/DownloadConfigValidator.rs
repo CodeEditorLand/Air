@@ -1,3 +1,5 @@
+//! # gRPC::DownloadConfigValidator: validator for the downloader section when `Enabled`: cache directory non-empty and free of `..`, `MaxConcurrentDownloads` in `[1, 50]`
+
 pub mod ImplConfigValidator;
 
 /// Validator for the downloader section when `Enabled`: cache directory

@@ -1,3 +1,5 @@
+//! # Security::TokenBucket::Refill: add tokens for the time elapsed since the last refill, capped at `capacity`
+
 impl SecurityTokenBucket {
 	/// Add tokens for the time elapsed since the last refill, capped at
 	/// `capacity`.

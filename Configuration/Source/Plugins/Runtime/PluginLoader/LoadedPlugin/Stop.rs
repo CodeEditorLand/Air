@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::Stop: kills and reaps the running child, if any
+
 impl PluginLoaderLoadedPlugin {
 	/// Kills and reaps the running child, if any.
 	///

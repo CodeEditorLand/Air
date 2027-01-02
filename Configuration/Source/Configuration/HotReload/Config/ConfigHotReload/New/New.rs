@@ -1,3 +1,5 @@
+//! # New::New: create a hot-reload manager for `config_path` with `initial_config` active, the default validator chain registered, auto-rollback on
+
 impl ConfigurationHotReload {
 	/// Create a hot-reload manager for `config_path` with `initial_config`
 	/// active, the default validator chain registered, auto-rollback on,

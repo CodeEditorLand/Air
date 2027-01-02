@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Start::Start: start a plugin: no-op when already `Running`; otherwise set `Starting`, await `OnStart` under `StartupTimeout`, and set `Running` with
+
 impl RuntimePluginManager {
 	/// Start a plugin: no-op when already `Running`; otherwise set `Starting`,
 	/// await `OnStart` under `StartupTimeout`, and set `Running` with

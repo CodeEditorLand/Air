@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandboxManager::Remove::ImplDefault: return an empty registry, equivalent to `new()`
+
 impl Default for RuntimePluginSandboxManager {
 	/// Return an empty registry, equivalent to `new()`.
 	fn default() -> Self { Self::new() }

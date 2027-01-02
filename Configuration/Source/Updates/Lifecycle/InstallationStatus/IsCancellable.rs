@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Lifecycle::InstallationStatus::IsCancellable: check if the current status allows cancellation
+
 impl LifecycleInstallationStatus {
 	/// Check if the current status allows cancellation.
 	pub fn IsCancellable(&self) -> bool {

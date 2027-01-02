@@ -1,3 +1,5 @@
+//! # Live::LiveStagingDirectory: live cache directory with the `staging` child created
+
 impl ManagerUpdateManager {
 	/// Live cache directory with the `staging` child created.
 	pub(crate) async fn LiveStagingDirectory(&self) -> Result<PathBuf> {

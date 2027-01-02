@@ -1,3 +1,5 @@
+//! # Verify2::ApplyWindowsUpdate: platform-specific update installation for Windows
+
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Windows
 	#[cfg(target_os = "windows")]

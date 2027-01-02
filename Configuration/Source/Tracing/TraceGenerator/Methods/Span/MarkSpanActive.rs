@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Span::MarkSpanActive: mark a span as active
+
 impl TracingTraceGenerator {
 	/// Mark a span as active.
 	///

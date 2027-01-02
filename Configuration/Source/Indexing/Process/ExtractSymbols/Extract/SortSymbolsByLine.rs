@@ -1,3 +1,5 @@
+//! # Extract::SortSymbolsByLine: sort symbols in place by ascending line number
+
 /// Sort symbols in place by ascending line number.
 pub fn Fn(symbols: &mut Vec<SymbolInfo>) {
 	symbols.sort_by(|a, b| a.Body.line.cmp(&b.Body.line));

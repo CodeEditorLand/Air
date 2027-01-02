@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Get::ExecuteResilient: execute `f` with circuit breaker, bulkhead, retry and event publishing
+
 impl ResilienceResilienceOrchestrator {
 	/// Execute `f` with circuit breaker, bulkhead, retry and event publishing.
 	///

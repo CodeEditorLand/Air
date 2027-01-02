@@ -1,3 +1,5 @@
+//! # Content::GetLineCount: count lines with `str::lines`, returning 0 for empty content
+
 /// Count lines with `str::lines`, returning 0 for empty content.
 pub fn Fn(content: &str) -> u32 {
 	if content.is_empty() {

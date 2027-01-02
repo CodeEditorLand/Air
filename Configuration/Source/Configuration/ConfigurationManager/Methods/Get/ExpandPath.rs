@@ -1,3 +1,5 @@
+//! # Get::ExpandPath: expand a leading `~` against the home directory and return the path
+
 impl ConfigurationConfigurationManager {
 	/// Expand a leading `~` against the home directory and return the path.
 	/// Any other path is returned unchanged; no environment variables or

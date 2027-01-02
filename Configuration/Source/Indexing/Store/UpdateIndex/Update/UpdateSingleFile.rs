@@ -1,3 +1,5 @@
+//! # Update::UpdateSingleFile: remove a missing file, skip an unchanged one, or re-scan and replace a changed one
+
 /// Remove a missing file, skip an unchanged one, or re-scan and replace a
 /// changed one.
 ///

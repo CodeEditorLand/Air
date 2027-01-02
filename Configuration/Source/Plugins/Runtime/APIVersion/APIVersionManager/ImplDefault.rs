@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersionManager::ImplDefault: `Default` for `APIVersionAPIVersionManager`
+
 impl Default for APIVersionAPIVersionManager {
 	fn default() -> Self { Self::new() }
 }

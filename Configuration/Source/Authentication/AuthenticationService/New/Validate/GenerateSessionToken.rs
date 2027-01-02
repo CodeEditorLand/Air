@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::New::Validate::GenerateSessionToken: generate a session token
+
 impl AuthenticationAuthenticationService {
 	/// Generate a session token
 	pub(in crate::Authentication::AuthenticationService::New) async fn GenerateSessionToken(

@@ -1,3 +1,5 @@
+//! # Matches::MatchesPattern: match `filename` against `pattern`: a `*.ext` pattern checks `ends_with(ext)`, any other pattern checks equality
+
 /// Match `filename` against `pattern`: a `*.ext` pattern checks
 /// `ends_with(ext)`, any other pattern checks equality.
 pub fn Fn(filename: &str, pattern: &str) -> bool {

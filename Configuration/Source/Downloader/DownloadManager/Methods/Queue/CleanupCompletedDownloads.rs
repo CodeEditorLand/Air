@@ -1,3 +1,5 @@
+//! # Queue::CleanupCompletedDownloads: remove entries whose state is `Completed`, `Failed` or `Cancelled` from the tracking map
+
 impl DownloaderDownloadManager {
 	/// Remove entries whose state is `Completed`, `Failed` or `Cancelled`
 	/// from the tracking map.

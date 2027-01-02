@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Check::ListPlugins: list every registered plugin with its metadata, state, uptime from `StartedAt` (0 when unset) and last error
+
 impl RuntimePluginManager {
 	/// List every registered plugin with its metadata, state, uptime from
 	/// `StartedAt` (0 when unset) and last error.

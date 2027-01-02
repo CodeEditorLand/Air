@@ -1,3 +1,5 @@
+//! # New::New: creates a new instance of the Air gRPC service with an empty connection map
+
 impl ServerAirVinegRPCService {
 	/// Creates a new instance of the Air gRPC service with an empty connection
 	/// map.

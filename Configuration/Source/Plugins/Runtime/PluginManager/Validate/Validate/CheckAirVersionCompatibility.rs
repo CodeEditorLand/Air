@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate::CheckAirVersionCompatibility: refuse when `VersionSatisfies(AirVersion, MinAirVersion)` is false, or when `MaxAirVersion` is set and does not satisfy `AirVersion`
+
 impl RuntimePluginManager {
 	/// Refuse when `VersionSatisfies(AirVersion, MinAirVersion)` is false, or
 	/// when `MaxAirVersion` is set and does not satisfy `AirVersion`.

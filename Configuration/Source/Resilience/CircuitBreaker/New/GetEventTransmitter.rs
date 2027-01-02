@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::New::GetEventTransmitter: return a clone of the event sender for subscribing to `CircuitEvent`s
+
 impl ResilienceCircuitBreaker {
 	/// Return a clone of the event sender for subscribing to `CircuitEvent`s.
 	pub fn GetEventTransmitter(&self) -> broadcast::Sender<CircuitEvent> {

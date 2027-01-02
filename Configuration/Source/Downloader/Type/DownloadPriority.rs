@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::DownloadPriority: scheduling priority for the download queue
+
 /// Scheduling priority for the download queue.
 #[derive(
 	Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord,

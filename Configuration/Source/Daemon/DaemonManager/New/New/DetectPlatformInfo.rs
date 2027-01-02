@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::New::New::DetectPlatformInfo: build `PlatformInfo` with the detected platform, service name `Air-daemon` and the `USER` or `USERNAME` environment value
+
 impl DaemonDaemonManager {
 	/// Build `PlatformInfo` with the detected platform, service name
 	/// `Air-daemon` and the `USER` or `USERNAME` environment value.

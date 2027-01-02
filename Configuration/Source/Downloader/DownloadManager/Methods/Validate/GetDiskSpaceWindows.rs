@@ -1,3 +1,5 @@
+//! # Validate::GetDiskSpaceWindows: return the free bytes available on the volume holding `path` through `GetDiskFreeSpaceExW`
+
 impl DownloaderDownloadManager {
 	/// Return the free bytes available on the volume holding `path` through
 	/// `GetDiskFreeSpaceExW`.

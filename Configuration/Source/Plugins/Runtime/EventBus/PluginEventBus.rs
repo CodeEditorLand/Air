@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventBus: fan-out event bus: each `Emit` delivers to all registered handlers
+
 pub mod New;
 
 pub mod RegisterHandler;

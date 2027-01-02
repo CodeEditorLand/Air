@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Register::RegisterBackgroundTask: register background task with tracking
+
 impl ApplicationStateApplicationState {
 	/// Register background task with tracking
 	pub async fn RegisterBackgroundTask(

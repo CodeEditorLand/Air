@@ -1,3 +1,5 @@
+//! # To::ComputeChanges: serialise both configurations to JSON and diff them with `DiffJSON`
+
 impl ConfigurationHotReload {
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.
 	pub(crate) fn ComputeChanges(

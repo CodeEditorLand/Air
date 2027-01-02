@@ -1,3 +1,5 @@
+//! # Live::StopBackgroundTasks: abort the stored background task handle, if any
+
 impl ManagerUpdateManager {
 	/// Abort the stored background task handle, if any.
 	pub async fn StopBackgroundTasks(&self) {

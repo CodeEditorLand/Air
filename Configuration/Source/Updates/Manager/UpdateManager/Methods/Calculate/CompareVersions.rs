@@ -1,3 +1,5 @@
+//! # Calculate::CompareVersions: compare two semantic version strings; returns `-1`, `0` or `1`
+
 impl ManagerUpdateManager {
 	/// Compare two semantic version strings; returns `-1`, `0` or `1`.
 	pub fn CompareVersions(v1: &str, v2: &str) -> i32 {

@@ -1,3 +1,5 @@
+//! # New::DisableFileWatching: set `enabled` to false and abort the file-watching task, if any
+
 impl ConfigurationHotReload {
 	/// Set `enabled` to false and abort the file-watching task, if any.
 	///

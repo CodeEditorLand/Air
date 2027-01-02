@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Server::MatchURLScheme: returns `true` when `url` starts with `http://` or `https://`, case-insensitively
+
 /// Returns `true` when `url` starts with `http://` or `https://`,
 /// case-insensitively.
 pub(super) fn Fn(url: &str) -> bool {

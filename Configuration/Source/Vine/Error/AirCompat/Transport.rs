@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Transport: builds [`VineError::RPCError`] tagged with a `transport:` prefix
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with a `transport:` prefix.
 	/// Use [`VineError::TonicTransportError`] directly when constructing

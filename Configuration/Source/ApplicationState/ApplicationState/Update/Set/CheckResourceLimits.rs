@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Set::CheckResourceLimits: check whether the stored resource caps are exceeded by the last sampled resource usage
+
 impl ApplicationStateApplicationState {
 	/// Check whether the stored resource caps are exceeded by the last sampled
 	/// resource usage.

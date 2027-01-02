@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Redact::RedactSensitiveData: redact labelled credentials and bearer tokens in an error message
+
 impl ResilienceResilienceOrchestrator {
 	/// Redact labelled credentials and bearer tokens in an error message.
 	///

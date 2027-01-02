@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::Check::CheckUpdatesService: probe the updates service through its recorded application state
+
 impl ManagerHealthCheckManager {
 	/// Probe the updates service through its recorded application state.
 	pub(super) async fn CheckUpdatesService(

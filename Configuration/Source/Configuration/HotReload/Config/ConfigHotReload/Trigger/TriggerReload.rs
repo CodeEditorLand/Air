@@ -1,3 +1,5 @@
+//! # Trigger::TriggerReload: send `ReloadRequest::Manual` to the request channel
+
 impl ConfigurationHotReload {
 	/// Send `ReloadRequest::Manual` to the request channel.
 	///

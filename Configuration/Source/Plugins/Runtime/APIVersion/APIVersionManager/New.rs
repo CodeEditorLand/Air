@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersionManager::New: create a manager at `APIVersion::current()` with that version recorded as compatible
+
 impl APIVersionAPIVersionManager {
 	/// Create a manager at `APIVersion::current()` with that version recorded
 	/// as compatible.

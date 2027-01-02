@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Check::GetPluginState: await the plugin's `GetState`; `AirError::Plugin` for an unknown id
+
 impl RuntimePluginManager {
 	/// Await the plugin's `GetState`; `AirError::Plugin` for an unknown id.
 	///

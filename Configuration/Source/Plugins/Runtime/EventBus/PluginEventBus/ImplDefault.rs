@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventBus::ImplDefault: `Default` for `EventBusPluginEventBus`
+
 impl Default for EventBusPluginEventBus {
 	fn default() -> Self { Self::new() }
 }

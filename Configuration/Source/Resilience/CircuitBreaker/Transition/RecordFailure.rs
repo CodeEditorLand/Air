@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Transition::RecordFailure: record a failed call and update the last failure time; opens the circuit at `FailureThreshold` in `Closed`, or from `HalfOpen`
+
 impl ResilienceCircuitBreaker {
 	/// Record a failed call and update the last failure time; opens the circuit
 	/// at `FailureThreshold` in `Closed`, or from `HalfOpen`.

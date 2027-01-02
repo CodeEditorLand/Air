@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct: rate limiter with per-IP and per-client tracking
+
 #[path = "RateLimiterStruct/New.rs"]
 pub mod New;
 

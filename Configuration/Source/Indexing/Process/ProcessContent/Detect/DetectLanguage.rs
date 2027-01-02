@@ -1,3 +1,5 @@
+//! # Detect::DetectLanguage: return a language name from the file extension, or from the shebang when the path has no extension
+
 /// Return a language name from the file extension, or from the shebang when
 /// the path has no extension.
 pub fn Fn(file_path: &PathBuf) -> Option<String> {

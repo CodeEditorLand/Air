@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::New::ValidateState: validate state consistency across all counters
+
 impl ResilienceCircuitBreaker {
 	/// Validate state consistency across all counters.
 	///

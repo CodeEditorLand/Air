@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Register::StopAllBackgroundTasks: abort and drain all registered background tasks
+
 impl ApplicationStateApplicationState {
 	/// Abort and drain all registered background tasks.
 	pub async fn StopAllBackgroundTasks(&self) -> Result<()> {

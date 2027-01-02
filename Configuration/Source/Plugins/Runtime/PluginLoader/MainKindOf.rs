@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::MainKindOf: classifies a `main` entry by its extension (and, on Unix, its execute bit)
+
 /// Classifies a `main` entry by its extension (and, on Unix, its execute bit).
 pub fn Fn(Path: &Path) -> Main_Kind {
 	let Extension = Path

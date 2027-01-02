@@ -1,3 +1,5 @@
+//! # Daemon::DaemonStatus::StatusDescription: describe the state as running with its PID, a stale PID file, or not running
+
 impl DaemonDaemonStatus {
 	/// Describe the state as running with its PID, a stale PID file, or not
 	/// running.

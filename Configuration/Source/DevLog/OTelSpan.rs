@@ -1,3 +1,5 @@
+//! # LibraryAir::DevLog::OTelSpan: convenience macro: emit an OTLP span for an Air daemon handler
+
 /// Convenience macro: emit an OTLP span for an Air daemon handler. Compiled out
 /// of release builds (`#[cfg(debug_assertions)]`), so neither the start
 /// timestamp nor the attributes are evaluated there.

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get2::GetConfiguration: get current configuration
+
 impl ApplicationStateApplicationState {
 	/// Get current configuration
 	pub async fn GetConfiguration(&self) -> Arc<AirConfig> {

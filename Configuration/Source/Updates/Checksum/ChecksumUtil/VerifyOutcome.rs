@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Checksum::ChecksumUtil::VerifyOutcome: outcome of comparing a digest against an expected value
+
 /// Outcome of comparing a digest against an expected value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChecksumUtilVerifyOutcome {

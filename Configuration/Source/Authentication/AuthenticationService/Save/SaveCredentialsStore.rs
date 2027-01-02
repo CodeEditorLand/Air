@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Save::SaveCredentialsStore: save credentials store to file
+
 impl AuthenticationAuthenticationService {
 	/// Save credentials store to file
 	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsStore(

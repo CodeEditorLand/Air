@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandboxConfig::Validate: validate the sandbox limits and access lists
+
 impl PluginSandboxConfiguration {
 	/// Validate the sandbox limits and access lists.
 	///

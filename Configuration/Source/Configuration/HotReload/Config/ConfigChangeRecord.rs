@@ -1,3 +1,5 @@
+//! # Config::ConfigChangeRecord: configuration change record
+
 /// Configuration change record.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationChangeRecord {

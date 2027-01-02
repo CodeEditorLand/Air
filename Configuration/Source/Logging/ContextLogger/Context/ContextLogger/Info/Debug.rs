@@ -1,3 +1,5 @@
+//! # Info::Debug: filter and log the message exactly like `Info` (no level prefix)
+
 impl ContextContextLogger {
 	/// Filter and log the message exactly like `Info` (no level prefix).
 	pub fn Debug(&self, message: impl Into<String>) { self.Log(message, ""); }

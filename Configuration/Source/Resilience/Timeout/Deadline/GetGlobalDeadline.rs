@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Deadline::GetGlobalDeadline: return the global deadline as a monotonic uptime reading, or `None` when none is set
+
 impl ResilienceTimeout {
 	/// Return the global deadline as a monotonic uptime reading, or `None`
 	/// when none is set.

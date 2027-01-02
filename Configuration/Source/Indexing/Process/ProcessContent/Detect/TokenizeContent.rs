@@ -1,3 +1,5 @@
+//! # Detect::TokenizeContent: split `content` on characters other than alphanumerics and `_`, lowercasing each non-empty token
+
 /// Split `content` on characters other than alphanumerics and `_`,
 /// lowercasing each non-empty token.
 pub fn Fn(content: &str) -> Vec<String> {

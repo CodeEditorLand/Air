@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureStorage::StandardDecode: decode standard base64, mapping errors to `AirError::Internal`
+
 /// Decode standard base64, mapping errors to `AirError::Internal`.
 pub fn Fn(input: &str) -> Result<Vec<u8>> {
 	STANDARD

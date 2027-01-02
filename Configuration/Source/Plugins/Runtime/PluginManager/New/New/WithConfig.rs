@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::New::WithConfig: create a manager for `AirVersion` with the given sandbox flag and startup and operation timeouts in seconds
+
 impl RuntimePluginManager {
 	/// Create a manager for `AirVersion` with the given sandbox flag and
 	/// startup and operation timeouts in seconds.

@@ -1,3 +1,5 @@
+//! # New::ValidateProfile: check that `profile` is one of `dev`, `staging`, `prod` or `custom`
+
 impl ConfigurationConfigurationManager {
 	/// Check that `profile` is one of `dev`, `staging`, `prod` or `custom`.
 	///

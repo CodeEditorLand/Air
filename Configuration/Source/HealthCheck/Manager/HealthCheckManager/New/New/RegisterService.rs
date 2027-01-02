@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::New::RegisterService: insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0 and no recorded time
+
 impl ManagerHealthCheckManager {
 	/// Insert `ServiceName` as `Unknown` at `CheckLevel` with failure count 0
 	/// and no recorded time.

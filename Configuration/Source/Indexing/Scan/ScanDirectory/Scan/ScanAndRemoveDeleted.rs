@@ -1,3 +1,5 @@
+//! # Scan::ScanAndRemoveDeleted: remove indexed files under `directory_path` that no longer exist from all four index maps and return the number removed; an existence-check
+
 /// Remove indexed files under `directory_path` that no longer exist from all
 /// four index maps and return the number removed; an existence-check error is
 /// treated as still existing.

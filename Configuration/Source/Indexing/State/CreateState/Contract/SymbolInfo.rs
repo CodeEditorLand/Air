@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Contract::SymbolInfo: symbol information extracted from files for the outline view and go-to-symbol
+
 /// Symbol information extracted from files for the outline view and
 /// go-to-symbol.
 #[derive(Debug, Clone, Serialize, Deserialize)]

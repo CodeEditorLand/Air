@@ -1,3 +1,5 @@
+//! # Get::SubscribeChanges: subscribe to configuration change notifications
+
 impl ConfigurationHotReload {
 	/// Subscribe to configuration change notifications.
 	pub fn SubscribeChanges(&self) -> broadcast::Receiver<ConfigChangeEvent> {

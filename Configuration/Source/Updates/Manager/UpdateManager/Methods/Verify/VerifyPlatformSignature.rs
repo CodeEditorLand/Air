@@ -1,3 +1,5 @@
+//! # Verify::VerifyPlatformSignature: verify the package's platform code signature for the host package format through `Common::Domain::PlatformSignature::Verify::Fn`: Windows
+
 impl ManagerUpdateManager {
 	/// Verify the package's platform code signature for the host package
 	/// format through `Common::Domain::PlatformSignature::Verify::Fn`:

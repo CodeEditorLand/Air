@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::RateLimit::New::New: create a bucket with `bytes_per_sec` sustained throughput and a burst buffer of `capacity_factor` seconds' worth of tokens
+
 impl DownloaderRateLimit {
 	/// Create a bucket with `bytes_per_sec` sustained throughput and
 	/// a burst buffer of `capacity_factor` seconds' worth of tokens.

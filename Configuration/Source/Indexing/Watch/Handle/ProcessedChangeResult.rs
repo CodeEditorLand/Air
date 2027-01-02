@@ -1,3 +1,5 @@
+//! # Handle::ProcessedChangeResult: whether applying a debounced change succeeded
+
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]
 pub enum HandleProcessedChangeResult {

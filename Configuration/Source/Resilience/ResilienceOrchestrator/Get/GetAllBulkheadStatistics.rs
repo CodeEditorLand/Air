@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Get::GetAllBulkheadStatistics: return statistics for every registered bulkhead
+
 impl ResilienceResilienceOrchestrator {
 	/// Return statistics for every registered bulkhead.
 	pub async fn GetAllBulkheadStatistics(&self) -> Vec<BulkheadStatistics> {

@@ -1,3 +1,5 @@
+//! # Default4::IndexingConfig: indexing configuration
+
 /// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexingConfiguration {

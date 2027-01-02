@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Restart::RestartUpdatesService: log that the updates service would be restarted and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the updates service would be restarted and succeed.
 	///

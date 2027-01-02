@@ -1,3 +1,5 @@
+//! # AirServiceProvider::Methods::NewDefault: connects using [`DefaultAirServerAddress`]
+
 impl ClientAirServiceProvider {
 	/// Connects using [`DefaultAirServerAddress`].
 	///

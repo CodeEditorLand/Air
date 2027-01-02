@@ -1,3 +1,5 @@
+//! # Watcher::CleanupRemovedFiles: remove every indexed path that no longer exists and update index metadata; existence-check errors are treated as still existing
+
 /// Remove every indexed path that no longer exists and update index
 /// metadata; existence-check errors are treated as still existing.
 ///

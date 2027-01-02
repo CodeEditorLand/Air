@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext::WithUserID: set `UserID`
+
 impl LogContextLogContext {
 	/// Set `UserID`.
 	pub fn WithUserID(mut self, UserID: String) -> Self {

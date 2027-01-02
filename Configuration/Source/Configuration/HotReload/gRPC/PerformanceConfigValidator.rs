@@ -1,3 +1,5 @@
+//! # gRPC::PerformanceConfigValidator: validator for the performance section: `MemoryLimitMb` in `[64, 16384]`, `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]`
+
 pub mod ImplConfigValidator;
 
 /// Validator for the performance section: `MemoryLimitMb` in `[64, 16384]`,

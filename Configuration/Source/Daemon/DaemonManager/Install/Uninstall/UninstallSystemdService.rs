@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Uninstall::UninstallSystemdService: run `systemctl stop` and `systemctl disable` (failures ignored), remove the unit file when present and run `systemctl daemon-reload`
+
 impl DaemonDaemonManager {
 	/// Run `systemctl stop` and `systemctl disable` (failures ignored), remove
 	/// the unit file when present and run `systemctl daemon-reload`.

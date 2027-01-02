@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Get::GetAllServiceStatuses: get all service statuses
+
 impl ApplicationStateApplicationState {
 	/// Get all service statuses
 	pub async fn GetAllServiceStatuses(

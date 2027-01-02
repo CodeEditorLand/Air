@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Build::CalculateIndexChecksum: hash the file count, content-index length, symbol-index length and `last_updated` timestamp with SHA-256, returning lowercase hex
+
 /// Hash the file count, content-index length, symbol-index length and
 /// `last_updated` timestamp with SHA-256, returning lowercase hex.
 ///

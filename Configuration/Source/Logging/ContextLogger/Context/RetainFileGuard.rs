@@ -1,3 +1,5 @@
+//! # Context::RetainFileGuard: store `Guard` in the process-wide slot, replacing and dropping any previous guard
+
 /// Store `Guard` in the process-wide slot, replacing and dropping any
 /// previous guard.
 pub fn Fn(Guard: tracing_appender::non_blocking::WorkerGuard) {

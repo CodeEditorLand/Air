@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::New::UpdateHeartbeat: update a connection heartbeat and log a warning for gaps over 120 s
+
 impl ApplicationStateApplicationState {
 	/// Update a connection heartbeat and log a warning for gaps over 120 s.
 	///

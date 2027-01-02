@@ -1,3 +1,5 @@
+//! # Live::ImplClone: `Clone` for `ManagerUpdateManager`
+
 impl Clone for ManagerUpdateManager {
 	fn clone(&self) -> Self {
 		Self {

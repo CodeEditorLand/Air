@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get::IsRequestCancelled: check if a request is cancelled
+
 impl ApplicationStateApplicationState {
 	/// Check if a request is cancelled
 	pub async fn IsRequestCancelled(&self, RequestID: &str) -> bool {

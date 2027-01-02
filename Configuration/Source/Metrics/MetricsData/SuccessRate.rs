@@ -1,3 +1,5 @@
+//! # Metrics::MetricsData::SuccessRate: `requests_successful / requests_total` as a percentage; `100.0` when `requests_total` is 0
+
 impl MetricsMetricsData {
 	/// `requests_successful / requests_total` as a percentage; `100.0` when
 	/// `requests_total` is 0.

@@ -1,3 +1,5 @@
+//! # To::ToPathSegment: convert a serde field name to the dotted configuration-path segment used by `GetValue`/`SetConfigValue` (e.g
+
 impl ConfigurationHotReload {
 	/// Convert a serde field name to the dotted configuration-path segment used
 	/// by `GetValue`/`SetConfigValue` (e.g. `gRPC` -> `grpc`, `BindAddress` ->

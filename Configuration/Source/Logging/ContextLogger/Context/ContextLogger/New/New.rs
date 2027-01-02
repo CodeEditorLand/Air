@@ -1,3 +1,5 @@
+//! # New::New: create a logger with the given output flags and a default sensitive-data filter
+
 impl ContextContextLogger {
 	/// Create a logger with the given output flags and a default
 	/// sensitive-data filter.

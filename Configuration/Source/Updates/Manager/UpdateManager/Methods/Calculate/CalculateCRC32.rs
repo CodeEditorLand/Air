@@ -1,3 +1,5 @@
+//! # Calculate::CalculateCRC32: calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits
+
 impl ManagerUpdateManager {
 	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.
 	pub(crate) fn CalculateCRC32(&self, data: &[u8]) -> String {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::ImplPluginHooks: `PluginHooks` for `PluginLoaderLoadedPlugin`
+
 #[async_trait]
 impl PluginHooks for PluginLoaderLoadedPlugin {
 	async fn OnLoad(&self) -> Result<()> {

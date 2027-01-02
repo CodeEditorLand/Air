@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Daemon::ValidateEnvironment: validate the runtime environment before starting the daemon
+
 /// Validate the runtime environment before starting the daemon.
 ///
 /// Rejects an empty `HOME` when the variable is set and checks that the

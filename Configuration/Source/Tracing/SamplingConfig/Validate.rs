@@ -1,3 +1,5 @@
+//! # Tracing::SamplingConfig::Validate: validate rates and limits
+
 impl SamplingConfiguration {
 	/// Validate rates and limits.
 	///

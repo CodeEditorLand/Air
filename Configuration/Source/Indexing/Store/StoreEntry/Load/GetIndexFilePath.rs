@@ -1,3 +1,5 @@
+//! # Load::GetIndexFilePath: return `index_directory/file_index.json`
+
 /// Return `index_directory/file_index.json`.
 pub fn Fn(index_directory: &Path) -> PathBuf {
 	index_directory.join("file_index.json")

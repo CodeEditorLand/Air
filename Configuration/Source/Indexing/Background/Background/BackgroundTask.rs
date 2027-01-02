@@ -1,3 +1,5 @@
+//! # Background::BackgroundTask: re-scan the configured directories every `UpdateIntervalMinutes` and log failures until the shutdown generation observed through `shutdown`
+
 /// Re-scan the configured directories every `UpdateIntervalMinutes` and log
 /// failures until the shutdown generation observed through `shutdown`
 /// changes.

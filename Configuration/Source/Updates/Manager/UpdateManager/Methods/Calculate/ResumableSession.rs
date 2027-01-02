@@ -1,3 +1,5 @@
+//! # Calculate::ResumableSession: return the first incomplete, non-cancelled download session whose URL matches `download_url`
+
 impl ManagerUpdateManager {
 	/// Return the first incomplete, non-cancelled download session whose URL
 	/// matches `download_url`.

@@ -1,3 +1,5 @@
+//! # Get::GetAllDownloads: clone every tracked download status, ordered by id
+
 impl DownloaderDownloadManager {
 	/// Clone every tracked download status, ordered by id.
 	pub async fn GetAllDownloads(&self) -> Vec<DownloadStatus> {

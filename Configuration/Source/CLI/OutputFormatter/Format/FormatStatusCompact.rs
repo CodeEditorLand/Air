@@ -1,3 +1,5 @@
+//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusCompact: format status compact
+
 impl CLIOutputFormatter {
 	pub(super) fn FormatStatusCompact(response: &StatusResponse) -> String {
 		let daemon_status = if response.daemon_running {

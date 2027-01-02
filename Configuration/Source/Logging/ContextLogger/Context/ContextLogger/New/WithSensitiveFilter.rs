@@ -1,3 +1,5 @@
+//! # New::WithSensitiveFilter: replace the sensitive-data filter with one built from `Config`
+
 impl ContextContextLogger {
 	/// Replace the sensitive-data filter with one built from `Config`.
 	///

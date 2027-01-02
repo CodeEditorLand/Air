@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::Check::CheckAuthenticationService: probe the authentication service through its recorded application state
+
 impl ManagerHealthCheckManager {
 	/// Probe the authentication service through its recorded application
 	/// state.

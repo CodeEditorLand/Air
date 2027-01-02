@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Set::WaitForRestartRequest: wait until `RequestRestart` is called
+
 impl ApplicationStateApplicationState {
 	/// Wait until `RequestRestart` is called.
 	pub async fn WaitForRestartRequest(&self) {

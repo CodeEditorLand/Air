@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::State::DaemonConfigPathFromState: return the configuration path recorded by the running daemon, if any
+
 /// Return the configuration path recorded by the running daemon, if any.
 pub(crate) fn Fn() -> Option<String> {
 	ReadDaemonState().and_then(|State| {

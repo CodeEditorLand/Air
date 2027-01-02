@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Install::InstallLaunchdService: write the launchd plist through a `.tmp` sibling and set mode `0o644`; it is not loaded
+
 impl DaemonDaemonManager {
 	/// Write the launchd plist through a `.tmp` sibling and set mode `0o644`;
 	/// it is not loaded.

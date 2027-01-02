@@ -1,3 +1,5 @@
+//! # Handle::FileChangeInfo: pending change state for one path
+
 /// Pending change state for one path.
 #[derive(Debug, Clone)]
 pub struct HandleFileChangeInfo {

@@ -1,3 +1,5 @@
+//! # LibraryAir::DevLog::DevLog: log a tagged dev message when `<Tag>` is enabled via `Trace`
+
 /// Log a tagged dev message when `<Tag>` is enabled via `Trace`.
 ///
 /// In `short` mode long paths are aliased and consecutive identical lines are

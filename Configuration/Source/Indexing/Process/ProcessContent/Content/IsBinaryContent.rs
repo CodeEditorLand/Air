@@ -1,3 +1,5 @@
+//! # Content::IsBinaryContent: return whether the first 8000 bytes contain more than ten NUL bytes or have a text-byte ratio below 0.7
+
 /// Return whether the first 8000 bytes contain more than ten NUL bytes or
 /// have a text-byte ratio below 0.7.
 pub fn Fn(content: &[u8]) -> bool {

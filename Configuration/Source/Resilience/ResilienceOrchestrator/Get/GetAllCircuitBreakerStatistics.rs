@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Get::GetAllCircuitBreakerStatistics: return statistics for every registered circuit breaker
+
 impl ResilienceResilienceOrchestrator {
 	/// Return statistics for every registered circuit breaker.
 	pub async fn GetAllCircuitBreakerStatistics(

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Remove::RemoveRequest: remove a tracked request
+
 impl ApplicationStateApplicationState {
 	/// Remove a tracked request.
 	///

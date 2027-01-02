@@ -1,3 +1,5 @@
+//! # Calculate::UpdateStatistics: fold one finished download into the statistics: on success add bytes and time, recompute `AverageDownloadRate` and raise `PeakDownloadRate`
+
 impl DownloaderDownloadManager {
 	/// Fold one finished download into the statistics: on success add bytes
 	/// and time, recompute `AverageDownloadRate` and raise

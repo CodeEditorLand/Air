@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get::GetActiveRequestCount: get active request count
+
 impl ApplicationStateApplicationState {
 	/// Get active request count
 	pub async fn GetActiveRequestCount(&self) -> usize {

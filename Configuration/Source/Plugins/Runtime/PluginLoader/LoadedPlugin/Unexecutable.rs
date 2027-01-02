@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::Unexecutable: the explicit refusal for an entry this host cannot execute
+
 impl PluginLoaderLoadedPlugin {
 	/// The explicit refusal for an entry this host cannot execute.
 	pub fn Unexecutable(&self) -> AirError {

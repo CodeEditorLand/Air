@@ -1,3 +1,5 @@
+//! # Is::RollbackConfiguration: copy the most recently modified entry in the backup directory over the configuration path and return that backup's path
+
 impl ConfigurationConfigurationManager {
 	/// Copy the most recently modified entry in the backup directory over the
 	/// configuration path and return that backup's path.

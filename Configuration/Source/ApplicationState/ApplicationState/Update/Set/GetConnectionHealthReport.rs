@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Set::GetConnectionHealthReport: build a connection health report from the current connection table
+
 impl ApplicationStateApplicationState {
 	/// Build a connection health report from the current connection table.
 	///

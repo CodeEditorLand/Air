@@ -1,3 +1,5 @@
+//! # Handle::HandleFileEvent: apply one filesystem event to the index: index created or modified files, remove deleted files, remove indexed paths under a removed
+
 /// Apply one filesystem event to the index: index created or modified
 /// files, remove deleted files, remove indexed paths under a removed
 /// folder, and log folder creation and other kinds.

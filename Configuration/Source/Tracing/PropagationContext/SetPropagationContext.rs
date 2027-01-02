@@ -1,3 +1,5 @@
+//! # Tracing::PropagationContext::SetPropagationContext: set the propagation context for the current thread
+
 /// Set the propagation context for the current thread.
 pub fn Fn(context: PropagationContext) {
 	Current.with(|ctx| {

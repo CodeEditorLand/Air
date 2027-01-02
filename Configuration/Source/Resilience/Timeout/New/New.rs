@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::New::New: create with an operation-scoped timeout and no global deadline
+
 impl ResilienceTimeout {
 	/// Create with an operation-scoped timeout and no global deadline.
 	pub fn new(operation_timeout: Duration) -> Self {

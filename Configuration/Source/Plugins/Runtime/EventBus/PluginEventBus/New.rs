@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventBus::New: create a bus with no registered handlers
+
 impl EventBusPluginEventBus {
 	/// Create a bus with no registered handlers.
 	pub fn new() -> Self { Self { handlers: Arc::new(RwLock::new(vec![])) } }

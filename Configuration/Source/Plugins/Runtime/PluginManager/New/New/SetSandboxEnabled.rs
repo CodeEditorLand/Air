@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::New::SetSandboxEnabled: enable or disable sandbox mode
+
 impl RuntimePluginManager {
 	/// Enable or disable sandbox mode
 	pub fn SetSandboxEnabled(&mut self, enabled: bool) {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Contract::FileIndex: the whole in-memory file index
+
 /// The whole in-memory file index.
 #[derive(Debug, Clone)]
 pub struct ContractFileIndex {

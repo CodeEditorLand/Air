@@ -1,3 +1,5 @@
+//! # Config::ReloadRequest: reload request from external sources
+
 /// Reload request from external sources.
 pub enum ConfigurationReloadRequest {
 	/// Manual reload request.

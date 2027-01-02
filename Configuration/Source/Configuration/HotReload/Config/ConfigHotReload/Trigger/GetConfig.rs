@@ -1,3 +1,5 @@
+//! # Trigger::GetConfig: clone the active configuration
+
 impl ConfigurationHotReload {
 	/// Clone the active configuration.
 	pub async fn GetConfig(&self) -> AirConfig {

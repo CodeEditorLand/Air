@@ -1,3 +1,5 @@
+//! # New::LoadFromFile: read and parse the TOML configuration at `path`
+
 impl ConfigurationConfigurationManager {
 	/// Read and parse the TOML configuration at `path`.
 	///

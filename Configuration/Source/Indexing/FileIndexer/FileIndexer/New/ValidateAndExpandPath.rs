@@ -1,3 +1,5 @@
+//! # New::ValidateAndExpandPath: expand `path` and reject any result containing `..`
+
 impl FileIndexerFileIndexer {
 	/// Expand `path` and reject any result containing `..`.
 	///

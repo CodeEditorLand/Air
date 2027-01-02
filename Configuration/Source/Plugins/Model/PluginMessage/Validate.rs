@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Model::PluginMessage::Validate: refuse an empty `id`, `from`, `to` or `action`, and an `action` longer than 100 bytes
+
 impl ModelPluginMessage {
 	/// Refuse an empty `id`, `from`, `to` or `action`, and an `action` longer
 	/// than 100 bytes.

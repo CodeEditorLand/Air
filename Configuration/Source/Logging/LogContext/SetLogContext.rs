@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::SetLogContext: validate and store `Context` as the current thread's log context; log an error and leave the context unchanged when validation fails
+
 /// Validate and store `Context` as the current thread's log context; log an
 /// error and leave the context unchanged when validation fails.
 pub fn Fn(Context: LogContext) {

@@ -1,3 +1,5 @@
+//! # gRPC::DownloadConfigValidator::ImplConfigValidator: `ConfigValidator` for `DownloadConfigValidator`
+
 impl ConfigValidator for DownloadConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Downloader.Enabled {

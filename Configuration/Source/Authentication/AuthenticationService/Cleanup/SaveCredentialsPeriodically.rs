@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Cleanup::SaveCredentialsPeriodically: save credentials periodically
+
 impl AuthenticationAuthenticationService {
 	/// Save credentials periodically
 	pub(in crate::Authentication::AuthenticationService) async fn SaveCredentialsPeriodically(

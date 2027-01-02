@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Daemon::WaitForShutdownSignal: shutdown signal handler for graceful termination
+
 /// Shutdown signal handler for graceful termination
 ///
 /// Waits for either Ctrl+C (SIGINT) or SIGTERM signals to initiate graceful

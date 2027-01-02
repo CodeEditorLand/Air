@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::CaptureStream: forwards one child stream's lines into the bounded capture ring and the `extensions` dev log until the stream closes
+
 /// Forwards one child stream's lines into the bounded capture ring and the
 /// `extensions` dev log until the stream closes.
 pub fn Fn<R>(

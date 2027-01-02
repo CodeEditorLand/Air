@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::IsTypeScriptInterface: return whether the line, after stripping one `export `, `default ` or `declare ` prefix, begins with `interface `
+
 /// Return whether the line, after stripping one `export `, `default ` or
 /// `declare ` prefix, begins with `interface `.
 pub fn Fn(line: &str) -> bool {

@@ -1,3 +1,5 @@
+//! # Configuration::ConfigurationManager::Load: load the configuration at `config_path` by creating a temporary manager and a temporary Tokio runtime and blocking on `LoadConfiguration`
+
 /// Load the configuration at `config_path` by creating a temporary manager
 /// and a temporary Tokio runtime and blocking on `LoadConfiguration`.
 ///

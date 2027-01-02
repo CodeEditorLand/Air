@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::DownloadManager::ImplDefault: `Default` for `DownloadStatistics`
+
 impl Default for DownloadStatistics {
 	fn default() -> Self {
 		Self {

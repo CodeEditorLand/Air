@@ -1,3 +1,5 @@
+//! # Watcher::RepairResult: counters from a validation-and-repair pass
+
 /// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]
 pub struct WatcherRepairResult {

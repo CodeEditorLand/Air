@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::RateLimit::Consume::Consume: wait until `bytes` tokens are available, then consume them
+
 impl DownloaderRateLimit {
 	/// Wait until `bytes` tokens are available, then consume them.
 	/// Polls at most every 100 ms so Tokio's timer wheel stays responsive.

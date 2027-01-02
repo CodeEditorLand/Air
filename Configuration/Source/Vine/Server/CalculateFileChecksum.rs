@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Server::CalculateFileChecksum: returns the hex-encoded SHA-256 of the file at `path`, read in 8192-byte chunks
+
 /// Returns the hex-encoded SHA-256 of the file at `path`, read in 8192-byte
 /// chunks.
 ///

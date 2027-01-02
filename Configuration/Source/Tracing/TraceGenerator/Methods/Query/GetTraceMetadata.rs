@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::GetTraceMetadata: derive trace metadata from the spans recorded for `<trace_id>`
+
 impl TracingTraceGenerator {
 	/// Derive trace metadata from the spans recorded for `<trace_id>`.
 	///

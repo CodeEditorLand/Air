@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::New::New: create a collector with every counter at zero, `request_latency_min_ms` at `u64::MAX` and a 3600-second aggregation window; logs that it is
+
 impl MetricsMetricsCollector {
 	/// Create a collector with every counter at zero, `request_latency_min_ms`
 	/// at `u64::MAX` and a 3600-second aggregation window; logs that it is

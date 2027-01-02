@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureBytes::Is::ConstantTimeEqual: compare two buffers in constant time for equal lengths; `false` when lengths differ
+
 impl SecuritySecureBytes {
 	/// Compare two buffers in constant time for equal lengths; `false` when
 	/// lengths differ.

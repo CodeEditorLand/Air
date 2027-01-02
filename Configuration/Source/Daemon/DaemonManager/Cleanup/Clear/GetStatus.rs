@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Clear::GetStatus: build a status snapshot from the flags, the PID file and the platform info
+
 impl DaemonDaemonManager {
 	/// Build a status snapshot from the flags, the PID file and the platform
 	/// info.

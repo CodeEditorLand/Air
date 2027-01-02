@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Parse::ParseBool: parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`)
+
 impl ApplicationStateApplicationState {
 	/// Parse a boolean (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
 	pub fn ParseBool(Key: &str, Value: &str) -> Result<bool> {

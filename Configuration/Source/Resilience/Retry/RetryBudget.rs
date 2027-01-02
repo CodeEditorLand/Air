@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryBudget: per-service retry budget: tracks attempt timestamps and enforces the calls-per-minute cap from `RetryPolicy::BudgetPerMinute`
+
 #[path = "RetryBudget/New.rs"]
 pub mod New;
 

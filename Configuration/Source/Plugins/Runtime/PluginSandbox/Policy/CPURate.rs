@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Policy::CPURate: convert a CPU percentage cap to a Windows `CpuRate` in hundredths of a percent of total processor capacity
+
 /// Convert a CPU percentage cap to a Windows `CpuRate` in hundredths of a
 /// percent of total processor capacity.
 ///

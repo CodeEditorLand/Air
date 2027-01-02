@@ -1,3 +1,5 @@
+//! # To::GetLastReload: return when the last successful reload completed, if any
+
 impl ConfigurationHotReload {
 	/// Return when the last successful reload completed, if any.
 	pub async fn GetLastReload(&self) -> Option<DateTime<Utc>> {

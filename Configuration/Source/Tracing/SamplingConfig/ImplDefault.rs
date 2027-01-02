@@ -1,3 +1,5 @@
+//! # Tracing::SamplingConfig::ImplDefault: `Default` for `SamplingConfiguration`
+
 impl Default for SamplingConfiguration {
 	fn default() -> Self {
 		Self {

@@ -1,3 +1,5 @@
+//! # Get::CancelDownload: mark `DownloadID` `Cancelled`, remove its `.tmp` file when present, increment `CancelledDownloads` and decrement `ActiveDownloads`
+
 impl DownloaderDownloadManager {
 	/// Mark `DownloadID` `Cancelled`, remove its `.tmp` file when present,
 	/// increment `CancelledDownloads` and decrement `ActiveDownloads`.

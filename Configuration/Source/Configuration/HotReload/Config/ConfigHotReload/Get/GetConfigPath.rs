@@ -1,3 +1,5 @@
+//! # Get::GetConfigPath: return the path of the watched configuration file
+
 impl ConfigurationHotReload {
 	/// Return the path of the watched configuration file.
 	pub fn GetConfigPath(&self) -> &Path { &self.config_path }

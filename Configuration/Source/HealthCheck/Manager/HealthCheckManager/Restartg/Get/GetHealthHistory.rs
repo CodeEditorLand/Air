@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Get::GetHealthHistory: return history records newest first, filtered to `service_name` when given and truncated to `limit` when given
+
 impl ManagerHealthCheckManager {
 	/// Return history records newest first, filtered to `service_name` when
 	/// given and truncated to `limit` when given.

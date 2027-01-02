@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Cleanup::CleanupStalePIDFile: delete the PID file when its content starts with a digit
+
 impl DaemonDaemonManager {
 	/// Delete the PID file when its content starts with a digit. A read
 	/// failure is logged and ignored.

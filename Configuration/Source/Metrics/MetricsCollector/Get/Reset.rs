@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Get::Reset: zero every counter and restore `request_latency_min_ms` to `u64::MAX`; `errors_by_type` and the aggregator are not cleared
+
 impl MetricsMetricsCollector {
 	/// Zero every counter and restore `request_latency_min_ms` to
 	/// `u64::MAX`; `errors_by_type` and the aggregator are not cleared.

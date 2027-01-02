@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Get::GetMetricsData: snapshot the counters into a `MetricsData` with `timestamp` from `Utility::CurrentTimestamp`
+
 impl MetricsMetricsCollector {
 	/// Snapshot the counters into a `MetricsData` with `timestamp` from
 	/// `Utility::CurrentTimestamp`.

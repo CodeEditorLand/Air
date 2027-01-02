@@ -1,3 +1,5 @@
+//! # Get::GetLogger: return the global logger, initializing a text logger with no file on first access
+
 /// Return the global logger, initializing a text logger with no file on
 /// first access.
 pub fn Fn() -> &'static ContextLogger {

@@ -1,3 +1,5 @@
+//! # Handle::DebouncedEventHandler::PendingCount: return the number of pending changes
+
 impl HandleDebouncedEventHandler {
 	/// Return the number of pending changes.
 	pub async fn PendingCount(&self) -> usize {

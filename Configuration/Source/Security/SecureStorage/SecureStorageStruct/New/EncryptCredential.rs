@@ -1,3 +1,5 @@
+//! # New::EncryptCredential: encode `data` as base64 after XOR with the repeating subkey, nonce and salt bytes
+
 impl SecureStorageSecureStorageStruct {
 	/// Encode `data` as base64 after XOR with the repeating subkey, nonce and
 	/// salt bytes.

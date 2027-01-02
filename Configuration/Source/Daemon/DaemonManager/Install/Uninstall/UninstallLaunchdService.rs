@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Uninstall::UninstallLaunchdService: run `launchctl unload -w` (failure ignored) and remove the plist when present
+
 impl DaemonDaemonManager {
 	/// Run `launchctl unload -w` (failure ignored) and remove the plist when
 	/// present.

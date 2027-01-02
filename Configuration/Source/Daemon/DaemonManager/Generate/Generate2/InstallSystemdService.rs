@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate2::InstallSystemdService: write the systemd unit through a `.tmp` sibling, set mode `0o644` and run `systemctl daemon-reload`
+
 impl DaemonDaemonManager {
 	/// Write the systemd unit through a `.tmp` sibling, set mode `0o644` and
 	/// run `systemctl daemon-reload`. The reload result is ignored.

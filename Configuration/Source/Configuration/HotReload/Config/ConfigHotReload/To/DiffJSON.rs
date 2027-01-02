@@ -1,3 +1,5 @@
+//! # To::DiffJSON: walk the new JSON object against the old one, recording changed or added leaves under a dotted snake_case `prefix`
+
 impl ConfigurationHotReload {
 	/// Walk the new JSON object against the old one, recording changed or
 	/// added leaves under a dotted snake_case `prefix`. Keys present only in

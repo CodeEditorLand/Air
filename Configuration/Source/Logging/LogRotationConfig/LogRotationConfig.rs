@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogRotationConfig::LogRotationConfig: configuration for log rotation and management
+
 pub mod ImplDefault;
 
 pub mod Validate;

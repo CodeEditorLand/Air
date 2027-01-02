@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Lifecycle::RollbackHistory::EnforceLimit: evict entries beyond `max_versions`, returning them oldest-first
+
 impl LifecycleRollbackHistory {
 	/// Evict entries beyond `max_versions`, returning them oldest-first.
 	pub(in crate::Updates) fn EnforceLimit(&mut self) -> Vec<RollbackState> {

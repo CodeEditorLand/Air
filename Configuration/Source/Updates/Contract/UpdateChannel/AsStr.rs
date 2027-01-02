@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Contract::UpdateChannel::AsStr: lowercase channel name used in configuration and telemetry
+
 impl ContractUpdateChannel {
 	/// Lowercase channel name used in configuration and telemetry.
 	pub fn AsStr(&self) -> &'static str {

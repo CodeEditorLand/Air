@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::CLI::ConnectDaemonProvider: connect to the running daemon's Vine gRPC endpoint through the Air client facade, with a 5 s connection timeout
+
 /// Connect to the running daemon's Vine gRPC endpoint through the Air
 /// client facade, with a 5 s connection timeout. The address comes from
 /// `ResolveDaemonAddress` so a daemon started with `--Bind` or a configured

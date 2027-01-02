@@ -1,3 +1,5 @@
+//! # Default2::UpdateConfig: update configuration
+
 /// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateConfiguration {

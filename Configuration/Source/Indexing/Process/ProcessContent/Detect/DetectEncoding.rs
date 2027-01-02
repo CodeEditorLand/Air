@@ -1,3 +1,5 @@
+//! # Detect::DetectEncoding: return an encoding label from the leading BOM, `ASCII` when all bytes are ASCII, or `UTF-8` otherwise; `None` for empty content
+
 /// Return an encoding label from the leading BOM, `ASCII` when all bytes are
 /// ASCII, or `UTF-8` otherwise; `None` for empty content.
 pub fn Fn(content: &[u8]) -> Option<String> {

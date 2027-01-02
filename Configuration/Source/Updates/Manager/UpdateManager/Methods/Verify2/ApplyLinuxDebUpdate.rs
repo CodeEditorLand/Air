@@ -1,3 +1,5 @@
+//! # Verify2::ApplyLinuxDebUpdate: platform-specific update installation for Linux (DEB)
+
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (DEB)
 	#[cfg(all(target_os = "linux", feature = "deb"))]

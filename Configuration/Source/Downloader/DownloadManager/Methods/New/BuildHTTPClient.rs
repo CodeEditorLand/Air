@@ -1,3 +1,5 @@
+//! # New::BuildHTTPClient: build a secured HTTP client with connection pooling and `TimeoutSecs` request timeout
+
 impl DownloaderDownloadManager {
 	/// Build a secured HTTP client with connection pooling and `TimeoutSecs`
 	/// request timeout.

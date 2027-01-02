@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Policy::WindowsLimits: kills every process in the job when the last job handle closes (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`)
+
 use std::time::Duration;
 
 use crate::Plugins::Runtime::{

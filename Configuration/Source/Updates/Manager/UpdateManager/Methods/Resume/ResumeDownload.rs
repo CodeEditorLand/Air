@@ -1,3 +1,5 @@
+//! # Resume::ResumeDownload: resume a paused download by reactivating its matching session (when present) and delegating to `DownloadUpdate`, which reuses that session
+
 impl ManagerUpdateManager {
 	/// Resume a paused download by reactivating its matching session (when
 	/// present) and delegating to `DownloadUpdate`, which reuses that session

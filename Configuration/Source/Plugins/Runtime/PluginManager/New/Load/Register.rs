@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::Load::Register: register a plugin: validate metadata, Air version, API version and dependencies, await `OnLoad` under `StartupTimeout`, and store it as
+
 impl RuntimePluginManager {
 	/// Register a plugin: validate metadata, Air version, API version and
 	/// dependencies, await `OnLoad` under `StartupTimeout`, and store it as

@@ -1,3 +1,5 @@
+//! # Get::CleanupStaleBuckets: remove buckets idle for at least `cleanup_interval` from both maps
+
 impl RateLimiterRateLimiterStruct {
 	/// Remove buckets idle for at least `cleanup_interval` from both maps.
 	pub async fn CleanupStaleBuckets(&self) {

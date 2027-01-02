@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Install::InstallWindowsService: write the Windows service XML to `C:\ProgramData\Air\<ServiceName>.xml` and log the `sc` commands that would register it
+
 impl DaemonDaemonManager {
 	/// Write the Windows service XML to
 	/// `C:\ProgramData\Air\<ServiceName>.xml` and log the `sc` commands that

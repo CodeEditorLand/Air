@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Logging::LoggingSettings: resolved logging settings for one process
+
 /// Resolved logging settings for one process.
 pub(crate) struct LoggingLoggingSettings {
 	/// Whether to use the JSON tracing format.

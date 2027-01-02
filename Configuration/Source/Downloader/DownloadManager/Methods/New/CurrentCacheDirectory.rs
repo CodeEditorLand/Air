@@ -1,3 +1,5 @@
+//! # New::CurrentCacheDirectory: return the live downloader cache directory, expanding the configured `Downloader.CacheDirectory` and creating it when missing
+
 impl DownloaderDownloadManager {
 	/// Return the live downloader cache directory, expanding the configured
 	/// `Downloader.CacheDirectory` and creating it when missing.

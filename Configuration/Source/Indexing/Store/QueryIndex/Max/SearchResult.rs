@@ -1,3 +1,5 @@
+//! # Max::SearchResult: one matching file with its matches and relevance score
+
 /// One matching file with its matches and relevance score.
 #[derive(Debug, Clone)]
 pub struct MaxSearchResult {

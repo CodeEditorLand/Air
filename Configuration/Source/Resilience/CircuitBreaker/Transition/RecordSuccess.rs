@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Transition::RecordSuccess: record a successful call; resets failures in `Closed` and closes the circuit from `HalfOpen` at `SuccessThreshold`
+
 impl ResilienceCircuitBreaker {
 	/// Record a successful call; resets failures in `Closed` and closes the
 	/// circuit from `HalfOpen` at `SuccessThreshold`.

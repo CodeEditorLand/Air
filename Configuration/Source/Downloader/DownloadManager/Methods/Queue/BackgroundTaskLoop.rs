@@ -1,3 +1,5 @@
+//! # Queue::BackgroundTaskLoop: every 60 s: process one queued download, remove finished entries from tracking and delete cache files older than seven days
+
 impl DownloaderDownloadManager {
 	/// Every 60 s: process one queued download, remove finished entries from
 	/// tracking and delete cache files older than seven days.

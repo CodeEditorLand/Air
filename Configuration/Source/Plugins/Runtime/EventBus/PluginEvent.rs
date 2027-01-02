@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEvent: events published through the bus during the plugin lifecycle
+
 /// Events published through the bus during the plugin lifecycle.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum EventBusPluginEvent {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::SensitiveDataConfig::ImplDefault: `Default` for `SensitiveDataConfiguration`
+
 impl Default for SensitiveDataConfiguration {
 	fn default() -> Self {
 		Self {

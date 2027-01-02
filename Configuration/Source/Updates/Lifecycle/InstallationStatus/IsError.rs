@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Lifecycle::InstallationStatus::IsError: check if the current status represents an error
+
 impl LifecycleInstallationStatus {
 	/// Check if the current status represents an error.
 	pub fn IsError(&self) -> bool {

@@ -1,3 +1,5 @@
+//! # New::ResolveUpdateChannel: map a configured `Updates.Channel` name onto the update channel enum; unknown names fall back to `Stable`
+
 impl ManagerUpdateManager {
 	/// Map a configured `Updates.Channel` name onto the update channel enum;
 	/// unknown names fall back to `Stable`.

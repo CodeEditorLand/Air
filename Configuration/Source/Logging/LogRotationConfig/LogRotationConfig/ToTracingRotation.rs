@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogRotationConfig::LogRotationConfig::ToTracingRotation: map `Rotation` to the `tracing_appender` rotation; `Minutely` and `Never` both become `Rotation::NEVER`
+
 impl LogRotationConfiguration {
 	/// Map `Rotation` to the `tracing_appender` rotation; `Minutely` and
 	/// `Never` both become `Rotation::NEVER`.

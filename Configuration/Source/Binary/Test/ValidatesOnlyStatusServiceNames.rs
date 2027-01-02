@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Test::ValidatesOnlyStatusServiceNames: only a `Status` service filter is validated: empty and overlong names are refused while other commands pass unchanged
+
 /// Only a `Status` service filter is validated: empty and overlong names
 /// are refused while other commands pass unchanged.
 #[test]

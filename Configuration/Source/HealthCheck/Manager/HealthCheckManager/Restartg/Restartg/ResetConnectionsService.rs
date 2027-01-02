@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Restartg::ResetConnectionsService: log that the connections service would be reset and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the connections service would be reset and succeed.
 	///

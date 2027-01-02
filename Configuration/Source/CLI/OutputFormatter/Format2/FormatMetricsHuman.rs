@@ -1,3 +1,5 @@
+//! # LibraryAir::CLI::OutputFormatter::Format2::FormatMetricsHuman: format metrics human
+
 impl CLIOutputFormatter {
 	pub(super) fn FormatMetricsHuman(response: &MetricsResponse) -> String {
 		let mut output = Hosted::Text::Builder::TextBuilderRow::New();

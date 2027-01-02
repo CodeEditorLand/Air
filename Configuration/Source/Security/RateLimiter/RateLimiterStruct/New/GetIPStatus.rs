@@ -1,3 +1,5 @@
+//! # New::GetIPStatus: return the IP bucket status, or the config defaults when absent
+
 impl RateLimiterRateLimiterStruct {
 	/// Return the IP bucket status, or the config defaults when absent.
 	pub async fn GetIPStatus(&self, ip: &str) -> RateLimitStatus {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryEvent: telemetry event published after every retry attempt
+
 /// Telemetry event published after every retry attempt.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RetryRetryEvent {

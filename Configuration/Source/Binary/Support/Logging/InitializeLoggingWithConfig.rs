@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Logging::InitializeLoggingWithConfig: initialize logging from the environment and, when supplied, the loaded configuration
+
 /// Initialize logging from the environment and, when supplied, the loaded
 /// configuration.
 ///

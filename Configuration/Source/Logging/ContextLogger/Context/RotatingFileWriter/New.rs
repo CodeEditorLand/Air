@@ -1,3 +1,5 @@
+//! # Context::RotatingFileWriter::New: build a writer for `LogPath` using `Config`'s size, retention and rotation settings; the directory and file name come from `LogPath` so the
+
 impl ContextRotatingFileWriter {
 	/// Build a writer for `LogPath` using `Config`'s size, retention and
 	/// rotation settings; the directory and file name come from `LogPath` so

@@ -1,3 +1,5 @@
+//! # Update::NeedsUpdate: return whether the absolute age of `last_updated` is at least `max_age_minutes`
+
 /// Return whether the absolute age of `last_updated` is at least
 /// `max_age_minutes`.
 pub fn Fn(index: &FileIndex, max_age_minutes: u64) -> bool {

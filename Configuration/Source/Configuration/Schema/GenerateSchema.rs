@@ -1,3 +1,5 @@
+//! # LibraryAir::Configuration::Schema::GenerateSchema: generate the Draft-07 JSON Schema for `AirConfiguration` from the typed schema rows
+
 /// Generate the Draft-07 JSON Schema for `AirConfiguration` from the typed
 /// schema rows.
 ///

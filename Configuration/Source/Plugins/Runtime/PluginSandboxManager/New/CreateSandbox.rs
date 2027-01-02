@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandboxManager::New::CreateSandbox: validate `plugin_id` and `config`, then store `config` under `plugin_id`, replacing any existing config
+
 impl RuntimePluginSandboxManager {
 	/// Validate `plugin_id` and `config`, then store `config` under
 	/// `plugin_id`, replacing any existing config.

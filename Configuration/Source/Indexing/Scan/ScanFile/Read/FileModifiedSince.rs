@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Read::FileModifiedSince: return whether the file's modification time is later than `last_indexed`
+
 /// Return whether the file's modification time is later than `last_indexed`.
 ///
 /// # Errors

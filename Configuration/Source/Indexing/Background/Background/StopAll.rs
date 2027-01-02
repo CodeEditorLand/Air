@@ -1,3 +1,5 @@
+//! # Background::StopAll: signal the background tasks to stop and drop the stored watcher
+
 /// Signal the background tasks to stop and drop the stored watcher.
 pub async fn Fn(context: &BackgroundIndexerContext) {
 	// When the opt-in owner handle is stored on the context (feature

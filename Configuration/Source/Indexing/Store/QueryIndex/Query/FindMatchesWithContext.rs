@@ -1,3 +1,5 @@
+//! # Query::FindMatchesWithContext: find matches in content with surrounding context
+
 /// Find matches in content with surrounding context
 pub fn Fn(
 	content: &str,

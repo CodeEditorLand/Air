@@ -1,3 +1,5 @@
+//! # AirServiceProvider::Methods::FromClient: wraps an existing [`AirClient`] handle
+
 impl ClientAirServiceProvider {
 	/// Wraps an existing [`AirClient`] handle. Useful when the gRPC
 	/// channel is created elsewhere or shared with a non-provider call

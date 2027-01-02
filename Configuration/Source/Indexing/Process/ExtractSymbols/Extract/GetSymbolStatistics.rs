@@ -1,3 +1,5 @@
+//! # Extract::GetSymbolStatistics: statistics over one extracted symbol list
+
 /// Statistics over one extracted symbol list.
 pub fn Fn(symbols: &[SymbolInfo]) -> SymbolStatistics {
 	let mut stats = SymbolStatisticsBody {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Redact::ImplClone: clone shares the breaker and bulkhead maps and the retry manager
+
 impl Clone for ResilienceResilienceOrchestrator {
 	/// Clone shares the breaker and bulkhead maps and the retry manager.
 	fn clone(&self) -> Self {

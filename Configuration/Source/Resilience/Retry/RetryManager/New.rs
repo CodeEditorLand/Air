@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::New: create a manager for `Policy` with an empty budget map and an event channel of capacity 1000
+
 impl RetryRetryManager {
 	/// Create a manager for `Policy` with an empty budget map and an event
 	/// channel of capacity 1000.

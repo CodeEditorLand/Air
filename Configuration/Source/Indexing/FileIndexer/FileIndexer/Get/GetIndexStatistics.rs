@@ -1,3 +1,5 @@
+//! # Get::GetIndexStatistics: count files, size, symbols and languages from the current index
+
 impl FileIndexerFileIndexer {
 	/// Count files, size, symbols and languages from the current index.
 	///

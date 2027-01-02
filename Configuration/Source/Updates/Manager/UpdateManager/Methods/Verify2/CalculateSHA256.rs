@@ -1,3 +1,5 @@
+//! # Verify2::CalculateSHA256: calculate the SHA-256 hex digest of `<data>`
+
 impl ManagerUpdateManager {
 	/// Calculate the SHA-256 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA256(&self, data: &[u8]) -> String {

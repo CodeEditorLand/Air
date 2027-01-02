@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::DownloadStatistics: aggregate statistics across all downloads in this session
+
 /// Aggregate statistics across all downloads in this session.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeDownloadStatistics {

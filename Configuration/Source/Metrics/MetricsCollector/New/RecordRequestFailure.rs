@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::New::RecordRequestFailure: record one failed request: add 1 to `requests_total`, `requests_failed` and `errors_total`, add the latency in milliseconds to the latency
+
 impl MetricsMetricsCollector {
 	/// Record one failed request: add 1 to `requests_total`,
 	/// `requests_failed` and `errors_total`, add the latency in milliseconds

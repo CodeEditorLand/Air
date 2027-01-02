@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Get::GetNextMountainConnection: get the first active Mountain connection
+
 impl ApplicationStateApplicationState {
 	/// Get the first active Mountain connection.
 	///

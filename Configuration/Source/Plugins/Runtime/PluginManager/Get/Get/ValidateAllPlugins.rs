@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::ValidateAllPlugins: run `ValidatePlugin` for every registered plugin and return `(id, result)` pairs in scan order
+
 impl RuntimePluginManager {
 	/// Run `ValidatePlugin` for every registered plugin and return `(id,
 	/// result)` pairs in scan order.

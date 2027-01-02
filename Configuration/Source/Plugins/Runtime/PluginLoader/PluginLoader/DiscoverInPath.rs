@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::DiscoverInPath: scan `path` for plugin directories carrying a `plugin.json` manifest
+
 impl PluginLoaderPluginLoader {
 	/// Scan `path` for plugin directories carrying a `plugin.json` manifest.
 	///

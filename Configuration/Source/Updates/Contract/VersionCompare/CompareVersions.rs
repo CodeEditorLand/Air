@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Contract::VersionCompare::CompareVersions: compare two dot-separated numeric version strings
+
 /// Compare two dot-separated numeric version strings.
 ///
 /// Returns `1` when `v1 > v2`, `-1` when `v1 < v2`, and `0` when the numeric

@@ -1,3 +1,5 @@
+//! # Add::AddFileToIndex: insert a file's metadata, replace its `file_symbols` entry and append its symbols to `symbol_index`
+
 /// Insert a file's metadata, replace its `file_symbols` entry and append its
 /// symbols to `symbol_index`.
 ///

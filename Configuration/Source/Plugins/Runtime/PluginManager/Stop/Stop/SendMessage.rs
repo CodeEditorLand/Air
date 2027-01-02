@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop::SendMessage: validate `message`, require the sender and a `Running` target to be registered, consult `CheckInterPluginPermission`, and await the
+
 impl RuntimePluginManager {
 	/// Validate `message`, require the sender and a `Running` target to be
 	/// registered, consult `CheckInterPluginPermission`, and await the

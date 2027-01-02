@@ -1,3 +1,5 @@
+//! # Security::TokenBucket::New: create a full bucket with `<capacity>` tokens and `<refill_rate>` per second
+
 impl SecurityTokenBucket {
 	/// Create a full bucket with `<capacity>` tokens and `<refill_rate>` per
 	/// second.

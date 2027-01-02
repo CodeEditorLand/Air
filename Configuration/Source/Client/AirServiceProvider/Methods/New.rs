@@ -1,3 +1,5 @@
+//! # AirServiceProvider::Methods::New: connects to the Air daemon at `address` and returns a ready-to-use provider
+
 impl ClientAirServiceProvider {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// provider.

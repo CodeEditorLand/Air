@@ -1,3 +1,5 @@
+//! # Download::CleanupRollbackBackup: removes the `backup-<version>.marker` file when it exists
+
 impl ServerAirVinegRPCService {
 	/// Removes the `backup-<version>.marker` file when it exists.
 	///

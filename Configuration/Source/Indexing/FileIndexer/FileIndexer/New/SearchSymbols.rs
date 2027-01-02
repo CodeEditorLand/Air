@@ -1,3 +1,5 @@
+//! # New::SearchSymbols: return at most `max_results` symbols whose name contains `query` case-insensitively, for go-to-symbol
+
 impl FileIndexerFileIndexer {
 	/// Return at most `max_results` symbols whose name contains `query`
 	/// case-insensitively, for go-to-symbol.

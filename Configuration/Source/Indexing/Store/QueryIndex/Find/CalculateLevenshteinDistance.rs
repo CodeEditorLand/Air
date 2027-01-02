@@ -1,3 +1,5 @@
+//! # Find::CalculateLevenshteinDistance: calculate Levenshtein distance between two strings
+
 /// Calculate Levenshtein distance between two strings
 pub fn Fn(s1: &str, s2: &str) -> usize {
 	let s1_chars: Vec<char> = s1.chars().collect();

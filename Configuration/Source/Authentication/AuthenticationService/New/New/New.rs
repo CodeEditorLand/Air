@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::New::New::New: create a new authentication service
+
 impl AuthenticationAuthenticationService {
 	/// Create a new authentication service.
 	///

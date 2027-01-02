@@ -1,3 +1,5 @@
+//! # New::SaveConfiguration: validate `config`, back up the existing file when backup is on, then write pretty TOML through the shared
+
 impl ConfigurationConfigurationManager {
 	/// Validate `config`, back up the existing file when backup is on, then
 	/// write pretty TOML through the shared

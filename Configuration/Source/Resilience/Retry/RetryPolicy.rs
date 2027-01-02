@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryPolicy: retry policy configuration - controls all delay and budget parameters
+
 #[path = "RetryPolicy/ImplDefault.rs"]
 pub mod ImplDefault;
 

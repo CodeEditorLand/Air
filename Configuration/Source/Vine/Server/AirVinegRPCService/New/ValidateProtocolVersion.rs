@@ -1,3 +1,5 @@
+//! # New::ValidateProtocolVersion: checks a client protocol version against `crate::ProtocolVersion`; a newer version returns `Status::failed_precondition`, an older version
+
 impl ServerAirVinegRPCService {
 	/// Checks a client protocol version against `crate::ProtocolVersion`; a
 	/// newer version returns `Status::failed_precondition`, an older version

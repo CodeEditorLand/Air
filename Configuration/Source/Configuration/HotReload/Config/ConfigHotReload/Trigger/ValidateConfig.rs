@@ -1,3 +1,5 @@
+//! # Trigger::ValidateConfig: run every registered validator against `config` in descending `priority` order, stopping at the first error and incrementing
+
 impl ConfigurationHotReload {
 	/// Run every registered validator against `config` in descending
 	/// `priority` order, stopping at the first error and incrementing

@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::HealthCheckResponse::WithPerformanceIndicators: replace `PerformanceIndicators` and return the response
+
 impl RecordHealthCheckResponseRow {
 	/// Replace `PerformanceIndicators` and return the response.
 	pub fn WithPerformanceIndicators(

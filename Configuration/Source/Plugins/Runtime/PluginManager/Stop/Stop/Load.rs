@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop::Load: load a plugin: no-op unless the state is `Unloaded`; otherwise await `OnLoad` under `StartupTimeout` and set `Loaded` with `LoadedAt`, or
+
 impl RuntimePluginManager {
 	/// Load a plugin: no-op unless the state is `Unloaded`; otherwise await
 	/// `OnLoad` under `StartupTimeout` and set `Loaded` with `LoadedAt`, or

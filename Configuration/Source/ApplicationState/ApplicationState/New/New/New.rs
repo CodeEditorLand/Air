@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::New::New: create a new ApplicationState instance
+
 impl ApplicationStateApplicationState {
 	/// Create a new ApplicationState instance
 	pub async fn New(Configuration: Arc<AirConfig>) -> Result<Self> {

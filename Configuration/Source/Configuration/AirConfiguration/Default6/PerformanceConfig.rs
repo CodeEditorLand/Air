@@ -1,3 +1,5 @@
+//! # Default6::PerformanceConfig: performance configuration
+
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerformanceConfiguration {

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Set::SetBindAddress: record the effective gRPC bind address the server bound
+
 impl ApplicationStateApplicationState {
 	/// Record the effective gRPC bind address the server bound.
 	pub async fn SetBindAddress(&self, Address: String) {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Read::ScanFileMetadata: read file metadata without reading content or extracting symbols
+
 /// Read file metadata without reading content or extracting symbols.
 ///
 /// # Errors

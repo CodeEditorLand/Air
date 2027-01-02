@@ -1,3 +1,5 @@
+//! # Background::GetWatcherStatus: read the running flag, pending debounced change count and corruption flag
+
 /// Read the running flag, pending debounced change count and corruption
 /// flag.
 pub async fn Fn(context: &BackgroundIndexerContext) -> WatcherStatus {

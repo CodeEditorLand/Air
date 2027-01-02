@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureBytes::Is::ImplDrop: zeroize the buffer
+
 impl Drop for SecuritySecureBytes {
 	/// Zeroize the buffer.
 	fn drop(&mut self) { self.Data.zeroize(); }

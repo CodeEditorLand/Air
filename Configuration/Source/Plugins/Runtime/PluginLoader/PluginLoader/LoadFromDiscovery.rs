@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::LoadFromDiscovery: load the plugin described by `discovery`: read and parse its manifest, check the id and entry point, and return a `LoadedPlugin`
+
 impl PluginLoaderPluginLoader {
 	/// Load the plugin described by `discovery`: read and parse its manifest,
 	/// check the id and entry point, and return a `LoadedPlugin`.

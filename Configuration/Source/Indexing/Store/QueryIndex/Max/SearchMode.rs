@@ -1,3 +1,5 @@
+//! # Max::SearchMode: how the query text is matched against files
+
 /// How the query text is matched against files.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MaxSearchMode {

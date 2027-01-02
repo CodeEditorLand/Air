@@ -1,3 +1,5 @@
+//! # Queue::StopBackgroundTasks: cancel every `Downloading` download, abort the background loop started by `StartBackgroundTasks` and mark the `downloader` service `Stopped`
+
 impl DownloaderDownloadManager {
 	/// Cancel every `Downloading` download, abort the background loop started
 	/// by `StartBackgroundTasks` and mark the `downloader` service `Stopped`.

@@ -1,3 +1,5 @@
+//! # Validateg::ValidateIndexingConfig: check the indexing section: when enabled, a non-empty index directory that passes `ValidatePath`, and a non-empty `FileTypes` list with no
+
 impl ConfigurationConfigurationManager {
 	/// Check the indexing section: when enabled, a non-empty index directory
 	/// that passes `ValidatePath`, and a non-empty `FileTypes` list with no

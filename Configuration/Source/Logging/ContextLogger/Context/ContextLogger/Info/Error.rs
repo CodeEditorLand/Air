@@ -1,3 +1,5 @@
+//! # Info::Error: filter the message and log it through `dev_log!` with an `error: ` prefix and the current context fields when set
+
 impl ContextContextLogger {
 	/// Filter the message and log it through `dev_log!` with an `error: `
 	/// prefix and the current context fields when set.

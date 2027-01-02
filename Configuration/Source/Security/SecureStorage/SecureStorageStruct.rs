@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct: credential store using a PBKDF2-derived subkey XOR cipher
+
 #[path = "SecureStorageStruct/New.rs"]
 pub mod New;
 

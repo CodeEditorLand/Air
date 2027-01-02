@@ -1,3 +1,5 @@
+//! # Update::UpdateContentIndex: remove the file from every `content_index` entry, then add each token longer than two characters to its entry
+
 /// Remove the file from every `content_index` entry, then add each token
 /// longer than two characters to its entry.
 ///

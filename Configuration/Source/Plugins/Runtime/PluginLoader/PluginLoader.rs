@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader: plugin loader for discovering and loading plugins
+
 pub mod New;
 
 pub mod AddPath;

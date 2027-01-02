@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::ExtractTypeAnnotation: return the trimmed text after the first `:` up to the first `=`, `{`, `;` or `,`, or `None` when absent or empty
+
 /// Return the trimmed text after the first `:` up to the first `=`, `{`,
 /// `;` or `,`, or `None` when absent or empty.
 pub fn Fn(line: &str) -> Option<String> {

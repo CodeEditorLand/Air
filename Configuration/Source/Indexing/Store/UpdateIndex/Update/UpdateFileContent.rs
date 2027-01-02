@@ -1,3 +1,5 @@
+//! # Update::UpdateFileContent: replace a text or JSON file's `content_index` entries with its tokens longer than two characters; return early for other MIME types
+
 /// Replace a text or JSON file's `content_index` entries with its tokens
 /// longer than two characters; return early for other MIME types.
 ///

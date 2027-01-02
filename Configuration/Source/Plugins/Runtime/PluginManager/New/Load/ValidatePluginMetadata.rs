@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::Load::ValidatePluginMetadata: refuse an empty id, an id over 100 bytes or with characters outside alphanumeric, `-` and `_`, and an empty name, version or author
+
 impl RuntimePluginManager {
 	/// Refuse an empty id, an id over 100 bytes or with characters outside
 	/// alphanumeric, `-` and `_`, and an empty name, version or author.

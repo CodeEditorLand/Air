@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Policy::MemoryBytes: convert a megabyte cap to bytes, saturating at `usize::MAX`
+
 /// Convert a megabyte cap to bytes, saturating at `usize::MAX`.
 ///
 /// `None` (unbounded) stays `None`; `Some(0)` yields `Some(0)`.

@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandboxManager::Remove::IsSandboxed: return whether the stored config for `plugin_id` has `enabled` set; `false` when no config is stored
+
 impl RuntimePluginSandboxManager {
 	/// Return whether the stored config for `plugin_id` has `enabled` set;
 	/// `false` when no config is stored.

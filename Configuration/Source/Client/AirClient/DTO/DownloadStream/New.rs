@@ -1,3 +1,5 @@
+//! # LibraryAir::Client::AirClient::DTO::DownloadStream::New: wraps a tonic streaming response
+
 impl DTODownloadStream {
 	/// Wraps a tonic streaming response.
 	pub fn new(

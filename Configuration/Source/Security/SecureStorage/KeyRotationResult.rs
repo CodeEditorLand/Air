@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::SecureStorage::KeyRotationResult: result reported by `RotateMasterKey`
+
 /// Result reported by `RotateMasterKey`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecureStorageKeyRotationResult {

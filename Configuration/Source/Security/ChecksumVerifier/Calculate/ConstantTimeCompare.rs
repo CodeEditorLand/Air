@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::ChecksumVerifier::Calculate::ConstantTimeCompare: compare two strings in constant time for equal lengths; returns `false` when lengths differ
+
 impl SecurityChecksumVerifier {
 	/// Compare two strings in constant time for equal lengths; returns `false`
 	/// when lengths differ.

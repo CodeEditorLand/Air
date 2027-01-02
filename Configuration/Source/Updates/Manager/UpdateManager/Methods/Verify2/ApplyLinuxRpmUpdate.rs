@@ -1,3 +1,5 @@
+//! # Verify2::ApplyLinuxRpmUpdate: platform-specific update installation for Linux (RPM)
+
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (RPM)
 	#[cfg(all(target_os = "linux", feature = "rpm"))]

@@ -1,3 +1,5 @@
+//! # Watcher::ValidateAndRepairIndex: log a consistency error, drop empty index entries and update metadata
+
 /// Log a consistency error, drop empty index entries and update metadata.
 ///
 /// # Errors

@@ -1,3 +1,5 @@
+//! # Set::ImplClone: `Clone` for `DownloaderDownloadManager`
+
 impl Clone for DownloaderDownloadManager {
 	fn clone(&self) -> Self {
 		Self {

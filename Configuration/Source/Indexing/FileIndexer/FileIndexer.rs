@@ -1,3 +1,5 @@
+//! # Indexing::FileIndexer::FileIndexer: file indexer: walks directories into the shared index, answers file and symbol searches, reports statistics and recovers a corrupted index
+
 #[path = "FileIndexer/New.rs"]
 pub mod New;
 

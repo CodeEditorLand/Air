@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Update::UnknownKey: build the error for a key the section does not define
+
 impl ApplicationStateApplicationState {
 	/// Build the error for a key the section does not define.
 	pub fn UnknownKey(Section: &str, Key: &str) -> AirError {

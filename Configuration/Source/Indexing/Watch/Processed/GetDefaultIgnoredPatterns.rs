@@ -1,3 +1,5 @@
+//! # Processed::GetDefaultIgnoredPatterns: return the default ignored-path substrings from `Common::Probe::Ignore::Watch`
+
 /// Return the default ignored-path substrings from
 /// `Common::Probe::Ignore::Watch`.
 pub fn Fn() -> Vec<String> {

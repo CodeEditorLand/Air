@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Timeout: builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and `TimeoutMilliseconds` set to placeholder defaults (`"unknown"` and `0`)
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and
 	/// `TimeoutMilliseconds` set to placeholder defaults (`"unknown"` and

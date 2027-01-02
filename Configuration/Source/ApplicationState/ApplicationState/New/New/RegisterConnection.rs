@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::New::RegisterConnection: register a new connection after validating its IDs and protocol version
+
 impl ApplicationStateApplicationState {
 	/// Register a new connection after validating its IDs and protocol version.
 	///

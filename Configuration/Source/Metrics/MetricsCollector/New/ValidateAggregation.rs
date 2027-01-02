@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::New::ValidateAggregation: lock the aggregator and run its validator, mapping its error to `AirError::Internal`; a poisoned lock is logged and returns `Ok(())`
+
 impl MetricsMetricsCollector {
 	/// Lock the aggregator and run its validator, mapping its error to
 	/// `AirError::Internal`; a poisoned lock is logged and returns `Ok(())`.

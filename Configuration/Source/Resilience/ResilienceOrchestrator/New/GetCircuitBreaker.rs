@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::New::GetCircuitBreaker: return the breaker for `service`, inserting one built from `config` when absent; the config is not validated
+
 impl ResilienceResilienceOrchestrator {
 	/// Return the breaker for `service`, inserting one built from `config` when
 	/// absent; the config is not validated.

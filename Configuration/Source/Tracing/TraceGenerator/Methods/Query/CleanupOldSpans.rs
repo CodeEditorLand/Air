@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::CleanupOldSpans: remove completed spans whose end time is at least `<older_than_ms>` old, defaulting to `trace_ttl_ms`, and return the count removed
+
 impl TracingTraceGenerator {
 	/// Remove completed spans whose end time is at least `<older_than_ms>`
 	/// old, defaulting to `trace_ttl_ms`, and return the count removed.

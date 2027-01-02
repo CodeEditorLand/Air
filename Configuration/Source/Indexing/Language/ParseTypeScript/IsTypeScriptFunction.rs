@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::IsTypeScriptFunction: return whether the line, after stripping one `export `, `default `, `declare ` or `async ` prefix, begins with `function `
+
 /// Return whether the line, after stripping one `export `, `default `,
 /// `declare ` or `async ` prefix, begins with `function `.
 pub fn Fn(line: &str) -> bool {

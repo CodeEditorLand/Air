@@ -1,3 +1,5 @@
+//! # Config::ConfigHotReload: configuration hot-reload manager with file watching and validation
+
 pub mod New;
 
 pub mod Trigger;

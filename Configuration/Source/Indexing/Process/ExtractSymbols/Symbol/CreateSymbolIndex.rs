@@ -1,3 +1,5 @@
+//! # Symbol::CreateSymbolIndex: map each lowercased symbol name to the indices of symbols carrying it, in input order
+
 /// Map each lowercased symbol name to the indices of symbols carrying it,
 /// in input order.
 pub fn Fn(symbols: &[SymbolInfo]) -> BBTreeMap<String, Vec<usize>> {

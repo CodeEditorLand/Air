@@ -1,3 +1,5 @@
+//! # Configuration::ConfigurationManager::ExportToJSON: free-function wrapper for `Struct::ExportToJSON`
+
 /// Free-function wrapper for `Struct::ExportToJSON`.
 ///
 /// # Errors

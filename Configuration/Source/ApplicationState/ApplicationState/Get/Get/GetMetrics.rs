@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get::GetMetrics: get performance metrics
+
 impl ApplicationStateApplicationState {
 	/// Get performance metrics
 	pub async fn GetMetrics(&self) -> PerformanceMetrics {

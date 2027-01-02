@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::State::ReadDaemonState: read and parse the daemon state file, returning `None` when it is missing or malformed
+
 /// Read and parse the daemon state file, returning `None` when it is missing
 /// or malformed.
 pub(crate) fn Fn() -> Option<serde_json::Value> {

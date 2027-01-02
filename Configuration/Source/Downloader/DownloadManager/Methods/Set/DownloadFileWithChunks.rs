@@ -1,3 +1,5 @@
+//! # Set::DownloadFileWithChunks: download a large file in parallel ranges: `ValidateAndSanitizeURL`, a HEAD request for the size, a fall back to `DownloadFile` below 50
+
 impl DownloaderDownloadManager {
 	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,
 	/// a HEAD request for the size, a fall back to `DownloadFile` below

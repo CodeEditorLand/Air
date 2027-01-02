@@ -1,3 +1,5 @@
+//! # LibraryAir::Client::AirClient::DefaultAirServerAddress: default gRPC server address for the Air daemon, projected from the generated endpoint table
+
 /// Default gRPC server address for the Air daemon, projected from the
 /// generated endpoint table
 /// (`Common::Generated::Endpoint::AirgRPC_DefaultAddress`).

@@ -1,3 +1,5 @@
+//! # To::GetValue: read the nested value at dotted `path` from the active configuration
+
 impl ConfigurationHotReload {
 	/// Read the nested value at dotted `path` from the active configuration.
 	/// Each path segment is matched against serde field names through

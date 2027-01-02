@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::New::New::SyncCredentialsPath: reload the credentials store when the live `Authentication.CredentialsPath` differs from the loaded store's path
+
 impl AuthenticationAuthenticationService {
 	/// Reload the credentials store when the live
 	/// `Authentication.CredentialsPath` differs from the loaded store's path.

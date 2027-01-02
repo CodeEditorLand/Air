@@ -1,3 +1,5 @@
+//! # Calculate::CalculateSHA512: calculate the SHA-512 hex digest of `<data>`
+
 impl ManagerUpdateManager {
 	/// Calculate the SHA-512 hex digest of `<data>`.
 	pub(crate) fn CalculateSHA512(&self, data: &[u8]) -> String {

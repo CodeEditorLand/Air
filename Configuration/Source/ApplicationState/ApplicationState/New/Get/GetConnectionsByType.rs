@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Get::GetConnectionsByType: get connections by type, including inactive entries
+
 impl ApplicationStateApplicationState {
 	/// Get connections by type, including inactive entries.
 	pub async fn GetConnectionsByType(

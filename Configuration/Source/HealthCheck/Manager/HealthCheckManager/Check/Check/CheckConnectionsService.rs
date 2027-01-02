@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Check::Check::CheckConnectionsService: probe the connections service from the application's connection health report
+
 impl ManagerHealthCheckManager {
 	/// Probe the connections service from the application's connection health
 	/// report.

@@ -1,3 +1,5 @@
+//! # Live::LiveCacheDirectory: expand and create the live `Downloader.CacheDirectory`
+
 impl ManagerUpdateManager {
 	/// Expand and create the live `Downloader.CacheDirectory`.
 	pub(crate) async fn LiveCacheDirectory(&self) -> Result<PathBuf> {

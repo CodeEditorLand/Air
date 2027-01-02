@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::ExtractRustSymbols: record one symbol per matching line of Rust source, skipping comment lines
+
 /// Record one symbol per matching line of Rust source, skipping comment
 /// lines.
 pub fn Fn(content: &str, file_path: &PathBuf) -> Vec<SymbolInfo> {

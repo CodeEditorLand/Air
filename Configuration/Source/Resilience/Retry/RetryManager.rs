@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager: applies `RetryPolicy`: computes delays, tracks budgets per service, classifies errors, and publishes `RetryEvent`s
+
 #[path = "RetryManager/New.rs"]
 pub mod New;
 

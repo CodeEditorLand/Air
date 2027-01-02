@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Model::PluginMessage::New: create a message with a UUID v4 `id` and the current UTC `timestamp`
+
 impl ModelPluginMessage {
 	/// Create a message with a UUID v4 `id` and the current UTC `timestamp`.
 	pub fn new(

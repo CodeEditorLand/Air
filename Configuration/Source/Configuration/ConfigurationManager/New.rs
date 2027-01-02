@@ -1,3 +1,5 @@
+//! # Configuration::ConfigurationManager::New: free-function wrapper for `Struct::New`
+
 /// Free-function wrapper for `Struct::New`.
 ///
 /// # Errors

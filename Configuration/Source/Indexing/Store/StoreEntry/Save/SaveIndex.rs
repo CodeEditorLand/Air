@@ -1,3 +1,5 @@
+//! # Save::SaveIndex: serialise `index` to `file_index.json` through the shared `Hosted::File::Port::Local::Atomic_Replace` operation (temp file and rename)
+
 /// Serialise `index` to `file_index.json` through the shared
 /// `Hosted::File::Port::Local::Atomic_Replace` operation (temp file and
 /// rename).

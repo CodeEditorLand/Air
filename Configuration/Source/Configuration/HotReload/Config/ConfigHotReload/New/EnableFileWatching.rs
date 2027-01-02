@@ -1,3 +1,5 @@
+//! # New::EnableFileWatching: watch the configuration file's parent directory (or the path itself when no existing parent is available) and send
+
 impl ConfigurationHotReload {
 	/// Watch the configuration file's parent directory (or the path itself
 	/// when no existing parent is available) and send

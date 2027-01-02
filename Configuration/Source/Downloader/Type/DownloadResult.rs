@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::DownloadResult: final outcome of a completed download
+
 /// Final outcome of a completed download.
 #[derive(Debug, Clone)]
 pub struct TypeDownloadResult {

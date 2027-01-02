@@ -1,3 +1,5 @@
+//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusVerbose: format status verbose
+
 impl CLIOutputFormatter {
 	pub(super) fn FormatStatusVerbose(response: &StatusResponse) -> String {
 		let mut output = Hosted::Text::Builder::TextBuilderRow::New();

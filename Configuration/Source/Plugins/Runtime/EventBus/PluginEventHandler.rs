@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventHandler: async handler trait for plugin events
+
 /// Async handler trait for plugin events.
 #[async_trait]
 pub trait EventBusPluginEventHandler: Send + Sync {

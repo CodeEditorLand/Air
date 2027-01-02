@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventBus::Emit: deliver `event` to every registered handler
+
 impl EventBusPluginEventBus {
 	/// Deliver `event` to every registered handler. Handler errors are logged
 	/// and do not prevent delivery to subsequent handlers.

@@ -1,3 +1,5 @@
+//! # Get::GetClientStatus: return the client bucket status, or the config defaults when absent
+
 impl RateLimiterRateLimiterStruct {
 	/// Return the client bucket status, or the config defaults when absent.
 	pub async fn GetClientStatus(&self, client_id: &str) -> RateLimitStatus {

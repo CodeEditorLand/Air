@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Authentication: builds [`VineError::RPCError`] tagged with an `auth:` prefix so log greps still hit
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with an `auth:` prefix so log
 	/// greps still hit.

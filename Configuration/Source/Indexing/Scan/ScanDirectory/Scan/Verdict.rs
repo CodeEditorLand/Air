@@ -1,3 +1,5 @@
+//! # Scan::Verdict: what one candidate file's blocking validation decided
+
 /// What one candidate file's blocking validation decided.
 pub enum ScanVerdictEnum {
 	/// Readable, within size limit and matching patterns, with its size.

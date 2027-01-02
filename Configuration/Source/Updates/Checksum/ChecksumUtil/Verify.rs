@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Checksum::ChecksumUtil::Verify: verify `data` against an expected hex digest using the named algorithm
+
 /// Verify `data` against an expected hex digest using the named algorithm.
 /// Supported algorithms: `sha256`, `sha512`, `md5`, `crc32`.
 ///

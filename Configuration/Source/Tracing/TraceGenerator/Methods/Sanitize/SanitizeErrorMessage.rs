@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Sanitize::SanitizeErrorMessage: replace credential-like substrings in `<message>` with redaction markers
+
 impl TracingTraceGenerator {
 	/// Replace credential-like substrings in `<message>` with redaction
 	/// markers.

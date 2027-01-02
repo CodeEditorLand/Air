@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Log::LogLineMatches: whether a log line passes the optional filter and service substrings
+
 /// Whether a log line passes the optional filter and service substrings.
 pub(crate) fn Fn(
 	Line: &str,

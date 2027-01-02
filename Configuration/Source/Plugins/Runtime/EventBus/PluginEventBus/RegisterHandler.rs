@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::EventBus::PluginEventBus::RegisterHandler: append `handler` to the handler list
+
 impl EventBusPluginEventBus {
 	/// Append `handler` to the handler list.
 	pub async fn RegisterHandler(&self, handler: Box<dyn PluginEventHandler>) {

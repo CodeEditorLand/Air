@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Update::LoadCredentialsStore: load credentials store from file
+
 impl AuthenticationAuthenticationService {
 	/// Load credentials store from file
 	pub(in crate::Authentication::AuthenticationService) async fn LoadCredentialsStore(

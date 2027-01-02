@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Set::SetResourceLimits: validate and store resource limits
+
 impl ApplicationStateApplicationState {
 	/// Validate and store resource limits.
 	///

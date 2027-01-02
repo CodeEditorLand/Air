@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext::WithSessionID: set `SessionID`
+
 impl LogContextLogContext {
 	/// Set `SessionID`.
 	pub fn WithSessionID(mut self, SessionID: String) -> Self {

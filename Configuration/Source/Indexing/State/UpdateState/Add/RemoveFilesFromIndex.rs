@@ -1,3 +1,5 @@
+//! # Add::RemoveFilesFromIndex: call `RemoveFileFromIndex` for each path in order
+
 /// Call `RemoveFileFromIndex` for each path in order.
 ///
 /// # Errors

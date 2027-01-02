@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::DownloadStatus: live status snapshot for one active download
+
 /// Live status snapshot for one active download.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeDownloadStatus {

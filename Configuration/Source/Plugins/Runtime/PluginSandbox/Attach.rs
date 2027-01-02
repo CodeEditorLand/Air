@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Attach: attach the host OS sandbox to a freshly spawned plugin child
+
 /// Attach the host OS sandbox to a freshly spawned plugin child.
 ///
 /// On Windows an enabled config creates a Job Object from

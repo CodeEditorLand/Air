@@ -1,3 +1,5 @@
+//! # Get::ComputeHash: return the lowercase hex SHA-256 of the pretty TOML serialisation of `config`
+
 impl ConfigurationConfigurationManager {
 	/// Return the lowercase hex SHA-256 of the pretty TOML serialisation of
 	/// `config`.

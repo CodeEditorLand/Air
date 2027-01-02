@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Update::UpdateCredentialsUsage: update credentials usage timestamp
+
 impl AuthenticationAuthenticationService {
 	/// Update credentials usage timestamp
 	pub(in crate::Authentication::AuthenticationService) async fn UpdateCredentialsUsage(

@@ -1,3 +1,5 @@
+//! # New::DetectPlatform: detect the current platform and configure platform-specific settings
+
 impl ManagerUpdateManager {
 	/// Detect the current platform and configure platform-specific settings.
 	pub(in crate::Updates) fn DetectPlatform() -> PlatformConfiguration {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Cleanup::RequestShutdown: set the shutdown-requested flag so `AcquireLock` refuses
+
 impl DaemonDaemonManager {
 	/// Set the shutdown-requested flag so `AcquireLock` refuses.
 	///

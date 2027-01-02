@@ -1,3 +1,5 @@
+//! # Security::SecurityAuditor::Events::LogEvent: append `event`, drop the oldest when over `retention`, and log it via `dev_log!`
+
 impl SecuritySecurityAuditor {
 	/// Append `event`, drop the oldest when over `retention`, and log it via
 	/// `dev_log!`.

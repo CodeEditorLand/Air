@@ -1,3 +1,5 @@
+//! # Save::EnsureIndexDirectory: create the index directory and any missing parents
+
 /// Create the index directory and any missing parents.
 ///
 /// # Errors

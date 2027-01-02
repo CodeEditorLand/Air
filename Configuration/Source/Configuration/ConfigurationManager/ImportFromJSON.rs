@@ -1,3 +1,5 @@
+//! # Configuration::ConfigurationManager::ImportFromJSON: free-function wrapper for `Struct::ImportFromJSON`
+
 /// Free-function wrapper for `Struct::ImportFromJSON`.
 ///
 /// # Errors

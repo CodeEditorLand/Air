@@ -1,3 +1,5 @@
+//! # Derive::CredentialCount: return the number of stored credentials
+
 impl SecureStorageSecureStorageStruct {
 	/// Return the number of stored credentials.
 	pub async fn CredentialCount(&self) -> usize {

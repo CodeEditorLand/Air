@@ -1,3 +1,5 @@
+//! # Derive::ListCredentials: return all stored credential keys without decrypting them
+
 impl SecureStorageSecureStorageStruct {
 	/// Return all stored credential keys without decrypting them.
 	pub async fn ListCredentials(&self) -> Vec<String> {

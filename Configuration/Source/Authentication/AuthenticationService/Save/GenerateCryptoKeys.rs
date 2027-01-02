@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Save::GenerateCryptoKeys: generate cryptographic keys
+
 impl AuthenticationAuthenticationService {
 	/// Generate cryptographic keys
 	pub(in crate::Authentication::AuthenticationService) fn GenerateCryptoKeys()

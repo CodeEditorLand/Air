@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Clear::ClearShutdownRequest: clear the shutdown-requested flag
+
 impl DaemonDaemonManager {
 	/// Clear the shutdown-requested flag.
 	///

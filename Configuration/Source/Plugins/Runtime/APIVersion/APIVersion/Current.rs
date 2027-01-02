@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion::Current: the current host API version: `1.0.0` with no pre-release tag
+
 impl APIVersionAPIVersion {
 	/// The current host API version: `1.0.0` with no pre-release tag.
 	pub fn current() -> Self {

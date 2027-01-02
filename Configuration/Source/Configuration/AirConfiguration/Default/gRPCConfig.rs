@@ -1,3 +1,5 @@
+//! # Default::gRPCConfig: gRPC server configuration
+
 /// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct gRPCConfiguration {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::Rotate::CompressFile: gzip the rotated log at `path` to `<path>.gz` and remove the original
+
 impl LoggingLogManager {
 	/// Gzip the rotated log at `path` to `<path>.gz` and remove the original.
 	pub fn CompressFile(&self, path: &str) -> crate::Result<()> {

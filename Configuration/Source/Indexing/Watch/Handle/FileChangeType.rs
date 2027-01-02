@@ -1,3 +1,5 @@
+//! # Handle::FileChangeType: kind of change recorded for a path, ordered `Created < Modified < Removed`
+
 #[path = "FileChangeType/Max.rs"]
 pub mod Max;
 

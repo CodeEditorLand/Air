@@ -1,3 +1,5 @@
+//! # Tracing::PropagationContext::PropagationContext: trace context propagated across service boundaries
+
 /// Trace context propagated across service boundaries.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PropagationContextPropagationContext {

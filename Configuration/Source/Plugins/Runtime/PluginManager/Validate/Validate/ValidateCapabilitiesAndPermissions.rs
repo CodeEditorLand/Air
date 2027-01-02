@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate::ValidateCapabilitiesAndPermissions: validate every permission the plugin declares and log a warning for each filesystem-write or network request
+
 impl RuntimePluginManager {
 	/// Validate every permission the plugin declares and log a warning for
 	/// each filesystem-write or network request.

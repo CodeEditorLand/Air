@@ -1,3 +1,5 @@
+//! # Configuration::ConfigurationManager::GetProfileDefaults: free-function wrapper for `Struct::GetProfileDefaults`
+
 /// Free-function wrapper for `Struct::GetProfileDefaults`.
 pub fn Fn(profile: &str) -> AirConfig {
 	ConfigurationConfigurationManager::GetProfileDefaults(profile)

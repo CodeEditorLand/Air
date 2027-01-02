@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::RateLimit::New::Refill: replenish tokens from elapsed clock uptime, capped at `capacity`
+
 impl DownloaderRateLimit {
 	/// Replenish tokens from elapsed clock uptime, capped at `capacity`.
 	/// `TryConsume` and `consume` call this themselves.

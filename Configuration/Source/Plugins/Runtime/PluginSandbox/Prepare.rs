@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Prepare: build the `Hosted::Process::Specification` that spawns `Main` with the sandbox pre-configuration for this host OS
+
 /// Build the `Hosted::Process::Specification` that spawns `Main` with the
 /// sandbox pre-configuration for this host OS.
 ///

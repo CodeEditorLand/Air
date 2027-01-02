@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::HealthCheckConfig::ImplDefault: `Default` for `HealthCheckConfiguration`
+
 impl Default for HealthCheckConfiguration {
 	fn default() -> Self {
 		Self {

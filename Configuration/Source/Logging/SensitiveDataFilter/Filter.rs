@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::SensitiveDataFilter::Filter: replace every match of each pattern with `[REDACTED]`; return `input` unchanged when the filter is disabled
+
 impl LoggingSensitiveDataFilter {
 	/// Replace every match of each pattern with `[REDACTED]`; return `input`
 	/// unchanged when the filter is disabled.

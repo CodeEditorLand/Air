@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Start::Stop: stop a plugin: no-op unless `Running`; otherwise set `Stopping`, await `OnStop` under `OperationTimeout`, and set `Loaded` with `StartedAt`
+
 impl RuntimePluginManager {
 	/// Stop a plugin: no-op unless `Running`; otherwise set `Stopping`, await
 	/// `OnStop` under `OperationTimeout`, and set `Loaded` with `StartedAt`

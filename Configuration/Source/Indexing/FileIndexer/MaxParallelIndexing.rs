@@ -1,3 +1,5 @@
+//! # Indexing::FileIndexer::MaxParallelIndexing: maximum number of parallel indexing operations
+
 /// Maximum number of parallel indexing operations
 pub const Const: usize = 10;
 

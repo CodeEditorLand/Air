@@ -1,3 +1,5 @@
+//! # Resume::GetCacheDirectory: return the cache directory path
+
 impl ManagerUpdateManager {
 	/// Return the cache directory path.
 	pub fn GetCacheDirectory(&self) -> &PathBuf { &self.cache_directory }

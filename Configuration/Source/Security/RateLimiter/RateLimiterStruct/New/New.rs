@@ -1,3 +1,5 @@
+//! # New::New: create a rate limiter with empty bucket maps and a 300 s cleanup interval
+
 impl RateLimiterRateLimiterStruct {
 	/// Create a rate limiter with empty bucket maps and a 300 s cleanup
 	/// interval.

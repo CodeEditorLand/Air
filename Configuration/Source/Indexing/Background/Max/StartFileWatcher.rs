@@ -1,3 +1,5 @@
+//! # Max::StartFileWatcher: create a recursive watcher over the existing paths that pass `Watch::ValidateWatchPath` and store it on the context; matching events are
+
 /// Create a recursive watcher over the existing paths that pass
 /// `Watch::ValidateWatchPath` and store it on the context; matching events
 /// are queued in the debounced handler and skipped while the corruption flag

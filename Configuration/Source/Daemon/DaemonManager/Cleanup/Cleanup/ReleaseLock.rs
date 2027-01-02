@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Cleanup::ReleaseLock: take the PID lock, clear `IsRunning` and the checksum, remove the PID file when present and remove any `.tmp` sibling
+
 impl DaemonDaemonManager {
 	/// Take the PID lock, clear `IsRunning` and the checksum, remove the PID
 	/// file when present and remove any `.tmp` sibling.

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext::WithMetadataMap: extend metadata with all entries from `Metadata`
+
 impl LogContextLogContext {
 	/// Extend metadata with all entries from `Metadata`.
 	pub fn WithMetadataMap(

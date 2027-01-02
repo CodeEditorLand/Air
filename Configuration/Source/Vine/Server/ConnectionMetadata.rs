@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Server::ConnectionMetadata: connection metadata tracked for a client connection
+
 /// Connection metadata tracked for a client connection.
 #[derive(Debug, Clone)]
 pub(super) struct ServerConnectionMetadata {

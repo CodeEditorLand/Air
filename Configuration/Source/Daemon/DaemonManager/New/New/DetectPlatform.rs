@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::New::New::DetectPlatform: map `cfg!(target_os)` onto the `Platform` variants
+
 impl DaemonDaemonManager {
 	/// Map `cfg!(target_os)` onto the `Platform` variants.
 	pub fn DetectPlatform() -> Platform {

@@ -1,3 +1,5 @@
+//! # Background::StartAll: start the watcher and debounce processor when indexing is enabled, plus the periodic task; failures are logged and reported as `None`
+
 /// Start the watcher and debounce processor when indexing is enabled, plus
 /// the periodic task; failures are logged and reported as `None` handles.
 ///

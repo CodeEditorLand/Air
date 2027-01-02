@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::BulkheadExecutor::New::Execute: run `f` under the bulkhead's queue, permit and timeout rules
+
 impl ResilienceBulkheadExecutor {
 	/// Run `f` under the bulkhead's queue, permit and timeout rules.
 	///

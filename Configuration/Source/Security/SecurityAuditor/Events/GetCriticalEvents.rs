@@ -1,3 +1,5 @@
+//! # Security::SecurityAuditor::Events::GetCriticalEvents: return `Critical` events from the newest `limit` events
+
 impl SecuritySecurityAuditor {
 	/// Return `Critical` events from the newest `limit` events.
 	pub async fn GetCriticalEvents(&self, limit: usize) -> Vec<SecurityEvent> {

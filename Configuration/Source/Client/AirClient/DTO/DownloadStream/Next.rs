@@ -1,3 +1,5 @@
+//! # LibraryAir::Client::AirClient::DTO::DownloadStream::Next: returns the next chunk from the stream
+
 impl DTODownloadStream {
 	/// Returns the next chunk from the stream. `None` when the stream ends.
 	///

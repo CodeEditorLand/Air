@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::New::DiscoverPlugins: discover plugins in `directory` through `PluginLoader::DiscoverInPath` and return their plugin ids
+
 impl RuntimePluginManager {
 	/// Discover plugins in `directory` through `PluginLoader::DiscoverInPath`
 	/// and return their plugin ids.

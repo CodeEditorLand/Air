@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::StructuredLogEntry::Validate: refuse an empty or unknown `Level`, an empty `Message`, or a `Message` longer than 10000 bytes
+
 impl LoggingStructuredLogEntry {
 	/// Refuse an empty or unknown `Level`, an empty `Message`, or a
 	/// `Message` longer than 10000 bytes.

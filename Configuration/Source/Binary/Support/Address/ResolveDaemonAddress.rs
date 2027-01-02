@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Address::ResolveDaemonAddress: resolve the address CLI commands should connect to
+
 /// Resolve the address CLI commands should connect to.
 ///
 /// Precedence: `AIR_DAEMON_ADDRESS`, the running daemon's state file, the

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::ExtractRustSymbolsFromLine: extract the struct, impl, function, module, enum, trait, type, const and static symbols declared on one line
+
 /// Extract the struct, impl, function, module, enum, trait, type, const and
 /// static symbols declared on one line.
 pub fn Fn(

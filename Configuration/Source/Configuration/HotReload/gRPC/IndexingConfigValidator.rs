@@ -1,3 +1,5 @@
+//! # gRPC::IndexingConfigValidator: validator for the indexing section when `Enabled`: index directory non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
+
 pub mod ImplConfigValidator;
 
 /// Validator for the indexing section when `Enabled`: index directory

@@ -1,3 +1,5 @@
+//! # Update::CleanupOrphanedEntries: drop `content_index` and `symbol_index` entries whose value vector is empty and return how many entries were removed
+
 /// Drop `content_index` and `symbol_index` entries whose value vector is
 /// empty and return how many entries were removed.
 ///

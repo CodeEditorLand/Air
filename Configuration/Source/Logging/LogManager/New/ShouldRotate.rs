@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::New::ShouldRotate: `true` when `CurrentSize` has reached `MaxFileSizeBytes`
+
 impl LoggingLogManager {
 	/// `true` when `CurrentSize` has reached `MaxFileSizeBytes`.
 	fn ShouldRotate(&self) -> bool {

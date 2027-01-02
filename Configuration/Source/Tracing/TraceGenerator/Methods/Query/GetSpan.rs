@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::GetSpan: get a span by ID
+
 impl TracingTraceGenerator {
 	/// Get a span by ID.
 	///

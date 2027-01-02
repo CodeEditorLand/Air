@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Manager::UpdateManager::SelectResumableSession: pick the first resumable session for `download_url`: incomplete, not cancelled and matching the URL
+
 /// Pick the first resumable session for `download_url`: incomplete, not
 /// cancelled and matching the URL.
 pub(in crate::Updates) fn Fn<'a, I>(

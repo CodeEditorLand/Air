@@ -1,3 +1,5 @@
+//! # New::TrackConnection: reads connection metadata from the request headers, updates `ActiveConnections` and registers the connection with `AppState`
+
 impl ServerAirVinegRPCService {
 	/// Reads connection metadata from the request headers, updates
 	/// `ActiveConnections` and registers the connection with `AppState`.

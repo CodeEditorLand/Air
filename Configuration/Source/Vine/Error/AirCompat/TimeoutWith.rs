@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::TimeoutWith: builds [`VineError::RequestTimeout`] with the real sidecar identifier, timeout in milliseconds and method name
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RequestTimeout`] with the real sidecar identifier,
 	/// timeout in milliseconds and method name.

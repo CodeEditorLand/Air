@@ -1,3 +1,5 @@
+//! # New::DownloadFile: download `url` to `DestinationPath`, verifying against `checksum` when non-empty
+
 impl DownloaderDownloadManager {
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when
 	/// non-empty. Delegates to `DownloadFileWithConfig` with the live

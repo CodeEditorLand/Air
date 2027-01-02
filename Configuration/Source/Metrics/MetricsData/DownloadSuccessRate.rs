@@ -1,3 +1,5 @@
+//! # Metrics::MetricsData::DownloadSuccessRate: `downloads_completed / downloads_total` as a percentage; `100.0` when `downloads_total` is 0
+
 impl MetricsMetricsData {
 	/// `downloads_completed / downloads_total` as a percentage; `100.0` when
 	/// `downloads_total` is 0.

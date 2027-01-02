@@ -1,3 +1,5 @@
+//! # gRPC::UpdateConfigValidator: validator for the updates section: an `https://` server URL that parses when enabled, and `CheckIntervalHours` in `[1, 168]`
+
 pub mod ImplConfigValidator;
 
 /// Validator for the updates section: an `https://` server URL that parses

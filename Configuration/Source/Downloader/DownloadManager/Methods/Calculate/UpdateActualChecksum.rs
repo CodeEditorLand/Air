@@ -1,3 +1,5 @@
+//! # Calculate::UpdateActualChecksum: store `checksum` as `ActualChecksum` on the tracked entry
+
 impl DownloaderDownloadManager {
 	/// Store `checksum` as `ActualChecksum` on the tracked entry.
 	pub async fn UpdateActualChecksum(&self, DownloadID: &str, checksum: &str) {

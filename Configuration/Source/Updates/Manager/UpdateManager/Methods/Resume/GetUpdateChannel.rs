@@ -1,3 +1,5 @@
+//! # Resume::GetUpdateChannel: return the current update channel
+
 impl ManagerUpdateManager {
 	/// Return the current update channel.
 	pub async fn GetUpdateChannel(&self) -> UpdateChannel {

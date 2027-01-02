@@ -1,3 +1,5 @@
+//! # Validateg::ValidateLoggingConfig: check the logging section: `Level` in `trace|debug|info|warn|error`, a non-empty `FilePath` that passes `ValidatePath`, `MaxFileSizeMb` in
+
 impl ConfigurationConfigurationManager {
 	/// Check the logging section: `Level` in `trace|debug|info|warn|error`, a
 	/// non-empty `FilePath` that passes `ValidatePath`, `MaxFileSizeMb` in

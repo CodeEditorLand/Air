@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Span::CompleteSpan: complete a span, recording `<error>` and marking it `Failed` when present, and return its duration in milliseconds
+
 impl TracingTraceGenerator {
 	/// Complete a span, recording `<error>` and marking it `Failed` when
 	/// present, and return its duration in milliseconds.

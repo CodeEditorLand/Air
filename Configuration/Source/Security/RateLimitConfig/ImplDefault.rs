@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::RateLimitConfig::ImplDefault: return the default thresholds: 100/s per IP, 50/s per client, burst 200, refill interval 100 ms
+
 impl Default for RateLimitConfiguration {
 	/// Return the default thresholds: 100/s per IP, 50/s per client, burst 200,
 	/// refill interval 100 ms.

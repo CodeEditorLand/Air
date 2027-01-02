@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::New::New::New: create a manager for `PIDFilePath`, or the platform default when `None`, with platform info detected and both flags cleared
+
 impl DaemonDaemonManager {
 	/// Create a manager for `PIDFilePath`, or the platform default when
 	/// `None`, with platform info detected and both flags cleared.

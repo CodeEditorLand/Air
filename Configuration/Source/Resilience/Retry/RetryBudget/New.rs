@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryBudget::New: create an empty budget allowing `MaxPerMinute` attempts per minute
+
 impl RetryRetryBudget {
 	/// Create an empty budget allowing `MaxPerMinute` attempts per minute.
 	pub fn new(MaxPerMinute: u32) -> Self {

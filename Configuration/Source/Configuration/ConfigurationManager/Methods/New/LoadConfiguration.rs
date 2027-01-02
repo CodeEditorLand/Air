@@ -1,3 +1,5 @@
+//! # New::LoadConfiguration: load configuration from the file, environment overrides and defaults
+
 impl ConfigurationConfigurationManager {
 	/// Load configuration from the file, environment overrides and defaults.
 	///

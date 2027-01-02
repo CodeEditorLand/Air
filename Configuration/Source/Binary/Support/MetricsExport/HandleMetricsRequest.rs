@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::MetricsExport::HandleMetricsRequest: export the collector's metrics in Prometheus text format
+
 /// Export the collector's metrics in Prometheus text format.
 ///
 /// Wraps `ExportMetrics` in `catch_unwind` and returns a `# ERROR:` line when

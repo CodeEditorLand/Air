@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitStatistics::ImplDeserialize: deserialize the five serialized fields; unknown keys are ignored
+
 impl<'de> Deserialize<'de> for ResilienceCircuitStatistics {
 	/// Deserialize the five serialized fields; unknown keys are ignored.
 	fn deserialize<D>(Deserializer: D) -> std::result::Result<Self, D::Error>

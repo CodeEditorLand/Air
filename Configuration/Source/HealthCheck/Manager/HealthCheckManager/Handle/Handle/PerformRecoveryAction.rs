@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle::PerformRecoveryAction: run the hard-coded recovery function for `ServiceName` under `RecoveryTimeoutSec`, logging success, failure or timeout
+
 impl ManagerHealthCheckManager {
 	/// Run the hard-coded recovery function for `ServiceName` under
 	/// `RecoveryTimeoutSec`, logging success, failure or timeout.

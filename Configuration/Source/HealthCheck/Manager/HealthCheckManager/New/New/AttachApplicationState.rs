@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::New::AttachApplicationState: attach the application state read by the probes; later calls are ignored
+
 impl ManagerHealthCheckManager {
 	/// Attach the application state read by the probes; later calls are
 	/// ignored.

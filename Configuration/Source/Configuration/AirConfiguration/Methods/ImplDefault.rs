@@ -1,3 +1,5 @@
+//! # Methods::ImplDefault: `Default` for `ConfigurationAirConfiguration`
+
 impl Default for ConfigurationAirConfiguration {
 	fn default() -> Self {
 		Self {

@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Update::DecryptPassword: decrypt password
+
 impl AuthenticationAuthenticationService {
 	/// Decrypt password
 	pub(in crate::Authentication::AuthenticationService) async fn DecryptPassword(

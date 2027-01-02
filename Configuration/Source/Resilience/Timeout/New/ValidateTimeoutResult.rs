@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::New::ValidateTimeoutResult: return `Ok(timeout)` or an error string; used by fallback paths
+
 impl ResilienceTimeout {
 	/// Return `Ok(timeout)` or an error string; used by fallback paths.
 	///

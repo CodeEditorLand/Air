@@ -1,3 +1,5 @@
+//! # Load::GetIndexFileSize: return the size of `file_index.json` in bytes
+
 /// Return the size of `file_index.json` in bytes.
 ///
 /// # Errors

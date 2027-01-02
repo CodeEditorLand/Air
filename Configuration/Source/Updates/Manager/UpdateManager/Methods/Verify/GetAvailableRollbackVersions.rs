@@ -1,3 +1,5 @@
+//! # Verify::GetAvailableRollbackVersions: return the versions currently listed in the rollback history
+
 impl ManagerUpdateManager {
 	/// Return the versions currently listed in the rollback history.
 	pub async fn GetAvailableRollbackVersions(&self) -> Vec<String> {

@@ -1,3 +1,5 @@
+//! # Get::IsEnabled: whether hot-reload is enabled
+
 impl ConfigurationHotReload {
 	/// Whether hot-reload is enabled.
 	pub async fn IsEnabled(&self) -> bool {

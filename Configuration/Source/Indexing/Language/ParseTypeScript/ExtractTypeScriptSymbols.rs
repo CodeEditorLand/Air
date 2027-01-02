@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbols: record one symbol per matching line of TypeScript/JavaScript source, skipping comment lines
+
 /// Record one symbol per matching line of TypeScript/JavaScript source,
 /// skipping comment lines.
 pub fn Fn(content: &str, file_path: &PathBuf) -> Vec<SymbolInfo> {

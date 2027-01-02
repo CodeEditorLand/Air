@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::CalculateAdaptiveRetryDelay: look up `ErrorType` in `ErrorClassification` and return the delay for that class: `(attempt + 1) * 5 s` for `RateLimited`
+
 impl RetryRetryManager {
 	/// Look up `ErrorType` in `ErrorClassification` and return the delay for
 	/// that class: `(attempt + 1) * 5 s` for `RateLimited`,

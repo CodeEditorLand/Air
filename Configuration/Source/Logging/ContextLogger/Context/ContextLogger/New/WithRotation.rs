@@ -1,3 +1,5 @@
+//! # New::WithRotation: validate and store `rotation_config` alongside the output flags
+
 impl ContextContextLogger {
 	/// Validate and store `rotation_config` alongside the output flags.
 	///

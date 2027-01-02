@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Read::ValidateFileAccess: return whether the file's metadata can be read and the file opened for reading
+
 /// Return whether the file's metadata can be read and the file opened for
 /// reading.
 pub async fn Fn(file_path: &PathBuf) -> bool {

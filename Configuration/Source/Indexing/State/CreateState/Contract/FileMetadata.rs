@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Contract::FileMetadata: one indexed file's metadata and extraction summary
+
 /// One indexed file's metadata and extraction summary.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContractFileMetadata {

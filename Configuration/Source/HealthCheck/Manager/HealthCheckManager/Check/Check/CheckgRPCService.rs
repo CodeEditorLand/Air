@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Check::Check::CheckgRPCService: probe the gRPC service by connecting to its configured bind address
+
 impl ManagerHealthCheckManager {
 	/// Probe the gRPC service by connecting to its configured bind address.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckgRPCService(

@@ -1,3 +1,5 @@
+//! # LibraryAir::Client::AirClient::Core::Client: borrow the underlying tonic client for issuing RPCs
+
 impl ClientAirClient {
 	/// Borrow the underlying tonic client for issuing RPCs. Returns
 	/// `None` when the client is disconnected. Per-domain method impls

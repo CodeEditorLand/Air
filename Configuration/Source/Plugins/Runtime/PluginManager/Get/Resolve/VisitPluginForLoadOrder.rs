@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Resolve::VisitPluginForLoadOrder: depth-first visit: recurse into non-optional dependencies, then append `plugin_id` to `order`; an already visited id returns immediately
+
 impl RuntimePluginManager {
 	/// Depth-first visit: recurse into non-optional dependencies, then append
 	/// `plugin_id` to `order`; an already visited id returns immediately.

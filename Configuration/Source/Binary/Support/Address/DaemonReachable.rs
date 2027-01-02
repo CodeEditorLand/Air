@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Address::DaemonReachable: whether a daemon accepts a TCP connection at `Address` within 300 ms
+
 /// Whether a daemon accepts a TCP connection at `Address` within 300 ms.
 pub(crate) async fn Fn(Address: &str) -> bool {
 	match tokio::time::timeout(

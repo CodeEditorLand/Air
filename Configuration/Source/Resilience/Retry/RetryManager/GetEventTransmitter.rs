@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::GetEventTransmitter: return a clone of the event sender for subscribing to `RetryEvent`s
+
 impl RetryRetryManager {
 	/// Return a clone of the event sender for subscribing to `RetryEvent`s.
 	pub fn GetEventTransmitter(&self) -> broadcast::Sender<RetryEvent> {

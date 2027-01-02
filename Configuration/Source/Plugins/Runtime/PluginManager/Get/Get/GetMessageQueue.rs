@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::GetMessageQueue: return a snapshot of the delivered inter-plugin messages in send order; the queue keeps at most the most recent 1000 messages
+
 impl RuntimePluginManager {
 	/// Return a snapshot of the delivered inter-plugin messages in send
 	/// order; the queue keeps at most the most recent 1000 messages.

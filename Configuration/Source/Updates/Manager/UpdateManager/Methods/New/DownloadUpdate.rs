@@ -1,3 +1,5 @@
+//! # New::DownloadUpdate: download an update package with resumable transfer support
+
 impl ManagerUpdateManager {
 	/// Download an update package with resumable transfer support.
 	///

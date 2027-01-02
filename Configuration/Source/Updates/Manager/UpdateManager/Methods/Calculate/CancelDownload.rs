@@ -1,3 +1,5 @@
+//! # Calculate::CancelDownload: cancel an active download: mark sessions cancelled, remove partial temp files and clear the session map
+
 impl ManagerUpdateManager {
 	/// Cancel an active download: mark sessions cancelled, remove partial
 	/// temp files and clear the session map. Does not change

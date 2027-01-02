@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Span::AddSpanAttribute: add one attribute to a span
+
 impl TracingTraceGenerator {
 	/// Add one attribute to a span.
 	///

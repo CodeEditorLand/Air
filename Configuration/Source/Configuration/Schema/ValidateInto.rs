@@ -1,3 +1,5 @@
+//! # LibraryAir::Configuration::Schema::ValidateInto: validate `instance` at `path` against `schema`, collecting violations
+
 /// Validate `instance` at `path` against `schema`, collecting violations.
 pub(crate) fn Fn(
 	schema: &JSONValue,

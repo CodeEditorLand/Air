@@ -1,3 +1,5 @@
+//! # Metrics::AggregationValidator::New: create a validator whose window is `validation_window_secs` seconds and whose `last_timestamp` is now
+
 impl MetricsAggregationValidator {
 	/// Create a validator whose window is `validation_window_secs` seconds
 	/// and whose `last_timestamp` is now.

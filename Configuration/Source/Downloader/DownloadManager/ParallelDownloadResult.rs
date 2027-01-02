@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::DownloadManager::ParallelDownloadResult: chunked download result; currently unused
+
 /// Chunked download result; currently unused.
 #[derive(Debug)]
 struct DownloadManagerParallelDownloadResult {

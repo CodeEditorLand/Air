@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Restart::RestartDownloaderService: log that the downloader service would be restarted and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the downloader service would be restarted and succeed.
 	///

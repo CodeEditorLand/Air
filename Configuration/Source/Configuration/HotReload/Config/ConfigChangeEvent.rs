@@ -1,3 +1,5 @@
+//! # Config::ConfigChangeEvent: configuration change event for subscribers
+
 /// Configuration change event for subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationChangeEvent {

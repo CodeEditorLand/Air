@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Contract::SymbolLocation: one symbol's file, line and full record, used in the symbol index
+
 /// One symbol's file, line and full record, used in the symbol index.
 #[derive(Debug, Clone)]
 pub struct ContractSymbolLocation {

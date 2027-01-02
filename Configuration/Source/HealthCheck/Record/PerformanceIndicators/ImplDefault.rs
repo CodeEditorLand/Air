@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::PerformanceIndicators::ImplDefault: `Default` for `RecordPerformanceIndicators`
+
 impl Default for RecordPerformanceIndicators {
 	fn default() -> Self {
 		Self {

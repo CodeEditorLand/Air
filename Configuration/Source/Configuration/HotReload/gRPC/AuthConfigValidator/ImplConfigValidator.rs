@@ -1,3 +1,5 @@
+//! # gRPC::AuthConfigValidator::ImplConfigValidator: `ConfigValidator` for `AuthConfigValidator`
+
 impl ConfigValidator for AuthConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Authentication.Enabled {

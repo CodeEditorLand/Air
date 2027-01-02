@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogRotationConfig::LogRotation::ImplDefault: `Default` for `LogRotationConfigurationLogRotation`
+
 impl Default for LogRotationConfigurationLogRotation {
 	fn default() -> Self { Self::Daily }
 }

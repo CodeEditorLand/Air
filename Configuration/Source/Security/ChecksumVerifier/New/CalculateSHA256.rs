@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::ChecksumVerifier::New::CalculateSHA256: calculate the lowercase SHA-256 hex digest of a file
+
 impl SecurityChecksumVerifier {
 	/// Calculate the lowercase SHA-256 hex digest of a file.
 	///

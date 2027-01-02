@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::ProgressCallback: type alias for progress callbacks registered with a download
+
 /// Type alias for progress callbacks registered with a download.
 pub type TypeProgressCallback = Arc<dyn Fn(DownloadStatus) + Send + Sync>;
 

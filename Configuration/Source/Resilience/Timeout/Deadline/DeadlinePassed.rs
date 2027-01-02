@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Deadline::DeadlinePassed: `true` when the global deadline has passed
+
 impl ResilienceTimeout {
 	/// `true` when the global deadline has passed.
 	pub fn DeadlinePassed(&self) -> bool {

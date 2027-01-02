@@ -1,3 +1,5 @@
+//! # Config::ReloadStats: reload statistics for monitoring
+
 /// Reload statistics for monitoring.
 #[derive(Debug, Clone, Default)]
 pub struct ConfigurationReloadStats {

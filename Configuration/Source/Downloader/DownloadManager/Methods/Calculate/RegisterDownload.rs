@@ -1,3 +1,5 @@
+//! # Calculate::RegisterDownload: insert a `Pending` status for `DownloadID`, stamp `StartedAt` and increment `ActiveDownloads`
+
 impl DownloaderDownloadManager {
 	/// Insert a `Pending` status for `DownloadID`, stamp `StartedAt` and
 	/// increment `ActiveDownloads`.

@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate::CheckAPIVersionCompatibility: refuse a plugin whose declared API version is not compatible with the host API version
+
 impl RuntimePluginManager {
 	/// Refuse a plugin whose declared API version is not compatible with the
 	/// host API version.

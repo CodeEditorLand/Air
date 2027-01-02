@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Check::Check::CheckDownloaderService: probe the downloader service through its recorded application state
+
 impl ManagerHealthCheckManager {
 	/// Probe the downloader service through its recorded application state.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn CheckDownloaderService(

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Get::ValidateConfig: validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs` are all greater than zero
+
 impl ResilienceCircuitBreaker {
 	/// Validate that `FailureThreshold`, `SuccessThreshold` and `TimeoutSecs`
 	/// are all greater than zero.

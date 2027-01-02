@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogRotationConfig::LogRotationConfig::Validate: refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or above 365
+
 impl LogRotationConfiguration {
 	/// Refuse `MaxFileSizeBytes` of 0 or above 10 GB and `MaxFiles` of 0 or
 	/// above 365.

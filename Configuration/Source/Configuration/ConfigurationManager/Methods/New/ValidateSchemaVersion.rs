@@ -1,3 +1,5 @@
+//! # New::ValidateSchemaVersion: check that `version` is three non-empty digit groups joined by `.`
+
 impl ConfigurationConfigurationManager {
 	/// Check that `version` is three non-empty digit groups joined by `.`.
 	///

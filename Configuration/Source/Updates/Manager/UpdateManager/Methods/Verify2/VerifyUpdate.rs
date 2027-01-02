@@ -1,3 +1,5 @@
+//! # Verify2::VerifyUpdate: verify an update file: returns `Ok(false)` when the file is missing or empty, otherwise checks the optional `UpdateInfo` checksum(s), size
+
 impl ManagerUpdateManager {
 	/// Verify an update file: returns `Ok(false)` when the file is missing or
 	/// empty, otherwise checks the optional `UpdateInfo` checksum(s), size and

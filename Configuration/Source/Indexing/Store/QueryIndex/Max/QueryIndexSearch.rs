@@ -1,3 +1,5 @@
+//! # Max::QueryIndexSearch: run a search in the selected mode, rank the results by relevance and return the requested page
+
 /// Run a search in the selected mode, rank the results by relevance and
 /// return the requested page.
 ///

@@ -1,3 +1,5 @@
+//! # Get::GetDebounceDelay: return the debounce delay currently applied by the reload processor
+
 impl ConfigurationHotReload {
 	/// Return the debounce delay currently applied by the reload processor.
 	pub async fn GetDebounceDelay(&self) -> Duration {

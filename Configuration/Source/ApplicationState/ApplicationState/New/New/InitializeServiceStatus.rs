@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::New::InitializeServiceStatus: initialize service status tracking
+
 impl ApplicationStateApplicationState {
 	/// Initialize service status tracking
 	pub async fn InitializeServiceStatus(&self) -> Result<()> {

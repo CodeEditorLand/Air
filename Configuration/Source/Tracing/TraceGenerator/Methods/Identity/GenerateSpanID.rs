@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Identity::GenerateSpanID: generate a new span ID
+
 impl TracingTraceGenerator {
 	/// Generate a new span ID
 	pub fn GenerateSpanID() -> String {

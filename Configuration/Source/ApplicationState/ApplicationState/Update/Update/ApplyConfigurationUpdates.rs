@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Update::ApplyConfigurationUpdates: apply `Updates` to `Config` for `Section`; unknown keys and malformed values are refused with `AirError::Configuration`
+
 impl ApplicationStateApplicationState {
 	/// Apply `Updates` to `Config` for `Section`; unknown keys and malformed
 	/// values are refused with `AirError::Configuration`.

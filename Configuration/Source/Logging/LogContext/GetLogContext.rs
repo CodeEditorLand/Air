@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::GetLogContext: clone and return the current thread's log context, if set
+
 /// Clone and return the current thread's log context, if set.
 pub fn Fn() -> Option<LogContext> {
 	Current.with(|Context| Context.borrow().clone())

@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Sanitize::SanitizeAttributes: replace attribute values whose keys contain a sensitive term with `[REDACTED]`
+
 impl TracingTraceGenerator {
 	/// Replace attribute values whose keys contain a sensitive term with
 	/// `[REDACTED]`.

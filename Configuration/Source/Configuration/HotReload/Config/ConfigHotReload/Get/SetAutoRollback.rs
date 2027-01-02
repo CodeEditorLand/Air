@@ -1,3 +1,5 @@
+//! # Get::SetAutoRollback: set whether a failed reload attempts `Rollback`
+
 impl ConfigurationHotReload {
 	/// Set whether a failed reload attempts `Rollback`.
 	pub async fn SetAutoRollback(&self, enabled: bool) {

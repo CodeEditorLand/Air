@@ -1,3 +1,5 @@
+//! # Verify::CreateBackup: create a timestamped backup of the executable, config directories and data directories, and return its rollback record
+
 impl ManagerUpdateManager {
 	/// Create a timestamped backup of the executable, config directories and
 	/// data directories, and return its rollback record.

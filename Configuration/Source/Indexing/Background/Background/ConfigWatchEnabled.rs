@@ -1,3 +1,5 @@
+//! # Background::ConfigWatchEnabled: return `Indexing.Enabled` from the application configuration
+
 /// Return `Indexing.Enabled` from the application configuration.
 pub fn Fn(context: &BackgroundIndexerContext) -> bool {
 	context

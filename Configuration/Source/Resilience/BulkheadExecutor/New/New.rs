@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::BulkheadExecutor::New::New: create a bulkhead with a semaphore sized to `config.max_concurrent` and zeroed counters
+
 impl ResilienceBulkheadExecutor {
 	/// Create a bulkhead with a semaphore sized to `config.max_concurrent` and
 	/// zeroed counters.

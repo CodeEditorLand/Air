@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Get::UpdateRequestStatus: update a request's state and optional progress
+
 impl ApplicationStateApplicationState {
 	/// Update a request's state and optional progress.
 	///

@@ -1,3 +1,5 @@
+//! # Matches::GetDefaultExcludePatterns: return the default exclude-name list from `Common::Probe::Ignore::Scan`; `ScanDirectory` does not consult it
+
 /// Return the default exclude-name list from `Common::Probe::Ignore::Scan`;
 /// `ScanDirectory` does not consult it.
 pub fn Fn() -> Vec<String> {

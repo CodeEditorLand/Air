@@ -1,3 +1,5 @@
+//! # Tracing::PropagationContext::CreatePropagationContext: create a propagation context for `<TraceID>` with an optional parent span, minting a new span id and correlation id
+
 /// Create a propagation context for `<TraceID>` with an optional parent span,
 /// minting a new span id and correlation id.
 pub async fn Fn(

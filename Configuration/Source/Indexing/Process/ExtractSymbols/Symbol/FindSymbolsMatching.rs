@@ -1,3 +1,5 @@
+//! # Symbol::FindSymbolsMatching: return symbols matching an optional case-insensitive name substring, kind and inclusive line range
+
 /// Return symbols matching an optional case-insensitive name substring,
 /// kind and inclusive line range.
 pub fn Fn<'a>(

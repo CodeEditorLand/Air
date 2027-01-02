@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Address::NormalizeClientAddress: map a wildcard bind address to loopback for client connections; every other address is returned trimmed and unchanged
+
 /// Map a wildcard bind address to loopback for client connections; every other
 /// address is returned trimmed and unchanged.
 pub(crate) fn Fn(Address: &str) -> String {

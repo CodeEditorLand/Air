@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle::HandleCriticalAlerts: log a critical warning when `status` is `Unhealthy`
+
 impl ManagerHealthCheckManager {
 	/// Log a critical warning when `status` is `Unhealthy`.
 	pub(in crate::HealthCheck::Manager::HealthCheckManager) async fn HandleCriticalAlerts(

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::New::WithDeadline: create with both a global deadline and an operation timeout
+
 impl ResilienceTimeout {
 	/// Create with both a global deadline and an operation timeout.
 	pub fn WithDeadline(

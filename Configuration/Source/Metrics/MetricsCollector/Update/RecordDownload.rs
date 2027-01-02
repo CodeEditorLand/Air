@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Update::RecordDownload: increment `downloads_total`, add `Bytes` to `downloads_bytes_total`, and increment `downloads_completed` or `downloads_failed`
+
 impl MetricsMetricsCollector {
 	/// Increment `downloads_total`, add `Bytes` to `downloads_bytes_total`,
 	/// and increment `downloads_completed` or `downloads_failed`.

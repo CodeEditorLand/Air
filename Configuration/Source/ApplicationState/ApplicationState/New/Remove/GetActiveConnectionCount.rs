@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Remove::GetActiveConnectionCount: count active connections
+
 impl ApplicationStateApplicationState {
 	/// Count active connections.
 	pub async fn GetActiveConnectionCount(&self) -> usize {

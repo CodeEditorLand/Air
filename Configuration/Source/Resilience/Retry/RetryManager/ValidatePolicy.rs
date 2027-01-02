@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::ValidatePolicy: validate the policy fields
+
 impl RetryRetryManager {
 	/// Validate the policy fields.
 	///

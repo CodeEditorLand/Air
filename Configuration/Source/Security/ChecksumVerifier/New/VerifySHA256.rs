@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::ChecksumVerifier::New::VerifySHA256: verify a file against `expected_checksum` with constant-time comparison
+
 impl SecurityChecksumVerifier {
 	/// Verify a file against `expected_checksum` with constant-time comparison.
 	///

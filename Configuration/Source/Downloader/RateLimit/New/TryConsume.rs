@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::RateLimit::New::TryConsume: refill, then take up to `bytes` tokens immediately and return how many were taken
+
 impl DownloaderRateLimit {
 	/// Refill, then take up to `bytes` tokens immediately and return how many
 	/// were taken. Never blocks; the caller decides what to do with the

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::ErrorClass: error classification for adaptive retry policies
+
 /// Error classification for adaptive retry policies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RetryErrorClass {

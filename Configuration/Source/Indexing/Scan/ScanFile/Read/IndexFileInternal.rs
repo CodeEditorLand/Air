@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Read::IndexFileInternal: read one file and return its metadata and extracted symbols
+
 /// Read one file and return its metadata and extracted symbols.
 ///
 /// # Errors

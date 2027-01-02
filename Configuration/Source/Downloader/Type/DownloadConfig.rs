@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::DownloadConfig: per-download configuration including URL, destination, checksum, and limits
+
 pub mod ImplDefault;
 
 /// Per-download configuration including URL, destination, checksum, and limits.

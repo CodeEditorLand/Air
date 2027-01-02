@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::New::GetState: return the current state
+
 impl ResilienceCircuitBreaker {
 	/// Return the current state.
 	pub async fn GetState(&self) -> CircuitState { *self.State.read().await }

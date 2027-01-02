@@ -1,3 +1,5 @@
+//! # Load::IndexFileExists: return whether `file_index.json` exists and its metadata can be read
+
 /// Return whether `file_index.json` exists and its metadata can be read.
 ///
 /// # Errors

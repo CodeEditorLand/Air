@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Check::IsTextFile: return whether the MIME type starts with `text/` or names JSON, XML, YAML or TOML, or a language was detected
+
 /// Return whether the MIME type starts with `text/` or names JSON, XML,
 /// YAML or TOML, or a language was detected.
 pub fn Fn(metadata: &FileMetadata) -> bool {

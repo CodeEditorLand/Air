@@ -1,3 +1,5 @@
+//! # Trigger::GetConfigRef: borrow the active configuration through a read guard
+
 impl ConfigurationHotReload {
 	/// Borrow the active configuration through a read guard.
 	pub async fn GetConfigRef(

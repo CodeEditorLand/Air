@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate::GenerateSystemdService: build a systemd unit running the current executable as `RunAsUser` (or `root`) with `Type=notify` and `Restart=always`
+
 impl DaemonDaemonManager {
 	/// Build a systemd unit running the current executable as
 	/// `RunAsUser` (or `root`) with `Type=notify` and `Restart=always`.

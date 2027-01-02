@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Restartg::RestartgRPCService: log that the gRPC server would be restarted and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the gRPC server would be restarted and succeed.
 	///

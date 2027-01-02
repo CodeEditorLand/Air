@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryPolicy::ImplDefault: return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0, 0.1 jitter, 100 attempts/min and the built-in classifications
+
 impl Default for RetryRetryPolicy {
 	/// Return the default policy: 3 retries, 1000-32000 ms, multiplier 2.0,
 	/// 0.1 jitter, 100 attempts/min and the built-in classifications.

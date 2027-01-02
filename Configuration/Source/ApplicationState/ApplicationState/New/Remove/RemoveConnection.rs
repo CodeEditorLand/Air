@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Remove::RemoveConnection: remove a connection and log the removal
+
 impl ApplicationStateApplicationState {
 	/// Remove a connection and log the removal.
 	///

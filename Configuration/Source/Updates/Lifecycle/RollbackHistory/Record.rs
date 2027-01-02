@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Lifecycle::RollbackHistory::Record: insert `state` as the newest entry and evict entries beyond `max_versions`, returning the evicted records oldest-first
+
 impl LifecycleRollbackHistory {
 	/// Insert `state` as the newest entry and evict entries beyond
 	/// `max_versions`, returning the evicted records oldest-first.

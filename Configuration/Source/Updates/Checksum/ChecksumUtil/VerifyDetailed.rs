@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Checksum::ChecksumUtil::VerifyDetailed: verify `data` against an expected hex digest using the named algorithm, distinguishing a mismatch from an unknown algorithm
+
 /// Verify `data` against an expected hex digest using the named algorithm,
 /// distinguishing a mismatch from an unknown algorithm.
 ///

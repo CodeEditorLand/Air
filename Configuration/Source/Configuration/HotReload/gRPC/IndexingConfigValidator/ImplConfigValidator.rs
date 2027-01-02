@@ -1,3 +1,5 @@
+//! # gRPC::IndexingConfigValidator::ImplConfigValidator: `ConfigValidator` for `IndexingConfigValidator`
+
 impl ConfigValidator for IndexingConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		if config.Indexing.Enabled {

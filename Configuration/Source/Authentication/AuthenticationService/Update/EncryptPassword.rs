@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Update::EncryptPassword: encrypt password
+
 impl AuthenticationAuthenticationService {
 	/// Encrypt password
 	async fn EncryptPassword(&self, Password: &str) -> Result<String> {

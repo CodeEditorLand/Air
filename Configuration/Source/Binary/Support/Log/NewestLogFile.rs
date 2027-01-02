@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Log::NewestLogFile: return the most recently modified log file in `Directory`
+
 /// Return the most recently modified log file in `Directory`.
 ///
 /// When `Prefix` is `Some`, only files whose name starts with it are

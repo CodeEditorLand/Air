@@ -1,3 +1,5 @@
+//! # Extract::GetSymbolsByKind: return symbols whose kind equals `kind`
+
 /// Return symbols whose kind equals `kind`.
 pub fn Fn(symbols: &[SymbolInfo], kind: SymbolKind) -> Vec<&SymbolInfo> {
 	symbols.iter().filter(|s| s.Body.kind == kind).collect()

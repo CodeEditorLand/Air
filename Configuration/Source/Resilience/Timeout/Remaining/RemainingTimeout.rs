@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Remaining::RemainingTimeout: minimum of `operation_timeout` and remaining deadline time
+
 impl ResilienceTimeout {
 	/// Minimum of `operation_timeout` and remaining deadline time.
 	pub fn RemainingTimeout(&self) -> Duration {

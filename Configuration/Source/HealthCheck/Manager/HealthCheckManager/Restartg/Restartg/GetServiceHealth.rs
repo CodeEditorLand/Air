@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Restartg::GetServiceHealth: clone the stored status for `service_name`, if registered
+
 impl ManagerHealthCheckManager {
 	/// Clone the stored status for `service_name`, if registered.
 	pub async fn GetServiceHealth(

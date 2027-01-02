@@ -1,3 +1,5 @@
+//! # Queue::ProcessQueue: pop the front entry, decrement `QueuedDownloads` and spawn a task that runs `DownloadFileWithConfig` with the entry's URL, destination
+
 impl DownloaderDownloadManager {
 	/// Pop the front entry, decrement `QueuedDownloads` and spawn a task that
 	/// runs `DownloadFileWithConfig` with the entry's URL, destination,

@@ -1,3 +1,5 @@
+//! # Handle::DebouncedEventHandler::ImplDefault: `Default` for `HandleDebouncedEventHandler`
+
 impl Default for HandleDebouncedEventHandler {
 	fn default() -> Self { Self::new() }
 }

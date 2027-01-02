@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Span::AddSpanEvent: add an event to a span
+
 impl TracingTraceGenerator {
 	/// Add an event to a span.
 	///

@@ -1,3 +1,5 @@
+//! # Query::FindWholeWordMatch: find whole word match with word boundary detection
+
 /// Find whole word match with word boundary detection
 pub fn Fn(line: &str, word: &str) -> Option<usize> {
 	let mut start = 0;

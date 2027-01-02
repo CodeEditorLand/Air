@@ -1,3 +1,5 @@
+//! # Queue::CleanupCache: delete files in the cache directory older than seven days, skipping any path that is the destination of a tracked download
+
 impl DownloaderDownloadManager {
 	/// Delete files in the cache directory older than seven days, skipping
 	/// any path that is the destination of a tracked download.

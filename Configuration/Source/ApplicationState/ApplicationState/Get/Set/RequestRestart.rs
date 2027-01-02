@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Set::RequestRestart: signal the daemon loop that a restart was requested
+
 impl ApplicationStateApplicationState {
 	/// Signal the daemon loop that a restart was requested.
 	pub fn RequestRestart(&self) { self.RestartNotify.notify_one(); }

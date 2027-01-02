@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Transition::TransitionState: move to `NewState` when the transition is allowed, publishing an event and validating consistency; same-state is a no-op
+
 impl ResilienceCircuitBreaker {
 	/// Move to `NewState` when the transition is allowed, publishing an event
 	/// and validating consistency; same-state is a no-op.

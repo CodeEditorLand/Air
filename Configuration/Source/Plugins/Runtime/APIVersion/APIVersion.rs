@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion: semver-style API version
+
 pub mod Current;
 
 pub mod Parse;

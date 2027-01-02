@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Update::RecordIndexingOperation: increment `indexing_operations` and replace `indexing_entries` with `EntriesIndexed`
+
 impl MetricsMetricsCollector {
 	/// Increment `indexing_operations` and replace `indexing_entries` with
 	/// `EntriesIndexed`.

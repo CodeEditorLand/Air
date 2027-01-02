@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::AddPath: append `path` to the discovery paths
+
 impl PluginLoaderPluginLoader {
 	/// Append `path` to the discovery paths.
 	pub fn AddPath(&mut self, path: String) { self.PluginPaths.push(path); }

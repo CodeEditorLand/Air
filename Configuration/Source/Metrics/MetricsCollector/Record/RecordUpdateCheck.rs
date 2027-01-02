@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Record::RecordUpdateCheck: increment `updates_checked`, and `updates_applied` when `UpdatesAvailable` is `true`
+
 impl MetricsMetricsCollector {
 	/// Increment `updates_checked`, and `updates_applied` when
 	/// `UpdatesAvailable` is `true`.

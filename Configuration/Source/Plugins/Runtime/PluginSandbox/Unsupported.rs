@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Unsupported: placeholder guard for targets without an implemented OS sandbox
+
 use crate::Result;
 
 /// Placeholder guard for targets without an implemented OS sandbox.

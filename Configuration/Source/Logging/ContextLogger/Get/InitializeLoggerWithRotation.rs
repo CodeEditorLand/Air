@@ -1,3 +1,5 @@
+//! # Get::InitializeLoggerWithRotation: build a logger with validated rotation and optional sensitive-data configuration, initialize it and store it globally
+
 /// Build a logger with validated rotation and optional sensitive-data
 /// configuration, initialize it and store it globally.
 ///

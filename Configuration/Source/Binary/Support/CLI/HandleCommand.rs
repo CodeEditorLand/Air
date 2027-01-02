@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::CLI::HandleCommand: handle CLI commands and print their output
+
 /// Handle CLI commands and print their output.
 ///
 /// `Status` and `Metrics` connect to the daemon's Vine gRPC endpoint through

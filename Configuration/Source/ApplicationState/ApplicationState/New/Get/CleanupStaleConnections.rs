@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Get::CleanupStaleConnections: clean up stale connections and return how many were removed
+
 impl ApplicationStateApplicationState {
 	/// Clean up stale connections and return how many were removed.
 	///

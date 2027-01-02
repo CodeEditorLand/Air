@@ -1,3 +1,5 @@
+//! # Get::SetDebounceDelay: store `delay` as the debounce delay used by the running reload processor for subsequent requests, and log the new value
+
 impl ConfigurationHotReload {
 	/// Store `delay` as the debounce delay used by the running reload
 	/// processor for subsequent requests, and log the new value.

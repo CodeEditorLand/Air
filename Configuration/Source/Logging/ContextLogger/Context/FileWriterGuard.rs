@@ -1,3 +1,5 @@
+//! # Context::FileWriterGuard: process-wide holder for the non-blocking file writer's `WorkerGuard`
+
 /// Process-wide holder for the non-blocking file writer's `WorkerGuard`.
 ///
 /// The guard must outlive `Initialize`; dropping it stops the writer worker

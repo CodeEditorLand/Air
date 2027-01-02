@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::New::Acquire::IsAlreadyRunning: report whether the PID file names a live Air process
+
 impl DaemonDaemonManager {
 	/// Report whether the PID file names a live Air process.
 	///

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get2::SetConfigurationPath: record the configuration file path the daemon was started with
+
 impl ApplicationStateApplicationState {
 	/// Record the configuration file path the daemon was started with.
 	///

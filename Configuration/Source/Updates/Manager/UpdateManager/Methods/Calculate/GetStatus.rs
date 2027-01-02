@@ -1,3 +1,5 @@
+//! # Calculate::GetStatus: clone the current update status
+
 impl ManagerUpdateManager {
 	/// Clone the current update status.
 	pub async fn GetStatus(&self) -> UpdateStatus {

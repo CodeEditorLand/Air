@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::IsRustImpl: return whether the line, after stripping one `pub ` or `unsafe ` prefix, begins with `impl `
+
 /// Return whether the line, after stripping one `pub ` or `unsafe ` prefix,
 /// begins with `impl `.
 pub fn Fn(line: &str) -> bool {

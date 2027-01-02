@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Get::Get::GetResourceUsage: get resource usage
+
 impl ApplicationStateApplicationState {
 	/// Get resource usage
 	pub async fn GetResourceUsage(&self) -> ResourceUsage {

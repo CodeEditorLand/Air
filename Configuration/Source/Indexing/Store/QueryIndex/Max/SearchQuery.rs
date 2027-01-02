@@ -1,3 +1,5 @@
+//! # Max::SearchQuery: one search request: text, mode, matching options and pagination
+
 /// One search request: text, mode, matching options and pagination.
 #[derive(Debug, Clone)]
 pub struct MaxSearchQuery {

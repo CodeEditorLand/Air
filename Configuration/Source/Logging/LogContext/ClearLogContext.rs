@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::ClearLogContext: clear the current thread's log context
+
 /// Clear the current thread's log context.
 pub fn Fn() {
 	Current.with(|Context| {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::IsRustStruct: return whether the line, after stripping one `pub `, `unsafe ` or `pub(crate) ` prefix, begins with `struct `
+
 /// Return whether the line, after stripping one `pub `, `unsafe ` or
 /// `pub(crate) ` prefix, begins with `struct `.
 pub fn Fn(line: &str) -> bool {

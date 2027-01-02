@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate::GenerateLaunchdService: build a launchd plist labelled with `ServiceName`, running the current executable with `--daemon --mode=launchd` as `RunAsUser` (or `root`)
+
 impl DaemonDaemonManager {
 	/// Build a launchd plist labelled with `ServiceName`, running the current
 	/// executable with `--daemon --mode=launchd` as `RunAsUser` (or `root`).

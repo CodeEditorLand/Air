@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::Rotate::RotateNow: public entry point for callers that rotate on a schedule (for example the context logger's daily rotation); renames and cleans up the
+
 impl LoggingLogManager {
 	/// Public entry point for callers that rotate on a schedule (for example
 	/// the context logger's daily rotation); renames and cleans up the current

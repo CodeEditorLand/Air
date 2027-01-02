@@ -1,3 +1,5 @@
+//! # gRPC::AuthConfigValidator: validator for the authentication section: credentials path non-empty and free of `..` when enabled; `TokenExpirationHours` in `[1, 8760]`
+
 pub mod ImplConfigValidator;
 
 /// Validator for the authentication section: credentials path non-empty and

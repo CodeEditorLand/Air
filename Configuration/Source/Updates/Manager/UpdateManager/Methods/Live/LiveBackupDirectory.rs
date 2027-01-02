@@ -1,3 +1,5 @@
+//! # Live::LiveBackupDirectory: live cache directory with the `backups` child created
+
 impl ManagerUpdateManager {
 	/// Live cache directory with the `backups` child created.
 	pub(crate) async fn LiveBackupDirectory(&self) -> Result<PathBuf> {

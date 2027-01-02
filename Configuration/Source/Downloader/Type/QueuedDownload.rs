@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::Type::QueuedDownload: entry in the priority download queue
+
 /// Entry in the priority download queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeQueuedDownload {

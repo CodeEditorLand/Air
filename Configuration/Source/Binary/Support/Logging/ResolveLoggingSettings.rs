@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Logging::ResolveLoggingSettings: resolve logging settings from the environment and, when available, the loaded configuration
+
 /// Resolve logging settings from the environment and, when available, the
 /// loaded configuration.
 ///

@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Check::Update::UpdateServiceHealth: write `status`, the check time and `ResponseTime` into the service entry
+
 impl ManagerHealthCheckManager {
 	/// Write `status`, the check time and `ResponseTime` into the service
 	/// entry. `Healthy` resets `FailureCount` and `ErrorMessage` and stamps

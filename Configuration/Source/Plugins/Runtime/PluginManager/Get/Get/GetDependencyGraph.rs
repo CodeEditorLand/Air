@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::GetDependencyGraph: return a JSON object mapping each plugin id to the list of dependency ids
+
 impl RuntimePluginManager {
 	/// Return a JSON object mapping each plugin id to the list of dependency
 	/// ids.

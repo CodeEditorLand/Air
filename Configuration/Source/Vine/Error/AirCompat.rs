@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat: air-flavour compatibility constructors for the canonical [`VineError`]
+
 pub mod Transport;
 
 pub mod Serialization;

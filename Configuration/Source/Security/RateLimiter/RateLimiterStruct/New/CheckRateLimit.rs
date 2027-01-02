@@ -1,3 +1,5 @@
+//! # New::CheckRateLimit: check both buckets and return `ip_allowed && client_allowed`; both buckets are consumed even when the IP check denies
+
 impl RateLimiterRateLimiterStruct {
 	/// Check both buckets and return `ip_allowed && client_allowed`; both
 	/// buckets are consumed even when the IP check denies.

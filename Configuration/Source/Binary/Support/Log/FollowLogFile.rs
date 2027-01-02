@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Log::FollowLogFile: follow a log file, printing newly appended matching lines until Ctrl+C
+
 /// Follow a log file, printing newly appended matching lines until Ctrl+C.
 pub(crate) async fn Fn(
 	FilePath: &Path,

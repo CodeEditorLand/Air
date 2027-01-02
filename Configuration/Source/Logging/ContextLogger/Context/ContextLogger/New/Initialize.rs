@@ -1,3 +1,5 @@
+//! # New::Initialize: install the global `tracing` subscriber for this logger instance and mark it initialized; a second call on the same instance returns `Ok`
+
 impl ContextContextLogger {
 	/// Install the global `tracing` subscriber for this logger instance and
 	/// mark it initialized; a second call on the same instance returns `Ok`.

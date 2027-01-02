@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Policy::MacosProfile: escape `Value` for an SBPL string literal; refuses control characters
+
 use crate::{
 	AirError,
 	Plugins::Runtime::PluginSandboxConfig::PluginSandboxConfiguration as PluginSandboxConfig,

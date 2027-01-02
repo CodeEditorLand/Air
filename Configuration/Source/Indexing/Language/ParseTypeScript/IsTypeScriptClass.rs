@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::IsTypeScriptClass: return whether the line, after stripping one `export `, `default ` or `declare ` prefix, begins with `class ` and does not contain `
+
 /// Return whether the line, after stripping one `export `, `default ` or
 /// `declare ` prefix, begins with `class ` and does not contain
 /// ` extends `.

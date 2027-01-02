@@ -1,3 +1,5 @@
+//! # Live::FormatSize: format `<bytes>` with a `/s` suffix (for example `"1.50 MB/s"`)
+
 impl ManagerUpdateManager {
 	/// Format `<bytes>` with a `/s` suffix (for example `"1.50 MB/s"`).
 	pub(crate) fn FormatSize(&self, bytes: f64) -> String {

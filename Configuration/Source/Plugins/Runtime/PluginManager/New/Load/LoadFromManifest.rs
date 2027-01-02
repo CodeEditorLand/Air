@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::Load::LoadFromManifest: read the plugin manifest at `path` and return its plugin id; refuses an unreadable file, an invalid manifest or an empty id
+
 impl RuntimePluginManager {
 	/// Read the plugin manifest at `path` and return its plugin id; refuses an
 	/// unreadable file, an invalid manifest or an empty id.

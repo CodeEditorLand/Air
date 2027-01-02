@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::New::RecordWrite: record `bytes` written to the current file; when the recorded size reaches `MaxFileSizeBytes`, `Rotate` runs immediately
+
 impl LoggingLogManager {
 	/// Record `bytes` written to the current file; when the recorded size
 	/// reaches `MaxFileSizeBytes`, `Rotate` runs immediately.

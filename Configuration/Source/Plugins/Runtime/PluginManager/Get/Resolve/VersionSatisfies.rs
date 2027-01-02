@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Resolve::VersionSatisfies: compare dot-separated components left to right; return `true` at the first component where `actual` is greater, `false` where it is less
+
 impl RuntimePluginManager {
 	/// Compare dot-separated components left to right; return `true` at the
 	/// first component where `actual` is greater, `false` where it is less,

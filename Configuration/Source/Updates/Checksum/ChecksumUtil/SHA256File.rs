@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Checksum::ChecksumUtil::SHA256File: SHA-256 hex digest of a file at `path`
+
 /// SHA-256 hex digest of a file at `path`.
 ///
 /// # Errors

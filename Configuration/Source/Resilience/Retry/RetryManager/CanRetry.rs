@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::CanRetry: return whether the service budget allows another attempt; inserts a budget for an unseen service and returns `false` without recording an
+
 impl RetryRetryManager {
 	/// Return whether the service budget allows another attempt; inserts a
 	/// budget for an unseen service and returns `false` without recording an

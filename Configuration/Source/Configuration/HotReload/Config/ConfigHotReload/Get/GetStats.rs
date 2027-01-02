@@ -1,3 +1,5 @@
+//! # Get::GetStats: clone the current reload statistics
+
 impl ConfigurationHotReload {
 	/// Clone the current reload statistics.
 	pub async fn GetStats(&self) -> ReloadStats {

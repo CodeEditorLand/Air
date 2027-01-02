@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate2::GenerateWindowsService: build a winsvc-compatible XML service configuration for `ServiceName`
+
 impl DaemonDaemonManager {
 	/// Build a winsvc-compatible XML service configuration for
 	/// `ServiceName`. It is a file only: no service is registered with the

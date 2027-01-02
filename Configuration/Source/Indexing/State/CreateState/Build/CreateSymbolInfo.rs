@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Build::CreateSymbolInfo: build a `SymbolInfoRow` from its fields without validation
+
 /// Build a `SymbolInfoRow` from its fields without validation.
 pub fn Fn(
 	name: String,

@@ -1,3 +1,5 @@
+//! # Context::ShutdownLogger: drop the retained file-writer guard, flushing pending non-blocking log lines
+
 /// Drop the retained file-writer guard, flushing pending non-blocking log
 /// lines. Safe to call when no file writer is active.
 pub fn Fn() {

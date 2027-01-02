@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::GetPluginPermissions: return the plugin's `permissions`
+
 impl RuntimePluginManager {
 	/// Return the plugin's `permissions`.
 	///

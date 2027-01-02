@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::Spawn: spawns `main` when no child is running; an already-running child is left alone and an exited child is replaced
+
 impl PluginLoaderLoadedPlugin {
 	/// Spawns `main` when no child is running; an already-running child is
 	/// left alone and an exited child is replaced.

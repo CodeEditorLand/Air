@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Test::ResolvesLiteralBindAddresses: literal socket addresses parse directly, including IPv6, and invalid addresses return an error naming the input
+
 /// Literal socket addresses parse directly, including IPv6, and invalid
 /// addresses return an error naming the input.
 #[test]

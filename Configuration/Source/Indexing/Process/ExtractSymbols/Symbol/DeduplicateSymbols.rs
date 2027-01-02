@@ -1,3 +1,5 @@
+//! # Symbol::DeduplicateSymbols: keep the first symbol for each `(name, line)` pair, preserving order
+
 /// Keep the first symbol for each `(name, line)` pair, preserving order.
 pub fn Fn(symbols: Vec<SymbolInfo>) -> Vec<SymbolInfo> {
 	let mut seen = bbtree::unsync::BBTreeSet::new();

@@ -1,3 +1,5 @@
+//! # Handle::DebouncedEventHandler::ProcessPendingChanges: tick the shared coalescer and apply every pending change whose sliding deadline has passed (500 ms after its latest change), returning one
+
 impl HandleDebouncedEventHandler {
 	/// Tick the shared coalescer and apply every pending change whose sliding
 	/// deadline has passed (500 ms after its latest change), returning one

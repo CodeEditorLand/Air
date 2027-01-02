@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseRust::IsRustFunction: return whether the line, after stripping one `pub `, `pub(crate) `, `unsafe ` or `async ` prefix, begins with `fn `
+
 /// Return whether the line, after stripping one `pub `, `pub(crate) `,
 /// `unsafe ` or `async ` prefix, begins with `fn `.
 pub fn Fn(line: &str) -> bool {

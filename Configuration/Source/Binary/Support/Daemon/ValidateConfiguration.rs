@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Daemon::ValidateConfiguration: validate critical configuration values before the daemon boots
+
 /// Validate critical configuration values before the daemon boots.
 ///
 /// Resolves the effective gRPC bind address (the `--Bind` override when

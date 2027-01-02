@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Contract::SymbolKind: symbol kind using the VS Code `SymbolKind` numbering 0-25
+
 /// Symbol kind using the VS Code `SymbolKind` numbering 0-25.
 #[derive(
 	Debug, Clone, Serialize, Deserialize, Hash, Eq, PartialEq, Ord, PartialOrd,

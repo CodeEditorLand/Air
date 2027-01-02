@@ -1,3 +1,5 @@
+//! # New::ApplyUpdate: apply an update, rolling back to a fresh backup if installation fails
+
 impl ManagerUpdateManager {
 	/// Apply an update, rolling back to a fresh backup if installation fails.
 	///

@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Span::CreateSpan: create a new trace span in `Started` state
+
 impl TracingTraceGenerator {
 	/// Create a new trace span in `Started` state.
 	///

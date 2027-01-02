@@ -1,3 +1,5 @@
+//! # LibraryAir::HTTP::SecuredClientWithTimeout: create a secured `reqwest::Client` with a default request timeout and the local DNS resolver on `dns_port`
+
 /// Create a secured `reqwest::Client` with a default request timeout and the
 /// local DNS resolver on `dns_port`.
 ///

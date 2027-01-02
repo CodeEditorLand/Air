@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::BulkheadExecutor::New::GetLoad: return `(current_requests, queue_size)`
+
 impl ResilienceBulkheadExecutor {
 	/// Return `(current_requests, queue_size)`.
 	pub async fn GetLoad(&self) -> (u32, u32) {

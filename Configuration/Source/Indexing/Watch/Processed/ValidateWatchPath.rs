@@ -1,3 +1,5 @@
+//! # Processed::ValidateWatchPath: verify the path exists, is a directory and can be opened for reading
+
 /// Verify the path exists, is a directory and can be opened for reading.
 ///
 /// # Errors

@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Record::RedactErrorType: lowercase `ErrorType`; return `sensitive_error` when it contains `password`, `token` or `secret`
+
 impl MetricsMetricsCollector {
 	/// Lowercase `ErrorType`; return `sensitive_error` when it contains
 	/// `password`, `token` or `secret`.

@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Identity::GenerateTraceID: generate a new trace ID with panic recovery
+
 impl TracingTraceGenerator {
 	/// Generate a new trace ID with panic recovery
 	pub fn GenerateTraceID() -> String {

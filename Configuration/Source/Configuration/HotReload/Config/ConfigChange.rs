@@ -1,3 +1,5 @@
+//! # Config::ConfigChange: individual configuration change
+
 /// Individual configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationChange {

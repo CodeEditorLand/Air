@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::New::Validate::ValidateCredentials: validate user credentials
+
 impl AuthenticationAuthenticationService {
 	/// Validate user credentials
 	pub(in crate::Authentication::AuthenticationService::New) async fn ValidateCredentials(

@@ -1,3 +1,5 @@
+//! # New::DeriveKeyFromPassword: derive a 32-byte key and 16-byte salt from `password` with PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a provided
+
 impl SecureStorageSecureStorageStruct {
 	/// Derive a 32-byte key and 16-byte salt from `password` with
 	/// PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a

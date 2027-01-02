@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::State::WriteDaemonState: record the daemon's effective bind address and configuration path so CLI invocations can find a daemon started with `--Bind` or `--Config`
+
 /// Record the daemon's effective bind address and configuration path so CLI
 /// invocations can find a daemon started with `--Bind` or `--Config`.
 pub(crate) fn Fn(BindAddress: &str, ConfigPath: Option<&str>) {

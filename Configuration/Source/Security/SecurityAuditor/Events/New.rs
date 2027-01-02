@@ -1,3 +1,5 @@
+//! # Security::SecurityAuditor::Events::New: create an empty auditor retaining at most `retention` events
+
 impl SecuritySecurityAuditor {
 	/// Create an empty auditor retaining at most `retention` events.
 	pub fn new(retention: usize) -> Self {

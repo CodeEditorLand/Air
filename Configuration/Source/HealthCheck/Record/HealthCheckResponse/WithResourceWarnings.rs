@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::HealthCheckResponse::WithResourceWarnings: replace `ResourceWarnings` and return the response
+
 impl RecordHealthCheckResponseRow {
 	/// Replace `ResourceWarnings` and return the response.
 	pub fn WithResourceWarnings(

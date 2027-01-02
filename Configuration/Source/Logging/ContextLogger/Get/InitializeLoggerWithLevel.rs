@@ -1,3 +1,5 @@
+//! # Get::InitializeLoggerWithLevel: build, initialize and store the global logger with an optional configured log level
+
 /// Build, initialize and store the global logger with an optional configured
 /// log level.
 ///

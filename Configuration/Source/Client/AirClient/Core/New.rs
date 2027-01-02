@@ -1,3 +1,5 @@
+//! # LibraryAir::Client::AirClient::Core::New: connects to the Air daemon at `address` and returns a ready-to-use client
+
 impl ClientAirClient {
 	/// Connects to the Air daemon at `address` and returns a ready-to-use
 	/// client.

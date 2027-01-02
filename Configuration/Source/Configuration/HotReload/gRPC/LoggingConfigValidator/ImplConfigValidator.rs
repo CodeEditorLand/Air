@@ -1,3 +1,5 @@
+//! # gRPC::LoggingConfigValidator::ImplConfigValidator: `ConfigValidator` for `LoggingConfigValidator`
+
 impl ConfigValidator for LoggingConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		let valid_levels = ["trace", "debug", "info", "warn", "error"];

@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Log::PrintLogTail: print the last `MaxLines` lines of `FilePath` that match the filters
+
 /// Print the last `MaxLines` lines of `FilePath` that match the filters.
 pub(crate) async fn Fn(
 	FilePath: &Path,

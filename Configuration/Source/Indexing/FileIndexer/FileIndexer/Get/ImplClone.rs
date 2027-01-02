@@ -1,3 +1,5 @@
+//! # Get::ImplClone: `Clone` for `FileIndexerFileIndexer`
+
 impl Clone for FileIndexerFileIndexer {
 	fn clone(&self) -> Self {
 		Self {

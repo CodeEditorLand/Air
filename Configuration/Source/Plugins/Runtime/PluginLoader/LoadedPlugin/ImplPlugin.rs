@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::ImplPlugin: return the effective sandbox configuration; `None` means the default (enabled) configuration
+
 #[async_trait]
 impl Plugin for PluginLoaderLoadedPlugin {
 	fn metadata(&self) -> &PluginMetadata { &self.metadata }

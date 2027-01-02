@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::New::GetBulkhead: return the bulkhead for `service`, inserting one built from `config` when absent; the config is not validated
+
 impl ResilienceResilienceOrchestrator {
 	/// Return the bulkhead for `service`, inserting one built from `config`
 	/// when absent; the config is not validated.

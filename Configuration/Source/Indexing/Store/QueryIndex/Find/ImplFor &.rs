@@ -1,3 +1,5 @@
+//! # Find::ImplFor &: impl for
+
 impl<'a> IntoIterator for &'a PaginatedSearchResultsBody {
 	type Item = &'a SearchResult;
 

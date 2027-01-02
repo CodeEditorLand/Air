@@ -1,3 +1,5 @@
+//! # LibraryAir::Security::RateLimiter::PruneStale: drop every bucket whose last refill is older than `interval` according to the `Now` monotonic uptime reading from the injected clock
+
 /// Drop every bucket whose last refill is older than `interval` according to
 /// the `Now` monotonic uptime reading from the injected clock.
 pub(crate) fn Fn(

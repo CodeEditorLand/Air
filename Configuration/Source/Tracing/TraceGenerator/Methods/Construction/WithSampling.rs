@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Construction::WithSampling: create a new trace generator with custom sampling
+
 impl TracingTraceGenerator {
 	/// Create a new trace generator with custom sampling.
 	///

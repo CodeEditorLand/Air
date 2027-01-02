@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::Daemon::RunDaemon: run the Air daemon
+
 /// Run the Air daemon.
 ///
 /// Initialises telemetry, parses arguments (CLI commands initialise

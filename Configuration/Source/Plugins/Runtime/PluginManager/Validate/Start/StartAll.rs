@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Start::StartAll: start every registered plugin in map scan order; per-plugin failures are logged and `Ok(())` is always returned
+
 impl RuntimePluginManager {
 	/// Start every registered plugin in map scan order; per-plugin failures
 	/// are logged and `Ok(())` is always returned.

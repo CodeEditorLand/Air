@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::HealthStatistics::OverallHealthPercentage: healthy services as a percentage of all services; `0.0` when none are registered
+
 impl RecordHealthStatistics {
 	/// Healthy services as a percentage of all services; `0.0` when none are
 	/// registered.

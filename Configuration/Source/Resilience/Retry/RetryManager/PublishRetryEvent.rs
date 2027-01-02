@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryManager::PublishRetryEvent: send `event` on the broadcast channel, ignoring the absence of subscribers
+
 impl RetryRetryManager {
 	/// Send `event` on the broadcast channel, ignoring the absence of
 	/// subscribers.

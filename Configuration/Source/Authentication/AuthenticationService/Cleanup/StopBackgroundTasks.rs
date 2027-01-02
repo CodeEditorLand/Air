@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Cleanup::StopBackgroundTasks: stop background tasks: aborts the loop started by `StartBackgroundTasks`, if any
+
 impl AuthenticationAuthenticationService {
 	/// Stop background tasks: aborts the loop started by
 	/// `StartBackgroundTasks`, if any.

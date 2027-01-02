@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::MaxOutputLineChars: maximum characters retained from one captured output line
+
 /// Maximum characters retained from one captured output line.
 pub const Const: usize = 4096;
 

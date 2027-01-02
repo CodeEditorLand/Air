@@ -1,3 +1,5 @@
+//! # Verify2::RecordTelemetry: log a telemetry record; in debug builds also serialize it to the log
+
 impl ManagerUpdateManager {
 	/// Log a telemetry record; in debug builds also serialize it to the log.
 	pub(crate) async fn RecordTelemetry(

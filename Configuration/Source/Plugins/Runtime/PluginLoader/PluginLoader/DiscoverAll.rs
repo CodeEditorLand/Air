@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::DiscoverAll: call `DiscoverInPath` for each configured path and collect the results; a failing path is logged and skipped
+
 impl PluginLoaderPluginLoader {
 	/// Call `DiscoverInPath` for each configured path and collect the
 	/// results; a failing path is logged and skipped.

@@ -1,3 +1,5 @@
+//! # Live::StartBackgroundTasks: spawn the periodic update-check task and store its handle
+
 impl ManagerUpdateManager {
 	/// Spawn the periodic update-check task and store its handle.
 	pub async fn StartBackgroundTasks(&self) -> Result<()> {

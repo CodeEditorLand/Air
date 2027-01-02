@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Build::CreateFileMetadata: build a `FileMetadataRow` from its fields, stamping `indexed_at` with the current time
+
 /// Build a `FileMetadataRow` from its fields, stamping `indexed_at` with the
 /// current time.
 pub fn Fn(

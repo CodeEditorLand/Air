@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Remaining::EffectiveTimeout: panic-safe `RemainingTimeout()`
+
 impl ResilienceTimeout {
 	/// Panic-safe `RemainingTimeout()`. Falls back to 30 s on invalid/panic.
 	pub fn EffectiveTimeout(&self) -> Duration {

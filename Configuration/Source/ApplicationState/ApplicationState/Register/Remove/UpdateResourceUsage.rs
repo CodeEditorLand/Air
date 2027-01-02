@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Remove::UpdateResourceUsage: update memory and CPU usage from a fresh system sample
+
 impl ApplicationStateApplicationState {
 	/// Update memory and CPU usage from a fresh system sample.
 	///

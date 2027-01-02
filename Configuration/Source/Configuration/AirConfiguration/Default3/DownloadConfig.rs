@@ -1,3 +1,5 @@
+//! # Default3::DownloadConfig: download configuration
+
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DownloadConfiguration {

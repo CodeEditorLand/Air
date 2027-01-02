@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Remove::UpdateMetrics: update request counters and the exponential-moving-average response time
+
 impl ApplicationStateApplicationState {
 	/// Update request counters and the exponential-moving-average response
 	/// time.

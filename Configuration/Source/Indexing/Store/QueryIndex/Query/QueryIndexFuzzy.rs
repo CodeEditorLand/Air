@@ -1,3 +1,5 @@
+//! # Query::QueryIndexFuzzy: fuzzy search: find the query substring per line, measure its Levenshtein distance (always 0 for the found substring) and scale relevance by
+
 /// Fuzzy search: find the query substring per line, measure its Levenshtein
 /// distance (always 0 for the found substring) and scale relevance by 0.8.
 pub async fn Fn(

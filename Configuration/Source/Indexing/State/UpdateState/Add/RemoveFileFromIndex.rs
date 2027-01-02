@@ -1,3 +1,5 @@
+//! # Add::RemoveFileFromIndex: remove a file from `files`, `file_symbols`, `symbol_index` locations and `content_index`
+
 /// Remove a file from `files`, `file_symbols`, `symbol_index` locations and
 /// `content_index`.
 ///

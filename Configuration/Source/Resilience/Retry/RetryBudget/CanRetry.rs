@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Retry::RetryBudget::CanRetry: drop attempts older than 60 s; record now and return `true` when under the cap, otherwise return `false`
+
 impl RetryRetryBudget {
 	/// Drop attempts older than 60 s; record now and return `true` when under
 	/// the cap, otherwise return `false`.

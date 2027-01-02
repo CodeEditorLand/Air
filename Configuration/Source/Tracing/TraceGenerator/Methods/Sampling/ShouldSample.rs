@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Sampling::ShouldSample: determine if a trace should be sampled based on configuration
+
 impl TracingTraceGenerator {
 	/// Determine if a trace should be sampled based on configuration.
 	pub async fn ShouldSample(&self, is_critical: bool) -> bool {

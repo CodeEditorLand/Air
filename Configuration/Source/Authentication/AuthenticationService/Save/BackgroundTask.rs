@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Save::BackgroundTask: background task for session cleanup
+
 impl AuthenticationAuthenticationService {
 	/// Background task for session cleanup
 	pub(super) async fn BackgroundTask(&self) {

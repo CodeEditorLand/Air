@@ -1,3 +1,5 @@
+//! # gRPC::PerformanceConfigValidator::ImplConfigValidator: `ConfigValidator` for `PerformanceConfigValidator`
+
 impl ConfigValidator for PerformanceConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {
 		// Validate range [64, 16384]

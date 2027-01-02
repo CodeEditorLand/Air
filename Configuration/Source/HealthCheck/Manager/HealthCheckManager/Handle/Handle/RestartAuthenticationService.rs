@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle::RestartAuthenticationService: log that the authentication service would be restarted and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the authentication service would be restarted and succeed.
 	///

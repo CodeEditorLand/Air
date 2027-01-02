@@ -1,3 +1,5 @@
+//! # Get::GetStatistics: clone the aggregate statistics
+
 impl DownloaderDownloadManager {
 	/// Clone the aggregate statistics.
 	pub async fn GetStatistics(&self) -> DownloadStatistics {

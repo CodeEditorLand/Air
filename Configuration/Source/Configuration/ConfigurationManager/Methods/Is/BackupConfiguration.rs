@@ -1,3 +1,5 @@
+//! # Is::BackupConfiguration: copy `config_path` into the backup directory as `<stem>_config_<YYYYMMDD_HHMMSS>.toml.bak`
+
 impl ConfigurationConfigurationManager {
 	/// Copy `config_path` into the backup directory as
 	/// `<stem>_config_<YYYYMMDD_HHMMSS>.toml.bak`.

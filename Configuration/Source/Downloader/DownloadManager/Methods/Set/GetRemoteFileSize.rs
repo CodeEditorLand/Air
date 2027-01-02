@@ -1,3 +1,5 @@
+//! # Set::GetRemoteFileSize: issue a HEAD request for `url` (30 s timeout) and return the `Content-Length`
+
 impl DownloaderDownloadManager {
 	/// Issue a HEAD request for `url` (30 s timeout) and return the
 	/// `Content-Length`.

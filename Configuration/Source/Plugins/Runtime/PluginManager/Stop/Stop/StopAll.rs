@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop::StopAll: stop every registered plugin in reverse map scan order; per-plugin failures are logged and `Ok(())` is always returned
+
 impl RuntimePluginManager {
 	/// Stop every registered plugin in reverse map scan order; per-plugin
 	/// failures are logged and `Ok(())` is always returned.

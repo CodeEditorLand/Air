@@ -1,3 +1,5 @@
+//! # New::DetectMIMEType: returns the MIME type for `path`'s extension, or `application/octet-stream` when the extension is unknown
+
 impl ServerAirVinegRPCService {
 	/// Returns the MIME type for `path`'s extension, or
 	/// `application/octet-stream` when the extension is unknown.

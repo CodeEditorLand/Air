@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandboxConfig::ImplDefault: return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network or filesystem, no allowed paths
+
 impl Default for PluginSandboxConfiguration {
 	/// Return the default sandbox: enabled, 128 MB, 10% CPU, 30 s, no network
 	/// or filesystem, no allowed paths.

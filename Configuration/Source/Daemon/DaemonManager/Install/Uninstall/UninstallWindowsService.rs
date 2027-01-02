@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Install::Uninstall::UninstallWindowsService: remove the Windows service XML and log the `sc stop` and `sc delete` commands that would unregister it
+
 impl DaemonDaemonManager {
 	/// Remove the Windows service XML and log the `sc stop` and `sc delete`
 	/// commands that would unregister it.

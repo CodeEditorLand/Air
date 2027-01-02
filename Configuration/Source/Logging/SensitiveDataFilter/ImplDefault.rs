@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::SensitiveDataFilter::ImplDefault: `Default` for `LoggingSensitiveDataFilter`
+
 impl Default for LoggingSensitiveDataFilter {
 	fn default() -> Self {
 		let Patterns = [

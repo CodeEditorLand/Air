@@ -1,3 +1,5 @@
+//! # Handle::DebouncedEventHandler::AddChange: record a change for `path`: a new entry starts with suppressed count 0; an existing entry gets the new time, the maximum change type and an
+
 impl HandleDebouncedEventHandler {
 	/// Record a change for `path`: a new entry starts with suppressed count
 	/// 0; an existing entry gets the new time, the maximum change type and an

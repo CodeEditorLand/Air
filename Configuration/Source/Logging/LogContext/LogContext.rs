@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext: context for structured logging with request, trace and span ids and optional user, session and metadata fields
+
 pub mod New;
 
 pub mod Validate;

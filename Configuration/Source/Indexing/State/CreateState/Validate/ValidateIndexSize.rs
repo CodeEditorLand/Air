@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Validate::ValidateIndexSize: refuse an index with more than 1,000,000 files or 10,000,000 symbols counted from `file_symbols`
+
 /// Refuse an index with more than 1,000,000 files or 10,000,000 symbols
 /// counted from `file_symbols`.
 ///

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::BulkheadExecutor::Get::ImplClone: clone shares the semaphore and atomic counters with the original
+
 impl Clone for ResilienceBulkheadExecutor {
 	/// Clone shares the semaphore and atomic counters with the original.
 	fn clone(&self) -> Self {

@@ -1,3 +1,5 @@
+//! # New::New: create a manager for `AppState`: expand and create the cache directory, build a secured HTTP client with the configured timeout, and
+
 impl DownloaderDownloadManager {
 	/// Create a manager for `AppState`: expand and create the cache
 	/// directory, build a secured HTTP client with the configured timeout,

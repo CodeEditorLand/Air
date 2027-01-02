@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext::Validate: require non-empty `RequestID`, `TraceID` and `Operation`
+
 impl LogContextLogContext {
 	/// Require non-empty `RequestID`, `TraceID` and `Operation`.
 	///

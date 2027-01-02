@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Lifecycle::InstallationStatus::IsInProgress: check if the current status represents progress
+
 impl LifecycleInstallationStatus {
 	/// Check if the current status represents progress.
 	pub fn IsInProgress(&self) -> bool {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::New::SetCurrentFile: set the file currently being written so `Rotate` can rename it
+
 impl LoggingLogManager {
 	/// Set the file currently being written so `Rotate` can rename it.
 	pub fn SetCurrentFile(&self, path: &Path) {

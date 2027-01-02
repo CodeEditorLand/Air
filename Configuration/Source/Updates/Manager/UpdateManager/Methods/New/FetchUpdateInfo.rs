@@ -1,3 +1,5 @@
+//! # New::FetchUpdateInfo: fetch update information from the configured update server
+
 impl ManagerUpdateManager {
 	/// Fetch update information from the configured update server.
 	///

@@ -1,3 +1,5 @@
+//! # Queue::QueueDownload: append a `QueuedDownload` with a fresh id, sort the queue by descending priority then ascending `AddedAt`, increment `QueuedDownloads` and
+
 impl DownloaderDownloadManager {
 	/// Append a `QueuedDownload` with a fresh id, sort the queue by
 	/// descending priority then ascending `AddedAt`, increment

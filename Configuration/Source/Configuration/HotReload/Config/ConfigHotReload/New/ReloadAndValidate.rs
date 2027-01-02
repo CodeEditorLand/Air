@@ -1,3 +1,5 @@
+//! # New::ReloadAndValidate: call `Reload`; kept as a separate name for callers that expect a reload-and-validate entry point
+
 impl ConfigurationHotReload {
 	/// Call `Reload`; kept as a separate name for callers that expect a
 	/// reload-and-validate entry point.

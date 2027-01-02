@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::New::New::ProbeServiceStatus: map a service's recorded lifecycle status in `ApplicationState` to a health verdict
+
 impl ManagerHealthCheckManager {
 	/// Map a service's recorded lifecycle status in `ApplicationState` to a
 	/// health verdict.

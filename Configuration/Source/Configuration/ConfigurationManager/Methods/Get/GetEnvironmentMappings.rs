@@ -1,3 +1,5 @@
+//! # Get::GetEnvironmentMappings: return the table of dotted configuration paths and the environment variable names that would override them, prefixed with
+
 impl ConfigurationConfigurationManager {
 	/// Return the table of dotted configuration paths and the environment
 	/// variable names that would override them, prefixed with

@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::Save::StartBackgroundTasks: start background tasks
+
 impl AuthenticationAuthenticationService {
 	/// Start background tasks.
 	///

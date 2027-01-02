@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::New::Remove::GetConnectionCountByType: get connection count by type
+
 impl ApplicationStateApplicationState {
 	/// Get connection count by type
 	pub async fn GetConnectionCountByType(

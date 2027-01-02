@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Identity::ParseTraceContext: parse a W3C `traceparent` value from a trace context header
+
 impl TracingTraceGenerator {
 	/// Parse a W3C `traceparent` value from a trace context header.
 	///

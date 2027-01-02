@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Remaining::Remaining2: panic-safe `remaining()`
+
 impl ResilienceTimeout {
 	/// Panic-safe `remaining()`. Returns `None` on panic (fail-open).
 	pub fn Remaining(&self) -> Option<Duration> {

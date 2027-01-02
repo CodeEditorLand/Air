@@ -1,3 +1,5 @@
+//! # LibraryAir::DevLog::EmitOTLPSpan: emit an OTLP span to the collector (Jaeger at 127.0.0.1:4318), debug builds only; the shared `Console::Telemetry` exporter does the POST
+
 /// Emit an OTLP span to the collector (Jaeger at 127.0.0.1:4318), debug
 /// builds only; the shared `Console::Telemetry` exporter does the POST. The
 /// body is compiled only with `debug_assertions`, so a release build carries no

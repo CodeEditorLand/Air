@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::GetStatistics: tally spans by status and count distinct trace ids across the store
+
 impl TracingTraceGenerator {
 	/// Tally spans by status and count distinct trace ids across the store.
 	pub async fn GetStatistics(&self) -> TraceStatistics {

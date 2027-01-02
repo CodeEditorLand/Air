@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Query::GetTraceSpans: get all spans for a trace, or an empty list when none exist
+
 impl TracingTraceGenerator {
 	/// Get all spans for a trace, or an empty list when none exist.
 	pub async fn GetTraceSpans(

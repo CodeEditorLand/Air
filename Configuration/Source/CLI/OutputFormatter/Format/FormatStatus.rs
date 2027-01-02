@@ -1,3 +1,5 @@
+//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatus: renders a status response as pretty JSON, a detailed box or a compact list
+
 impl CLIOutputFormatter {
 	/// Renders a status response as pretty JSON, a detailed box or a compact
 	/// list.

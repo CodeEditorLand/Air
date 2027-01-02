@@ -1,3 +1,5 @@
+//! # Find::CalculateRelevance: calculate relevance score for search results
+
 /// Calculate relevance score for search results
 pub fn Fn(matches: &[SearchMatch], metadata: &FileMetadata) -> f64 {
 	let match_count = matches.len();

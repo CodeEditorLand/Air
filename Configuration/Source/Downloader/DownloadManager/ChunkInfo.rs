@@ -1,3 +1,5 @@
+//! # LibraryAir::Downloader::DownloadManager::ChunkInfo: byte range and temp-file location for one chunk of a chunked download
+
 /// Byte range and temp-file location for one chunk of a chunked download.
 #[derive(Debug, Clone)]
 pub struct DownloadManagerChunkInfo {

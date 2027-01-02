@@ -1,3 +1,5 @@
+//! # Add::UpdateIndexMetadata: set `last_updated` to now, regenerate `index_version` and recompute `index_checksum`
+
 /// Set `last_updated` to now, regenerate `index_version` and recompute
 /// `index_checksum`.
 ///

@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Server::CalculateChunkChecksum: returns the hex-encoded SHA-256 of `chunk`
+
 /// Returns the hex-encoded SHA-256 of `chunk`.
 pub(super) fn Fn(chunk: &[u8]) -> String { Hosted::Digest::Bytes::Fn(chunk) }
 

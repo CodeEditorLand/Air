@@ -1,3 +1,5 @@
+//! # AirServiceProvider::Methods::IsConnected: whether the underlying client is connected
+
 impl ClientAirServiceProvider {
 	/// Whether the underlying client is connected.
 	pub fn IsConnected(&self) -> bool { self.client.IsConnected() }

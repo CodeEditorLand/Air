@@ -1,3 +1,5 @@
+//! # Context::RotatingFileWriter::ImplWrite: `Write` for `ContextRotatingFileWriter`
+
 impl std::io::Write for ContextRotatingFileWriter {
 	fn write(&mut self, Buf: &[u8]) -> std::io::Result<usize> {
 		if self.Rotation != LogRotation::Never {

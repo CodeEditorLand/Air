@@ -1,3 +1,5 @@
+//! # Validateg::ValidateUpdateConfig: check the updates section: when enabled, a non-empty `UpdateServerURL` starting with `https://` and passing `IsValidURL`
+
 impl ConfigurationConfigurationManager {
 	/// Check the updates section: when enabled, a non-empty `UpdateServerURL`
 	/// starting with `https://` and passing `IsValidURL`; `CheckIntervalHours`

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::SensitiveDataFilter::New: build a filter from `Config`; an invalid custom pattern is logged and skipped
+
 impl LoggingSensitiveDataFilter {
 	/// Build a filter from `Config`; an invalid custom pattern is logged and
 	/// skipped.

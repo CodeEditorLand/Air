@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::BulkheadExecutor::Get::GetStatistics: return a snapshot of current load, limits and counters
+
 impl ResilienceBulkheadExecutor {
 	/// Return a snapshot of current load, limits and counters.
 	pub async fn GetStatistics(&self) -> BulkheadStatistics {

@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersionManager: tracks the current host API version and a set of compatible peer versions
+
 pub mod New;
 
 pub mod Current;

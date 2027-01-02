@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::ResilienceOrchestrator::New::New: create an orchestrator with empty maps and a `RetryManager` for `retry_policy`
+
 impl ResilienceResilienceOrchestrator {
 	/// Create an orchestrator with empty maps and a `RetryManager` for
 	/// `retry_policy`.

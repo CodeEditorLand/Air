@@ -1,3 +1,5 @@
+//! # LibraryAir::DevLog::Test: the live console gate follows `SetConsoleEnabled`
+
 /// The live console gate follows `SetConsoleEnabled`.
 #[test]
 fn console_gate_toggles() {

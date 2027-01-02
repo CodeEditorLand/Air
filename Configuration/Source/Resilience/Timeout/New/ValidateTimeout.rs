@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::New::ValidateTimeout: return an error if `timeout` is zero or exceeds one hour
+
 impl ResilienceTimeout {
 	/// Return an error if `timeout` is zero or exceeds one hour.
 	///

@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Deadline::IsExceeded: panic-safe `DeadlinePassed()`
+
 impl ResilienceTimeout {
 	/// Panic-safe `DeadlinePassed()`. Returns `true` on panic (fail-safe).
 	pub fn IsExceeded(&self) -> bool {

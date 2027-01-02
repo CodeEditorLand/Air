@@ -1,3 +1,5 @@
+//! # Get::GetActiveDownloadCount: count tracked entries whose state is `Downloading`, `Verifying` or `Resuming`
+
 impl DownloaderDownloadManager {
 	/// Count tracked entries whose state is `Downloading`, `Verifying` or
 	/// `Resuming`.

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Parse::ParseU32: parse an unsigned 32-bit integer
+
 impl ApplicationStateApplicationState {
 	/// Parse an unsigned 32-bit integer.
 	pub fn ParseU32(Key: &str, Value: &str) -> Result<u32> {

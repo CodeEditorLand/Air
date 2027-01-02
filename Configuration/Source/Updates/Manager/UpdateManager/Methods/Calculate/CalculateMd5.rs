@@ -1,3 +1,5 @@
+//! # Calculate::CalculateMd5: calculate the legacy MD5 hex digest of `<data>`
+
 impl ManagerUpdateManager {
 	/// Calculate the legacy MD5 hex digest of `<data>`.
 	///

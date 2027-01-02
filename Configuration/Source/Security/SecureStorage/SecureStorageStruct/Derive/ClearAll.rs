@@ -1,3 +1,5 @@
+//! # Derive::ClearAll: remove every credential and log a `ConfigChange` event with the count
+
 impl SecureStorageSecureStorageStruct {
 	/// Remove every credential and log a `ConfigChange` event with the count.
 	///

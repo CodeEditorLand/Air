@@ -1,3 +1,5 @@
+//! # Verify2::ApplyLinuxAppImageUpdate: platform-specific update installation for Linux (AppImage)
+
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (AppImage)
 	#[cfg(all(target_os = "linux", feature = "appimage"))]

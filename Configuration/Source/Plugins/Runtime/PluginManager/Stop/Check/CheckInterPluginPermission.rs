@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Check::CheckInterPluginPermission: return whether `sender` may send `message` to `target`
+
 impl RuntimePluginManager {
 	/// Return whether `sender` may send `message` to `target`.
 	///

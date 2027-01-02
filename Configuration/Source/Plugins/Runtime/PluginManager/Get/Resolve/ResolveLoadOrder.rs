@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Resolve::ResolveLoadOrder: return plugin ids in dependency order (dependencies before dependants) via a depth-first walk; optional dependencies are ignored
+
 impl RuntimePluginManager {
 	/// Return plugin ids in dependency order (dependencies before dependants)
 	/// via a depth-first walk; optional dependencies are ignored.

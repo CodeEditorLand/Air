@@ -1,3 +1,5 @@
+//! # Max::PaginatedSearchResults::ImplIntoIterator: `IntoIterator` for `MaxPaginatedSearchResults`
+
 impl IntoIterator for MaxPaginatedSearchResults {
 	type Item = SearchResult;
 

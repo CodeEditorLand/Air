@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::State::RemoveDaemonState: remove the daemon runtime state file on shutdown; missing files are ignored
+
 /// Remove the daemon runtime state file on shutdown; missing files are
 /// ignored.
 pub(crate) fn Fn() {

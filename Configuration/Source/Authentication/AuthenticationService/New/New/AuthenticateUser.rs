@@ -1,3 +1,5 @@
+//! # Authentication::AuthenticationService::New::New::AuthenticateUser: authenticate a user and return a signed session token
+
 impl AuthenticationAuthenticationService {
 	/// Authenticate a user and return a signed session token.
 	///

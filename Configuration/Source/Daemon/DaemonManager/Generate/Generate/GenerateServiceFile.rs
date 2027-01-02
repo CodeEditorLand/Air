@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate::GenerateServiceFile: generate the service file text for the detected platform
+
 impl DaemonDaemonManager {
 	/// Generate the service file text for the detected platform.
 	///

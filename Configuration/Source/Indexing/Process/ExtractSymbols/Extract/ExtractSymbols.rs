@@ -1,3 +1,5 @@
+//! # Extract::ExtractSymbols: return symbols extracted from `content` for `rust`, `typescript` or `javascript` (case-insensitive), or an empty list for any other language
+
 /// Return symbols extracted from `content` for `rust`, `typescript` or
 /// `javascript` (case-insensitive), or an empty list for any other language.
 ///

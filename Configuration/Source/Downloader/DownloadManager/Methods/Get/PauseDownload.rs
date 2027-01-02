@@ -1,3 +1,5 @@
+//! # Get::PauseDownload: mark `DownloadID` `Paused`; the transfer loop then waits until it is resumed or cancelled
+
 impl DownloaderDownloadManager {
 	/// Mark `DownloadID` `Paused`; the transfer loop then waits until it is
 	/// resumed or cancelled.

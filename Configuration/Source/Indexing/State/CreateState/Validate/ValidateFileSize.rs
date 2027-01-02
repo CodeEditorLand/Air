@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::State::CreateState::Validate::ValidateFileSize: refuse a size above `MaxFileSizeBytes`
+
 /// Refuse a size above `MaxFileSizeBytes`.
 ///
 /// # Errors

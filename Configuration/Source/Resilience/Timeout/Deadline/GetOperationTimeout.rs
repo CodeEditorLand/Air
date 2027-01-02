@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Deadline::GetOperationTimeout: return the operation timeout
+
 impl ResilienceTimeout {
 	/// Return the operation timeout.
 	pub fn GetOperationTimeout(&self) -> Duration { self.operation_timeout }

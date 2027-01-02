@@ -1,3 +1,5 @@
+//! # Metrics::MetricsCollector::Update::UpdateResourceMetrics: store memory in bytes, CPU in hundredths of a percent, active connections and active threads
+
 impl MetricsMetricsCollector {
 	/// Store memory in bytes, CPU in hundredths of a percent, active
 	/// connections and active threads.

@@ -1,3 +1,5 @@
+//! # Resume::SetUpdateChannel: replace this manager's update channel and persist it through the live configuration so later reads observe the change
+
 impl ManagerUpdateManager {
 	/// Replace this manager's update channel and persist it through the live
 	/// configuration so later reads observe the change.

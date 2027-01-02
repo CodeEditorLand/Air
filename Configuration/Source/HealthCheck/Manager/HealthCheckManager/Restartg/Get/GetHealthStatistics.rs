@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Get::GetHealthStatistics: count services by status and compute `AverageResponseTimeMs` and `SuccessRate` from the history
+
 impl ManagerHealthCheckManager {
 	/// Count services by status and compute `AverageResponseTimeMs` and
 	/// `SuccessRate` from the history. `TotalChecks` is the history length;

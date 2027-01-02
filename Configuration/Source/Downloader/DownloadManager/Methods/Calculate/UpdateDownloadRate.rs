@@ -1,3 +1,5 @@
+//! # Calculate::UpdateDownloadRate: store `rate` as `DownloadRateBytesPerSec` on the tracked entry
+
 impl DownloaderDownloadManager {
 	/// Store `rate` as `DownloadRateBytesPerSec` on the tracked entry.
 	pub async fn UpdateDownloadRate(&self, DownloadID: &str, rate: u64) {

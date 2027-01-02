@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Scan::ScanFile::Read::GetFileSize: return the file size in bytes from metadata through the shared local file-operation port
+
 /// Return the file size in bytes from metadata through the shared local
 /// file-operation port.
 ///

@@ -1,3 +1,5 @@
+//! # Default4::DefaultIndexingFileTypes: returns the default list of file-type globs
+
 /// Returns the default list of file-type globs.
 pub(crate) fn Fn() -> Vec<String> {
 	vec![

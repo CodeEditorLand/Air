@@ -1,3 +1,5 @@
+//! # LibraryAir::Daemon::DaemonManager::New::Acquire::ValidateProcess: check whether `pid` names a live process whose command line contains `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows
+
 impl DaemonDaemonManager {
 	/// Check whether `pid` names a live process whose command line contains
 	/// `Air` or `daemon`, using `ps` on Unix and `tasklist` on Windows.

@@ -1,3 +1,5 @@
+//! # HealthCheck::Record::HealthCheckResponse::New: create a response with default performance indicators, no resource warnings and the current timestamp
+
 impl RecordHealthCheckResponseRow {
 	/// Create a response with default performance indicators, no resource
 	/// warnings and the current timestamp.

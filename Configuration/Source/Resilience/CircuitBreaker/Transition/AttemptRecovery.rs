@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Transition::AttemptRecovery: return `true` when the circuit is `HalfOpen`, or when `Open` and `TimeoutSecs` have elapsed since the last failure (transitioning to
+
 impl ResilienceCircuitBreaker {
 	/// Return `true` when the circuit is `HalfOpen`, or when `Open` and
 	/// `TimeoutSecs` have elapsed since the last failure (transitioning to

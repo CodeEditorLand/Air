@@ -1,3 +1,5 @@
+//! # Scan::CheckDirectoryPermissions: verify the directory can be read by opening a `read_dir` handle on a blocking thread
+
 /// Verify the directory can be read by opening a `read_dir` handle on a
 /// blocking thread.
 ///

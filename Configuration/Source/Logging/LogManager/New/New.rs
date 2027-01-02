@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogManager::New::New: validate `Config` and create `Config.LogDirectory`
+
 impl LoggingLogManager {
 	/// Validate `Config` and create `Config.LogDirectory`.
 	///

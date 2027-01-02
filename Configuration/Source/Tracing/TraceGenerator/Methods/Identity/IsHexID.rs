@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Identity::IsHexID: `true` when `Value` is exactly `Length` lowercase hex digits
+
 /// `true` when `Value` is exactly `Length` lowercase hex digits.
 pub(super) fn Fn(Value: &str, Length: usize) -> bool {
 	Value.len() == Length

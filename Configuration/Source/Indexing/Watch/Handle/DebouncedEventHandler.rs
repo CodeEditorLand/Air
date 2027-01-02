@@ -1,3 +1,5 @@
+//! # Handle::DebouncedEventHandler: per-path change coalescer that prevents rapid successive changes from causing excessive re-indexing
+
 #[path = "DebouncedEventHandler/New.rs"]
 pub mod New;
 

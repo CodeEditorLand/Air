@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Server::AirVinegRPCService: the concrete `AirService` implementation holding shared service handles and active connection metadata
+
 pub mod New;
 
 pub mod Download;

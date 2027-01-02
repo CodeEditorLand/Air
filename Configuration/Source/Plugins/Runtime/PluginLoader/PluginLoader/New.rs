@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::New: create a loader with `/usr/local/lib/Air/plugins` and `~/.local/share/Air/plugins` as discovery paths
+
 impl PluginLoaderPluginLoader {
 	/// Create a loader with `/usr/local/lib/Air/plugins` and
 	/// `~/.local/share/Air/plugins` as discovery paths.

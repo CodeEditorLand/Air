@@ -1,3 +1,5 @@
+//! # LibraryAir::Updates::Manager::UpdateManager::CalculateDirectoryChecksum: return a deterministic SHA-256 digest of a directory tree
+
 /// Return a deterministic SHA-256 digest of a directory tree.
 ///
 /// Entries are sorted by file name; each entry contributes its name, a

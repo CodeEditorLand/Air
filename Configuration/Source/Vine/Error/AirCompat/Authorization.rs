@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Authorization: builds [`VineError::RPCError`] tagged with an `authz:` prefix
+
 impl ErrorAirCompat {
 	/// Builds [`VineError::RPCError`] tagged with an `authz:` prefix.
 	pub fn Authorization(Message: impl Into<String>) -> VineError {

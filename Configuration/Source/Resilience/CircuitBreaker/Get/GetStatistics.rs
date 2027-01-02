@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Get::GetStatistics: return a snapshot of state and counters
+
 impl ResilienceCircuitBreaker {
 	/// Return a snapshot of state and counters.
 	pub async fn GetStatistics(&self) -> CircuitStatistics {

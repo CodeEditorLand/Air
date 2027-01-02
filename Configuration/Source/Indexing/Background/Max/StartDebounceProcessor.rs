@@ -1,3 +1,5 @@
+//! # Max::StartDebounceProcessor: spawn the task that ticks the shared debounced-change coalescer every 100 ms (entries become ready 500 ms after their latest change)
+
 /// Spawn the task that ticks the shared debounced-change coalescer every
 /// 100 ms (entries become ready 500 ms after their latest change), pausing
 /// five seconds while the corruption flag is set. The task exits when the

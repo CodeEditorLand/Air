@@ -1,3 +1,5 @@
+//! # Validate::PerformDownload: perform one streamed download: take a concurrency permit, mark `Downloading`, resume from an existing `.tmp` file with a `Range` header
+
 impl DownloaderDownloadManager {
 	/// Perform one streamed download: take a concurrency permit, mark
 	/// `Downloading`, resume from an existing `.tmp` file with a `Range`

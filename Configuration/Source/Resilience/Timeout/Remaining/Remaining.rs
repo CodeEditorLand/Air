@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::Timeout::Remaining::Remaining: time remaining until the global deadline, or `None` if none is set; returns `Some(0)` once the deadline has passed
+
 impl ResilienceTimeout {
 	/// Time remaining until the global deadline, or `None` if none is set;
 	/// returns `Some(0)` once the deadline has passed.

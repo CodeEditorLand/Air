@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Register::Get::RegisterRequest: register a new request in `Pending` state after validating its IDs
+
 impl ApplicationStateApplicationState {
 	/// Register a new request in `Pending` state after validating its IDs.
 	///

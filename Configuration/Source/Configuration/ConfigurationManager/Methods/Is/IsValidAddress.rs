@@ -1,3 +1,5 @@
+//! # Is::IsValidAddress: check whether `addr` looks like `host:port` or `[IPv6]:port`
+
 impl ConfigurationConfigurationManager {
 	/// Check whether `addr` looks like `host:port` or `[IPv6]:port`.
 	///

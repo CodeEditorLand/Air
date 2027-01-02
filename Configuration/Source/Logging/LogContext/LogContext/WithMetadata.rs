@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogContext::LogContext::WithMetadata: insert one metadata entry, replacing an existing key
+
 impl LogContextLogContext {
 	/// Insert one metadata entry, replacing an existing key.
 	pub fn WithMetadata(mut self, Key: String, Value: String) -> Self {

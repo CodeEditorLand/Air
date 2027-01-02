@@ -1,3 +1,5 @@
+//! # Save::LoadOrCreateIndex: load the index when present, or back up an unreadable one and return a new empty index; return a new empty index when no file exists
+
 /// Load the index when present, or back up an unreadable one and return a
 /// new empty index; return a new empty index when no file exists.
 ///

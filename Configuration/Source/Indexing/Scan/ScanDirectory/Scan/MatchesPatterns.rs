@@ -1,3 +1,5 @@
+//! # Scan::MatchesPatterns: return whether the file name matches any pattern, or `true` when `patterns` is empty
+
 /// Return whether the file name matches any pattern, or `true` when
 /// `patterns` is empty.
 pub fn Fn(file_path: &std::path::Path, patterns: &[String]) -> bool {

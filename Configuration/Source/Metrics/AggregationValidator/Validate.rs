@@ -1,3 +1,5 @@
+//! # Metrics::AggregationValidator::Validate: log a warning and reset `last_timestamp` when more than `validation_window` has elapsed; always returns `Ok(())`
+
 impl MetricsAggregationValidator {
 	/// Log a warning and reset `last_timestamp` when more than
 	/// `validation_window` has elapsed; always returns `Ok(())`.

@@ -1,3 +1,5 @@
+//! # Update::GetIndexSizeEstimate: estimate the index's in-memory size from key lengths and struct sizes, ignoring heap contents and map overhead
+
 /// Estimate the index's in-memory size from key lengths and struct sizes,
 /// ignoring heap contents and map overhead.
 pub fn Fn(index: &FileIndex) -> usize {

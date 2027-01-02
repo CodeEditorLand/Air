@@ -1,3 +1,5 @@
+//! # Max::SanitizeSearchQuery: remove NUL and control characters from `query`
+
 /// Remove NUL and control characters from `query`.
 ///
 /// # Errors

@@ -1,3 +1,5 @@
+//! # ApplicationState::ApplicationState::Update::Update::ReplaceConfiguration: swap in a configuration that the hot-reload manager already read from disk
+
 impl ApplicationStateApplicationState {
 	/// Swap in a configuration that the hot-reload manager already read from
 	/// disk.

@@ -1,3 +1,5 @@
+//! # Query::QueryIndexRegex: regex search mode
+
 /// Regex search mode
 pub async fn Fn(
 	regex: &Regex,

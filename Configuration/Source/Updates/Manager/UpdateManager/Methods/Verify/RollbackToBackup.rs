@@ -1,3 +1,5 @@
+//! # Verify::RollbackToBackup: roll back to the version captured in `<backup_info>`
+
 impl ManagerUpdateManager {
 	/// Roll back to the version captured in `<backup_info>`.
 	///

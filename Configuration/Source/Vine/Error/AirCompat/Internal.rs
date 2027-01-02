@@ -1,3 +1,5 @@
+//! # LibraryAir::Vine::Error::AirCompat::Internal: maps onto [`VineError::InvalidState`]
+
 impl ErrorAirCompat {
 	/// Maps onto [`VineError::InvalidState`].
 	pub fn Internal(Message: impl Into<String>) -> VineError {

@@ -1,3 +1,5 @@
+//! # Set::ReassembleChunks: create `destination`, append each chunk's file in ascending `start` order and flush
+
 impl DownloaderDownloadManager {
 	/// Create `destination`, append each chunk's file in ascending `start`
 	/// order and flush.

@@ -1,3 +1,5 @@
+//! # LibraryAir::Logging::LogRotationConfig::LogRotation: log rotation strategies
+
 pub mod ImplDefault;
 
 /// Log rotation strategies

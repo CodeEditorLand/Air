@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion::IsCompatible: `true` when `other` is compatible: same major, minor ≥ self.minor
+
 impl APIVersionAPIVersion {
 	/// `true` when `other` is compatible: same major, minor ≥ self.minor.
 	pub fn IsCompatible(&self, other: &APIVersion) -> bool {

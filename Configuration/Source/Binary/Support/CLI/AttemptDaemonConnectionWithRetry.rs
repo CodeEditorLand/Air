@@ -1,3 +1,5 @@
+//! # LibraryAir::Binary::CLI::AttemptDaemonConnectionWithRetry: attempt to connect to the running daemon with retry logic
+
 /// Attempt to connect to the running daemon with retry logic.
 ///
 /// Creates a TCP connection to the address resolved by

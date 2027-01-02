@@ -1,3 +1,5 @@
+//! # LibraryAir::Indexing::Language::ParseTypeScript::ExtractTypeScriptSymbolsFromLine: extract the class, interface, type, enum, function, arrow, const/let/var and namespace symbols declared on one line
+
 /// Extract the class, interface, type, enum, function, arrow, const/let/var
 /// and namespace symbols declared on one line.
 pub fn Fn(

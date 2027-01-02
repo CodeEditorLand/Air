@@ -1,3 +1,5 @@
+//! # New::New: expand and create the index directory, load the existing index or create a new one, verify consistency and mark the `indexing` service
+
 impl FileIndexerFileIndexer {
 	/// Expand and create the index directory, load the existing index or
 	/// create a new one, verify consistency and mark the `indexing` service

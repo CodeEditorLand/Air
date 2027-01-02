@@ -1,3 +1,5 @@
+//! # Get::GetLastReloadDuration: return how long the last successful reload took, if any
+
 impl ConfigurationHotReload {
 	/// Return how long the last successful reload took, if any.
 	pub async fn GetLastReloadDuration(&self) -> Option<Duration> {

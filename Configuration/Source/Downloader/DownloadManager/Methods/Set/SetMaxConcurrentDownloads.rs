@@ -1,3 +1,5 @@
+//! # Set::SetMaxConcurrentDownloads: replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`
+
 impl DownloaderDownloadManager {
 	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.
 	/// The log reports the unclamped value.

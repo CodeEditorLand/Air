@@ -1,3 +1,5 @@
+//! # Resume::CleanupOldUpdates: remove cached files older than seven days, skipping directories
+
 impl ManagerUpdateManager {
 	/// Remove cached files older than seven days, skipping directories.
 	///

@@ -1,3 +1,5 @@
+//! # Verify::VerifyChecksumWithAlgorithm: verify a file checksum with the named algorithm (`sha256`, `sha512`, `crc32`, or legacy compatibility `md5`); an unknown name is rejected
+
 impl ManagerUpdateManager {
 	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,
 	/// `crc32`, or legacy compatibility `md5`); an unknown name is rejected

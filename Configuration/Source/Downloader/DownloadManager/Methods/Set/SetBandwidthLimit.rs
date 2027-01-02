@@ -1,3 +1,5 @@
+//! # Set::SetBandwidthLimit: set the global bandwidth limit to `mb_per_sec` clamped to `[1, 1000]`: the token bucket rate becomes that many bytes per second with a 5x
+
 impl DownloaderDownloadManager {
 	/// Set the global bandwidth limit to `mb_per_sec` clamped to
 	/// `[1, 1000]`: the token bucket rate becomes that many bytes per second

@@ -1,3 +1,5 @@
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Restart::RestartIndexingService: log that the indexing service would be restarted and succeed
+
 impl ManagerHealthCheckManager {
 	/// Log that the indexing service would be restarted and succeed.
 	///

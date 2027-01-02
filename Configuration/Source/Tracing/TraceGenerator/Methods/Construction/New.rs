@@ -1,3 +1,5 @@
+//! # LibraryAir::Tracing::TraceGenerator::Methods::Construction::New: create a new trace generator with default sampling
+
 impl TracingTraceGenerator {
 	/// Create a new trace generator with default sampling.
 	pub fn new() -> Self {

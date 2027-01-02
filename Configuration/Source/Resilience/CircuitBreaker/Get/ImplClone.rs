@@ -1,3 +1,5 @@
+//! # LibraryAir::Resilience::CircuitBreaker::Get::ImplClone: clone shares the state, counters, sender and config with the original
+
 impl Clone for ResilienceCircuitBreaker {
 	/// Clone shares the state, counters, sender and config with the original.
 	fn clone(&self) -> Self {

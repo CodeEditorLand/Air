@@ -1,3 +1,5 @@
+//! # New::DownloadFileWithConfig: run the full download for `config`: sanitise the URL, resolve the destination (cache directory when empty), validate the path, register the
+
 impl DownloaderDownloadManager {
 	/// Run the full download for `config`: sanitise the URL, resolve the
 	/// destination (cache directory when empty), validate the path, register
