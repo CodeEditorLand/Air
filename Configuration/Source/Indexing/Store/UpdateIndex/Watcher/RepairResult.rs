@@ -1,4 +1,4 @@
-//! # Watcher::RepairResult: counters from a validation-and-repair pass
+//! # LibraryAir::Indexing::Store::UpdateIndex::Watcher::RepairResult: counters from a validation-and-repair pass
 
 /// Counters from a validation-and-repair pass.
 #[derive(Debug, Clone)]

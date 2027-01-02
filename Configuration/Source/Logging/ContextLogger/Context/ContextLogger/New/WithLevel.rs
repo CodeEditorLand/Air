@@ -1,4 +1,4 @@
-//! # New::WithLevel: store the configured log level; an empty or whitespace-only value clears it so `Initialize` falls back to the environment filter
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::New::WithLevel: store the configured log level; an empty or whitespace-only value clears it so `Initialize` falls back to the environment filter
 
 impl ContextContextLogger {
 	/// Store the configured log level; an empty or whitespace-only value

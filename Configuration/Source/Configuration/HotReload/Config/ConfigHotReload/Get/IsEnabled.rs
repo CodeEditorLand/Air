@@ -1,4 +1,4 @@
-//! # Get::IsEnabled: whether hot-reload is enabled
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::IsEnabled: whether hot-reload is enabled
 
 impl ConfigurationHotReload {
 	/// Whether hot-reload is enabled.

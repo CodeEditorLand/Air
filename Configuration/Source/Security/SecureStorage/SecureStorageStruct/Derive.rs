@@ -1,4 +1,4 @@
-//! # Derive: grouped children
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive: subkey derivation, master-key rotation, clearing, listing and `Clone`
 
 #[path = "Derive/DeriveSubkey.rs"]
 pub mod DeriveSubkey;

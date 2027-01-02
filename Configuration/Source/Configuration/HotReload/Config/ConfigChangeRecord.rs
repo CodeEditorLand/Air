@@ -1,4 +1,4 @@
-//! # Config::ConfigChangeRecord: configuration change record
+//! # LibraryAir::Configuration::HotReload::Config::ConfigChangeRecord: configuration change record
 
 /// Configuration change record.
 #[derive(Debug, Clone, Serialize, Deserialize)]

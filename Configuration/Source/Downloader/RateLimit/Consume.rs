@@ -1,4 +1,4 @@
-//! # Consume: grouped methods
+//! # LibraryAir::Downloader::RateLimit::Consume: token consumption and rate adjustment
 
 pub mod Consume;
 

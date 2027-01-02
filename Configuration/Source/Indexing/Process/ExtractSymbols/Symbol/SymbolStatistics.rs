@@ -1,4 +1,4 @@
-//! # Symbol::SymbolStatistics: total and per-kind counts of a symbol list
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::SymbolStatistics: total and per-kind counts of a symbol list
 
 #[path = "SymbolStatistics/ImplDisplay.rs"]
 pub mod ImplDisplay;

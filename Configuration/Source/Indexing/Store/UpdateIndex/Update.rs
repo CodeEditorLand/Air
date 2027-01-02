@@ -1,4 +1,4 @@
-//! # Update: grouped children
+//! # LibraryAir::Indexing::Store::UpdateIndex::Update: single-file, content, batch and watcher-event index updates
 
 #[path = "Update/UpdateSingleFile.rs"]
 pub mod UpdateSingleFile;

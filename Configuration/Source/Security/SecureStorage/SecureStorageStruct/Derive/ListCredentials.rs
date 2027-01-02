@@ -1,4 +1,4 @@
-//! # Derive::ListCredentials: return all stored credential keys without decrypting them
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive::ListCredentials: return all stored credential keys without decrypting them
 
 impl SecureStorageSecureStorageStruct {
 	/// Return all stored credential keys without decrypting them.

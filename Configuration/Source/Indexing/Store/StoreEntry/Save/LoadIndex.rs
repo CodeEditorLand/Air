@@ -1,4 +1,4 @@
-//! # Save::LoadIndex: load and verify `file_index.json`, requiring a non-empty version and checksum and a matching recomputed checksum
+//! # LibraryAir::Indexing::Store::StoreEntry::Save::LoadIndex: load and verify `file_index.json`, requiring a non-empty version and checksum and a matching recomputed checksum
 
 /// Load and verify `file_index.json`, requiring a non-empty version and
 /// checksum and a matching recomputed checksum.

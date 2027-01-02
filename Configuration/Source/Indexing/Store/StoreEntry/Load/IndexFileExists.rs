@@ -1,4 +1,4 @@
-//! # Load::IndexFileExists: return whether `file_index.json` exists and its metadata can be read
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::IndexFileExists: return whether `file_index.json` exists and its metadata can be read
 
 /// Return whether `file_index.json` exists and its metadata can be read.
 ///

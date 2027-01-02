@@ -1,4 +1,4 @@
-//! # Calculate::UpdateStatistics: fold one finished download into the statistics: on success add bytes and time, recompute `AverageDownloadRate` and raise `PeakDownloadRate`
+//! # LibraryAir::Downloader::DownloadManager::Methods::Calculate::UpdateStatistics: fold one finished download into the statistics: on success add bytes and time, update average and peak rates; on failure count a failure; increment `TotalDownloads` and decrement `ActiveDownloads`
 
 impl DownloaderDownloadManager {
 	/// Fold one finished download into the statistics: on success add bytes

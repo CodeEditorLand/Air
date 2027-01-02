@@ -1,4 +1,4 @@
-//! # Queue::StartBackgroundTasks: spawn `BackgroundTaskLoop` and return its handle
+//! # LibraryAir::Downloader::DownloadManager::Methods::Queue::StartBackgroundTasks: spawn `BackgroundTaskLoop` and return its handle
 
 impl DownloaderDownloadManager {
 	/// Spawn `BackgroundTaskLoop` and return its handle.

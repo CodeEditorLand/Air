@@ -1,4 +1,4 @@
-//! # Symbol::MergeSymbolLists: concatenate symbol lists and keep the first symbol for each `(name, line)` pair
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::MergeSymbolLists: concatenate symbol lists and keep the first symbol for each `(name, line)` pair
 
 /// Concatenate symbol lists and keep the first symbol for each
 /// `(name, line)` pair.

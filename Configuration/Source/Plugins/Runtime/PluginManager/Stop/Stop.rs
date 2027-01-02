@@ -1,4 +1,4 @@
-//! # Stop: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop: stop-all, load, unload and message delivery
 
 pub mod StopAll;
 

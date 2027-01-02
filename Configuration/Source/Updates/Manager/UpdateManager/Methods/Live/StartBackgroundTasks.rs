@@ -1,4 +1,4 @@
-//! # Live::StartBackgroundTasks: spawn the periodic update-check task and store its handle
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::StartBackgroundTasks: spawn the periodic update-check task and store its handle
 
 impl ManagerUpdateManager {
 	/// Spawn the periodic update-check task and store its handle.

@@ -1,4 +1,4 @@
-//! # Default4::IndexingConfig: indexing configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default4::IndexingConfig: indexing configuration
 
 /// Indexing configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

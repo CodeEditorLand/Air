@@ -1,4 +1,4 @@
-//! # Background::WatcherStatus: snapshot of the watcher's running, pending and corruption state
+//! # LibraryAir::Indexing::Background::Background::WatcherStatus: snapshot of the watcher's running, pending and corruption state
 
 /// Snapshot of the watcher's running, pending and corruption state.
 #[derive(Debug, Clone)]

@@ -1,4 +1,4 @@
-//! # Remaining: grouped methods
+//! # LibraryAir::Resilience::Timeout::Remaining: remaining-time accessors and effective timeout
 
 #[path = "Remaining/Remaining.rs"]
 pub mod Remaining;

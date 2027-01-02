@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Save::StartBackgroundTasks: start background tasks
+//! # Authentication::AuthenticationService::Save::StartBackgroundTasks: spawn the session-cleanup background task and keep its abort handle
 
 impl AuthenticationAuthenticationService {
 	/// Start background tasks.

@@ -1,4 +1,4 @@
-//! # Update: grouped methods
+//! # ApplicationState::ApplicationState::Update: configuration update, parsing and resource-limit helpers
 
 #[path = "Update/Update.rs"]
 pub mod Update;

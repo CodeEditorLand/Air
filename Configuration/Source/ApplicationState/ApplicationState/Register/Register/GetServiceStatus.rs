@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::Register::Register::GetServiceStatus: get service status
+//! # ApplicationState::ApplicationState::Register::Register::GetServiceStatus: return a clone of the stored status for a service, or `None`
 
 impl ApplicationStateApplicationState {
 	/// Get service status

@@ -1,4 +1,4 @@
-//! # TraceGenerator::Initialize: install the generator
+//! # Tracing::TraceGenerator::Initialize: install the generator
 //!
 //! ## Contract
 //!

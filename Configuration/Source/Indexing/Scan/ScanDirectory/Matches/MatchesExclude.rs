@@ -1,4 +1,4 @@
-//! # Matches::MatchesExclude: return whether `path` is excluded by `patterns` relative to `root`
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Matches::MatchesExclude: return whether `path` is excluded by `patterns` relative to `root`
 
 /// Return whether `path` is excluded by `patterns` relative to `root`.
 ///

@@ -1,4 +1,4 @@
-//! # Resume::StageUpdate: copy the downloaded package into a version-specific staging directory and verify its checksum
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::StageUpdate: copy the downloaded package into a version-specific staging directory and verify its checksum
 
 impl ManagerUpdateManager {
 	/// Copy the downloaded package into a version-specific staging directory

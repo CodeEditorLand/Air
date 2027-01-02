@@ -1,4 +1,4 @@
-//! # Get2: grouped methods
+//! # ApplicationState::ApplicationState::Get::Get2: configuration path and bind address accessors
 
 #[path = "Get2/GetConfiguration.rs"]
 pub mod GetConfiguration;

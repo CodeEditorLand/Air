@@ -1,4 +1,4 @@
-//! # Max: grouped children
+//! # LibraryAir::Indexing::Background::Max: watcher, debounce and periodic re-index task setup and teardown
 
 #[path = "Max/MaxWatchProcessors.rs"]
 pub mod MaxWatchProcessors;

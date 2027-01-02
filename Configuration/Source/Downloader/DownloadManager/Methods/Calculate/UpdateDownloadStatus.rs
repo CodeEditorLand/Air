@@ -1,4 +1,4 @@
-//! # Calculate::UpdateDownloadStatus: update the tracked entry for `DownloadID`: set `status`, `progress` when given and `error`, and stamp `CompletedAt` for `Completed` or
+//! # LibraryAir::Downloader::DownloadManager::Methods::Calculate::UpdateDownloadStatus: update the tracked entry for `DownloadID`: set `status`, `progress` when given and `error`, and stamp `CompletedAt` for `Completed` or `Failed`
 
 impl DownloaderDownloadManager {
 	/// Update the tracked entry for `DownloadID`: set `status`, `progress`

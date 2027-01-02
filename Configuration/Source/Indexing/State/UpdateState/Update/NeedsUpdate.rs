@@ -1,4 +1,4 @@
-//! # Update::NeedsUpdate: return whether the absolute age of `last_updated` is at least `max_age_minutes`
+//! # LibraryAir::Indexing::State::UpdateState::Update::NeedsUpdate: return whether the absolute age of `last_updated` is at least `max_age_minutes`
 
 /// Return whether the absolute age of `last_updated` is at least
 /// `max_age_minutes`.

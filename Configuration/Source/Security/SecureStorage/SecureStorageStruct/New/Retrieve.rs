@@ -1,4 +1,4 @@
-//! # New::Retrieve: decrypt the credential stored under `key` and log an `AuthSuccess` event when present; returns `Ok(None)` when absent
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New::Retrieve: decrypt the credential stored under `key` and log an `AuthSuccess` event when present; returns `Ok(None)` when absent
 
 impl SecureStorageSecureStorageStruct {
 	/// Decrypt the credential stored under `key` and log an `AuthSuccess` event

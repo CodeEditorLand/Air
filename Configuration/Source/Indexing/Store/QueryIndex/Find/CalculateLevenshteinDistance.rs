@@ -1,4 +1,4 @@
-//! # Find::CalculateLevenshteinDistance: calculate Levenshtein distance between two strings
+//! # LibraryAir::Indexing::Store::QueryIndex::Find::CalculateLevenshteinDistance: calculate Levenshtein distance between two strings
 
 /// Calculate Levenshtein distance between two strings
 pub fn Fn(s1: &str, s2: &str) -> usize {

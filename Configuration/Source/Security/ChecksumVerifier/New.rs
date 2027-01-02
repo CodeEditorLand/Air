@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Security::ChecksumVerifier::New: construction, SHA-256 calculation and verification
 
 #[path = "New/New.rs"]
 pub mod New;

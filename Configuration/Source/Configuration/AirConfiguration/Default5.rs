@@ -1,4 +1,4 @@
-//! # Default5: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default5: default indexing and logging configuration accessors
 
 pub mod DefaultIndexingUpdateInterval;
 

@@ -1,4 +1,4 @@
-//! # Update: grouped methods
+//! # Authentication::AuthenticationService::Update: credentials usage, load, encrypt and decrypt accessors
 
 pub mod UpdateCredentialsUsage;
 

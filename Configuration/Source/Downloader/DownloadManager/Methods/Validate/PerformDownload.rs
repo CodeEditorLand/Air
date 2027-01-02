@@ -1,4 +1,4 @@
-//! # Validate::PerformDownload: perform one streamed download: take a concurrency permit, mark `Downloading`, resume from an existing `.tmp` file with a `Range` header
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::PerformDownload: perform one streamed download: take a permit, mark `Downloading`, resume an existing `.tmp` with `Range`, stream through the token bucket, rename to `destination` and store the SHA-256
 
 impl DownloaderDownloadManager {
 	/// Perform one streamed download: take a concurrency permit, mark

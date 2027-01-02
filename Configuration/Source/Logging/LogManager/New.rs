@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Logging::LogManager::New: manager construction, current-file tracking, write recording and rotation checks
 
 pub mod New;
 

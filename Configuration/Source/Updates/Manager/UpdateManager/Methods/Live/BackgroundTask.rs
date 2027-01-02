@@ -1,4 +1,4 @@
-//! # Live::BackgroundTask: check for updates on the live `Updates.CheckIntervalHours` schedule, logging errors and continuing
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::BackgroundTask: check for updates on the live `Updates.CheckIntervalHours` schedule, logging errors and continuing
 
 impl ManagerUpdateManager {
 	/// Check for updates on the live `Updates.CheckIntervalHours` schedule,

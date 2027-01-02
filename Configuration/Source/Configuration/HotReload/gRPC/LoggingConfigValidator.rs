@@ -1,4 +1,4 @@
-//! # gRPC::LoggingConfigValidator: validator for the logging section: `Level` in `trace|debug|info|warn|error`, `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`
+//! # LibraryAir::Configuration::HotReload::gRPC::LoggingConfigValidator: validator for the logging section: `Level` in `trace|debug|info|warn|error`, `MaxFileSizeMb` in `[1, 1000]` and `MaxFiles` in `[1, 50]`
 
 pub mod ImplConfigValidator;
 

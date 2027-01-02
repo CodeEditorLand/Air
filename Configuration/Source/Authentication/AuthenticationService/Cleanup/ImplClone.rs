@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Cleanup::ImplClone: `Clone` for `AuthenticationAuthenticationService`
+//! # Authentication::AuthenticationService::Cleanup::ImplClone: `Clone` for `AuthenticationService`
 
 impl Clone for AuthenticationAuthenticationService {
 	fn clone(&self) -> Self {

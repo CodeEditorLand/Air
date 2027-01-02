@@ -1,4 +1,4 @@
-//! # Query::QueryIndexFuzzy: fuzzy search: find the query substring per line, measure its Levenshtein distance (always 0 for the found substring) and scale relevance by
+//! # LibraryAir::Indexing::Store::QueryIndex::Query::QueryIndexFuzzy: fuzzy search: find the query substring per line, measure its Levenshtein distance (always 0 for the found substring) and scale relevance by 0.8
 
 /// Fuzzy search: find the query substring per line, measure its Levenshtein
 /// distance (always 0 for the found substring) and scale relevance by 0.8.

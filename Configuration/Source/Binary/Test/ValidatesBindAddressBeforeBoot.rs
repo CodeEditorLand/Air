@@ -1,4 +1,4 @@
-//! # LibraryAir::Binary::Test::ValidatesBindAddressBeforeBoot: `ValidateConfiguration` accepts the default configuration, refuses an unresolvable effective bind address, and prefers a `--Bind` override
+//! # LibraryAir::Binary::Test::ValidatesBindAddressBeforeBoot: `ValidateConfiguration` accepts the default configuration, refuses an unresolvable effective bind address, and prefers a `--Bind` override over the configured address
 
 /// `ValidateConfiguration` accepts the default configuration, refuses an
 /// unresolvable effective bind address, and prefers a `--Bind` override over

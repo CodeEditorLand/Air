@@ -1,4 +1,4 @@
-//! # Live::ImplClone: `Clone` for `ManagerUpdateManager`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::ImplClone: `Clone` for `UpdateManager`
 
 impl Clone for ManagerUpdateManager {
 	fn clone(&self) -> Self {

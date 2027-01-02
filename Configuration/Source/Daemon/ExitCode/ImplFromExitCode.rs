@@ -1,4 +1,4 @@
-//! # Daemon::ExitCode::ImplFromExitCode: `From` for `i32`
+//! # Daemon::ExitCode::ImplFromExitCode: `From<ExitCode>` for `i32`
 
 impl From<ExitCode> for i32 {
 	fn from(code: ExitCode) -> i32 { code as i32 }

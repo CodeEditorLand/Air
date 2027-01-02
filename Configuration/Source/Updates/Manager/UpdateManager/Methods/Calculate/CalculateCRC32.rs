@@ -1,4 +1,4 @@
-//! # Calculate::CalculateCRC32: calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate::CalculateCRC32: calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits
 
 impl ManagerUpdateManager {
 	/// Calculate the CRC-32 hex digest of `<data>`, zero-padded to 8 digits.

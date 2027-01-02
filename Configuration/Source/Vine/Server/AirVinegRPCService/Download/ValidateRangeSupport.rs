@@ -1,4 +1,4 @@
-//! # Download::ValidateRangeSupport: sends a HEAD request and returns `true` only when `accept-ranges` is `bytes`
+//! # LibraryAir::Vine::Server::AirVinegRPCService::Download::ValidateRangeSupport: sends a HEAD request and returns `true` only when `accept-ranges` is `bytes`
 
 impl ServerAirVinegRPCService {
 	/// Sends a HEAD request and returns `true` only when `accept-ranges` is

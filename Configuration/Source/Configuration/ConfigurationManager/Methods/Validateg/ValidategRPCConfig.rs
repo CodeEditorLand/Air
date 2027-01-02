@@ -1,4 +1,4 @@
-//! # Validateg::ValidategRPCConfig: check the gRPC section: a non-empty, well-formed bind address, `MaxConnections` in `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`
+//! # Configuration::ConfigurationManager::Methods::Validateg::ValidategRPCConfig: check the gRPC section: a non-empty, well-formed bind address, `MaxConnections` in `[10, 10000]` and `RequestTimeoutSecs` in `[1, 3600]`
 
 impl ConfigurationConfigurationManager {
 	/// Check the gRPC section: a non-empty, well-formed bind address,

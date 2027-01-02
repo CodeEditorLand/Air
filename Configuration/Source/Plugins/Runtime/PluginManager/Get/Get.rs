@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get: plugin permissions, validation, dependency graph and message queue accessors
 
 pub mod GetPluginPermissions;
 

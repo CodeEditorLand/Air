@@ -1,4 +1,4 @@
-//! # Validateg::ValidateAuthConfig: check the authentication section: when enabled, a non-empty credentials path that passes `ValidatePath`; `TokenExpirationHours` in `[1
+//! # Configuration::ConfigurationManager::Methods::Validateg::ValidateAuthConfig: check the authentication section: when enabled, a non-empty credentials path that passes `ValidatePath`; `TokenExpirationHours` in `[1, 8760]` and `MaxSessions` in `[1, 1000]`
 
 impl ConfigurationConfigurationManager {
 	/// Check the authentication section: when enabled, a non-empty credentials

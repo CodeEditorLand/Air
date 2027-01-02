@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Methods::IsConnected: whether the underlying client is connected
+//! # LibraryAir::Client::AirServiceProvider::Methods::IsConnected: whether the underlying client is connected
 
 impl ClientAirServiceProvider {
 	/// Whether the underlying client is connected.

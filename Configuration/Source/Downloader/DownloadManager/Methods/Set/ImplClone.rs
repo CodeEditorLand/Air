@@ -1,4 +1,4 @@
-//! # Set::ImplClone: `Clone` for `DownloaderDownloadManager`
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set::ImplClone: `Clone` for `DownloadManager`
 
 impl Clone for DownloaderDownloadManager {
 	fn clone(&self) -> Self {

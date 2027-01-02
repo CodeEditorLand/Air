@@ -1,4 +1,4 @@
-//! # Calculate::GetStatus: clone the current update status
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate::GetStatus: clone the current update status
 
 impl ManagerUpdateManager {
 	/// Clone the current update status.

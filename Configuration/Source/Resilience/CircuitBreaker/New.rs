@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Resilience::CircuitBreaker::New: breaker construction, event transmitter, state and validation
 
 #[path = "New/New.rs"]
 pub mod New;

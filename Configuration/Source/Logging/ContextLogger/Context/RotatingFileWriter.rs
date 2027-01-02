@@ -1,4 +1,4 @@
-//! # Context::RotatingFileWriter: file writer that appends through `LogManager` so the configured rotation policy (size, time, compression and retention) applies to tracing
+//! # LibraryAir::Logging::ContextLogger::Context::RotatingFileWriter: file writer that appends through `LogManager` so the configured rotation policy (size, time, compression and retention) applies to tracing output
 
 pub mod New;
 

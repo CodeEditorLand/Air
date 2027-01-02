@@ -1,4 +1,4 @@
-//! # Resume::CopyDirectoryRecursive: recursively copy `<src>` into `<dst>`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::CopyDirectoryRecursive: recursively copy `<src>` into `<dst>`
 
 impl ManagerUpdateManager {
 	/// Recursively copy `<src>` into `<dst>`.

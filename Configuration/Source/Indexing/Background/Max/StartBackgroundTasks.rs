@@ -1,4 +1,4 @@
-//! # Max::StartBackgroundTasks: spawn the periodic background re-index task at `UpdateIntervalMinutes`
+//! # LibraryAir::Indexing::Background::Max::StartBackgroundTasks: spawn the periodic background re-index task at `UpdateIntervalMinutes`
 
 /// Spawn the periodic background re-index task at `UpdateIntervalMinutes`.
 /// The task exits when the context's shutdown generation changes.

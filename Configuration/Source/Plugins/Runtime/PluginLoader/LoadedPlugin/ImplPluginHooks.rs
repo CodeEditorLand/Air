@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::ImplPluginHooks: `PluginHooks` for `PluginLoaderLoadedPlugin`
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin::ImplPluginHooks: `PluginHooks` for `LoadedPlugin`
 
 #[async_trait]
 impl PluginHooks for PluginLoaderLoadedPlugin {

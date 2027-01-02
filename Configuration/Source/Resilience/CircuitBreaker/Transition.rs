@@ -1,4 +1,4 @@
-//! # Transition: grouped methods
+//! # LibraryAir::Resilience::CircuitBreaker::Transition: state transitions, success/failure records and recovery attempts
 
 #[path = "Transition/TransitionState.rs"]
 pub mod TransitionState;

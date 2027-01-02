@@ -1,4 +1,4 @@
-//! # LibraryAir::Indexing::Scan::ScanFile::Check::IsBinaryFile: return whether the file is not text, or its MIME type is `application/octet-stream`, `application/zip`, `application/x-tar`
+//! # LibraryAir::Indexing::Scan::ScanFile::Check::IsBinaryFile: return whether the file is not text, or its MIME type is `application/octet-stream`, `application/zip`, `application/x-tar`, `application/x-gzip` or `application/x-bzip2`
 
 /// Return whether the file is not text, or its MIME type is
 /// `application/octet-stream`, `application/zip`, `application/x-tar`,

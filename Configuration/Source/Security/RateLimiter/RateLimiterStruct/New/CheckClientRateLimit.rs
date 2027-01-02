@@ -1,4 +1,4 @@
-//! # New::CheckClientRateLimit: consume one token from the client bucket and return whether it was available; inserts a full bucket when the client is unseen, then
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::New::CheckClientRateLimit: consume one token from the client bucket and return whether it was available; inserts a full bucket when the client is unseen, then consumes one token from it
 
 impl RateLimiterRateLimiterStruct {
 	/// Consume one token from the client bucket and return whether it was

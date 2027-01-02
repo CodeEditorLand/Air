@@ -1,4 +1,4 @@
-//! # Config::ReloadStats: reload statistics for monitoring
+//! # LibraryAir::Configuration::HotReload::Config::ReloadStats: reload statistics for monitoring
 
 /// Reload statistics for monitoring.
 #[derive(Debug, Clone, Default)]

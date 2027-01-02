@@ -1,4 +1,4 @@
-//! # Get::GetStats: clone the current reload statistics
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::GetStats: clone the current reload statistics
 
 impl ConfigurationHotReload {
 	/// Clone the current reload statistics.

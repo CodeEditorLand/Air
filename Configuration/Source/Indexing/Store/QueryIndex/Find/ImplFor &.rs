@@ -1,4 +1,4 @@
-//! # Find::ImplFor &: impl for
+//! # LibraryAir::Indexing::Store::QueryIndex::Find::ImplForRef: `IntoIterator` for `&PaginatedSearchResults`
 
 impl<'a> IntoIterator for &'a PaginatedSearchResultsBody {
 	type Item = &'a SearchResult;

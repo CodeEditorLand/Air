@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # ApplicationState::ApplicationState::Get: state accessors for request metrics, cancellation, configuration, bind address and restart requests
 
 #[path = "Get/Get.rs"]
 pub mod Get;

@@ -1,4 +1,4 @@
-//! # Trigger::GetConfigRef: borrow the active configuration through a read guard
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::GetConfigRef: borrow the active configuration through a read guard
 
 impl ConfigurationHotReload {
 	/// Borrow the active configuration through a read guard.

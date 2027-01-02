@@ -1,4 +1,4 @@
-//! # Get::ExportToJSON: serialise `config` to pretty JSON
+//! # Configuration::ConfigurationManager::Methods::Get::ExportToJSON: serialise `config` to pretty JSON
 
 impl ConfigurationConfigurationManager {
 	/// Serialise `config` to pretty JSON.

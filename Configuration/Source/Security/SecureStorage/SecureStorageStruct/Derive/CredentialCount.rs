@@ -1,4 +1,4 @@
-//! # Derive::CredentialCount: return the number of stored credentials
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive::CredentialCount: return the number of stored credentials
 
 impl SecureStorageSecureStorageStruct {
 	/// Return the number of stored credentials.

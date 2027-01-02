@@ -1,4 +1,4 @@
-//! # Methods: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods: download manager method groups
 
 pub mod New;
 

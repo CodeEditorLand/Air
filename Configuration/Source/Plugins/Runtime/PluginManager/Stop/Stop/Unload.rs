@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop::Unload: stop the plugin, remove it from the registry, then await `OnUnload` under `OperationTimeout`; the entry stays removed even when the hook
+//! # LibraryAir::Plugins::Runtime::PluginManager::Stop::Stop::Unload: stop the plugin, remove it from the registry, then await `OnUnload` under `OperationTimeout`; the entry stays removed even when the hook fails or times out
 
 impl RuntimePluginManager {
 	/// Stop the plugin, remove it from the registry, then await `OnUnload`

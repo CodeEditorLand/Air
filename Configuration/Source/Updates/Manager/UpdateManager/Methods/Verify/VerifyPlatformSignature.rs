@@ -1,4 +1,4 @@
-//! # Verify::VerifyPlatformSignature: verify the package's platform code signature for the host package format through `Common::Domain::PlatformSignature::Verify::Fn`: Windows
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::VerifyPlatformSignature: verify the package's platform code signature for the host package format: Windows Authenticode, macOS Gatekeeper/package assessment, and Linux a detached `<package>.asc` or `.sig`
 
 impl ManagerUpdateManager {
 	/// Verify the package's platform code signature for the host package

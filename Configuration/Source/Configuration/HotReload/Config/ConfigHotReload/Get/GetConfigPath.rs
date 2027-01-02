@@ -1,4 +1,4 @@
-//! # Get::GetConfigPath: return the path of the watched configuration file
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::GetConfigPath: return the path of the watched configuration file
 
 impl ConfigurationHotReload {
 	/// Return the path of the watched configuration file.

@@ -1,4 +1,4 @@
-//! # Get::GetLastReloadDuration: return how long the last successful reload took, if any
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::GetLastReloadDuration: return how long the last successful reload took, if any
 
 impl ConfigurationHotReload {
 	/// Return how long the last successful reload took, if any.

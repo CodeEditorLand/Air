@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Daemon::DaemonManager::New::New: constructor, default PID path and platform detection
 
 pub mod New;
 

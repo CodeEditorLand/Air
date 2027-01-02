@@ -1,4 +1,4 @@
-//! # Deadline: grouped methods
+//! # LibraryAir::Resilience::Timeout::Deadline: deadline checks and global deadline/timeout accessors
 
 #[path = "Deadline/DeadlinePassed.rs"]
 pub mod DeadlinePassed;

@@ -1,4 +1,4 @@
-//! # Handle::DebouncedEventHandler::ImplDefault: `Default` for `HandleDebouncedEventHandler`
+//! # LibraryAir::Indexing::Watch::Handle::DebouncedEventHandler::ImplDefault: `Default` for `DebouncedEventHandler`
 
 impl Default for HandleDebouncedEventHandler {
 	fn default() -> Self { Self::new() }

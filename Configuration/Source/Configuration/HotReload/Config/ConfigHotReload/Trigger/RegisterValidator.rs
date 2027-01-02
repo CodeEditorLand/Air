@@ -1,4 +1,4 @@
-//! # Trigger::RegisterValidator: append a validator to the chain; it runs on the next validation in priority order
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::RegisterValidator: append a validator to the chain; it runs on the next validation in priority order
 
 impl ConfigurationHotReload {
 	/// Append a validator to the chain; it runs on the next validation in

@@ -1,4 +1,4 @@
-//! # New::DownloadFile: download `url` to `DestinationPath`, verifying against `checksum` when non-empty
+//! # LibraryAir::Downloader::DownloadManager::Methods::New::DownloadFile: download `url` to `DestinationPath`, verifying against `checksum` when non-empty
 
 impl DownloaderDownloadManager {
 	/// Download `url` to `DestinationPath`, verifying against `checksum` when

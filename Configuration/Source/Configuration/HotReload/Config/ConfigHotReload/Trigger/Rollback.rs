@@ -1,4 +1,4 @@
-//! # Trigger::Rollback: re-validate `previous_config`, make it active, record a rollback entry with empty changes and broadcast the event
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::Rollback: re-validate `previous_config`, make it active, record a rollback entry with empty changes and broadcast the event
 
 impl ConfigurationHotReload {
 	/// Re-validate `previous_config`, make it active, record a rollback entry

@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Resilience::Timeout::New: timeout construction, deadline attachment and validation
 
 #[path = "New/New.rs"]
 pub mod New;

@@ -1,4 +1,4 @@
-//! # New::IndexDirectory: scan a directory, index its files in parallel, record symbols, remove deleted files, update metadata, save the index and return the run
+//! # Indexing::FileIndexer::FileIndexer::New::IndexDirectory: scan a directory, index its files in parallel, record symbols, remove deleted files, update metadata, save the index and return the run counters
 
 impl FileIndexerFileIndexer {
 	/// Scan a directory, index its files in parallel, record symbols, remove

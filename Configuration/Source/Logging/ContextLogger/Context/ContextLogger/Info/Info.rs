@@ -1,4 +1,4 @@
-//! # Info::Info: filter the message and log it through `dev_log!` with the current context fields when set
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::Info::Info: filter the message and log it through `dev_log!` with the current context fields when set
 
 impl ContextContextLogger {
 	/// Filter the message and log it through `dev_log!` with the current

@@ -1,4 +1,4 @@
-//! # Live::LiveBackupDirectory: live cache directory with the `backups` child created
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::LiveBackupDirectory: live cache directory with the `backups` child created
 
 impl ManagerUpdateManager {
 	/// Live cache directory with the `backups` child created.

@@ -1,4 +1,4 @@
-//! # Default2::UpdateConfig: update configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default2::UpdateConfig: update configuration
 
 /// Update configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

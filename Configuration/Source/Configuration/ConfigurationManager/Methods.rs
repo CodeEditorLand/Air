@@ -1,4 +1,4 @@
-//! # Methods: grouped children
+//! # Configuration::ConfigurationManager::Methods: configuration manager construction, validation, queries and path helpers
 
 pub mod New;
 

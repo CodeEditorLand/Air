@@ -1,4 +1,4 @@
-//! # New::EnableFileWatching: watch the configuration file's parent directory (or the path itself when no existing parent is available) and send
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::EnableFileWatching: watch the configuration file's parent directory (or the path itself when no existing parent is available) and send `ReloadRequest::FileChange` for every non-access event naming the file
 
 impl ConfigurationHotReload {
 	/// Watch the configuration file's parent directory (or the path itself

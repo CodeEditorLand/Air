@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # Metrics::MetricsCollector::Get: metrics snapshots, reset and `Default`
 
 pub mod GetMetricsData;
 

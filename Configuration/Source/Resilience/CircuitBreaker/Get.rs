@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # LibraryAir::Resilience::CircuitBreaker::Get: statistics, config validation and `Clone`
 
 #[path = "Get/GetStatistics.rs"]
 pub mod GetStatistics;

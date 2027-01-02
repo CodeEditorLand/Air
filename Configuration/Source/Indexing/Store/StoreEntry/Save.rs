@@ -1,4 +1,4 @@
-//! # Save: grouped children
+//! # LibraryAir::Indexing::Store::StoreEntry::Save: index save/load, creation, directory setup and corruption backup
 
 #[path = "Save/SaveIndex.rs"]
 pub mod SaveIndex;

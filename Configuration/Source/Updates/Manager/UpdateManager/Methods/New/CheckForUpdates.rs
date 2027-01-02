@@ -1,4 +1,4 @@
-//! # New::CheckForUpdates: check for available updates from the configured update server
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New::CheckForUpdates: check for available updates from the configured update server
 
 impl ManagerUpdateManager {
 	/// Check for available updates from the configured update server.

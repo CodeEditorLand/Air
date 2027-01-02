@@ -1,4 +1,4 @@
-//! # Default6::PerformanceConfig: performance configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default6::PerformanceConfig: performance configuration
 
 /// Performance configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

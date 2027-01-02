@@ -1,4 +1,4 @@
-//! # Verify: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify: checksum/signature verification, backup, rollback and disk-space checks
 
 pub mod VerifyChecksumWithAlgorithm;
 

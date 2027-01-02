@@ -1,4 +1,4 @@
-//! # gRPC::DownloadConfigValidator::ImplConfigValidator: `ConfigValidator` for `DownloadConfigValidator`
+//! # LibraryAir::Configuration::HotReload::gRPC::DownloadConfigValidator::ImplConfigValidator: `ConfigValidator` for `DownloadConfigValidator`
 
 impl ConfigValidator for DownloadConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {

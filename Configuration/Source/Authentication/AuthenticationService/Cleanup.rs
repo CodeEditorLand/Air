@@ -1,4 +1,4 @@
-//! # Cleanup: grouped methods
+//! # Authentication::AuthenticationService::Cleanup: expired-session cleanup, periodic credential saving and background-task shutdown
 
 pub mod CleanupExpiredSessions;
 

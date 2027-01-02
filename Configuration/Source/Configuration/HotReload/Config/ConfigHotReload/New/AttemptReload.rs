@@ -1,4 +1,4 @@
-//! # New::AttemptReload: perform one reload attempt: read and parse the file, validate it, compare its hash with the active one, then swap, record the change and
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::AttemptReload: perform one reload attempt: read and parse the file, validate it, compare its hash with the active one, then swap, record the change and broadcast the event
 
 impl ConfigurationHotReload {
 	/// Perform one reload attempt: read and parse the file, validate it,

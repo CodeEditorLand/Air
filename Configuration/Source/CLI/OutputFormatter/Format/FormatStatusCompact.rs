@@ -1,4 +1,4 @@
-//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusCompact: format status compact
+//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusCompact: render a status response as the compact text summary
 
 impl CLIOutputFormatter {
 	pub(super) fn FormatStatusCompact(response: &StatusResponse) -> String {

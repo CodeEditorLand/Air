@@ -1,4 +1,4 @@
-//! # Get::GetAllDownloads: clone every tracked download status, ordered by id
+//! # LibraryAir::Downloader::DownloadManager::Methods::Get::GetAllDownloads: clone every tracked download status, ordered by id
 
 impl DownloaderDownloadManager {
 	/// Clone every tracked download status, ordered by id.

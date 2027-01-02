@@ -1,4 +1,4 @@
-//! # Max::StopFileWatcher: take and drop the stored file watcher, if one is running
+//! # LibraryAir::Indexing::Background::Max::StopFileWatcher: take and drop the stored file watcher, if one is running
 
 /// Take and drop the stored file watcher, if one is running.
 pub async fn Fn(context: &BackgroundIndexerContext) {

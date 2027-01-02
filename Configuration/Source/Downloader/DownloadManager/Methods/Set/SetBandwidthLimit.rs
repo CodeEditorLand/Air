@@ -1,4 +1,4 @@
-//! # Set::SetBandwidthLimit: set the global bandwidth limit to `mb_per_sec` clamped to `[1, 1000]`: the token bucket rate becomes that many bytes per second with a 5x
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set::SetBandwidthLimit: set the global bandwidth limit to `mb_per_sec` clamped to `[1, 1000]`, replacing the token bucket and `BandwidthLimiter`
 
 impl DownloaderDownloadManager {
 	/// Set the global bandwidth limit to `mb_per_sec` clamped to

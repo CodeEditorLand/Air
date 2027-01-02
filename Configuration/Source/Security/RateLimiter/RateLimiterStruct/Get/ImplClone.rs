@@ -1,4 +1,4 @@
-//! # Get::ImplClone: clone shares the bucket maps and config with the original
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::Get::ImplClone: clone shares the bucket maps and config with the original
 
 impl Clone for RateLimiterRateLimiterStruct {
 	/// Clone shares the bucket maps and config with the original.

@@ -1,4 +1,4 @@
-//! # Scan::ScanDirectory: walk a directory and return the files that pass the size, pattern and readability checks together with the scan counters
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Scan::ScanDirectory: walk a directory and return the files that pass the size, pattern and readability checks together with the scan counters
 
 /// Walk a directory and return the files that pass the size, pattern and
 /// readability checks together with the scan counters.

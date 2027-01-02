@@ -1,4 +1,4 @@
-//! # Trigger::SetValue: set the dotted path `path` to `value` in a copy of the active configuration, validate it, write the file and call `Reload`
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::SetValue: set the dotted path `path` to `value` in a copy of the active configuration, validate it, write the file and call `Reload`
 
 impl ConfigurationHotReload {
 	/// Set the dotted path `path` to `value` in a copy of the active

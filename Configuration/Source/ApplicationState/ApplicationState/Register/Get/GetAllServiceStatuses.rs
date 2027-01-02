@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::Register::Get::GetAllServiceStatuses: get all service statuses
+//! # ApplicationState::ApplicationState::Register::Get::GetAllServiceStatuses: return a snapshot map of every registered service status
 
 impl ApplicationStateApplicationState {
 	/// Get all service statuses

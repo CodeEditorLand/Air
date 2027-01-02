@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::ImplDefault: `Default` for `PluginLoaderPluginLoader`
+//! # LibraryAir::Plugins::Runtime::PluginLoader::PluginLoader::ImplDefault: `Default` for `PluginLoader`
 
 impl Default for PluginLoaderPluginLoader {
 	fn default() -> Self { Self::new() }

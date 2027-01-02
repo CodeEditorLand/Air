@@ -1,4 +1,4 @@
-//! # Verify2::ApplyWindowsUpdate: platform-specific update installation for Windows
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::ApplyWindowsUpdate: platform-specific update installation for Windows
 
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Windows

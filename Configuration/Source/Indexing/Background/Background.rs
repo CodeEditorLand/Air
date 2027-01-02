@@ -1,4 +1,4 @@
-//! # Background: grouped children
+//! # LibraryAir::Indexing::Background::Background: background watcher, debounce and periodic re-index tasks and status
 
 #[path = "Background/BackgroundTask.rs"]
 pub mod BackgroundTask;

@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # ApplicationState::ApplicationState::Get::Get: request metrics, resource usage, active-request count and cancellation accessors
 
 #[path = "Get/GetMetrics.rs"]
 pub mod GetMetrics;

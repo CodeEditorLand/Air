@@ -1,4 +1,4 @@
-//! # Find::MatchesFilters: return whether the file path contains `path_filter` and the metadata's language equals `language_filter` (exact, case-sensitive) when
+//! # LibraryAir::Indexing::Store::QueryIndex::Find::MatchesFilters: return whether the file path contains `path_filter` and the metadata's language equals `language_filter` (exact, case-sensitive) when either is given
 
 /// Return whether the file path contains `path_filter` and the metadata's
 /// language equals `language_filter` (exact, case-sensitive) when either is

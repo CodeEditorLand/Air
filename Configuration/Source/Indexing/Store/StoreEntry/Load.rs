@@ -1,4 +1,4 @@
-//! # Load: grouped children
+//! # LibraryAir::Indexing::Store::StoreEntry::Load: index loading with recovery, file path/size, backup cleanup and format validation
 
 #[path = "Load/LoadIndexWithRecovery.rs"]
 pub mod LoadIndexWithRecovery;

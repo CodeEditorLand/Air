@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::Restart: request a daemon restart
+//! # LibraryAir::Client::AirServiceProvider::Status::Restart: request a daemon restart
 //!
 //! ## Contract
 //!

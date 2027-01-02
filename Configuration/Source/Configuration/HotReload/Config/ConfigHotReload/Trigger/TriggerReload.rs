@@ -1,4 +1,4 @@
-//! # Trigger::TriggerReload: send `ReloadRequest::Manual` to the request channel
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::TriggerReload: send `ReloadRequest::Manual` to the request channel
 
 impl ConfigurationHotReload {
 	/// Send `ReloadRequest::Manual` to the request channel.

@@ -1,4 +1,4 @@
-//! # Queue::QueueDownload: append a `QueuedDownload` with a fresh id, sort the queue by descending priority then ascending `AddedAt`, increment `QueuedDownloads` and
+//! # LibraryAir::Downloader::DownloadManager::Methods::Queue::QueueDownload: append a `QueuedDownload` with a fresh id, sort the queue by descending priority then ascending `AddedAt`, increment `QueuedDownloads` and return the id
 
 impl DownloaderDownloadManager {
 	/// Append a `QueuedDownload` with a fresh id, sort the queue by

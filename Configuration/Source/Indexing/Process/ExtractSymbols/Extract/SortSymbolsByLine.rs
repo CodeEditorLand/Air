@@ -1,4 +1,4 @@
-//! # Extract::SortSymbolsByLine: sort symbols in place by ascending line number
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Extract::SortSymbolsByLine: sort symbols in place by ascending line number
 
 /// Sort symbols in place by ascending line number.
 pub fn Fn(symbols: &mut Vec<SymbolInfo>) {

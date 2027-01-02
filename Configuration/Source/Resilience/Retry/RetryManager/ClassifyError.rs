@@ -1,4 +1,4 @@
-//! # LibraryAir::Resilience::Retry::RetryManager::ClassifyError: return the first `ErrorClassification` entry whose key (with `_` as a space) is a case-insensitive substring of `ErrorMessage`, or
+//! # LibraryAir::Resilience::Retry::RetryManager::ClassifyError: return the first `ErrorClassification` entry whose key (with `_` as a space) is a case-insensitive substring of `ErrorMessage`, or `Unknown` when none matches
 
 impl RetryRetryManager {
 	/// Return the first `ErrorClassification` entry whose key (with `_` as a

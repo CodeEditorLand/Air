@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # Configuration::ConfigurationManager::Methods::Get: configuration path, profile, hash, JSON and environment mapping helpers
 
 pub mod GetDefaultConfigPath;
 

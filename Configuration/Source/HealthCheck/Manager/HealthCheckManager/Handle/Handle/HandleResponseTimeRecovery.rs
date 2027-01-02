@@ -1,4 +1,4 @@
-//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle::HandleResponseTimeRecovery: log a response-time warning, with different text for `grpc`, `connections` and other services, then fire every registered `RecoveryAction`
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle::HandleResponseTimeRecovery: log a response-time warning for `grpc`, `connections` or other services, then fire registered `RecoveryAction`s whose trigger is `ResponseTimeExceeds(limit)` and within retry limits
 
 impl ManagerHealthCheckManager {
 	/// Log a response-time warning, with different text for `grpc`,

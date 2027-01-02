@@ -1,4 +1,4 @@
-//! # Is::GetConfigPath: return the configured path, or the default path when none was set
+//! # Configuration::ConfigurationManager::Methods::Is::GetConfigPath: return the configured path, or the default path when none was set
 
 impl ConfigurationConfigurationManager {
 	/// Return the configured path, or the default path when none was set.

@@ -1,4 +1,4 @@
-//! # To: grouped children
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To: hot-reload value, diff and change-history helpers
 
 pub mod ToPathSegment;
 

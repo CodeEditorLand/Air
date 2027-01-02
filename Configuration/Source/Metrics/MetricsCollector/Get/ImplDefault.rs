@@ -1,4 +1,4 @@
-//! # Metrics::MetricsCollector::Get::ImplDefault: `Default` for `MetricsMetricsCollector`
+//! # Metrics::MetricsCollector::Get::ImplDefault: `Default` for `MetricsCollector`
 
 impl Default for MetricsMetricsCollector {
 	fn default() -> Self {

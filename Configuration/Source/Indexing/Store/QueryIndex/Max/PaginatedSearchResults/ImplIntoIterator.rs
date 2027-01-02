@@ -1,4 +1,4 @@
-//! # Max::PaginatedSearchResults::ImplIntoIterator: `IntoIterator` for `MaxPaginatedSearchResults`
+//! # LibraryAir::Indexing::Store::QueryIndex::Max::PaginatedSearchResults::ImplIntoIterator: `IntoIterator` for `PaginatedSearchResults`
 
 impl IntoIterator for MaxPaginatedSearchResults {
 	type Item = SearchResult;

@@ -1,4 +1,4 @@
-//! # Scan::MatchesPatterns: return whether the file name matches any pattern, or `true` when `patterns` is empty
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Scan::MatchesPatterns: return whether the file name matches any pattern, or `true` when `patterns` is empty
 
 /// Return whether the file name matches any pattern, or `true` when
 /// `patterns` is empty.

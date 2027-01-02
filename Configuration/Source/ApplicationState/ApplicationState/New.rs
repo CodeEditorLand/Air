@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # ApplicationState::ApplicationState::New: connection creation, removal and lookup accessors
 
 #[path = "New/New.rs"]
 pub mod New;

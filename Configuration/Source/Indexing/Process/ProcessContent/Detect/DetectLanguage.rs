@@ -1,4 +1,4 @@
-//! # Detect::DetectLanguage: return a language name from the file extension, or from the shebang when the path has no extension
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect::DetectLanguage: return a language name from the file extension, or from the shebang when the path has no extension
 
 /// Return a language name from the file extension, or from the shebang when
 /// the path has no extension.

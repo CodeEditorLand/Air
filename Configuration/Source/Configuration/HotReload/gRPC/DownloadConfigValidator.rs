@@ -1,4 +1,4 @@
-//! # gRPC::DownloadConfigValidator: validator for the downloader section when `Enabled`: cache directory non-empty and free of `..`, `MaxConcurrentDownloads` in `[1, 50]`
+//! # LibraryAir::Configuration::HotReload::gRPC::DownloadConfigValidator: validator for the downloader section when `Enabled`: cache directory non-empty and free of `..`, `MaxConcurrentDownloads` in `[1, 50]`, `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10
 
 pub mod ImplConfigValidator;
 

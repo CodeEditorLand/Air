@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # LibraryAir::Logging::ContextLogger::Get: global logger access and initialisation helpers
 
 pub mod GetLogger;
 

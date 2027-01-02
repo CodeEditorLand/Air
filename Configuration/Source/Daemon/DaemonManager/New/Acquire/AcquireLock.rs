@@ -1,4 +1,4 @@
-//! # LibraryAir::Daemon::DaemonManager::New::Acquire::AcquireLock: take the PID lock and the single-instance slot: refuse when shutdown was requested or `IsAlreadyRunning` is true, then write the PID file
+//! # LibraryAir::Daemon::DaemonManager::New::Acquire::AcquireLock: take the PID lock and single-instance slot, refusing when shutdown was requested or `IsAlreadyRunning`; then write the PID file, its checksum and set `IsRunning`
 
 impl DaemonDaemonManager {
 	/// Take the PID lock and the single-instance slot: refuse when shutdown

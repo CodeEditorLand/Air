@@ -1,4 +1,4 @@
-//! # Is: grouped methods
+//! # LibraryAir::Security::SecureBytes::Is: empty check, constant-time equality and drop zeroization
 
 #[path = "Is/IsEmpty.rs"]
 pub mod IsEmpty;

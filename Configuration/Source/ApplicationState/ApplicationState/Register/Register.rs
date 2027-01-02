@@ -1,4 +1,4 @@
-//! # Register: grouped methods
+//! # ApplicationState::ApplicationState::Register::Register: background-task registration, service status updates and stop-all
 
 #[path = "Register/RegisterBackgroundTask.rs"]
 pub mod RegisterBackgroundTask;

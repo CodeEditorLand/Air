@@ -1,4 +1,4 @@
-//! # Verify2::RecordTelemetry: log a telemetry record; in debug builds also serialize it to the log
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::RecordTelemetry: log a telemetry record; in debug builds also serialize it to the log
 
 impl ManagerUpdateManager {
 	/// Log a telemetry record; in debug builds also serialize it to the log.

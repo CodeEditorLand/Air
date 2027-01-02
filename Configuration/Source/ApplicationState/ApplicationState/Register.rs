@@ -1,4 +1,4 @@
-//! # Register: grouped methods
+//! # ApplicationState::ApplicationState::Register: request and service-status registration accessors
 
 #[path = "Register/Register.rs"]
 pub mod Register;

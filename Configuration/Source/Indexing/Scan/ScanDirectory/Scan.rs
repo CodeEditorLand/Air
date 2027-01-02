@@ -1,4 +1,4 @@
-//! # Scan: grouped children
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Scan: directory scanning, deletion cleanup, permission checks and pattern matches
 
 #[path = "Scan/ScanDirectoryResult.rs"]
 pub mod ScanDirectoryResult;

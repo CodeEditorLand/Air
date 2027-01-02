@@ -1,4 +1,4 @@
-//! # New::DownloadFileWithConfig: run the full download for `config`: sanitise the URL, resolve the destination (cache directory when empty), validate the path, register the
+//! # LibraryAir::Downloader::DownloadManager::Methods::New::DownloadFileWithConfig: run the full download for `config`: sanitise the URL, resolve the destination, validate the path, register the download, check disk space and download with retry
 
 impl DownloaderDownloadManager {
 	/// Run the full download for `config`: sanitise the URL, resolve the

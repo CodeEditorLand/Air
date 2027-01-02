@@ -1,4 +1,4 @@
-//! # Is::ApplyEnvironmentOverrides: apply environment overrides to `config` for the eleven variables `GetEnvironmentMappings` names: `GRPC_BIND_ADDRESS`
+//! # Configuration::ConfigurationManager::Methods::Is::ApplyEnvironmentOverrides: apply the eleven environment overrides named by `GetEnvironmentMappings` to `config`, each prefixed with `EnvironmentPrefix`
 
 impl ConfigurationConfigurationManager {
 	/// Apply environment overrides to `config` for the eleven variables

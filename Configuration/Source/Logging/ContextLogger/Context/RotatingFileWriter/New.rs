@@ -1,4 +1,4 @@
-//! # Context::RotatingFileWriter::New: build a writer for `LogPath` using `Config`'s size, retention and rotation settings; the directory and file name come from `LogPath` so the
+//! # LibraryAir::Logging::ContextLogger::Context::RotatingFileWriter::New: build a writer for `LogPath` using `Config`'s size, retention and rotation settings; `LogPath` supplies the directory and file name
 
 impl ContextRotatingFileWriter {
 	/// Build a writer for `LogPath` using `Config`'s size, retention and

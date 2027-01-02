@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Windows: Windows Job Object enforcement for a spawned plugin child process
+//!
 //! Windows Job Object enforcement for a spawned plugin child process.
 //!
 //! Raw `kernel32` imports are declared here because the `windows` crate

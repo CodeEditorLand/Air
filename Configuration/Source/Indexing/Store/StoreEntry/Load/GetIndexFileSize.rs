@@ -1,4 +1,4 @@
-//! # Load::GetIndexFileSize: return the size of `file_index.json` in bytes
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::GetIndexFileSize: return the size of `file_index.json` in bytes
 
 /// Return the size of `file_index.json` in bytes.
 ///

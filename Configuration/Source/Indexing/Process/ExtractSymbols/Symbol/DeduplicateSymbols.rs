@@ -1,4 +1,4 @@
-//! # Symbol::DeduplicateSymbols: keep the first symbol for each `(name, line)` pair, preserving order
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::DeduplicateSymbols: keep the first symbol for each `(name, line)` pair, preserving order
 
 /// Keep the first symbol for each `(name, line)` pair, preserving order.
 pub fn Fn(symbols: Vec<SymbolInfo>) -> Vec<SymbolInfo> {

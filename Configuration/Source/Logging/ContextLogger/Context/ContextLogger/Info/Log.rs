@@ -1,4 +1,4 @@
-//! # Info::Log: filter the message and log it under `prefix` with the current context fields when set
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::Info::Log: filter the message and log it under `prefix` with the current context fields when set
 
 impl ContextContextLogger {
 	/// Filter the message and log it under `prefix` with the current context

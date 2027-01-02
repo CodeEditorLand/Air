@@ -1,4 +1,4 @@
-//! # Trigger::GetConfig: clone the active configuration
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::GetConfig: clone the active configuration
 
 impl ConfigurationHotReload {
 	/// Clone the active configuration.

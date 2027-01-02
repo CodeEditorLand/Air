@@ -1,4 +1,4 @@
-//! # Verify2::VerifyUpdate: verify an update file: returns `Ok(false)` when the file is missing or empty, otherwise checks the optional `UpdateInfo` checksum(s), size
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::VerifyUpdate: verify an update file: return `Ok(false)` when missing or empty, else check the optional checksum, size and Ed25519 signature plus the platform code signature
 
 impl ManagerUpdateManager {
 	/// Verify an update file: returns `Ok(false)` when the file is missing or

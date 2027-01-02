@@ -1,4 +1,4 @@
-//! # Processed: grouped children
+//! # LibraryAir::Indexing::Watch::Processed: processed change type, watch path filtering and ignored patterns
 
 #[path = "Processed/ProcessedChange.rs"]
 pub mod ProcessedChange;

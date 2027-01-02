@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Configuration: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Configuration: configuration RPCs
 
 pub mod GetConfiguration;
 

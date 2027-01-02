@@ -1,4 +1,4 @@
-//! # New::CollectSymbols: collect at most `max_results` symbols whose name contains `query` case-insensitively from `index.symbol_index`
+//! # Indexing::FileIndexer::FileIndexer::New::CollectSymbols: collect at most `max_results` symbols whose name contains `query` case-insensitively from `index.symbol_index`
 
 /// Collect at most `max_results` symbols whose name contains `query`
 /// case-insensitively from `index.symbol_index`.

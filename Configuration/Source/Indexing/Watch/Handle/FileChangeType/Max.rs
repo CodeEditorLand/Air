@@ -1,4 +1,4 @@
-//! # Handle::FileChangeType::Max: return the higher-precedence change type: `Removed` over `Modified` over `Created`
+//! # LibraryAir::Indexing::Watch::Handle::FileChangeType::Max: return the higher-precedence change type: `Removed` over `Modified` over `Created`
 
 impl HandleFileChangeType {
 	/// Return the higher-precedence change type: `Removed` over `Modified`

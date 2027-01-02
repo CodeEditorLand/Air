@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::Get::Get::GetResourceUsage: get resource usage
+//! # ApplicationState::ApplicationState::Get::Get::GetResourceUsage: return a clone of the last recorded resource usage
 
 impl ApplicationStateApplicationState {
 	/// Get resource usage

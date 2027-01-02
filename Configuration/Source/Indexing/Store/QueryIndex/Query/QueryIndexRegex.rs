@@ -1,4 +1,4 @@
-//! # Query::QueryIndexRegex: regex search mode
+//! # LibraryAir::Indexing::Store::QueryIndex::Query::QueryIndexRegex: regex search mode
 
 /// Regex search mode
 pub async fn Fn(

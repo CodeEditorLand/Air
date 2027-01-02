@@ -1,4 +1,4 @@
-//! # Verify2::ApplyLinuxRpmUpdate: platform-specific update installation for Linux (RPM)
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::ApplyLinuxRpmUpdate: platform-specific update installation for Linux (RPM)
 
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (RPM)

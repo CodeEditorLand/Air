@@ -1,4 +1,4 @@
-//! # Calculate: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods::Calculate: download checksum, registration, status and statistics updates
 
 pub mod CalculateChecksum;
 

@@ -1,4 +1,4 @@
-//! # Verify::ValidateDiskSpace: validate free disk space against `<required_bytes>` on Windows (`GetDiskFreeSpaceExW`) and Unix (`statvfs`)
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::ValidateDiskSpace: validate free disk space against `<required_bytes>` on Windows (`GetDiskFreeSpaceExW`) and Unix (`statvfs`)
 
 impl ManagerUpdateManager {
 	/// Validate free disk space against `<required_bytes>` on Windows

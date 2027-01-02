@@ -1,4 +1,4 @@
-//! # Resume::GetLiveCacheDirectory: expand and create the live `Downloader.CacheDirectory`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::GetLiveCacheDirectory: expand and create the live `Downloader.CacheDirectory`
 
 impl ManagerUpdateManager {
 	/// Expand and create the live `Downloader.CacheDirectory`.

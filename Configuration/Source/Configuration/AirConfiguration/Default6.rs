@@ -1,4 +1,4 @@
-//! # Default6: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default6: default logging and performance configuration accessors
 
 pub mod DefaultLoggingMaxFileSize;
 

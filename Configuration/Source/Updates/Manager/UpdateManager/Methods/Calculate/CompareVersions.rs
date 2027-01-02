@@ -1,4 +1,4 @@
-//! # Calculate::CompareVersions: compare two semantic version strings; returns `-1`, `0` or `1`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate::CompareVersions: compare two semantic version strings; returns `-1`, `0` or `1`
 
 impl ManagerUpdateManager {
 	/// Compare two semantic version strings; returns `-1`, `0` or `1`.

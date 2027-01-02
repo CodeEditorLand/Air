@@ -1,4 +1,4 @@
-//! # Generate2: grouped methods
+//! # LibraryAir::Daemon::DaemonManager::Generate::Generate2: Windows service XML generation and service installation
 
 pub mod GenerateWindowsService;
 

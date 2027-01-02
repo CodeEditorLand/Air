@@ -1,4 +1,4 @@
-//! # Add::UpdateFileMetadata: replace the metadata for a file already present in `files`
+//! # LibraryAir::Indexing::State::UpdateState::Add::UpdateFileMetadata: replace the metadata for a file already present in `files`
 
 /// Replace the metadata for a file already present in `files`.
 ///

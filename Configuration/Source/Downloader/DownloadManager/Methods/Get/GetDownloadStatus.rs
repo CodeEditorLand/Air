@@ -1,4 +1,4 @@
-//! # Get::GetDownloadStatus: clone the tracked status for `DownloadID`, if present
+//! # LibraryAir::Downloader::DownloadManager::Methods::Get::GetDownloadStatus: clone the tracked status for `DownloadID`, if present
 
 impl DownloaderDownloadManager {
 	/// Clone the tracked status for `DownloadID`, if present.

@@ -1,4 +1,4 @@
-//! # Download::CleanupRollbackBackup: removes the `backup-<version>.marker` file when it exists
+//! # LibraryAir::Vine::Server::AirVinegRPCService::Download::CleanupRollbackBackup: removes the `backup-<version>.marker` file when it exists
 
 impl ServerAirVinegRPCService {
 	/// Removes the `backup-<version>.marker` file when it exists.

@@ -1,4 +1,4 @@
-//! # Query::FindMatchesInFile: find matches in a single file with context
+//! # LibraryAir::Indexing::Store::QueryIndex::Query::FindMatchesInFile: find matches in a single file with context
 
 /// Find matches in a single file with context
 pub async fn Fn(

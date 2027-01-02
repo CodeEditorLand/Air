@@ -1,4 +1,4 @@
-//! # Query::QueryIndexExact: exact match search (whole word, case-sensitive)
+//! # LibraryAir::Indexing::Store::QueryIndex::Query::QueryIndexExact: exact match search (whole word, case-sensitive)
 
 /// Exact match search (whole word, case-sensitive)
 pub async fn Fn(

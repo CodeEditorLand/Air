@@ -1,4 +1,4 @@
-//! # Background::StopAll: signal the background tasks to stop and drop the stored watcher
+//! # LibraryAir::Indexing::Background::Background::StopAll: signal the background tasks to stop and drop the stored watcher
 
 /// Signal the background tasks to stop and drop the stored watcher.
 pub async fn Fn(context: &BackgroundIndexerContext) {

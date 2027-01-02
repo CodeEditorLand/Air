@@ -1,4 +1,4 @@
-//! # Watcher::WatcherEventResult: counters from one watcher event
+//! # LibraryAir::Indexing::Store::UpdateIndex::Watcher::WatcherEventResult: counters from one watcher event
 
 /// Counters from one watcher event.
 #[derive(Debug, Clone)]

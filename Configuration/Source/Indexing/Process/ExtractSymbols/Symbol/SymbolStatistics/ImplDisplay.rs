@@ -1,4 +1,4 @@
-//! # Symbol::SymbolStatistics::ImplDisplay: `Display` for `SymbolSymbolStatistics`
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::SymbolStatistics::ImplDisplay: `Display` for `SymbolStatistics`
 
 impl std::fmt::Display for SymbolSymbolStatistics {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

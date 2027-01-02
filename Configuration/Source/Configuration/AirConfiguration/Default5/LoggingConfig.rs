@@ -1,4 +1,4 @@
-//! # Default5::LoggingConfig: logging configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default5::LoggingConfig: logging configuration
 
 /// Logging configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

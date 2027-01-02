@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Resilience::BulkheadExecutor::New: executor construction, config validation, execution and load snapshots
 
 #[path = "New/New.rs"]
 pub mod New;

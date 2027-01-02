@@ -1,4 +1,4 @@
-//! # Update::MergeIndexes: add files absent from `Target`, append `content_index` and `symbol_index` entries, fill missing `file_symbols` entries, update metadata and
+//! # LibraryAir::Indexing::State::UpdateState::Update::MergeIndexes: add files absent from `Target`, append `content_index` and `symbol_index` entries, fill missing `file_symbols` entries, update metadata and return the number of new files
 
 /// Add files absent from `Target`, append `content_index` and
 /// `symbol_index` entries, fill missing `file_symbols` entries, update

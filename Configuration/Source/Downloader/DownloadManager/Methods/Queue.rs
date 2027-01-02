@@ -1,4 +1,4 @@
-//! # Queue: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods::Queue: download queueing, background processing and cleanup
 
 pub mod QueueDownload;
 

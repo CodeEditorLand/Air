@@ -1,4 +1,4 @@
-//! # Matches::GetDirectoryStatistics: walk a directory and count files, directories, hidden entries and total bytes without reading file contents
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Matches::GetDirectoryStatistics: walk a directory and count files, directories, hidden entries and total bytes without reading file contents
 
 /// Walk a directory and count files, directories, hidden entries and total
 /// bytes without reading file contents.

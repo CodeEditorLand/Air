@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New: storage construction, password key derivation, store/retrieve and credential encryption
 
 #[path = "New/New.rs"]
 pub mod New;

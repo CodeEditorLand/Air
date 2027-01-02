@@ -1,4 +1,4 @@
-//! # Verify2::ApplyLinuxDebUpdate: platform-specific update installation for Linux (DEB)
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::ApplyLinuxDebUpdate: platform-specific update installation for Linux (DEB)
 
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (DEB)

@@ -1,4 +1,4 @@
-//! # New::SaveConfiguration: validate `config`, back up the existing file when backup is on, then write pretty TOML through the shared
+//! # Configuration::ConfigurationManager::Methods::New::SaveConfiguration: validate `config`, back up the existing file when backup is on, then write pretty TOML through the shared `Hosted::File::Port::Local::Atomic_Replace` operation
 
 impl ConfigurationConfigurationManager {
 	/// Validate `config`, back up the existing file when backup is on, then

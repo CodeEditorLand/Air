@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::Register::Register::RegisterBackgroundTask: register background task with tracking
+//! # ApplicationState::ApplicationState::Register::Register::RegisterBackgroundTask: push a background task handle into the tracked task list
 
 impl ApplicationStateApplicationState {
 	/// Register background task with tracking

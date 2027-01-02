@@ -1,4 +1,4 @@
-//! # Max::PaginatedSearchResults: one page of ranked search results and the total count
+//! # LibraryAir::Indexing::Store::QueryIndex::Max::PaginatedSearchResults: one page of ranked search results and the total count
 
 #[path = "PaginatedSearchResults/ImplIntoIterator.rs"]
 pub mod ImplIntoIterator;

@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::New::New: manager constructor, state attachment, status probing and service registration
 
 pub mod New;
 

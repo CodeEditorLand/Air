@@ -1,4 +1,4 @@
-//! # Extract::GetSymbolsByKind: return symbols whose kind equals `kind`
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Extract::GetSymbolsByKind: return symbols whose kind equals `kind`
 
 /// Return symbols whose kind equals `kind`.
 pub fn Fn(symbols: &[SymbolInfo], kind: SymbolKind) -> Vec<&SymbolInfo> {

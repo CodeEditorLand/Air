@@ -1,4 +1,4 @@
-//! # New::Reload: reload the configuration from `config_path`, retrying up to `max_retries` times with exponential backoff, then rolling back when
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::Reload: reload the configuration from `config_path`, retrying up to `max_retries` times with exponential backoff, then rolling back when auto-rollback is on
 
 impl ConfigurationHotReload {
 	/// Reload the configuration from `config_path`, retrying up to

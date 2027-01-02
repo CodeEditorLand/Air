@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::Get: client status, stale-bucket cleanup task and `Clone`
 
 #[path = "Get/GetClientStatus.rs"]
 pub mod GetClientStatus;

@@ -1,4 +1,4 @@
-//! # New::New: create a logger with the given output flags and a default sensitive-data filter
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::New::New: create a logger with the given output flags and a default sensitive-data filter
 
 impl ContextContextLogger {
 	/// Create a logger with the given output flags and a default

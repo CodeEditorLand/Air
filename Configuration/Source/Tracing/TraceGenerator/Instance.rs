@@ -1,4 +1,4 @@
-//! # TraceGenerator::Instance: the global generator
+//! # Tracing::TraceGenerator::Instance: the global generator
 //!
 //! ## Contract
 //!

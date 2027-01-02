@@ -1,4 +1,4 @@
-//! # Add::RemoveFilesFromIndex: call `RemoveFileFromIndex` for each path in order
+//! # LibraryAir::Indexing::State::UpdateState::Add::RemoveFilesFromIndex: call `RemoveFileFromIndex` for each path in order
 
 /// Call `RemoveFileFromIndex` for each path in order.
 ///

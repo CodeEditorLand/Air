@@ -1,4 +1,4 @@
-//! # Update::UpdateBatchResult: counters from a batch update or rebuild
+//! # LibraryAir::Indexing::Store::UpdateIndex::Update::UpdateBatchResult: counters from a batch update or rebuild
 
 /// Counters from a batch update or rebuild.
 #[derive(Debug, Clone)]

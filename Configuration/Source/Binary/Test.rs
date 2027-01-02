@@ -1,4 +1,4 @@
-//! # LibraryAir::Binary::Test: unit tests
+//! # LibraryAir::Binary::Test: bind address, service-name and pre-boot configuration tests
 
 #[path = "Test/ResolvesLiteralBindAddresses.rs"]
 mod ResolvesLiteralBindAddresses;

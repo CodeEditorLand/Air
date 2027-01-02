@@ -1,4 +1,4 @@
-//! # Default4: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default4: default download and indexing configuration accessors
 
 pub mod DefaultDownloadTimeout;
 

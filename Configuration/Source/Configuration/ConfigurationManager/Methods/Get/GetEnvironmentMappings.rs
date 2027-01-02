@@ -1,4 +1,4 @@
-//! # Get::GetEnvironmentMappings: return the table of dotted configuration paths and the environment variable names that would override them, prefixed with
+//! # Configuration::ConfigurationManager::Methods::Get::GetEnvironmentMappings: return the table of dotted configuration paths and the environment variable names that would override them, prefixed with `EnvironmentPrefix`
 
 impl ConfigurationConfigurationManager {
 	/// Return the table of dotted configuration paths and the environment

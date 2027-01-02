@@ -1,4 +1,4 @@
-//! # Info: grouped children
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::Info: log-level methods and the shared log sink
 
 pub mod Info;
 

@@ -1,4 +1,4 @@
-//! # New::New: create a new update manager with the directories, rollback history and status initialised
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New::New: create a new update manager with the directories, rollback history and status initialised
 
 impl ManagerUpdateManager {
 	/// Create a new update manager with the directories, rollback history and

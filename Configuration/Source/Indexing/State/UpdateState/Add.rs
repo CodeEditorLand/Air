@@ -1,4 +1,4 @@
-//! # Add: grouped children
+//! # LibraryAir::Indexing::State::UpdateState::Add: index entry additions, removals and metadata/symbol updates
 
 #[path = "Add/AddFileToIndex.rs"]
 pub mod AddFileToIndex;

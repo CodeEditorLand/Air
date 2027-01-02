@@ -1,4 +1,4 @@
-//! # HealthCheck::Manager::HealthCheckManager::New::Check::CheckService: run the probe for `ServiceName` under a 10 s timeout, update the service status, append a history record, trigger recovery when
+//! # HealthCheck::Manager::HealthCheckManager::New::Check::CheckService: run the probe for `ServiceName` under a 10 s timeout, update the service status, append a history record, trigger recovery when `EnableAutoRecovery` is on and log critical alerts
 
 impl ManagerHealthCheckManager {
 	/// Run the probe for `ServiceName` under a 10 s timeout, update the

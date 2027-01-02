@@ -1,4 +1,4 @@
-//! # Handle::DebouncedEventHandler::ClearPending: flush all pending changes from the shared coalescer and return how many were removed
+//! # LibraryAir::Indexing::Watch::Handle::DebouncedEventHandler::ClearPending: flush all pending changes from the shared coalescer and return how many were removed
 
 impl HandleDebouncedEventHandler {
 	/// Flush all pending changes from the shared coalescer and return how many

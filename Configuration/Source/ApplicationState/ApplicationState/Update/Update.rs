@@ -1,4 +1,4 @@
-//! # Update: grouped methods
+//! # ApplicationState::ApplicationState::Update::Update: configuration update, replacement and applied-update helpers
 
 #[path = "Update/UpdateConfiguration.rs"]
 pub mod UpdateConfiguration;

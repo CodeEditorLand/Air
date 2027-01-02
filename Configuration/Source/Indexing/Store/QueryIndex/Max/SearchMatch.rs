@@ -1,4 +1,4 @@
-//! # Max::SearchMatch: one match inside a file line with surrounding context
+//! # LibraryAir::Indexing::Store::QueryIndex::Max::SearchMatch: one match inside a file line with surrounding context
 
 /// One match inside a file line with surrounding context.
 #[derive(Debug, Clone)]

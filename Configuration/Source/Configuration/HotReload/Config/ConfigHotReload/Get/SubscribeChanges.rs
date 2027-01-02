@@ -1,4 +1,4 @@
-//! # Get::SubscribeChanges: subscribe to configuration change notifications
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::SubscribeChanges: subscribe to configuration change notifications
 
 impl ConfigurationHotReload {
 	/// Subscribe to configuration change notifications.

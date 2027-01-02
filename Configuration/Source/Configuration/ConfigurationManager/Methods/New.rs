@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # Configuration::ConfigurationManager::Methods::New: configuration manager construction, load/save and validation
 
 pub mod New;
 

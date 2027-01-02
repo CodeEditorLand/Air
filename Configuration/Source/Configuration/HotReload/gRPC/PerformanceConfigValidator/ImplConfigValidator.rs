@@ -1,4 +1,4 @@
-//! # gRPC::PerformanceConfigValidator::ImplConfigValidator: `ConfigValidator` for `PerformanceConfigValidator`
+//! # LibraryAir::Configuration::HotReload::gRPC::PerformanceConfigValidator::ImplConfigValidator: `ConfigValidator` for `PerformanceConfigValidator`
 
 impl ConfigValidator for PerformanceConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {

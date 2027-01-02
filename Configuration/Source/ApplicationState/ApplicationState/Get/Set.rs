@@ -1,4 +1,4 @@
-//! # Set: grouped methods
+//! # ApplicationState::ApplicationState::Get::Set: bind address and restart-request setters
 
 #[path = "Set/SetBindAddress.rs"]
 pub mod SetBindAddress;

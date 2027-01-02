@@ -1,4 +1,4 @@
-//! # LibraryAir::Logging::LogManager::Rotate::CleanupOldLogs: keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names start with `LogFilePrefix` and remove the rest; `.gz` files produced
+//! # LibraryAir::Logging::LogManager::Rotate::CleanupOldLogs: keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names start with `LogFilePrefix` and remove the rest, counting `.gz` rotated logs
 
 impl LoggingLogManager {
 	/// Keep the `MaxFiles` newest `.log` files in `LogDirectory` whose names

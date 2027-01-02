@@ -1,4 +1,4 @@
-//! # Background::ReactorIndexer: opt-in single-owner background indexing
+//! # LibraryAir::Indexing::Background::ReactorIndexer: opt-in single-owner background indexing
 //!
 //! ## Contract
 //!

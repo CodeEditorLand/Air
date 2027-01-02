@@ -1,4 +1,4 @@
-//! # Config::ConfigValidator: configuration validation trait
+//! # LibraryAir::Configuration::HotReload::Config::ConfigValidator: configuration validation trait
 
 /// Configuration validation trait.
 pub trait ConfigurationValidator: Send + Sync {

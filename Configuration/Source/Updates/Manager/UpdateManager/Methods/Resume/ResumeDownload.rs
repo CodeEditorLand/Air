@@ -1,4 +1,4 @@
-//! # Resume::ResumeDownload: resume a paused download by reactivating its matching session (when present) and delegating to `DownloadUpdate`, which reuses that session
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::ResumeDownload: resume a paused download by reactivating its matching session (when present) and delegating to `DownloadUpdate`, which reuses that session id
 
 impl ManagerUpdateManager {
 	/// Resume a paused download by reactivating its matching session (when

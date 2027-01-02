@@ -1,4 +1,4 @@
-//! # Rotate: grouped methods
+//! # LibraryAir::Logging::LogManager::Rotate: rotation, compression and old-log cleanup
 
 pub mod Rotate;
 

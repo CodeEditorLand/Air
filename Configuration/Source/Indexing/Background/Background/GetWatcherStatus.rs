@@ -1,4 +1,4 @@
-//! # Background::GetWatcherStatus: read the running flag, pending debounced change count and corruption flag
+//! # LibraryAir::Indexing::Background::Background::GetWatcherStatus: read the running flag, pending debounced change count and corruption flag
 
 /// Read the running flag, pending debounced change count and corruption
 /// flag.

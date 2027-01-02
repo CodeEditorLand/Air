@@ -1,4 +1,4 @@
-//! # To::GetChangeHistory: return the change history, newest first, limited to `limit` entries when given
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To::GetChangeHistory: return the change history, newest first, limited to `limit` entries when given
 
 impl ConfigurationHotReload {
 	/// Return the change history, newest first, limited to `limit` entries

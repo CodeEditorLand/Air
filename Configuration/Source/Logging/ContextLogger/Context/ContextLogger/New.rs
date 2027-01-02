@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::New: logger construction, builder options and initialisation
 
 pub mod New;
 

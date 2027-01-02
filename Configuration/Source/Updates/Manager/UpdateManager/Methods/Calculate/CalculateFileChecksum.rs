@@ -1,4 +1,4 @@
-//! # Calculate::CalculateFileChecksum: read `<path>` and return its SHA-256 hex digest; for a directory return a deterministic recursive digest of its entries
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate::CalculateFileChecksum: read `<path>` and return its SHA-256 hex digest; for a directory return a deterministic recursive digest of its entries
 
 impl ManagerUpdateManager {
 	/// Read `<path>` and return its SHA-256 hex digest; for a directory return

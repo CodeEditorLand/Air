@@ -1,4 +1,4 @@
-//! # Verify2::ApplyMacOSUpdate: platform-specific update installation for macOS
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::ApplyMacOSUpdate: platform-specific update installation for macOS
 
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for macOS

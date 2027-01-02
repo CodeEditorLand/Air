@@ -1,4 +1,4 @@
-//! # To::ComputeChanges: serialise both configurations to JSON and diff them with `DiffJSON`
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To::ComputeChanges: serialise both configurations to JSON and diff them with `DiffJSON`
 
 impl ConfigurationHotReload {
 	/// Serialise both configurations to JSON and diff them with `DiffJSON`.

@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Methods::Address: address string the underlying client was created with
+//! # LibraryAir::Client::AirServiceProvider::Methods::Address: address string the underlying client was created with
 
 impl ClientAirServiceProvider {
 	/// Address string the underlying client was created with.

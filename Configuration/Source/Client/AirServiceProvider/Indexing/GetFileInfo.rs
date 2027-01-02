@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::GetFileInfo: extended file metadata
+//! # LibraryAir::Client::AirServiceProvider::Indexing::GetFileInfo: extended file metadata
 //!
 //! ## Contract
 //!

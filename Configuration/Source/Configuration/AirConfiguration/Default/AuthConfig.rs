@@ -1,4 +1,4 @@
-//! # Default::AuthConfig: authentication configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default::AuthConfig: authentication configuration
 
 /// Authentication configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

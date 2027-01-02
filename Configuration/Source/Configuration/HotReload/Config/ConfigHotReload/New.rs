@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New: hot-reload manager construction, file watching and reload processing
 
 pub mod New;
 

@@ -1,4 +1,4 @@
-//! # Config::ConfigChange: individual configuration change
+//! # LibraryAir::Configuration::HotReload::Config::ConfigChange: individual configuration change
 
 /// Individual configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]

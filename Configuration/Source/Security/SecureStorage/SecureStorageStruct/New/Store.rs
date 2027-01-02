@@ -1,4 +1,4 @@
-//! # New::Store: encrypt `credential` under `key`, replacing any existing entry, and log a `ConfigChange` event
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New::Store: encrypt `credential` under `key`, replacing any existing entry, and log a `ConfigChange` event
 
 impl SecureStorageSecureStorageStruct {
 	/// Encrypt `credential` under `key`, replacing any existing entry, and log

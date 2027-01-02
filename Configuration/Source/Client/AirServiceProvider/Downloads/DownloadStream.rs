@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::DownloadStream: streaming download
+//! # LibraryAir::Client::AirServiceProvider::Downloads::DownloadStream: streaming download
 //!
 //! ## Contract
 //!

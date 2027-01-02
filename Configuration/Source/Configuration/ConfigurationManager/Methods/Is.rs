@@ -1,4 +1,4 @@
-//! # Is: grouped children
+//! # Configuration::ConfigurationManager::Methods::Is: configuration checks, schema validation, environment overrides and backup/rollback helpers
 
 pub mod IsValidAddress;
 

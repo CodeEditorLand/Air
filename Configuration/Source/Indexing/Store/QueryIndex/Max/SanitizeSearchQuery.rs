@@ -1,4 +1,4 @@
-//! # Max::SanitizeSearchQuery: remove NUL and control characters from `query`
+//! # LibraryAir::Indexing::Store::QueryIndex::Max::SanitizeSearchQuery: remove NUL and control characters from `query`
 
 /// Remove NUL and control characters from `query`.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::ValidatePlugin: check metadata, Air version and API version compatibility and the declared capabilities and permissions; returns `Invalid` with the error
+//! # LibraryAir::Plugins::Runtime::PluginManager::Get::Get::ValidatePlugin: check metadata, Air version and API version compatibility and the declared capabilities and permissions; returns `Invalid` with the error text on the first failure, else `Valid`
 
 impl RuntimePluginManager {
 	/// Check metadata, Air version and API version compatibility and the

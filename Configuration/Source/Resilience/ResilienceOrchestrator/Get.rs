@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Get: circuit-breaker and bulkhead statistics and resilient execution
 
 #[path = "Get/GetAllCircuitBreakerStatistics.rs"]
 pub mod GetAllCircuitBreakerStatistics;

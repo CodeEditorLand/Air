@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::DownloadUpdate: fetch an update package
+//! # LibraryAir::Client::AirServiceProvider::Updates::DownloadUpdate: fetch an update package
 //!
 //! ## Contract
 //!

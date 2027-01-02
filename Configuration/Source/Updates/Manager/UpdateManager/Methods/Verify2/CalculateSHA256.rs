@@ -1,4 +1,4 @@
-//! # Verify2::CalculateSHA256: calculate the SHA-256 hex digest of `<data>`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::CalculateSHA256: calculate the SHA-256 hex digest of `<data>`
 
 impl ManagerUpdateManager {
 	/// Calculate the SHA-256 hex digest of `<data>`.

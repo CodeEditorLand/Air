@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin: plugin loaded from its manifest: manifest metadata, effective sandbox configuration, resolved entry point, the running child process and
+//! # LibraryAir::Plugins::Runtime::PluginLoader::LoadedPlugin: plugin loaded from its manifest: manifest metadata, effective sandbox configuration, resolved entry point, the running child process and the live OS sandbox guard attached to it
 
 pub mod Unexecutable;
 

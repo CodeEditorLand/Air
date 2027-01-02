@@ -1,4 +1,4 @@
-//! # Default3: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default3: default update and download configuration accessors
 
 pub mod DefaultUpdateServerURL;
 

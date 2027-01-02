@@ -1,4 +1,4 @@
-//! # Verify::VerifyChecksumWithAlgorithm: verify a file checksum with the named algorithm (`sha256`, `sha512`, `crc32`, or legacy compatibility `md5`); an unknown name is rejected
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::VerifyChecksumWithAlgorithm: verify a file checksum with the named algorithm (`sha256`, `sha512`, `crc32`, or legacy compatibility `md5`); an unknown name is rejected with `AirError::Configuration`
 
 impl ManagerUpdateManager {
 	/// Verify a file checksum with the named algorithm (`sha256`, `sha512`,

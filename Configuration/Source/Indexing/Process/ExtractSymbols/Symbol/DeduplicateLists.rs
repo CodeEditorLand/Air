@@ -1,4 +1,4 @@
-//! # Symbol::DeduplicateLists: deduplicate each symbol list independently by `(name, line)`
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::DeduplicateLists: deduplicate each symbol list independently by `(name, line)`
 
 /// Deduplicate each symbol list independently by `(name, line)`.
 pub fn Fn(symbol_lists: Vec<Vec<SymbolInfo>>) -> Vec<Vec<SymbolInfo>> {

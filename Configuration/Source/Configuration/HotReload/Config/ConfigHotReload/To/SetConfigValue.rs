@@ -1,4 +1,4 @@
-//! # To::SetConfigValue: set one of the known dotted paths on `config`, parsing booleans and integers from `value`
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To::SetConfigValue: set one of the known dotted paths on `config`, parsing booleans and integers from `value`
 
 impl ConfigurationHotReload {
 	/// Set one of the known dotted paths on `config`, parsing booleans and

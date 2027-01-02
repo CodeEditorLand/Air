@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get: hot-reload manager getters, setters and change subscription
 
 pub mod GetLastReloadDuration;
 

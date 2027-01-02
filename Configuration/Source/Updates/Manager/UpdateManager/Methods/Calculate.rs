@@ -1,4 +1,4 @@
-//! # Calculate: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate: checksums, version comparison, status and download-session helpers
 
 pub mod CalculateSHA512;
 

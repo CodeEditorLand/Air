@@ -1,4 +1,4 @@
-//! # Resume::GetUpdateChannel: return the current update channel
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::GetUpdateChannel: return the current update channel
 
 impl ManagerUpdateManager {
 	/// Return the current update channel.

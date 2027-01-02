@@ -1,4 +1,4 @@
-//! # Check: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::New::Check: service, authentication and updates probe checks
 
 pub mod CheckService;
 

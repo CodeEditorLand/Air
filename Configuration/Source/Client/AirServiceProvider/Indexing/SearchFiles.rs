@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::SearchFiles: full-text search
+//! # LibraryAir::Client::AirServiceProvider::Indexing::SearchFiles: full-text search
 //!
 //! ## Contract
 //!

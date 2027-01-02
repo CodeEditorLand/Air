@@ -1,4 +1,4 @@
-//! # Calculate::CalculateChecksum: return the SHA-256 hex digest of `FilePath` through the checksum verifier
+//! # LibraryAir::Downloader::DownloadManager::Methods::Calculate::CalculateChecksum: return the SHA-256 hex digest of `FilePath` through the checksum verifier
 
 impl DownloaderDownloadManager {
 	/// Return the SHA-256 hex digest of `FilePath` through the checksum

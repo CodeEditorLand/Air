@@ -1,4 +1,4 @@
-//! # New::DeriveKeyFromPassword: derive a 32-byte key and 16-byte salt from `password` with PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a provided
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New::DeriveKeyFromPassword: derive a 32-byte key and 16-byte salt from `password` with PBKDF2-HMAC-SHA256 at 100,000 iterations; a `None` salt is random and a provided salt is truncated or zero-padded to 16 bytes
 
 impl SecureStorageSecureStorageStruct {
 	/// Derive a 32-byte key and 16-byte salt from `password` with

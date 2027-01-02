@@ -1,4 +1,4 @@
-//! # Max::BackgroundIndexerContext: shared state for the watcher, debounce processor and periodic re-index tasks
+//! # LibraryAir::Indexing::Background::Max::BackgroundIndexerContext: shared state for the watcher, debounce processor and periodic re-index tasks
 
 #[path = "BackgroundIndexerContext/New.rs"]
 pub mod New;

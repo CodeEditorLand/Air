@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # Authentication::AuthenticationService::New::New: service constructor, user authentication and credentials-path sync
 
 pub mod New;
 

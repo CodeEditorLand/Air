@@ -1,4 +1,4 @@
-//! # TraceGenerator::Get: fetch or create the generator
+//! # Tracing::TraceGenerator::Get: fetch or create the generator
 //!
 //! ## Contract
 //!

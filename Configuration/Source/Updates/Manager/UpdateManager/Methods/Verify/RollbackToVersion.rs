@@ -1,4 +1,4 @@
-//! # Verify::RollbackToVersion: roll back to `<version>` by finding its entry in the rollback history
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::RollbackToVersion: roll back to `<version>` by finding its entry in the rollback history
 
 impl ManagerUpdateManager {
 	/// Roll back to `<version>` by finding its entry in the rollback history.

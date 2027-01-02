@@ -1,4 +1,4 @@
-//! # New::WithRotation: validate and store `rotation_config` alongside the output flags
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::New::WithRotation: validate and store `rotation_config` alongside the output flags
 
 impl ContextContextLogger {
 	/// Validate and store `rotation_config` alongside the output flags.

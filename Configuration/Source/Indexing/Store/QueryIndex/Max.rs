@@ -1,4 +1,4 @@
-//! # Max: grouped children
+//! # LibraryAir::Indexing::Store::QueryIndex::Max: search query/result types and paginated search execution
 
 #[path = "Max/MaxSearchResultsDefault.rs"]
 pub mod MaxSearchResultsDefault;

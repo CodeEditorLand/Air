@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Downloads: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Downloads: download RPCs
 
 pub mod DownloadFile;
 

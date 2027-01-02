@@ -1,4 +1,4 @@
-//! # Symbol::ValidateSymbol: return whether the symbol has a non-empty name and full path and a positive line number
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::ValidateSymbol: return whether the symbol has a non-empty name and full path and a positive line number
 
 /// Return whether the symbol has a non-empty name and full path and a
 /// positive line number.

@@ -1,4 +1,4 @@
-//! # Get::InitializeLoggerWithRotationAndLevel: build a logger with validated rotation, an optional configured log level and optional sensitive-data configuration, initialize it and store
+//! # LibraryAir::Logging::ContextLogger::Get::InitializeLoggerWithRotationAndLevel: build a logger with validated rotation, an optional configured log level and optional sensitive-data configuration, initialize it and store it globally
 
 /// Build a logger with validated rotation, an optional configured log level
 /// and optional sensitive-data configuration, initialize it and store it

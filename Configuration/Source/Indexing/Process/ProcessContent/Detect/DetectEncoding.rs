@@ -1,4 +1,4 @@
-//! # Detect::DetectEncoding: return an encoding label from the leading BOM, `ASCII` when all bytes are ASCII, or `UTF-8` otherwise; `None` for empty content
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect::DetectEncoding: return an encoding label from the leading BOM, `ASCII` when all bytes are ASCII, or `UTF-8` otherwise; `None` for empty content
 
 /// Return an encoding label from the leading BOM, `ASCII` when all bytes are
 /// ASCII, or `UTF-8` otherwise; `None` for empty content.

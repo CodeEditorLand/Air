@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::GetStatus: daemon status snapshot
+//! # LibraryAir::Client::AirServiceProvider::Status::GetStatus: daemon status snapshot
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # ApplicationState::ApplicationState::New::New: new-state initialization, service status, connection registration and heartbeat updates
 
 #[path = "New/New.rs"]
 pub mod New;

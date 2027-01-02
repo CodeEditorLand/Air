@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Methods: provider core methods
+//! # LibraryAir::Client::AirServiceProvider::Methods: provider core methods
 
 pub mod New;
 

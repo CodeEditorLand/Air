@@ -1,4 +1,4 @@
-//! # Live: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live: live cache/staging/backup directories, background task and `Clone`
 
 pub mod LiveCacheDirectory;
 

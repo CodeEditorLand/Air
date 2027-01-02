@@ -1,4 +1,4 @@
-//! # New::DecryptCredential: decode base64 `cipher_text` and XOR it with the repeating subkey, nonce and salt bytes
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New::DecryptCredential: decode base64 `cipher_text` and XOR it with the repeating subkey, nonce and salt bytes
 
 impl SecureStorageSecureStorageStruct {
 	/// Decode base64 `cipher_text` and XOR it with the repeating subkey, nonce

@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion::IsCompatible: `true` when `other` is compatible: same major, minor ≥ self.minor
+//! # LibraryAir::Plugins::Runtime::APIVersion::APIVersion::IsCompatible: `true` when `other` is compatible: same major and `minor >= self.minor`
 
 impl APIVersionAPIVersion {
 	/// `true` when `other` is compatible: same major, minor ≥ self.minor.

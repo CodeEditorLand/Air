@@ -1,4 +1,4 @@
-//! # Handle::FileChangeInfo: pending change state for one path
+//! # LibraryAir::Indexing::Watch::Handle::FileChangeInfo: pending change state for one path
 
 /// Pending change state for one path.
 #[derive(Debug, Clone)]

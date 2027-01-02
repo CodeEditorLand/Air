@@ -1,4 +1,4 @@
-//! # Handle: grouped children
+//! # LibraryAir::Indexing::Watch::Handle: filesystem event handling, debouncing and change types
 
 #[path = "Handle/HandleFileEvent.rs"]
 pub mod HandleFileEvent;

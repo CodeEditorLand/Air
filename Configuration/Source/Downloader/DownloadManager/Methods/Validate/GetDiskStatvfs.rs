@@ -1,4 +1,4 @@
-//! # Validate::GetDiskStatvfs: call `statvfs` on `path` and return `(available_bytes, total_bytes)`
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::GetDiskStatvfs: call `statvfs` on `path` and return `(available_bytes, total_bytes)`
 
 impl DownloaderDownloadManager {
 	/// Call `statvfs` on `path` and return `(available_bytes, total_bytes)`.

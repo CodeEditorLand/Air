@@ -1,4 +1,4 @@
-//! # Set::DownloadFileWithChunks: download a large file in parallel ranges: `ValidateAndSanitizeURL`, a HEAD request for the size, a fall back to `DownloadFile` below 50
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set::DownloadFileWithChunks: download a large file in parallel ranges: HEAD size probe, fallback to `DownloadFile` below 50 MiB, up to four `Range` fetches into `<destination>.chunks`, reassembly and optional checksum verification
 
 impl DownloaderDownloadManager {
 	/// Download a large file in parallel ranges: `ValidateAndSanitizeURL`,

@@ -1,4 +1,4 @@
-//! # Content: grouped children
+//! # LibraryAir::Indexing::Process::ProcessContent::Content: content conversion, counts, binary detection and truncation
 
 #[path = "Content/ContentToString.rs"]
 pub mod ContentToString;

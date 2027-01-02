@@ -1,4 +1,4 @@
-//! # Validateg: grouped children
+//! # Configuration::ConfigurationManager::Methods::Validateg: per-section configuration validators
 
 pub mod ValidategRPCConfig;
 

@@ -1,4 +1,4 @@
-//! # Cleanup: grouped methods
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Cleanup: stale PID-file cleanup, PID lock release, running check and shutdown request
 
 pub mod CleanupStalePIDFile;
 

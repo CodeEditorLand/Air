@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # ApplicationState::ApplicationState::Register::Get: service statuses, request registration and request-status updates
 
 #[path = "Get/GetAllServiceStatuses.rs"]
 pub mod GetAllServiceStatuses;

@@ -1,4 +1,4 @@
-//! # Get::InitializeLogger: build, initialize and store the global logger with the given output flags and optional file path
+//! # LibraryAir::Logging::ContextLogger::Get::InitializeLogger: build, initialize and store the global logger with the given output flags and optional file path
 
 /// Build, initialize and store the global logger with the given output
 /// flags and optional file path.

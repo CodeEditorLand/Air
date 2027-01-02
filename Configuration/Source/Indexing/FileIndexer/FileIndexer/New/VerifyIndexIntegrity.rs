@@ -1,4 +1,4 @@
-//! # New::VerifyIndexIntegrity: validate index consistency and log the count of indexed files that no longer exist on disk
+//! # Indexing::FileIndexer::FileIndexer::New::VerifyIndexIntegrity: validate index consistency and log the count of indexed files that no longer exist on disk
 
 impl FileIndexerFileIndexer {
 	/// Validate index consistency and log the count of indexed files that no

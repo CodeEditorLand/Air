@@ -1,4 +1,4 @@
-//! # gRPC::AuthConfigValidator::ImplConfigValidator: `ConfigValidator` for `AuthConfigValidator`
+//! # LibraryAir::Configuration::HotReload::gRPC::AuthConfigValidator::ImplConfigValidator: `ConfigValidator` for `AuthConfigValidator`
 
 impl ConfigValidator for AuthConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {

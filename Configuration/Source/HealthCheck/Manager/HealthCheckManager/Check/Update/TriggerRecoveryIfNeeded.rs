@@ -1,4 +1,4 @@
-//! # HealthCheck::Manager::HealthCheckManager::Check::Update::TriggerRecoveryIfNeeded: read the service's failure count and last response time; start `PerformRecoveryAction` when the count reaches
+//! # HealthCheck::Manager::HealthCheckManager::Check::Update::TriggerRecoveryIfNeeded: read the service's failure count and last response time; start `PerformRecoveryAction` at `ConsecutiveFailuresThreshold` and `HandleResponseTimeRecovery` above `ResponseTimeThresholdMs`
 
 impl ManagerHealthCheckManager {
 	/// Read the service's failure count and last response time; start

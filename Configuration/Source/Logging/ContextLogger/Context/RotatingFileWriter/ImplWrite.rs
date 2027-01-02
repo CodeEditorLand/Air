@@ -1,4 +1,4 @@
-//! # Context::RotatingFileWriter::ImplWrite: `Write` for `ContextRotatingFileWriter`
+//! # LibraryAir::Logging::ContextLogger::Context::RotatingFileWriter::ImplWrite: `Write` for `RotatingFileWriter`
 
 impl std::io::Write for ContextRotatingFileWriter {
 	fn write(&mut self, Buf: &[u8]) -> std::io::Result<usize> {

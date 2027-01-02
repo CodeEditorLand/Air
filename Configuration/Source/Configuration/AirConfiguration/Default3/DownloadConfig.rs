@@ -1,4 +1,4 @@
-//! # Default3::DownloadConfig: download configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default3::DownloadConfig: download configuration
 
 /// Download configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::New::Remove::GetConnectionCountByType: get connection count by type
+//! # ApplicationState::ApplicationState::New::Remove::GetConnectionCountByType: count active connections of a given connection type
 
 impl ApplicationStateApplicationState {
 	/// Get connection count by type

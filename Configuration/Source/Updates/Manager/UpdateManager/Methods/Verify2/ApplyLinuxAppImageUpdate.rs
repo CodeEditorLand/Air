@@ -1,4 +1,4 @@
-//! # Verify2::ApplyLinuxAppImageUpdate: platform-specific update installation for Linux (AppImage)
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2::ApplyLinuxAppImageUpdate: platform-specific update installation for Linux (AppImage)
 
 impl ManagerUpdateManager {
 	/// Platform-specific update installation for Linux (AppImage)

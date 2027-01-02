@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::Authenticate: authenticate a user
+//! # LibraryAir::Client::AirServiceProvider::Auth::Authenticate: authenticate a user
 //!
 //! ## Contract
 //!

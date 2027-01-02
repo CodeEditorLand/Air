@@ -1,4 +1,4 @@
-//! # Processed::ShouldWatchPath: return `false` when the lossy path string contains any pattern as a substring, else `true`
+//! # LibraryAir::Indexing::Watch::Processed::ShouldWatchPath: return `false` when the lossy path string contains any pattern as a substring, else `true`
 
 /// Return `false` when the lossy path string contains any pattern as a
 /// substring, else `true`.

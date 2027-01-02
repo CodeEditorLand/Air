@@ -1,4 +1,4 @@
-//! # Background::StartAll: start the watcher and debounce processor when indexing is enabled, plus the periodic task; failures are logged and reported as `None`
+//! # LibraryAir::Indexing::Background::Background::StartAll: start the watcher and debounce processor when indexing is enabled, plus the periodic task; failures are logged and reported as `None` handles
 
 /// Start the watcher and debounce processor when indexing is enabled, plus
 /// the periodic task; failures are logged and reported as `None` handles.

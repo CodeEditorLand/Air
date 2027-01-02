@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # Indexing::FileIndexer::FileIndexer::Get: file index queries, corruption recovery and `Clone`
 
 #[path = "Get/GetFileSymbols.rs"]
 pub mod GetFileSymbols;

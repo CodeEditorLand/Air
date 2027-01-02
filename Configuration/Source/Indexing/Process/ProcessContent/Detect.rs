@@ -1,4 +1,4 @@
-//! # Detect: grouped children
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect: encoding, MIME, language detection and content sanitisation
 
 #[path = "Detect/DetectEncoding.rs"]
 pub mod DetectEncoding;

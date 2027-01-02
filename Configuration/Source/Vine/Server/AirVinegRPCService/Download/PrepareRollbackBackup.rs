@@ -1,4 +1,4 @@
-//! # Download::PrepareRollbackBackup: creates the `<cache>/rollback` directory and a `backup-<version>.marker` file recording the version, timestamp and `rollback_available=true`
+//! # LibraryAir::Vine::Server::AirVinegRPCService::Download::PrepareRollbackBackup: creates the `<cache>/rollback` directory and a `backup-<version>.marker` file recording the version, timestamp and `rollback_available=true`
 
 impl ServerAirVinegRPCService {
 	/// Creates the `<cache>/rollback` directory and a

@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Save::GenerateCryptoKeys: generate cryptographic keys
+//! # Authentication::AuthenticationService::Save::GenerateCryptoKeys: generate the Ed25519 signing key and AES-256 encryption key
 
 impl AuthenticationAuthenticationService {
 	/// Generate cryptographic keys

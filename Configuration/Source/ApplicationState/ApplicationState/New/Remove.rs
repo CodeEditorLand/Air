@@ -1,4 +1,4 @@
-//! # Remove: grouped methods
+//! # ApplicationState::ApplicationState::New::Remove: connection removal and active/typed connection counts
 
 #[path = "Remove/RemoveConnection.rs"]
 pub mod RemoveConnection;

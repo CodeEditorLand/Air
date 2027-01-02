@@ -1,4 +1,4 @@
-//! # LibraryAir::Vine::Error::AirCompat::Timeout: builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and `TimeoutMilliseconds` set to placeholder defaults (`"unknown"` and `0`)
+//! # LibraryAir::Vine::Error::AirCompat::Timeout: builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and `TimeoutMilliseconds` set to placeholder defaults (`"unknown"` and `0`); the message is stored in `MethodName`
 
 impl ErrorAirCompat {
 	/// Builds [`VineError::RequestTimeout`] with `SideCarIdentifier` and

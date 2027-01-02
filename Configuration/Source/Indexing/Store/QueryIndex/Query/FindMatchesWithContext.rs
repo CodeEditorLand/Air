@@ -1,4 +1,4 @@
-//! # Query::FindMatchesWithContext: find matches in content with surrounding context
+//! # LibraryAir::Indexing::Store::QueryIndex::Query::FindMatchesWithContext: find matches in content with surrounding context
 
 /// Find matches in content with surrounding context
 pub fn Fn(

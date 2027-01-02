@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Get: health history, statistics and recovery-action queries
 
 pub mod GetHealthHistory;
 

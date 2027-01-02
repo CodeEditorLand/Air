@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # Indexing::FileIndexer::FileIndexer::New: index construction, validation, indexing and search
 
 #[path = "New/New.rs"]
 pub mod New;

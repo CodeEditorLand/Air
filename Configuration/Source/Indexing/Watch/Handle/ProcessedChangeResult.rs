@@ -1,4 +1,4 @@
-//! # Handle::ProcessedChangeResult: whether applying a debounced change succeeded
+//! # LibraryAir::Indexing::Watch::Handle::ProcessedChangeResult: whether applying a debounced change succeeded
 
 /// Whether applying a debounced change succeeded.
 #[derive(Debug, Clone)]

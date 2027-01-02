@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::New: constructor, configuration, sandbox toggle and plugin discovery
 
 pub mod New;
 

@@ -1,4 +1,4 @@
-//! # Default: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default: default profile, schema version, gRPC and authentication configuration accessors
 
 pub mod DefaultSchemaVersion;
 

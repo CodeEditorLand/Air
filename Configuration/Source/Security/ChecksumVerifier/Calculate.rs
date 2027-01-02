@@ -1,4 +1,4 @@
-//! # Calculate: grouped methods
+//! # LibraryAir::Security::ChecksumVerifier::Calculate: SHA-256 hashing and constant-time comparison
 
 #[path = "Calculate/CalculateSHA256Bytes.rs"]
 pub mod CalculateSHA256Bytes;

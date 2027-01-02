@@ -1,4 +1,4 @@
-//! # gRPC::IndexingConfigValidator: validator for the indexing section when `Enabled`: index directory non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in
+//! # LibraryAir::Configuration::HotReload::gRPC::IndexingConfigValidator: validator for the indexing section when `Enabled`: index directory non-empty and free of `..`, non-empty `FileTypes`, `MaxFileSizeMb` in `[1, 1024]` and `UpdateIntervalMinutes` in `[1, 1440]`
 
 pub mod ImplConfigValidator;
 

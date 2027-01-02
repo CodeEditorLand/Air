@@ -1,4 +1,4 @@
-//! # New::CheckIPRateLimit: consume one token from the IP bucket and return whether it was available; inserts a full bucket when the IP is unseen, then consumes one
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::New::CheckIPRateLimit: consume one token from the IP bucket and return whether it was available; inserts a full bucket when the IP is unseen, then consumes one token from it
 
 impl RateLimiterRateLimiterStruct {
 	/// Consume one token from the IP bucket and return whether it was

@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Update::EncryptPassword: encrypt password
+//! # Authentication::AuthenticationService::Update::EncryptPassword: AES-256-GCM encrypt a password with a random nonce, base64-encoded
 
 impl AuthenticationAuthenticationService {
 	/// Encrypt password

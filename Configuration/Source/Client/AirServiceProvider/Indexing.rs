@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Indexing: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Indexing: indexing RPCs
 
 pub mod GetFileInfo;
 

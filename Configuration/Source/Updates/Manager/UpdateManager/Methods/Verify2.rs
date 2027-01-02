@@ -1,4 +1,4 @@
-//! # Verify2: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify2: update verification, platform application, telemetry and SHA-256
 
 pub mod VerifyUpdate;
 

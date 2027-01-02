@@ -1,4 +1,4 @@
-//! # Update: grouped methods
+//! # Metrics::MetricsCollector::Update: resource, authentication, download and indexing metric updates
 
 pub mod UpdateResourceMetrics;
 

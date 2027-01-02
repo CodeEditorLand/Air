@@ -1,4 +1,4 @@
-//! # Load::ValidateIndexFormat: check that `file_index.json` parses as JSON
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::ValidateIndexFormat: check that `file_index.json` parses as JSON
 
 /// Check that `file_index.json` parses as JSON.
 ///

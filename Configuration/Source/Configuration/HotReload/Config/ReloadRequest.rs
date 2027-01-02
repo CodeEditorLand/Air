@@ -1,4 +1,4 @@
-//! # Config::ReloadRequest: reload request from external sources
+//! # LibraryAir::Configuration::HotReload::Config::ReloadRequest: reload request from external sources
 
 /// Reload request from external sources.
 pub enum ConfigurationReloadRequest {

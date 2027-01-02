@@ -1,4 +1,4 @@
-//! # Restartg: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::Restartg: restart and health query accessors
 
 pub mod Restartg;
 

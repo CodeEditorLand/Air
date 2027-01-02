@@ -1,4 +1,4 @@
-//! # New::NewWithSettings: create a manager with explicit backup and environment-prefix settings
+//! # Configuration::ConfigurationManager::Methods::New::NewWithSettings: create a manager with explicit backup and environment-prefix settings
 
 impl ConfigurationConfigurationManager {
 	/// Create a manager with explicit backup and environment-prefix settings.

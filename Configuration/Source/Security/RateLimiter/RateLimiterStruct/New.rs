@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::New: rate-limiter construction, IP/client checks and IP status
 
 #[path = "New/New.rs"]
 pub mod New;

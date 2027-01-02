@@ -1,4 +1,4 @@
-//! # Set::DownloadChunk: fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout), require `206 Partial Content`, and write the bytes to
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set::DownloadChunk: fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout), require `206 Partial Content`, and write the bytes to `chunk.temp_path`
 
 impl DownloaderDownloadManager {
 	/// Fetch `chunk.start..=chunk.end` with a `Range` header (300 s timeout),

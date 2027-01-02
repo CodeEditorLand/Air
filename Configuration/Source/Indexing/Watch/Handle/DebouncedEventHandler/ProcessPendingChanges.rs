@@ -1,4 +1,4 @@
-//! # Handle::DebouncedEventHandler::ProcessPendingChanges: tick the shared coalescer and apply every pending change whose sliding deadline has passed (500 ms after its latest change), returning one
+//! # LibraryAir::Indexing::Watch::Handle::DebouncedEventHandler::ProcessPendingChanges: tick the shared coalescer and apply every pending change whose sliding deadline passed (500 ms), returning one outcome per change in ascending path order
 
 impl HandleDebouncedEventHandler {
 	/// Tick the shared coalescer and apply every pending change whose sliding

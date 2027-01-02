@@ -1,4 +1,4 @@
-//! # New::New: create a manager for `AppState`: expand and create the cache directory, build a secured HTTP client with the configured timeout, and
+//! # LibraryAir::Downloader::DownloadManager::Methods::New::New: create a manager for `AppState`: expand and create the cache directory, build the secured HTTP client and install the default token bucket and concurrency limiter
 
 impl DownloaderDownloadManager {
 	/// Create a manager for `AppState`: expand and create the cache

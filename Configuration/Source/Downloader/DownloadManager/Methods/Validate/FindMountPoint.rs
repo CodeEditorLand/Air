@@ -1,4 +1,4 @@
-//! # Validate::FindMountPoint: walk up from `path` until the device id changes and return that directory; on Windows return the drive root and on other targets return
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::FindMountPoint: walk up from `path` until the device id changes and return that directory; on Windows return the drive root and on other targets return `path`
 
 impl DownloaderDownloadManager {
 	/// Walk up from `path` until the device id changes and return that

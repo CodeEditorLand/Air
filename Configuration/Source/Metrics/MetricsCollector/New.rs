@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # Metrics::MetricsCollector::New: collector construction, aggregation validation and request result counters
 
 pub mod New;
 

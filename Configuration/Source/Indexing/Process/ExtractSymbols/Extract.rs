@@ -1,4 +1,4 @@
-//! # Extract: grouped children
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Extract: symbol extraction, grouping, search and statistics
 
 #[path = "Extract/ExtractSymbols.rs"]
 pub mod ExtractSymbols;

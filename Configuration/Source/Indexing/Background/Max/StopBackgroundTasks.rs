@@ -1,4 +1,4 @@
-//! # Max::StopBackgroundTasks: signal the debounce processor and periodic re-index task to stop by incrementing the context's shutdown generation
+//! # LibraryAir::Indexing::Background::Max::StopBackgroundTasks: signal the debounce processor and periodic re-index task to stop by incrementing the context's shutdown generation
 
 /// Signal the debounce processor and periodic re-index task to stop by
 /// incrementing the context's shutdown generation.

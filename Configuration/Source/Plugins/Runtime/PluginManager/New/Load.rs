@@ -1,4 +1,4 @@
-//! # Load: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginManager::New::Load: manifest loading, registration and metadata validation
 
 pub mod LoadFromManifest;
 

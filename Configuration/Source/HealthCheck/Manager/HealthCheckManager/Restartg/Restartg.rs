@@ -1,4 +1,4 @@
-//! # Restartg: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::Restartg::Restartg: gRPC and connections restarts and overall/service health queries
 
 pub mod RestartgRPCService;
 

@@ -1,4 +1,4 @@
-//! # Find::FindRegexMatches: find regex matches in content
+//! # LibraryAir::Indexing::Store::QueryIndex::Find::FindRegexMatches: find regex matches in content
 
 /// Find regex matches in content
 pub fn Fn(content: &str, regex: &Regex) -> Vec<SearchMatch> {

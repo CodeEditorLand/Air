@@ -1,4 +1,4 @@
-//! # Context::ContextLogger: context-aware logger holding output flags, an optional rotation configuration and the sensitive-data filter
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger: context-aware logger holding output flags, an optional rotation configuration and the sensitive-data filter
 
 pub mod New;
 

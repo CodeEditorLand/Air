@@ -1,4 +1,4 @@
-//! # Detect::DetectMIMEType: return a MIME type from the file's final extension, falling back to content magic numbers and `application/octet-stream`
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect::DetectMIMEType: return a MIME type from the file's final extension, falling back to content magic numbers and `application/octet-stream`
 
 /// Return a MIME type from the file's final extension, falling back to
 /// content magic numbers and `application/octet-stream`.

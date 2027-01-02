@@ -1,4 +1,4 @@
-//! # Update::ProcessWatcherEvent: apply one watcher event's paths: create and modify events call `UpdateSingleFile`, remove-file events call `RemoveFileFromIndex`, and other
+//! # LibraryAir::Indexing::Store::UpdateIndex::Update::ProcessWatcherEvent: apply one watcher event's paths: create and modify events call `UpdateSingleFile`, remove-file events call `RemoveFileFromIndex`, and other kinds are ignored
 
 /// Apply one watcher event's paths: create and modify events call
 /// `UpdateSingleFile`, remove-file events call `RemoveFileFromIndex`, and

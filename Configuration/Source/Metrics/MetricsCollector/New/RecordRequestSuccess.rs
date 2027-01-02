@@ -1,4 +1,4 @@
-//! # Metrics::MetricsCollector::New::RecordRequestSuccess: record one successful request: add 1 to `requests_total` and `requests_successful`, add the latency in milliseconds to
+//! # Metrics::MetricsCollector::New::RecordRequestSuccess: record one successful request: increment `requests_total` and `requests_successful`, add the latency counters and update min/max latency
 
 impl MetricsMetricsCollector {
 	/// Record one successful request: add 1 to `requests_total` and

@@ -1,4 +1,4 @@
-//! # Config::ConfigChangeEvent: configuration change event for subscribers
+//! # LibraryAir::Configuration::HotReload::Config::ConfigChangeEvent: configuration change event for subscribers
 
 /// Configuration change event for subscribers.
 #[derive(Debug, Clone, Serialize, Deserialize)]

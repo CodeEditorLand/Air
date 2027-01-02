@@ -1,4 +1,4 @@
-//! # Get::StartCleanupTask: spawn a task that prunes stale buckets every `cleanup_interval` and return its handle
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::Get::StartCleanupTask: spawn a task that prunes stale buckets every `cleanup_interval` and return its handle
 
 impl RateLimiterRateLimiterStruct {
 	/// Spawn a task that prunes stale buckets every `cleanup_interval` and

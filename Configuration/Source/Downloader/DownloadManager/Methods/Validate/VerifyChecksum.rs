@@ -1,4 +1,4 @@
-//! # Validate::VerifyChecksum: compare the SHA-256 of `FilePath` with `ExpectedChecksum`, ignoring case and a leading `sha256:` on the expected value
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::VerifyChecksum: compare the SHA-256 of `FilePath` with `ExpectedChecksum`, ignoring case and a leading `sha256:` on the expected value
 
 impl DownloaderDownloadManager {
 	/// Compare the SHA-256 of `FilePath` with `ExpectedChecksum`, ignoring

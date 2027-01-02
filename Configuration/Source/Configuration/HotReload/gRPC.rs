@@ -1,4 +1,4 @@
-//! # gRPC: grouped children
+//! # LibraryAir::Configuration::HotReload::gRPC: per-section configuration validator implementations
 
 pub mod gRPCConfigValidator;
 

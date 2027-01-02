@@ -1,4 +1,4 @@
-//! # New::ValidateAndSanitizeURL: trim `url`, reject it when empty, unparseable, not `http`/`https` or without a host, drop any password, and return the string form
+//! # LibraryAir::Downloader::DownloadManager::Methods::New::ValidateAndSanitizeURL: trim `url`, reject it when empty, unparseable, not `http`/`https` or without a host, drop any password, and return the string form
 
 impl DownloaderDownloadManager {
 	/// Trim `url`, reject it when empty, unparseable, not `http`/`https` or

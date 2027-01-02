@@ -1,4 +1,4 @@
-//! # New::DetectPlatform: detect the current platform and configure platform-specific settings
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New::DetectPlatform: detect the current platform and configure platform-specific settings
 
 impl ManagerUpdateManager {
 	/// Detect the current platform and configure platform-specific settings.

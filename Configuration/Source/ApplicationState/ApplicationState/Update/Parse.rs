@@ -1,4 +1,4 @@
-//! # Parse: grouped methods
+//! # ApplicationState::ApplicationState::Update::Parse: configuration value parsers for bool, u32 and u64
 
 #[path = "Parse/ParseBool.rs"]
 pub mod ParseBool;

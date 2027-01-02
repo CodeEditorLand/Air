@@ -1,4 +1,4 @@
-//! # New::FetchUpdateInfo: fetch update information from the configured update server
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New::FetchUpdateInfo: fetch update information from the configured update server
 
 impl ManagerUpdateManager {
 	/// Fetch update information from the configured update server.

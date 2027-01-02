@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::IndexFiles: start an index pass
+//! # LibraryAir::Client::AirServiceProvider::Indexing::IndexFiles: start an index pass
 //!
 //! ## Contract
 //!

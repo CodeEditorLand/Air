@@ -1,4 +1,4 @@
-//! # Symbol::CreateSymbolIndex: map each lowercased symbol name to the indices of symbols carrying it, in input order
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol::CreateSymbolIndex: map each lowercased symbol name to the indices of symbols carrying it, in input order
 
 /// Map each lowercased symbol name to the indices of symbols carrying it,
 /// in input order.

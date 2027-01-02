@@ -1,4 +1,4 @@
-//! # Max::SearchMode: how the query text is matched against files
+//! # LibraryAir::Indexing::Store::QueryIndex::Max::SearchMode: how the query text is matched against files
 
 /// How the query text is matched against files.
 #[derive(Debug, Clone, PartialEq)]

@@ -1,4 +1,4 @@
-//! # Verify::GetAvailableRollbackVersions: return the versions currently listed in the rollback history
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::GetAvailableRollbackVersions: return the versions currently listed in the rollback history
 
 impl ManagerUpdateManager {
 	/// Return the versions currently listed in the rollback history.

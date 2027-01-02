@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods::New: manager construction, HTTP client, URL validation and download entry points
 
 pub mod New;
 

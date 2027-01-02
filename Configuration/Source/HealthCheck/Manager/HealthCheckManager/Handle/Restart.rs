@@ -1,4 +1,4 @@
-//! # Restart: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Restart: updates, downloader and indexing service restarts
 
 pub mod RestartUpdatesService;
 

@@ -1,4 +1,4 @@
-//! # Max::BackgroundIndexerContext::New: create a context with a clear corruption flag, empty watcher slot, fresh debounce handler, shutdown generation zero and five semaphore
+//! # LibraryAir::Indexing::Background::Max::BackgroundIndexerContext::New: create a context with a clear corruption flag, empty watcher slot, fresh debounce handler, shutdown generation zero and five semaphore permits
 
 impl MaxBackgroundIndexerContext {
 	/// Create a context with a clear corruption flag, empty watcher slot,

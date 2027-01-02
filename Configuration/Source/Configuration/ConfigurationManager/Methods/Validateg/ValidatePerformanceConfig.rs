@@ -1,4 +1,4 @@
-//! # Validateg::ValidatePerformanceConfig: check the performance section: `MemoryLimitMb` in `[64, 16384]`, `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and
+//! # Configuration::ConfigurationManager::Methods::Validateg::ValidatePerformanceConfig: check the performance section: `MemoryLimitMb` in `[64, 16384]`, `CPULimitPercent` in `[10, 100]`, `DiskLimitMb` in `[100, 102400]` and `BackgroundTaskIntervalSecs` in `[1, 3600]`
 
 impl ConfigurationConfigurationManager {
 	/// Check the performance section: `MemoryLimitMb` in `[64, 16384]`,

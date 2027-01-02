@@ -1,4 +1,4 @@
-//! # Detect::SanitizeContent: remove NUL and control characters from `content`
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect::SanitizeContent: remove NUL and control characters from `content`
 
 /// Remove NUL and control characters from `content`.
 pub fn Fn(content: &str) -> String {

@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Updates: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Updates: update RPCs
 
 pub mod CheckForUpdates;
 

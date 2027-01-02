@@ -1,4 +1,4 @@
-//! # LibraryAir::Logging::LogRotationConfig::LogRotation::ImplDefault: `Default` for `LogRotationConfigurationLogRotation`
+//! # LibraryAir::Logging::LogRotationConfig::LogRotation::ImplDefault: `Default` for `LogRotation`
 
 impl Default for LogRotationConfigurationLogRotation {
 	fn default() -> Self { Self::Daily }

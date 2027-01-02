@@ -1,4 +1,4 @@
-//! # Remove: grouped methods
+//! # ApplicationState::ApplicationState::Register::Remove: request removal and metrics/resource-usage update accessors
 
 #[path = "Remove/RemoveRequest.rs"]
 pub mod RemoveRequest;

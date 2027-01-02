@@ -1,4 +1,4 @@
-//! # Validate::DownloadWithRetry: download with retry and a circuit breaker: build a retry policy from `config.MaxRetries`, check the breaker and cancellation state before
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::DownloadWithRetry: download with retry and a circuit breaker built from `config.MaxRetries`, verifying the optional checksum and retrying failures up to the retry limit
 
 impl DownloaderDownloadManager {
 	/// Download with retry and a circuit breaker: build a retry policy from

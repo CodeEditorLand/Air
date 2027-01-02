@@ -1,4 +1,4 @@
-//! # Default2: grouped children
+//! # LibraryAir::Configuration::AirConfiguration::Default2: default authentication and update configuration accessors
 
 pub mod DefaultAuthEnabled;
 

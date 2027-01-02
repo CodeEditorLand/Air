@@ -1,4 +1,4 @@
-//! # Update: grouped children
+//! # LibraryAir::Indexing::State::UpdateState::Update: content-index updates, orphan cleanup, merge, consistency check and size estimate
 
 #[path = "Update/UpdateContentIndex.rs"]
 pub mod UpdateContentIndex;

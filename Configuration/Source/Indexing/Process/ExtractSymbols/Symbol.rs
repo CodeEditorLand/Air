@@ -1,4 +1,4 @@
-//! # Symbol: grouped children
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Symbol: symbol validation, deduplication, merging, indexing and matching
 
 #[path = "Symbol/SymbolStatistics.rs"]
 pub mod SymbolStatistics;

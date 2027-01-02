@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginSandboxManager::New: sandbox creation and lookup
 
 pub mod New;
 

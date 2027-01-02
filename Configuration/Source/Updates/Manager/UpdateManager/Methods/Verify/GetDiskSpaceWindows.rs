@@ -1,4 +1,4 @@
-//! # Verify::GetDiskSpaceWindows: return the free bytes available on the volume holding `path` through `GetDiskFreeSpaceExW`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Verify::GetDiskSpaceWindows: return the free bytes available on the volume holding `path` through `GetDiskFreeSpaceExW`
 
 impl ManagerUpdateManager {
 	/// Return the free bytes available on the volume holding `path` through

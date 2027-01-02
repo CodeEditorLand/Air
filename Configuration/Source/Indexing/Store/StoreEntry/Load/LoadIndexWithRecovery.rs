@@ -1,4 +1,4 @@
-//! # Load::LoadIndexWithRecovery: retry `LoadOrCreateIndex` up to `max_retries` times, sleeping `100 * (attempt + 1)` ms between attempts
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::LoadIndexWithRecovery: retry `LoadOrCreateIndex` up to `max_retries` times, sleeping `100 * (attempt + 1)` ms between attempts
 
 /// Retry `LoadOrCreateIndex` up to `max_retries` times, sleeping
 /// `100 * (attempt + 1)` ms between attempts.

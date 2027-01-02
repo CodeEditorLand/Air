@@ -1,4 +1,4 @@
-//! # LibraryAir::Daemon::DaemonManager::New::New::DefaultPIDFilePath: return the platform default PID path: `/var/run/Air.pid` on Linux, `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on
+//! # LibraryAir::Daemon::DaemonManager::New::New::DefaultPIDFilePath: return the platform default PID path: `/var/run/Air.pid` on Linux, `<temp_dir>/Air/Air.pid` on macOS, `C:\ProgramData\Air\Air.pid` on Windows and `./Air.pid` otherwise
 
 impl DaemonDaemonManager {
 	/// Return the platform default PID path: `/var/run/Air.pid` on Linux,

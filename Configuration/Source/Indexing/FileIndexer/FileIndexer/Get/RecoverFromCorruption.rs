@@ -1,4 +1,4 @@
-//! # Get::RecoverFromCorruption: back up the index file, replace the in-memory index with an empty one and clear the corruption flag
+//! # Indexing::FileIndexer::FileIndexer::Get::RecoverFromCorruption: back up the index file, replace the in-memory index with an empty one and clear the corruption flag
 
 impl FileIndexerFileIndexer {
 	/// Back up the index file, replace the in-memory index with an empty one

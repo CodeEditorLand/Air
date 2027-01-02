@@ -1,4 +1,4 @@
-//! # Find: grouped children
+//! # LibraryAir::Indexing::Store::QueryIndex::Find: exact, fuzzy and regex matching, relevance and filters
 
 #[path = "Find/FindRegexMatches.rs"]
 pub mod FindRegexMatches;

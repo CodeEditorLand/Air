@@ -1,4 +1,4 @@
-//! # Context::RetainFileGuard: store `Guard` in the process-wide slot, replacing and dropping any previous guard
+//! # LibraryAir::Logging::ContextLogger::Context::RetainFileGuard: store `Guard` in the process-wide slot, replacing and dropping any previous guard
 
 /// Store `Guard` in the process-wide slot, replacing and dropping any
 /// previous guard.

@@ -1,4 +1,4 @@
-//! # New::StartReloadProcessor: spawn the task that drains `reload_rx`: when enabled it debounces requests by the current `debounce_delay` (500 ms by default, changed by
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::StartReloadProcessor: spawn the task that drains `reload_rx`, debouncing enabled requests by `debounce_delay` and calling `Reload`
 
 impl ConfigurationHotReload {
 	/// Spawn the task that drains `reload_rx`: when enabled it debounces

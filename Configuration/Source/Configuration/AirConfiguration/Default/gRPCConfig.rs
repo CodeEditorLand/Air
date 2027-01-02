@@ -1,4 +1,4 @@
-//! # Default::gRPCConfig: gRPC server configuration
+//! # LibraryAir::Configuration::AirConfiguration::Default::gRPCConfig: gRPC server configuration
 
 /// gRPC server configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

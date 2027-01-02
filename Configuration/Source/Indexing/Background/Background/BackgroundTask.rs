@@ -1,4 +1,4 @@
-//! # Background::BackgroundTask: re-scan the configured directories every `UpdateIntervalMinutes` and log failures until the shutdown generation observed through `shutdown`
+//! # LibraryAir::Indexing::Background::Background::BackgroundTask: re-scan the configured directories every `UpdateIntervalMinutes` and log failures until the shutdown generation observed through `shutdown` changes
 
 /// Re-scan the configured directories every `UpdateIntervalMinutes` and log
 /// failures until the shutdown generation observed through `shutdown`

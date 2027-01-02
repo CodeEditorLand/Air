@@ -1,4 +1,4 @@
-//! # Handle: grouped methods
+//! # HealthCheck::Manager::HealthCheckManager::Handle::Handle: critical alert and response-time recovery handling and recovery actions
 
 pub mod HandleResponseTimeRecovery;
 

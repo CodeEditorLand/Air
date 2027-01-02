@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # ApplicationState::ApplicationState::New::Get: connection lookups by type, next Mountain connection and stale-connection cleanup
 
 #[path = "Get/GetConnectionsByType.rs"]
 pub mod GetConnectionsByType;

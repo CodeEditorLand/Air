@@ -1,4 +1,4 @@
-//! # Clear: grouped methods
+//! # LibraryAir::Daemon::DaemonManager::Cleanup::Clear: shutdown-request clearing and queries, and daemon status
 
 pub mod ClearShutdownRequest;
 

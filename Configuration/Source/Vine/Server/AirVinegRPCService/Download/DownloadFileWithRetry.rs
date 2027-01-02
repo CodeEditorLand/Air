@@ -1,4 +1,4 @@
-//! # Download::DownloadFileWithRetry: downloads a file with exponential backoff retry (2^retry seconds), calling `progress_callback` on success and on each retry attempt
+//! # LibraryAir::Vine::Server::AirVinegRPCService::Download::DownloadFileWithRetry: downloads a file with exponential backoff retry (2^retry seconds), calling `progress_callback` on success and on each retry attempt
 
 impl ServerAirVinegRPCService {
 	/// Downloads a file with exponential backoff retry (2^retry seconds),

@@ -1,4 +1,4 @@
-//! # Handle::DebouncedEventHandler::New: create an empty handler over the shared bounded debounce coalescer
+//! # LibraryAir::Indexing::Watch::Handle::DebouncedEventHandler::New: create an empty handler over the shared bounded debounce coalescer
 
 impl HandleDebouncedEventHandler {
 	/// Create an empty handler over the shared bounded debounce coalescer.

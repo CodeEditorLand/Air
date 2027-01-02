@@ -1,4 +1,4 @@
-//! # Extract::FilterSymbolsByName: return symbols whose name contains `pattern` case-insensitively
+//! # LibraryAir::Indexing::Process::ExtractSymbols::Extract::FilterSymbolsByName: return symbols whose name contains `pattern` case-insensitively
 
 /// Return symbols whose name contains `pattern` case-insensitively.
 pub fn Fn<'a>(symbols: &'a [SymbolInfo], pattern: &str) -> Vec<&'a SymbolInfo> {

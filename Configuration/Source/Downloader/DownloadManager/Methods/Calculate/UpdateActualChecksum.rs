@@ -1,4 +1,4 @@
-//! # Calculate::UpdateActualChecksum: store `checksum` as `ActualChecksum` on the tracked entry
+//! # LibraryAir::Downloader::DownloadManager::Methods::Calculate::UpdateActualChecksum: store `checksum` as `ActualChecksum` on the tracked entry
 
 impl DownloaderDownloadManager {
 	/// Store `checksum` as `ActualChecksum` on the tracked entry.

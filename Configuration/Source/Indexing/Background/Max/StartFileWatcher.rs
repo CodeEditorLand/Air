@@ -1,4 +1,4 @@
-//! # Max::StartFileWatcher: create a recursive watcher over the existing paths that pass `Watch::ValidateWatchPath` and store it on the context; matching events are
+//! # LibraryAir::Indexing::Background::Max::StartFileWatcher: create a recursive watcher over existing paths that pass `Watch::ValidateWatchPath`; matching events queue in the debounced handler and are skipped while the corruption flag is set
 
 /// Create a recursive watcher over the existing paths that pass
 /// `Watch::ValidateWatchPath` and store it on the context; matching events

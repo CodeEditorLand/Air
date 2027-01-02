@@ -1,4 +1,4 @@
-//! # Get::ResumeDownload: set a `Paused` download to `Resuming` and then `Downloading`
+//! # LibraryAir::Downloader::DownloadManager::Methods::Get::ResumeDownload: set a `Paused` download to `Resuming` and then `Downloading`
 
 impl DownloaderDownloadManager {
 	/// Set a `Paused` download to `Resuming` and then `Downloading`.

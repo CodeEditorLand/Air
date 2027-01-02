@@ -1,4 +1,4 @@
-//! # Redact: grouped methods
+//! # LibraryAir::Resilience::ResilienceOrchestrator::Redact: redaction, configuration validation and `Clone`
 
 #[path = "Redact/RedactSensitiveData.rs"]
 pub mod RedactSensitiveData;

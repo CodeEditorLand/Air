@@ -1,4 +1,4 @@
-//! # Matches::ScanDirectoriesParallel: run `ScanDirectory` for each directory under a semaphore, merging the files and counters and logging per-directory failures as errors
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Matches::ScanDirectoriesParallel: run `ScanDirectory` for each directory under a semaphore, merging the files and counters and logging per-directory failures as errors
 
 /// Run `ScanDirectory` for each directory under a semaphore, merging the
 /// files and counters and logging per-directory failures as errors.

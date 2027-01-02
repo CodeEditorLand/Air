@@ -1,4 +1,4 @@
-//! # LibraryAir::HTTP::SecuredClient: create a secured `reqwest::Client` whose resolver is the local DNS server on `dns_port`, so `*.editor.land` queries go through the local
+//! # LibraryAir::HTTP::SecuredClient: create a secured `reqwest::Client` whose resolver is the local DNS server on `dns_port`, so `*.editor.land` queries go through the local Hickory server instead of system DNS
 
 /// Create a secured `reqwest::Client` whose resolver is the local DNS server
 /// on `dns_port`, so `*.editor.land` queries go through the local Hickory

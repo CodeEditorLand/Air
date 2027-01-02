@@ -1,4 +1,4 @@
-//! # Get: grouped methods
+//! # LibraryAir::Resilience::BulkheadExecutor::Get: load statistics, utilization and `Clone`
 
 #[path = "Get/GetStatistics.rs"]
 pub mod GetStatistics;

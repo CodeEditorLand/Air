@@ -1,4 +1,4 @@
-//! # gRPC::LoggingConfigValidator::ImplConfigValidator: `ConfigValidator` for `LoggingConfigValidator`
+//! # LibraryAir::Configuration::HotReload::gRPC::LoggingConfigValidator::ImplConfigValidator: `ConfigValidator` for `LoggingConfigValidator`
 
 impl ConfigValidator for LoggingConfigValidator {
 	fn validate(&self, config: &ConfigurationAirConfiguration) -> Result<()> {

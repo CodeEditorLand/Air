@@ -1,3 +1,5 @@
+//! # LibraryAir::Plugins::Runtime::PluginSandbox::Unix: Unix process-group guard for a sandboxed plugin child
+//!
 //! Unix process-group guard for a sandboxed plugin child.
 //!
 //! `Prepare::Fn` sets `Process_Group` on the `Hosted::Process::Specification`,

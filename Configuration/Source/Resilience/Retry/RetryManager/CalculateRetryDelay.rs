@@ -1,4 +1,4 @@
-//! # LibraryAir::Resilience::Retry::RetryManager::CalculateRetryDelay: exponential backoff with jitter: `base * multiplier^(attempt-1)` capped at `MaxIntervalMs`, plus up to `base * JitterFactor` of random
+//! # LibraryAir::Resilience::Retry::RetryManager::CalculateRetryDelay: exponential backoff with jitter: `base * multiplier^(attempt-1)` capped at `MaxIntervalMs`, plus up to `base * JitterFactor` of random jitter; attempt 0 returns zero
 
 impl RetryRetryManager {
 	/// Exponential backoff with jitter: `base * multiplier^(attempt-1)` capped

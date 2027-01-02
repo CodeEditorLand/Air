@@ -1,4 +1,4 @@
-//! # Update::GetIndexSizeEstimate: estimate the index's in-memory size from key lengths and struct sizes, ignoring heap contents and map overhead
+//! # LibraryAir::Indexing::State::UpdateState::Update::GetIndexSizeEstimate: estimate the index's in-memory size from key lengths and struct sizes, ignoring heap contents and map overhead
 
 /// Estimate the index's in-memory size from key lengths and struct sizes,
 /// ignoring heap contents and map overhead.

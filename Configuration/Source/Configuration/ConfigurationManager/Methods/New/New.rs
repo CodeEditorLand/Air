@@ -1,4 +1,4 @@
-//! # New::New: create a manager for `ConfigPath` (or the default location when `None`), with backups enabled and prefix `AIR_`
+//! # Configuration::ConfigurationManager::Methods::New::New: create a manager for `ConfigPath` (or the default location when `None`), with backups enabled and prefix `AIR_`
 
 impl ConfigurationConfigurationManager {
 	/// Create a manager for `ConfigPath` (or the default location when

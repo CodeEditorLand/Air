@@ -1,4 +1,4 @@
-//! # Derive::RotateMasterKey: decrypt every stored credential, install `new_master_key`, increment `key_version` and re-encrypt each credential with a fresh salt and
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive::RotateMasterKey: decrypt every stored credential, install `new_master_key`, increment `key_version` and re-encrypt each credential with a fresh salt and nonce
 
 impl SecureStorageSecureStorageStruct {
 	/// Decrypt every stored credential, install `new_master_key`, increment

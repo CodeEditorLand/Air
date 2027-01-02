@@ -1,4 +1,4 @@
-//! # New::New: create a hot-reload manager for `config_path` with `initial_config` active, the default validator chain registered, auto-rollback on
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::New: create a hot-reload manager for `config_path` with `initial_config` active, the default validator chain registered, auto-rollback on, `max_retries` 3 and a 1 s retry delay
 
 impl ConfigurationHotReload {
 	/// Create a hot-reload manager for `config_path` with `initial_config`

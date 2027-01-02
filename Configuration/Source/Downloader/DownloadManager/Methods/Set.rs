@@ -1,4 +1,4 @@
-//! # Set: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set: limit setters, chunked download and `Clone`
 
 pub mod SetBandwidthLimit;
 

@@ -1,4 +1,4 @@
-//! # Processed::EventKindToChangeType: map a notify event kind to `Created`, `Modified` or `Removed`; other kinds map to `None`
+//! # LibraryAir::Indexing::Watch::Processed::EventKindToChangeType: map a notify event kind to `Created`, `Modified` or `Removed`; other kinds map to `None`
 
 /// Map a notify event kind to `Created`, `Modified` or `Removed`; other
 /// kinds map to `None`.

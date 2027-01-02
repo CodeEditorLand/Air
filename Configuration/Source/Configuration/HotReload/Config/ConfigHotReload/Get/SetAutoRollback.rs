@@ -1,4 +1,4 @@
-//! # Get::SetAutoRollback: set whether a failed reload attempts `Rollback`
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Get::SetAutoRollback: set whether a failed reload attempts `Rollback`
 
 impl ConfigurationHotReload {
 	/// Set whether a failed reload attempts `Rollback`.

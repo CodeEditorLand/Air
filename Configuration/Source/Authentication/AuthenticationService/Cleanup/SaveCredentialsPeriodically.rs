@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Cleanup::SaveCredentialsPeriodically: save credentials periodically
+//! # Authentication::AuthenticationService::Cleanup::SaveCredentialsPeriodically: sync the credentials path then save the credentials store to disk
 
 impl AuthenticationAuthenticationService {
 	/// Save credentials periodically

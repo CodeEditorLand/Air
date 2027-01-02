@@ -1,4 +1,4 @@
-//! # To::GetValue: read the nested value at dotted `path` from the active configuration
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To::GetValue: read the nested value at dotted `path` from the active configuration
 
 impl ConfigurationHotReload {
 	/// Read the nested value at dotted `path` from the active configuration.

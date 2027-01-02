@@ -1,4 +1,4 @@
-//! # Matches: grouped children
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Matches: include/exclude matching, parallel directory scanning and statistics
 
 #[path = "Matches/MatchesPattern.rs"]
 pub mod MatchesPattern;

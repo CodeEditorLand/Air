@@ -1,4 +1,4 @@
-//! # Matches::DirectoryStatistics: counts from one directory walk
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Matches::DirectoryStatistics: counts from one directory walk
 
 /// Counts from one directory walk.
 #[derive(Debug, Clone)]

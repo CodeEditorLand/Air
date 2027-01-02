@@ -1,4 +1,4 @@
-//! # Get::GetClientStatus: return the client bucket status, or the config defaults when absent
+//! # LibraryAir::Security::RateLimiter::RateLimiterStruct::Get::GetClientStatus: return the client bucket status, or the config defaults when absent
 
 impl RateLimiterRateLimiterStruct {
 	/// Return the client bucket status, or the config defaults when absent.

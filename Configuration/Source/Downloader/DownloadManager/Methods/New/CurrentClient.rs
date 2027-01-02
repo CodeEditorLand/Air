@@ -1,4 +1,4 @@
-//! # New::CurrentClient: return an HTTP client for the live `Downloader.DownloadTimeoutSecs`, rebuilding the cached client when the configured timeout changed
+//! # LibraryAir::Downloader::DownloadManager::Methods::New::CurrentClient: return an HTTP client for the live `Downloader.DownloadTimeoutSecs`, rebuilding the cached client when the configured timeout changed
 
 impl DownloaderDownloadManager {
 	/// Return an HTTP client for the live `Downloader.DownloadTimeoutSecs`,

@@ -1,4 +1,4 @@
-//! # Context: grouped children
+//! # LibraryAir::Logging::ContextLogger::Context: context logger, writer guards, rotating writer and shutdown
 
 pub mod ContextLogger;
 

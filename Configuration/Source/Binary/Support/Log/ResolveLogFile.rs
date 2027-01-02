@@ -1,4 +1,4 @@
-//! # LibraryAir::Binary::Log::ResolveLogFile: resolve the log file from `AIR_LOG_FILE`, the newest log file in `AIR_LOG_DIR`, or the configured `Logging.FilePath`, falling back to the
+//! # LibraryAir::Binary::Log::ResolveLogFile: resolve the log file from `AIR_LOG_FILE`, the newest file in `AIR_LOG_DIR`, the configured `Logging.FilePath`, or the newest daily file beside a configured prefix
 
 /// Resolve the log file from `AIR_LOG_FILE`, the newest log file in
 /// `AIR_LOG_DIR`, or the configured `Logging.FilePath`, falling back to the

@@ -1,4 +1,4 @@
-//! # Save::BackupCorruptedIndex: rename `file_index.json` to `file_index.corrupted.{unix seconds}.json` when it exists
+//! # LibraryAir::Indexing::Store::StoreEntry::Save::BackupCorruptedIndex: rename `file_index.json` to `file_index.corrupted.{unix seconds}.json` when it exists
 
 /// Rename `file_index.json` to `file_index.corrupted.{unix seconds}.json`
 /// when it exists.

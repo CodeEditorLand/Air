@@ -1,4 +1,4 @@
-//! # Authentication::AuthenticationService::Update::DecryptPassword: decrypt password
+//! # Authentication::AuthenticationService::Update::DecryptPassword: decode the nonce and AES-256-GCM decrypt a stored password
 
 impl AuthenticationAuthenticationService {
 	/// Decrypt password

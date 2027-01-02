@@ -1,4 +1,4 @@
-//! # Find::FindFuzzyMatches: find the query substring on each line and keep it when its Levenshtein distance to the query is within `max_distance`
+//! # LibraryAir::Indexing::Store::QueryIndex::Find::FindFuzzyMatches: find the query substring on each line and keep it when its Levenshtein distance to the query is within `max_distance`
 
 /// Find the query substring on each line and keep it when its Levenshtein
 /// distance to the query is within `max_distance`.

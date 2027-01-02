@@ -1,4 +1,4 @@
-//! # Calculate::CalculateSHA512: calculate the SHA-512 hex digest of `<data>`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Calculate::CalculateSHA512: calculate the SHA-512 hex digest of `<data>`
 
 impl ManagerUpdateManager {
 	/// Calculate the SHA-512 hex digest of `<data>`.

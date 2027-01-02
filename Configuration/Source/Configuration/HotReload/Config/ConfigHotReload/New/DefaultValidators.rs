@@ -1,4 +1,4 @@
-//! # New::DefaultValidators: return the seven built-in validators: gRPC, auth, update, downloader, indexing, logging and performance
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::New::DefaultValidators: return the seven built-in validators: gRPC, auth, update, downloader, indexing, logging and performance
 
 impl ConfigurationHotReload {
 	/// Return the seven built-in validators: gRPC, auth, update, downloader,

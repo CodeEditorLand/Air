@@ -1,4 +1,4 @@
-//! # Save: grouped methods
+//! # Authentication::AuthenticationService::Save: credentials-store saving, crypto-key generation and background-task start
 
 pub mod SaveCredentialsStore;
 

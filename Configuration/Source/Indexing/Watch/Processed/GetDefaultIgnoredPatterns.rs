@@ -1,4 +1,4 @@
-//! # Processed::GetDefaultIgnoredPatterns: return the default ignored-path substrings from `Common::Probe::Ignore::Watch`
+//! # LibraryAir::Indexing::Watch::Processed::GetDefaultIgnoredPatterns: return the default ignored-path substrings from `Common::Probe::Ignore::Watch`
 
 /// Return the default ignored-path substrings from
 /// `Common::Probe::Ignore::Watch`.

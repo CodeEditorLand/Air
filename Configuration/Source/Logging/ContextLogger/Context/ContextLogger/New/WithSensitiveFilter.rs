@@ -1,4 +1,4 @@
-//! # New::WithSensitiveFilter: replace the sensitive-data filter with one built from `Config`
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::New::WithSensitiveFilter: replace the sensitive-data filter with one built from `Config`
 
 impl ContextContextLogger {
 	/// Replace the sensitive-data filter with one built from `Config`.

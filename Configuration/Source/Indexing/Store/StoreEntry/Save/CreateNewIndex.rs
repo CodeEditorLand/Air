@@ -1,4 +1,4 @@
-//! # Save::CreateNewIndex: delegate to `CreateState::Build::CreateNewIndex::Fn`
+//! # LibraryAir::Indexing::Store::StoreEntry::Save::CreateNewIndex: delegate to `CreateState::Build::CreateNewIndex::Fn`
 
 /// Delegate to `CreateState::Build::CreateNewIndex::Fn`.
 pub fn Fn() -> FileIndex {

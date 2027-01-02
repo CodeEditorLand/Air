@@ -1,4 +1,4 @@
-//! # Trigger::ValidateConfig: run every registered validator against `config` in descending `priority` order, stopping at the first error and incrementing
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::Trigger::ValidateConfig: run every registered validator against `config` in descending `priority` order, stopping at the first error and incrementing `validation_errors`
 
 impl ConfigurationHotReload {
 	/// Run every registered validator against `config` in descending

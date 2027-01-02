@@ -1,4 +1,4 @@
-//! # Set::SetMaxConcurrentDownloads: replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`
+//! # LibraryAir::Downloader::DownloadManager::Methods::Set::SetMaxConcurrentDownloads: replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`
 
 impl DownloaderDownloadManager {
 	/// Replace `ConcurrentLimiter` with `max` permits clamped to `[1, 20]`.

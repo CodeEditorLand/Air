@@ -1,4 +1,4 @@
-//! # Context::RotatingFileWriter::CurrentPeriod: return the current period index for `Rotation`; `Never` returns `0`
+//! # LibraryAir::Logging::ContextLogger::Context::RotatingFileWriter::CurrentPeriod: return the current period index for `Rotation`; `Never` returns `0`
 
 impl ContextRotatingFileWriter {
 	/// Return the current period index for `Rotation`; `Never` returns `0`.

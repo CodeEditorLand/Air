@@ -1,4 +1,4 @@
-//! # Live::LiveCacheDirectory: expand and create the live `Downloader.CacheDirectory`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::LiveCacheDirectory: expand and create the live `Downloader.CacheDirectory`
 
 impl ManagerUpdateManager {
 	/// Expand and create the live `Downloader.CacheDirectory`.

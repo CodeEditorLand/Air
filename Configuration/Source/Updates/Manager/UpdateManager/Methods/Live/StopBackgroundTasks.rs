@@ -1,4 +1,4 @@
-//! # Live::StopBackgroundTasks: abort the stored background task handle, if any
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::StopBackgroundTasks: abort the stored background task handle, if any
 
 impl ManagerUpdateManager {
 	/// Abort the stored background task handle, if any.

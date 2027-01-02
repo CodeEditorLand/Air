@@ -1,4 +1,4 @@
-//! # Load::GetIndexFilePath: return `index_directory/file_index.json`
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::GetIndexFilePath: return `index_directory/file_index.json`
 
 /// Return `index_directory/file_index.json`.
 pub fn Fn(index_directory: &Path) -> PathBuf {

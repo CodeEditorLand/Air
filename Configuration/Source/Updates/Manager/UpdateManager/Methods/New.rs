@@ -1,4 +1,4 @@
-//! # New: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New: manager construction, platform detection, channel resolution and update operations
 
 pub mod New;
 

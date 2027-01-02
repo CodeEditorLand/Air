@@ -1,4 +1,4 @@
-//! # Query: grouped children
+//! # LibraryAir::Indexing::Store::QueryIndex::Query: literal, regex, fuzzy and exact index queries and match helpers
 
 #[path = "Query/QueryIndexLiteral.rs"]
 pub mod QueryIndexLiteral;

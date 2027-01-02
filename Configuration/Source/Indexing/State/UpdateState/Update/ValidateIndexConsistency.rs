@@ -1,4 +1,4 @@
-//! # Update::ValidateIndexConsistency: verify that every file named by `content_index`, `symbol_index` and `file_symbols` exists in `files`
+//! # LibraryAir::Indexing::State::UpdateState::Update::ValidateIndexConsistency: verify that every file named by `content_index`, `symbol_index` and `file_symbols` exists in `files`
 
 /// Verify that every file named by `content_index`, `symbol_index` and
 /// `file_symbols` exists in `files`.

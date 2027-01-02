@@ -1,4 +1,4 @@
-//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusVerbose: format status verbose
+//! # LibraryAir::CLI::OutputFormatter::Format::FormatStatusVerbose: render a status response as the boxed verbose report
 
 impl CLIOutputFormatter {
 	pub(super) fn FormatStatusVerbose(response: &StatusResponse) -> String {

@@ -1,4 +1,4 @@
-//! # Derive::DeriveSubkey: derive a 32-byte subkey from the master key and `salt` with PBKDF2-HMAC-SHA256 at 10,000 iterations
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive::DeriveSubkey: derive a 32-byte subkey from the master key and `salt` with PBKDF2-HMAC-SHA256 at 10,000 iterations
 
 impl SecureStorageSecureStorageStruct {
 	/// Derive a 32-byte subkey from the master key and `salt` with

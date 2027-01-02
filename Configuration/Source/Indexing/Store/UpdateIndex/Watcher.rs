@@ -1,4 +1,4 @@
-//! # Watcher: grouped children
+//! # LibraryAir::Indexing::Store::UpdateIndex::Watcher: watcher cleanup, index rebuild, validation and repair
 
 #[path = "Watcher/WatcherEventResult.rs"]
 pub mod WatcherEventResult;

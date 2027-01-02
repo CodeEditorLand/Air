@@ -1,4 +1,4 @@
-//! # Update::UpdateFilesBatch: apply `UpdateSingleFile` to each path, counting updates, removals and logged failures, then update index metadata
+//! # LibraryAir::Indexing::Store::UpdateIndex::Update::UpdateFilesBatch: apply `UpdateSingleFile` to each path, counting updates, removals and logged failures, then update index metadata
 
 /// Apply `UpdateSingleFile` to each path, counting updates, removals and
 /// logged failures, then update index metadata.

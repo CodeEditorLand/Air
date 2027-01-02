@@ -1,4 +1,4 @@
-//! # Validate::ValidateDiskSpace: check that the mount point holding `destination` has at least `RequiredBytes` free; a failed stat call is logged and treated as sufficient
+//! # LibraryAir::Downloader::DownloadManager::Methods::Validate::ValidateDiskSpace: check that the mount point holding `destination` has at least `RequiredBytes` free; a failed stat call is logged and treated as sufficient
 
 impl DownloaderDownloadManager {
 	/// Check that the mount point holding `destination` has at least

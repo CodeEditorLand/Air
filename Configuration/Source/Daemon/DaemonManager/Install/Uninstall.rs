@@ -1,4 +1,4 @@
-//! # Uninstall: grouped methods
+//! # LibraryAir::Daemon::DaemonManager::Install::Uninstall: systemd, launchd and Windows service uninstallation
 
 pub mod UninstallSystemdService;
 

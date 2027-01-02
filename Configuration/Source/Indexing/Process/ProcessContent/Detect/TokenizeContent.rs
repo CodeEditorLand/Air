@@ -1,4 +1,4 @@
-//! # Detect::TokenizeContent: split `content` on characters other than alphanumerics and `_`, lowercasing each non-empty token
+//! # LibraryAir::Indexing::Process::ProcessContent::Detect::TokenizeContent: split `content` on characters other than alphanumerics and `_`, lowercasing each non-empty token
 
 /// Split `content` on characters other than alphanumerics and `_`,
 /// lowercasing each non-empty token.

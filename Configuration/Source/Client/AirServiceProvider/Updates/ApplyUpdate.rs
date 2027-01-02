@@ -1,4 +1,4 @@
-//! # LibraryAir::Client::AirServiceProvider::ApplyUpdate: install an update
+//! # LibraryAir::Client::AirServiceProvider::Updates::ApplyUpdate: install an update
 //!
 //! ## Contract
 //!

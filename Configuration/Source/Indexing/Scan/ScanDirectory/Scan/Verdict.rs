@@ -1,4 +1,4 @@
-//! # Scan::Verdict: what one candidate file's blocking validation decided
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Scan::Verdict: what one candidate file's blocking validation decided
 
 /// What one candidate file's blocking validation decided.
 pub enum ScanVerdictEnum {

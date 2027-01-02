@@ -1,4 +1,4 @@
-//! # Resume::GetCacheDirectory: return the cache directory path
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Resume::GetCacheDirectory: return the cache directory path
 
 impl ManagerUpdateManager {
 	/// Return the cache directory path.

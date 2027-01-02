@@ -1,4 +1,4 @@
-//! # Load::CleanupOldBackups: remove all but the `keep_count` newest `file_index.corrupted.*.json` backups, returning the number removed
+//! # LibraryAir::Indexing::Store::StoreEntry::Load::CleanupOldBackups: remove all but the `keep_count` newest `file_index.corrupted.*.json` backups, returning the number removed
 
 /// Remove all but the `keep_count` newest `file_index.corrupted.*.json`
 /// backups, returning the number removed.

@@ -1,4 +1,4 @@
-//! # New: grouped methods
+//! # LibraryAir::Security::SecureBytes::New: construction, parsing, slicing and length
 
 #[path = "New/New.rs"]
 pub mod New;

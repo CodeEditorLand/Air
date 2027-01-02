@@ -1,4 +1,4 @@
-//! # Info::Debug: filter and log the message exactly like `Info` (no level prefix)
+//! # LibraryAir::Logging::ContextLogger::Context::ContextLogger::Info::Debug: filter and log the message exactly like `Info` (no level prefix)
 
 impl ContextContextLogger {
 	/// Filter and log the message exactly like `Info` (no level prefix).

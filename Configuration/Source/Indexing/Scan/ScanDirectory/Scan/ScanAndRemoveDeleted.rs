@@ -1,4 +1,4 @@
-//! # Scan::ScanAndRemoveDeleted: remove indexed files under `directory_path` that no longer exist from all four index maps and return the number removed; an existence-check
+//! # LibraryAir::Indexing::Scan::ScanDirectory::Scan::ScanAndRemoveDeleted: remove indexed files under `directory_path` that no longer exist from all four index maps and return the number removed; an existence-check error is treated as still existing
 
 /// Remove indexed files under `directory_path` that no longer exist from all
 /// four index maps and return the number removed; an existence-check error is

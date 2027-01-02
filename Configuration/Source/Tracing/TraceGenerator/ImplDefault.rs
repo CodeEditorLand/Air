@@ -1,4 +1,4 @@
-//! # Tracing::TraceGenerator::ImplDefault: `Default` for `TracingTraceGenerator`
+//! # Tracing::TraceGenerator::ImplDefault: `Default` for `TraceGenerator`
 
 impl Default for TracingTraceGenerator {
 	fn default() -> Self { Self::new() }

@@ -1,4 +1,4 @@
-//! # Methods: grouped children
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods: update manager method groups
 
 pub mod New;
 

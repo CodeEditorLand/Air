@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Methods::Client: shared reference to the underlying client
+//! # LibraryAir::Client::AirServiceProvider::Methods::Client: shared reference to the underlying client
 
 impl ClientAirServiceProvider {
 	/// Shared reference to the underlying client.

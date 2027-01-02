@@ -1,4 +1,4 @@
-//! # Get::GetProfileDefaults: return the preset for `profile`: `prod` sets `warn` logging with console off and 1024 MB / 80 %, `staging` sets `info` and 768 MB / 70 %
+//! # Configuration::ConfigurationManager::Methods::Get::GetProfileDefaults: return the `prod`, `staging` or default profile preset for log level, console output and memory/CPU limits
 
 impl ConfigurationConfigurationManager {
 	/// Return the preset for `profile`: `prod` sets `warn` logging with

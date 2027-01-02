@@ -1,4 +1,4 @@
-//! # New::ValidateConfiguration: validate every section of `config`: schema version, profile, gRPC, authentication, updates, downloader, indexing, logging and performance
+//! # Configuration::ConfigurationManager::Methods::New::ValidateConfiguration: validate every section of `config`: schema version, profile, gRPC, authentication, updates, downloader, indexing, logging and performance
 
 impl ConfigurationConfigurationManager {
 	/// Validate every section of `config`: schema version, profile, gRPC,

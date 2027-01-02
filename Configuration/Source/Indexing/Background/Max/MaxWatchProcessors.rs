@@ -1,4 +1,4 @@
-//! # Max::MaxWatchProcessors: maximum number of parallel watch event processors
+//! # LibraryAir::Indexing::Background::Max::MaxWatchProcessors: maximum number of parallel watch event processors
 
 /// Maximum number of parallel watch event processors.
 pub const Const: usize = 5;

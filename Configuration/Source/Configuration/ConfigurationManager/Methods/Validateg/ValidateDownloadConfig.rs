@@ -1,4 +1,4 @@
-//! # Validateg::ValidateDownloadConfig: check the downloader section: when enabled, a non-empty cache directory that passes `ValidatePath`; `MaxConcurrentDownloads` in `[1, 50]`
+//! # Configuration::ConfigurationManager::Methods::Validateg::ValidateDownloadConfig: check the downloader section: enabled cache directory via `ValidatePath`, `MaxConcurrentDownloads` in `[1, 50]`, `DownloadTimeoutSecs` in `[10, 3600]` and `MaxRetries` at most 10
 
 impl ConfigurationConfigurationManager {
 	/// Check the downloader section: when enabled, a non-empty cache directory

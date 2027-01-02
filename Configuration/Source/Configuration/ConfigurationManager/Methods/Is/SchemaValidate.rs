@@ -1,4 +1,4 @@
-//! # Is::SchemaValidate: serialise `config` to JSON, check that the result is an object and validate it against the generated Draft-07 schema
+//! # Configuration::ConfigurationManager::Methods::Is::SchemaValidate: serialise `config` to JSON, check that the result is an object and validate it against the generated Draft-07 schema
 
 impl ConfigurationConfigurationManager {
 	/// Serialise `config` to JSON, check that the result is an object and

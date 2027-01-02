@@ -1,4 +1,4 @@
-//! # Download::PerformRollback: checks that the rollback marker exists and is marked available, then removes it; no binaries or configuration are restored
+//! # LibraryAir::Vine::Server::AirVinegRPCService::Download::PerformRollback: checks that the rollback marker exists and is marked available, then removes it; no binaries or configuration are restored
 
 impl ServerAirVinegRPCService {
 	/// Checks that the rollback marker exists and is marked available, then

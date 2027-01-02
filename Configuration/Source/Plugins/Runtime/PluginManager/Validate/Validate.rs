@@ -1,4 +1,4 @@
-//! # Validate: grouped methods
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate: capability, permission, Air/API version and dependency validation
 
 pub mod ValidateCapabilitiesAndPermissions;
 

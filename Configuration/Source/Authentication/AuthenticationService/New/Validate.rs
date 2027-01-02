@@ -1,4 +1,4 @@
-//! # Validate: grouped methods
+//! # Authentication::AuthenticationService::New::Validate: credential validation and session-token generation
 
 pub mod ValidateCredentials;
 

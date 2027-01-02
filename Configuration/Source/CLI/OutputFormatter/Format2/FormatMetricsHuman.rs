@@ -1,4 +1,4 @@
-//! # LibraryAir::CLI::OutputFormatter::Format2::FormatMetricsHuman: format metrics human
+//! # LibraryAir::CLI::OutputFormatter::Format2::FormatMetricsHuman: render a metrics response as the boxed human-readable report
 
 impl CLIOutputFormatter {
 	pub(super) fn FormatMetricsHuman(response: &MetricsResponse) -> String {

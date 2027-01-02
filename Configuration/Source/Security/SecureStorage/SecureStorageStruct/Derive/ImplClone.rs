@@ -1,4 +1,4 @@
-//! # Derive::ImplClone: clone shares the credential map, auditor, master key and version counter with the original
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::Derive::ImplClone: clone shares the credential map, auditor, master key and version counter with the original
 
 impl Clone for SecureStorageSecureStorageStruct {
 	/// Clone shares the credential map, auditor, master key and version

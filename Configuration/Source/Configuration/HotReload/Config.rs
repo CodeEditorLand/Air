@@ -1,4 +1,4 @@
-//! # Config: grouped children
+//! # LibraryAir::Configuration::HotReload::Config: hot-reload manager, change event/record, reload request, stats and validator trait
 
 pub mod ConfigHotReload;
 

@@ -1,4 +1,4 @@
-//! # Queue::ProcessQueue: pop the front entry, decrement `QueuedDownloads` and spawn a task that runs `DownloadFileWithConfig` with the entry's URL, destination
+//! # LibraryAir::Downloader::DownloadManager::Methods::Queue::ProcessQueue: pop the front entry, decrement `QueuedDownloads` and spawn a task that runs `DownloadFileWithConfig` with the entry's URL, destination, checksum, priority and limits
 
 impl DownloaderDownloadManager {
 	/// Pop the front entry, decrement `QueuedDownloads` and spawn a task that

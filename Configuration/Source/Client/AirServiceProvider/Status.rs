@@ -1,4 +1,4 @@
-//! # AirServiceProvider::Status: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Status: status RPCs
 
 pub mod GetMetrics;
 

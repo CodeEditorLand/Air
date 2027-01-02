@@ -1,4 +1,4 @@
-//! # ApplicationState::ApplicationState::Get::Get::GetActiveRequestCount: get active request count
+//! # ApplicationState::ApplicationState::Get::Get::GetActiveRequestCount: count the tracked active requests
 
 impl ApplicationStateApplicationState {
 	/// Get active request count

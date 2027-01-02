@@ -1,4 +1,4 @@
-//! # New::New: create a store around `master_key`, set `key_version` to 1 and spawn a `KeyGenerated` audit event
+//! # LibraryAir::Security::SecureStorage::SecureStorageStruct::New::New: create a store around `master_key`, set `key_version` to 1 and spawn a `KeyGenerated` audit event
 
 impl SecureStorageSecureStorageStruct {
 	/// Create a store around `master_key`, set `key_version` to 1 and spawn a

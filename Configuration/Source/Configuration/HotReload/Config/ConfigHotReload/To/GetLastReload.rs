@@ -1,4 +1,4 @@
-//! # To::GetLastReload: return when the last successful reload completed, if any
+//! # LibraryAir::Configuration::HotReload::Config::ConfigHotReload::To::GetLastReload: return when the last successful reload completed, if any
 
 impl ConfigurationHotReload {
 	/// Return when the last successful reload completed, if any.

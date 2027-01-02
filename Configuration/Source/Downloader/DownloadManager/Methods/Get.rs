@@ -1,4 +1,4 @@
-//! # Get: grouped children
+//! # LibraryAir::Downloader::DownloadManager::Methods::Get: download status, listing, pause/resume/cancel and statistics accessors
 
 pub mod GetDownloadStatus;
 

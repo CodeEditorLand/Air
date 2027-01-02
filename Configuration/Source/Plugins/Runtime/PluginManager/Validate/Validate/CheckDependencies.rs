@@ -1,4 +1,4 @@
-//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate::CheckDependencies: refuse a missing non-optional dependency, a dependency below `MinVersion` or above `MaxVersion`, or a non-optional dependency whose state
+//! # LibraryAir::Plugins::Runtime::PluginManager::Validate::Validate::CheckDependencies: refuse a missing non-optional dependency, a dependency below `MinVersion` or above `MaxVersion`, or a non-optional dependency whose state is neither `Running` nor `Loaded`
 
 impl RuntimePluginManager {
 	/// Refuse a missing non-optional dependency, a dependency below

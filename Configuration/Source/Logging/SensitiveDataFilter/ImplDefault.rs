@@ -1,4 +1,4 @@
-//! # LibraryAir::Logging::SensitiveDataFilter::ImplDefault: `Default` for `LoggingSensitiveDataFilter`
+//! # LibraryAir::Logging::SensitiveDataFilter::ImplDefault: `Default` for `SensitiveDataFilter`
 
 impl Default for LoggingSensitiveDataFilter {
 	fn default() -> Self {

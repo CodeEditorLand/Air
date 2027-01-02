@@ -1,3 +1,3 @@
-//! # AirServiceProvider::Auth: grouped RPC methods
+//! # LibraryAir::Client::AirServiceProvider::Auth: authentication RPC
 
 pub mod Authenticate;

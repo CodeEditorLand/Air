@@ -1,4 +1,4 @@
-//! # Add::UpdateFileSymbols: replace a file's symbols, removing its old locations from `symbol_index` by the names recorded in `file_symbols`, then appending the new
+//! # LibraryAir::Indexing::State::UpdateState::Add::UpdateFileSymbols: replace a file's symbols, removing its old locations from `symbol_index` by the names recorded in `file_symbols`, then appending the new ones
 
 /// Replace a file's symbols, removing its old locations from `symbol_index`
 /// by the names recorded in `file_symbols`, then appending the new ones.

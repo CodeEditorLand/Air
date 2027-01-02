@@ -1,4 +1,4 @@
-//! # Content::ContentToString: convert bytes to a UTF-8 string
+//! # LibraryAir::Indexing::Process::ProcessContent::Content::ContentToString: convert bytes to a UTF-8 string
 
 /// Convert bytes to a UTF-8 string.
 ///

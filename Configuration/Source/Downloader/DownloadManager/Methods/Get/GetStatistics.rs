@@ -1,4 +1,4 @@
-//! # Get::GetStatistics: clone the aggregate statistics
+//! # LibraryAir::Downloader::DownloadManager::Methods::Get::GetStatistics: clone the aggregate statistics
 
 impl DownloaderDownloadManager {
 	/// Clone the aggregate statistics.

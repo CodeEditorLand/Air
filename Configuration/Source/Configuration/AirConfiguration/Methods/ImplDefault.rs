@@ -1,4 +1,4 @@
-//! # Methods::ImplDefault: `Default` for `ConfigurationAirConfiguration`
+//! # LibraryAir::Configuration::AirConfiguration::Methods::ImplDefault: `Default` for `AirConfiguration`
 
 impl Default for ConfigurationAirConfiguration {
 	fn default() -> Self {

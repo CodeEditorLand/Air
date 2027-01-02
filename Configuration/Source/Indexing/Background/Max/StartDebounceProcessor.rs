@@ -1,4 +1,4 @@
-//! # Max::StartDebounceProcessor: spawn the task that ticks the shared debounced-change coalescer every 100 ms (entries become ready 500 ms after their latest change)
+//! # LibraryAir::Indexing::Background::Max::StartDebounceProcessor: spawn the task that ticks the shared debounced-change coalescer every 100 ms (entries become ready 500 ms after their latest change), pausing five seconds while the corruption flag is set
 
 /// Spawn the task that ticks the shared debounced-change coalescer every
 /// 100 ms (entries become ready 500 ms after their latest change), pausing

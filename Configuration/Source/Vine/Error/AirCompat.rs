@@ -1,4 +1,4 @@
-//! # LibraryAir::Vine::Error::AirCompat: air-flavour compatibility constructors for the canonical [`VineError`]
+//! # LibraryAir::Vine::Error::AirCompat: Air-flavour compatibility constructors for the canonical [`VineError`]
 
 pub mod Transport;
 

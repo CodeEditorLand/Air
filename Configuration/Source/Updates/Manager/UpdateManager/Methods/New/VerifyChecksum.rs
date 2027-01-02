@@ -1,4 +1,4 @@
-//! # New::VerifyChecksum: verify a file's SHA-256 checksum, case-insensitively against `<expected_checksum>`
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::New::VerifyChecksum: verify a file's SHA-256 checksum, case-insensitively against `<expected_checksum>`
 
 impl ManagerUpdateManager {
 	/// Verify a file's SHA-256 checksum, case-insensitively against

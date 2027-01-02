@@ -1,4 +1,4 @@
-//! # Live::LiveStagingDirectory: live cache directory with the `staging` child created
+//! # LibraryAir::Updates::Manager::UpdateManager::Methods::Live::LiveStagingDirectory: live cache directory with the `staging` child created
 
 impl ManagerUpdateManager {
 	/// Live cache directory with the `staging` child created.

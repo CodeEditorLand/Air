@@ -1,4 +1,4 @@
-//! # Get::ImportFromJSON: deserialise `json_str` into a configuration, then validate it with `SchemaValidate` and `ValidateConfiguration`
+//! # Configuration::ConfigurationManager::Methods::Get::ImportFromJSON: deserialise `json_str` into a configuration, then validate it with `SchemaValidate` and `ValidateConfiguration`
 
 impl ConfigurationConfigurationManager {
 	/// Deserialise `json_str` into a configuration, then validate it with
