@@ -31,12 +31,13 @@ pub struct MaxBackgroundIndexerContext {
 	pub shutdown:Arc<tokio::sync::watch::Sender<u64>>,
 
 	/// Opt-in single-owner background indexing handle (feature
-	/// `ReactorIndexing`), stored by `ReactorIndexer::StartAll`. `None` means
-	/// the legacy watcher/debounce/periodic path owns background indexing.
+ 	/// `ReactorIndexing`), stored by `ReactorIndexer::Entry::StartAll::Fn`.
+ 	/// `None` means the legacy watcher/debounce/periodic path owns background
+ 	/// indexing.
 	#[cfg(feature = "ReactorIndexing")]
 	pub reactor: Arc<
 		tokio::sync::Mutex<
-			Option<crate::Indexing::Background::ReactorIndexer::Handle>,
+ 			Option<crate::Indexing::Background::ReactorIndexer::Handle::Struct>,
 
 		>,
 

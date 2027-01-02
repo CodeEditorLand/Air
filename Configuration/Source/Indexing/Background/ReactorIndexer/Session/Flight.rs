@@ -1,7 +1,7 @@
 //! # LibraryAir::Indexing::Background::ReactorIndexer::Session::Flight: one in-flight job plus every caller coalesced onto it
 
 /// One in-flight job plus every caller coalesced onto it.
-pub(in crate::Indexing::Runtime::Background::ReactorIndexer) struct Struct {
+pub(super) struct Struct {
 	/// Generation the job was admitted under.
 	pub(super) Generation: u64,
 
