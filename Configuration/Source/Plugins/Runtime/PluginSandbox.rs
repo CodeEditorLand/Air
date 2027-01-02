@@ -31,9 +31,6 @@
 //! - `Guard` is `Windows::PluginSandboxWindows` on Windows,
 //!   `Unix::PluginSandboxUnix` on Unix and
 //!   `Unsupported::PluginSandboxUnsupported` elsewhere.
-//!
-//! ## What is actually enforced
-//!
 //! - Windows (Job Objects, raw `kernel32` imports because the `windows` crate
 //!   dependency in `Element/Air/Cargo.toml` enables only
 //!   `Win32_Storage_FileSystem`): `MaxMemoryMb` caps per-process and job-wide

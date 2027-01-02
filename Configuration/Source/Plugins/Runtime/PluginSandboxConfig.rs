@@ -11,13 +11,9 @@
 //!   is not finite or outside `(0, 100]`, a zero timeout, an empty, NUL-bearing
 //!   or `..`-bearing allowed path, and allowed paths without
 //!   `FilesystemAllowed` (mechanism: `Result`).
-//!
-//! ## Enforcement
-//!
-//! `PluginLoader::LoadedPlugin::Spawn` enforces the effective config (this
-//! struct from the manifest, or the host's config installed through
-//! `Plugin::SetSandboxConfig`) through `PluginSandbox`:
-//!
+//! - `PluginLoader::LoadedPlugin::Spawn` enforces the effective config (this
+//!   struct from the manifest, or the host's config installed through
+//!   `Plugin::SetSandboxConfig`) through `PluginSandbox`:
 //! - Windows: `MaxMemoryMb` caps committed memory per process and per job,
 //!   `MaxCPUPercent` is a hard Job Object CPU rate cap, `TimeoutSecs`
 //!   terminates the job, and the job is killed when its handle closes or the
