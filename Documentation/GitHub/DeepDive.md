@@ -439,9 +439,13 @@ pub struct Struct {
 }
 ```
 
-The service struct is the single implementation point: every RPC in the
-generated trait is answered in
-`Configuration/Source/Vine/Server/AirVinegRPCService/New/ImplAirService.rs`.
+The service struct is the single implementation point: the generated trait is
+implemented in
+`Configuration/Source/Vine/Server/AirVinegRPCService/New/ImplAirService/AirService.rs`,
+which delegates each RPC to its leaf under
+`Configuration/Source/Vine/Server/AirVinegRPCService/New/ImplAirService/`
+(`Authentication`, `Configuration`, `Download`, `Indexing`, `Monitoring`,
+`Updates`).
 
 | RPC                   | Handler path                                                                                                                                        |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
