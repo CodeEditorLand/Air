@@ -140,7 +140,10 @@ use ::Reactor::{
 };
 
 use crate::Indexing::Background::ReactorIndexer::{
-	Outcome::Record::Struct as Record,
+	Outcome::{
+		Record::Struct as Record,
+		Report::Struct as Report,
+	},
 	Protocol::Event::Enum as Event,
 	Session::{
 		Flight::Struct as Flight,

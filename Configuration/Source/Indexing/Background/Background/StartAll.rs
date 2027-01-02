@@ -15,8 +15,8 @@ pub async fn Fn(
 	// the legacy-shaped `(None, None)` is returned; `StopAll` awaits the stop
 	// reply through the stored handle.
 	#[cfg(feature = "ReactorIndexing")]
- 	if crate::Indexing::Background::ReactorIndexer::Entry::Requested::Fn() {
- 		return crate::Indexing::Background::ReactorIndexer::Entry::StartAll::Fn(
+	if crate::Indexing::Background::ReactorIndexer::Entry::Requested::Fn() {
+		return crate::Indexing::Background::ReactorIndexer::Entry::StartAll::Fn(
 			context,
 			watch_paths,
 		)

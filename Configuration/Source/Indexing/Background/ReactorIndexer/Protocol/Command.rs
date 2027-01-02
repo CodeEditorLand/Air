@@ -49,9 +49,12 @@ pub enum Enum {
 	Periodic_Tick { Generation: u64 },
 }
 
+use std::path::PathBuf;
+
 use ::Reactor::Completion;
 use tokio::sync::oneshot;
 
 use crate::Indexing::Background::ReactorIndexer::Outcome::Report::Struct as Report;
+use crate::Indexing::Background::ReactorIndexer::Protocol::Observation::Struct as Observation;
 use crate::Indexing::Background::ReactorIndexer::Session::Stop_Reply::Struct as Stop_Reply;
 use crate::Indexing::Background::ReactorIndexer::View::Index_Settings::Struct as Index_Settings;

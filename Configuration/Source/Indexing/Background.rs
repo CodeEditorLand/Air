@@ -40,11 +40,11 @@
 //!   `Operations` jobs with generational `RequestKey`s; desktop `-reactor`
 //!   profiles select the feature through `AirFeatures` and Mountain's sidecar
 //!   spawn publishes the runtime gate when built with `ReactorBackend`.
- //!   `StartAll`, `StopAll` and `GetWatcherStatus` route to
- //!   `ReactorIndexer::Entry::StartAll::Fn`,
- //!   `ReactorIndexer::Entry::StopAll::Fn` and
- //!   `ReactorIndexer::Handle::Struct` when enabled, and the legacy path above
- //!   is unchanged otherwise.
+//!   `StartAll`, `StopAll` and `GetWatcherStatus` route to
+//!   `ReactorIndexer::Entry::StartAll::Fn`,
+//!   `ReactorIndexer::Entry::StopAll::Fn` and
+//!   `ReactorIndexer::Handle::Struct` when enabled, and the legacy path above
+//!   is unchanged otherwise.
 //!
 //! ## Limits
 //!

@@ -3,7 +3,7 @@ pub async fn Fn(context: &BackgroundIndexerContext) {
 	// When the opt-in owner handle is stored on the context (feature
 	// `ReactorIndexing`), stop through it and await the stop reply.
 	#[cfg(feature = "ReactorIndexing")]
- 	if crate::Indexing::Background::ReactorIndexer::Entry::StopAll::Fn(context).await {
+	if crate::Indexing::Background::ReactorIndexer::Entry::StopAll::Fn(context).await {
 		return;
 	}
 
