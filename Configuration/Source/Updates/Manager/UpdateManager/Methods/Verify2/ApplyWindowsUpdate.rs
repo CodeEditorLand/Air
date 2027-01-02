@@ -38,7 +38,7 @@ impl ManagerUpdateManager {
 
 		match Hosted::Process::Spawn::Live(
 			&Specification,
-			Hosted::Platform::Process::Policy::Detached,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Detached,
 			None,
 		) {
 			Ok(Child) => {
