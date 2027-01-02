@@ -41,21 +41,10 @@ impl ApplicationStateApplicationState {
 			));
 		}
 
-		if ![
-			"grpc",
-			"authentication",
-			"updates",
-			"downloader",
-			"indexing",
-			"logging",
-			"performance",
-		]
-		.contains(&Section.as_str())
-		{
-			return Err(AirError::Configuration(format!(
-				"Unknown configuration section: {}",
-				Section
-			)));
+		if !crate::Configuration::Section::Is_Section(&Section) {
+			return Err(crate::Configuration::Section::Unknown_Section(
+				&Section,
+			));
 		}
 
 		let _UpdateGuard = self.ConfigurationUpdateLock.lock().await;

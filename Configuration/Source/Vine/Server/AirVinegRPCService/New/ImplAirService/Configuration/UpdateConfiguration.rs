@@ -18,17 +18,8 @@ impl ServerAirVinegRPCService {
 		);
 
 		// Validate section
-		if ![
-			"grpc",
-			"authentication",
-			"updates",
-			"downloader",
-			"indexing",
-			"logging",
-			"performance",
-			"",
-		]
-		.contains(&RequestData.section.as_str())
+		if !RequestData.section.is_empty()
+			&& !crate::Configuration::Section::Is_Section(&RequestData.section)
 		{
 			return Ok(Response::new(UpdateConfigurationResponse {
 				error: "Invalid configuration section".to_string(),

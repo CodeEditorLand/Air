@@ -3,10 +3,7 @@
 impl ApplicationStateApplicationState {
 	/// Build the error for a key the section does not define.
 	pub fn UnknownKey(Section: &str, Key: &str) -> AirError {
-		AirError::Configuration(format!(
-			"Unknown configuration key '{}' for section '{}'",
-			Key, Section
-		))
+		crate::Configuration::Section::Unknown_Key(Section, Key)
 	}
 }
 
