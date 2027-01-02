@@ -472,8 +472,7 @@ Element/Air/
 │   └── Template.rs                       # Element index card source
 ├── Test/
 │   ├── Assembly.rs                       # Compositional::Element_Assembly_Test!
-│   ├── Boundary.rs                       # Common::Boundary_Tests!(Air)
-│   └── Boundary/                         # UpdateSignatureFailsClosed.rs, PanicPathsStayContained.rs
+│   └── Boundary.rs                       # Common::Boundary_Tests!(Air)
 └── Documentation/
     ├── GitHub/
     │   ├── README.md

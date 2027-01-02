@@ -189,9 +189,7 @@ than a `Rust` AST; [`Air`][Air] 🪁 has no generated tree, so the gate does n
 read Water ledgers. [`Water`][Water] 💧 is one of the 17 Elements; it is a
 retired VS Code parity research archive excluded from the root Cargo workspace.
 
-`Test/Boundary.rs` runs `Common::Boundary_Tests!(Air)` and adds two focused
-tests: `Test/Boundary/UpdateSignatureFailsClosed.rs` and
-`Test/Boundary/PanicPathsStayContained.rs`.
+`Test/Boundary.rs` runs `Common::Boundary_Tests!(Air)`.
 
 ---
 
