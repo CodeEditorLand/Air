@@ -3,7 +3,10 @@
 impl super::super::Struct {
 	/// Cancel every live flight in `Operations`, reply to its waiters and
 	/// record it as invalidated. Returns how many flights were superseded.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Supersede(&mut self, Reason: &str) -> usize {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Supersede(
+		&mut self,
+		Reason: &str,
+	) -> usize {
 		let Flights: Vec<(RequestKey, Flight)> =
 			std::mem::take(&mut self.In_Flight).into_iter().collect();
 

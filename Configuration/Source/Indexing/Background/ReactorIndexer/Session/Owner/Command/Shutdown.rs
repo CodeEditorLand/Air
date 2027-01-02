@@ -74,8 +74,5 @@ use tokio::sync::oneshot;
 
 use crate::Indexing::Background::ReactorIndexer::{
 	Protocol::Event::Enum as Event,
-	Session::{
-		Slot_Lock::Fn as Slot_Lock,
-		Stop_Reply::Struct as Stop_Reply,
-	},
+	Session::{Slot_Lock::Fn as Slot_Lock, Stop_Reply::Struct as Stop_Reply},
 };

@@ -2,7 +2,10 @@
 
 impl super::Struct {
 	/// Empty report of `Kind` under `Generation`.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer) fn Empty(Kind: Job_Kind, Generation: u64) -> Self {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer) fn Empty(
+		Kind: Job_Kind,
+		Generation: u64,
+	) -> Self {
 		Self {
 			Kind,
 

@@ -55,10 +55,7 @@ impl ReactorTrait for super::Struct {
 }
 
 use ::Reactor::{
-	Actor::{
-		Outbox,
-		Reactor as ReactorTrait,
-	},
+	Actor::{Outbox, Reactor as ReactorTrait},
 	Completion,
 };
 

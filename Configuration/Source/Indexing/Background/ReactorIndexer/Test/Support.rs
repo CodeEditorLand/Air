@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Options::Fn`: test options with generous deadlines and a short debounce.
-//! - `Configuration::Fn`: configuration whose indexing section points at a
-//!   temp index directory and accepts `.rs` files.
+//! - `Configuration::Fn`: configuration whose indexing section points at a temp
+//!   index directory and accepts `.rs` files.
 //! - `Context::Fn`: real `BackgroundIndexerContext` over an empty in-memory
 //!   index.
 //! - `Wait_Until::Fn`: poll a condition until it holds or the test deadline

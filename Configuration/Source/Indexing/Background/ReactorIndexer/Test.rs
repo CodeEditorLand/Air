@@ -2,9 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - One leaf per test; `Support` holds the options, configuration, context
-//!   and polling helpers shared by the lifecycle, request, bounds and gate
-//!   tests.
+//! - One leaf per test; `Support` holds the options, configuration, context and
+//!   polling helpers shared by the lifecycle, request, bounds and gate tests.
 //! - Proves: start/stop/restart generation cycles; explicit single-file and
 //!   batch jobs update the shared index and record ledger rows; queued
 //!   duplicate requests coalesce; stop cancels in-flight work and late

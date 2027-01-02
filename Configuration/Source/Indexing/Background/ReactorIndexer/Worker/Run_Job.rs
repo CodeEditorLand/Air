@@ -25,19 +25,13 @@ pub(in crate::Indexing::Runtime::Background::ReactorIndexer) async fn Fn(
 	}
 }
 
-use std::sync::{
-	Arc,
-	atomic::AtomicU64,
-};
+use std::sync::{Arc, atomic::AtomicU64};
 
 use crate::Indexing::Background::{
 	Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
 	ReactorIndexer::{
 		Outcome::Report::Struct as Report,
-		Session::{
-			Actor_Slot::Type as Actor_Slot,
-			Job::Enum as Job,
-		},
+		Session::{Actor_Slot::Type as Actor_Slot, Job::Enum as Job},
 		Worker::{
 			Index_Many::Fn as Index_Many,
 			Index_One::Fn as Index_One,

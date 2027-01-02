@@ -4,7 +4,11 @@ impl super::super::Struct {
 	/// Admit aged (or, when `Force`, all) pending changes as one batch. Returns
 	/// whether a batch was admitted; a capacity refusal re-submits every ready
 	/// entry so it is kept for a later retry.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Flush_Pending(&mut self, Force: bool, out: &mut Outbox<Event>) -> bool {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Flush_Pending(
+		&mut self,
+		Force: bool,
+		out: &mut Outbox<Event>,
+	) -> bool {
 		if !self.Running
 			|| self.Closed
 			|| !self.Settings.Enabled

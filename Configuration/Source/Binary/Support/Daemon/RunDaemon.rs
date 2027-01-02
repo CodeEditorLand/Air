@@ -1438,13 +1438,17 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 
 				match Hosted::Process::Spawn::Live(
 					&Specification,
+
 					Hosted::Platform::Process::Ownership::Policy::Enum::Detached,
+
 					None,
 				) {
 					Ok(Child) => {
 						dev_log!(
 							"lifecycle",
+
 							"[Restart] Relaunched Air daemon (PID {})",
+
 							Child.PID()
 						);
 					},
@@ -1452,17 +1456,21 @@ pub(crate) async fn Fn() -> Result<(), Box<dyn std::error::Error + Send + Sync>>
 					Err(e) => {
 						Hosted::BestEffort_Stderr!(
 							"[ERROR] [Restart] Failed to relaunch daemon: {}",
+
 							e
 						);
 
 						tracing::error!(
 							"[Restart] Failed to relaunch daemon: {}",
+
 							e
 						);
 
 						dev_log!(
 							"lifecycle",
+
 							"error: [Restart] Failed to relaunch daemon: {}",
+
 							e
 						);
 					},

@@ -53,9 +53,7 @@ async fn Fn() {
 
 	assert_eq!(View.In_Flight, 0);
 
-	assert!(
-		View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Timed_Out)
-	);
+	assert!(View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Timed_Out));
 
 	assert!(!Context.file_index.read().await.Body.files.contains_key(&A));
 }

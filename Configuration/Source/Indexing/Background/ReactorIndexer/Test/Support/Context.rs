@@ -37,7 +37,13 @@ use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::ApplicationState::ApplicationState::ApplicationStateApplicationState as App_State;
-use crate::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext;
-use crate::Indexing::Background::ReactorIndexer::Test::Support::Configuration::Fn as Test_Configuration;
-use crate::Indexing::State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndexBody;
+use crate::{
+	ApplicationState::ApplicationState::ApplicationStateApplicationState as App_State,
+	Indexing::{
+		Background::{
+			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+			ReactorIndexer::Test::Support::Configuration::Fn as Test_Configuration,
+		},
+		State::CreateState::Contract::FileIndex::ContractFileIndex as FileIndexBody,
+	},
+};

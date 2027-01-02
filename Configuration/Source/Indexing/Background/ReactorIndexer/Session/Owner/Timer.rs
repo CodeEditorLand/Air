@@ -13,8 +13,8 @@
 //! ## Limits
 //!
 //! - Timers are owned `JoinHandle`s aborted on stop/shutdown/reconfigure; an
-//!   already-aged pending entry is retried by the next job completion, never
-//!   by a spin timer.
+//!   already-aged pending entry is retried by the next job completion, never by
+//!   a spin timer.
 
 #[path = "Timer/Abort_Timers.rs"]
 pub mod Abort_Timers;

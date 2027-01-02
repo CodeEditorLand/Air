@@ -2,7 +2,10 @@
 
 impl super::super::Struct {
 	/// Arm (or re-arm) the single debounce timer for the current generation.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Schedule_Debounce(&mut self, Delay: Duration) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Schedule_Debounce(
+		&mut self,
+		Delay: Duration,
+	) {
 		if let Some(Task) = self.Timers.Debounce.take() {
 			Task.abort();
 		}

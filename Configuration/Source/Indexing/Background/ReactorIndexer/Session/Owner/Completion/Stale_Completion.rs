@@ -2,7 +2,11 @@
 
 impl super::super::Struct {
 	/// Record a completion that no live flight (or no live generation) owns.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Stale_Completion(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Stale_Completion(
+		&mut self,
+		Op: RequestKey,
+		out: &mut Outbox<Event>,
+	) {
 		self.Counters.Stale += 1;
 
 		self.Record(Record {
@@ -23,10 +27,7 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, RequestKey};
 
 use crate::Indexing::Background::ReactorIndexer::{
 	Outcome::Record::Struct as Record,

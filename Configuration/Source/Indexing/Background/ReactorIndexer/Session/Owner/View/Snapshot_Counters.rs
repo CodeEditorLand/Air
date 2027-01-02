@@ -2,7 +2,9 @@
 
 impl super::super::Struct {
 	/// Counters with the watcher callback's overflow counter folded in.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Snapshot_Counters(&self) -> Counters {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Snapshot_Counters(
+		&self,
+	) -> Counters {
 		let mut Counters = self.Counters;
 
 		Counters.Dropped_Observations =

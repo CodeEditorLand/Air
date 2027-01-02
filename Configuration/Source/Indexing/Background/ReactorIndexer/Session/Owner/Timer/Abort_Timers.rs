@@ -2,7 +2,9 @@
 
 impl super::super::Struct {
 	/// Abort both owned timers.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Abort_Timers(&mut self) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Abort_Timers(
+		&mut self,
+	) {
 		if let Some(Task) = self.Timers.Debounce.take() {
 			Task.abort();
 		}

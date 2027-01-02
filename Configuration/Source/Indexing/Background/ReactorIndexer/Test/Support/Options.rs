@@ -1,7 +1,8 @@
 //! # LibraryAir::Indexing::Background::ReactorIndexer::Test::Support::Options: test options with generous deadlines and a short debounce
 
 /// Test options with generous deadlines and a short debounce.
-pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Test) fn Fn() -> Options {
+pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Test) fn Fn()
+-> Options {
 	Options {
 		Capacity: 8,
 

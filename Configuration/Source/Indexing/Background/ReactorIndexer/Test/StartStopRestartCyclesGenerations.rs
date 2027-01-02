@@ -10,16 +10,11 @@ async fn Fn() {
 
 	let Handle = Start(Test_Options(), Context.clone(), |_| {});
 
-	let Settings = Index_Settings::From_Context(
-		&Context,
-		vec![Dir.path().to_path_buf()],
-	)
-	.await;
+	let Settings =
+		Index_Settings::From_Context(&Context, vec![Dir.path().to_path_buf()])
+			.await;
 
-	assert_eq!(
-		Handle.Start(Settings.clone()).await.expect("first start"),
-		1
-	);
+	assert_eq!(Handle.Start(Settings.clone()).await.expect("first start"), 1);
 
 	let Duplicate = Handle
 		.Start(Settings.clone())
@@ -81,10 +76,7 @@ async fn Fn() {
 	assert!(!After.Watcher_Running);
 
 	assert!(
-		Handle
-			.IndexFile(Dir.path().join("after-shutdown.rs"))
-			.await
-			.is_err()
+		Handle.IndexFile(Dir.path().join("after-shutdown.rs")).await.is_err()
 	);
 }
 

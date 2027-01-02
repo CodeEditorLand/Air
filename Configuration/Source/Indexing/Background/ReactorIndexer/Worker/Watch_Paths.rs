@@ -127,30 +127,29 @@ use std::{
 	path::PathBuf,
 	sync::{
 		Arc,
-		atomic::{
-			AtomicU64,
-			Ordering,
-		},
+		atomic::{AtomicU64, Ordering},
 	},
 };
 
-use crate::Indexing::{
-	Background::{
-		Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
-		ReactorIndexer::{
-			Outcome::Report::Struct as Report,
-			Protocol::{
-				Command::Enum as Command,
-				Observation::Struct as Observation,
+use crate::{
+	Indexing::{
+		Background::{
+			Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+			ReactorIndexer::{
+				Outcome::Report::Struct as Report,
+				Protocol::{
+					Command::Enum as Command,
+					Observation::Struct as Observation,
+				},
+				Session::{
+					Actor_Slot::Type as Actor_Slot,
+					Slot_Lock::Fn as Slot_Lock,
+					Watcher_Slot::Struct as Watcher_Slot,
+				},
+				Vocabulary::Job_Kind::Enum as Job_Kind,
 			},
-			Session::{
-				Actor_Slot::Type as Actor_Slot,
-				Slot_Lock::Fn as Slot_Lock,
-				Watcher_Slot::Struct as Watcher_Slot,
-			},
-			Vocabulary::Job_Kind::Enum as Job_Kind,
 		},
+		Watch,
 	},
-	Watch,
+	dev_log,
 };
-use crate::dev_log;

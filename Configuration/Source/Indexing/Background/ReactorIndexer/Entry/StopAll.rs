@@ -35,5 +35,7 @@ pub async fn Fn(Context: &BackgroundIndexerContext) -> bool {
 	true
 }
 
-use crate::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext;
-use crate::dev_log;
+use crate::{
+	Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+	dev_log,
+};

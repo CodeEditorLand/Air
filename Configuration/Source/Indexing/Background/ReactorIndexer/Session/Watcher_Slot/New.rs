@@ -2,7 +2,9 @@
 
 impl super::Struct {
 	/// Wrap one created watcher.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer) fn New(Watcher: notify::RecommendedWatcher) -> Self {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer) fn New(
+		Watcher: notify::RecommendedWatcher,
+	) -> Self {
 		Self(std::sync::Mutex::new(Some(Watcher)))
 	}
 }

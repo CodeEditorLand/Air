@@ -50,8 +50,10 @@ pub struct Struct {
 	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
-use crate::Indexing::Background::ReactorIndexer::Outcome::Record::Struct as Record;
-use crate::Indexing::Background::ReactorIndexer::View::{
-	Counters::Struct as Counters,
-	Index_Settings::Struct as Index_Settings,
+use crate::Indexing::Background::ReactorIndexer::{
+	Outcome::Record::Struct as Record,
+	View::{
+		Counters::Struct as Counters,
+		Index_Settings::Struct as Index_Settings,
+	},
 };

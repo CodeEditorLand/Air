@@ -6,8 +6,7 @@ pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Test) fn Fn(
 	Root: &std::path::Path,
 
 	Enabled: bool,
-) -> crate::Configuration::AirConfiguration::ConfigurationAirConfiguration
-{
+) -> crate::Configuration::AirConfiguration::ConfigurationAirConfiguration {
 	let mut Config =
 		crate::Configuration::AirConfiguration::ConfigurationAirConfiguration::default();
 

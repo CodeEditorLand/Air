@@ -11,11 +11,9 @@ async fn Fn() {
 
 	let Handle = Start(Test_Options(), Context.clone(), |_| {});
 
-	let Settings = Index_Settings::From_Context(
-		&Context,
-		vec![Dir.path().to_path_buf()],
-	)
-	.await;
+	let Settings =
+		Index_Settings::From_Context(&Context, vec![Dir.path().to_path_buf()])
+			.await;
 
 	let (Start_Tx, Start_Rx) = oneshot::channel();
 
@@ -63,9 +61,7 @@ async fn Fn() {
 
 	assert!(!View.Watcher_Running);
 
-	assert!(
-		View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Invalidated)
-	);
+	assert!(View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Invalidated));
 
 	assert!(View.Ledger.iter().any(|Row| Row.Kind == Record_Kind::Stale));
 }

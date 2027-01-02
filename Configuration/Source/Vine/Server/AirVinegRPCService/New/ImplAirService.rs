@@ -5,7 +5,8 @@
 //! - `AirService`: the single `impl AirService for ServerAirVinegRPCService`;
 //!   each trait method delegates to the one-RPC leaf in its category.
 //! - `Authentication`: `Authenticate` tracks the connection and authenticates
-//!   `username`, `password` and `provider` through `AuthService.AuthenticateUser`.
+//!   `username`, `password` and `provider` through
+//!   `AuthService.AuthenticateUser`.
 //! - `Updates`: `CheckForUpdates` queries `UpdateManager.CheckForUpdates`;
 //!   `DownloadUpdate` validates the URL and destination then downloads through
 //!   `DownloadManager.DownloadFile`; `ApplyUpdate` validates the staged file,
@@ -17,9 +18,9 @@
 //! - `Indexing`: `IndexFiles` calls `FileIndexer.IndexDirectory`; `SearchFiles`
 //!   calls `FileIndexer.SearchFiles`; `GetFileInfo` reads filesystem metadata,
 //!   detects the MIME type and computes a SHA-256 checksum.
-//! - `Monitoring`: `GetStatus`, `HealthCheck`, `GetMetrics`,
-//!   `GetResourceUsage` and `SetResourceLimits` report or adjust application
-//!   state metrics, resource usage, service health and limits.
+//! - `Monitoring`: `GetStatus`, `HealthCheck`, `GetMetrics`, `GetResourceUsage`
+//!   and `SetResourceLimits` report or adjust application state metrics,
+//!   resource usage, service health and limits.
 //! - `Configuration`: `GetConfiguration` and `UpdateConfiguration` read and
 //!   apply configuration; `Restart` requests a daemon restart or restarts a
 //!   named service in place.

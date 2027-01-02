@@ -16,5 +16,4 @@ impl super::Enum {
 }
 
 use super::Enum as Job;
-
 use crate::Indexing::Background::ReactorIndexer::Vocabulary::Job_Kind::Enum as Job_Kind;

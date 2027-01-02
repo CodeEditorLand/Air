@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `AirService` holds the single `impl AirService for ServerAirVinegRPCService`.
-//!   Every trait method keeps its request signature and delegates the body to
-//!   the one-RPC leaf under `Authentication`, `Configuration`, `Download`,
-//!   `Indexing`, `Monitoring` or `Updates`; `type DownloadStreamStream` stays
-//!   on the trait implementation because Rust requires all items of a trait
-//!   implementation in one block.
+//! - `AirService` holds the single `impl AirService for
+//!   ServerAirVinegRPCService`. Every trait method keeps its request signature
+//!   and delegates the body to the one-RPC leaf under `Authentication`,
+//!   `Configuration`, `Download`, `Indexing`, `Monitoring` or `Updates`; `type
+//!   DownloadStreamStream` stays on the trait implementation because Rust
+//!   requires all items of a trait implementation in one block.
 //! - Request validation, connection tracking, service handle calls, progress
 //!   reporting and response construction stay in those leaves.
 //!

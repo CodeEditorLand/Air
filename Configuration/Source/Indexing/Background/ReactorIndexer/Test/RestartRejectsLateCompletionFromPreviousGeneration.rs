@@ -10,11 +10,9 @@ async fn Fn() {
 
 	let Handle = Start(Test_Options(), Context.clone(), |_| {});
 
-	let Settings = Index_Settings::From_Context(
-		&Context,
-		vec![Dir.path().to_path_buf()],
-	)
-	.await;
+	let Settings =
+		Index_Settings::From_Context(&Context, vec![Dir.path().to_path_buf()])
+			.await;
 
 	let (First_Tx, First_Rx) = oneshot::channel();
 
@@ -55,10 +53,7 @@ async fn Fn() {
 	assert_eq!(Stopped.Cancelled, 1);
 
 	assert_eq!(
-		Second_Rx
-			.await
-			.expect("second start reply")
-			.expect("second start ok"),
+		Second_Rx.await.expect("second start reply").expect("second start ok"),
 		3
 	);
 

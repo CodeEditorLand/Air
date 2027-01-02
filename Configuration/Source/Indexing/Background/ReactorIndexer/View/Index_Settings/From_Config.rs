@@ -28,8 +28,6 @@ impl super::Struct {
 	}
 }
 
-use std::path::PathBuf;
-
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 use crate::Configuration::AirConfiguration::Default4::IndexingConfig::IndexingConfiguration as IndexingConfig;

@@ -4,9 +4,9 @@
 //!
 //! - `Struct`: cheap cloneable handle to one running owner; `Inner::Struct`
 //!   carries the actor command port and the published view shared by clones.
-//! - `Snapshot` returns the newest published snapshot (lock-free, never awaits);
-//!   `Subscribe` yields a coalescing watch receiver of snapshots; `is_closed`
-//!   reports whether the command port refuses new requests.
+//! - `Snapshot` returns the newest published snapshot (lock-free, never
+//!   awaits); `Subscribe` yields a coalescing watch receiver of snapshots;
+//!   `is_closed` reports whether the command port refuses new requests.
 //! - `Start`, `Stop`, `Reconfigure`, `IndexFile`, `IndexBatch`, `Drain` and
 //!   `Shutdown` map 1:1 to typed `Protocol::Command::Enum` values and await the
 //!   typed reply.
@@ -15,8 +15,8 @@
 //!
 //! ## Limits
 //!
-//! - `Snapshot`, `Subscribe` and `is_closed` need no runtime; `Entry::Start::Fn`
-//!   requires a Tokio runtime context.
+//! - `Snapshot`, `Subscribe` and `is_closed` need no runtime;
+//!   `Entry::Start::Fn` requires a Tokio runtime context.
 
 /// Cheap cloneable handle to one running background indexing owner.
 #[derive(Clone)]

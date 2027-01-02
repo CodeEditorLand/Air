@@ -34,11 +34,7 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	Outcome as Operation_Outcome,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
 
 use crate::Indexing::Background::ReactorIndexer::{
 	Outcome::Report::Struct as Report,

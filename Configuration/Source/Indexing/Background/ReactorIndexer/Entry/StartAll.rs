@@ -63,17 +63,18 @@ pub async fn Fn(
 	Ok((None, None))
 }
 
-use std::{
-	path::PathBuf,
-	sync::Arc,
-};
+use std::{path::PathBuf, sync::Arc};
 
-use crate::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext;
-use crate::Indexing::Background::ReactorIndexer::{
-	Entry::Start::Fn as Start,
-	View::{
-		Index_Settings::Struct as Index_Settings,
-		Options::Struct as Options,
+use crate::{
+	Indexing::Background::{
+		Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+		ReactorIndexer::{
+			Entry::Start::Fn as Start,
+			View::{
+				Index_Settings::Struct as Index_Settings,
+				Options::Struct as Options,
+			},
+		},
 	},
+	dev_log,
 };
-use crate::dev_log;

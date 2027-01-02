@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - A tick for a stale generation, a closed owner or a disabled run is ignored.
+//! - A tick for a stale generation, a closed owner or a disabled run is
+//!   ignored.
 
 #[path = "Tick/Debounce_Tick.rs"]
 pub mod Debounce_Tick;

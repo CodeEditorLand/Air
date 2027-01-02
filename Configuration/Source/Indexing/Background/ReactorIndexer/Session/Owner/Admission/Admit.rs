@@ -92,19 +92,12 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	RequestKey,
-	SubmitError,
-};
+use ::Reactor::{Actor::Outbox, RequestKey, SubmitError};
 use tokio::sync::oneshot;
 
 use crate::Indexing::Background::ReactorIndexer::{
 	Outcome::Report::Struct as Report,
 	Protocol::Event::Enum as Event,
-	Session::{
-		Flight::Struct as Flight,
-		Job::Enum as Job,
-	},
+	Session::{Flight::Struct as Flight, Job::Enum as Job},
 	Worker::Run_Job::Fn as Run_Job,
 };

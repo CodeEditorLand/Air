@@ -137,45 +137,29 @@ pub fn Fn(
 	Handle { Inner: Arc::new(Handle_Inner { Actor, View }) }
 }
 
-use std::{
-	sync::{
-		Arc,
-		Mutex,
-		atomic::AtomicU64,
-	},
-};
+use std::sync::{Arc, Mutex, atomic::AtomicU64};
 
 use bbtree::unsync::BBTreeMap;
+use ::Reactor::{Actor::spawn, Latest, Ring, spawn_operations};
 
-use ::Reactor::{
-	Actor::spawn,
-	Latest,
-	Ring,
-	spawn_operations,
-};
-
-use crate::Indexing::Background::Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext;
-use crate::Indexing::Background::ReactorIndexer::{
-	Handle::{
-		Inner::Struct as Handle_Inner,
-		Struct as Handle,
-	},
-	Outcome::Report::Struct as Report,
-	Protocol::{
-		Command::Enum as Command,
-		Event::Enum as Event,
-	},
-	Session::{
-		Actor_Slot::Type as Actor_Slot,
-		Forward::Struct as Forward,
-		Owner::Struct as Owner,
-		Slot_Lock::Fn as Slot_Lock,
-		Timers::Struct as Timers,
-	},
-	View::{
-		Counters::Struct as Counters,
-		Index_Settings::Struct as Index_Settings,
-		Options::Struct as Options,
-		Snapshot::Struct as Snapshot,
+use crate::Indexing::Background::{
+	Max::BackgroundIndexerContext::MaxBackgroundIndexerContext as BackgroundIndexerContext,
+	ReactorIndexer::{
+		Handle::{Inner::Struct as Handle_Inner, Struct as Handle},
+		Outcome::Report::Struct as Report,
+		Protocol::{Command::Enum as Command, Event::Enum as Event},
+		Session::{
+			Actor_Slot::Type as Actor_Slot,
+			Forward::Struct as Forward,
+			Owner::Struct as Owner,
+			Slot_Lock::Fn as Slot_Lock,
+			Timers::Struct as Timers,
+		},
+		View::{
+			Counters::Struct as Counters,
+			Index_Settings::Struct as Index_Settings,
+			Options::Struct as Options,
+			Snapshot::Struct as Snapshot,
+		},
 	},
 };

@@ -18,6 +18,7 @@ pub async fn Fn(
 	if crate::Indexing::Background::ReactorIndexer::Entry::Requested::Fn() {
 		return crate::Indexing::Background::ReactorIndexer::Entry::StartAll::Fn(
 			context,
+
 			watch_paths,
 		)
 		.await;

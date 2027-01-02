@@ -3,7 +3,11 @@
 impl super::super::Struct {
 	/// Handle `Command::Periodic_Tick`: admit one full scan when enabled,
 	/// uncorrupted and idle, then arm the next interval.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Periodic_Tick(&mut self, Generation: u64, out: &mut Outbox<Event>) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Periodic_Tick(
+		&mut self,
+		Generation: u64,
+		out: &mut Outbox<Event>,
+	) {
 		if self.Closed || !self.Running || Generation != self.Generation {
 			return;
 		}

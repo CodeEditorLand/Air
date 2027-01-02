@@ -3,7 +3,10 @@
 impl super::super::Struct {
 	/// Arm (or re-arm) the single periodic scan timer for the current
 	/// generation.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Schedule_Periodic(&mut self, Delay: Duration) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Schedule_Periodic(
+		&mut self,
+		Delay: Duration,
+	) {
 		if let Some(Task) = self.Timers.Periodic.take() {
 			Task.abort();
 		}

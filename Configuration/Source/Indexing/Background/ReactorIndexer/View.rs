@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Options::Struct`: bounds, debounce window and deadlines of one
-//!   background indexing owner; `Options::Default` supplies the defaults and
+//! - `Options::Struct`: bounds, debounce window and deadlines of one background
+//!   indexing owner; `Options::Default` supplies the defaults and
 //!   `Options::Normalized` clamps every bound into its documented range.
 //! - `Index_Settings::Struct`: configuration-derived settings captured by the
 //!   caller and applied through `Protocol::Command::Enum::Start` /

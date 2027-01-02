@@ -37,5 +37,7 @@ pub mod ImplDebug;
 
 use std::sync::Arc;
 
-use crate::Indexing::Background::ReactorIndexer::Session::Watcher_Slot::Struct as Watcher_Slot;
-use crate::Indexing::Background::ReactorIndexer::Vocabulary::Job_Kind::Enum as Job_Kind;
+use crate::Indexing::Background::ReactorIndexer::{
+	Session::Watcher_Slot::Struct as Watcher_Slot,
+	Vocabulary::Job_Kind::Enum as Job_Kind,
+};

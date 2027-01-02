@@ -56,9 +56,6 @@ use tokio::sync::oneshot;
 use crate::Indexing::Background::ReactorIndexer::{
 	Entry::Start::Fn as Start,
 	Protocol::Command::Enum as Command,
-	Test::Support::{
-		Context::Fn as Test_Context,
-		Options::Fn as Test_Options,
-	},
+	Test::Support::{Context::Fn as Test_Context, Options::Fn as Test_Options},
 	View::Index_Settings::Struct as Index_Settings,
 };

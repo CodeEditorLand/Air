@@ -22,8 +22,7 @@ async fn Fn() {
 
 	assert_eq!(Handle.Start(Settings).await.expect("start"), 1);
 
-	let Single =
-		Handle.IndexFile(A.clone()).await.expect("index single file");
+	let Single = Handle.IndexFile(A.clone()).await.expect("index single file");
 
 	assert_eq!(Single.Kind, Job_Kind::File);
 
@@ -55,22 +54,17 @@ async fn Fn() {
 	assert_eq!(View.In_Flight, 0);
 
 	assert!(View.Ledger.iter().any(|Row| {
-		Row.Kind == Record_Kind::Completed
-			&& Row.Job == Some(Job_Kind::File)
+		Row.Kind == Record_Kind::Completed && Row.Job == Some(Job_Kind::File)
 	}));
 
 	assert!(View.Ledger.iter().any(|Row| {
-		Row.Kind == Record_Kind::Completed
-			&& Row.Job == Some(Job_Kind::Batch)
+		Row.Kind == Record_Kind::Completed && Row.Job == Some(Job_Kind::Batch)
 	}));
 }
 
 use crate::Indexing::Background::ReactorIndexer::{
 	Entry::Start::Fn as Start,
-	Test::Support::{
-		Context::Fn as Test_Context,
-		Options::Fn as Test_Options,
-	},
+	Test::Support::{Context::Fn as Test_Context, Options::Fn as Test_Options},
 	View::Index_Settings::Struct as Index_Settings,
 	Vocabulary::{
 		Job_Kind::Enum as Job_Kind,

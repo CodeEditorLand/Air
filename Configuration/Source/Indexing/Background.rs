@@ -42,9 +42,8 @@
 //!   spawn publishes the runtime gate when built with `ReactorBackend`.
 //!   `StartAll`, `StopAll` and `GetWatcherStatus` route to
 //!   `ReactorIndexer::Entry::StartAll::Fn`,
-//!   `ReactorIndexer::Entry::StopAll::Fn` and
-//!   `ReactorIndexer::Handle::Struct` when enabled, and the legacy path above
-//!   is unchanged otherwise.
+//!   `ReactorIndexer::Entry::StopAll::Fn` and `ReactorIndexer::Handle::Struct`
+//!   when enabled, and the legacy path above is unchanged otherwise.
 //!
 //! ## Limits
 //!

@@ -10,19 +10,20 @@
 //!   the default and is untouched when the feature is off or
 //!   `LAND_REACTOR_INDEXING` is not truthy.
 //! - `Entry::Start::Fn(<View::Options::Struct>, <Context>, <Sink>) ->
-//!   Handle::Struct` spawns one `Session::Owner::Struct` actor (the single owner
-//!   of background indexing state and jobs) on the current Tokio runtime and
-//!   returns its cheap cloneable `Handle::Struct`. The actor owns: the run
+//!   Handle::Struct` spawns one `Session::Owner::Struct` actor (the single
+//!   owner of background indexing state and jobs) on the current Tokio runtime
+//!   and returns its cheap cloneable `Handle::Struct`. The actor owns: the run
 //!   generation, the running/closed flags, the effective settings, the watcher
 //!   slot, the debounce timer, the periodic-scan timer, the pending
 //!   debounced-change map, every in-flight job keyed by its generational
 //!   `RequestKey`, a bounded outcome ledger and lifecycle counters. Workers
 //!   mutate the shared `FileIndexRow` behind its existing `RwLock`; no other
 //!   component writes it on the gated path.
-//! - `Handle::Struct::Start(<View::Index_Settings::Struct>) -> Result<u64, String>`
-//!   starts a run generation: it refuses a duplicate start, increments
-//!   `Generation`, admits the watcher operation when `Indexing.Enabled` is true,
-//!   schedules the periodic scan timer and replies with the new generation.
+//! - `Handle::Struct::Start(<View::Index_Settings::Struct>) -> Result<u64,
+//!   String>` starts a run generation: it refuses a duplicate start, increments
+//!   `Generation`, admits the watcher operation when `Indexing.Enabled` is
+//!   true, schedules the periodic scan timer and replies with the new
+//!   generation.
 //! - `Handle::Struct::Stop() -> Result<Session::Stop_Reply::Struct, String>`
 //!   stops the run: increments `Generation` (so every timer and late completion
 //!   from the stopped run is stale), aborts both owned timers, closes the
@@ -30,13 +31,13 @@
 //!   `Operations::cancel` and replies with `{ Generation, Cancelled,
 //!   Was_Running }`.
 //! - `Handle::Struct::Reconfigure(<View::Index_Settings::Struct>) ->
-//!   Result<View::Index_Settings::Struct, String>` replaces the settings without
-//!   advancing the generation: it reschedules the periodic timer, restarts the
-//!   watcher when `Watch_Paths` changed or no watcher is running, and closes the
-//!   watcher and periodic timer when indexing is disabled.
-//! - `Handle::Struct::IndexFile(<Path>) -> Result<Outcome::Report::Struct, String>`
-//!   indexes one file; duplicate in-flight requests for the same path coalesce
-//!   onto the live flight (counted `Coalesced`).
+//!   Result<View::Index_Settings::Struct, String>` replaces the settings
+//!   without advancing the generation: it reschedules the periodic timer,
+//!   restarts the watcher when `Watch_Paths` changed or no watcher is running,
+//!   and closes the watcher and periodic timer when indexing is disabled.
+//! - `Handle::Struct::IndexFile(<Path>) -> Result<Outcome::Report::Struct,
+//!   String>` indexes one file; duplicate in-flight requests for the same path
+//!   coalesce onto the live flight (counted `Coalesced`).
 //!   `Handle::Struct::IndexBatch(<Paths>)` indexes a batch.
 //!   `Handle::Struct::Drain()` flushes every pending debounced change as one
 //!   batch and awaits its report. `Handle::Struct::Shutdown()` performs the
@@ -68,12 +69,12 @@
 //!   `Handle::Struct::Subscribe()` yields a coalescing watch receiver of
 //!   snapshots. Typed `Protocol::Event::Enum` values are emitted to the sink in
 //!   outbox order per command batch.
-//! - `Entry::StartAll::Fn`/`Entry::StopAll::Fn`/`GetWatcherStatus` route through
-//!   the handle when the feature is on and `LAND_REACTOR_INDEXING` is truthy
-//!   (or, for stop/status, when a handle is already stored on the context);
-//!   `Entry::StartAll::Fn` returns `Ok((None, None))` on the gated path because
-//!   the handle owns the task lifetimes and `Entry::StopAll::Fn` awaits the stop
-//!   reply.
+//! - `Entry::StartAll::Fn`/`Entry::StopAll::Fn`/`GetWatcherStatus` route
+//!   through the handle when the feature is on and `LAND_REACTOR_INDEXING` is
+//!   truthy (or, for stop/status, when a handle is already stored on the
+//!   context); `Entry::StartAll::Fn` returns `Ok((None, None))` on the gated
+//!   path because the handle owns the task lifetimes and `Entry::StopAll::Fn`
+//!   awaits the stop reply.
 //!
 //! ## Limits
 //!
@@ -119,8 +120,8 @@
 //! - `Handle`: the public cloneable handle (`Struct`) with its `Inner`
 //!   (`ImplDrop`), `Snapshot`, `Subscribe`, `IsClosed`, `Start`, `Stop`,
 //!   `Reconfigure`, `IndexFile`, `IndexBatch`, `Drain` and `Shutdown` leaves.
-//! - `Entry`: `Gate_Env`, `Requested`, `Requested_From`, `Start`, `StartAll` and
-//!   `StopAll`.
+//! - `Entry`: `Gate_Env`, `Requested`, `Requested_From`, `Start`, `StartAll`
+//!   and `StopAll`.
 //! - `Test`: one leaf per unit test plus its `Support` helpers.
 //!
 //! Schema index: this file declares its children and holds no definition of its

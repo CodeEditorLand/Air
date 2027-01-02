@@ -3,7 +3,10 @@
 impl super::super::Struct {
 	/// Handle `Command::Observe`: coalesce watcher changes into the bounded
 	/// pending map and arm the debounce timer.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Observe(&mut self, Changes: Vec<Observation>) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Observe(
+		&mut self,
+		Changes: Vec<Observation>,
+	) {
 		if !self.Running
 			|| self.Closed
 			|| !self.Settings.Enabled

@@ -14,5 +14,7 @@ pub(super) struct Struct {
 
 use tokio::sync::oneshot;
 
-use crate::Indexing::Background::ReactorIndexer::Outcome::Report::Struct as Report;
-use crate::Indexing::Background::ReactorIndexer::Session::Job::Enum as Job;
+use crate::Indexing::Background::ReactorIndexer::{
+	Outcome::Report::Struct as Report,
+	Session::Job::Enum as Job,
+};

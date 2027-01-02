@@ -16,11 +16,9 @@ async fn Fn() {
 
 	assert!(!Handle.Snapshot().Watcher_Running);
 
-	let Enabled_Settings = Index_Settings::From_Context(
-		&Context,
-		vec![Dir.path().to_path_buf()],
-	)
-	.await;
+	let Enabled_Settings =
+		Index_Settings::From_Context(&Context, vec![Dir.path().to_path_buf()])
+			.await;
 
 	assert!(
 		Handle

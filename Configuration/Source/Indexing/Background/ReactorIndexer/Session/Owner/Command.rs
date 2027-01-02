@@ -18,7 +18,8 @@
 //!
 //! ## Limits
 //!
-//! - Every command is handled synchronously on the owner; no command awaits I/O.
+//! - Every command is handled synchronously on the owner; no command awaits
+//!   I/O.
 
 #[path = "Command/Start.rs"]
 pub mod Start;

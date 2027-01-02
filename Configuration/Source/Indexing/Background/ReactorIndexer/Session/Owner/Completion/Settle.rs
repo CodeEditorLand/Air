@@ -133,22 +133,12 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	Outcome as Operation_Outcome,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
 
 use crate::Indexing::Background::ReactorIndexer::{
-	Outcome::{
-		Record::Struct as Record,
-		Report::Struct as Report,
-	},
+	Outcome::{Record::Struct as Record, Report::Struct as Report},
 	Protocol::Event::Enum as Event,
-	Session::{
-		Flight::Struct as Flight,
-		Job::Enum as Job,
-	},
+	Session::{Flight::Struct as Flight, Job::Enum as Job},
 	Vocabulary::{
 		Job_Kind::Enum as Job_Kind,
 		Record_Kind::Enum as Record_Kind,

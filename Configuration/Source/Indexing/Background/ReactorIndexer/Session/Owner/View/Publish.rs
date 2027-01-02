@@ -2,7 +2,9 @@
 
 impl super::super::Struct {
 	/// Publish a fresh immutable view after every state transition.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Publish(&self) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Publish(
+		&self,
+	) {
 		let Snapshot = Snapshot {
 			Generation: self.Generation,
 

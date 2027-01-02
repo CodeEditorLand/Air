@@ -4,8 +4,8 @@
 //!
 //! - `Actor` clones the actor's self-handle when the runner has started.
 //! - `Is_Corrupted` reads the context's corruption flag.
-//! - `Snapshot_Counters` folds the watcher callback's overflow counter into
-//!   the lifecycle counters.
+//! - `Snapshot_Counters` folds the watcher callback's overflow counter into the
+//!   lifecycle counters.
 //! - `Publish` rebuilds the immutable snapshot after every state transition and
 //!   publishes it through `Latest`.
 //! - `Record` appends one row to the bounded outcome ledger.

@@ -9,8 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Pending changes are coalesced by `Hosted::Debounce::Coalescer`; overflow is
-//!   counted in `Dropped_Changes`.
+//! - Pending changes are coalesced by `Hosted::Debounce::Coalescer`; overflow
+//!   is counted in `Dropped_Changes`.
 
 #[path = "Pending/Flush_Pending.rs"]
 pub mod Flush_Pending;

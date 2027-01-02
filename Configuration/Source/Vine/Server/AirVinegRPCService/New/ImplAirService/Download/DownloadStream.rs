@@ -8,7 +8,10 @@ impl ServerAirVinegRPCService {
 	) -> std::result::Result<
 		Response<
 			tokio_stream::wrappers::ReceiverStream<
-				std::result::Result<air_generated::DownloadStreamResponse, Status>,
+				std::result::Result<
+					air_generated::DownloadStreamResponse,
+					Status,
+				>,
 			>,
 		>,
 		Status,

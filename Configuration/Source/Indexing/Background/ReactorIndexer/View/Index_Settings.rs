@@ -36,7 +36,4 @@ pub mod From_Config;
 #[path = "Index_Settings/From_Context.rs"]
 pub mod From_Context;
 
-use std::{
-	path::PathBuf,
-	time::Duration,
-};
+use std::{path::PathBuf, time::Duration};

@@ -3,7 +3,11 @@
 impl super::super::Struct {
 	/// Handle `Command::Debounce_Tick`: flush aged changes, then re-arm for the
 	/// earliest remaining cutoff when needed.
-	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Debounce_Tick(&mut self, Generation: u64, out: &mut Outbox<Event>) {
+	pub(in crate::Indexing::Runtime::Background::ReactorIndexer::Session::Owner) fn Debounce_Tick(
+		&mut self,
+		Generation: u64,
+		out: &mut Outbox<Event>,
+	) {
 		if self.Closed
 			|| !self.Running
 			|| !self.Settings.Enabled

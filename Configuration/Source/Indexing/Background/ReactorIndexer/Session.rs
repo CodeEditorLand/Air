@@ -13,8 +13,9 @@
 //!   inside an `Outcome::Report::Struct`); `New::Fn` wraps a created watcher,
 //!   `Close::Fn` takes and drops it and `Is_Open::Fn` reports whether it is
 //!   still stored.
-//! - `Forward::Struct` and `Forward::ImplProactor`: the `Reactor::Actor::Proactor`
-//!   that forwards `Operations` completions into the owner's bounded mailbox.
+//! - `Forward::Struct` and `Forward::ImplProactor`: the
+//!   `Reactor::Actor::Proactor` that forwards `Operations` completions into the
+//!   owner's bounded mailbox.
 //! - `Actor_Slot::Type` and `Slot_Lock::Fn`: the shared actor-handle slot and
 //!   its poison-tolerant lock used by startup, shutdown and the watcher
 //!   callback.
@@ -26,8 +27,9 @@
 //!
 //! ## Limits
 //!
-//! - One owner mutates all actor state; readers only see the published snapshot.
-//!   The actor never awaits I/O in its handler; job work runs on `Operations`.
+//! - One owner mutates all actor state; readers only see the published
+//!   snapshot. The actor never awaits I/O in its handler; job work runs on
+//!   `Operations`.
 
 #[path = "Session/Job.rs"]
 pub mod Job;
